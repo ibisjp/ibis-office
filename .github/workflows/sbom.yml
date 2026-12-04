@@ -89,7 +89,8 @@ jobs:
             sudo apt-get update && sudo apt-get install -y flatpak ostree
             ostree --repo="$RUNNER_TEMP/repo" init --mode=archive
             flatpak build-import-bundle "$RUNNER_TEMP/repo" "dist/ibisOffice-$V-Linux-x86_64.flatpak"
-            ostree --repo="$RUNNER_TEMP/repo" checkout "app/jp.ne.ibis.ibisOffice/x86_64/master" "$RUNNER_TEMP/flatpak-x64"
+            # --user-mode: the runner is not root, and a plain checkout chowns the files (fchown: Operation not permitted, 0.8.11).
+            ostree --repo="$RUNNER_TEMP/repo" checkout --user-mode "app/jp.ne.ibis.ibisOffice/x86_64/master" "$RUNNER_TEMP/flatpak-x64"
             make flatpak-x64 "dist/ibisOffice-$V-Linux-x86_64.flatpak" --appdir "$RUNNER_TEMP/flatpak-x64/files"
           fi
           ls -l boms

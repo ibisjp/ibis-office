@@ -34,6 +34,10 @@ ibisOffice --export <format> [EXPORT_OPTIONS] <FILE>
 # UI スナップショット（画面を出さずにエディタUIのスナップショットを保存）
 ibisOffice --export ui [--out-dir <dir>] [--steps <steps>] [<FILE>]
 
+# AI エージェント向けの MCP サーバー（画面は出さない。MCP サーバーの文書を参照）
+ibisOffice --mcp [OPTIONS]
+ibisOffice --mcp --help
+
 # 起動時間・パフォーマンス測定
 ibisOffice [--timing] [--quit-after-first-frame] [<FILE>]
 # 使い方・版の表示（画面は出さない。終了コード 0）
@@ -47,6 +51,8 @@ ibisOffice -- -report.docx
 ```
 
 `-` で始まり、オプションにない引数は、ファイル名にならずエラー（終了コード 2）になります。
+
+`ibisOffice --mcp` は、AI エージェントが文書を読み書きするための MCP サーバーを起動します。オプションは `ibisOffice --mcp --help` で表示します。詳しくは [MCP サーバー](mcp-ja.md) を参照してください。
 
 ### 対応ファイル形式
 - **Word 文書**: `.docx`
@@ -82,11 +88,12 @@ ibisOffice --read-only report.docx
 
 | オプション | 引数 | 説明 |
 |---|---|---|
-| `--export` | `<format>` | エクスポート形式を指定します（必須）。<br>・`pdf`: ベクターグラフィックスと埋め込みフォントを含む高品質 PDF<br>・`png`: 各ページ/スライドを PNG 画像として連番出力<br>・`pdf-image`: ページを画像化して埋め込んだ PDF<br>・`html`: 文書を 1 つの HTML ページ（グラフと SmartArt は画像）として `--out-dir` に `<名前>.html` で書き出す。表計算の場合は `--range` の最初の番号でシートを選ぶ<br>・`md`（`markdown` も可）: Markdown を `<名前>.md` で書き出す。DOCX・XLSX・PPTX・PDF・XPS・OFD・Markdown・法令 XML・Lawtext のファイルを受け付ける（[固定レイアウト文書を Markdown に書き出す](#固定レイアウト文書を-markdown-に書き出す)を参照）<br>・`txt`（`text` も可）: PDF・XPS・OFD の文字だけを `<名前>.txt` で書き出す（同じ節を参照）<br>・`lawxml`: 法令 XML を `<名前>.xml` で書き出す。入力は `md` と同じ<br>・`lawtext`: Lawtext を `<名前>.lawtext` で書き出す。入力は `md` と同じ<br>・`ui`: エディタの UI 画面のスナップショット |
+| `--export` | `<format>` | エクスポート形式を指定します（必須）。<br>・`pdf`: ベクターグラフィックスと埋め込みフォントを含む高品質 PDF<br>・`png`: 各ページ/スライドを PNG 画像として連番出力<br>・`pdf-image`: ページを画像化して埋め込んだ PDF<br>・`html`: 文書を 1 つの HTML ページ（グラフと SmartArt は画像）として `--out-dir` に `<名前>.html` で書き出す。表計算の場合は `--range` の最初の番号でシートを選ぶ<br>・`md`（`markdown` も可）: Markdown を `<名前>.md` で書き出す。DOCX・XLSX・PPTX・PDF・XPS・OFD・Markdown・法令 XML・Lawtext のファイルを受け付ける（[固定レイアウト文書を Markdown に書き出す](#固定レイアウト文書を-markdown-に書き出す)を参照）<br>・`txt`（`text` も可）: PDF・XPS・OFD の文字だけを `<名前>.txt` で書き出す（同じ節を参照）<br>・`lawxml`: 法令 XML を `<名前>.xml` で書き出す。入力は `md` と同じ<br>・`lawtext`: Lawtext を `<名前>.lawtext` で書き出す。入力は `md` と同じ<br>・`sbom-review`: 2 つのリリースの CycloneDX SBOM と OSV-Scanner の結果を比べた Markdown またはブック<br>・`sbom-table`: CycloneDX の SBOM・CBOM、または OSV-Scanner の JSON をブックにする<br>・`row-heights`: `.xlsx`・`.xls` の各シートの各行の高さ（ポイント）。ibisOffice がファイルを開いたときの高さ（[ブックの行の高さ](#ブックの行の高さrow-heights)を参照）<br>・`ui`: エディタの UI 画面のスナップショット |
 | `--out-dir` | `<dir>` | 出力先ディレクトリを指定します（デフォルト: カレントディレクトリ `.`）。ディレクトリが存在しない場合は自動作成されます。 |
-| `--out-file` | `<file>` | `sbom-review` と `sbom-table` の出力先（`.xlsx` ならブック、それ以外は Markdown。省略時は標準出力）。既存のファイルは上書きしません。 |
+| `--out-file` | `<file>` | `sbom-review`・`sbom-table`・`row-heights` の出力先。`sbom-review`: `.xlsx` ならブック、それ以外は Markdown。省略時は標準出力。`sbom-table`: 必須で、`.xlsx` の名前にします。`row-heights`: 省略時は標準出力。`sbom-review` と `sbom-table` は既存のファイルを上書きしません。 |
 | `--old-sbom`、`--new-sbom`、`--old-scan`、`--new-scan` | `<file>` | `--export sbom-review` の 4 つの JSON の入力。 |
-| `--width` | `<px>` | PNG エクスポート時の画像の横幅ピクセル数を指定します（デフォルト: `1920`）。アスペクト比は自動維持されます。 |
+| `--width` | `<px>` | `png` と `pdf-image` の画像の横幅ピクセル数を指定します。アスペクト比は自動維持されます。省略時は解像度（`--dpi`）から決まります。 |
+| `--dpi` | `<N>` | `png` と `pdf-image` の画像の解像度（dpi）。画像の大きさは、ページの大きさ（インチ）×`N` です。省略時は **設定 → 保存 → 書き出す画像の解像度** の値です（既定は `400`）。`--width` があれば `--width` を使います。1 億ピクセルを超える画像は、縦横比を保って縮めます。 |
 | `--range` | `<range>` | 出力するスライドまたはページの範囲を指定します（例: `1`, `1,3-5`, `2-`）。省略時は全ページ/全スライドが出力されます。以前の名前 `--slides` も使えますが、警告が出ます。 |
 | `--include-layout` | （なし） | スライドのレイアウト情報を付加してエクスポートします。以前の名前 `--layout` も使えますが、警告が出ます。 |
 
@@ -97,7 +104,18 @@ ibisOffice --export pdf presentation.pptx
 
 # 1ページ目から3ページ目までを幅 2560px の高解像度 PNG として dist/ に保存
 ibisOffice --export png --out-dir dist/ --width 2560 --range 1-3 document.docx
+
+# スライドを 150 dpi の PNG にする
+ibisOffice --export png --dpi 150 presentation.pptx
 ```
+
+### ブックの行の高さ（`row-heights`）
+
+```bash
+ibisOffice --export row-heights book.xlsx heights.tsv
+```
+
+各シートの各行の高さを、ポイントで書き出します。ibisOffice がファイルを開いたときの高さです（印刷のための拡大・縮小の前）。出力はタブ区切りで、見出しは `sheet`、`name`、`row`、`height_pt`、`kind` です。1 行に 1 つの行を書きます。シートの番号（1 から）、シート名、行の番号（1 から）、高さ（非表示の行は `0`）、`custom`（ファイルが高さを決めている）または `auto` です。各シートの最後に、`kind` が `default` の行を書きます。シートが持つ最後の行の次の番号と、そこから先のすべての行の高さです。出力先は 2 つ目のファイル名か `--out-file` です。どちらも無ければ標準出力に書きます。
 
 ### SBOM と脆弱性スキャンの比較（`sbom-review`）
 

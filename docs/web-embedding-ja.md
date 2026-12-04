@@ -152,7 +152,7 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 | オプション | 型 | 既定値 | 意味 | 例 |
 |---|---|---|---|---|
-| `locale` | `'ja'` \| `'en'` \| `'auto'` | `'auto'`（ブラウザーの言語） | エディターの表示言語。 | `locale: 'ja'` |
+| `locale` | `'en'` \| `'ja'` \| `'id'` \| `'de'` \| `'es'` \| `'fr'` \| `'it'` \| `'nl'` \| `'pt'` \| `'ru'` \| `'vi'` \| `'tr'` \| `'he'` \| `'ar'` \| `'hi'` \| `'th'` \| `'zh-Hans'` \| `'zh-Hant'` \| `'ko'` \| `'auto'` | `'auto'`（ブラウザーの言語） | エディターの表示言語。ibisOffice の 19 の言語のどれか、または `'auto'`。ページにまだ無い言語は取りに行く（`i18n/<code>.tsv`）。 | `locale: 'ja'` |
 | `theme` | `'light'` \| `'dark'` \| `'auto'` | `'auto'`（OS の設定） | 配色。 | `theme: 'dark'` |
 | `ui.menuBar` | boolean | `true` | メニューバーを出す。 | `ui: { menuBar: false }` |
 | `ui.toolBar` | boolean | `true` | ツールバーを出す。 | `ui: { toolBar: false }` |
@@ -234,6 +234,7 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 | `dirty` | 未保存の変更があるかどうかが変わった。 | `dirty`（boolean） |
 | `documentChanged` | 文書が入れ替わった。 | `source`（`'local'`・`'host'`・`'new'`） |
 | `saved` | 保存が終わった（`saveFile` が `ok` を返した）。 | `trigger`（`'user'`・`'auto'`・`'close'`） |
+| `openFailed` | 渡した文書を開けなかった。 | `name`（渡した名前）、`error`（理由） |
 | `closeRequested` | 「閉じる」が押された（未保存の確認のあと）。ホストの表示を閉じてください。 | |
 | `download` | 「ダウンロード」が押された。 | `name`、`bytes`（今の文書。文書自身の形式） |
 | `error` | 起動や読み込みに失敗した。 | `message` |
@@ -258,6 +259,8 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 | `close=1` | 閉じるを出す（`0`・`false` で出さない）。 |
 | `download=1` | ダウンロードを出す。 |
 | `origin=https://app.example.com` | 親の窓へのメッセージの送り先の origin（iframe のときだけ。下を参照）。 |
+| `open=<url>` | 起動したときに、このアドレスの文書を開く。ブラウザーが取りに行く（別の origin なら、CORS で許可が要る）。ファイル名は、アドレスのパスの最後の部分。取れなければ、エディターは起動せず、理由を出す。`host=1` のときは使わない（`handle.load` を使う）。 |
+| `local=1` | プレイグラウンドのページで選んだファイルを開く。ページはブラウザーの IndexedDB でファイルを渡し（サーバーは通らない）、読んだら消す。`open=` より優先する。`host=1` のときは使わない。 |
 
 JavaScript から渡す場合は、`main.js` より**前**に実行されるスクリプトで：
 

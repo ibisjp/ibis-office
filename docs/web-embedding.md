@@ -152,7 +152,7 @@ The `options` of `attachIframe` (`IbisOfficeOptions`). An item left out takes it
 
 | Option | Type | Default | Meaning | Example |
 |---|---|---|---|---|
-| `locale` | `'ja'` \| `'en'` \| `'auto'` | `'auto'` (the browser's language) | The display language of the editor. | `locale: 'en'` |
+| `locale` | `'en'` \| `'ja'` \| `'id'` \| `'de'` \| `'es'` \| `'fr'` \| `'it'` \| `'nl'` \| `'pt'` \| `'ru'` \| `'vi'` \| `'tr'` \| `'he'` \| `'ar'` \| `'hi'` \| `'th'` \| `'zh-Hans'` \| `'zh-Hant'` \| `'ko'` \| `'auto'` | `'auto'` (the browser's language) | The display language of the editor: one of the 19 languages of ibisOffice, or `'auto'`. A language the page does not hold yet is fetched (`i18n/<code>.tsv`). | `locale: 'en'` |
 | `theme` | `'light'` \| `'dark'` \| `'auto'` | `'auto'` (the OS's) | The colour scheme. | `theme: 'dark'` |
 | `ui.menuBar` | boolean | `true` | Show the menu bar. | `ui: { menuBar: false }` |
 | `ui.toolBar` | boolean | `true` | Show the toolbar. | `ui: { toolBar: false }` |
@@ -234,6 +234,7 @@ The shapes of folders and files in `listFolder` (`HostFolder`, `HostFileEntry`, 
 | `dirty` | Whether there are unsaved changes changed. | `dirty` (boolean) |
 | `documentChanged` | The document was replaced. | `source` (`'local'`, `'host'` or `'new'`) |
 | `saved` | A save finished (your `saveFile` returned `ok`). | `trigger` (`'user'`, `'auto'` or `'close'`) |
+| `openFailed` | A document you gave could not be opened. | `name` (the name it was given), `error` (the reason) |
 | `closeRequested` | The Close button was pressed (after the question about unsaved changes). Close your view. | |
 | `download` | The Download button was pressed. | `name`, `bytes` (the document as it is now, in its own format) |
 | `error` | The editor could not start or load. | `message` |
@@ -258,6 +259,8 @@ From the URL of the editor:
 | `close=1` | Show the Close button (`0` or `false` turns it off). |
 | `download=1` | Show the Download button. |
 | `origin=https://app.example.com` | The origin that messages to the parent window are sent to (iframe only; see below). |
+| `open=<url>` | Open the document at this address when the editor starts. The browser fetches it (another origin must allow it with CORS); the file name is the last part of the address's path. If it cannot be fetched, the editor does not start and says why. Not used with `host=1` (use `handle.load`). |
+| `local=1` | Open the file the playground page picked. The page hands it over through the browser's own IndexedDB (never a server), and it is deleted once read. Wins over `open=`. Not used with `host=1`. |
 
 From JavaScript, in a script that runs **before** `main.js`:
 
