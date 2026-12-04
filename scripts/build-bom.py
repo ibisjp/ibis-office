@@ -24,6 +24,7 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import uuid
 from tempfile import TemporaryDirectory
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
@@ -246,6 +247,8 @@ def check_bom(data, image):
                 raise ValueError(f"dangling reference: {ref}")
     if len(refs) != len(data["components"]) + 1:
         raise ValueError("duplicate bom-ref")
+    if not re.fullmatch(r"urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", data.get("serialNumber", "")):
+        raise ValueError("no serialNumber (actions/attest-sbom refuses a CycloneDX BOM without one)")
     if data["metadata"]["component"]["hashes"][0]["content"] != sha256(image):
         raise ValueError("the hash of the application is not the file's")
 
@@ -292,7 +295,13 @@ def main():
     cbom = inventory(args.platform, args.image, components, edges, scope +
                      " Reviewed OOXML/PDF encryption and OOXML/OFD signatures when present in the Cargo graph.", app_ref)
     args.output.mkdir(parents=True, exist_ok=True)
+    image_hash = sha256(args.image)
     for kind, data in (("sbom", sbom), ("cbom", cbom)):
+        # actions/attest-sbom takes a CycloneDX BOM only with a serialNumber ("Unsupported SBOM format", 0.8.11). The same
+        # file, platform and kind give the same number (UUID v5), so a BOM written again for the same file is the same BOM.
+        serial = "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/ibisjp/ibis-office/{args.platform}/{kind}/{image_hash}"))
+        data = {"bomFormat": data["bomFormat"], "specVersion": data["specVersion"], "serialNumber": serial,
+                **{k: v for k, v in data.items() if k not in ("bomFormat", "specVersion")}}
         path = args.output / f"{args.platform}.{kind}.cdx.json"
         path.write_text(
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
