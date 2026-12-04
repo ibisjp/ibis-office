@@ -95,6 +95,9 @@ export function callTimeoutMs(method, byteLength) {
             return 600000 + Math.ceil(byteLength / (1024 * 1024)) * 2000;
         case 'openFile':
             return 120000;
+        case 'beforeLocalSave':
+            // K0130: the question before a file is downloaded: the design's 60 s, as the others (a host that does not answer in this time has refused).
+            return 60000;
         default:
             return 60000;
     }
@@ -106,14 +109,45 @@ class Session {
     invoke;
     emit;
     scale;
+    invokeStream;
     chains = new Map();
     closed = false;
-    constructor(options, capabilities, invoke, emit, scale) {
+    constructor(options, capabilities, invoke, emit, scale, invokeStream = () => Promise.reject(new Error('no streams'))) {
         this.options = options;
         this.capabilities = capabilities;
         this.invoke = invoke;
         this.emit = emit;
         this.scale = scale;
+        this.invokeStream = invokeStream;
+    }
+    stream(method, params, onEvent) {
+        const controller = new AbortController();
+        let ended = false;
+        const deliver = (event) => {
+            if (ended || controller.signal.aborted || !event || typeof event !== 'object') {
+                return;
+            }
+            if (event.type === 'done' || event.type === 'error') {
+                ended = true;
+            }
+            onEvent(event);
+        };
+        const refuse = (message) => {
+            void Promise.resolve().then(() => deliver({ type: 'error', code: 'unavailable', message }));
+        };
+        if (this.closed) {
+            refuse('ibisOffice: the host is disconnected');
+        }
+        else if (!this.capabilities.includes(method)) {
+            refuse(`ibisOffice: the host has no ${method}`);
+        }
+        else {
+            this.invokeStream(method, params, deliver, controller.signal).then(() => deliver({ type: 'error', code: 'unavailable', message: `ibisOffice: ${method} ended without an answer` }), (error) => deliver({ type: 'error', code: 'unavailable', message: describeError(error) }));
+        }
+        return () => {
+            ended = true;
+            controller.abort();
+        };
     }
     call(method, params, bytes) {
         const previous = this.chains.get(method) ?? Promise.resolve();
@@ -245,7 +279,7 @@ export function installHostLoader(win, search, tuning = {}) {
                 let host = init.host;
                 let onEvent = init.onEvent;
                 let bridge = init.bridge;
-                const capabilities = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'listRecentFiles', 'addRecentFile'].filter((name) => typeof host?.[name] === 'function');
+                const capabilities = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'].filter((name) => typeof host?.[name] === 'function');
                 const invoke = async (method, p, bytes) => {
                     if (method === 'printBegin' || method === 'printCancel') {
                         bridge?.[method]();
@@ -258,8 +292,15 @@ export function installHostLoader(win, search, tuning = {}) {
                     // The bytes go by reference: no copy, and nothing transferred (the same memory of this world).
                     return fn.call(host, bytes ? { ...p, bytes } : p);
                 };
+                const invokeStream = async (method, p, deliver, signal) => {
+                    const fn = host[method];
+                    if (!fn) {
+                        throw new Error(`no such function: ${method}`);
+                    }
+                    return fn.call(host, p.request ?? {}, deliver, signal);
+                };
                 const options = init.options && typeof init.options === 'object' ? init.options : {};
-                current = new Session(options, capabilities, invoke, (event) => { noteDirty(event); onEvent?.(event); }, scale);
+                current = new Session(options, capabilities, invoke, (event) => { noteDirty(event); onEvent?.(event); }, scale, invokeStream);
                 sendError = (message) => onEvent?.({ type: 'error', message });
                 resolveSession(current);
                 if (pendingFailure !== null) {
@@ -306,13 +347,31 @@ export function installHostLoader(win, search, tuning = {}) {
                 // The bytes go with the request, transferred (no copy).
                 port.postMessage({ id, method, params: bytes ? { ...p, bytes } : p }, bytes ? [bytes] : []);
             });
+            const streaming = new Map();
+            const invokeStream = (method, p, deliver, signal) => new Promise((resolve, reject) => {
+                const id = nextId++;
+                waiting.set(id, { resolve, reject });
+                streaming.set(id, deliver);
+                const done = () => void streaming.delete(id);
+                signal.addEventListener('abort', () => {
+                    done();
+                    waiting.delete(id);
+                    try {
+                        port.postMessage({ abort: id });
+                    }
+                    catch {
+                        // A closed port.
+                    }
+                });
+                port.postMessage({ id, method, params: p, stream: true });
+            });
             const capabilities = Array.isArray(data.capabilities) ? data.capabilities.filter((name) => typeof name === 'string') : [];
             const options = data.options && typeof data.options === 'object' ? data.options : {};
             current = new Session(options, capabilities, invoke, (e) => {
                 noteDirty(e);
                 const transfer = e.type === 'download' ? [e.bytes] : [];
                 port.postMessage({ event: e }, transfer);
-            }, scale);
+            }, scale, invokeStream);
             sendError = (message) => port.postMessage({ event: { type: 'error', message } });
             port.onmessage = (message) => {
                 const m = message.data;
@@ -352,8 +411,14 @@ export function installHostLoader(win, search, tuning = {}) {
                     });
                     return;
                 }
+                const piece = m.stream;
+                if (piece !== undefined) {
+                    streaming.get(m.id)?.(piece);
+                    return;
+                }
                 const entry = waiting.get(m.id);
                 if (entry) {
+                    streaming.delete(m.id);
                     waiting.delete(m.id);
                     if (m.error) {
                         entry.reject(new Error(m.error.message));

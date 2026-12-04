@@ -21,7 +21,7 @@ export function mount(container, init) {
 }
 // ---------- The bridge: attachIframe ----------
 /** The names of the functions of `IbisOfficeHost`. */
-export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'listRecentFiles', 'addRecentFile'];
+export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'];
 const PRINT_TAB_URL_LIFETIME_MS = 10 * 60 * 1000;
 function failure(message) {
     return { ok: false, reason: 'other', message };
@@ -225,6 +225,8 @@ async function attachCrossOrigin(iframe, init, officeOrigin, timeoutMs) {
     const pending = new Map();
     let destroyed = false;
     let onEvent = init.onEvent;
+    /** The streams being answered (K0110: `aiStreamChat`), to be aborted by the iframe's `{ abort: id }`. */
+    const streams = new Map();
     const ready = new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new IbisOfficeConnectError('connectTimeout', 'ibisOffice: the iframe did not answer connect in time')), timeoutMs);
         const first = (event) => {
@@ -253,6 +255,10 @@ async function attachCrossOrigin(iframe, init, officeOrigin, timeoutMs) {
         if (!data || typeof data !== 'object') {
             return;
         }
+        if (typeof data.abort === 'number') {
+            streams.get(data.abort)?.abort();
+            return;
+        }
         if (data.event) {
             try {
                 onEvent?.(data.event);
@@ -279,6 +285,24 @@ async function attachCrossOrigin(iframe, init, officeOrigin, timeoutMs) {
             const fn = HOST_METHODS.includes(method) ? host[method] : undefined;
             if (typeof fn !== 'function') {
                 answer(id, { error: { message: `no such function: ${String(data.method)}` } });
+                return;
+            }
+            if (data.stream === true && method === 'aiStreamChat') {
+                // K0110: the events go back over the port as they come (`{ id, stream: event }`); the call ends with `{ id, result }`. An abort comes as `{ abort: id }`.
+                const controller = new AbortController();
+                streams.set(id, controller);
+                const send = (event) => {
+                    if (!destroyed && !controller.signal.aborted) {
+                        port.postMessage({ id, stream: event });
+                    }
+                };
+                Promise.resolve()
+                    .then(() => fn.call(host, data.params?.request ?? {}, send, controller.signal))
+                    .catch((error) => send({ type: 'error', code: 'unavailable', message: describeError(error) }))
+                    .then(() => {
+                    streams.delete(id);
+                    answer(id, { result: { ok: true } });
+                });
                 return;
             }
             Promise.resolve()
