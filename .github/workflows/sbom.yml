@@ -16,7 +16,8 @@ name: SBOM and CBOM of the release files
 # (AppImage, Flatpak) is made by flatpak.yml; the Windows, macOS and Web files are built (and signed) on ibis inc.'s own PCs, so they have
 # a BOM and no build provenance.
 #
-# The jobs hold only the rights they use: writing and checking reads (contents: read); the attestations sign (id-token, attestations) and
+# The jobs hold only the rights they use: downloading the files of a draft needs contents: write and runs nothing else; writing and
+# checking the BOMs reads (contents: read); the attestations sign (id-token, attestations) and
 # write nothing else; attaching writes the release (contents: write) and signs nothing.
 # Every action is pinned to a commit (its version in the comment), and only GitHub's own actions (actions/*) are used:
 # scripts/check-workflow-pins.py checks it.
@@ -31,8 +32,38 @@ on:
 permissions: {}
 
 jobs:
+  # Only a token that can write sees a draft release ("release not found" with contents: read, 0.8.12). This job downloads and does
+  # nothing else: no checkout, no tool from outside, no code of the repository.
+  files:
+    name: Download the release files
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download the release files
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern '*-Windows.zip*' --pattern '*-Windows-arm64.zip*' --pattern '*-macOS.zip*' \
+            --pattern '*-Linux.AppImage*' --pattern '*-Linux-x86_64.flatpak*' --pattern '*-Linux-aarch64.flatpak*' --pattern '*-Web.zip*'
+
+      - name: Keep the release files for the next job
+        timeout-minutes: 20
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
   boms:
     name: Write and check the BOMs
+    needs: files
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -96,16 +127,15 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           "$RUNNER_TEMP/venv/bin/python" -I "$GITHUB_WORKSPACE/bom-writer/scripts/check-bom.py" --self-test --schema "$RUNNER_TEMP/schema"
 
-      - name: Download the release files and check their SHA-256
+      - name: The release files
         timeout-minutes: 20
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-files
+          path: dist
+
+      - name: Check the SHA-256 of the release files
         run: |
-          mkdir -p dist
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist \
-            --pattern '*-Windows.zip*' --pattern '*-Windows-arm64.zip*' --pattern '*-macOS.zip*' \
-            --pattern '*-Linux.AppImage*' --pattern '*-Linux-x86_64.flatpak*' --pattern '*-Linux-aarch64.flatpak*' --pattern '*-Web.zip*'
           ls -l dist
           for sum in dist/*.sha256; do
             (cd dist && sha256sum -c "$(basename "$sum")")
