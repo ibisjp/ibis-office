@@ -347,6 +347,11 @@ CRYPTO_RECORDS = [
     ("ibis-ofd", ("sm2", "sm3"), "crates/ibis-ofd/src/signature.rs",
      "OFD signature value and reference digest verification",
      {"SM2-with-SM3": algorithm("signature", ["verify"]), "SM3": algorithm("hash", ["digest"])}, None),
+    ("ibis-vc", ("p256", "ring"), "crates/ibis-vc/src/sd_jwt.rs",
+     "Verifiable Credentials of a sheet (SD-JWT VC, ISO mdoc, OpenID4VP): issuing and checking ES256 signatures, the digests and salts of "
+     "the claims, HMAC-SHA-256",
+     {"ECDSA-P-256-SHA-256": algorithm("signature", ["keygen", "sign", "verify"], parameters="P-256"),
+      "HMAC-SHA-256": algorithm("mac", ["tag"]), **hashes("SHA-256")}, None),
     ("ibis-office-shell", ("hmac", "sha1", "sha2"), "crates/ibis-office-shell/src/ai/aws.rs",
      "AI assistant: signing of Amazon Bedrock requests (AWS Signature Version 4) and the name of the SSO cache file (SHA-1, not for security)",
      {"HMAC-SHA-256": algorithm("mac", ["tag"]), **hashes("SHA-256", "SHA-1")}, None),

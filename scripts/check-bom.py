@@ -201,16 +201,16 @@ def check_one(path, bom, schema, allowed, platform, kind, context):
     if material and not any(p["name"] == "ibisOffice:source" and re.search(r"[0-9a-f]{40}", p["value"]) for p in material.get("properties", ())):
         errors.append("Material Symbols: no source commit")
     # npm: only the Web file's BOM, all of package-lock.json, scope excluded.
-    npm = {c["name"]: c for c in components if c.get("bom-ref", "").startswith("pkg:npm/")}
+    # By name and version: the lock can hold two versions of a package (string-width 7.2.0 and 8.3.0, 0.8.12).
+    npm = {(c["name"], c.get("version")): c for c in components if c.get("bom-ref", "").startswith("pkg:npm/")}
     if platform == "wasm":
         lock = json.loads(Path("package-lock.json").read_text(encoding="utf-8"))["packages"]
-        want_npm = {k.split("node_modules/")[-1]: v for k, v in lock.items() if k.startswith("node_modules/")}
+        want_npm = {(k.split("node_modules/")[-1], v.get("version")): v for k, v in lock.items() if k.startswith("node_modules/")}
         if set(npm) != set(want_npm):
             errors.append(f"npm: missing {sorted(set(want_npm) - set(npm))}, extra {sorted(set(npm) - set(want_npm))}")
-        for name, c in npm.items():
-            if name in want_npm and (c.get("version") != want_npm[name].get("version") or c.get("scope") != "excluded"
-                                     or c.get("licenses") != [{"expression": want_npm[name].get("license")}]):
-                errors.append(f"npm {name}: version, licence or scope (excluded) is not package-lock.json's")
+        for key, c in npm.items():
+            if key in want_npm and (c.get("scope") != "excluded" or c.get("licenses") != [{"expression": want_npm[key].get("license")}]):
+                errors.append(f"npm {key[0]} {key[1]}: licence or scope (excluded) is not package-lock.json's")
     elif npm:
         errors.append("npm packages in a BOM that is not the Web file's")
     # The crates and their licences, as cargo gives them.
