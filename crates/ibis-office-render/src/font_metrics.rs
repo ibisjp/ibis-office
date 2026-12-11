@@ -91,6 +91,8 @@ pub struct WinRowMetrics {
     pub code_page_range_1: u32,
     /// The VDMX group of the DEFAULT charset for square pixels: (ppem, yMax, yMin) of each row it has.
     pub vdmx: Option<Vec<(u16, i16, i16)>>,
+    /// `head`'s yMax (font units): the top of the box of all the font's glyphs; `None` where it was not read (the table of the typefaces Office ships has not it).
+    pub head_y_max: Option<f64>,
 }
 
 impl WinRowMetrics {
@@ -146,26 +148,6 @@ impl WinRowMetrics {
         (printed > 0 && screen > 0).then(|| f64::from(printed) * 0.12 / (f64::from(screen) * 0.75))
     }
 
-    /// The height of a standard row of this font in Excel for Mac's PDF, in whole points, which is the pitch of the lines of wrapped text (GitHub issue #305): GDI's rule
-    /// (`standard_row_px_from_metrics`, the printer's) at 72 dpi, so one pixel is a point and `ppem` is the size rounded to a point, with the grid line 1, from the file's values
-    /// without the `VDMX` group (Excel for Mac's `tmAscent` and `tmDescent` are `usWinAscent` and `usWinDescent` scaled and rounded: with the group Arial, Times New Roman and
-    /// Georgia come out wrong at 9 to 12 pt). Excel for Mac's PDFs of 11 typefaces at 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28 and 36 pt
-    /// (`test/fixtures/office-truth/2026-11-30-305-mac-line-pitch-result.tsv`): Arial, Calibri, Times New Roman, Century, Georgia, Tahoma and Verdana 84 of 84, メイリオ 12 of 12, ＭＳ ゴシック and
-    /// ＭＳ 明朝 18 of 24 (from 11 pt; at 8, 9 and 10 pt their rows are 1 more than the rule gives, and the reason is not known). 游ゴシック is 3 of 12 (not known: its hhea lineGap is
-    /// a quarter of the em), and `None` here, as for a size under 1 pt.
-    pub fn mac_standard_row_pt(&self, name: &str, size_pt: f64) -> Option<i32> {
-        let ppem = size_pt.round();
-        let name = name.trim();
-        let ms = name.starts_with("ＭＳ") || name.starts_with("MS "); // i18n-ok（書体の名前）
-        let yu = name.starts_with("游") || name.starts_with("Yu "); // i18n-ok（書体の名前）
-        if ppem < 1.0 || yu || (ms && ppem < 11.0) {
-            return None;
-        }
-        let ppem = ppem as u32;
-        let scale = |units: f64| (units * f64::from(ppem) / self.units_per_em + 0.5).floor() as i32;
-        Some(ibis_formats::font_digit::standard_row_pt_mac(scale(self.win_ascent), scale(self.win_descent), self.gdi_external_leading(ppem), ppem as i32, self.code_page_range_1 & (1 << 17) != 0))
-    }
-
     /// GDI's external leading (`TEXTMETRIC.tmExternalLeading`) in ems: `hhea` ascender − descender + lineGap − `usWinAscent` − `usWinDescent`, never negative. The one formula
     /// Excel's turned text and furigana (`xlsx::sheet_view`) and Word's lines of Latin typefaces (`office_external_leading`) use.
     pub fn external_leading(&self) -> f32 {
@@ -184,21 +166,6 @@ impl WinRowMetrics {
     pub fn gdi_external_leading_px(&self, ppem: f64) -> f64 {
         (f64::from(self.external_leading()) * ppem).round()
     }
-
-    /// What a turned line's box is thicker than the line by, per side, beyond the fixed part (GitHub issue #189, Excel's EMF and PDF of 99 typeface and size
-    /// pairs: the box is `tmHeight + 2 S` thick, and `S` is 0.5 pt plus this): half of the external leading and half of how far the ascent passes the em, in
-    /// pixels at `ppem` (rms 0.51 px over the 99 pairs, the measurement's own quantum; the fixed 0.5 pt is not here: it is a measured constant of
-    /// `docs/rule/implimentationRule.md`, "測った係数を使ってよい例外", placed in `xlsx::sheet_view`).
-    pub fn rotated_box_margin_px(&self, ppem: f64) -> f64 {
-        rotated_box_margin_px_em(f64::from(self.external_leading()), self.win_ascent / self.units_per_em, ppem)
-    }
-}
-
-/// `WinRowMetrics::rotated_box_margin_px` from the two values in ems (`external_leading()` and `usWinAscent / unitsPerEm`), as a font's cached metrics hold them:
-/// `½ × (tmExternalLeading + max(0, tmAscent − ppem))`, each of the two GDI values rounded to a pixel at `ppem`.
-pub fn rotated_box_margin_px_em(external_leading_em: f64, win_ascent_em: f64, ppem: f64) -> f64 {
-    let (leading, ascent) = ((external_leading_em * ppem).round(), (win_ascent_em * ppem).round());
-    0.5 * (leading + (ascent - ppem).max(0.0))
 }
 
 pub(crate) fn font_file_win_row_metrics(data: &[u8], index: u32) -> Option<WinRowMetrics> {
@@ -243,7 +210,8 @@ pub(crate) fn font_file_win_row_metrics(data: &[u8], index: u32) -> Option<WinRo
         let rows = u16_at(group)? as usize;
         (0..rows).map(|i| Some((u16_at(group + 4 + 6 * i)?, i16_at(group + 6 + 6 * i)?, i16_at(group + 8 + 6 * i)?))).collect::<Option<Vec<_>>>()
     });
-    (units_per_em > 0.0).then_some(WinRowMetrics { win_ascent, win_descent, hhea_ascent, hhea_descent, hhea_line_gap, units_per_em, y_subscript_size, y_superscript_size, y_subscript_offset, y_superscript_offset, code_page_range_1, vdmx })
+    let head_y_max = find(b"head").and_then(|h| i16_at(h + 42)).map(f64::from);
+    (units_per_em > 0.0).then_some(WinRowMetrics { win_ascent, win_descent, hhea_ascent, hhea_descent, hhea_line_gap, units_per_em, y_subscript_size, y_superscript_size, y_subscript_offset, y_superscript_offset, code_page_range_1, vdmx, head_y_max })
 }
 
 /// The Windows metrics of the typefaces Office ships, for a PC that has not the typefaces: the table `data/office-font-metrics.bin` (format in `data/office-font-metrics.md`,
@@ -252,6 +220,10 @@ static OFFICE_FONT_METRICS: &[u8] = include_bytes!("../data/office-font-metrics.
 
 /// Lets Windows GDI's row measure (`ibis_formats::font_digit`) take the table's values for a typeface this PC does not have where GDI answers another face (GitHub issue #364: Aptos).
 pub fn install_missing_face_metrics() {
+    // GDI's digits and its family of a face, for the column widths and the typeface of the characters a font has not, where GDI is not there (GitHub issue #364).
+    ibis_formats::font_digit::set_office_digit(office_digit);
+    ibis_formats::font_digit::set_face_class(face_class);
+    ibis_formats::font_digit::set_face_metrics(face_gdi_metrics);
     ibis_formats::font_digit::set_missing_face_metrics(|name, ppem| {
         let m = office_font_face(name, false, false)?;
         let ppem = u32::try_from(ppem).ok()?;
@@ -260,58 +232,143 @@ pub fn install_missing_face_metrics() {
     });
 }
 
+/// The values Excel for Windows' rows of the typeface `name` follow, where `file` reads the installed typeface's file (`Resources::win_row_metrics`, or `metafile_fonts::face_file`):
+/// the file, or else the Windows values of the table of the typefaces Office ships (`office_font_face`, and `japanese_row_values` for メイリオ and ＭＳ ゴシック・ＭＳ 明朝) for one this PC
+/// does not have (Aptos, a cloud font; GitHub issue #364). 游ゴシック and 游明朝 (游 UI ...) are the table's where Excel's GDI is not there: macOS' own YuGothic is not Microsoft's (other
+/// metrics: its rows come out 16.5 and 24 pt where Excel's are 18.75), and the rows were 27 screen pixels a line where Excel's are 25 (GitHub issue #364, `wrap-row-height.xlsx` printed
+/// 19.92 pt a line on macOS, 18.48 in Excel). The one rule of the choice: the fit of a row (`Resources::excel_row_metrics`) and GDI's text metrics where GDI is not there
+/// (`face_gdi_metrics`: the pitch of wrapped lines and the printed baselines, GitHub issue #364 T25).
+pub fn excel_row_metrics_by<M: From<WinRowMetrics>>(name: &str, file: impl FnOnce() -> Option<M>) -> Option<M> {
+    let name = name.trim();
+    let table = || office_font_face(name, false, false).or_else(|| japanese_row_values(name)).map(M::from);
+    if !ibis_formats::font_digit::gdi_available() && (name.starts_with("游") || name.starts_with("Yu ")) { // i18n-ok（書体の名前）
+        return table();
+    }
+    file().or_else(table)
+}
+
+/// GDI's `(tmAscent, tmDescent, tmExternalLeading, has the Japanese code page)` of `name`'s face (`bold`) at an em of `ppem` pixels from the typeface's tables, where GDI is not there
+/// (`ibis_formats::font_digit::set_face_metrics`, GitHub issue #364 T25): the values `excel_row_metrics_by` chooses for the rows (the table's bold face where the table has it: GDI's
+/// metrics of the bold face differ, Arial 11 pt on the printer 118 pixels bold, 114 regular).
+fn face_gdi_metrics(name: &str, ppem: i32, bold: bool) -> Option<(i32, i32, i32, bool)> {
+    let ppem = u32::try_from(ppem).ok()?;
+    let bold_face = bold.then(|| office_font_face(name.trim(), true, false)).flatten();
+    let m = bold_face.or_else(|| excel_row_metrics_by(name, || crate::metafile_fonts::face_file(name).and_then(|(data, index)| font_file_win_row_metrics(&data, index))))?;
+    let (ascent, descent) = m.gdi_ascent_descent(ppem);
+    Some((ascent, descent, m.gdi_external_leading(ppem), m.code_page_range_1 & (1 << 17) != 0))
+}
+
 /// How many ppem rows (8 to 254) a face of the table has for its VDMX group.
 const OFFICE_ROWS: usize = 247;
-const OFFICE_RECORD: usize = 36;
+/// The bytes of a face's record: version 1 of the table 36, version 2 44 (the digits' advance at 36, GDI's digit row at 38, PANOSE at 40).
+const fn office_record(version: u32) -> usize {
+    if version >= 2 { 44 } else { 36 }
+}
 
 /// `name`'s face of the table of the typefaces Office ships (`bold`, `italic`), as the metrics of a file. `None` for a typeface the table does not have, or a table of another version.
 pub fn office_font_face(name: &str, bold: bool, italic: bool) -> Option<WinRowMetrics> {
     office_font_face_in(OFFICE_FONT_METRICS, name, bold, italic)
 }
 
-fn office_font_face_in(data: &[u8], name: &str, bold: bool, italic: bool) -> Option<WinRowMetrics> {
+/// `name`'s regular face's digits from the table of the typefaces Office ships, what Excel's column widths count in (`ibis_formats::font_digit::max_digit_px` where GDI is not
+/// there, GitHub issue #364): GDI's widest digit at `ppem` (8 to 254) where the table has the row of the face, and `(unitsPerEm, the widest digit advance)` in font units.
+/// `None` for a typeface the table does not have, a face whose file had no digits, or a table of version 1.
+pub fn office_digit(name: &str, ppem: u32) -> Option<(Option<u32>, f64, f64)> {
+    office_digit_in(OFFICE_FONT_METRICS, name, ppem)
+}
+
+fn office_digit_in(data: &[u8], name: &str, ppem: u32) -> Option<(Option<u32>, f64, f64)> {
     let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
-    let i16_at = |at: usize| u16_at(at).map(|v| v as i16);
-    let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
-    if data.get(..4)? != b"IBFM" || u32_at(4)? != 1 {
+    let (version, at) = office_record_at(data, name, false, false)?;
+    let (advance, row) = (u16_at(at + 36)?, u16_at(at + 38)?);
+    if version < 2 || advance == 0 {
         return None;
     }
-    let (count, index, strings, rows) = (u32_at(8)? as usize, u32_at(12)? as usize, u32_at(16)? as usize, u32_at(24)? as usize);
-    let key = name.trim().to_lowercase();
+    let digits = data.get(32..36).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize)?;
+    let gdi = (row != u16::MAX && (8..8 + OFFICE_ROWS as u32).contains(&ppem))
+        .then(|| data.get(digits + usize::from(row) * OFFICE_ROWS + (ppem - 8) as usize).map(|&px| u32::from(px)))
+        .flatten();
+    Some((gdi, f64::from(u16_at(at + 8)?), f64::from(advance)))
+}
+
+/// What GDI files `name`'s family by (`ibis_formats::font_digit::gdi_family_is_swiss_by_class`): OS/2's PANOSE bFamilyType, bSerifStyle and bProportion and `ulCodePageRange1`,
+/// from the face's file where this PC has the typeface (`metafile_fonts::face_file`), else from the table of the typefaces Office ships (version 2). `None` for neither.
+pub fn face_class(name: &str) -> Option<(u8, u8, u8, u32)> {
+    if let Some(class) = crate::metafile_fonts::face_file(name).and_then(|(data, index)| font_file_face_class(&data, index)) {
+        return Some(class);
+    }
+    let data = OFFICE_FONT_METRICS;
+    let (version, at) = office_record_at(data, name, false, false)?;
+    let code_pages = data.get(at + 28..at + 32).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))?;
+    let panose = data.get(at + 40..at + 43)?;
+    (version >= 2 && panose != [0, 0, 0]).then(|| (panose[0], panose[1], panose[2], code_pages))
+}
+
+/// The table `tag` of the face `index` of a font file (a collection or a single face).
+fn sfnt_table<'a>(data: &'a [u8], index: u32, tag: &[u8; 4]) -> Option<&'a [u8]> {
+    let u16_at = |at: usize| -> Option<u16> { Some(u16::from_be_bytes([*data.get(at)?, *data.get(at + 1)?])) };
+    let u32_at = |at: usize| -> Option<usize> { Some(u32::from_be_bytes([*data.get(at)?, *data.get(at + 1)?, *data.get(at + 2)?, *data.get(at + 3)?]) as usize) };
+    let offset = if data.starts_with(b"ttcf") {
+        if index as usize >= u32_at(8)? {
+            return None;
+        }
+        u32_at(12 + 4 * index as usize)?
+    } else {
+        0
+    };
+    (0..usize::from(u16_at(offset + 4)?)).find_map(|i| {
+        let record = offset + 12 + 16 * i;
+        (data.get(record..record + 4)? == tag).then(|| data.get(u32_at(record + 8)?..u32_at(record + 8)? + u32_at(record + 12)?)).flatten()
+    })
+}
+
+/// `face_class` from a face's file (`index` in a collection).
+pub fn font_file_face_class(data: &[u8], index: u32) -> Option<(u8, u8, u8, u32)> {
+    let os2 = sfnt_table(data, index, b"OS/2")?;
+    let version = u16::from_be_bytes([*os2.get(0)?, *os2.get(1)?]);
+    let code_pages = if version >= 1 { u32::from_be_bytes(os2.get(78..82)?.try_into().ok()?) } else { 0 };
+    Some((*os2.get(32)?, *os2.get(33)?, *os2.get(35)?, code_pages))
+}
+
+/// The name the table files an Office typeface by: its family name on a Japanese Windows (the script writes the names GDI gives), so the English name of a Japanese typeface,
+/// which the files and Excel for Mac write (`Yu Gothic` in a workbook, `MS Gothic` as Excel's typeface for the kana a Latin font lacks), is turned into it. Without it a 游ゴシック
+/// workbook written as `Yu Gothic` had no row from the table where GDI is not there (GitHub issue #104 T43 on the Mac, after #364 T25).
+fn office_table_name(name: &str) -> &str {
+    match name.trim() {
+        "Yu Gothic" => "游ゴシック",
+        "Yu Mincho" => "游明朝",
+        "Meiryo" => "メイリオ",
+        "MS Gothic" => "ＭＳ ゴシック",
+        "MS Mincho" => "ＭＳ 明朝",
+        "MS PGothic" => "ＭＳ Ｐゴシック",
+        "MS PMincho" => "ＭＳ Ｐ明朝",
+        "BIZ UDGothic" => "BIZ UDゴシック",
+        "BIZ UDPGothic" => "BIZ UDPゴシック",
+        other => other,
+    }
+}
+
+/// The table's version and the place of `name`'s face's record (`bold`, `italic`); `None` where it has no such face or is not a table of version 1 or 2.
+fn office_record_at(data: &[u8], name: &str, bold: bool, italic: bool) -> Option<(u32, usize)> {
+    let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
+    let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    let version = u32_at(4)?;
+    if data.get(..4)? != b"IBFM" || !(1..=2).contains(&version) {
+        return None;
+    }
+    let (count, index, strings) = (u32_at(8)? as usize, u32_at(12)? as usize, u32_at(16)? as usize);
+    let key = office_table_name(name).to_lowercase();
     let flags = u8::from(bold) | (u8::from(italic) << 1);
     // The records are sorted by name, then by the flags: a binary search.
     let (mut lo, mut hi) = (0usize, count);
     while lo < hi {
         let mid = (lo + hi) / 2;
-        let at = index + mid * OFFICE_RECORD;
+        let at = index + mid * office_record(version);
         let (name_at, name_len) = (u32_at(at)? as usize, u16_at(at + 4)? as usize);
         let record_name = data.get(strings + name_at..strings + name_at + name_len)?;
         let record_flags = *data.get(at + 6)? & 3;
         match (record_name.cmp(key.as_bytes()), record_flags.cmp(&flags)) {
-            (std::cmp::Ordering::Equal, std::cmp::Ordering::Equal) => {
-                let row_at = u32_at(at + 32)?;
-                let vdmx = (row_at != u32::MAX).then(|| {
-                    let first = rows + row_at as usize * OFFICE_ROWS * 4;
-                    (0..OFFICE_ROWS).filter_map(|i| {
-                        let (y_max, y_min) = (i16_at(first + 4 * i)?, i16_at(first + 4 * i + 2)?);
-                        ((y_max, y_min) != (0, 0)).then_some((8 + i as u16, y_max, y_min))
-                    }).collect::<Vec<_>>()
-                });
-                return Some(WinRowMetrics {
-                    win_ascent: f64::from(u16_at(at + 10)?),
-                    win_descent: f64::from(u16_at(at + 12)?),
-                    hhea_ascent: f64::from(i16_at(at + 14)?),
-                    hhea_descent: f64::from(i16_at(at + 16)?),
-                    hhea_line_gap: f64::from(i16_at(at + 18)?),
-                    units_per_em: f64::from(u16_at(at + 8)?),
-                    y_subscript_size: f64::from(i16_at(at + 20)?),
-                    y_subscript_offset: f64::from(i16_at(at + 22)?),
-                    y_superscript_size: f64::from(i16_at(at + 24)?),
-                    y_superscript_offset: f64::from(i16_at(at + 26)?),
-                    code_page_range_1: u32_at(at + 28)?,
-                    vdmx,
-                });
-            }
+            (std::cmp::Ordering::Equal, std::cmp::Ordering::Equal) => return Some((version, at)),
             (std::cmp::Ordering::Less, _) | (std::cmp::Ordering::Equal, std::cmp::Ordering::Less) => lo = mid + 1,
             _ => hi = mid,
         }
@@ -319,9 +376,40 @@ fn office_font_face_in(data: &[u8], name: &str, bold: bool, italic: bool) -> Opt
     None
 }
 
+fn office_font_face_in(data: &[u8], name: &str, bold: bool, italic: bool) -> Option<WinRowMetrics> {
+    let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
+    let i16_at = |at: usize| u16_at(at).map(|v| v as i16);
+    let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    let rows = u32_at(24)? as usize;
+    let (_, at) = office_record_at(data, name, bold, italic)?;
+    let row_at = u32_at(at + 32)?;
+    let vdmx = (row_at != u32::MAX).then(|| {
+        let first = rows + row_at as usize * OFFICE_ROWS * 4;
+        (0..OFFICE_ROWS).filter_map(|i| {
+            let (y_max, y_min) = (i16_at(first + 4 * i)?, i16_at(first + 4 * i + 2)?);
+            ((y_max, y_min) != (0, 0)).then_some((8 + i as u16, y_max, y_min))
+        }).collect::<Vec<_>>()
+    });
+    Some(WinRowMetrics {
+        win_ascent: f64::from(u16_at(at + 10)?),
+        win_descent: f64::from(u16_at(at + 12)?),
+        hhea_ascent: f64::from(i16_at(at + 14)?),
+        hhea_descent: f64::from(i16_at(at + 16)?),
+        hhea_line_gap: f64::from(i16_at(at + 18)?),
+        units_per_em: f64::from(u16_at(at + 8)?),
+        y_subscript_size: f64::from(i16_at(at + 20)?),
+        y_subscript_offset: f64::from(i16_at(at + 22)?),
+        y_superscript_size: f64::from(i16_at(at + 24)?),
+        y_superscript_offset: f64::from(i16_at(at + 26)?),
+        code_page_range_1: u32_at(at + 28)?,
+        vdmx,
+        head_y_max: None,
+    })
+}
+
 /// The Windows values of the Japanese typefaces that `office_font_face` does not have and a Mac has only in Office's own folder: メイリオ (Meiryo) and ＭＳ ゴシック / ＭＳ 明朝, read from
 /// `meiryo.ttc` and `msgothic.ttc` / `msmincho.ttc` (head, hhea and OS/2 of the first face; the Mac's copies in Excel's `DFonts` have the same values:
-/// `test/fixtures/office-truth/2026-11-30-305-mac-line-pitch-result.tsv`). Only what `mac_standard_row_pt` reads is set. `None` for another name.
+/// `test/fixtures/office-truth/2026-11-30-305-mac-line-pitch-result.tsv`). Only these values are set (no `VDMX` group: GDI's ascent and descent are `usWinAscent` and `usWinDescent` scaled). `None` for another name.
 pub fn japanese_row_values(name: &str) -> Option<WinRowMetrics> {
     let n = name.trim();
     // (unitsPerEm, usWinAscent, usWinDescent, hhea ascender, hhea descender, hhea lineGap)
@@ -345,6 +433,8 @@ pub fn japanese_row_values(name: &str) -> Option<WinRowMetrics> {
         y_superscript_offset: 0.0,
         code_page_range_1: 1 << 17,
         vdmx: None,
+        // メイリオ's and ＭＳ 明朝's glyphs reach their win ascent (the files' `head` yMax 2171 and 220).
+        head_y_max: Some(wa),
     })
 }
 
@@ -374,6 +464,30 @@ pub(crate) fn font_file_has_japanese(data: &[u8], index: u32) -> bool {
         Some(u32_at(os2 + 78)? & (1 << 17) != 0)
     };
     read().unwrap_or(false)
+}
+
+/// The pixels to the em (`ppemY`) of the bitmap strikes of the font in `data` (the `index`th of a collection): the sizes of its `EBLC` table, at which GDI draws its glyphs
+/// from bitmaps (ＭＳ ゴシック: 7 to 22; Calibri: 12 to 19, only for some glyphs); empty where it has none.
+pub(crate) fn font_file_bitmap_ppems(data: &[u8], index: u32) -> Vec<u8> {
+    let u16_at = |at: usize| -> Option<u16> { Some(u16::from_be_bytes([*data.get(at)?, *data.get(at + 1)?])) };
+    let u32_at = |at: usize| -> Option<u32> { Some(u32::from_be_bytes([*data.get(at)?, *data.get(at + 1)?, *data.get(at + 2)?, *data.get(at + 3)?])) };
+    let find = || -> Option<Vec<u8>> {
+        let offset = if data.starts_with(b"ttcf") {
+            if index >= u32_at(8)? {
+                return None;
+            }
+            u32_at(12 + 4 * index as usize)? as usize
+        } else {
+            0
+        };
+        let tables = u16_at(offset + 4)? as usize;
+        let record = (0..tables).map(|i| offset + 12 + 16 * i).find(|&at| data.get(at..at + 4) == Some(&b"EBLC"[..]))?;
+        let eblc = u32_at(record + 8)? as usize;
+        // EBLC: version (4 bytes), numSizes (4), then the BitmapSize records of 48 bytes, `ppemY` at 45 of each.
+        let sizes = u32_at(eblc + 4)? as usize;
+        (0..sizes).map(|i| data.get(eblc + 8 + 48 * i + 45).copied()).collect()
+    };
+    find().unwrap_or_default()
 }
 
 /// What Word draws a run's underline and strike from in a font's file, in ems (GitHub issue #192, Word's XPS of ＭＳ 明朝, メイリオ, 游明朝, Arial and 250 more).
@@ -519,11 +633,22 @@ pub fn office_metrics(name: &str) -> Option<(f32, f32)> {
         _ if starts(&["游ゴシック", "Yu Gothic", "YuGothic"]) => (0.9849, 0.3022), // i18n-ok（フォント名の照合に使う語（フォント名そのもの）。訳さない）
         _ if starts(&["游明朝", "Yu Mincho", "YuMincho"]) => (0.9951, 0.292), // i18n-ok（フォント名の照合に使う語（フォント名そのもの）。訳さない）
         // BIZ UDゴシック・BIZ UDPゴシック・BIZ UD明朝・BIZ UDP明朝 (Windows 11's files, 2048 units to the em: usWinAscent 1802, usWinDescent 246; Word's XPS, GitHub issue #179).
+        // "BIZ UDMincho" is not a name any Windows PC lists (its family is "BIZ UDMincho Medium"): Word 16 for Windows finds no typeface and draws the Latin letters with Cambria and the Hangul with Batang,
+        // as it does for HCR Batang (`test/fixtures/office-truth/2026-12-05-297-windows-word-hangul-fallback.tsv`: lh297w-fb-bizudmincho).
+        "BIZ UDMincho" => (0.9502, 0.2222),
         _ if starts(&["BIZ UD"]) => (0.8799, 0.1201),
+        // The Korean typefaces of Office whose file is Gulim's (gulim.ttc: Gulim, Dotum; batang.ttc: Batang, Gungsuh, and their fixed-width Che), 1024 units to the em: usWinAscent 879, usWinDescent 145.
+        _ if starts(&["Gulim", "Dotum", "Batang", "Gungsuh", "굴림", "돋움", "바탕", "궁서"]) => (879.0 / 1024.0, 145.0 / 1024.0),
+        // Malgun Gothic (malgun.ttf, malgunbd.ttf, malgunsl.ttf: the same three numbers, 2048 units to the em): usWinAscent 2229, usWinDescent 495, hhea 2229/-495/0, no line gap.
+        // Word's line of 26 pt Hangul is 34.58 pt = 26 x (2229 + 495) / 2048 (Word 365's PDF, GitHub issue #297), the Windows height and nothing added.
+        _ if starts(&["Malgun Gothic", "맑은 고딕"]) => (2229.0 / 2048.0, 495.0 / 2048.0),
         "メイリオ" | "Meiryo" => (1.0601, 0.4399), // i18n-ok（フォント名の照合に使う語（フォント名そのもの）。訳さない）
         _ if starts(&["Meiryo UI"]) => (1.0601, 0.21),
         _ if starts(&["Calibri", "Carlito", "Candara", "Corbel", "Constantia"]) => (0.9521, 0.2686),
         "Cambria" => (0.9502, 0.2222),
+        // Hancom's HCR Batang and HCR Dotum are not on a PC with Office: Word 16 for Windows draws the Latin letters of HCR Batang with Cambria (the PDF's fonts; its lines are 1.172 em, Cambria's, 12.30 pt
+        // at 10.5 pt, `lh297w-latin-hcrbatang`), and its Hangul with Batang. HCR Dotum is taken the same (its Latin letters were not measured).
+        _ if starts(&["HCR Batang", "HCR Dotum", "HCR 바탕", "HCR 돋움"]) => (0.9502, 0.2222), // i18n-ok（フォント名の照合に使う語（フォント名そのもの）。訳さない）
         "Arial" => (0.9053, 0.2119),
         "Arial Unicode MS" => (1.0688, 0.2368),
         "Times New Roman" => (0.8911, 0.2163),
@@ -531,6 +656,12 @@ pub fn office_metrics(name: &str) -> Option<(f32, f32)> {
         "Century Gothic" => (0.9712, 0.2202),
         "Consolas" => (0.9199, 0.251),
         "Verdana" => (1.0054, 0.21),
+        // usWinAscent and usWinDescent of the Windows 11 files (`test/fixtures/office-truth/2026-12-05-297-windows-font-metrics.tsv`, 2048 units to the em): Segoe UI and Segoe UI Symbol 2210 / 514
+        // (a 10.5 pt line of Segoe UI is 13.95 pt in Word), Georgia 1878 / 449, Tahoma 2049 / 423, Courier New 1705 / 615.
+        "Segoe UI" | "Segoe UI Symbol" => (2210.0 / 2048.0, 514.0 / 2048.0),
+        "Georgia" => (1878.0 / 2048.0, 449.0 / 2048.0),
+        "Tahoma" => (2049.0 / 2048.0, 423.0 / 2048.0),
+        "Courier New" => (1705.0 / 2048.0, 615.0 / 2048.0),
         _ if starts(&["Aptos"]) => (0.939, 0.2817),
         _ if starts(&["Hiragino Sans", "Hiragino Kaku Gothic", "ヒラギノ角ゴ"]) => (1.0, 0.234), // i18n-ok（フォント名の照合に使う語（フォント名そのもの）。訳さない）
         _ => return None,
@@ -553,7 +684,7 @@ pub fn office_external_leading(name: &str) -> Option<f32> {
         "Calibri" | "Verdana" | "Tahoma" | "Cambria" | "Courier New" | "Georgia" => return Some(0.0),
         _ => return None,
     };
-    Some(WinRowMetrics { win_ascent: win_a, win_descent: win_d, hhea_ascent: hhea_a, hhea_descent: hhea_d, hhea_line_gap: gap, units_per_em: 2048.0, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: None }.external_leading())
+    Some(WinRowMetrics { win_ascent: win_a, win_descent: win_d, hhea_ascent: hhea_a, hhea_descent: hhea_d, hhea_line_gap: gap, units_per_em: 2048.0, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: None, head_y_max: None }.external_leading())
 }
 
 /// The `OS/2` `sTypoAscender` (in ems) of the typefaces Office ships that Word's `rightVertical` ruby (the ruby's characters stacked at the base's right) places its box by:
@@ -824,6 +955,14 @@ pub fn meiryo_face(name: &str) -> Option<bool> {
     }
 }
 
+/// The advance (in em) of `c` in a Korean typeface of Office (Malgun Gothic, Gulim, Dotum, Batang, Gungsuh, HCR Dotum, HCR Batang, by `name`, the typeface the document names, in English or Korean, with or
+/// without a weight word), for `c` a Hangul syllable or jamo: 1 em in every one of them (Word's PDFs of the 12 probe files of #297: `종이상자` 80.16 pt at 20 pt, whichever typeface Word drew with; `malgun.ttf`'s
+/// `hmtx` has 2048 of 2048 for the syllables, the jamo and the circled ones), `None` for anything else (Latin letters, digits and spaces are the typeface's own: the stand-in's advance is used). The one rule of the
+/// layout of the three formats for the Hangul of these typefaces, whether the PC has the typeface or draws another one for it.
+pub fn korean_office_advance_em(name: &str, c: char) -> Option<f32> {
+    crate::fallback_widths::korean_office_table(name)?.advance(c)
+}
+
 /// The advance (in em) that Meiryo (`ui` false) or Meiryo UI gives `c` in its font file (the bold face when `bold`), for the PC that lacks the typeface; `None` for a character it lacks.
 pub fn meiryo_advance_em(ui: bool, bold: bool, c: char) -> Option<f32> {
     use std::sync::OnceLock;
@@ -867,6 +1006,58 @@ pub fn meiryo_advance_em(ui: bool, bold: bool, c: char) -> Option<f32> {
         out
     });
     let (table, upem) = &tables[usize::from(ui) + 2 * usize::from(bold)];
+    let u = c as u32;
+    let i = table.partition_point(|r| r.0 <= u);
+    i.checked_sub(1).map(|i| table[i]).filter(|r| u <= r.1).map(|r| f32::from(r.2) / upem)
+}
+
+/// The advance of Malgun Gothic and Malgun Gothic Bold for each character, the font files' hmtx (BMP, units per em 2048): the same shape as `MEIRYO_ADVANCE_TSV`
+/// (sections `@font <Malgun Gothic|Malgun Gothic Bold> <upem>`). Made from Windows 11's `malgun.ttf` and `malgunbd.ttf` (Version 6.69) by
+/// `scripts/gen-malgun-advance.py`: every Hangul syllable and jamo is 1 em, as Word sets the Hangul of Office's Korean typefaces (#297,
+/// `tasks/doc/test-design/297.md` 2). For the PC that lacks the typeface. Data, not edited by hand.
+const MALGUN_ADVANCE_TSV: &str = include_str!("malgun_advance.tsv");
+
+/// The advance (in em) that Malgun Gothic (the bold face when `bold`) gives `c` in its font file, for the PC that lacks the typeface; `None` for a character it lacks.
+pub fn malgun_gothic_advance_em(bold: bool, c: char) -> Option<f32> {
+    use std::sync::OnceLock;
+    type Table = Vec<(u32, u32, u16)>;
+    static TABLES: OnceLock<[(Table, f32); 2]> = OnceLock::new();
+    let tables = TABLES.get_or_init(|| {
+        let mut out: [(Table, f32); 2] = [(Vec::new(), 2048.0), (Vec::new(), 2048.0)];
+        let mut at = None;
+        for line in MALGUN_ADVANCE_TSV.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()) {
+            let mut f = line.split('\t');
+            let head = f.next().unwrap_or("");
+            if head == "@font" {
+                at = match f.next().unwrap_or("") {
+                    "Malgun Gothic" => Some(0),
+                    "Malgun Gothic Bold" => Some(1),
+                    _ => None,
+                };
+                if let (Some(i), Some(u)) = (at, f.next().and_then(|u| u.parse::<f32>().ok())) {
+                    out[i].1 = u;
+                }
+                continue;
+            }
+            let Some(i) = at else { continue };
+            let adv = match f.next() {
+                None => out[i].1 as u16,
+                Some(a) => match a.parse::<u16>() {
+                    Ok(a) => a,
+                    Err(_) => continue,
+                },
+            };
+            let (a, b) = head.split_once('-').unwrap_or((head, head));
+            if let (Ok(a), Ok(b)) = (u32::from_str_radix(a, 16), u32::from_str_radix(b, 16)) {
+                out[i].0.push((a, b, adv));
+            }
+        }
+        for t in &mut out {
+            t.0.sort_unstable_by_key(|r| r.0);
+        }
+        out
+    });
+    let (table, upem) = &tables[usize::from(bold)];
     let u = c as u32;
     let i = table.partition_point(|r| r.0 <= u);
     i.checked_sub(1).map(|i| table[i]).filter(|r| u <= r.1).map(|r| f32::from(r.2) / upem)
@@ -1087,32 +1278,6 @@ mod standard_row_tests {
 
 #[cfg(test)]
 mod tests {
-    use super::WinRowMetrics;
-
-    /// GitHub issue #189: the typeface-dependent part of the turned line's box margin, against Excel's measured S minus its fixed 0.5 pt (4.17 px at 600 dpi).
-    #[test]
-    fn rotated_box_margin_follows_external_leading_and_ascent_excess() {
-        let font = |win_ascent: f64, win_descent: f64, hhea_ascent: f64, hhea_descent: f64, gap: f64, upm: f64| WinRowMetrics {
-            // `hhea`'s descender is negative, as in the file.
-            win_ascent, win_descent, hhea_ascent, hhea_descent: -hhea_descent, hhea_line_gap: gap, units_per_em: upm,
-            y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: None,
-        };
-        // (typeface, Excel's measured S at 9, 10.5 and 14 pt: 75, 88 and 117 px)
-        let cases = [
-            ("游ゴシック", font(2017.0, 619.0, 1802.0, 455.0, 1024.0, 2048.0), [15.3, 17.3, 20.9]),
-            ("Arial", font(1854.0, 434.0, 1854.0, 434.0, 67.0, 2048.0), [5.08, 5.37, 5.95]),
-            ("Times New Roman", font(1825.0, 443.0, 1825.0, 443.0, 87.0, 2048.0), [5.7, 6.2, 6.2]),
-            ("Meiryo UI", font(2171.0, 430.0, 2171.0, 430.0, 0.0, 2048.0), [6.2, 6.7, 7.7]),
-            ("ＭＳ 明朝", font(220.0, 36.0, 220.0, 36.0, 0.0, 256.0), [4.7, 5.2, 4.7]),
-        ];
-        for (name, metrics, measured) in cases {
-            for (ppem, measured) in [75.0, 88.0, 117.0].into_iter().zip(measured) {
-                let s = 4.17 + metrics.rotated_box_margin_px(ppem);
-                assert!((s - measured).abs() < 2.0,  "{name} at {ppem} px: {s} against {measured}");
-            }
-        }
-    }
-
     #[test]
     fn century_advances_are_the_font_file() {
         // Word's PDF, 10 pt: TOE 21.70 pt (hmtx 4438 units), SFR 20.14 pt (4135 units).
@@ -1172,7 +1337,7 @@ mod tests {
 
     #[test]
     fn japanese_without_script_offsets_is_cp932_with_offset_zero_or_ascent() {
-        let m = |cp: u32, offset: f64| WinRowMetrics { win_ascent: 220.0, win_descent: 36.0, hhea_ascent: 220.0, hhea_descent: -36.0, hhea_line_gap: 0.0, units_per_em: 256.0, y_subscript_size: 128.0, y_superscript_size: 128.0, y_subscript_offset: 92.0, y_superscript_offset: offset, code_page_range_1: cp, vdmx: None };
+        let m = |cp: u32, offset: f64| WinRowMetrics { win_ascent: 220.0, win_descent: 36.0, hhea_ascent: 220.0, hhea_descent: -36.0, hhea_line_gap: 0.0, units_per_em: 256.0, y_subscript_size: 128.0, y_superscript_size: 128.0, y_subscript_offset: 92.0, y_superscript_offset: offset, code_page_range_1: cp, vdmx: None, head_y_max: None };
         assert!(m(1 << 17, 220.0).japanese_without_script_offsets()); // ＭＳ 明朝: the ascent
         assert!(m(1 << 17, 0.0).japanese_without_script_offsets()); // BIZ UD, 游ゴシック: 0
         assert!(!m(1 << 17, 116.0).japanese_without_script_offsets()); // メイリオ, 游明朝: a real offset
@@ -1192,7 +1357,78 @@ mod tests {
         assert_eq!((ms.units_per_em, ms.win_ascent, ms.win_descent), (256.0, 220.0, 36.0));
         assert!(ms.japanese_without_script_offsets());
         assert!(office_font_face("No Such Typeface", false, false).is_none());
-        assert!(office_font_face_in(b"IBFM\x02\0\0\0", "Segoe UI", false, false).is_none(), "another version of the table is not read");
+        // Version 2's digits (GitHub issue #364): 游ゴシック's widest digit advance is 1139 of 2048 and GDI's 8 px at 15 ppem (11 pt at 96 dpi); Calibri's 1038 of 2048 is 7.6 px
+        // there, which GDI's hinting makes 7, the table's row.
+        assert_eq!(office_digit("游ゴシック", 15), Some((Some(8), 2048.0, 1139.0))); // i18n-ok（書体の名前）
+        assert_eq!(office_digit("Calibri", 15), Some((Some(7), 2048.0, 1038.0)));
+        assert_eq!(office_digit("Calibri", 300), Some((None, 2048.0, 1038.0)), "no row over ppem 254");
+        assert!(office_digit("No Such Typeface", 15).is_none());
+        // What GDI files a face's family by: Calibri PANOSE 2, 15, proportion 2 (Swiss), Times New Roman 2, 2 (Roman), Consolas proportion 9 (Modern).
+        let class = |name: &str| office_record_at(OFFICE_FONT_METRICS, name, false, false).and_then(|(_, at)| OFFICE_FONT_METRICS.get(at + 40..at + 43).map(<[u8]>::to_vec));
+        assert_eq!(class("Calibri"), Some(vec![2, 15, 2]));
+        assert_eq!(class("Times New Roman"), Some(vec![2, 2, 3]));
+        assert_eq!(class("Consolas").map(|c| c[2]), Some(9));
+        assert!(office_font_face_in(b"IBFM\x03\0\0\0", "Segoe UI", false, false).is_none(), "another version of the table is not read");
+    }
+
+    /// GitHub issue #364 T29: the table's GDI digit rows are what this PC's GDI measures, at every ppem 8 to 254 (Windows only; typefaces this PC has).
+    #[cfg(windows)]
+    #[test]
+    fn office_digit_rows_are_gdis() {
+        let mut wrong = Vec::new();
+        for name in ["Calibri", "Arial", "游ゴシック", "ＭＳ Ｐゴシック", "Segoe UI", "Times New Roman", "Tahoma", "Verdana"] { // i18n-ok（書体の名前）
+            for ppem in 8..=254u32 {
+                let gdi = ibis_formats::font_digit::max_digit_px(name, f64::from(ppem) * 0.75, 96.0);
+                let table = office_digit(name, ppem).and_then(|(row, _, _)| row);
+                if gdi.is_some() && gdi != table {
+                    wrong.push(format!("{name} {ppem}: GDI {gdi:?}, the table {table:?}"));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("
+"));
+    }
+
+    /// GitHub issue #365 T27 / #364: without GDI (macOS, Linux, Web) `max_digit_px` reads the table's GDI digit widths (`office_digit`) rather than a hardcoded fallback.
+    /// 游ゴシック 12 pt at 600 dpi (100 ppem) is 56 px (the hardcoded 1132/2048 gave 55, shrinking printed sheets by 1.8 % and breaking T22 on macOS/Linux).
+    #[test]
+    fn max_digit_px_uses_the_office_table_without_gdi() {
+        super::install_missing_face_metrics();
+        assert_eq!(ibis_formats::font_digit::max_digit_px("游ゴシック", 12.0, 96.0), Some(9)); // i18n-ok（書体の名前）
+        assert_eq!(ibis_formats::font_digit::max_digit_px("游ゴシック", 12.0, 600.0), Some(56)); // i18n-ok（書体の名前）
+        assert_eq!(ibis_formats::font_digit::max_digit_px("Calibri", 11.0, 96.0), Some(7));
+        assert_eq!(ibis_formats::font_digit::max_digit_px("Calibri", 11.0, 600.0), Some(47));
+        #[cfg(not(windows))]
+        assert_eq!(ibis_formats::font_digit::max_digit_px("No Such Typeface", 12.0, 600.0), None);
+    }
+
+    /// GitHub issue #364 T27: a table of version 1 (records of 36 bytes, no digits' advance) is still read, with the same values; version 2's advance is not made up for it.
+    #[test]
+    fn office_table_of_version_1_is_read() {
+        let data = OFFICE_FONT_METRICS;
+        let u32_at = |at: usize| u32::from_le_bytes([data[at], data[at + 1], data[at + 2], data[at + 3]]) as usize;
+        assert_eq!(u32_at(4), 2);
+        let (count, index, strings, strings_len, rows, rows_len) = (u32_at(8), u32_at(12), u32_at(16), u32_at(20), u32_at(24), u32_at(28));
+        // Version 1: the same table with a header of 32 bytes, each record's last 8 bytes left out, the areas after the index moved up and no digit rows.
+        let shift = (index - 32) + count * 8;
+        let mut v1 = data[..32].to_vec();
+        v1[4..8].copy_from_slice(&1u32.to_le_bytes());
+        v1[12..16].copy_from_slice(&32u32.to_le_bytes());
+        v1[16..20].copy_from_slice(&((strings - shift) as u32).to_le_bytes());
+        v1[24..28].copy_from_slice(&((rows - shift) as u32).to_le_bytes());
+        for i in 0..count {
+            v1.extend_from_slice(&data[index + 44 * i..index + 44 * i + 36]);
+        }
+        v1.extend_from_slice(&data[strings..strings + strings_len]);
+        v1.resize(rows - shift, 0);
+        v1.extend_from_slice(&data[rows..rows + rows_len]);
+        for (name, bold, italic) in [("游ゴシック", false, false), ("Calibri", true, false), ("Arial", false, true), ("ＭＳ Ｐゴシック", false, false)] { // i18n-ok（書体の名前）
+            let (old, new) = (office_font_face_in(&v1, name, bold, italic).expect(name), office_font_face(name, bold, italic).expect(name));
+            let values = |m: &WinRowMetrics| (m.win_ascent, m.win_descent, m.hhea_ascent, m.hhea_descent, m.hhea_line_gap, m.units_per_em, m.y_subscript_size, m.y_superscript_offset, m.code_page_range_1, m.vdmx.clone());
+            assert_eq!(values(&old), values(&new), "{name}");
+        }
+        assert_eq!(office_record_at(&v1, "Calibri", false, false).map(|(version, _)| version), Some(1));
+        assert!(office_digit_in(&v1, "Calibri", 15).is_none(), "version 1 has no digits");
     }
 
     #[test]
@@ -1248,7 +1484,7 @@ mod tests {
     /// rounded Windows ascent and descent without a row and from ppem 255 (Segoe UI at 257: 277 and 65, the table's), the external leading rounded at the pixel.
     #[test]
     fn gdi_ascent_and_descent_follow_the_vdmx_rows_under_ppem_255() {
-        let mut m = WinRowMetrics { win_ascent: 2210.0, win_descent: 514.0, hhea_ascent: 2210.0, hhea_descent: -514.0, hhea_line_gap: 67.0, units_per_em: 2048.0, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: Some(vec![(100, 107, -26), (254, 274, -64), (255, 273, -65)]) };
+        let mut m = WinRowMetrics { win_ascent: 2210.0, win_descent: 514.0, hhea_ascent: 2210.0, hhea_descent: -514.0, hhea_line_gap: 67.0, units_per_em: 2048.0, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: Some(vec![(100, 107, -26), (254, 274, -64), (255, 273, -65)]), head_y_max: None };
         assert_eq!(m.gdi_ascent_descent(100), (107, 26));
         assert_eq!(m.gdi_ascent_descent(254), (274, 64));
         assert_eq!(m.gdi_ascent_descent(255), (275, 64), "from 255 the outline is scaled, the VDMX row is not read");
@@ -1280,47 +1516,34 @@ mod glyph_range_tests {
 }
 
 #[cfg(test)]
-mod mac_row_tests {
-    use super::{WinRowMetrics, japanese_row_values, office_font_face};
+mod row_pitch_tests {
+    use super::{japanese_row_values, office_font_face};
 
-    /// Excel for Mac's line pitch of 11 typefaces at 12 sizes (GitHub issue #305), with the Mac's own font files' values.
-    const MEASURED: &str = include_str!("../../../test/fixtures/office-truth/2026-11-30-305-mac-line-pitch-result.tsv");
-
-    fn metrics(cols: &[&str]) -> WinRowMetrics {
-        let n = |i: usize| cols[i].parse::<f64>().unwrap();
-        WinRowMetrics {
-            units_per_em: n(4),
-            win_ascent: n(5),
-            win_descent: n(6),
-            hhea_ascent: n(7),
-            hhea_descent: n(8),
-            hhea_line_gap: n(9),
-            y_subscript_size: 0.0,
-            y_superscript_size: 0.0,
-            y_subscript_offset: 0.0,
-            y_superscript_offset: 0.0,
-            code_page_range_1: if cols[0].starts_with("Arial") || cols[0].starts_with("Calibri") || cols[0].starts_with("Times") || cols[0].starts_with("Century") || cols[0].starts_with("Georgia") || cols[0].starts_with("Tahoma") || cols[0].starts_with("Verdana") { 0 } else { 1 << 17 },
-            vdmx: None,
+    /// The table answers a Japanese typeface's English name as its Japanese one (`office_table_name`): `Yu Gothic` had no row without GDI (GitHub issue #104 T43 on the Mac).
+    #[test]
+    fn the_table_knows_the_japanese_typefaces_by_their_english_names() {
+        for (english, japanese) in [("Yu Gothic", "游ゴシック"), ("Yu Mincho", "游明朝"), ("Meiryo", "メイリオ"), ("MS Gothic", "ＭＳ ゴシック"), ("MS Mincho", "ＭＳ 明朝"), ("MS PGothic", "ＭＳ Ｐゴシック"), ("MS PMincho", "ＭＳ Ｐ明朝"), ("BIZ UDGothic", "BIZ UDゴシック"), ("BIZ UDPGothic", "BIZ UDPゴシック")] {
+            let (a, b) = (office_font_face(english, false, false), office_font_face(japanese, false, false));
+            assert!(b.is_some(), "{japanese} is in the table");
+            assert_eq!(a.map(|m| (m.win_ascent, m.win_descent, m.vdmx)), b.map(|m| (m.win_ascent, m.win_descent, m.vdmx)), "{english}");
         }
+        // The rule the rows take where GDI is not there finds it by either name.
+        let row = |name: &str| super::excel_row_metrics_by::<super::WinRowMetrics>(name, || None).map(|m| (m.win_ascent, m.win_descent));
+        assert!(row("Yu Gothic").is_some());
+        assert_eq!(row("Yu Gothic"), row("游ゴシック"));
     }
 
+    /// GitHub issue #407 T14: GDI lays ＭＳ ゴシック and ＭＳ 明朝 out in half-width cells (`ibis_formats::font_digit::fixed_pitch_half_px`), told by their class (PANOSE bProportion 9 and the code
+    /// page 932) under either name; the proportional ＭＳ Ｐゴシック and a Latin typeface are not.
     #[test]
-    fn the_rule_gives_excel_for_macs_line_pitch_where_it_is_known() {
-        let (mut given, mut right, mut wrong) = (0, 0, Vec::new());
-        for line in MEASURED.lines().skip(1) {
-            let cols: Vec<&str> = line.split('\t').collect();
-            let (name, size, want) = (cols[0], cols[1].parse::<f64>().unwrap(), cols[2].parse::<i32>().unwrap());
-            match metrics(&cols).mac_standard_row_pt(name, size) {
-                Some(got) => {
-                    given += 1;
-                    if got == want { right += 1 } else { wrong.push((name.to_string(), size, want, got)) }
-                }
-                // 游ゴシック (not known) and ＭＳ under 11 pt (1 more than the rule): the old table decides.
-                None => assert!(name.starts_with("游") || (name.starts_with("ＭＳ") && size < 11.0), "{name} {size}"),
-            }
+    fn the_fixed_pitch_japanese_typefaces_are_told_by_their_class() {
+        let fixed = |name: &str| super::face_class(name).map(|(_, _, proportion, code_pages)| proportion == 9 && code_pages & (1 << 17) != 0);
+        for name in ["MS Gothic", "ＭＳ ゴシック", "MS Mincho", "ＭＳ 明朝"] {
+            assert_eq!(fixed(name), Some(true), "{name}");
         }
-        assert!(wrong.is_empty(), "{wrong:?}");
-        assert_eq!((given, right), (96 + 18, 96 + 18));
+        for name in ["ＭＳ Ｐゴシック", "Calibri", "游ゴシック"] {
+            assert_eq!(fixed(name), Some(false), "{name}");
+        }
     }
 
     /// GitHub issue #364: Excel 365's PDF row pitch of 17 Normal fonts at 7 sizes (`2026-12-03-364-excel-row-pitch.tsv`) is the printer's standard row of the typeface's Windows values
@@ -1373,12 +1596,28 @@ mod mac_row_tests {
         }
     }
 
+    /// GitHub issue #364 T25 (the path without GDI follows Excel for Windows, the user's decision of 2026-12-09): the text metrics that stand for GDI's where it is not there
+    /// (`face_gdi_metrics`) give Excel for Windows' printed row pitch of every typeface of `2026-12-03-364-excel-row-pitch.tsv` the table has (Calibri 11 pt 14.52, メイリオ 11 pt 18.24).
+    /// Until then the pitch without GDI was Excel for Mac's whole points (Calibri 11 pt 14, メイリオ 11 pt 19).
     #[test]
-    fn the_tables_of_office_typefaces_give_the_same_for_calibri_and_meiryo() {
-        // Calibri and メイリオ are not on a Mac outside Office's folder: the Windows values of the table give the measured pitch (11 pt: 14 and 19).
-        for (name, size, want) in [("Calibri", 8.0, 11), ("Calibri", 11.0, 14), ("Calibri", 36.0, 45), ("メイリオ", 11.0, 19), ("メイリオ", 14.0, 23), ("メイリオ", 36.0, 57)] {
-            let m = office_font_face(name, false, false).or_else(|| japanese_row_values(name)).unwrap_or_else(|| panic!("{name} is in the table"));
-            assert_eq!(m.mac_standard_row_pt(name, size), Some(want), "{name} {size}");
+    fn the_metrics_without_gdi_give_excel_for_windows_line_pitch() {
+        let tsv = include_str!("../../../test/fixtures/office-truth/2026-12-03-364-excel-row-pitch.tsv");
+        let (mut checked, mut wrong) = (0, Vec::new());
+        for line in tsv.lines().skip(1) {
+            let c: Vec<&str> = line.split('\t').collect();
+            let (name, size, want): (&str, f64, f64) = (c[0], c[1].parse().unwrap(), c[2].parse().unwrap());
+            let ppem = (size * 600.0 / 72.0).round() as i32;
+            let Some((ascent, descent, leading, japanese)) = super::face_gdi_metrics(name, ppem, false) else { continue };
+            let got = f64::from(ibis_formats::font_digit::standard_row_px_from_metrics(ascent, descent, leading, ppem, japanese, true)) * 0.12;
+            checked += 1;
+            if (got - want).abs() > 0.125 {
+                wrong.push(format!("{name} {size}: {got:.2} for Excel's {want:.2}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
+        assert!(checked >= 7 * 10, "only {checked} of the fonts are in the table");
+        for (name, size, want) in [("Calibri", 11.0, 14.52), ("メイリオ", 11.0, 18.24)] {
+            assert!(tsv.lines().any(|l| l.starts_with(&format!("{name}\t{size}\t{want:.2}"))), "{name} {size}");
         }
     }
 }
@@ -1587,5 +1826,29 @@ mod yugothic_kern_tests {
                 assert_eq!(gpos_kern_units(face, l, r).unwrap_or(0), 0, "{l} {r}");
             }
         }
+    }
+
+    /// GitHub issue #305 (the submitter's `pitch-sizes.xlsx` of 12-02, 19 columns of 6 typefaces at 9 to 20 pt): the pitch of wrapped lines Excel 365 for Windows prints is the printer's
+    /// standard row (`printed_standard_row_px` at the em of 600 dpi, 0.12 pt a pixel) from the font file's values alone, so the rule needs no GDI and no factor per typeface: the pitch over
+    /// the size changes with the size because the row is whole pixels of `tmAscent`, `tmDescent` and the external leading at that em (游明朝 9 pt 129 pixels, 1.720 of the size; 20 pt 274,
+    /// 1.644). Excel's PDF of this PC (`test/fixtures/office-truth/2026-12-07-305-pitch-sizes.tsv`, the same as the submitter's to 0.01 pt). Windows only (the files of C:/Windows/Fonts).
+    #[cfg(windows)]
+    #[test]
+    fn printed_row_of_the_font_file_is_excels_pitch_at_every_size() {
+        let fonts = std::path::Path::new("C:/Windows/Fonts");
+        let truth = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/fixtures/office-truth/2026-12-07-305-pitch-sizes.tsv")).unwrap();
+        let mut seen = 0;
+        for line in truth.lines().filter(|l| !l.starts_with('#') && !l.starts_with("font\t")) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let (name, file, index, pt, excel): (&str, &str, u32, f64, f64) = (f[0], f[1], f[2].parse().unwrap(), f[3].parse().unwrap(), f[4].parse().unwrap());
+            let data = std::fs::read(fonts.join(file)).unwrap();
+            let m = font_file_win_row_metrics(&data, index).unwrap();
+            let row = m.printed_standard_row_px((pt * 600.0 / 72.0).round() as u32);
+            let pitch = f64::from(row) * 0.12;
+            assert!((pitch - excel).abs() < 0.25, "{name} {pt} pt: {pitch:.2} pt from the file, Excel {excel}");
+            assert_eq!(ibis_formats::font_digit::standard_row_px(name, pt, 600.0), Some(row as u32), "{name} {pt} pt: GDI's row is the file's");
+            seen += 1;
+        }
+        assert_eq!(seen, 19, "the 19 columns");
     }
 }

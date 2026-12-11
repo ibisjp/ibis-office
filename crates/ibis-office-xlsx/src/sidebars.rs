@@ -27,6 +27,7 @@ pub(crate) const SIDEBARS: &[SidebarDef] = &[
     // Right pane: review.
     sidebar_def!("sidebar.thesaurus", "sidebar.thesaurus", Right, G::Review, Pane, panels: &["sheet_thesaurus_panel"], cmd: Some("xlsx.thesaurus"), open: Some(by_format), start: true, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.accessibility", "sidebar.accessibility", Right, G::Review, Pane, panels: &["xlsx_accessibility_panel"], cmd: Some("review.accessibility-check"), open: None, start: true, available: always, key: None, toolbar: None),
+    sidebar_def!("sidebar.verifiable-credentials", "sidebar.verifiable-credentials", Right, G::Document, Pane, panels: &["verifiable_credentials_sidebar_panel"], cmd: Some("xlsx.show-verifiable-credentials"), open: None, start: true, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.machine-readability", "sidebar.machine-readability", Right, G::Review, Pane, panels: &["machine_readability_panel"], cmd: Some("xlsx.machine-readability-check"), open: None, start: true, available: always, key: None, toolbar: None),
     // Right pane: drawing and settings.
     sidebar_def!("sidebar.ink", "sidebar.ink", Right, G::Tools, Pane, panels: &["ink_panel"], cmd: Some("xlsx.ink"), open: Some(by_format), start: false, available: always, key: None, toolbar: None),

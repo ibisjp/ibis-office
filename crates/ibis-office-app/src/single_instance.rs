@@ -29,6 +29,8 @@ pub(crate) enum Request {
     Open(PathBuf),
     /// A new, empty window.
     NewWindow,
+    /// The second start was `--background`: what it hands over opens behind and takes no focus (`shell::front`). Sent first.
+    Background,
 }
 
 /// How long a second start waits for the running process to answer before it takes it for dead.
@@ -59,6 +61,7 @@ fn encode(requests: &[Request]) -> String {
                 text.push_str(&path.to_string_lossy().replace('\\', "\\\\").replace('\n', "\\n"));
             }
             Request::NewWindow => text.push_str("NEW"),
+            Request::Background => text.push_str("BACKGROUND"),
         }
         text.push('\n');
     }
@@ -97,6 +100,8 @@ fn read_request(reader: impl BufRead, token: Option<&str>) -> Option<Vec<Request
         let line = line.ok()?;
         if line == "END" {
             return Some(requests);
+        } else if line == "BACKGROUND" {
+            requests.push(Request::Background);
         } else if line == "NEW" {
             requests.push(Request::NewWindow);
         } else if let Some(path) = line.strip_prefix("OPEN ") {
@@ -333,11 +338,13 @@ pub(crate) fn stop() {
 
 /// The requests a start with these command-line arguments makes: the file named (made absolute here, the running process has another current directory),
 /// or a new window.
-pub(crate) fn requests_for(path: Option<&Path>) -> Vec<Request> {
+pub(crate) fn requests_for(path: Option<&Path>, background: bool) -> Vec<Request> {
+    let mut requests = if background { vec![Request::Background] } else { Vec::new() };
     match path {
-        Some(path) => vec![Request::Open(std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf()))],
-        None => vec![Request::NewWindow],
+        Some(path) => requests.push(Request::Open(std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf()))),
+        None => requests.push(Request::NewWindow),
     }
+    requests
 }
 
 #[cfg(test)]
@@ -366,7 +373,7 @@ mod tests {
             sender.lock().unwrap().send(requests).ok();
         })
         .unwrap();
-        let sent = vec![Request::Open(PathBuf::from("/tmp/a b\\c\nd.xlsx")), Request::NewWindow];
+        let sent = vec![Request::Background, Request::Open(PathBuf::from("/tmp/a b\\c\nd.xlsx")), Request::NewWindow];
         assert!(hand_over_at(&d, &sent));
         assert_eq!(receiver.recv_timeout(Duration::from_secs(5)).unwrap(), sent);
         // A second one asks again, and a third process cannot make the endpoint while the first one answers.

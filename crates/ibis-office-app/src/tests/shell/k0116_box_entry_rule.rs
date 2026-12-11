@@ -57,7 +57,8 @@ fn closed_list_of_entries() {
     let mut shell_edit = callers_of("ibis-office-shell", "begin_edit");
     shell_edit.retain(|f| !f.ends_with("comments.rs"));
     assert_eq!(shell_edit, vec!["ibis-office-shell/editor.rs"], "the sheet's text edit is begun from a pointer (a double click, a click on a shape, an inserted box)");
-    assert_eq!(callers_of("ibis-office-xlsx", "begin_edit"), vec!["ibis-office-xlsx/shape_edit.rs"], "a box inserted on the sheet");
+    // sheet_ui.rs: Enter on the shape selected alone (white) edits its text, as on the slide (GitHub issue #366 R7): the shape was selected on the screen.
+    assert_eq!(callers_of("ibis-office-xlsx", "begin_edit"), vec!["ibis-office-xlsx/shape_edit.rs", "ibis-office-xlsx/sheet_ui.rs"], "a box inserted on the sheet, Enter on a selected shape");
     assert_eq!(
         callers_of("ibis-office-shell", "begin_text_edit"),
         vec!["ibis-office-shell/find.rs", "ibis-office-shell/spelling_panel.rs"],

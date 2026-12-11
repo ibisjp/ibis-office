@@ -458,8 +458,8 @@ docx.context-menu.delete-column	ลบคอลัมน์
 docx.paragraph-panel.align-indent	การจัดแนว & การเยื้อง
 docx.cell-structure.merging-splitting-cells-can-t	ไม่สามารถบันทึกการรวมหรือแยกเซลล์ในเอกสารนี้: {error}
 docx.find.i-n	{i} จาก {n}
-docx.find.n-results	ผลลัพธ์ {n} รายการ
-docx.mod.n-characters	{n} อักขระ
+docx.find.n-results#other	ผลลัพธ์ {n} รายการ
+docx.mod.n-characters#other	{n} อักขระ
 docx.style-panel.modify-style-name	แก้ไขสไตล์: {name}
 docx.help-panels.heading-n	หัวเรื่อง {n}
 docx.toolbar.toc-n	สารบัญ {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	ฟุริงานะ…
 docx.ruby-panel.phonetic-guide	ฟุริงานะ
 docx.ruby-panel.ruby-text	ข้อความฟุริงานะ
 docx.ruby-panel.remove-ruby	ลบฟุริงานะ
+docx.ruby-panel.unify	ใช้ระยะเลื่อน ขนาด และแบบอักษรกับทั้งเอกสาร
+docx.ruby-panel.offset	ระยะเลื่อน
+docx.ruby-panel.font	แบบอักษร
+docx.ruby-panel.size	ขนาด
+docx.ruby-panel.alignment	การจัดแนว
+docx.ruby-panel.align-center	กึ่งกลาง
+docx.ruby-panel.align-distribute-1	กระจาย 1
+docx.ruby-panel.align-distribute-2	กระจาย 2
+docx.ruby-panel.align-left	ซ้าย
+docx.ruby-panel.align-right	ขวา
+docx.ruby-panel.align-right-vertical	ขวาแนวตั้ง
+docx.ruby-panel.split	แยก
+docx.ruby-panel.join	รวม
 docx.ruby-panel.select-text-add-phonetic-guide	เลือกข้อความที่จะเพิ่มฟุริงานะ
 xlsx.table-to-range	แปลงเป็นช่วง
 xlsx.conditional-menu	การจัดรูปแบบตามเงื่อนไข
@@ -676,13 +689,6 @@ docx.picture.saturation.50	ความอิ่มตัว 50%
 docx.picture.saturation.100	ความอิ่มตัว 100% (ปกติ)
 docx.picture.saturation.200	ความอิ่มตัว 200%
 docx.picture.saturation.300	ความอิ่มตัว 300%
-docx.picture.transparency	ความโปร่งใสของรูปภาพ
-docx.picture.transparency.0	ความโปร่งใส 0% (ทึบ)
-docx.picture.transparency.15	ความโปร่งใส 15%
-docx.picture.transparency.30	ความโปร่งใส 30%
-docx.picture.transparency.50	ความโปร่งใส 50%
-docx.picture.transparency.65	ความโปร่งใส 65%
-docx.picture.transparency.80	ความโปร่งใส 80%
 docx.picture.soft-edge	ขอบนุ่ม
 docx.picture.soft-edge.none	ไม่มี
 docx.picture.soft-edge.1pt	1 พอยต์
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	ไม่มีรายการผู
 docx.merge-panel.there-no-document	ไม่มีเอกสาร
 docx.merge-panel.mail-merge	การผสานจดหมาย
 docx.mail-merge	การผสานจดหมาย…
-merge.done	บันทึกผลลัพธ์สำหรับผู้รับ {n} ราย
+merge.done#other	บันทึกผลลัพธ์สำหรับผู้รับ {n} ราย
 docx.picture-panel.picture-corrections	การแก้ไขรูปภาพ
 docx.picture-panel.brightness-10-percent	ความสว่าง −10%
 docx.picture-panel.brightness-plus-10-percent	ความสว่าง +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	ย้ายไปที่ {item_name} {idx} แ�
 _docx.moved-to-bookmark-name	ย้ายไปที่บุ๊กมาร์ก "{name}" แล้ว
 _docx.picture-n	รูปภาพ {n}
 _docx.heading-level	หัวเรื่อง {level}
-_docx.table-rows-rows-columns-columns	ตาราง ({rows} แถว × {columns} คอลัมน์)
+_docx.table-rows-rows-columns-columns	ตาราง ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	ผลลัพธ์การผสาน {n}
 _docx.style-st	สไตล์: {st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	รายการ 2
 _docx.form-item-3	รายการ 3
 _docx.heading-level-skipped-from-prev-to-curr-title	ข้ามระดับหัวเรื่องจาก {prev} ไป {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	ข้อความลิงก์ไม่ชัดเจน ("{text}") ใช้ข้อความที่อธิบายว่าลิงก์ไปที่ใด
-_docx.check-results-errors-errors-warnings-warnings-no	ผลการตรวจสอบ: ข้อผิดพลาด {errors} รายการ คำเตือน {warnings} รายการ คำแนะนำ {notices} รายการ
+_docx.check-results-errors-errors-warnings-warnings-no	ผลการตรวจสอบ: {errors} {warnings} {notices}
 _docx.index-heading-symbols	สัญลักษณ์
 _docx.no-index-entries-found	ไม่พบรายการดัชนี
 _docx.hyphen	ขีดกลาง (hyphen)
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	ยอมรับหร�
 _docx.enter-a-field-code	ป้อนรหัสฟิลด์
 _docx.caption-text	ข้อความคำบรรยายภาพ
 _docx.caption-text-2	ข้อความคำบรรยายภาพ
-_docx.count-results	ผลลัพธ์ {count} รายการ
+_docx.count-results#other	ผลลัพธ์ {count} รายการ
 _docx.in-line-with-text	อยู่ในบรรทัดเดียวกับข้อความ
 _docx.tab-stop-position-pt	ตำแหน่งแท็บ
 _docx.distribute-horizontally	กระจายแนวนอน
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	ผู้รับปัจจุบัน
 docx.merge-panel.range-from-to	จาก - ถึง
 docx.merge-panel.print-from	จาก
 docx.merge-panel.print-to	ถึง
-docx.merge.printed-count	พิมพ์เอกสารที่ผสานแล้ว {n} ฉบับ
-docx.merge.exported-pdf-count	ส่งออกเอกสารที่ผสานแล้ว {n} ฉบับเป็น PDF
+docx.merge.printed-count#other	พิมพ์เอกสารที่ผสานแล้ว {n} ฉบับ
+docx.merge.exported-pdf-count#other	ส่งออกเอกสารที่ผสานแล้ว {n} ฉบับเป็น PDF
 docx.merge.print-failed	พิมพ์เอกสารที่ผสานไม่สำเร็จ: {error}
 docx.merge.pdf-failed	ส่งออกเอกสารที่ผสานเป็น PDF ไม่สำเร็จ: {error}
 docx.merge.printing	กำลังประมวลผลเอกสารที่ผสาน…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	การพิมพ์ (220 ppi)
 docx.compress.web-150-ppi	เว็บ (150 ppi)
 docx.compress.email-96-ppi	อีเมล (96 ppi)
 docx.compress.no-smaller	ไม่มีรูปภาพที่ย่อขนาดได้
-docx.compress.compressed-n	บีบอัดรูปภาพ {n} รูป ({before} KB → {after} KB)
+docx.compress.compressed-n#other	บีบอัดรูปภาพ {n} รูป ({before} KB → {after} KB)
 docx.options.image-quality	ขนาดและคุณภาพรูปภาพ…
 docx.options.image-quality.heading	ขนาดและคุณภาพรูปภาพ
 docx.options.image.do-not-compress	ไม่บีบอัดรูปภาพในไฟล์
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	ตรวจหาข้อผิดพลาด
 docx.merge-panel.error-check.no-recipients	ยังไม่ได้โหลดรายการผู้รับ
 docx.merge-panel.error-check.no-fields	ไม่พบฟิลด์การผสานจดหมายในเอกสาร
 docx.merge-panel.error-check.missing-fields	ไม่พบฟิลด์ในรายการผู้รับ: {fields}
-docx.merge-panel.error-check.empty-records	พบระเบียนว่าง {count} รายการ
-docx.merge-panel.error-check.passed	ไม่พบข้อผิดพลาดในการผสานจดหมาย ({count} ระเบียน, {field_count} ฟิลด์)
+docx.merge-panel.error-check.empty-records#other	พบระเบียนว่าง {count} รายการ
+docx.merge-panel.error-check.passed	ไม่พบข้อผิดพลาดในการผสานจดหมาย ({count}, {field_count})
 docx.picture.artistic-effects	เอฟเฟกต์ศิลปะ
 docx.picture.artistic-effects.applied	ใช้เอฟเฟกต์ศิลปะแล้ว
 docx.picture.artistic-effects.none	ไม่มี
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	แทรกการอ้างอิง
 docx.reference.bibliography	บรรณานุกรม
 docx.reference.bibliography.update	อัปเดตบรรณานุกรม
 docx.reference.citation.inserted	แทรกการอ้างอิง "{tag}" แล้ว
-docx.reference.bibliography.inserted	แทรกบรรณานุกรม ({count} รายการ) แล้ว
-docx.reference.bibliography.updated	อัปเดตบรรณานุกรม ({count} รายการ) แล้ว
+docx.reference.bibliography.inserted#other	แทรกบรรณานุกรม ({count} รายการ) แล้ว
+docx.reference.bibliography.updated#other	อัปเดตบรรณานุกรม ({count} รายการ) แล้ว
 docx.reference.bibliography.heading	บรรณานุกรม
 docx.reference.bibliography.no-citations	ไม่มีแหล่งอ้างอิงในเอกสารปัจจุบัน
 docx.reference.citation.default-tag	แหล่งอ้างอิง
@@ -1796,9 +1802,9 @@ _docx.company-value	บริษัท: {value}
 _docx.last-modified-by-value	แก้ไขล่าสุดโดย: {value}
 _docx.custom-properties-count	คุณสมบัติกำหนดเอง ({count})
 _docx.found-details	พบ: {details}
-_docx.count-comments-found	พบความคิดเห็น {count} รายการ
-_docx.count-revisions-found	พบการติดตามการเปลี่ยนแปลง {count} รายการ
-_docx.count-headers-footers-found	พบส่วนหัวและส่วนท้าย {count} รายการ
+_docx.count-comments-found#other	พบความคิดเห็น {count} รายการ
+_docx.count-revisions-found#other	พบการติดตามการเปลี่ยนแปลง {count} รายการ
+_docx.count-headers-footers-found#other	พบส่วนหัวและส่วนท้าย {count} รายการ
 _docx.count-hidden-text-found	พบข้อความที่ซ่อน {count} ช่วง
 _docx.items	รายการ
 _docx.para-item	ย่อหน้า {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	8 หน้าต่อแผ่น
 docx.print-panel.nup.16	16 หน้าต่อแผ่น
 docx.print-panel.page-border	วาดเส้นขอบหน้า
 docx.print-panel.section.options	ตัวเลือกการพิมพ์
-docx.print-panel.summary	{pages} จาก {total} หน้า ({copies} สำเนา)
+docx.print-panel.summary#other	{pages} จาก {total} หน้า ({copies})
 docx.print-panel.print	พิมพ์
 docx.print-panel.no-pages-selected	ไม่ได้เลือกหน้าที่จะพิมพ์
 docx.print-panel.invalid-range-token	การระบุหน้าไม่ถูกต้อง: '{token}'
 docx.print-panel.section-not-found	ไม่พบส่วนที่ระบุ: '{section}'
 docx.print-panel.page-in-section-not-found	ไม่พบหน้า {page} ในส่วน {section}
-docx.print-panel.page-out-of-range	หน้า {page} ที่ระบุอยู่นอกช่วง (รวม {total} หน้า)
+docx.print-panel.page-out-of-range#other	หน้า {page} ที่ระบุอยู่นอกช่วง (รวม {total} หน้า)
 docx.reference.source-manager	ตัวจัดการแหล่งอ้างอิง…
 docx.source-manager.title	ตัวจัดการแหล่งอ้างอิง
 docx.source-manager.master-list	รายการหลัก
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	แก้ไขสีและแบบอักษรของธีม…
 docx.design.themes.applied	ใช้ธีม "{name}" แล้ว
 docx.design.theme-colors	สี
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	ระดับเทา
-docx.design.theme-colors.blue_warm	น้ำเงินอุ่น
-docx.design.theme-colors.blue	น้ำเงิน
-docx.design.theme-colors.blue_green	น้ำเงินเขียว
-docx.design.theme-colors.green	เขียว
-docx.design.theme-colors.orange	ส้ม
-docx.design.theme-colors.red_orange	แดงส้ม
-docx.design.theme-colors.violet	ม่วงไวโอเลต
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	ปรับแต่งสี…
 docx.design.theme-colors.applied	ใช้สีธีม "{name}" แล้ว
 docx.design.theme-colors.custom-applied	ใช้สีและแบบอักษรธีมที่กำหนดเองแล้ว
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	ลบหมึกทั้งหมด
 docx.ink.status.drawn	เพิ่มเส้นหมึกแล้ว
 docx.ink.status.converted-shape	แปลงหมึกเป็นรูปร่างแล้ว
 docx.ink.status.erased	ลบหมึกแล้ว
-docx.ink.status.selected-count	เลือกเส้นหมึก {count} เส้นแล้ว
+docx.ink.status.selected-count#other	เลือกเส้นหมึก {count} เส้นแล้ว
 docx.ink.status.gesture-delete	ท่าทาง: ลบข้อความด้วยการขีดฆ่าแล้ว
 docx.ink.status.gesture-select	ท่าทาง: เลือกข้อความด้วยการวงกลมแล้ว
 docx.ink.status.gesture-highlight	ท่าทาง: ไฮไลท์ข้อความแล้ว
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	บันทึก "{tag}" ลงในเอ�
 docx.source-manager.citation-inserted	แทรกการอ้างอิง "{tag}" แล้ว
 docx.list-style.default-name	รายการกำหนดเอง
 docx.print-panel.range.no-selection	ไม่มีการเลือก
-docx.print-panel.pages-of-total	จาก {total} หน้า
+docx.print-panel.pages-of-total#other	จาก {total} หน้า
 docx.template.parse-error	ข้อผิดพลาดในการแยกวิเคราะห์: {error}
 docx.template.no-word-data	เทมเพลตไม่มีข้อมูลเอกสาร Word
 docx.template.no-document	ไม่มีเอกสารที่เปิดอยู่
@@ -2211,7 +2204,7 @@ merge.flow.formats	รูปแบบ: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	รายการผู้รับ + เอกสารนี้ → จดหมายเฉพาะบุคคล
 merge.flow.edit-recipients	แก้ไขผู้รับ…
 merge.flow.count	เลือก {n} / ทั้งหมด {total}
-merge.flow.target-count	เลือกผู้รับ {n} ราย
+merge.flow.target-count#other	เลือกผู้รับ {n} ราย
 merge.flow.new-list	สร้างรายการผู้รับ…
 merge.flow.name	ชื่อ
 merge.flow.company	บริษัท
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	ค่าที่จะจับคู่
 merge.review.fields-list	ฟิลด์การผสานที่จะแทรก
 merge.review.row-number	ผู้รับ {n}
 merge.review.no-issues	ไม่พบปัญหาของฟิลด์การผสาน
-merge.review.issue-count	มี {n} รายการที่ต้องตรวจสอบ
+merge.review.issue-count#other	มี {n} รายการที่ต้องตรวจสอบ
 merge.review.empty-field	{name}: {field} ว่างอยู่
 merge.review.missing-field	ไม่พบฟิลด์ “{field}” ในรายการผู้รับ
 merge.review.more-issues	ยังมีฟิลด์ว่างอีก โปรดตรวจสอบรายการผู้รับ
 merge.review.continue-empty	ส่งออกโดยมีฟิลด์ว่าง
 merge.review.fix-missing	เลือกรายการเพื่อตรวจสอบเอกสารและแก้ไขฟิลด์หรือรายการผู้รับ
-merge.review.actual-output	ผลลัพธ์นี้: ผู้รับ {n} ราย
+merge.review.actual-output#other	ผลลัพธ์นี้: ผู้รับ {n} ราย
 merge.review.more-recipients	และอีก {n} ราย
 merge.review.invalid-range	ป้อนตำแหน่งเริ่มต้นและสิ้นสุดที่ถูกต้องภายในรายการผู้รับที่เลือก
 merge.review.output-range	ผู้รับที่จะส่งออก (ตำแหน่งในรายการเป้าหมาย)
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	ขีดกลางแบบไม่บั�
 docx.view.marks.anchors	จุดยึดออบเจ็กต์
 docx.page-setup.tab-other	เค้าโครง
 docx.page-setup.columns	คอลัมน์
-docx.page-setup.columns-unit	คอลัมน์
+docx.page-setup.columns-n#other	{n} คอลัมน์
+docx.page-setup.chars-unit#other	อักขระ
+docx.page-setup.lines-unit#other	บรรทัด
 docx.page-setup.grid-spec	ตาราง
 docx.page-setup.grid-default	ไม่มีตาราง
 docx.page-setup.grid-lines	ระบุเฉพาะตารางบรรทัด
@@ -2408,10 +2403,28 @@ docx.style-panel.theme-body-latin	+เนื้อหา
 docx.style-panel.theme-heading-latin	+หัวเรื่อง
 docx.style-panel.theme-body-east-asian	+เนื้อหา (เอเชีย)
 docx.style-panel.theme-heading-east-asian	+หัวเรื่อง (เอเชีย)
-docx.odt-unkept.headers	ส่วนหัวและส่วนท้าย
-docx.odt-unkept.notes	เชิงอรรถและอ้างอิงท้ายเรื่อง
-docx.odt-unkept.comments	ข้อคิดเห็น
 docx.odt-unkept.shapes	รูปร่างและกล่องข้อความ
-docx.odt-unkept.layout	การตั้งค่าหน้ากระดาษ การเยื้องและระยะห่างของย่อหน้า การกำหนดหมายเลข เส้นขอบและความกว้างของตาราง
-docx.odt-unkept.controls	ตัวควบคุมแบบฟอร์มและเนื้อหา (ช่องทำเครื่องหมาย รายการแบบเลื่อนลง ฯลฯ สิ่งที่แสดงยังคงเป็นข้อความ)
-docx.odt-unkept.table-styles	ลักษณะตาราง (การจัดรูปแบบแถวหัวเรื่องและแถบ ตารางยังคงรูปลักษณ์เดิม)
+docx.odt-unkept.row-lines	เส้นที่วาดภายในแถวของตาราง (จากเอกสาร Ichitaro)
+docx.odt-unkept.format-changes	การติดตามการเปลี่ยนแปลงรูปแบบของย่อหน้า ตาราง และหน้า
+docx.print.comment-balloon	ข้อคิดเห็น [{mark}]:
+docx.show-borders-and-shading	เส้นขอบและแรเงา…
+docx.borders-shading.title	เส้นขอบและแรเงา
+docx.borders-shading.setting	การตั้งค่า
+docx.borders-shading.box	กล่อง
+docx.borders-shading.all	ทั้งหมด
+docx.borders-shading.grid	เส้นตาราง
+docx.borders-shading.custom	กำหนดเอง
+docx.borders-shading.edges	เส้นขอบ
+docx.borders-shading.inside-horizontal	เส้นขอบแนวนอนด้านใน
+docx.borders-shading.inside-vertical	เส้นขอบแนวตั้งด้านใน
+docx.borders-shading.style	ลักษณะ
+docx.borders-shading.width	ความกว้าง
+docx.borders-shading.color	สี
+docx.borders-shading.shading	เติม
+docx.borders-shading.no-color	ไม่มีสี
+docx.borders-shading.apply-to	นำไปใช้กับ
+docx.borders-shading.cell	เซลล์
+docx.borders-shading.table	ตาราง
+docx.borders-shading.paragraph	ย่อหน้า
+docx.ruby-panel.help-mouse	เลือกข้อความหลักในตัวอย่างแล้วคลิกขวาเพื่อรวม เมื่อแสดงเส้นแนวตั้งสีแดง ให้คลิกขวาเพื่อแยก
+docx.ruby-panel.help-touch	เลือกข้อความหลักในตัวอย่างแล้วกดค้างเพื่อรวม เมื่อแสดงเส้นแนวตั้งสีแดง ให้กดค้างเพื่อแยก

@@ -557,9 +557,9 @@ pub fn ink_stroke(pen: PenKind, color: Rgb, width_pt: f32) -> Stroke {
 /// A pen stroke with an optional ink effect (e.g. Rainbow, Galaxy, etc.).
 pub fn ink_stroke_with_effect(pen: PenKind, color: Rgb, effect: Option<InkEffect>, width_pt: f32) -> Stroke {
     let alpha = match pen {
-        PenKind::Highlighter => 128,
-        PenKind::Pencil => 192,
-        _ => 255,
+        PenKind::Highlighter => ibis_doc_model::Alpha::from_u8(128),
+        PenKind::Pencil => ibis_doc_model::Alpha::from_u8(192),
+        _ => ibis_doc_model::Alpha::OPAQUE,
     };
     let mut stroke = Stroke::solid(Color { rgb: color, alpha, theme: None }, (width_pt * emu_per_pt() as f32) as i64);
     stroke.cap = LineCap::Round;

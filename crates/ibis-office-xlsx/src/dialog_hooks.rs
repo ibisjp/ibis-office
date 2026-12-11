@@ -14,8 +14,18 @@ use crate::ext::*;
 impl BaseEditor {
     /// Closing a dialog the workbook closes in its own way: true if it did.
     pub(crate) fn xlsx_close_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.dialog.key==Some("solver_constraint_editor") { if let Some(p)=self.sheet_state_mut().and_then(|s|s.panels.solver.as_mut()){p.editor=None;} if !self.close_child_dialog() { self.dialog=Default::default(); } cx.notify();return true; }
-        if self.dialog.key==Some("watch_editor") { if let Some(p)=self.sheet_state_mut().and_then(|s|s.panels.watch_window.as_mut()){p.editor=None;} self.dialog=Default::default();cx.notify();return true; }
+        if self.dialog.key==Some("solver_constraint_editor") {
+            if let Some(p)=self.sheet_state_mut().and_then(|s|s.panels.solver.as_mut()){p.editor=None;}
+            let keep = self.sidebar_open;
+            self.finish_child_or_dialog_close(keep, window, cx);
+            return true;
+        }
+        if self.dialog.key==Some("watch_editor") {
+            if let Some(p)=self.sheet_state_mut().and_then(|s|s.panels.watch_window.as_mut()){p.editor=None;}
+            let keep = self.sidebar_open;
+            self.finish_child_or_dialog_close(keep, window, cx);
+            return true;
+        }
         if self.sheet_range_pick_active(){self.finish_sheet_range_pick(true,window,cx);return true;}
         if matches!(self.dialog.key,Some("pivot_value_dialog"|"pivot_field_dialog")) { self.pivot_dialog_closed(window,cx);return true; }
         if self.dialog.key==Some("names_dialog") { self.names_close_dialog(window,cx);return true; }
@@ -29,8 +39,9 @@ impl BaseEditor {
         if self.dialog.key == Some("chart_series_editor") {
             if self.sheet_range_pick_active() { self.finish_sheet_range_pick(true, window, cx); return true; }
             if let Some(panel) = self.sheet_state_mut().and_then(|s| s.chart_edit.as_mut()) { panel.series_editor = None; }
-            self.dialog.active = false; self.dialog.overlay = None; self.dialog.key = None; self.dialog.bounds = None;
-            window.release_pointer(); self.focus_handle.focus(window, cx); cx.notify(); return true;
+            let keep = self.sidebar_open;
+            self.finish_dialog_close(keep, window, cx);
+            return true;
         }
         false
     }

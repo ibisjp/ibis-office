@@ -66,6 +66,32 @@ impl Language {
         Language::Korean,
     ];
 
+    /// The Windows language ID (LCID) of the language, as the OpenType `name` table tags its records: the font's names in it are the ones
+    /// a list in this language shows (`font_label`).
+    pub fn windows_language_id(self) -> u16 {
+        match self {
+            Language::English => 0x0409,
+            Language::Japanese => 0x0411,
+            Language::Indonesian => 0x0421,
+            Language::German => 0x0407,
+            Language::Spanish => 0x0C0A,
+            Language::French => 0x040C,
+            Language::Italian => 0x0410,
+            Language::Dutch => 0x0413,
+            Language::Portuguese => 0x0416,
+            Language::Russian => 0x0419,
+            Language::Vietnamese => 0x042A,
+            Language::Turkish => 0x041F,
+            Language::Hebrew => 0x040D,
+            Language::Arabic => 0x0401,
+            Language::Hindi => 0x0439,
+            Language::Thai => 0x041E,
+            Language::SimplifiedChinese => 0x0804,
+            Language::TraditionalChinese => 0x0404,
+            Language::Korean => 0x0412,
+        }
+    }
+
     /// The code of the language: the folder of its tables and the value of the setting (`languages.tsv`).
     pub fn code(self) -> &'static str {
         match self {
@@ -536,15 +562,35 @@ fn english_font_name(name: &str) -> Option<&'static str> {
     ENGLISH_FONT_NAME.get().and_then(|find| find(name))
 }
 
+/// How the window finds an installed typeface's name in the first of some Windows languages its font file's `name` table has
+/// (`render::shape_view::typeface_name_in`); set once by the app's `init`. GitHub issue #387: one typeface has a name in each language
+/// (SimSun's second face: 新宋体 in Chinese, NSimSun in English), and a document saves one while the system's list gives another.
+static TYPEFACE_NAME: OnceLock<fn(&str, &[u16]) -> Option<String>> = OnceLock::new();
+
+/// Tells `font_label` where the names of the installed typefaces by language are (see `TYPEFACE_NAME`).
+pub fn set_typeface_name(find: fn(&str, &[u16]) -> Option<String>) {
+    let _ = TYPEFACE_NAME.set(find);
+}
+
+/// Whether two font names are of one typeface as a list shows them (`font_label`): 新宋体 and NSimSun.
+pub fn same_typeface(a: &str, b: &str) -> bool {
+    a == b || font_label(a) == font_label(b)
+}
+
 /// A font's name as a list shows it: English in the English UI for the
 /// fonts that have an English name here, else as it is.
 pub fn font_label(name: &str) -> SharedString {
     match FONT_IDS.iter().find(|(n, _)| *n == name) {
         Some((_, id)) => text(id),
-        // A font of the system's list under a name in the system's language (macOS): its English name in the English UI.
-        None => match english_font_name(name) {
-            Some(english) if language() != Language::Japanese => SharedString::from(english.to_string()),
-            _ => SharedString::from(name.to_string()),
+        // An installed typeface: its name in the UI's language where its font file has one, else its English name, whatever name the
+        // document or the system's list gives it (on every system).
+        None => match TYPEFACE_NAME.get().and_then(|find| find(name, &[language().windows_language_id(), Language::English.windows_language_id()])) {
+            Some(shown) => SharedString::from(shown),
+            // A font of the system's list under a name in the system's language (macOS): its English name in the English UI.
+            None => match english_font_name(name) {
+                Some(english) if language() != Language::Japanese => SharedString::from(english.to_string()),
+                _ => SharedString::from(name.to_string()),
+            },
         },
     }
 }
@@ -561,6 +607,71 @@ pub fn format(key: &str, args: &[(&str, &dyn std::fmt::Display)]) -> String {
     let mut out = text(key).to_string();
     for (name, value) in args {
         out = out.replace(&format!("{{{name}}}"), &value.to_string());
+    }
+    out
+}
+
+/// The CLDR plural category (cardinal) of the whole number `n` in `language`: `zero`, `one`, `two`, `few`, `many` or `other` (the rules of the Unicode CLDR's plurals.xml for
+/// whole numbers; K0215 T34: "1 Spalten"). Spanish, French, Italian and Portuguese name the millions `many`: the tables give those no text of their own, so they take `other`.
+pub fn plural_category(language: Language, n: u64) -> &'static str {
+    let (n10, n100) = (n % 10, n % 100);
+    match language {
+        Language::Japanese | Language::SimplifiedChinese | Language::TraditionalChinese | Language::Korean | Language::Vietnamese | Language::Thai | Language::Indonesian => "other",
+        Language::English | Language::German | Language::Dutch | Language::Italian | Language::Spanish | Language::Turkish => if n == 1 { "one" } else { "other" },
+        Language::French | Language::Portuguese | Language::Hindi => if n <= 1 { "one" } else { "other" },
+        Language::Hebrew => match n {
+            1 => "one",
+            2 => "two",
+            _ => "other",
+        },
+        Language::Russian => {
+            if n10 == 1 && n100 != 11 {
+                "one"
+            } else if (2..=4).contains(&n10) && !(12..=14).contains(&n100) {
+                "few"
+            } else {
+                "many"
+            }
+        }
+        Language::Arabic => match n {
+            0 => "zero",
+            1 => "one",
+            2 => "two",
+            _ if (3..=10).contains(&n100) => "few",
+            _ if (11..=99).contains(&n100) => "many",
+            _ => "other",
+        },
+    }
+}
+
+/// The categories the whole numbers take in `language`: the forms a counted text has in its table (`key#one`, `key#other`, ...).
+pub fn plural_categories(language: Language) -> &'static [&'static str] {
+    match language {
+        Language::Japanese | Language::SimplifiedChinese | Language::TraditionalChinese | Language::Korean | Language::Vietnamese | Language::Thai | Language::Indonesian => &["other"],
+        Language::Hebrew => &["one", "two", "other"],
+        Language::Russian => &["one", "few", "many"],
+        Language::Arabic => &["zero", "one", "two", "few", "many", "other"],
+        _ => &["one", "other"],
+    }
+}
+
+/// The text of the counted `key` for `n` things in the language shown: the table's `key#<category>` (`plural_category`; `key#other` when the table has no form of its own for
+/// the category), with `args` and `{n}` filled in (an `n` in `args` is shown in place of the number). `n` none (no number yet, a field being typed): the form `other`. A text with a number of things in it is a counted key, not
+/// `format` with a `{n}` (a language says "1 Spalte" and "2 Spalten").
+pub fn plural(key: &str, n: Option<u64>, args: &[(&str, &dyn std::fmt::Display)]) -> String {
+    let language = language();
+    let category = n.map_or("other", |n| plural_category(language, n));
+    let form = |language: Language, category: &str| lookup_in(language, &format!("{key}#{category}"));
+    let found = form(language, category).or_else(|| form(language, "other")).or_else(|| plural_categories(language).iter().find_map(|c| form(language, c)));
+    #[cfg(feature = "scenarios")]
+    log::record(language != Language::Japanese, key, found);
+    let mut out = found.map_or_else(|| key.to_string(), |t| localize_keys(t, cfg!(target_os = "macos")).into_owned());
+    // `args` first: an `n` of theirs (the number written with the thousands' separators) is the one shown.
+    for (name, value) in args {
+        out = out.replace(&format!("{{{name}}}"), &value.to_string());
+    }
+    if let Some(n) = n {
+        out = out.replace("{n}", &n.to_string());
     }
     out
 }
@@ -897,7 +1008,18 @@ mod tests {
         let en: std::collections::HashSet<&str> = EN.iter().flat_map(|t| rows(t)).map(|(k, _)| k).collect();
         for language in Language::ALL {
             let keys: std::collections::HashSet<&str> = files_of(language).iter().flat_map(|t| rows(t)).map(|(k, _)| k).collect();
-            let lacking: Vec<&&str> = en.iter().filter(|k| !keys.contains(**k)).take(5).collect();
+            // A counted key (`key#<category>`) is held in the forms of the language's own categories (`plural_categories`: Indonesian has `#other` only, Russian no `#other`); the
+            // others of English's are not its keys, but a counted text has to have at least one form in every language.
+            let categories = super::plural_categories(language);
+            let forms_of = |base: &str| keys.iter().any(|k| k.strip_prefix(base).is_some_and(|rest| rest.starts_with('#')));
+            let lacking: Vec<&&str> = en
+                .iter()
+                .filter(|k| match k.rsplit_once('#') {
+                    Some((base, category)) => (categories.contains(&category) && !keys.contains(**k)) || !forms_of(base),
+                    None => !keys.contains(**k),
+                })
+                .take(5)
+                .collect();
             assert!(lacking.is_empty() || language == Language::Japanese, "{}: lacks keys of English, such as {lacking:?}", language.code());
         }
     }

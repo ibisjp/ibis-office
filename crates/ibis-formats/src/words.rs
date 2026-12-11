@@ -37,6 +37,13 @@ pub fn format(id: &str, args: &[(&str, &dyn std::fmt::Display)]) -> String {
     out
 }
 
+/// The words of the counted `id` for `n` things (`id#one` in English for one, else `id#other`; the screen's crate chooses among the forms of every
+/// language, `i18n::plural`), with each `{name}` replaced by its argument.
+pub fn plural(id: &str, n: u64, args: &[(&str, &dyn std::fmt::Display)]) -> String {
+    let form = if crate::english_names() && n == 1 { "one" } else { "other" };
+    format(&format!("{id}#{form}"), args)
+}
+
 /// Whether `heading` is the words of `id` in either language (a document made in one language is read back in the other).
 pub fn is(heading: &str, id: &str) -> bool {
     let (ja, en) = tables();

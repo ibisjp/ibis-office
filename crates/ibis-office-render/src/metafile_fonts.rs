@@ -33,6 +33,19 @@ pub fn install(cx: &App) {
     }
 }
 
+/// The file of the installed typeface `name`'s regular face and its index in a collection; `None` where this PC has not the typeface (GitHub issue #364: what GDI files a
+/// face's family by, `font_metrics::face_class`) or the text system is not handed over yet.
+pub fn face_file(name: &str) -> Option<(Arc<Vec<u8>>, u32)> {
+    let source = SOURCE.get()?;
+    let (family, weight, italic) = crate::shape_view::resolve_system_font(name.trim(), &source.installed)?;
+    let mut font = gpui_kit::font(family);
+    font.weight = weight;
+    if italic {
+        font = font.italic();
+    }
+    source.text_system.font_data(source.text_system.resolve_font(&font))
+}
+
 /// The ascent and descent as fractions of the em size.
 pub fn metrics(face: &str, bold: bool, italic: bool) -> Option<(f64, f64)> {
     let source = SOURCE.get()?;

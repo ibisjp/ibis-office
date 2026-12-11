@@ -349,10 +349,12 @@ pub fn open_in_new_tab(query: &str) {
     open_in_new_tab_js(query);
 }
 
-/// The kind `?new=<ext>` of this page's address names (`docx`, `xlsx`, `pptx`), if it has one.
+/// The kind `?new=<ext>` of this page's address names (`docx`, `xlsx`, `pptx`, `vsdx`), if it has one: the kind whose [`new_query`] it is. Not
+/// `Kind::from_extension`, which opens a `.vsdx` file as `Pdf` (#292 F16-30: 新規作成 > 図面 opened a blank PDF named Document1.pdf).
 pub fn new_kind_of_address() -> Option<ibis_formats::Kind> {
+    use ibis_formats::Kind;
     let ext = new_kind_of_address_js()?;
-    ibis_formats::Kind::from_extension(&ext)
+    [Kind::Document, Kind::Workbook, Kind::Presentation, Kind::Pdf, Kind::Diagram].into_iter().find(|&kind| new_query(kind).strip_prefix("?new=") == Some(ext.as_str()))
 }
 
 #[wasm_bindgen(module = "/js/web_scripts.js")]

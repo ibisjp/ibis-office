@@ -35,7 +35,7 @@ const DEFAULT_GLOW:(Color,i64)=(Color::BLACK,63_500);
 pub(crate) struct EffectColor {rgb:ShownText,opacity:ShownText}
 impl EffectColor {
     pub(super) fn of(colors:&[Color])->Self {
-        Self {rgb:ShownText::new(Shown::of(colors,|c|format!("{:06X}",c.rgb.0))),opacity:ShownText::new(Shown::of(colors,|c|format!("{:.8}",c.alpha as f64*100./255.)))}
+        Self {rgb:ShownText::new(Shown::of(colors,|c|format!("{:06X}",c.rgb.0))),opacity:ShownText::new(Shown::of(colors,|c|format!("{:.8}",c.alpha.ooxml() as f64/1000.)))}
     }
     /// The code field and the opacity field.
     pub(super) fn inputs(&self,window:&mut Window,cx:&mut App)->[Entity<InputState>;2] {[self.rgb.input(window,cx),self.opacity.input(window,cx)]}
@@ -43,21 +43,21 @@ impl EffectColor {
     pub(super) fn opacity(&self)->&Shown<String> {self.opacity.shown()}
     /// What the two fields mean: the code and the alpha to write, each `Untouched` while a mixed field is left empty.
     /// `None` when a text is not a value.
-    fn resolve(&self,rgb_field:&Entity<InputState>,opacity_field:&Entity<InputState>,cx:&App)->Option<(Typed<Rgb>,Typed<u8>)> {
+    fn resolve(&self,rgb_field:&Entity<InputState>,opacity_field:&Entity<InputState>,cx:&App)->Option<(Typed<Rgb>,Typed<ibis_doc_model::Alpha>)> {
         let rgb=self.rgb.resolve(rgb_field.read(cx).value().as_ref()).and_then(|text|{
             let hex=text.trim_start_matches('#');
             (hex.len()==6 && hex.bytes().all(|c|c.is_ascii_hexdigit())).then(||u32::from_str_radix(hex,16).ok()).flatten().map(Rgb)
         });
         let alpha=self.opacity.resolve(opacity_field.read(cx).value().as_ref()).and_then(|text|{
             let opacity:f64=text.parse().ok()?;
-            (opacity.is_finite() && (0. ..=100.).contains(&opacity)).then(||(opacity*255./100.).round() as u8)
+            (opacity.is_finite() && (0. ..=100.).contains(&opacity)).then(||ibis_doc_model::Alpha::from_fraction(opacity/100.))
         });
         (!rgb.is_invalid() && !alpha.is_invalid()).then_some((rgb,alpha))
     }
 }
 
 /// What the fields of a glow (radius, colour, opacity) ask for: each is written to a shape only when it holds a value.
-pub(super) struct GlowEdit {radius:Typed<i64>,rgb:Typed<Rgb>,alpha:Typed<u8>}
+pub(super) struct GlowEdit {radius:Typed<i64>,rgb:Typed<Rgb>,alpha:Typed<ibis_doc_model::Alpha>}
 impl GlowEdit {
     /// `None` when a field holds something that is not a value.
     pub(super) fn read(fields:&[Entity<InputState>],radius:&ShownNumber,color:&EffectColor,cx:&App)->Option<Self> {
@@ -124,11 +124,11 @@ impl BaseEditor {
     }
 
     pub fn close_glow_panel(&mut self, window:&mut Window,cx:&mut Context<Self>) {
-        if self.uses_shape_edit() {self.shape_edit.glow_panel=None;}self.focus_handle.focus(window,cx);cx.notify();
+        if self.uses_shape_edit() {self.shape_edit.glow_panel=None;}self.close_dialog(window,cx);
     }
 
     pub fn glow_panel(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
-        let p=self.shape_edit.glow_panel.as_ref()?;let fields=p.fields.clone();let error=p.error.clone();let title=crate::i18n::format("_pptx.glow-count-shapes", &[("count", &p.targets.len())]);
+        let p=self.shape_edit.glow_panel.as_ref()?;let fields=p.fields.clone();let error=p.error.clone();let title=crate::i18n::plural("_pptx.glow-count-shapes", Some(p.targets.len() as u64), &[("count", &p.targets.len())]);
         let mut body=v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         let alpha=p.alpha.clone();
         // Radius: a number row; colour: the shared colour field row; opacity: the shared slider row (all on one line each).

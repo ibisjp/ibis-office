@@ -80,6 +80,11 @@ pub(crate) fn dump_all_right_panels() {
         });
         let title = LAST_SIDEBAR_TITLE.with(|t| t.borrow().clone());
         assert!(!title.is_empty(), "{fmt}::{name} returned None (no sidebar title rendered)");
+        if super::k0215_rows_everywhere::active(){
+            super::k0215_rows_everywhere::audit(s,fmt,name);
+            FORCED_SIDEBAR.with(|c|c.set(None));
+            s.update(|e,w,cx|e.close_dialog(w,cx));return;
+        }
         if super::dialog_apply::active(){
             if mode==DialogMode::Modal{super::dialog_apply::audit(s,fmt,name);}
             FORCED_SIDEBAR.with(|c|c.set(None));
@@ -592,7 +597,8 @@ pub(crate) fn dump_all_right_panels() {
     // ==================== 4. Screens the sections above do not open (added 2026-11-03) ====================
     // Own scenarios (own documents), so the numbers and the images of the screens above do not change. Skipped by the
     // dialog audit (`dialog_apply`), whose inventory is the screens above.
-    if wants_format("docx") && !super::dialog_apply::active() {
+    // (K0215's audit leaves these out too: merge_compose_step comes back with no panel in this catalog as it is.)
+    if wants_format("docx") && !super::dialog_apply::active() && !super::k0215_rows_everywhere::active() {
         let mut s = Scenario::open("test/editing/docx-report.docx");
         let first_para = s.with(|e, _| {
             e.flow().unwrap().body.iter().find_map(|b| match b {
@@ -647,7 +653,7 @@ pub(crate) fn dump_all_right_panels() {
         }, custom_views_panel);
         // ウィンドウの再表示: with the workbook window hidden.
         x!("unhide_window_hidden", |e, _, cx| {e.hide_workbook_window(cx); e.open_unhide_window_panel(cx);}, unhide_window_panel);
-        s.update(|e, _, cx| e.unhide_workbook_window(cx));
+        s.update(|e, w, cx| e.unhide_workbook_window(w, cx));
         // 範囲の編集を許可: after the add button (two ranges), after the delete button.
         x!("allow_edit_ranges_added", |e, w, cx| {
             e.open_allow_edit_ranges_panel(w, cx);

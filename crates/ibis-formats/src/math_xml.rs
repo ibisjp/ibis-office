@@ -102,7 +102,11 @@ fn node_plain(n: Node) -> Option<Math> {
         },
         "func" => Math::Function { name: boxed(part(n, "fName")), arg: boxed(part(n, "e")) },
         "acc" => Math::Mark { base: boxed(part(n, "e")), mark: pr_val(n, "chr").unwrap_or("\u{302}").to_string(), over: true },
-        "bar" => Math::Mark { base: boxed(part(n, "e")), mark: if pr_val(n, "pos") == Some("bot") { "\u{332}" } else { "\u{305}" }.to_string(), over: true },
+        // ECMA-376 22.1.2.80: a bar without `m:pos` is under its base.
+        "bar" => {
+            let over = pr_val(n, "pos") == Some("top");
+            Math::Mark { base: boxed(part(n, "e")), mark: if over { ibis_doc_model::latex::OVERBAR } else { "\u{332}" }.to_string(), over }
+        }
         "groupChr" => Math::Mark { base: boxed(part(n, "e")), mark: pr_val(n, "chr").unwrap_or("⏟").to_string(), over: pr_val(n, "pos") == Some("top") },
         "limUpp" => Math::Mark { base: boxed(part(n, "e")), mark: part(n, "lim").linear(), over: true },
         "limLow" => Math::Mark { base: boxed(part(n, "e")), mark: part(n, "lim").linear(), over: false },
@@ -241,16 +245,36 @@ fn content(m: &Math, upright: bool) -> String {
             )
         }
         Math::Delimited { open, close, sep, items } => {
-            let props = format!("<m:dPr><m:begChr m:val=\"{}\"/><m:sepChr m:val=\"{}\"/><m:endChr m:val=\"{}\"/></m:dPr>", esc(open), esc(sep), esc(close));
+            // As Word writes them (#399): only the characters that are not the defaults (`(`, `)`, and `|` between items), none for one item.
+            let mut props = String::new();
+            if open != "(" {
+                props += &format!("<m:begChr m:val=\"{}\"/>", esc(open));
+            }
+            if sep != "|" && items.len() > 1 {
+                props += &format!("<m:sepChr m:val=\"{}\"/>", esc(sep));
+            }
+            if close != ")" {
+                props += &format!("<m:endChr m:val=\"{}\"/>", esc(close));
+            }
+            let props = if props.is_empty() { props } else { format!("<m:dPr>{props}</m:dPr>") };
             wrap("d", format!("{props}{}", items.iter().map(|i| wrap("e", content(i, upright))).collect::<String>()))
         }
         Math::Function { name, arg } => wrap("func", format!("{}{}", wrap("fName", content(name, true)), wrap("e", content(arg, upright)))),
         Math::Mark { base, mark, over } => {
-            if mark.chars().count() == 1 && !mark.is_ascii() && matches!(mark.as_str(), "\u{302}" | "\u{303}" | "\u{307}" | "\u{308}" | "\u{30c}") {
-                wrap("acc", format!("<m:accPr><m:chr m:val=\"{}\"/></m:accPr>{}", esc(mark), wrap("e", content(base, upright))))
-            } else if matches!(mark.as_str(), "\u{305}" | "\u{332}") {
-                let pos = if *over { "top" } else { "bot" };
-                wrap("bar", format!("<m:barPr><m:pos m:val=\"{pos}\"/></m:barPr>{}", wrap("e", content(base, upright))))
+            let combining = mark.chars().count() == 1 && mark.chars().next().is_some_and(|c| matches!(c as u32, 0x300..=0x36F | 0x20D0..=0x20FF));
+            if *over && combining {
+                // As Word writes an accent (#398): U+0302, the default of `m:chr`, without it.
+                let props = if mark == "\u{302}" { String::new() } else { format!("<m:accPr><m:chr m:val=\"{}\"/></m:accPr>", esc(mark)) };
+                wrap("acc", format!("{props}{}", wrap("e", content(base, upright))))
+            } else if *over && matches!(mark.as_str(), ibis_doc_model::latex::OVERBAR | "¯") {
+                wrap("bar", format!("<m:barPr><m:pos m:val=\"top\"/></m:barPr>{}", wrap("e", content(base, upright))))
+            } else if !*over && matches!(mark.as_str(), "\u{332}" | "_") {
+                // Under the base: Word writes no `m:pos` (its default, `bot`).
+                wrap("bar", wrap("e", content(base, upright)))
+            } else if *over && matches!(mark.as_str(), "→" | "←" | "↔" | "⏞" | "⏜" | "⎴") || !*over && matches!(mark.as_str(), "⏟" | "⏝" | "⎵") {
+                // A character stretched over or under the base (`\overrightarrow`, `\overbrace`: Word's `m:groupChr`, #399).
+                let place = if *over { "<m:pos m:val=\"top\"/><m:vertJc m:val=\"bot\"/>" } else { "" };
+                wrap("groupChr", format!("<m:groupChrPr><m:chr m:val=\"{}\"/>{place}</m:groupChrPr>{}", esc(mark), wrap("e", content(base, upright))))
             } else {
                 let tag = if *over { "limUpp" } else { "limLow" };
                 wrap(tag, format!("{}{}", wrap("e", content(base, upright)), wrap("lim", run(mark, true, None))))

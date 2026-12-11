@@ -157,10 +157,10 @@ pub(crate) fn color_xml(x: &Prefixes, color: Color) -> String {
         return out;
     }
     let rgb = format!("{:06X}", color.rgb.0 & 0xff_ffff);
-    if color.alpha == 255 {
+    if color.alpha.is_opaque() {
         format!("<{a}srgbClr val=\"{rgb}\"/>")
     } else {
-        let alpha = (color.alpha as f64 / 255.0 * 100_000.0).round() as i64;
+        let alpha = color.alpha.ooxml();
         format!("<{a}srgbClr val=\"{rgb}\"><{a}alpha val=\"{alpha}\"/></{a}srgbClr>")
     }
 }
@@ -262,23 +262,8 @@ pub(crate) fn fill_xml(x: &Prefixes, fill: &Fill) -> Result<String, Error> {
         Fill::Blip(blip) => {
             let media = blip.media;
             let rel = MEDIA_RELS.with(|m| m.borrow().get(&media).cloned()).ok_or_else(|| unsupported("画像塗りつぶしの関係ID"))?;
-            let mut effects = String::new();
-            let e = &blip.effects;
-            if let Some(v) = e.opacity {
-                write!(effects, "<{a}alphaModFix amt=\"{v}\"/>").unwrap();
-            }
-            if e.grayscale {
-                write!(effects, "<{a}grayscl/>").unwrap();
-            }
-            if let Some(v) = e.bilevel {
-                write!(effects, "<{a}biLevel thresh=\"{v}\"/>").unwrap();
-            }
-            if let Some((bright, contrast)) = blip.luminance {
-                write!(effects, "<{a}lum bright=\"{bright}\" contrast=\"{contrast}\"/>").unwrap();
-            }
-            if let Some((dark, light)) = blip.duotone {
-                write!(effects, "<{a}duotone><{a}srgbClr val=\"{:06X}\"/><{a}srgbClr val=\"{:06X}\"/></{a}duotone>", dark.0, light.0).unwrap();
-            }
+            // The picture's colour effects: the one writer of them (`blip_effects`).
+            let effects = crate::save::blip_effects::xml(x, &crate::save::blip_effects::PictureColour { effects: blip.effects, clear: None, duotone: blip.duotone, luminance: blip.luminance });
             let blip_ext = if is_svg_media(media) {
                 format!("<{a}extLst><{a}ext uri=\"{{96DAC542-7B81-4868-9F9E-1EA1F31DC1F3}}\"><asvg:svgBlip xmlns:asvg=\"http://schemas.microsoft.com/office/drawing/2016/SVG/main\" {r}embed=\"{rel}\"/></{a}ext></{a}extLst>", r = x.r)
             } else {
@@ -1097,7 +1082,8 @@ pub(crate) fn shape_xml_with_glue(
                     n = id - 1,
                 ));
             }
-            let is_text_box = matches!(auto.geometry, Geometry::Rect) && auto.stroke.is_none() && auto.text.is_some();
+            // Made as a text box (GitHub issue #366: `AutoShape::text_box`, read from `txBox` and set by the text box tool), not guessed from its look.
+            let is_text_box = auto.text_box;
             let (name, nv) = if is_text_box { ("TextBox", c_nv_sp_pr(x, true, shape.id)) } else { (geometry_name(&auto.geometry), c_nv_sp_pr(x, false, shape.id)) };
             let line = match &auto.stroke {
                 Some(s) => line_xml(x, Some(s)),
@@ -1278,25 +1264,9 @@ pub(crate) fn is_svg_media(media: ibis_doc_model::MediaId) -> bool {
 
 fn picture_xml(x: &Prefixes, picture: &Picture, xfrm: &str, id: u32, shape: ibis_doc_model::ShapeId, rel: &str) -> Result<String, Error> {
     let (a, p, r) = (&x.a, &x.p, &x.r);
-    let mut effects = String::new();
-    if let Some((dark, light)) = picture.duotone {
-        write!(effects, "<{a}duotone>{}{}</{a}duotone>", color_xml(x, Color::opaque(dark)), color_xml(x, Color::opaque(light))).unwrap();
-    }
-    if let Some(color) = picture.clear {
-        write!(effects, "<{a}clrChange><{a}clrFrom>{}</{a}clrFrom><{a}clrTo>{}</{a}clrTo></{a}clrChange>", color_xml(x, Color::opaque(color)), color_xml(x, Color { rgb: color, alpha: 0, theme: None })).unwrap();
-    }
-    if let Some((bright, contrast)) = picture.luminance {
-        let mut attrs = String::new();
-        if bright != 0 {
-            write!(attrs, r#" bright="{bright}""#).unwrap();
-        }
-        if contrast != 0 {
-            write!(attrs, r#" contrast="{contrast}""#).unwrap();
-        }
-        if !attrs.is_empty() {
-            write!(effects, "<{a}lum{attrs}/>").unwrap();
-        }
-    }
+    // The picture's colour effects, the transparency among them (#365): the one writer of them (`blip_effects`; #365 T25c: a picture put in on the slide or the sheet lost its
+    // gray, its black and white, its one colour for all, its changed colour and its saturation).
+    let effects = crate::save::blip_effects::xml(x, &crate::save::blip_effects::PictureColour { effects: picture.effects, clear: picture.clear, duotone: picture.duotone, luminance: picture.luminance });
     let is_svg = is_svg_media(picture.media);
     let mut exts = Vec::new();
     if is_svg {
@@ -1398,7 +1368,7 @@ fn picture_xml(x: &Prefixes, picture: &Picture, xfrm: &str, id: u32, shape: ibis
     ))
 }
 
-fn picture_effects_xml(x: &Prefixes, picture: &Picture) -> Result<String, Error> {
+pub(crate) fn picture_effects_xml(x: &Prefixes, picture: &Picture) -> Result<String, Error> {
     let a = &x.a;
     let mut effects = String::new();
     if let Some(shadow) = &picture.shadow {

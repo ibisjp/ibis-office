@@ -42,6 +42,28 @@ pub(crate) struct MathMetrics {
     pub(crate) display_operator_min: f32,
     pub(crate) accent_base_height: f32,
     pub(crate) delimited_min: f32,
+    /// The gap from the ink top of the base to an overbar, the bar's thickness and the space above it (`OverbarVerticalGap`,
+    /// `OverbarRuleThickness`, `OverbarExtraAscender`); the same under the base for an underbar (#398: Word's `m:bar`).
+    pub(crate) overbar_gap: f32,
+    pub(crate) overbar_rule: f32,
+    pub(crate) overbar_extra: f32,
+    pub(crate) underbar_gap: f32,
+    pub(crate) underbar_rule: f32,
+    pub(crate) underbar_extra: f32,
+    /// The family name of the face the numbers are read from (`name` 1), which draws its glyphs by number (an accent's variants).
+    family: Option<String>,
+}
+
+/// An accent grown to cover its base (#398): the glyphs of the font's horizontal variant, or of its assembly, with where each
+/// one's origin is (em from the first one's), their ink and where the accent is attached (em, from the first glyph's origin).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct AccentGlyphs {
+    pub parts: Vec<(u16, f32)>,
+    pub x0: f32,
+    pub x1: f32,
+    pub below: f32,
+    pub above: f32,
+    pub attach: f32,
 }
 
 /// The numbers of STIX Two Math (OFL-1.1, https://github.com/stipub/stixfonts): its OpenType MATH table, in em. For when no
@@ -75,6 +97,15 @@ const DEFAULT: MathMetrics = MathMetrics {
     display_operator_min: 1.8,
     accent_base_height: 0.48,
     delimited_min: 1.325,
+    // What the OpenType specification suggests for these from the default rule thickness (3 of it for the gap, 1 for the
+    // bar and the space beyond it).
+    overbar_gap: 3.0 * 0.068,
+    overbar_rule: 0.068,
+    overbar_extra: 0.068,
+    underbar_gap: 3.0 * 0.068,
+    underbar_rule: 0.068,
+    underbar_extra: 0.068,
+    family: None,
 };
 
 /// How a large operator (∑, ∫) is drawn: the font's own glyph scaled by `scale` of the size, its ink (em of the glyph, at its
@@ -173,6 +204,13 @@ impl MathMetrics {
             display_operator_min: f32::from(c.display_operator_min_height()) / upm,
             accent_base_height: em(c.accent_base_height().value),
             delimited_min: f32::from(c.delimited_sub_formula_min_height()) / upm,
+            overbar_gap: em(c.overbar_vertical_gap().value),
+            overbar_rule: em(c.overbar_rule_thickness().value),
+            overbar_extra: em(c.overbar_extra_ascender().value),
+            underbar_gap: em(c.underbar_vertical_gap().value),
+            underbar_rule: em(c.underbar_rule_thickness().value),
+            underbar_extra: em(c.underbar_extra_descender().value),
+            family: face.names().into_iter().filter(|n| n.name_id == ttf_parser::name_id::FAMILY && n.is_unicode()).find_map(|n| n.to_string()),
             face: Some(face),
         })
     }
@@ -216,6 +254,18 @@ impl MathMetrics {
             .map_or(0.0, |v| f32::from(v.value) / upm)
     }
 
+    /// Where an accent is attached over the glyph `c` (em from its origin): the MATH table's `TopAccentAttachment` of it, else the middle of its ink (#398: a slanted letter's accent
+    /// stands over its top, to the right of the middle of its advance). `None`: the font has no such glyph.
+    pub(crate) fn top_accent_x(&self, c: char) -> Option<f32> {
+        let (face, g) = self.glyph(c)?;
+        let upm = f32::from(face.units_per_em());
+        let table = face.tables().math.and_then(|m| m.glyph_info).and_then(|i| i.top_accent_attachments).and_then(|v| v.get(g)).map(|v| f32::from(v.value) / upm);
+        table.or_else(|| {
+            let r = face.glyph_bounding_box(g)?;
+            Some((f32::from(r.x_min) + f32::from(r.x_max)) / 2.0 / upm)
+        })
+    }
+
     /// By how much the glyph of the bracket `c` is scaled to be the font's variant that is the first at least `height` (em of
     /// the size) high: the variant's ink height over the glyph's.
     pub(crate) fn delimiter_scale(&self, c: char, height: f32) -> Option<f32> {
@@ -252,5 +302,103 @@ impl MathMetrics {
             centre: f32::from(r.y_min + r.y_max) / 2.0 / upm,
         })
     }
+
+    /// The ink of the glyph numbered `glyph` (em): left and right of its origin, below and above its baseline.
+    #[cfg(test)]
+    pub(crate) fn glyph_ink(&self, glyph: u16) -> Option<(f32, f32, f32, f32)> {
+        let face = self.face.as_ref()?;
+        let r = face.glyph_bounding_box(GlyphId(glyph))?;
+        let upm = f32::from(face.units_per_em());
+        Some((f32::from(r.x_min) / upm, f32::from(r.x_max) / upm, -f32::from(r.y_min) / upm, f32::from(r.y_max) / upm))
+    }
+
+    /// The family of the face, to draw its glyphs by number with; `None`: no face was read (the accents are drawn as characters).
+    pub(crate) fn family(&self) -> Option<&str> {
+        self.family.as_deref()
+    }
+
+    /// The number of glyphs of the face (a face drawn by another name is not this one when the numbers differ).
+    pub(crate) fn glyph_count(&self) -> Option<u16> {
+        self.face.as_ref().map(|f| f.number_of_glyphs())
+    }
+
+    /// The accent `c` grown to cover `target` (em of the size; OpenType MATH, MathVariants and GlyphAssembly): the widest of the
+    /// font's horizontal variants of `c` whose advance is not more than `target` (the glyph itself when none is); past the widest
+    /// variant, the font's assembly made exactly `target` long (the extenders repeated the fewest times that reach it, the overlaps
+    /// shared out evenly, none less than `MinConnectorOverlap`); an assembly that cannot be that short keeps the widest variant. `None`: the font has no glyph for `c`.
+    pub(crate) fn horizontal_accent(&self, c: char, target: f32) -> Option<AccentGlyphs> {
+        let (face, g) = self.glyph(c)?;
+        let upm = f32::from(face.units_per_em());
+        let target = target * upm;
+        let variants = face.tables().math.and_then(|m| m.variants);
+        let construction = variants.and_then(|v| v.horizontal_constructions.get(g));
+        let mut chosen = g;
+        let mut widest = 0.0f32;
+        if let Some(construction) = &construction {
+            for v in construction.variants {
+                let advance = f32::from(v.advance_measurement);
+                if advance <= target {
+                    chosen = v.variant_glyph;
+                }
+                widest = widest.max(advance);
+            }
+        }
+        let assembly = construction.as_ref().and_then(|c| c.assembly).filter(|_| target > widest).and_then(|a| {
+            assemble(&a.parts.into_iter().collect::<Vec<_>>(), f32::from(variants?.min_connector_overlap), target)
+        });
+        let parts: Vec<(GlyphId, f32)> = assembly.unwrap_or_else(|| vec![(chosen, 0.0)]);
+        let (mut x0, mut x1, mut below, mut above) = (f32::MAX, f32::MIN, f32::MIN, f32::MIN);
+        for (glyph, at) in &parts {
+            if let Some(r) = face.glyph_bounding_box(*glyph) {
+                x0 = x0.min(at + f32::from(r.x_min));
+                x1 = x1.max(at + f32::from(r.x_max));
+                below = below.max(-f32::from(r.y_min));
+                above = above.max(f32::from(r.y_max));
+            }
+        }
+        if x0 > x1 {
+            return None;
+        }
+        let attach = if parts.len() == 1 {
+            face.tables().math.and_then(|m| m.glyph_info).and_then(|i| i.top_accent_attachments).and_then(|v| v.get(parts[0].0)).map_or((x0 + x1) / 2.0, |v| f32::from(v.value))
+        } else {
+            (x0 + x1) / 2.0
+        };
+        Some(AccentGlyphs { parts: parts.iter().map(|(g, at)| (g.0, at / upm)).collect(), x0: x0 / upm, x1: x1 / upm, below: below / upm, above: above / upm, attach: attach / upm })
+    }
 }
 
+
+/// The glyphs of an assembly `parts` (font units) made `target` long, with where each one's origin is; `None` when even the
+/// fewest repeats of its extenders, overlapped as much as they may be, make it longer than `target`, or when no number of them
+/// reaches it.
+fn assemble(parts: &[ttf_parser::math::GlyphPart], min_overlap: f32, target: f32) -> Option<Vec<(GlyphId, f32)>> {
+    // A loop over the number of repeats (a font's assembly reaches any length in a few).
+    for repeats in 0..64usize {
+        // limit-ok: at most 64 repeats of the font's parts (the loop's bound)
+        let row: Vec<&ttf_parser::math::GlyphPart> = parts.iter().flat_map(|p| std::iter::repeat_n(p, if p.part_flags.extender() { repeats } else { 1 })).collect();
+        if row.is_empty() {
+            continue;
+        }
+        let advance: f32 = row.iter().map(|p| f32::from(p.full_advance)).sum();
+        let joins: Vec<f32> = row.windows(2).map(|w| f32::from(w[0].end_connector_length.min(w[1].start_connector_length))).collect();
+        let longest = advance - min_overlap * joins.len() as f32;
+        if longest < target {
+            continue;
+        }
+        let shortest = advance - joins.iter().map(|j| j.max(min_overlap)).sum::<f32>();
+        if shortest > target {
+            return None;
+        }
+        // The same overlap at every join, as far as each join allows it.
+        let overlap = if joins.is_empty() { 0.0 } else { (advance - target) / joins.len() as f32 };
+        let mut at = 0.0;
+        let mut out = Vec::with_capacity(row.len());
+        for (i, p) in row.iter().enumerate() {
+            out.push((p.glyph_id, at));
+            at += f32::from(p.full_advance) - joins.get(i).map_or(0.0, |j| overlap.clamp(min_overlap, j.max(min_overlap)));
+        }
+        return Some(out);
+    }
+    None
+}

@@ -236,7 +236,8 @@ impl BaseEditor {
                 commands.push(Command::SetFrame { slide, frames: vec![(shape, frame)], with_attached: true });
             }
             let rotation = if rot_set { rotation } else { target.rotation };
-            if target.rotation != rotation {
+            // What Office does not turn keeps its rotation whatever the field says (`ShapeKind::is_unturnable`, K0167).
+            if target.rotation != rotation && !target.kind.is_unturnable() {
                 commands.push(Command::SetTransform { slide, shape, rotation, flip_h: target.flip_h, flip_v: target.flip_v });
             }
         }
@@ -284,8 +285,7 @@ impl BaseEditor {
         if self.uses_shape_edit() {
             self.shape_edit.frame_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn toggle_frame_panel_lock(&mut self, cx: &mut Context<Self>) {
@@ -325,6 +325,7 @@ impl BaseEditor {
         };
         let locked = p.locked;
         let has = !self.selected_ids().is_empty();
+        let rotates = self.can_rotate_selection();
         vec![
             MenuItem::tr("_shell.apply")
                 .icon("check")
@@ -353,40 +354,40 @@ impl BaseEditor {
                 .into(),
             MenuEntry::Separator,
             MenuItem::new("pptx.frame.rot.0", "0°")
-                .disabled(!has)
+                .disabled(!(has && rotates))
                 .on(|this, window, cx| this.set_frame_panel_rotation(0.0, window, cx))
                 .into(),
             MenuItem::new("pptx.frame.rot.90", "90°")
-                .disabled(!has)
+                .disabled(!(has && rotates))
                 .on(|this, window, cx| this.set_frame_panel_rotation(90.0, window, cx))
                 .into(),
             MenuItem::new("pptx.frame.rot.180", "180°")
-                .disabled(!has)
+                .disabled(!(has && rotates))
                 .on(|this, window, cx| this.set_frame_panel_rotation(180.0, window, cx))
                 .into(),
             MenuItem::new("pptx.frame.rot.270", "270°")
-                .disabled(!has)
+                .disabled(!(has && rotates))
                 .on(|this, window, cx| this.set_frame_panel_rotation(270.0, window, cx))
                 .into(),
             MenuEntry::Separator,
             MenuItem::tr("pptx.rotate.right")
                 .icon("rotate_right")
-                .disabled(!has)
+                .disabled(!(has && rotates))
                 .on(|this, _, cx| this.rotate_selected(90, cx))
                 .into(),
             MenuItem::tr("pptx.rotate.left")
                 .icon("rotate_left")
-                .disabled(!has)
+                .disabled(!(has && rotates))
                 .on(|this, _, cx| this.rotate_selected(-90, cx))
                 .into(),
             MenuItem::tr("pptx.rotate.flip-h")
                 .icon("flip")
-                .disabled(!has)
+                .disabled(!(has && rotates))
                 .on(|this, _, cx| this.flip_selected(true, cx))
                 .into(),
             MenuItem::tr("pptx.rotate.flip-v")
                 .icon("flip")
-                .disabled(!has)
+                .disabled(!(has && rotates))
                 .on(|this, _, cx| this.flip_selected(false, cx))
                 .into(),
             MenuEntry::Separator,

@@ -552,3 +552,17 @@ pub static FUNCTIONS: &[FunctionInfo] = &[
 pub fn function_info(name: &str) -> Option<&'static FunctionInfo> {
     FUNCTIONS.binary_search_by(|f| f.name.cmp(name)).ok().map(|i| &FUNCTIONS[i])
 }
+
+/// The function `name` (upper case, no prefix) as a value, called (`(@SUM)(1,2)`) or given to another (`BYROW(…, SUM)`): every function
+/// but LET and LAMBDA, which are part of a formula's syntax (Excel: `=(@LET)(1)` is #NAME?; test/fixtures/office-truth/issue395-arity-excel.tsv).
+pub fn function_value_info(name: &str) -> Option<&'static FunctionInfo> {
+    function_info(name).filter(|f| !matches!(f.name, "LET" | "LAMBDA"))
+}
+
+/// Whether a function called as a value takes `count` arguments; when not, the call is #CALC! (Excel, measured for 30-odd functions with
+/// too few and too many: test/fixtures/office-truth/issue395-arity-excel.tsv). Excel's calculation takes IF with its condition alone (and
+/// gives #VALUE!, as IF does for too few), though `=IF(TRUE)` typed is refused.
+pub fn takes_arguments_as_value(f: &FunctionInfo, count: usize) -> bool {
+    let least = if f.name == "IF" { 1 } else { f.min_args as usize };
+    count >= least && (f.max_args >= 255 || count <= f.max_args as usize)
+}

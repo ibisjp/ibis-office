@@ -297,16 +297,10 @@ impl XpsContainer {
                 .or_else(|| brush.attribute("Viewport").and_then(|v| viewport_bounds_pt(v, ctm)))
                 && let Ok(path) = resolve_path("", img_src)
                 && let Ok(raw) = read_entry_bytes(&self.archive, &path)
-                && let Ok(img) = image::load_from_memory(&raw)
+                // Only the header is read here (its size, inside the one limit); the picture is read when it is drawn, at the size it is drawn at (`DrawPicture`).
+                && let Some((width, height)) = ibis_ooxml::image_limit::declared_size(&raw).filter(|&(w, h)| ibis_ooxml::image_limit::within(w, h))
             {
-                let rgba_img = img.to_rgba8();
-                let (width, height) = rgba_img.dimensions();
-                display_list.push(DisplayCmd::DrawImage {
-                    bounds,
-                    width,
-                    height,
-                    rgba: rgba_img.into_raw(),
-                });
+                display_list.push(DisplayCmd::picture(bounds, width, height, 0, false, false, raw.into()));
             }
             return;
         }

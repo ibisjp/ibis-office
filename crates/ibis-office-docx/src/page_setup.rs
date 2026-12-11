@@ -9,7 +9,7 @@
 //! The grid's numbers are linked as in Word: the number of characters (lines) along the text area and the pitch of one character
 //! (line) give each other (`pitch = area / count`, `count = floor(area / pitch)`), so changing one sets the other.
 use gpui_kit::component::input::{InputEvent, InputState};
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use ibis_doc_model::{CellDirection, DocGridType, GenkoPaper, GenkoStyle, MultiplePages, PageVAlign, Rgb, EMU_PER_POINT};
 use std::cell::RefCell;
@@ -434,7 +434,7 @@ impl BaseEditor {
         }
     }
 
-    pub(crate) fn apply_page_setup_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_page_setup_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.doc_state().and_then(|s| s.helper.page_setup.as_ref()) else { return };
         let mut v = [0i64; 9];
         for (i, f) in p.fields.iter().enumerate() {
@@ -615,8 +615,7 @@ impl BaseEditor {
         if let Some(s) = self.doc_state_mut() {
             s.helper.page_setup = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn doc_page_setup_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -655,8 +654,9 @@ impl BaseEditor {
                 .into_any_element(),
             )
         };
-        // The choices of the dialog are segment controls (K0104); each reports its bounds as the radio buttons did.
-        let seg_row = || crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic);
+        // The choices of the dialog are segment controls (K0104); each reports its bounds as the radio buttons did. Each is a row with its label at the left
+        // (one line while it fits, else the control under the label: K0215).
+        let seg_row = |label: &str| crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(text(label));
         let seg_item = |id: &'static str, on: bool, label: &str| {
             let ui = p.ui.clone();
             crate::shell::chrome::segment_control::SegmentItem::label(id, text(label), on).on_bounds(move |bounds| {
@@ -682,29 +682,28 @@ impl BaseEditor {
         use crate::shell::chrome::SpinnerSpec;
         let field_cx = &*cx;
         let aligned_row = |mark_id: &str, label_text: gpui_kit::SharedString, input: &Entity<InputState>, unit_text: gpui_kit::SharedString, spec: SpinnerSpec, disabled: bool| {
-            h_flex()
-                .w_full()
-                .items_center()
-                .justify_between()
-                .gap_2()
-                .child(div().text_sm().child(label_text))
-                .child(mark(mark_id, {
-                    // A row without a unit (the start number) is as wide as the others, and its text area takes the unit's room (its hint).
-                    let f = crate::shell::chrome::text_field(input).disabled(disabled).spinner(format!("page-setup-{mark_id}"), spec, field_cx, |_, _, _, _| {});
-                    if unit_text.is_empty() { f.width_like(spec, 72.) } else { f.unit(unit_text, px(72.)) }.into_any_element()
-                }))
+            // A row without a unit (the start number) is as wide as the others, and its text area takes the unit's room (its hint).
+            let f = crate::shell::chrome::text_field(input).disabled(disabled).spinner(format!("page-setup-{mark_id}"), spec, field_cx, |_, _, _, _| {});
+            let f = if unit_text.is_empty() { f.width_like(spec, 72.) } else { f.unit(unit_text, px(72.)) };
+            crate::shell::chrome::control_row(label_text, mark(mark_id, f.into_any_element()))
         };
         let field = |i: usize| aligned_row(&format!("field-{i}"), text(FIELDS[i]), &p.fields[i], "mm".into(), SpinnerSpec::new(1.0, ROW_DIGITS).range(if i >= 7 { 1.0 } else { 0.0 }, 558.0), false);
         let heading = |key: &str| div().text_sm().child(text(key));
+        // The unit after a count ("1 Zeile", "20 Zeilen"; K0215 T34): the counted unit for the number in the field (`other` while it is no whole number).
+        let counted_unit = |key: &str, input: &Entity<InputState>| -> gpui_kit::SharedString {
+            // Only a whole number counts (`other` for anything else); read with the dialog's one number reading.
+            let typed = input.read(field_cx).value().trim().to_string();
+            let n = parse_number(&typed).filter(|v| *v >= 0.0 && v.fract() == 0.0 && !typed.is_empty() && typed.bytes().all(|b| b.is_ascii_digit())).map(|v| v as u64);
+            crate::shell::i18n::plural(key, n, &[]).into()
+        };
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0().children((!p.message.is_empty()).then(|| div().text_sm().child(gpui_kit::SharedString::from(p.message.clone()))));
         match p.tab {
             TAB_GRID => {
                 let chars_on = matches!(p.grid_type, DocGridType::LinesAndChars | DocGridType::SnapToChars);
                 let lines_on = p.grid_type != DocGridType::Default;
                 body = body
-                    .child(heading("docx.chrome.text-direction"))
                     .child(
-                        seg_row()
+                        seg_row("docx.chrome.text-direction")
                             .child(seg_choice("direction-across", !p.vertical, "_shell.horizontal", |p| p.vertical = false))
                             .child(seg_choice("direction-vertical", p.vertical, "_shell.vertical", |p| p.vertical = true)),
                     )
@@ -714,34 +713,36 @@ impl BaseEditor {
                             crate::shell::chrome::Typed::Value(n) if n >= 1.0 => n as usize,
                             _ => 1,
                         };
-                        let unit = text("docx.page-setup.columns-unit");
+                        // "1 Spalte", "2 Spalten" (K0215 T34): the counted text of the language (`i18n::plural`).
+                        let columns = |n: usize| crate::shell::i18n::plural("docx.page-setup.columns-n", Some(n as u64), &[]);
                         let items = (1..=ibis_doc_model::PageColumns::MAX)
                             .map(|n| {
                                 let input = p.columns.clone();
-                                crate::shell::chrome::DropdownItem::new(format!("{n} {unit}")).checked(n == now).on_select(Rc::new(move |_e: &mut BaseEditor, w, cx| {
+                                crate::shell::chrome::DropdownItem::new(columns(n)).checked(n == now).on_select(Rc::new(move |_e: &mut BaseEditor, w, cx| {
                                     input.update(cx, |i, cx| i.set_value(n.to_string(), w, cx));
                                     cx.notify();
                                 }))
                             })
                             .collect();
-                        crate::shell::chrome::dropdown_row(text("docx.page-setup.columns"), crate::shell::chrome::Dropdown::new("page-setup-columns", format!("{now} {unit}"), items, &cx.weak_entity()).fill_width()).into_any_element()
+                        crate::shell::chrome::fit_dropdown_row(text("docx.page-setup.columns"), crate::shell::chrome::Dropdown::new("page-setup-columns", columns(now), items, &cx.weak_entity()).fit_items()).into_any_element()
                     }))
-                    .child(heading("docx.page-setup.grid-spec"))
                     .child(
-                        crate::shell::chrome::radio_group_row("", vec![(choice("grid-default", p.grid_type == DocGridType::Default, "docx.page-setup.grid-default", |p| p.grid_type = DocGridType::Default)).into_any_element(), (choice("grid-lines", p.grid_type == DocGridType::Lines, "docx.page-setup.grid-lines", |p| p.grid_type = DocGridType::Lines)).into_any_element(), (choice("grid-lines-chars", p.grid_type == DocGridType::LinesAndChars, "docx.page-setup.grid-lines-chars", |p| p.grid_type = DocGridType::LinesAndChars)).into_any_element(), (choice("grid-snap", p.grid_type == DocGridType::SnapToChars, "docx.page-setup.grid-snap", |p| p.grid_type = DocGridType::SnapToChars)).into_any_element()]),
+                        crate::shell::chrome::radio_group_row(text("docx.page-setup.grid-spec"), vec![(choice("grid-default", p.grid_type == DocGridType::Default, "docx.page-setup.grid-default", |p| p.grid_type = DocGridType::Default)).into_any_element(), (choice("grid-lines", p.grid_type == DocGridType::Lines, "docx.page-setup.grid-lines", |p| p.grid_type = DocGridType::Lines)).into_any_element(), (choice("grid-lines-chars", p.grid_type == DocGridType::LinesAndChars, "docx.page-setup.grid-lines-chars", |p| p.grid_type = DocGridType::LinesAndChars)).into_any_element(), (choice("grid-snap", p.grid_type == DocGridType::SnapToChars, "docx.page-setup.grid-snap", |p| p.grid_type = DocGridType::SnapToChars)).into_any_element()]),
                     )
-                    .child(heading("docx.page-setup.genko-style"))
                     .child(
-                        crate::shell::chrome::radio_group_row("", vec![(choice("genko-none", p.genko.is_none(), "docx.page-setup.genko-none", |p| p.genko = None)).into_any_element(), (choice("genko-grid", p.genko == Some(GenkoStyle::Grid), "docx.page-setup.genko-grid", |p| p.genko = Some(GenkoStyle::Grid))).into_any_element(), (choice("genko-underline", p.genko == Some(GenkoStyle::Underline), "docx.page-setup.genko-underline", |p| p.genko = Some(GenkoStyle::Underline))).into_any_element(), (choice("genko-frame", p.genko == Some(GenkoStyle::Frame), "docx.page-setup.genko-frame", |p| p.genko = Some(GenkoStyle::Frame))).into_any_element()]),
+                        crate::shell::chrome::radio_group_row(text("docx.page-setup.genko-style"), vec![(choice("genko-none", p.genko.is_none(), "docx.page-setup.genko-none", |p| p.genko = None)).into_any_element(), (choice("genko-grid", p.genko == Some(GenkoStyle::Grid), "docx.page-setup.genko-grid", |p| p.genko = Some(GenkoStyle::Grid))).into_any_element(), (choice("genko-underline", p.genko == Some(GenkoStyle::Underline), "docx.page-setup.genko-underline", |p| p.genko = Some(GenkoStyle::Underline))).into_any_element(), (choice("genko-frame", p.genko == Some(GenkoStyle::Frame), "docx.page-setup.genko-frame", |p| p.genko = Some(GenkoStyle::Frame))).into_any_element()]),
                     )
                     .children(p.genko.map(|_| {
-                        v_flex().gap_1().child(heading("docx.page-setup.genko-color")).child(
-                            crate::shell::chrome::radio_group_row("", vec![(choice("genko-color-green", p.genko_color == GenkoPaper::DEFAULT_COLOR, "docx.page-setup.genko-color-green", |p| p.genko_color = GenkoPaper::DEFAULT_COLOR)).into_any_element(), (choice("genko-color-black", p.genko_color == Rgb(0x000000), "docx.page-setup.genko-color-black", |p| p.genko_color = Rgb(0x000000))).into_any_element(), (choice("genko-color-red", p.genko_color == Rgb(0xFF0000), "docx.page-setup.genko-color-red", |p| p.genko_color = Rgb(0xFF0000))).into_any_element(), (choice("genko-color-blue", p.genko_color == Rgb(0x0000FF), "docx.page-setup.genko-color-blue", |p| p.genko_color = Rgb(0x0000FF))).into_any_element(), (choice("genko-color-gray", p.genko_color == Rgb(0x808080), "docx.page-setup.genko-color-gray", |p| p.genko_color = Rgb(0x808080))).into_any_element()]),
-                        )
+                        seg_row("docx.page-setup.genko-color")
+                            .child(seg_choice("genko-color-green", p.genko_color == GenkoPaper::DEFAULT_COLOR, "docx.page-setup.genko-color-green", |p| p.genko_color = GenkoPaper::DEFAULT_COLOR))
+                            .child(seg_choice("genko-color-black", p.genko_color == Rgb(0x000000), "docx.page-setup.genko-color-black", |p| p.genko_color = Rgb(0x000000)))
+                            .child(seg_choice("genko-color-red", p.genko_color == Rgb(0xFF0000), "docx.page-setup.genko-color-red", |p| p.genko_color = Rgb(0xFF0000)))
+                            .child(seg_choice("genko-color-blue", p.genko_color == Rgb(0x0000FF), "docx.page-setup.genko-color-blue", |p| p.genko_color = Rgb(0x0000FF)))
+                            .child(seg_choice("genko-color-gray", p.genko_color == Rgb(0x808080), "docx.page-setup.genko-color-gray", |p| p.genko_color = Rgb(0x808080)))
                     }))
-                    .child(aligned_row("grid-chars", text("docx.help-panels.characters"), &p.chars, text("docx.paragraph-panel.characters"), SpinnerSpec::new(1.0, ROW_DIGITS).range(1.0, 999.0).integer_only(), !chars_on))
+                    .child(aligned_row("grid-chars", text("docx.help-panels.characters"), &p.chars, counted_unit("docx.page-setup.chars-unit", &p.chars), SpinnerSpec::new(1.0, ROW_DIGITS).range(1.0, 999.0).integer_only(), !chars_on))
                     .child(aligned_row("grid-char-space", text("docx.help-panels.character-pitch"), &p.char_space, "pt".into(), SpinnerSpec::new(0.5, ROW_DIGITS).range(0.0, 1584.0), !chars_on))
-                    .child(aligned_row("grid-lines-input", text("docx.help-panels.lines"), &p.lines, text("_xlsx.row"), SpinnerSpec::new(1.0, ROW_DIGITS).range(1.0, 999.0).integer_only(), !lines_on))
+                    .child(aligned_row("grid-lines-input", text("docx.help-panels.lines"), &p.lines, counted_unit("docx.page-setup.lines-unit", &p.lines), SpinnerSpec::new(1.0, ROW_DIGITS).range(1.0, 999.0).integer_only(), !lines_on))
                     .child(aligned_row("grid-line-pitch", text("docx.help-panels.line-pitch"), &p.line_pitch, "pt".into(), SpinnerSpec::new(0.5, ROW_DIGITS).range(0.0, 1584.0), !lines_on));
             }
             TAB_MARGINS => {
@@ -749,20 +750,18 @@ impl BaseEditor {
                     body = body.child(field(i));
                 }
                 body = body
-                    .child(v_flex().gap_1().child(heading("fix.help-panels.gutter-position")).child(
-                        seg_row()
+                    .child(
+                        seg_row("fix.help-panels.gutter-position")
                             .child(seg_choice("gutter-left", !p.gutter_at_top, "_shell.left", |p| p.gutter_at_top = false))
                             .child(seg_choice("gutter-top", p.gutter_at_top, "_shell.top", |p| p.gutter_at_top = true)),
-                    ))
-                    .child(heading("docx.page-setup.orientation"))
+                    )
                     .child(
-                        seg_row()
+                        seg_row("docx.page-setup.orientation")
                             .child(seg_orientation("orientation-portrait", false, "docx.page.portrait"))
                             .child(seg_orientation("orientation-landscape", true, "docx.page.landscape")),
                     )
-                    .child(heading("docx.page.multiple-pages"))
                     .child(
-                        seg_row()
+                        seg_row("docx.page.multiple-pages")
                             .child(seg_choice("page-normal", p.multiple_pages == MultiplePages::Normal, "docx.page.multiple-pages.normal", |p| {
                                 p.multiple_pages = MultiplePages::Normal;
                                 p.mirror = false;
@@ -811,14 +810,14 @@ impl BaseEditor {
                     .collect();
                 let label = text(current.map_or("docx.page-setup.paper-custom", |i| PAPERS[i].0));
                 body = body
-                    .child(crate::shell::chrome::dropdown_row(text("docx.page-setup.paper-kind"), crate::shell::chrome::Dropdown::new("page-setup-paper", label, items, &cx.weak_entity()).fill_width()))
+                    .child(crate::shell::chrome::fit_dropdown_row(text("docx.page-setup.paper-kind"), crate::shell::chrome::Dropdown::new("page-setup-paper", label, items, &cx.weak_entity()).fit_items()))
                     .child(field(7))
                     .child(field(8));
             }
             _ => {
                 body = body.child(heading("fix.help-panels.header-footer-edge")).child(field(5)).child(field(6));
-                body = body.child(heading("_shell.vertical-alignment")).child(
-                    seg_row()
+                body = body.child(
+                    seg_row("_shell.vertical-alignment")
                         .child(seg_choice("valign-top", p.v_align == PageVAlign::Top, "fix.help-panels.top", |p| p.v_align = PageVAlign::Top))
                         .child(seg_choice("valign-center", p.v_align == PageVAlign::Center, "fix.help-panels.center", |p| p.v_align = PageVAlign::Center))
                         .child(seg_choice("valign-bottom", p.v_align == PageVAlign::Bottom, "fix.help-panels.bottom", |p| p.v_align = PageVAlign::Bottom))
@@ -830,21 +829,20 @@ impl BaseEditor {
             }
         }
         // 適用先 (every tab).
-        body = body.child(heading("docx.page-setup.apply-to")).child(
-            seg_row()
+        body = body.child(
+            seg_row("docx.page-setup.apply-to")
                 .child(seg_choice("scope-all", p.apply_all, "docx.page-setup.apply-all", |p| p.apply_all = true))
                 .child(seg_choice("scope-section", !p.apply_all, "docx.page-setup.apply-section", |p| p.apply_all = false)),
         );
         let footer = crate::shell::chrome::action_bar()
             .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("page-setup-apply", text("OK"), crate::shell::chrome::ActionButtonKind::Primary)
-                .on_click(cx.listener(|this, _, _, cx| this.apply_page_setup_panel(cx)))))
+                .on_click(cx.listener(|this, _, window, cx| this.apply_page_setup_panel(window, cx)))))
             .action(mark_action("close", crate::shell::chrome::ActionDefinition::new("page-setup-close-target", text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(|this, _, window, cx| {
                     if let Some(s) = this.doc_state_mut() {
                         s.helper.page_setup = None;
                     }
-                    this.sidebar_open = false;
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 }))));
         let tab = p.tab;
         Some(

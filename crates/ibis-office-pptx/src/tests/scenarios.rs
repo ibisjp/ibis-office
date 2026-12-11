@@ -786,7 +786,9 @@ pub(crate) fn resize_and_close_notes_pane() {
     assert_eq!(s.with(|e, _| e.pane_width_now()), 120.0);
     let x = s.with(|e, _| f32::from(e.workspace_bounds.unwrap().origin.x)) - 2.0;
     s.drag((x, y), (x + 400.0, y));
-    assert_eq!(s.with(|e, _| e.pane_width_now()), 480.0);
+    // The most: 480, or the widest the slide list stays on screen at in this window (#356, D8: widening it never hides it).
+    let most = s.with(|e, _| crate::shell::narrow_layout::slide_list_widest(e.body_width, crate::notes::PANE_DIVIDER_WIDTH).clamp(crate::notes::LIST_MIN_WIDTH, crate::notes::LIST_MAX_WIDTH));
+    assert_eq!(s.with(|e, _| e.pane_width_now()), most);
     s.screenshot("list-wide");
     // The close button at the top right of the pane.
     let (right, bottom) = s.with(|e, _| {
@@ -1613,7 +1615,10 @@ pub(crate) fn smartart_to_shapes() {
     let shapes_before = s.with(|e, _| e.slide().shapes.len());
     let attached_before: usize = s.with(|e, _| e.slide().attached.values().map(Vec::len).sum());
     assert_eq!(s.menu_state("pptx.smartart-to-shapes").map(|(enabled, _)| enabled), Some(false), "nothing selected");
-    s.click_shape(graphic);
+    // Near its top left corner: its middle is on the edge of a rectangle drawn over it (the press says which shape is clicked, GitHub issue #366).
+    let corner = s.with(|e, _| e.slide().shapes[graphic].frame);
+    let corner = s.at(ibis_doc_model::EmuPoint::new(corner.x + corner.width / 10, corner.y + corner.height / 10));
+    s.click(corner);
     assert_eq!(s.menu_state("pptx.smartart-to-shapes").map(|(enabled, _)| enabled), Some(true));
     s.menu("pptx.smartart-to-shapes");
     let diagrams_after = s.with(|e, _| e.slide().shapes.iter().filter(|sh| matches!(sh.kind, ShapeKind::Placeholder(Placeholder::Diagram))).count());
@@ -5118,18 +5123,18 @@ pub(crate) fn theme_palette_selection() {
     let aspect_applied = s.with(|e, _| e.presentation().clone());
     assert!(s.with(|e, _| e.is_theme_palette_active("aspect")));
     assert_ne!(aspect_applied.theme_colors, original.theme_colors);
-    // Aspect accent1 is #F0A22E
+    // Aspect accent1 is #F07F09 (Office's Aspect.xml, #290)
     let aspect_accent1 = aspect_applied.theme_colors.iter().find(|(n, _)| n == "accent1").unwrap().1;
-    assert_eq!(aspect_accent1, ibis_doc_model::Rgb(0xf0a22e));
+    assert_eq!(aspect_accent1, ibis_doc_model::Rgb(0xf07f09));
 
-    // Apply Slate palette via menu
-    s.menu("pptx.theme.palette.slate");
+    // Apply Grayscale via menu (Office's list has no Slate, #290)
+    s.menu("pptx.theme.palette.grayscale");
     let slate_applied = s.with(|e, _| e.presentation().clone());
-    assert!(s.with(|e, _| e.is_theme_palette_active("slate")));
+    assert!(s.with(|e, _| e.is_theme_palette_active("grayscale")));
     assert_ne!(slate_applied.theme_colors, aspect_applied.theme_colors);
-    // Slate accent1 is #5B7085
+    // Grayscale accent1 is #DDDDDD (Office's Grayscale.xml)
     let slate_accent1 = slate_applied.theme_colors.iter().find(|(n, _)| n == "accent1").unwrap().1;
-    assert_eq!(slate_accent1, ibis_doc_model::Rgb(0x5b7085));
+    assert_eq!(slate_accent1, ibis_doc_model::Rgb(0xdddddd));
 
     // Undo to Aspect
     s.key("cmd-z");
@@ -5143,7 +5148,7 @@ pub(crate) fn theme_palette_selection() {
     s.save_as("theme-palette.pptx");
     let saved = s.reopen();
     let saved_accent1 = saved.theme_colors.iter().find(|(n, _)| n == "accent1").unwrap().1;
-    assert_eq!(saved_accent1, ibis_doc_model::Rgb(0x5b7085));
+    assert_eq!(saved_accent1, ibis_doc_model::Rgb(0xdddddd));
     assert_eq!(saved.slides.len(), slate_applied.slides.len());
 
     undo_all_and_redo(&mut s);
@@ -5319,7 +5324,7 @@ pub(crate) fn gridlines_guides_and_snapping() {
 
     s.update(|e, _, _| {
         let origins = vec![(shape_id, ibis_doc_model::EmuRect::new(100_000, 100_000, 1_000_000, 1_000_000))];
-        e.set_drag(Some(super::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins }, start: start_pos, current: cur_pos })));
+        e.set_drag(Some(super::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins }, start: start_pos, current: cur_pos, scroll0: None })));
     });
 
     let preview_frame = s.with(|e, _| {
@@ -5359,7 +5364,7 @@ pub(crate) fn gridlines_guides_and_snapping() {
 
     s.update(|e, _, _| {
         let origins = vec![(shape_id, ibis_doc_model::EmuRect::new(100_000, 100_000, 1_000_000, 1_000_000))];
-        e.set_drag(Some(super::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins }, start: start_pos, current: cur_pos })));
+        e.set_drag(Some(super::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins }, start: start_pos, current: cur_pos, scroll0: None })));
     });
 
     let preview_frame = s.with(|e, _| {
@@ -5498,7 +5503,7 @@ pub(crate) fn export_and_save_theme_thmx() {
 
     // 4. テーマ配色を変更（Apex）後、再度書き出して変更が反映されることを検証
     s.update(|e, window, cx| {
-        e.apply_theme_palette("apex", window, cx);
+        e.apply_theme_palette("blue", window, cx);
     });
 
     let thmx_path2 = out_dir.join("ApexTheme.thmx");
@@ -7238,7 +7243,7 @@ pub(crate) fn shape_shadow_presets_and_safe_rejection() {
     s.save_as("../pptx-shadow-ui-base.pptx");drop(s);
     let mut s=Scenario::open("target/scenario/pptx-shadow-ui-base.pptx");let index=s.shapes()-1;s.click_shape(index);
     for (id,value) in [("right",Some((0,0))),("diagonal",Some((2_700_000,0))),("soft",Some((2_700_000,50_800))),("none",None)] {
-        let shadow=value.map(|(direction,blur)|ibis_doc_model::Shadow::simple(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0),alpha:128, theme: None },blur,50_800,direction));
+        let shadow=value.map(|(direction,blur)|ibis_doc_model::Shadow::simple(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },blur,50_800,direction));
         let before=s.with(|e,_|e.slide().shapes[index].clone());s.menu(&format!("pptx.shadow.{id}"));let mut expected=before.clone();let ShapeKind::Auto(auto)=&mut expected.kind else {panic!("auto")};auto.shadow=shadow;assert_eq!(s.with(|e,_|e.slide().shapes[index].clone()),expected);
         s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[index].clone()),before);s.key("cmd-shift-z");s.save_as(&format!("shadow-{id}.pptx"));let saved=s.reopen();let ShapeKind::Auto(auto)=&saved.slides[0].shapes[index].kind else {panic!("auto")};assert_eq!(auto.shadow,shadow);
     }
@@ -7288,14 +7293,14 @@ pub(crate) fn custom_glow_and_snapshot_rejection() {
     let input=s.with(|e,_|e.shape_edit.glow_panel.as_ref().unwrap().fields[0].clone());
     assert_eq!(s.with(|_,cx|input.read(cx).value().to_string()),"7.125");
     fields(&mut s,["7.125","#12aBcD","37.5"]);let before=s.with(|e,_|e.slide().shapes[index].clone());press_panel_button(&mut s,"pptx-glow-apply");
-    let expected=(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x12ABCD),alpha:96, theme: None },90_488);
+    let expected=(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x12ABCD),alpha: ibis_doc_model::Alpha::from_ooxml(37_500), theme: None },90_488);
     let glow=|s:&mut Scenario|s.with(|e,_| {let ShapeKind::Auto(a)=&e.slide().shapes[index].kind else {panic!("auto")};a.glow});
     assert_eq!(glow(&mut s),Some(expected));s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[index].clone()),before);s.key("cmd-shift-z");s.save_as("custom-glow.pptx");let saved=s.reopen();let ShapeKind::Auto(a)=&saved.slides[0].shapes[index].kind else {panic!("auto")};assert_eq!(a.glow,Some(expected));
     for values in [["NaN","123456","50"],["inf","123456","50"],["-1","123456","50"],["1","12345","50"],["1","GG0000","50"],["1","123456","101"],["1","123456","NaN"],["169093.20062993","123456","50"]] {
         s.menu("pptx.glow.custom");fields(&mut s,values);let before=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-glow-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.glow_panel.is_some()));press_panel_button(&mut s,"pptx-glow-cancel");
     }
-    s.menu("pptx.glow.custom");fields(&mut s,["0","FFFFFF","0"]);press_panel_button(&mut s,"pptx-glow-apply");assert_eq!(glow(&mut s),Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0xFFFFFF),alpha:0, theme: None },0)));s.save_as("zero-glow.pptx");
-    s.menu("pptx.glow.custom");s.update(|e,_,cx|e.set_shape_glow(Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x4472C4),alpha:128, theme: None },63_500)),cx));let changed=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-glow-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),changed);assert!(s.with(|e,_|e.shape_edit.glow_panel.is_some()));press_panel_button(&mut s,"pptx-glow-cancel");
+    s.menu("pptx.glow.custom");fields(&mut s,["0","FFFFFF","0"]);press_panel_button(&mut s,"pptx-glow-apply");assert_eq!(glow(&mut s),Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0xFFFFFF),alpha: ibis_doc_model::Alpha::CLEAR, theme: None },0)));s.save_as("zero-glow.pptx");
+    s.menu("pptx.glow.custom");s.update(|e,_,cx|e.set_shape_glow(Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },63_500)),cx));let changed=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-glow-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),changed);assert!(s.with(|e,_|e.shape_edit.glow_panel.is_some()));press_panel_button(&mut s,"pptx-glow-cancel");
     s.menu("pptx.glow.custom");fields(&mut s,["169093.20055118","000000","100"]);press_panel_button(&mut s,"pptx-glow-apply");assert_eq!(glow(&mut s),Some((ibis_doc_model::Color::BLACK,i32::MAX as i64)));s.save_as("max-glow.pptx");let saved=s.reopen();let ShapeKind::Auto(a)=&saved.slides[0].shapes[index].kind else {panic!("auto")};assert_eq!(a.glow,Some((ibis_doc_model::Color::BLACK,i32::MAX as i64)));s.key("cmd-z");
     s.menu("pptx.glow.custom");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[index].id;e.run(vec![ibis_doc_model::Command::DeleteShape { slide, shapes: vec![shape], with_attached: true }],cx);});let deleted=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-glow-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),deleted);assert!(s.with(|e,_|e.shape_edit.glow_panel.is_some()));press_panel_button(&mut s,"pptx-glow-cancel");s.key("cmd-z");
     s.click_shape(index);s.double_click_shape(index);s.menu("pptx.glow.custom");s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-glow-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));assert!(s.with(|e,_|e.shape_edit.glow_panel.is_some()));press_panel_button(&mut s,"pptx-glow-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
@@ -7315,15 +7320,15 @@ pub(crate) fn custom_shadow_and_snapshot_rejection() {
     let input=s.with(|e,_|e.shape_edit.shadow_panel.as_ref().unwrap().fields[0].clone());
     assert_eq!(s.with(|_,cx|input.read(cx).value().to_string()),"7.125");
     fields(&mut s,["7.125","#12aBcD","37.5","4.125","123.456"]);let before=s.with(|e,_|e.slide().shapes[index].clone());press_panel_button(&mut s,"pptx-shadow-apply");
-    let expected=ibis_doc_model::Shadow::simple(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x12ABCD),alpha:96, theme: None },90_488,52_388,7_407_360);
+    let expected=ibis_doc_model::Shadow::simple(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x12ABCD),alpha: ibis_doc_model::Alpha::from_ooxml(37_500), theme: None },90_488,52_388,7_407_360);
     let shadow=|s:&mut Scenario|s.with(|e,_| {let ShapeKind::Auto(a)=&e.slide().shapes[index].kind else {panic!("auto")};a.shadow});
-    assert_eq!(shadow(&mut s),Some(expected));s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[index].clone()),before);s.key("cmd-shift-z");s.save_as("custom-shadow.pptx");let saved=s.reopen();let ShapeKind::Auto(a)=&saved.slides[0].shapes[index].kind else {panic!("auto")};assert_eq!(a.shadow,Some(expected));assert_eq!(a.glow,Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x4472C4),alpha:128, theme: None },63_500)));
+    assert_eq!(shadow(&mut s),Some(expected));s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[index].clone()),before);s.key("cmd-shift-z");s.save_as("custom-shadow.pptx");let saved=s.reopen();let ShapeKind::Auto(a)=&saved.slides[0].shapes[index].kind else {panic!("auto")};assert_eq!(a.shadow,Some(expected));assert_eq!(a.glow,Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },63_500)));
     let before=s.with(|e,_|e.presentation().clone());s.menu("pptx.shadow.custom");assert!(s.with(|e,_|e.shape_edit.shadow_panel.is_some()));assert!(s.with(|e,_|e.shape_edit.glow_panel.is_none()));press_panel_button(&mut s,"pptx-shadow-cancel");assert_eq!(s.with(|e,_|e.presentation().clone()),before);
     for values in [["NaN","123456","50","1","0"],["-1","123456","50","1","0"],["1","12345","50","1","0"],["1","GG0000","50","1","0"],["1","123456","101","1","0"],["1","123456","NaN","1","0"],["169093.20062993","123456","50","1","0"],["1","123456","50","169093.20062993","0"],["1","123456","50","NaN","0"],["1","123456","50","-1","0"],["1","123456","50","1","360"],["1","123456","50","1","-1"],["1","123456","50","1","inf"]] {
         s.menu("pptx.shadow.custom");fields(&mut s,values);let before=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-shadow-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.shadow_panel.is_some()));press_panel_button(&mut s,"pptx-shadow-cancel");
     }
-    s.menu("pptx.shadow.custom");fields(&mut s,["0","FFFFFF","0","0","0"]);press_panel_button(&mut s,"pptx-shadow-apply");assert_eq!(shadow(&mut s),Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0xFFFFFF),alpha:0, theme: None },0,0,0)));s.save_as("zero-shadow.pptx");
-    s.menu("pptx.shadow.custom");s.update(|e,_,cx|e.set_shape_shadow(Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0),alpha:128, theme: None },0,50_800,0)),cx));let changed=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-shadow-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),changed);assert!(s.with(|e,_|e.shape_edit.shadow_panel.is_some()));press_panel_button(&mut s,"pptx-shadow-cancel");
+    s.menu("pptx.shadow.custom");fields(&mut s,["0","FFFFFF","0","0","0"]);press_panel_button(&mut s,"pptx-shadow-apply");assert_eq!(shadow(&mut s),Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0xFFFFFF),alpha: ibis_doc_model::Alpha::CLEAR, theme: None },0,0,0)));s.save_as("zero-shadow.pptx");
+    s.menu("pptx.shadow.custom");s.update(|e,_,cx|e.set_shape_shadow(Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },0,50_800,0)),cx));let changed=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-shadow-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),changed);assert!(s.with(|e,_|e.shape_edit.shadow_panel.is_some()));press_panel_button(&mut s,"pptx-shadow-cancel");
     s.menu("pptx.shadow.custom");fields(&mut s,["169093.20055118","000000","100","169093.20055118","359.99998333"]);press_panel_button(&mut s,"pptx-shadow-apply");assert_eq!(shadow(&mut s),Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color::BLACK,i32::MAX as i64,i32::MAX as i64,21_599_999)));s.save_as("max-shadow.pptx");let saved=s.reopen();let ShapeKind::Auto(a)=&saved.slides[0].shapes[index].kind else {panic!("auto")};assert_eq!(a.shadow,Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color::BLACK,i32::MAX as i64,i32::MAX as i64,21_599_999)));s.key("cmd-z");
     s.menu("pptx.shadow.custom");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[index].id;e.run(vec![ibis_doc_model::Command::DeleteShape { slide, shapes: vec![shape], with_attached: true }],cx);});let deleted=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-shadow-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),deleted);assert!(s.with(|e,_|e.shape_edit.shadow_panel.is_some()));press_panel_button(&mut s,"pptx-shadow-cancel");s.key("cmd-z");
     s.click_shape(index);s.double_click_shape(index);s.menu("pptx.shadow.custom");s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-shadow-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));assert!(s.with(|e,_|e.shape_edit.shadow_panel.is_some()));press_panel_button(&mut s,"pptx-shadow-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
@@ -7339,7 +7344,7 @@ pub(crate) fn shape_glow_presets_and_safe_rejection() {
     });
     s.save_as("../pptx-glow-ui-base.pptx"); drop(s);
     let mut s=Scenario::open("target/scenario/pptx-glow-ui-base.pptx"); let index=s.shapes()-1; s.click_shape(index);
-    for (id,value) in [("blue5",Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x4472C4),alpha:128, theme: None },63_500))), ("blue10",Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x4472C4),alpha:128, theme: None },127_000))), ("yellow10",Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0xFFC000),alpha:160, theme: None },127_000))), ("none",None)] {
+    for (id,value) in [("blue5",Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },63_500))), ("blue10",Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },127_000))), ("yellow10",Some((ibis_doc_model::Color {rgb:ibis_doc_model::Rgb(0xFFC000),alpha: ibis_doc_model::Alpha::from_u8(160), theme: None },127_000))), ("none",None)] {
         let before=s.with(|e,_| e.slide().shapes[index].clone());s.menu(&format!("pptx.glow.{id}"));let mut expected=before.clone();let ShapeKind::Auto(auto)=&mut expected.kind else {panic!("auto")};auto.glow=value;
         assert_eq!(s.with(|e,_| e.slide().shapes[index].clone()),expected);
         s.key("cmd-z");assert_eq!(s.with(|e,_| e.slide().shapes[index].clone()),before);s.key("cmd-shift-z");s.save_as(&format!("glow-{id}.pptx"));
@@ -7681,8 +7686,8 @@ pub(crate) fn copy_shape_shadow_and_glow() {
     s.update(|e, w, cx| e.focus_handle.focus(w, cx));
     let mut source = s.with(|e,_| e.slide().shapes.iter().find(|shape| matches!(shape.kind,ShapeKind::Auto(_))).unwrap().clone());
     let ShapeKind::Auto(auto) = &mut source.kind else { panic!("auto") };
-    auto.shadow = Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb:ibis_doc_model::Rgb(0x123456),alpha:128, theme: None },101_600,152_400,8_100_000));
-    auto.glow = Some((ibis_doc_model::Color { rgb:ibis_doc_model::Rgb(0x66CCFF),alpha:200, theme: None },63_500));
+    auto.shadow = Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb:ibis_doc_model::Rgb(0x123456),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },101_600,152_400,8_100_000));
+    auto.glow = Some((ibis_doc_model::Color { rgb:ibis_doc_model::Rgb(0x66CCFF),alpha: ibis_doc_model::Alpha::from_u8(200), theme: None },63_500));
     assert!(ibis_formats::save::check_shape_insertion(&source).is_ok());
     s.update(|e,_,cx| { e.shape_edit.clipboard=vec![source.clone()]; assert!(e.paste_shapes(cx)); });
     s.key("cmd-c"); s.page(2); s.key("cmd-v");
@@ -8497,6 +8502,8 @@ pub(crate) fn text_insets_reject_changed_body() {
     undo_all_and_redo(&mut s);drop(s);
     let mut s=Scenario::open("test/benchmark/earnings-presentation.pptx");s.menu("view.sidebar");let (page,shape)=s.with(|e,_|e.presentation().slides.iter().enumerate().find_map(|(i,sl)|sl.shapes.iter().position(|sh|matches!(sh.kind,ShapeKind::Table(_))).map(|j|(i,j)))).unwrap();s.page(page+1);let cell=cell_middle(&mut s,shape,1,1);s.double_click(cell);s.menu("pptx.text.insets-custom");s.key("cmd-a");s.type_text("0.7");
     s.update(|e,w,cx|{e.end_text_edit(w,cx);let (slide,shape)=(e.current_slide,e.slide().shapes[shape].id);e.run(vec![ibis_doc_model::Command::InCell{row:1,column:1,command:Box::new(ibis_doc_model::Command::SetText{slide,shape,text:"cell replacement".into()})}],cx);});let before=s.with(|e,_|e.slide().shapes[shape].clone());press_panel_button(&mut s,"pptx-insets-apply");assert_eq!(s.with(|e,_|e.slide().shapes[shape].clone()),before);assert!(s.with(|e,_|e.shape_edit.insets_panel.is_some()));press_panel_button(&mut s,"pptx-insets-cancel");
+    // The cell is where the layout puts it now: the sidebar the scenario opened is gone once the panel is closed (the panel took its place), and the page is laid out again.
+    let cell=cell_middle(&mut s,shape,1,1);
     s.double_click(cell);s.menu("pptx.text.insets-custom");s.key("cmd-a");s.type_text("0.7");press_panel_button(&mut s,"pptx-insets-apply");s.save_as("insets-cell-reopened.pptx");let reread=s.reopen();let ShapeKind::Table(t)=&reread.slides[page].shapes[shape].kind else {panic!("table")};assert_eq!(t.rows[1].cells[1].text.insets.left,252_000);assert_eq!(t.rows[1].cells[1].text.text(),"cell replacement");undo_all_and_redo(&mut s);
 
 }
@@ -8939,24 +8946,24 @@ pub(crate) fn custom_linear_gradient_targets_and_conflicts() {
     use ibis_doc_model::{AutoShape,Color,Command,EmuRect,Geometry,GradientStop,Rgb,Shape,Table,TextBody,TextStyle};
     let mut s=Scenario::open("test/editing/pptx-plan.pptx");
     s.update(|e,_,cx| {
-        let mut auto=AutoShape::new(Geometry::Rect,Fill::Solid(Color::BLACK),None);auto.text=Some(TextBody::plain("gradient target",TextStyle::default()));auto.glow=Some((Color {rgb:Rgb(0x4472C4),alpha:128, theme: None },63_500));let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)),cx);
+        let mut auto=AutoShape::new(Geometry::Rect,Fill::Solid(Color::BLACK),None);auto.text=Some(TextBody::plain("gradient target",TextStyle::default()));auto.glow=Some((Color {rgb:Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },63_500));let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)),cx);
         let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(4_000_000,2_000_000,3_000_000,1_200_000),ShapeKind::Table(Box::new(Table::new_grid(2,2,3_000_000,1_200_000)))),cx);
     });s.save_as("../pptx-gradient-custom-base.pptx");drop(s);
     let mut s=Scenario::open("target/scenario/pptx-gradient-custom-base.pptx");let own=s.shapes()-2;let table=s.shapes()-1;s.click_shape(own);
     let fields=|s:&mut Scenario,angle:&str,values:&[[&str;3]]|s.update(|e,w,cx| {let p=e.shape_edit.gradient_panel.as_ref().unwrap();let a=p.angle.clone();let rows=p.stops.clone();assert_eq!(rows.len(),values.len());a.update(cx,|f,cx|f.set_value(angle,w,cx));for (row,values) in rows.iter().zip(values) {for (f,v) in row.iter().zip(*values) {f.update(cx,|f,cx|f.set_value(v,w,cx));}}});
-    s.menu("pptx.fill.custom");assert_eq!(s.menu_state("pptx.gradient.remove-first"),Some((false,false)));s.key("cmd-a");s.type_text("33.333");assert_eq!(s.with(|e,cx|e.shape_edit.gradient_panel.as_ref().unwrap().angle.read(cx).value().to_string()),"33.333");press_panel_button(&mut s,"pptx-gradient-add");fields(&mut s,"33.333",&[["100","112233","50"],["0","#aAbBcC","0"],["25","00FF00","37.5"]]);
-    let expected=Fill::Linear {angle:1_999_980,scaled:false,stops:vec![GradientStop {position:0,color:Color {rgb:Rgb(0xAABBCC),alpha:0, theme: None }},GradientStop {position:25_000,color:Color {rgb:Rgb(0x00FF00),alpha:96, theme: None }},GradientStop {position:100_000,color:Color {rgb:Rgb(0x112233),alpha:128, theme: None }}]};let before=s.with(|e,_|e.slide().shapes[own].clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=expected.clone();assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);s.key("cmd-shift-z");s.save_as("custom-shape-gradient.pptx");assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);
-    s.menu("pptx.fill.custom");press_gradient_remove(&mut s,true);assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().stops.len()),2);press_panel_button(&mut s,"pptx-gradient-add");fields(&mut s,"359.99998333",&[["0","000000","100"],["100","FFFFFF","100"],["50","123456","100"]]);press_panel_button(&mut s,"pptx-gradient-apply");s.save_as("added-removed-stops.pptx");let saved=s.reopen();let ShapeKind::Auto(a)=&saved.slides[0].shapes[own].kind else {panic!("auto")};let Fill::Linear {angle,stops,..}= &a.fill else {panic!("linear")};assert_eq!(*angle,21_599_999);assert_eq!(stops.len(),3);assert_eq!(stops[1].position,50_000);assert_eq!(stops[1].color,Color::opaque(Rgb(0x123456)));
-    for (angle,bad) in [("-1",["0","000000","100"]),("360",["0","000000","100"]),("NaN",["0","000000","100"]),("1",["-0.1","000000","100"]),("1",["100.1","000000","100"]),("1",["0","ABCDE","100"]),("1",["0","000000","NaN"]),("1",["0","000000","101"])] {
-        s.menu("pptx.fill.custom");fields(&mut s,angle,&[bad,["50","FFFFFF","100"],["100","123456","100"]]);let before=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");
+    s.menu("pptx.fill.custom");assert_eq!(s.menu_state("pptx.gradient.remove-first"),Some((false,false)));s.key("cmd-a");s.type_text("33.333");assert_eq!(s.with(|e,cx|e.shape_edit.gradient_panel.as_ref().unwrap().angle.read(cx).value().to_string()),"33.333");press_panel_button(&mut s,"pptx-gradient-add");fields(&mut s,"33.333",&[["100","112233","50"],["0","#aAbBcC","100"],["25","00FF00","62.5"]]);
+    let expected=Fill::Linear {angle:1_999_980,scaled:false,stops:vec![GradientStop {position:0,color:Color {rgb:Rgb(0xAABBCC),alpha: ibis_doc_model::Alpha::CLEAR, theme: None }},GradientStop {position:25_000,color:Color {rgb:Rgb(0x00FF00),alpha: ibis_doc_model::Alpha::from_ooxml(37_500), theme: None }},GradientStop {position:100_000,color:Color {rgb:Rgb(0x112233),alpha: ibis_doc_model::Alpha::from_ooxml(50_000), theme: None }}]};let before=s.with(|e,_|e.slide().shapes[own].clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=expected.clone();assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);s.key("cmd-shift-z");s.save_as("custom-shape-gradient.pptx");assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);
+    s.menu("pptx.fill.custom");press_gradient_remove(&mut s,true);assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().stops.len()),2);press_panel_button(&mut s,"pptx-gradient-add");fields(&mut s,"359.99998333",&[["0","000000","0"],["100","FFFFFF","0"],["50","123456","0"]]);press_panel_button(&mut s,"pptx-gradient-apply");s.save_as("added-removed-stops.pptx");let saved=s.reopen();let ShapeKind::Auto(a)=&saved.slides[0].shapes[own].kind else {panic!("auto")};let Fill::Linear {angle,stops,..}= &a.fill else {panic!("linear")};assert_eq!(*angle,21_599_999);assert_eq!(stops.len(),3);assert_eq!(stops[1].position,50_000);assert_eq!(stops[1].color,Color::opaque(Rgb(0x123456)));
+    for (angle,bad) in [("-1",["0","000000","0"]),("360",["0","000000","0"]),("NaN",["0","000000","0"]),("1",["-0.1","000000","0"]),("1",["100.1","000000","0"]),("1",["0","ABCDE","0"]),("1",["0","000000","NaN"]),("1",["0","000000","101"])] {
+        s.menu("pptx.fill.custom");fields(&mut s,angle,&[bad,["50","FFFFFF","0"],["100","123456","0"]]);let before=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");
     }
-    s.menu("pptx.fill.custom");s.update(|e,_,cx|e.set_shape_glow(Some((ibis_doc_model::Color{rgb:ibis_doc_model::Rgb(0xFFC000),alpha:160, theme: None },127_000)),cx));let altered=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),altered);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");
-    s.menu("pptx.fill.custom");s.double_click_shape(own);s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
-    s.menu("pptx.background.custom");press_panel_button(&mut s,"pptx-gradient-add");fields(&mut s,"12.5",&[["100","112233","50"],["0","AABBCC","0"],["25","00FF00","37.5"]]);let mut background=expected.clone();let Fill::Linear {angle,..}=&mut background else {panic!("linear")};*angle=750_000;let before=s.with(|e,_|e.slide().background.clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().background.clone()),background);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().background.clone()),before);s.key("cmd-shift-z");s.save_as("custom-background-gradient.pptx");assert_eq!(s.reopen().slides[0].background,background);
+    s.menu("pptx.fill.custom");s.update(|e,_,cx|e.set_shape_glow(Some((ibis_doc_model::Color{rgb:ibis_doc_model::Rgb(0xFFC000),alpha: ibis_doc_model::Alpha::from_u8(160), theme: None },127_000)),cx));let altered=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),altered);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");
+    s.double_click_shape(own);s.menu("pptx.fill.custom");s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
+    s.menu("pptx.background.custom");press_panel_button(&mut s,"pptx-gradient-add");fields(&mut s,"12.5",&[["100","112233","50"],["0","AABBCC","100"],["25","00FF00","62.5"]]);let mut background=expected.clone();let Fill::Linear {angle,..}=&mut background else {panic!("linear")};*angle=750_000;let before=s.with(|e,_|e.slide().background.clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().background.clone()),background);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().background.clone()),before);s.key("cmd-shift-z");s.save_as("custom-background-gradient.pptx");assert_eq!(s.reopen().slides[0].background,background);
     s.menu("pptx.background.custom");s.update(|e,_,cx|e.set_background(Fill::Solid(Color::BLACK),cx));let altered=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),altered);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.key("cmd-z");
-    s.click_shape(table);let frame=s.with(|e,_|e.slide().shapes[table].frame);let cell=s.at(ibis_doc_model::EmuPoint::new(frame.x+750_000,frame.y+300_000));s.double_click(cell);assert_eq!(s.with(|e,_|e.text_editing().unwrap().cell),Some((0,0)));s.menu("pptx.fill.custom");fields(&mut s,"33.333",&[["100","112233","50"],["0","AABBCC","0"]]);let before=s.with(|e,_|e.slide().shapes[table].clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let ShapeKind::Table(t)=&mut changed.kind else {panic!("table")};t.rows[0].cells[0].fill=Fill::Linear {angle:1_999_980,scaled:false,stops:vec![GradientStop {position:0,color:Color {rgb:Rgb(0xAABBCC),alpha:0, theme: None }},GradientStop {position:100_000,color:Color {rgb:Rgb(0x112233),alpha:128, theme: None }}]};assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),before);s.key("cmd-shift-z");s.save_as("custom-cell-gradient.pptx");assert_eq!(s.reopen().slides[0].shapes[table].kind,changed.kind);s.key("escape");
-    s.click_shape(table);s.double_click(cell);let corner=cell_middle(&mut s,table,0,1);s.shift_click(corner);assert_eq!(s.with(|e,_|e.text_editing().unwrap().cell_anchor),Some((0,1)));s.menu("pptx.fill.custom");fields(&mut s,"45",&[["0","102938","100"],["100","ABCDEF","25"]]);let before=s.with(|e,_|e.slide().shapes[table].clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let ShapeKind::Table(t)=&mut changed.kind else {panic!("table")};let range_fill=Fill::Linear {angle:2_700_000,scaled:false,stops:vec![GradientStop {position:0,color:Color::opaque(Rgb(0x102938))},GradientStop {position:100_000,color:Color {rgb:Rgb(0xABCDEF),alpha:64, theme: None }}]};for cell in &mut t.rows[0].cells {cell.fill=range_fill.clone();}assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),changed);s.save_as("custom-cell-range-gradient.pptx");assert_eq!(s.reopen().slides[0].shapes[table].kind,changed.kind);s.key("escape");
-    let ids=s.with(|e,_|vec![e.slide().shapes[own].id,e.slide().shapes[table].id]);s.update(|e,_,_|e.set_selection(ids));s.menu("pptx.fill.custom");fields(&mut s,"30",&[["0","000000","100"],["50","808080","20"],["100","FFFFFF","100"]]);let before=s.with(|e,_|e.slide().clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let multi_fill=Fill::Linear {angle:1_800_000,scaled:false,stops:vec![GradientStop {position:0,color:Color::BLACK},GradientStop {position:50_000,color:Color {rgb:Rgb(0x808080),alpha:51, theme: None }},GradientStop {position:100_000,color:Color::WHITE}]};let ShapeKind::Auto(a)=&mut changed.shapes[own].kind else {panic!("auto")};a.fill=multi_fill.clone();let ShapeKind::Table(t)=&mut changed.shapes[table].kind else {panic!("table")};for cell in t.rows.iter_mut().flat_map(|r|&mut r.cells) {cell.fill=multi_fill.clone();}assert_eq!(s.with(|e,_|e.slide().clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().clone()),before);s.key("cmd-shift-z");s.save_as("custom-multi-gradient.pptx");let saved=s.reopen();assert_eq!(saved.slides[0].shapes[own].kind,changed.shapes[own].kind);assert_eq!(saved.slides[0].shapes[table].kind,changed.shapes[table].kind);s.update(|e,_,_| {let id=e.slide().shapes[own].id;e.set_selection(vec![id]);});
+    s.click_shape(table);let frame=s.with(|e,_|e.slide().shapes[table].frame);let cell=s.at(ibis_doc_model::EmuPoint::new(frame.x+750_000,frame.y+300_000));s.double_click(cell);assert_eq!(s.with(|e,_|e.text_editing().unwrap().cell),Some((0,0)));s.menu("pptx.fill.custom");fields(&mut s,"33.333",&[["100","112233","50"],["0","AABBCC","100"]]);let before=s.with(|e,_|e.slide().shapes[table].clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let ShapeKind::Table(t)=&mut changed.kind else {panic!("table")};t.rows[0].cells[0].fill=Fill::Linear {angle:1_999_980,scaled:false,stops:vec![GradientStop {position:0,color:Color {rgb:Rgb(0xAABBCC),alpha: ibis_doc_model::Alpha::CLEAR, theme: None }},GradientStop {position:100_000,color:Color {rgb:Rgb(0x112233),alpha: ibis_doc_model::Alpha::from_ooxml(50_000), theme: None }}]};assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),before);s.key("cmd-shift-z");s.save_as("custom-cell-gradient.pptx");assert_eq!(s.reopen().slides[0].shapes[table].kind,changed.kind);s.key("escape");
+    s.click_shape(table);s.double_click(cell);let corner=cell_middle(&mut s,table,0,1);s.shift_click(corner);assert_eq!(s.with(|e,_|e.text_editing().unwrap().cell_anchor),Some((0,1)));s.menu("pptx.fill.custom");fields(&mut s,"45",&[["0","102938","0"],["100","ABCDEF","75"]]);let before=s.with(|e,_|e.slide().shapes[table].clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let ShapeKind::Table(t)=&mut changed.kind else {panic!("table")};let range_fill=Fill::Linear {angle:2_700_000,scaled:false,stops:vec![GradientStop {position:0,color:Color::opaque(Rgb(0x102938))},GradientStop {position:100_000,color:Color {rgb:Rgb(0xABCDEF),alpha: ibis_doc_model::Alpha::from_ooxml(25_000), theme: None }}]};for cell in &mut t.rows[0].cells {cell.fill=range_fill.clone();}assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),changed);s.save_as("custom-cell-range-gradient.pptx");assert_eq!(s.reopen().slides[0].shapes[table].kind,changed.kind);s.key("escape");
+    let ids=s.with(|e,_|vec![e.slide().shapes[own].id,e.slide().shapes[table].id]);s.update(|e,_,_|e.set_selection(ids));s.menu("pptx.fill.custom");fields(&mut s,"30",&[["0","000000","0"],["50","808080","80"],["100","FFFFFF","0"]]);let before=s.with(|e,_|e.slide().clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let multi_fill=Fill::Linear {angle:1_800_000,scaled:false,stops:vec![GradientStop {position:0,color:Color::BLACK},GradientStop {position:50_000,color:Color {rgb:Rgb(0x808080),alpha: ibis_doc_model::Alpha::from_ooxml(20_000), theme: None }},GradientStop {position:100_000,color:Color::WHITE}]};let ShapeKind::Auto(a)=&mut changed.shapes[own].kind else {panic!("auto")};a.fill=multi_fill.clone();let ShapeKind::Table(t)=&mut changed.shapes[table].kind else {panic!("table")};for cell in t.rows.iter_mut().flat_map(|r|&mut r.cells) {cell.fill=multi_fill.clone();}assert_eq!(s.with(|e,_|e.slide().clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().clone()),before);s.key("cmd-shift-z");s.save_as("custom-multi-gradient.pptx");let saved=s.reopen();assert_eq!(saved.slides[0].shapes[own].kind,changed.shapes[own].kind);assert_eq!(saved.slides[0].shapes[table].kind,changed.shapes[table].kind);s.update(|e,_,_| {let id=e.slide().shapes[own].id;e.set_selection(vec![id]);});
     s.click_shape(own);s.menu("pptx.fill.custom");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[own].id;e.run(vec![Command::DeleteShape { slide, shapes: vec![shape], with_attached: true }],cx);});let deleted=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),deleted);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.key("cmd-z");undo_all_and_redo(&mut s);
 }
 
@@ -8967,39 +8974,39 @@ pub(crate) fn custom_path_gradient_targets_and_conflicts() {
     let mut s=Scenario::open("test/editing/pptx-plan.pptx");
     s.update(|e,_,cx| {let mut auto=AutoShape::new(Geometry::Rect,Fill::Path {path:GradientPath::Circle,focus:[50_000;4],stops:stops.clone()},None);auto.text=Some(TextBody::plain("path gradient target",TextStyle::default()));let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)),cx);let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(4_000_000,2_000_000,3_000_000,1_200_000),ShapeKind::Table(Box::new(Table::new_grid(2,2,3_000_000,1_200_000)))),cx);});s.save_as("../pptx-gradient-path-custom-base.pptx");drop(s);
     let mut s=Scenario::open("target/scenario/pptx-gradient-path-custom-base.pptx");let own=s.shapes()-2;let table=s.shapes()-1;s.click_shape(own);
-    let focus=|s:&mut Scenario,values:[&str;4]|s.update(|e,w,cx| {let p=e.shape_edit.gradient_panel.as_ref().unwrap();let fields=p.focus.clone();let rows=p.stops.clone();for (f,v) in fields.iter().zip(values) {f.update(cx,|f,cx|f.set_value(v,w,cx));}for (row,values) in rows.iter().zip([["0","000000","100"],["100","FFFFFF","100"]]) {for (f,v) in row.iter().zip(values) {f.update(cx,|f,cx|f.set_value(v,w,cx));}}});
+    let focus=|s:&mut Scenario,values:[&str;4]|s.update(|e,w,cx| {let p=e.shape_edit.gradient_panel.as_ref().unwrap();let fields=p.focus.clone();let rows=p.stops.clone();for (f,v) in fields.iter().zip(values) {f.update(cx,|f,cx|f.set_value(v,w,cx));}for (row,values) in rows.iter().zip([["0","000000","0"],["100","FFFFFF","0"]]) {for (f,v) in row.iter().zip(values) {f.update(cx,|f,cx|f.set_value(v,w,cx));}}});
     for (id,path,values,positions) in [("pptx.gradient.rect",GradientPath::Rect,["12.345","23.456","34.567","45.678"],[12_345,23_456,34_567,45_678]),("pptx.gradient.shape",GradientPath::Shape,["0","0","100","100"],[0,0,100_000,100_000]),("pptx.gradient.circle",GradientPath::Circle,["50","50","50","50"],[50_000;4])] {
         s.menu("pptx.fill.custom-path");assert!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().path.is_some()));s.key("cmd-a");s.type_text(values[0]);assert_eq!(s.with(|e,cx|e.shape_edit.gradient_panel.as_ref().unwrap().focus[0].read(cx).value().to_string()),values[0]);focus(&mut s,values);press_panel_button(&mut s,&id.replace('.',"-"));assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().path),Some(path),"the chosen type is on");let before=s.with(|e,_|e.slide().shapes[own].clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=Fill::Path {path,focus:positions,stops:stops.clone()};press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);s.key("cmd-shift-z");s.save_as(&format!("custom-{}.pptx",path.name()));assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);
     }
     for invalid in ["NaN","inf","2147483.648","-2147483.649","text"] {s.menu("pptx.fill.custom-path");focus(&mut s,[invalid,"50","50","50"]);let before=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");}
     s.menu("pptx.fill.custom-path");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[own].id;let frame=e.slide().shapes[own].frame.translated(127_000,0);e.run(vec![Command::SetFrame { slide, frames: vec![(shape, frame)], with_attached: true }],cx);});let altered=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),altered);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.key("cmd-z");
-    s.menu("pptx.fill.custom-path");s.double_click_shape(own);s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
+    s.double_click_shape(own);s.menu("pptx.fill.custom-path");s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
     s.menu("pptx.background.custom-path");press_panel_button(&mut s,"pptx-gradient-rect");focus(&mut s,["-0.001","100.001","0","50"]);let expected=Fill::Path {path:GradientPath::Rect,focus:[-1,100_001,0,50_000],stops:stops.clone()};let before=s.with(|e,_|e.slide().background.clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().background.clone()),expected);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().background.clone()),before);s.key("cmd-shift-z");s.save_as("custom-path-background.pptx");assert_eq!(s.reopen().slides[0].background,expected);
     s.click_shape(table);let cell=cell_middle(&mut s,table,0,0);s.double_click(cell);let corner=cell_middle(&mut s,table,0,1);s.shift_click(corner);s.menu("pptx.fill.custom-path");press_panel_button(&mut s,"pptx-gradient-shape");focus(&mut s,["12.345","23.456","34.567","45.678"]);let fill=Fill::Path {path:GradientPath::Shape,focus:[12_345,23_456,34_567,45_678],stops:stops.clone()};let before=s.with(|e,_|e.slide().shapes[table].clone());let mut changed=before.clone();let ShapeKind::Table(t)=&mut changed.kind else {panic!("table")};for cell in &mut t.rows[0].cells {cell.fill=fill.clone();}press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),before);s.key("cmd-shift-z");s.save_as("custom-path-cell-range.pptx");assert_eq!(s.reopen().slides[0].shapes[table].kind,changed.kind);s.key("escape");
     s.update(|e,_,_| {let ids=vec![e.slide().shapes[own].id,e.slide().shapes[table].id];e.set_selection(ids);});s.menu("pptx.fill.custom-path");press_panel_button(&mut s,"pptx-gradient-rect");focus(&mut s,["20","30","40","50"]);let fill=Fill::Path {path:GradientPath::Rect,focus:[20_000,30_000,40_000,50_000],stops:stops.clone()};let before=s.with(|e,_|e.slide().clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.shapes[own].kind else {panic!("auto")};a.fill=fill.clone();let ShapeKind::Table(t)=&mut changed.shapes[table].kind else {panic!("table")};for cell in t.rows.iter_mut().flat_map(|r|&mut r.cells) {cell.fill=fill.clone();}press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().clone()),before);s.key("cmd-shift-z");s.save_as("custom-path-multi.pptx");let saved=s.reopen();assert_eq!(saved.slides[0].shapes[own].kind,changed.shapes[own].kind);assert_eq!(saved.slides[0].shapes[table].kind,changed.shapes[table].kind);
-    s.update(|e,_,_| {let id=e.slide().shapes[own].id;e.set_selection(vec![id]);});s.menu("pptx.fill.custom-path");press_panel_button(&mut s,"pptx-gradient-add");s.update(|e,w,cx| {let fields=e.shape_edit.gradient_panel.as_ref().unwrap().stops[2].clone();for (f,v) in fields.iter().zip(["50","12aBcD","37.5"]) {f.update(cx,|f,cx|f.set_value(v,w,cx));}});let before=s.with(|e,_|e.slide().shapes[own].clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=Fill::Path {path:GradientPath::Rect,focus:[20_000,30_000,40_000,50_000],stops:vec![stops[0].clone(),GradientStop {position:50_000,color:Color {rgb:ibis_doc_model::Rgb(0x12ABCD),alpha:96, theme: None }},stops[1].clone()]};assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);s.key("cmd-shift-z");s.save_as("custom-path-three-stops.pptx");assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);
+    s.update(|e,_,_| {let id=e.slide().shapes[own].id;e.set_selection(vec![id]);});s.menu("pptx.fill.custom-path");press_panel_button(&mut s,"pptx-gradient-add");s.update(|e,w,cx| {let fields=e.shape_edit.gradient_panel.as_ref().unwrap().stops[2].clone();for (f,v) in fields.iter().zip(["50","12aBcD","62.5"]) {f.update(cx,|f,cx|f.set_value(v,w,cx));}});let before=s.with(|e,_|e.slide().shapes[own].clone());press_panel_button(&mut s,"pptx-gradient-apply");let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=Fill::Path {path:GradientPath::Rect,focus:[20_000,30_000,40_000,50_000],stops:vec![stops[0].clone(),GradientStop {position:50_000,color:Color {rgb:ibis_doc_model::Rgb(0x12ABCD),alpha: ibis_doc_model::Alpha::from_ooxml(37_500), theme: None }},stops[1].clone()]};assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);s.key("cmd-shift-z");s.save_as("custom-path-three-stops.pptx");assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);
     s.menu("pptx.fill.custom-path");press_panel_button(&mut s,"pptx-gradient-cancel");s.menu("pptx.fill.custom");assert!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().path.is_none()));press_panel_button(&mut s,"pptx-gradient-cancel");s.menu("pptx.fill.custom-path");assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().path),Some(GradientPath::Rect));press_panel_button(&mut s,"pptx-gradient-cancel");
     s.menu("pptx.fill.custom-path");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[own].id;e.run(vec![Command::DeleteShape { slide, shapes: vec![shape], with_attached: true }],cx);});let deleted=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),deleted);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.key("cmd-z");undo_all_and_redo(&mut s);
 }
 
 
-/// A click on a shape with no text puts the caret in (an empty text body); leaving without typing takes
-/// the body back and leaves no undo step, while typing keeps it.
+/// A double click on a shape with no text puts the caret in (an empty text body; one click selects it, GitHub issue #366); leaving
+/// without typing takes the body back and leaves no undo step, while typing keeps it.
 pub(crate) fn click_on_empty_shape_leaves_it_unchanged() {
     use ibis_doc_model::{AutoShape,EmuRect,Geometry,Rgb,Shape};
     let mut s=Scenario::open("test/editing/pptx-plan.pptx");
     s.update(|e,_,cx| {let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(AutoShape::new(Geometry::Rect,Fill::Solid(ibis_doc_model::Color::opaque(Rgb(0x336699))),None))),cx);});
     let own=s.shapes()-1;
     let original=s.with(|e,_|e.slide().shapes[own].clone());let undo=s.with(|e,_|e.document.undo_len());
-    s.click_shape(own);
-    assert!(s.with(|e,_|e.text_editing().is_some_and(|t|t.shape==original.id)),"the click puts the caret in");
+    s.double_click_shape(own);
+    assert!(s.with(|e,_|e.text_editing().is_some_and(|t|t.shape==original.id)),"the double click puts the caret in");
     s.key("escape");
     assert!(s.with(|e,_|e.text_editing().is_none()));
     assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),original,"no text body is left");
     assert_eq!(s.with(|e,_|e.document.undo_len()),undo,"and no undo step");
     assert!(!s.with(|e,_|e.document.can_redo()));
     // Typing keeps the body.
-    s.click_shape(own);s.type_text("a");s.key("escape");
+    s.double_click_shape(own);s.type_text("a");s.key("escape");
     assert_eq!(s.with(|e,_|e.slide().shapes[own].text_body().map(|b|b.text())),Some("a".to_string()));
 }
 
@@ -9018,18 +9025,18 @@ pub(crate) fn gradient_stop_count_on_reopened_source() {
 
 pub(crate) fn custom_pattern_all_presets_targets_and_conflicts() {
     use ibis_doc_model::{AutoShape,Color,Command,EmuRect,Geometry,Rgb,Shape,Table,TextBody,TextStyle};
-    let fg=Color {rgb:Rgb(0x12ABCD),alpha:96, theme: None };let bg=Color {rgb:Rgb(0xFEDCBA),alpha:64, theme: None };
+    let fg=Color {rgb:Rgb(0x12ABCD),alpha: ibis_doc_model::Alpha::from_ooxml(37_500), theme: None };let bg=Color {rgb:Rgb(0xFEDCBA),alpha: ibis_doc_model::Alpha::from_ooxml(25_000), theme: None };
     let mut s=Scenario::open("test/editing/pptx-plan.pptx");s.update(|e,_,cx| {let mut auto=AutoShape::new(Geometry::Rect,Fill::Pattern {preset:"pct25".into(),foreground:fg,background:bg},None);auto.text=Some(TextBody::plain("pattern target",TextStyle::default()));let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)),cx);let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(4_000_000,2_000_000,3_000_000,1_200_000),ShapeKind::Table(Box::new(Table::new_grid(2,2,3_000_000,1_200_000)))),cx);});s.save_as("../pptx-pattern-custom-base.pptx");drop(s);
     let mut s=Scenario::open("target/scenario/pptx-pattern-custom-base.pptx");let own=s.shapes()-2;let table=s.shapes()-1;s.click_shape(own);
     let colors=|s:&mut Scenario,values:[[&str;2];2]|s.update(|e,w,cx| {let p=e.shape_edit.gradient_panel.as_ref().unwrap();assert!(p.pattern.is_some());assert_eq!(p.stops.len(),2);let rows=p.stops.clone();for (row,values) in rows.iter().zip(values) {for (f,v) in row.iter().skip(1).zip(values) {f.update(cx,|f,cx|f.set_value(v,w,cx));}}});
     let choices=super::gradient_panel::PATTERN_CHOICES;assert_eq!(choices.len(),54);assert_eq!(choices.iter().map(|c|c.1).collect::<std::collections::HashSet<_>>().len(),54);
-    for &(_id,preset,_) in choices {s.menu("pptx.fill.custom-pattern");assert_eq!(s.menu_state("pptx.gradient.add"),Some((false,false)));s.key("cmd-a");s.type_text("#12aBcD");assert_eq!(s.with(|e,cx|e.shape_edit.gradient_panel.as_ref().unwrap().stops[0][1].read(cx).value().to_string()),"#12aBcD");colors(&mut s,[["#12aBcD","37.5"],["#fedcba","25"]]);s.update(|e,_,cx|e.set_pattern_preset(preset,cx));assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().pattern.clone()).as_deref(),Some(preset),"the chosen pattern is on");let before=s.with(|e,_|e.slide().shapes[own].clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=Fill::Pattern {preset:preset.into(),foreground:fg,background:bg};press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);s.key("cmd-shift-z");s.save_as(&format!("pattern-{preset}.pptx"));assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);}
-    for values in [[["ABCDE","100"],["FFFFFF","100"]],[["GGHHII","100"],["FFFFFF","100"]],[["000000","NaN"],["FFFFFF","100"]],[["000000","-1"],["FFFFFF","100"]],[["000000","101"],["FFFFFF","100"]],[["000000","100"],["ABCDEF","inf"]],[["000000","100"],["ABCDEF","-1"]]] {s.menu("pptx.fill.custom-pattern");colors(&mut s,values);let before=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");}
+    for &(_id,preset,_) in choices {s.menu("pptx.fill.custom-pattern");assert_eq!(s.menu_state("pptx.gradient.add"),Some((false,false)));s.key("cmd-a");s.type_text("#12aBcD");assert_eq!(s.with(|e,cx|e.shape_edit.gradient_panel.as_ref().unwrap().stops[0][1].read(cx).value().to_string()),"#12aBcD");colors(&mut s,[["#12aBcD","62.5"],["#fedcba","75"]]);s.update(|e,_,cx|e.set_pattern_preset(preset,cx));assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().pattern.clone()).as_deref(),Some(preset),"the chosen pattern is on");let before=s.with(|e,_|e.slide().shapes[own].clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=Fill::Pattern {preset:preset.into(),foreground:fg,background:bg};press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);s.key("cmd-shift-z");s.save_as(&format!("pattern-{preset}.pptx"));assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);}
+    for values in [[["ABCDE","0"],["FFFFFF","0"]],[["GGHHII","0"],["FFFFFF","0"]],[["000000","NaN"],["FFFFFF","0"]],[["000000","-1"],["FFFFFF","0"]],[["000000","101"],["FFFFFF","0"]],[["000000","0"],["ABCDEF","inf"]],[["000000","0"],["ABCDEF","-1"]]] {s.menu("pptx.fill.custom-pattern");colors(&mut s,values);let before=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");}
     s.menu("pptx.fill.custom-pattern");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[own].id;let frame=e.slide().shapes[own].frame.translated(127_000,0);e.run(vec![Command::SetFrame { slide, frames: vec![(shape, frame)], with_attached: true }],cx);});let altered=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),altered);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.key("cmd-z");
-    s.menu("pptx.fill.custom-pattern");s.double_click_shape(own);s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
-    s.menu("pptx.background.custom-pattern");colors(&mut s,[["12ABCD","37.5"],["FEDCBA","25"]]);s.update(|e,_,cx|e.set_pattern_preset("sphere",cx));let expected=Fill::Pattern {preset:"sphere".into(),foreground:fg,background:bg};let before=s.with(|e,_|e.slide().background.clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().background.clone()),expected);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().background.clone()),before);s.key("cmd-shift-z");s.save_as("pattern-background.pptx");assert_eq!(s.reopen().slides[0].background,expected);
-    s.click_shape(table);let cell=cell_middle(&mut s,table,0,0);s.double_click(cell);let corner=cell_middle(&mut s,table,0,1);s.shift_click(corner);s.menu("pptx.fill.custom-pattern");colors(&mut s,[["12ABCD","37.5"],["FEDCBA","25"]]);s.update(|e,_,cx|e.set_pattern_preset("weave",cx));let fill=Fill::Pattern {preset:"weave".into(),foreground:fg,background:bg};let before=s.with(|e,_|e.slide().shapes[table].clone());let mut changed=before.clone();let ShapeKind::Table(t)=&mut changed.kind else {panic!("table")};for cell in &mut t.rows[0].cells {cell.fill=fill.clone();}press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),before);s.key("cmd-shift-z");s.save_as("pattern-cell-range.pptx");assert_eq!(s.reopen().slides[0].shapes[table].kind,changed.kind);s.key("escape");
-    s.update(|e,_,_| {let ids=vec![e.slide().shapes[own].id,e.slide().shapes[table].id];e.set_selection(ids);});s.menu("pptx.fill.custom-pattern");colors(&mut s,[["12ABCD","37.5"],["FEDCBA","25"]]);s.update(|e,_,cx|e.set_pattern_preset("trellis",cx));let fill=Fill::Pattern {preset:"trellis".into(),foreground:fg,background:bg};let before=s.with(|e,_|e.slide().clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.shapes[own].kind else {panic!("auto")};a.fill=fill.clone();let ShapeKind::Table(t)=&mut changed.shapes[table].kind else {panic!("table")};for cell in t.rows.iter_mut().flat_map(|r|&mut r.cells) {cell.fill=fill.clone();}press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().clone()),before);s.key("cmd-shift-z");s.save_as("pattern-multi.pptx");let saved=s.reopen();assert_eq!(saved.slides[0].shapes[own].kind,changed.shapes[own].kind);assert_eq!(saved.slides[0].shapes[table].kind,changed.shapes[table].kind);
+    s.double_click_shape(own);s.menu("pptx.fill.custom-pattern");s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
+    s.menu("pptx.background.custom-pattern");colors(&mut s,[["12ABCD","62.5"],["FEDCBA","75"]]);s.update(|e,_,cx|e.set_pattern_preset("sphere",cx));let expected=Fill::Pattern {preset:"sphere".into(),foreground:fg,background:bg};let before=s.with(|e,_|e.slide().background.clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().background.clone()),expected);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().background.clone()),before);s.key("cmd-shift-z");s.save_as("pattern-background.pptx");assert_eq!(s.reopen().slides[0].background,expected);
+    s.click_shape(table);let cell=cell_middle(&mut s,table,0,0);s.double_click(cell);let corner=cell_middle(&mut s,table,0,1);s.shift_click(corner);s.menu("pptx.fill.custom-pattern");colors(&mut s,[["12ABCD","62.5"],["FEDCBA","75"]]);s.update(|e,_,cx|e.set_pattern_preset("weave",cx));let fill=Fill::Pattern {preset:"weave".into(),foreground:fg,background:bg};let before=s.with(|e,_|e.slide().shapes[table].clone());let mut changed=before.clone();let ShapeKind::Table(t)=&mut changed.kind else {panic!("table")};for cell in &mut t.rows[0].cells {cell.fill=fill.clone();}press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[table].clone()),before);s.key("cmd-shift-z");s.save_as("pattern-cell-range.pptx");assert_eq!(s.reopen().slides[0].shapes[table].kind,changed.kind);s.key("escape");
+    s.update(|e,_,_| {let ids=vec![e.slide().shapes[own].id,e.slide().shapes[table].id];e.set_selection(ids);});s.menu("pptx.fill.custom-pattern");colors(&mut s,[["12ABCD","62.5"],["FEDCBA","75"]]);s.update(|e,_,cx|e.set_pattern_preset("trellis",cx));let fill=Fill::Pattern {preset:"trellis".into(),foreground:fg,background:bg};let before=s.with(|e,_|e.slide().clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.shapes[own].kind else {panic!("auto")};a.fill=fill.clone();let ShapeKind::Table(t)=&mut changed.shapes[table].kind else {panic!("table")};for cell in t.rows.iter_mut().flat_map(|r|&mut r.cells) {cell.fill=fill.clone();}press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().clone()),before);s.key("cmd-shift-z");s.save_as("pattern-multi.pptx");let saved=s.reopen();assert_eq!(saved.slides[0].shapes[own].kind,changed.shapes[own].kind);assert_eq!(saved.slides[0].shapes[table].kind,changed.shapes[table].kind);
     s.update(|e,_,_| {let id=e.slide().shapes[own].id;e.set_selection(vec![id]);});s.menu("pptx.fill.custom-pattern");press_panel_button(&mut s,"pptx-gradient-cancel");s.menu("pptx.fill.custom-path");assert!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().pattern.is_none()));press_panel_button(&mut s,"pptx-gradient-cancel");s.menu("pptx.fill.custom-pattern");assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().pattern.as_deref().map(str::to_owned)),Some("trellis".into()));press_panel_button(&mut s,"pptx-gradient-cancel");
     s.menu("pptx.fill.custom-pattern");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[own].id;e.run(vec![Command::DeleteShape { slide, shapes: vec![shape], with_attached: true }],cx);});let deleted=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),deleted);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.key("cmd-z");undo_all_and_redo(&mut s);
     // The type is a dropdown of pictures: opening it and choosing an item (the 7th) sets that pattern.
@@ -10720,7 +10727,7 @@ pub(crate) fn slideshow_keep_ink_annotations() {
     let s1_hl = s.with(|e, _| e.slide().shapes[base_count1 + 1].clone());
     let ShapeKind::Auto(s1_hl_auto) = &s1_hl.kind else { panic!("ink must be auto shape") };
     assert_eq!(s1_hl_auto.stroke.as_ref().unwrap().width, 152_400, "highlighter width 152400");
-    assert_eq!(s1_hl_auto.stroke.as_ref().unwrap().color.alpha, 128, "highlighter semi-transparent");
+    assert_eq!(s1_hl_auto.stroke.as_ref().unwrap().color.alpha.u8(), 128, "highlighter semi-transparent");
 
     // 8. 保存と再読込
     s.screenshot("slideshow-keep-ink");
@@ -11967,8 +11974,8 @@ pub(crate) fn presentation_properties_panel_and_custom_properties() {
     assert_eq!(s.with(|e, _| e.presentation().properties.custom.len()), 1);
 
     // 6. パネルを閉じる
-    s.update(|e, _, cx| {
-        e.close_presentation_properties_panel(cx);
+    s.update(|e, w, cx| {
+        e.close_presentation_properties_panel(w, cx);
     });
     assert!(s.with(|e, _| e.pptx().and_then(|st| st.properties_panel.as_ref()).is_none()));
 
@@ -12045,8 +12052,8 @@ pub(crate) fn presentation_properties_panel_embed_fonts() {
     });
     assert!(!s.with(|e, _| e.presentation().fonts.is_empty()), "applied embedding");
 
-    s.update(|e, _, cx| {
-        e.close_presentation_properties_panel(cx);
+    s.update(|e, w, cx| {
+        e.close_presentation_properties_panel(w, cx);
     });
     assert!(s.with(|e, _| e.pptx().and_then(|st| st.properties_panel.as_ref()).is_none()));
 
@@ -12863,8 +12870,8 @@ pub(crate) fn compatibility_checker_and_options() {
     assert_eq!(s.with(|e, _| e.selection), Some(ShapeId(8883)), "反射効果図形が選択されること");
 
     // 7. パネルを閉じる動作を検証
-    s.update(|e, _, cx| {
-        e.close_pptx_compatibility_panel(cx);
+    s.update(|e, w, cx| {
+        e.close_pptx_compatibility_panel(w, cx);
     });
     assert!(s.with(|e, _| e.pptx().and_then(|st| st.compatibility_panel.as_ref()).is_none()), "panel is closed");
 }
@@ -13816,20 +13823,20 @@ pub(crate) fn animation_options_panel_controls() {
         e.set_panel_trigger(AnimationTrigger::OnShapeClick(other), cx);
     });
     // キャンセル（閉じる）では効果は変わらない。
-    s.update(|e, _, cx| e.close_animation_options_panel(cx));
+    s.update(|e, w, cx| e.close_animation_options_panel(w, cx));
     let before = s.with(|e, _| e.slide().animations[0].clone());
     assert_ne!(before.duration, 2_500);
     assert_eq!(before.trigger, AnimationTrigger::None);
     // もう一度開いて、適用する。
     s.update(|e, _, cx| e.open_selected_animation_options_panel(cx));
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.set_panel_duration_ms(2_500, cx);
         e.set_panel_delay_ms(750, cx);
         e.set_panel_after_effect(AnimationAfterEffect::Hide, cx);
         e.set_panel_repeat(AnimationRepeat::Count(4), cx);
         e.set_panel_start(AnimationStart::AfterPrevious, cx);
         e.set_panel_trigger(AnimationTrigger::OnShapeClick(other), cx);
-        e.apply_animation_options_panel(cx);
+        e.apply_animation_options_panel(w, cx);
     });
     let a = s.with(|e, _| e.slide().animations[0].clone());
     assert_eq!((a.duration, a.delay), (2_500, 750));
@@ -13838,10 +13845,10 @@ pub(crate) fn animation_options_panel_controls() {
     assert_eq!(a.start, AnimationStart::AfterPrevious);
     assert_eq!(a.trigger, AnimationTrigger::OnShapeClick(other));
     // 通常進行へ戻す。
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.open_selected_animation_options_panel(cx);
         e.set_panel_trigger(AnimationTrigger::None, cx);
-        e.apply_animation_options_panel(cx);
+        e.apply_animation_options_panel(w, cx);
     });
     assert_eq!(s.with(|e, _| e.slide().animations[0].trigger.clone()), AnimationTrigger::None);
 }
@@ -13894,8 +13901,8 @@ pub(crate) fn animation_options_panel_and_rewind() {
     });
 
     // 6. パネルの変更を適用
-    s.update(|e, _, cx| {
-        e.apply_animation_options_panel(cx);
+    s.update(|e, w, cx| {
+        e.apply_animation_options_panel(w, cx);
     });
     assert!(s.with(|e, _| e.pptx().and_then(|st| st.animation_options_panel.as_ref()).is_none()), "options panel should be closed");
 
@@ -13992,8 +13999,8 @@ pub(crate) fn animation_triggers_and_interactive_sequences() {
         s.with(|e, _| e.pptx().and_then(|st| st.animation_options_panel.as_ref()).map(|p| p.trigger.clone())),
         Some(AnimationTrigger::OnShapeClick(shape_trigger))
     );
-    s.update(|e, _, cx| {
-        e.close_animation_options_panel(cx);
+    s.update(|e, w, cx| {
+        e.close_animation_options_panel(w, cx);
     });
 
     // 4. スライドショーでの通常シーケンスからの除外と図形クリック発火の検証
@@ -14251,7 +14258,10 @@ pub(crate) fn connectors_glue_and_auto_follow() {
     // 4. 図形Bを選択して移動する
     let click_pt = s.at(EmuPoint::new(7_000_000, 6_000_000));
     s.click(click_pt);
-    s.key("escape"); // a click in a text shape enters its text; Escape leaves the shape selected
+    // A shape with no letters is selected by a click (GitHub issue #366, R2): Escape only where the click went into its text, as it would take the selection away.
+    if s.with(|e, _| e.text_editing().is_some()) {
+        s.key("escape");
+    }
     assert_eq!(s.with(|e, _| e.selected_shapes()[0].id), shape_b.id);
 
     // 矢印キー（下）で移動
@@ -14355,7 +14365,10 @@ pub(crate) fn shape_arrange_distribute_rotate_and_context_menu() {
     // 6. 単一図形 A を選択し、ツールバーの「左右中央揃え」を実行
     let click_a2 = s.at(EmuPoint::new(1_500_000, 2_500_000));
     s.click(click_a2);
-    s.key("escape"); // a click in a text shape enters its text; Escape leaves the shape selected
+    // A click on its letters enters its text (Escape leaves the shape selected); beside them it selects the shape (GitHub issue #366).
+    if s.with(|e, _| e.text_editing().is_some()) {
+        s.key("escape");
+    }
     assert_eq!(s.selected(), 1, "only shape A selected");
     s.toolbar_menu("arrange", "arrange.center");
     let centered_a = s.with(|e, _| e.slide().shape(shape_a.id).unwrap().frame);
@@ -14880,7 +14893,7 @@ pub(crate) fn video_border_shape_and_effects_options() {
     assert_eq!(corner_pic.corner, 20_000);
 
     // 5. 効果（影、反射、ぼかし）の設定
-    let shadow = Shadow::simple(Color { rgb: Rgb(0), alpha: 128, theme: None }, 50_800, 50_800, 2_700_000);
+    let shadow = Shadow::simple(Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 50_800, 50_800, 2_700_000);
     s.update(|e, _, cx| e.set_shape_shadow(Some(shadow), cx));
     let reflection = Reflection::standard(0, 35_000);
     s.update(|e, _, cx| e.set_shape_reflection(Some(reflection), cx));
@@ -16106,6 +16119,8 @@ mod esc_drag;
 mod k0121_f;
 #[path="k0082_k0083.rs"]
 mod k0082_k0083;
+#[path="issue356_thumbnails_pane.rs"]
+mod issue356_thumbnails_pane;
 #[path="issue300_grid.rs"]
 mod issue300_grid;
 #[path="slider_fills_ink.rs"]
@@ -16114,6 +16129,8 @@ mod slider_fills_ink;
 mod binding_mixed;
 #[path="web_issues.rs"]
 mod web_issues;
+#[path="issue389_theme_shapes.rs"]
+mod issue389_theme_shapes;
 #[path="issue84.rs"]
 mod issue84;
 #[path="animation_window.rs"]
@@ -16166,6 +16183,8 @@ mod anim_timing_20261115;
 mod k89_slide_in;
 #[path="k89_light_speed.rs"]
 mod k89_light_speed;
+#[path="k89_letter_effects.rs"]
+mod k89_letter_effects;
 #[path = "k0071_transition_timing.rs"]
 mod k0071_transition_timing;
 #[path="anim_fix2_20261115.rs"]
@@ -16178,6 +16197,8 @@ mod issue355;
 mod k0034_audit;
 #[path="issue89_effects.rs"]
 mod issue89_effects;
+#[path="issue324_retained.rs"]
+mod issue324_retained;
 #[path="issue86.rs"]
 mod issue86;
 mod fix_20261106_animation;
@@ -16575,10 +16596,12 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(scenario_issue188::all());
     all.extend(esc_drag::all());
     all.extend(k0082_k0083::all());
+    all.extend(issue356_thumbnails_pane::all());
     all.extend(issue300_grid::all());
     all.extend(slider_fills_ink::all());
     all.extend(binding_mixed::all());
     all.extend(web_issues::all());
+    all.extend(issue389_theme_shapes::all());
     all.extend(issue84::all());
     all.extend(animation_window::all());
     all.extend(zoom_20261105::all());
@@ -16598,12 +16621,14 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(anim_timing_20261115::all());
     all.extend(k89_slide_in::all());
     all.extend(k89_light_speed::all());
+    all.extend(k89_letter_effects::all());
     all.extend(anim_fix2_20261115::all());
     all.extend(issue220::all());
     all.extend(issue325::all());
     all.extend(issue355::all());
     all.extend(k0034_audit::all());
     all.extend(issue89_effects::all());
+    all.extend(issue324_retained::all());
     all.extend(issue86::all());
     all.extend(fix_20261106_animation::all());
     all.extend(k0148_panels::all());
@@ -17211,6 +17236,7 @@ pub(crate) fn menu_shortcuts_work() {
 
 /// PPTX-TEXT-008, PPTX-ACCESS-012: 文字を編集している間の Mac の標準のキー: ⌘← ⌘→ 行頭・行末、⌃A ⌃E 行頭・行末、⌃B ⌃F 左右、⌃P ⌃N 上下、⌃D ⌃H 消す、
 /// ⌃K 行末まで消す、⇧⌘+ 上付き・⌘= 下付き（図形を選んでいるだけのときの ⌘+ は表示の拡大のまま）。
+#[cfg(target_os = "macos")] // Listed only on macOS (above).
 pub(crate) fn mac_text_keys() {
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
     s.update(|e, w, cx| e.focus_handle.focus(w, cx));
@@ -17456,7 +17482,7 @@ pub(crate) fn ink_draw_erase_and_convert() {
 
 /// 鉛筆ツール（PPTX-INK-001）:
 /// 描画パネルで鉛筆（Pencil）を選択してドラッグ描画。
-/// 鉛筆は初期状態で0.5pt（細線）、半透明グラファイト調（alpha: 192, 75%不透明度）、色0x404040。
+/// 鉛筆は初期状態で0.5pt（細線）、半透明グラファイト調（alpha: ibis_doc_model::Alpha::from_u8(192), 75%不透明度）、色0x404040。
 /// 色鉛筆としての色変更、線幅変更、消しゴムによる消去とUndo/Redo、
 /// 四角形に見える線の図形変換（半透明度・線幅・線色継承）、
 /// ファイル保存・再オープンでの保持、Undo/Redoを検証する。
@@ -17516,7 +17542,7 @@ pub(crate) fn ink_pencil_tool_draw_and_convert() {
     assert_eq!(shapes(&mut s), before + 1, "a pencil stroke is added as a shape");
     assert_eq!(named(&mut s), 1, "named as ink stroke");
 
-    // 鉛筆ストロークの Stroke 書式を検証（alpha: 192, width: 6350, rgb: 0x404040）
+    // 鉛筆ストロークの Stroke 書式を検証（alpha: ibis_doc_model::Alpha::from_u8(192), width: 6350, rgb: 0x404040）
     let pencil_stroke = s.with(|e, _| {
         let sh = e.slide().shapes.last().unwrap();
         match &sh.kind {
@@ -17525,7 +17551,7 @@ pub(crate) fn ink_pencil_tool_draw_and_convert() {
         }
     });
     assert_eq!(pencil_stroke.color.rgb, ibis_doc_model::Rgb(PPTX_INK_COLORS[1]));
-    assert_eq!(pencil_stroke.color.alpha, 192, "pencil stroke must have alpha 192 (75% opacity)");
+    assert_eq!(pencil_stroke.color.alpha.u8(), 192, "pencil stroke must have alpha 192 (75% opacity)");
     assert_eq!(pencil_stroke.width, 6_350, "pencil stroke width must be 0.5pt (6,350 EMU)");
 
     // 2. 色鉛筆テスト: 色を赤に変更して描画
@@ -17541,7 +17567,7 @@ pub(crate) fn ink_pencil_tool_draw_and_convert() {
         }
     });
     assert_eq!(red_pencil_stroke.color.rgb, ibis_doc_model::Rgb(PPTX_INK_COLORS[6]));
-    assert_eq!(red_pencil_stroke.color.alpha, 192, "colored pencil preserves alpha 192");
+    assert_eq!(red_pencil_stroke.color.alpha.u8(), 192, "colored pencil preserves alpha 192");
 
     // 3. 太さ変更テスト: 太さを 1.0pt に変更
     s.update(|e, _, cx| e.set_pptx_ink_width(PPTX_INK_WIDTHS[1], cx)); // 1.0pt
@@ -17604,7 +17630,7 @@ pub(crate) fn ink_pencil_tool_draw_and_convert() {
         }
     });
     assert_eq!(converted_stroke.color.rgb, ibis_doc_model::Rgb(PPTX_INK_COLORS[1]));
-    assert_eq!(converted_stroke.color.alpha, 255, "converted auto shape stroke is opaque (alpha 255)");
+    assert_eq!(converted_stroke.color.alpha.u8(), 255, "converted auto shape stroke is opaque (alpha 255)");
     assert_eq!(converted_stroke.width, 6_350, "converted shape inherits pencil width 6,350 EMU");
 
     // 6. 保存と開き直しの永続化検証
@@ -17887,7 +17913,7 @@ pub(crate) fn photo_album_create_and_round_trip() {
         Some((PhotoAlbumLayout::FourPic, false)),
         "sidebar updated photo album configuration"
     );
-    s.update(|e, _, cx| e.close_photo_album_panel(cx));
+    s.update(|e, w, cx| e.close_photo_album_panel(w, cx));
     assert!(s.with(|e, _| e.pptx().unwrap().photo_album.is_none()), "photo album panel closed");
 
     // 7. Save and reopen round-trip verification
@@ -18328,7 +18354,7 @@ pub(crate) fn audio_record_and_media_compression() {
     assert_eq!(s.with(|e, _| e.pptx().unwrap().audio_record.as_ref().unwrap().duration_secs), 2.5);
 
     let initial_shape_count = s.with(|e, _| e.slide().shapes.len());
-    let inserted_id = s.update(|e, _, cx| e.insert_recorded_audio("プレゼン冒頭コメント", 2.5, cx)).expect("audio shape inserted");
+    let inserted_id = s.update(|e, w, cx| e.insert_recorded_audio("プレゼン冒頭コメント", 2.5, w, cx)).expect("audio shape inserted");
 
     // スライドにオーディオ図形が追加され、名前と属性が設定されている
     assert_eq!(s.with(|e, _| e.slide().shapes.len()), initial_shape_count + 1);
@@ -21040,6 +21066,9 @@ pub(crate) fn context_menu_slideshow_smartart_comments_and_master_view() {
         e.open_slideshow_context_menu(gpui_kit::point(gpui_kit::px(240.0), gpui_kit::px(180.0)), w, cx);
     });
     assert!(s.with(|e, _| e.shape_edit.popup.as_ref().is_some()));
+    // The menu is painted once, in the show (the window's own painting of it does not run while the show takes the window's place): the picture is for the eye (K0216, 2026-12-11).
+    s.settle();
+    s.screenshot("slideshow_menu_painted_once");
 
     let show_entries = s.with(|e, _| e.slideshow_context_menu_entries());
     for id in [
@@ -21886,7 +21915,7 @@ pub(crate) fn context_menu_inspect_compatibility_photo_album_and_master_views() 
     });
     assert!(s.with(|e, _| e.slide().comments.is_empty()));
 
-    s.update(|e, _, cx| e.close_presentation_inspect_panel(cx));
+    s.update(|e, w, cx| e.close_presentation_inspect_panel(w, cx));
 
     // 3. 互換性チェックパネル（Compatibility Checker）問題カードの右クリックメニューと即時解決（PPTX-FILE-011）
     s.update(|e, _, cx| {
@@ -21984,7 +22013,7 @@ pub(crate) fn context_menu_inspect_compatibility_photo_album_and_master_views() 
         0,
         "all compatibility issues resolved via context menu"
     );
-    s.update(|e, _, cx| e.close_pptx_compatibility_panel(cx));
+    s.update(|e, w, cx| e.close_pptx_compatibility_panel(w, cx));
 
     // 4. フォトアルバム（Photo Album）写真リスト行の右クリックメニューと順序入替・複製・削除・作成（PPTX-IMAGE-019）
     let mut png1 = Vec::new();
@@ -22468,9 +22497,9 @@ pub(crate) fn context_menu_frame_theme_timing_and_alt_text_panels() {
     assert!(s.with(|e, _| e.shape_edit.theme_panel.is_some()));
 
     s.update(|e, w, cx| {
-        let entries = e.theme_panel_context_menu_entries(Some("apex"));
-        assert!(crate::shell::scenario::find_item(&entries, "pptx.theme.palette.apex").is_some());
-        assert!(crate::shell::scenario::find_item(&entries, "pptx.theme.palette-selected.apex").is_some());
+        let entries = e.theme_panel_context_menu_entries(Some("blue"));
+        assert!(crate::shell::scenario::find_item(&entries, "pptx.theme.palette.blue").is_some());
+        assert!(crate::shell::scenario::find_item(&entries, "pptx.theme.palette-selected.blue").is_some());
         assert!(crate::shell::scenario::find_item(&entries, "pptx.theme.effects.glossy").is_some());
         assert!(crate::shell::scenario::find_item(&entries, "pptx.theme.save-theme").is_some());
         assert!(crate::shell::scenario::find_item(&entries, "_shell.apply").is_some());
@@ -22481,7 +22510,7 @@ pub(crate) fn context_menu_frame_theme_timing_and_alt_text_panels() {
         (glossy.handler.as_ref().unwrap())(e, w, cx);
 
         // パレット「Apex」をプレゼンテーション全体に適用
-        let apex_all = crate::shell::scenario::find_item(&entries, "pptx.theme.palette.apex").unwrap();
+        let apex_all = crate::shell::scenario::find_item(&entries, "pptx.theme.palette.blue").unwrap();
         (apex_all.handler.as_ref().unwrap())(e, w, cx);
     });
     assert_eq!(s.with(|e, _| e.presentation().theme_effects.clone()), Some("glossy".to_string()));

@@ -27,10 +27,10 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
 #[test]
 fn the_front_windows_bounds_are_read_in_one_place_and_the_opening_waits_for_a_lent_out_window() {
     let app = std::fs::read_to_string(crates().join("ibis-office-shell/src/app.rs")).unwrap();
-    assert_eq!(app.matches("bounds_from_front_window(cx)").count(), 1, "one caller of bounds_from_front_window: open_window_at");
+    assert_eq!(app.matches("bounds_from_front_window(cx, document_size(cx))").count(), 1, "one caller of bounds_from_front_window: open_window_at");
     let at = app.split("fn open_window_at(").nth(1).expect("open_window_at");
     assert!(at.contains("FrontBounds::Busy if !deferred") && at.contains("cx.defer(move |cx| open_window_at("), "a lent-out front window puts the opening off, once");
-    assert!(app.contains("fn open_window_sized(") && app.contains("open_window_at(width, remember, cascade, false, cx, setup)"), "open_window_sized is the way in to open_window_at");
+    assert!(app.contains("fn open_window_sized(") && app.contains("open_window_at(remember, cascade, false, cx, setup)"), "open_window_sized is the way in to open_window_at");
     // Nothing outside app.rs asks a window for its bounds to place a new one, or opens a window of the editor itself.
     let mut files = Vec::new();
     for root in ["ibis-office-shell", "ibis-office-docx", "ibis-office-xlsx", "ibis-office-pptx", "ibis-office-pdf", "ibis-office-app"] {
@@ -53,4 +53,23 @@ fn the_front_windows_bounds_are_read_in_one_place_and_the_opening_waits_for_a_le
         }
     }
     assert!(loose.is_empty(), "a way to a new window that does not go through the entries of app.rs:\n{}", loose.join("\n"));
+}
+
+/// K0191 T32 (R9): the size of a new window is decided in ONE place. The settings' size is read in one function (`document_bounds`, which is the only reader of `app.window-bounds`' value and the only place of the
+/// first-run default); no entry passes a width or bounds; the cascade takes the new window's size as an argument and never uses the front window's size for it; the start window's bounds come from one function.
+#[test]
+fn the_size_of_a_new_window_is_decided_in_one_place() {
+    let app = std::fs::read_to_string(crates().join("ibis-office-shell/src/app.rs")).unwrap();
+    assert_eq!(app.matches("remembered_bounds(cx)").count(), 1, "the settings' bounds are read in one place: document_bounds");
+    assert_eq!(app.matches("1280.").count(), 1, "the first-run width is one constant");
+    assert_eq!(app.matches("start_window_bounds(cx)").count(), 1, "the start window's bounds come from one function, called from open_window_at");
+    assert!(!app.contains("open_window_sized(1280"), "no entry passes a width");
+    let cascade = std::fs::read_to_string(crates().join("ibis-office-shell/src/window_cascade.rs")).unwrap();
+    assert!(cascade.contains("pub(crate) fn cascaded(base: Rect, size: (f32, f32),"), "the cascade is given the new window's size");
+    let body = cascade.split("pub(crate) fn cascaded(").nth(1).unwrap().split("\n}\n").next().unwrap();
+    assert!(!body.contains("base.2") && !body.contains("base.3"), "the front window's size is not used for the new one");
+    assert!(app.contains("let own = if remember { document_bounds(cx) } else { start_window_bounds(cx) };"), "open_window_at takes the size from the two functions");
+    // The start window's width is a sum of the start view's own layout widths, not a number.
+    let view = std::fs::read_to_string(crates().join("ibis-office-shell/src/start_view.rs")).unwrap();
+    assert!(view.contains("pub const START_WINDOW_WIDTH: f32 = COLUMN_WIDTH + REQUEST_WIDTH + COLUMN_PADDING;"), "K0190 T6: the boundary width is made of the layout's constants");
 }

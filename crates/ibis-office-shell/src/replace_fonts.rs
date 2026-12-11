@@ -82,9 +82,9 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn close_replace_fonts_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_replace_fonts_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.replace_fonts = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 置換 of the panel.
@@ -99,7 +99,7 @@ impl BaseEditor {
         if let Some(s) = self.replace_fonts.as_mut() {
             s.used_fonts = new_used;
             s.message = Some(if count > 0 {
-                crate::i18n::format("pptx.replace-fonts.replaced-fonts-n-location-s", &[("n", &count)]).into()
+                crate::i18n::plural("pptx.replace-fonts.replaced-fonts-n-location-s", Some(count as u64), &[]).into()
             } else {
                 crate::i18n::text("pptx.replace-fonts.font-replace-was-not-found").into()
             });
@@ -617,7 +617,7 @@ impl BaseEditor {
         entries.push(
             MenuItem::tr("_shell.close")
                 .icon("close")
-                .on(|e, _, cx| e.close_replace_fonts_panel(cx))
+                .on(|e, w, cx| e.close_replace_fonts_panel(w, cx))
                 .into(),
         );
         entries

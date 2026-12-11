@@ -82,13 +82,14 @@ impl BaseEditor {
         }
 
         let count = targets.len().max(1);
-        let (screen_w, screen_h) = cx
+        // The work area's origin matters off macOS, where a window is placed with `Window::move_to` (below).
+        let (screen_x, screen_y, screen_w, screen_h) = cx
             .primary_display()
             .map(|d| {
                 let b = d.visible_bounds();
-                (f32::from(b.size.width), f32::from(b.size.height))
+                (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height))
             })
-            .unwrap_or((1280.0, 800.0));
+            .unwrap_or((0.0, 0.0, 1280.0, 800.0));
 
         let (cols, rows, tile_w, tile_h) = match kind {
             ArrangeKind::Tiled => {
@@ -154,11 +155,16 @@ impl BaseEditor {
                 macos_frames.push((ord_idx, rel_x, rel_y, tile_w, tile_h));
             }
             // On macOS the real windows are placed by their NSWindow frames below; a window that has no NSWindow
-            // (the headless windows of the scenarios) is resized through GPUI.
+            // (the headless windows of the scenarios, and every window of Windows and Linux) is sized through GPUI
+            // and moved to its place in the work area with `Window::move_to` (#M74 (1): it was only resized, so the
+            // windows lay over one another). `move_to` does nothing on Wayland (a client may not place its own
+            // window there) and on Android and iOS (one window fills the screen): the windows are resized only.
             if !native_frames {
+                let origin = point(px(screen_x + rel_x), px(screen_y + rel_y));
                 if let (Some(w), Some(h)) = (cur_window.as_mut(), cur_handle) {
                     if target == h {
                         w.resize(size(px(tile_w), px(tile_h)));
+                        w.move_to(origin);
                         w.bounds_changed(cx);
                         continue;
                     }
@@ -166,6 +172,7 @@ impl BaseEditor {
                 target
                     .update(cx, |_, window, cx| {
                         window.resize(size(px(tile_w), px(tile_h)));
+                        window.move_to(origin);
                         window.bounds_changed(cx);
                     })
                     .ok();

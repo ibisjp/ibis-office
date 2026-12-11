@@ -77,7 +77,7 @@ fn depth(levels: &BTreeMap<u32, u8>) -> u8 {
 /// Rows: the level buttons side by side in the band of the column headers (above them when no column is grouped), one line 2 px wide for each group
 /// in the column of its level (`b` apart) from 1 px below the group's top, with a 6 px hook there, down to 1 px above the next row, where the − (or +)
 /// button of the group is. Columns: the same turned about: the level buttons one under the other above the row numbers, lines in the row of their
-/// level, the buttons at the middle of the column after the group; a dot at each detail line. With the totals above (left), the button is in the row (column)
+/// level, the buttons at the middle of the column after the group; a dot at each detail line. Also returns the lines and dots painted (x, y, width, height). With the totals above (left), the button is in the row (column)
 /// before the group and the line runs from below it to the group's far end, with the hook there (`Sheet::outline_summary_above`, `outline_summary_left`).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn paint(
@@ -92,7 +92,7 @@ pub(crate) fn paint(
     label: &dyn Fn(&mut Window, &mut App, String, Rgba, Pixels, Pixels, Pixels, Pixels),
     // The window's width when the sheet runs right to left: the row strip is at the right edge (outside the row numbers), its lines, buttons and hooks turned over in it.
     window_width: Option<f32>,
-) -> Vec<OutlineButton> {
+) -> (Vec<OutlineButton>, Vec<(f32, f32, f32, f32)>) {
     let mut buttons = Vec::new();
     let b = crate::shell::sheet_metrics::outline_button_size(sheet);
     let (line, border, background, text) = (rgb(LINE), rgb(BOX_BORDER), rgb(BOX_BACKGROUND), rgb(BUTTON_TEXT));
@@ -101,6 +101,12 @@ pub(crate) fn paint(
     // `x` of a thing `w` wide, measured from the strip's start (the left edge in a sheet that runs left to right), turned over in the window's width for one that runs right to left.
     let flip = |x: f32, w: f32| window_width.map_or(x, |width| ox + width - (x - ox) - w);
     let quad = |window: &mut Window, x: f32, y: f32, w: f32, h: f32, color: Rgba| window.paint_quad(fill(Bounds::new(point(px(x), px(y)), size(px(w), px(h))), color));
+    // A line of a group (or a detail's dot), painted and kept for what is measured of it (`HeaderGeometry::outline_lines`).
+    let lines = std::cell::RefCell::new(Vec::new());
+    let bar = |window: &mut Window, x: f32, y: f32, w: f32, h: f32| {
+        lines.borrow_mut().push((x, y, w, h));
+        quad(window, x, y, w, h, line);
+    };
     // A button: a square with a border, and what is in it.
     let button = |window: &mut Window, cx: &mut App, x: f32, y: f32, glyph: &str| {
         quad(window, x, y, b, b, border);
@@ -165,30 +171,39 @@ pub(crate) fn paint(
             let summary = summary_line.and_then(span).filter(|s| s.1 > s.0);
             if !is_hidden {
                 if sheet.outline_summary_above {
-                    // Totals above (Excel's: the line runs from 2 px below the button to the last row's lower edge, the hook at that end).
-                    let top = summary.map_or(strip_top, |s| s.0 + b + 2.0).max(strip_top);
+                    // Totals above: the line runs from below the total row's own grid line to the last row's lower edge, the hook at that end.
+                    let top = summary.map_or(strip_top, |s| s.1).max(strip_top);
                     let bottom = span(last).map_or(strip_bottom, |s| s.1 + 1.0);
                     if bottom > top {
-                        quad(window, flip(line_x, 2.0), top, 2.0, bottom - top, line);
+                        bar(window, flip(line_x, 2.0), top, 2.0, bottom - top);
                         if let Some(s) = span(last) {
-                            quad(window, flip(line_x, hook), s.1 - 1.0, hook, 2.0, line);
+                            bar(window, flip(line_x, hook), s.1 - 1.0, hook, 2.0);
                         }
                     }
                 } else {
                     let top = span(first).map_or(strip_top, |s| s.0 + 1.0).max(strip_top);
-                    let bottom = summary.map_or(strip_bottom, |s| s.0 - 1.0);
+                    // It stops on the grid line above the total row (Excel 365, #291 8.2: at 315 over a button at 316..332, also over a row 40 px high, where the
+                    // button is 11 px further down): it never runs into the button, which is inside the row.
+                    let bottom = summary.map_or(strip_bottom, |s| s.0);
                     if bottom > top {
-                        quad(window, flip(line_x, 2.0), top, 2.0, bottom - top, line);
+                        bar(window, flip(line_x, 2.0), top, 2.0, bottom - top);
                         if span(first).is_some() {
-                            quad(window, flip(line_x, hook), top, hook, 2.0, line);
+                            bar(window, flip(line_x, hook), top, hook, 2.0);
                         }
                     }
                 }
             }
-            if let Some((s_top, _)) = summary {
+            if let Some((s_top, s_bottom)) = summary {
                 let button_x = flip(button_x, b);
-                button(window, cx, button_x, s_top, if is_hidden { "+" } else { "-" });
-                if let Some(rect) = clip((button_x, s_top, b, b), row_clip) {
+                // Inside the total row (its grid line is its last pixel): at the middle of a row higher than the button, cut to the row in one lower (Excel 365, #291 8.2:
+                // 316..332 in the row 315..333, 327..343 in a row of 40 px, 410..420 of 407..423 in a row of 12 px), so it touches neither the rows around it nor the headers.
+                let (inside_top, inside_bottom) = (s_top, s_bottom - 1.0);
+                let y = inside_top + ((inside_bottom - inside_top - b) / 2.0).floor();
+                window.with_content_mask(Some(ContentMask { bounds: Bounds::new(point(px(button_x), px(inside_top)), size(px(b), px((inside_bottom - inside_top).max(0.0)))) }), |window| {
+                    button(window, cx, button_x, y, if is_hidden { "+" } else { "-" });
+                });
+                let row_rect = (button_x, y.max(inside_top), b, (y + b).min(inside_bottom) - y.max(inside_top));
+                if let Some(rect) = clip(row_rect, row_clip).filter(|r| r.3 > 0.0) {
                     buttons.push(OutlineButton { rect, action: OutlineAction::Toggle { axis: Axis::Rows, first, last, hide: !is_hidden } });
                 }
             }
@@ -201,6 +216,8 @@ pub(crate) fn paint(
     let strip_right = columns.iter().map(|c| c.2).fold(strip_left, f32::max);
     let column_clip = (if dc > 0 && window_width.is_none() { strip_left.max(ox + gw + crate::shell::sheet_metrics::outline_extra(sheet).0 + b) } else { strip_left }, oy);
     window.with_content_mask(mask(column_clip.0, column_clip.1), |window| {
+    // A total column's button: at the middle of the column inside its grid line (Excel 365, #291 8.2: 559..575 in the column 532..603).
+    let column_button_x = |(left, right): (f32, f32)| left + ((right - 1.0 - left - b) / 2.0).floor();
     for level in 1..=dc {
         let (button_y, line_y) = line_at(level);
         let (button_y, line_y) = (oy + button_y, oy + line_y);
@@ -215,29 +232,35 @@ pub(crate) fn paint(
             let summary = summary_line.and_then(span).filter(|s| s.1 > s.0);
             if !is_hidden {
                 if sheet.outline_summary_left {
-                    let left = summary.map_or(strip_left, |s| (s.0 + s.1) / 2. - (b / 2.).floor() + b + 2.0).max(strip_left);
+                    let left = summary.map_or(strip_left, |s| column_button_x(s) + b + 2.0).max(strip_left);
                     let right = span(last).map_or(strip_right, |s| s.1 + 1.0);
                     if right > left {
-                        quad(window, left, line_y, right - left, 2.0, line);
+                        bar(window, left, line_y, right - left, 2.0);
                         if let Some(s) = span(last) {
-                            quad(window, s.1 - 1.0, line_y, 2.0, hook, line);
+                            bar(window, s.1 - 1.0, line_y, 2.0, hook);
                         }
                     }
                 } else {
                     let left = span(first).map_or(strip_left, |s| s.0 + 1.0).max(strip_left);
-                    let right = summary.map_or(strip_right, |s| ((s.0 + s.1) / 2. - (b / 2.).floor()) - 1.0);
+                    // Up to the button's left edge (Excel 365, #291 8.2: 558 before a button at 559..575).
+                    let right = summary.map_or(strip_right, column_button_x);
                     if right > left {
-                        quad(window, left, line_y, right - left, 2.0, line);
+                        bar(window, left, line_y, right - left, 2.0);
                         if span(first).is_some() {
-                            quad(window, left, line_y, 2.0, hook, line);
+                            bar(window, left, line_y, 2.0, hook);
                         }
                     }
                 }
             }
             if let Some((s_left, s_right)) = summary {
-                let x = (s_left + s_right) / 2. - (b / 2.).floor();
-                button(window, cx, x, button_y, if is_hidden { "+" } else { "-" });
-                if let Some(rect) = clip((x, button_y, b, b), column_clip) {
+                let x = column_button_x((s_left, s_right));
+                // Inside the total column (cut to it where it is narrower than the button, as the rows'), so it does not reach into the columns beside it.
+                let (inside_left, inside_right) = (s_left, s_right - 1.0);
+                window.with_content_mask(Some(ContentMask { bounds: Bounds::new(point(px(inside_left), px(button_y)), size(px((inside_right - inside_left).max(0.0)), px(b))) }), |window| {
+                    button(window, cx, x, button_y, if is_hidden { "+" } else { "-" });
+                });
+                let column_rect = (x.max(inside_left), button_y, (x + b).min(inside_right) - x.max(inside_left), b);
+                if let Some(rect) = clip(column_rect, column_clip).filter(|r| r.2 > 0.0) {
                     buttons.push(OutlineButton { rect, action: OutlineAction::Toggle { axis: Axis::Columns, first, last, hide: !is_hidden } });
                 }
             }
@@ -258,16 +281,16 @@ pub(crate) fn paint(
     for &(row, top, bottom) in rows.iter().filter(|r| r.2 > r.1) {
         if let Some(&level) = sheet.outline_rows.get(&row) {
             let (_, line_x) = line_at(level + 1);
-            quad(window, flip(ox + line_x, 2.0), (top + bottom) / 2. - 1.0, 2.0, 2.0, line);
+            bar(window, flip(ox + line_x, 2.0), (top + bottom) / 2. - 1.0, 2.0, 2.0);
         }
     }
     for &(column, left, right) in columns.iter().filter(|c| c.2 > c.1) {
         if let Some(&level) = sheet.outline_columns.get(&column) {
             let (_, line_y) = line_at(level + 1);
-            quad(window, (left + right) / 2. - 1.0, oy + line_y, 2.0, 2.0, line);
+            bar(window, (left + right) / 2. - 1.0, oy + line_y, 2.0, 2.0);
         }
     }
-    buttons
+    (buttons, lines.into_inner())
 }
 
 /// The button a press at `(x, y)` is for: the one drawn there; with fingers (`touch`) a press near a button that is smaller than a finger's size (K0113 D, "当たりだけ")
@@ -343,15 +366,33 @@ mod tests {
         assert!(matches!(command_for(SlideId(1), OutlineAction::Level { axis: Axis::Columns, level: 2 }), Command::Sheet(SheetCommand::ShowOutlineLevel { level: 2, .. })));
     }
 
-    /// Excel's sizes (96 DPI, `2026-11-24-291-outline-measure-result.md`): the button by zoom, the strips of two levels of rows and columns.
+    /// Excel's sizes (96 DPI, `2026-11-24-291-outline-measure-result.md`, `test/fixtures/office-truth/291-outline-button-size.tsv`): the button by the Normal font's rows and
+    /// the sheet's row at the zoom, the strips of two levels of rows and columns.
     #[core::prelude::v1::test]
     fn the_strips_and_buttons_have_excels_sizes() {
-        use crate::shell::sheet_metrics::{outline_button_size, outline_height, outline_width};
-        let zoomed = |zoom: Option<u16>| Sheet { zoom, ..sheet_with(&[(1, 1), (2, 2)], &[]) };
-        // The 100 % size times the zoom, rounded, at most 42 px; Excel's own sizes (`2026-11-26-291-outline-zoom-result.md`) are within 2 px of these.
-        for (zoom, size) in [(25, 6.0), (50, 12.0), (75, 17.0), (100, 23.0), (125, 29.0), (150, 35.0), (175, 40.0), (200, 42.0), (300, 42.0), (400, 42.0)] {
+        use crate::shell::sheet_metrics::{normal_font_rows, outline_button_size, outline_height, outline_width};
+        // A Normal font of 11 pt whose row is 25 px at its 15 px em (游ゴシック 11's at 100 %), 5/3 of the em in general, on a sheet of rows of 18.75 pt.
+        let rows = normal_font_rows(|ppem| (ppem * 5 + 1) / 3);
+        let zoomed = |zoom: Option<u16>| Sheet {
+            zoom,
+            default_row: ibis_doc_model::EMU_PER_POINT * 75 / 4,
+            normal_font_rows: ibis_doc_model::Unsaved(Some((1100, rows.clone()))),
+            ..sheet_with(&[(1, 1), (2, 2)], &[])
+        };
+        // The lower of the font's row at the zoomed em and the sheet's row at the zoom, less a pixel, at most 42 px.
+        for (zoom, size) in [(25, 5.0), (50, 11.0), (75, 17.0), (100, 24.0), (125, 29.0), (150, 36.0), (175, 42.0), (200, 42.0), (300, 42.0), (400, 42.0)] {
             assert_eq!(outline_button_size(&zoomed(Some(zoom))), size, "{zoom} %");
         }
+        assert_eq!(outline_button_size(&zoomed(None)), 24.0);
+        // Rows lower than the font's: the row's (rows of 9 pt, 12 px: 11 px buttons, Excel's of ＭＳ Ｐゴシック 11 so).
+        let low = Sheet { default_row: ibis_doc_model::EMU_PER_POINT * 9, ..zoomed(None) };
+        assert_eq!(outline_button_size(&low), 11.0);
+        // Higher rows do not make it larger; no font's rows: the row's alone.
+        let high = Sheet { default_row: ibis_doc_model::EMU_PER_POINT * 40, ..zoomed(None) };
+        assert_eq!(outline_button_size(&high), 24.0);
+        assert_eq!(outline_button_size(&Sheet { normal_font_rows: ibis_doc_model::Unsaved(None), ..high }), 42.0);
+        // Rows of 18 pt (24 px): 23 px buttons at 100 %.
+        let zoomed = |zoom: Option<u16>| Sheet { default_row: ibis_doc_model::EMU_PER_POINT * 18, ..zoomed(zoom) };
         assert_eq!(outline_button_size(&zoomed(None)), 23.0);
         // Rows of two levels: 3 buttons and 5 px wide; one band of buttons above the column headers.
         let rows = zoomed(None);
@@ -372,8 +413,9 @@ mod tests {
         assert_eq!(outline_width(&Sheet::default()), 0.0);
         // X14 of the #291 design (`tasks/doc/test-design/issue-291.md`): the width of the row bar of two levels at each measured zoom (Excel, `2026-11-24-291-outline-measure-result.md`
         // 2): the button times the three level buttons plus 5 px.
-        for (zoom, width) in [(50, 41.0), (75, 56.0), (100, 74.0), (125, 92.0), (150, 110.0), (175, 125.0), (200, 131.0), (300, 131.0), (400, 131.0)] {
-            assert_eq!(outline_width(&zoomed(Some(zoom))), width, "{zoom} %");
+        for zoom in [50, 75, 100, 125, 150, 175, 200, 300, 400] {
+            let sheet = zoomed(Some(zoom));
+            assert_eq!(outline_width(&sheet), outline_button_size(&sheet) * 3.0 + 5.0, "{zoom} %");
         }
         // The strip above the columns' headers is always 3 buttons + 3 px (Excel's, at every zoom measured from 25 to 400 %).
         for zoom in [50, 100, 150, 200, 400] {

@@ -100,6 +100,25 @@ pub fn image_is_used(dest: Bounds<Pixels>, visible: Bounds<Pixels>) -> bool {
 mod used_tests {
     use super::*;
 
+    /// The matrix `DisplayCmd::picture` makes for a turn by a quarter and a mirror is read back by `picture_turn` as one that places the picture the same (the 16 ways).
+    #[test]
+    fn a_picture_made_by_a_quarter_turn_is_read_back_as_the_same_placing() {
+        let bounds = ibis_pdf::PdfRect { x0: 10.0, y0: 20.0, x1: 110.0, y1: 70.0 };
+        let make = |rotation, flip_h, flip_v| match DisplayCmd::picture(bounds, 4, 2, rotation, flip_h, flip_v, Arc::from([] as [u8; 0])) {
+            DisplayCmd::DrawPicture { matrix, .. } => matrix,
+            _ => unreachable!(),
+        };
+        for rotation in [0u16, 90, 180, 270] {
+            for flip_h in [false, true] {
+                for flip_v in [false, true] {
+                    let matrix = make(rotation, flip_h, flip_v);
+                    let ibis_pixels::PictureTurn::Quarter { rotation: r, flip_h: h, flip_v: v } = ibis_pixels::picture_turn(matrix) else { panic!("a quarter turn: {matrix:?}") };
+                    assert_eq!(make(r, h, v), matrix, "{rotation} {flip_h} {flip_v} is read back as {r} {h} {v}");
+                }
+            }
+        }
+    }
+
     fn rect(x: f32, y: f32, w: f32, h: f32) -> Bounds<Pixels> {
         Bounds { origin: point(px(x), px(y)), size: size(px(w), px(h)) }
     }
@@ -188,6 +207,64 @@ pub fn paint_page_scene(
                     }
                     // Not made, for the cache is full of what this frame shows: a grey box where the image is, "out of memory" in grey at its middle when the box is
                     // big enough for it (it is tried again in the next frame, when what is shown, by the zoom or the scroll, may need less).
+                    crate::cache::ImageSlot::Gray => {
+                        let _ = ibis_office_base::body_picture::paint(window, dest, dest, gpui_kit::Corners::default(), ibis_office_base::picture_cache::grey_picture(), 0, false);
+                    }
+                    crate::cache::ImageSlot::Broken => {}
+                }
+            }
+            DisplayCmd::DrawPicture { bounds, width, height, matrix, bytes } => {
+                use ibis_pixels::PictureTurn;
+                let dest = map_rect(origin, scale, *bounds);
+                let visible = window.content_mask().bounds;
+                if !image_is_used(dest, visible) {
+                    return;
+                }
+                let device = window.scale_factor();
+                let turn = ibis_pixels::picture_turn(*matrix);
+                // The frame the picture is read for, in the page's unit: a quarter turn fills its box, a turn by an angle is the frame about its middle (the GPU turns it, so `frame` is the
+                // frame before the turn), a skew is read at the size of its two sides and put on the page's pixels (`read_placed`).
+                let (frame, angle, mirrored) = match turn {
+                    PictureTurn::Frame { centre, size, angle, mirrored } => {
+                        let (w, h) = (px(size.0 * scale), px(size.1 * scale));
+                        (Bounds { origin: point(origin.x + px(centre.0 * scale) - w / 2.0, origin.y + px(centre.1 * scale) - h / 2.0), size: gpui_kit::size(w, h) }, angle, mirrored)
+                    }
+                    _ => (dest, 0.0, false),
+                };
+                // Read at the size shown (the device pixels of the frame, seen from the way the picture is turned): a scan seen small is a small picture, never its own size.
+                let (shown_w, shown_h) = ((f32::from(frame.size.width) * device).ceil().max(1.0) as u32, (f32::from(frame.size.height) * device).ceil().max(1.0) as u32);
+                let quarter = match turn {
+                    PictureTurn::Quarter { rotation, flip_h, flip_v } => Some((rotation, flip_h, flip_v)),
+                    _ => None,
+                };
+                let turned = matches!(quarter, Some((90 | 270, _, _)));
+                let natural = if turned { (*height, *width) } else { (*width, *height) };
+                let shown = ibis_office_base::picture_cache::shown_size_decode().then_some((shown_w, shown_h));
+                let (matrix, bounds, natural_file) = (*matrix, *bounds, (*width, *height));
+                let slot = cache.picture(page_index, cmd_idx, natural, shown, |target, reduction| {
+                    let read = match turn {
+                        PictureTurn::Quarter { rotation, flip_h, flip_v } => {
+                            let read = ibis_pixels::read_at(bytes, target.map(|t| if turned { (t.1, t.0) } else { t })).ok()?;
+                            ibis_pixels::orient(read, flip_h, flip_v, rotation)
+                        }
+                        // A mirror is the file's own frame mirrored left to right first; the GPU turns the rest.
+                        PictureTurn::Frame { .. } => ibis_pixels::orient(ibis_pixels::read_at(bytes, target).ok()?, mirrored, false, 0),
+                        PictureTurn::Skew => {
+                            // At the size shown (device pixels to a unit of the page), or its own when the picture is not read at the size shown.
+                            let density = target.map(|_| f64::from(device) * f64::from(scale));
+                            ibis_pixels::read_placed(bytes, natural_file, matrix, [bounds.x0, bounds.y0, bounds.x1, bounds.y1], density).ok()?
+                        }
+                    };
+                    ibis_office_base::body_picture::picture_from_rgba(read.width(), read.height(), read.as_raw(), reduction)
+                });
+                release_dropped(cache, window);
+                match slot {
+                    crate::cache::ImageSlot::Ready(img) if angle != 0.0 || mirrored => {
+                        let _ = ibis_office_base::body_picture::paint_soft(window, frame, frame, gpui_kit::Corners::default(), false, None, None, img, 0, false, angle, false, false, Default::default());
+                    }
+                    crate::cache::ImageSlot::Ready(img) => {
+                        let _ = ibis_office_base::body_picture::paint(window, dest, dest, gpui_kit::Corners::default(), img, 0, false);
+                    }
                     crate::cache::ImageSlot::Gray => {
                         let _ = ibis_office_base::body_picture::paint(window, dest, dest, gpui_kit::Corners::default(), ibis_office_base::picture_cache::grey_picture(), 0, false);
                     }

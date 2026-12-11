@@ -35,6 +35,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0125_t40_t41_the_messages_are_in_19_languages_and_the_log_does_not_translate", t40),
         ("shell::k0125_t44_t45_the_log_text_is_the_same_in_every_language_and_the_place_follows_the_variable", t44),
         ("shell::k0125_t21_the_log_at_the_size_the_updater_remakes_it", t21),
+        ("shell::k0125_t43_log_text_stays_left_to_right_in_rtl_languages", t43),
         ("shell::k0125_t12_the_failure_alert_keeps_the_log_path_in_19_languages", t12),
         ("shell::k0125_t13_every_line_of_the_log_is_behind_the_web_cfg", t13),
         ("shell::k0125_t16_mobile_opens_the_log_in_the_app", t16),
@@ -642,4 +643,38 @@ fn t16() {
     show(&mut s);
     assert!(take_launched().is_empty(), "nothing outside the app is opened");
     assert_eq!(texts(&mut s).len(), 10, "the log is shown in a window of the app (the menu line: {has})");
+}
+
+/// T43: in Arabic and in Hebrew (the user interface right to left), the log's window shows its text in left to right paragraphs (its lines are English and paths, a new document of
+/// those languages is right to left: K0129 Q2), its name is `updater.log`, and its text (a path) is as it is.
+fn t43() {
+    use crate::shell::i18n::{self, Language};
+    let u = UpdateDir::new("t43");
+    let text = "2026-11-30 12:00:00 info start C:\\Users\\u\\AppData\\Local\\ibisOffice\\Logs\\updater.log\n2026-11-30 12:00:01 info download (1.0.1) -> ok\n";
+    u.write(text.as_bytes());
+    for lang in [Language::Arabic, Language::Hebrew] {
+        i18n::show(lang);
+        let mut s = fresh(Kind::Document);
+        show(&mut s);
+        let bidi = s.with_app(|cx| {
+            for window in cx.windows() {
+                let Some(root) = window.downcast::<gpui_kit::component::Root>() else { continue };
+                let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<crate::shell::editor::BaseEditor>().ok()).ok().flatten();
+                if let Some(editor) = editor {
+                    let e = editor.read(cx);
+                    if e.update_log {
+                        let bidi: Vec<bool> = e.flow().map(|f| f.body.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(p.bidi) } else { None }).collect()).unwrap_or_default();
+                        return bidi;
+                    }
+                }
+            }
+            Vec::new()
+        });
+        let code = lang.code();
+        assert_eq!(bidi.len(), 2, "{code}: one paragraph a line");
+        assert!(bidi.iter().all(|b| !b), "{code}: the log's paragraphs are left to right: {bidi:?}");
+        assert_eq!(log_names(&mut s).map(|n| n.0), Some("updater.log".to_string()), "{code}: the window's name");
+        assert_eq!(texts(&mut s), text.lines().map(str::to_string).collect::<Vec<_>>(), "{code}: the text as it is");
+    }
+    i18n::show(Language::Japanese);
 }

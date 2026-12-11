@@ -702,6 +702,10 @@ impl BaseEditor {
             self.finish_note_edit(cx);
             return;
         }
+        // The list only opened and left (a click elsewhere, #284): closed, nothing entered.
+        if self.dismiss_validation_list(cx) {
+            return;
+        }
         let candidates = self.filtered_validation_choices();
         let chosen = self.sheet_state().and_then(|s| s.validation_choices.as_ref()).and_then(|_| candidates.get(self.validation_choice_index(candidates.len()))).cloned();
         if let Some(s) = self.sheet_state_mut() { s.validation_choices = None; }
@@ -934,6 +938,11 @@ impl BaseEditor {
         let slide = self.current_slide;
         if let Err(err) = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::SetCells { sheet: slide, edits })])) {
             log::warn!("clearing rejected: {err}");
+        } else {
+            // The rows not fixed by hand follow what is left in them, as Excel's do when cells are cleared (in the same undo step).
+            for range in ranges {
+                self.fit_wrapped_rows(CellRange { first_column: 0, last_column: u32::MAX, ..range }, cx);
+            }
         }
         self.sync_peers(cx);
         cx.notify();

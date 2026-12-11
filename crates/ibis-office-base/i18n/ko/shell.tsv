@@ -686,6 +686,8 @@ file.print-failed	인쇄할 수 없습니다: {error}
 file.print-exit	미리 보기로 인쇄할 수 없습니다(종료 코드 {status})
 file.pick-failed	파일을 선택할 수 없습니다: {error}
 file.opening	{name} 여는 중…
+file.saving-progress	{name} 저장 중…
+file.exporting-progress	{name} 내보내는 중…
 file.open-failed	{name}을(를) 열 수 없습니다: {error}
 file.read-crashed	이 파일의 내용을 읽을 수 없습니다(내부 오류)
 align.left	왼쪽 맞춤
@@ -820,6 +822,10 @@ autocorrect.auto-lists	* 또는 1.으로 시작하는 단락을 목록으로 만
 autocorrect.auto-borders	--- 또는 ===을 입력하고 Enter를 누르면 테두리 선으로 바꾸기
 _shell.hide-notes-pane	노트 숨기기
 _shell.show-notes-pane	노트 표시
+_shell.hide-thumbnails-pane	축소판 그림 숨기기
+_shell.show-thumbnails-pane	축소판 그림 표시
+_shell.hide-navigation-pane	탐색 창 숨기기
+_shell.show-navigation-pane	탐색 창 표시
 shell.linux-desktop.ask	ibisOffice를 앱 목록에 추가하시겠습니까?
 shell.linux-desktop.ask.detail	추가하면 앱 목록에서 시작할 수 있고, 문서, 통합 문서 및 프레젠테이션(.docx, .xlsx, .pptx 등)의 “다른 앱으로 열기”에 나타납니다. 추가하지 않으면 독에 ibisOffice 아이콘이 나타나지 않을 수 있습니다. 홈 폴더만 변경되며, 나중에 도움말 > 앱 목록에 추가에서 할 수 있습니다.
 shell.linux-desktop.yes	추가
@@ -835,8 +841,8 @@ grammar.missing-space	공백 누락
 grammar.multiple-spaces	여러 공백
 grammar.capitalization	대/소문자
 editor.csv.loading-first	CSV 불러오는 중... (100,000행 불러옴)
-editor.csv.loaded	CSV를 불러왔습니다({rows}행)
-editor.csv.loading	CSV 불러오는 중... ({rows}행 불러옴)
+editor.csv.loaded#other	CSV를 불러왔습니다({rows}행)
+editor.csv.loading#other	CSV 불러오는 중... ({rows}행 불러옴)
 shell.embed.download	다운로드
 shell.embed.close	닫기
 settings.view.scrollbars-always	스크롤 막대 항상 표시
@@ -1171,6 +1177,9 @@ shell.infobar.cmyk.choose-short	선택
 shell.infobar.cmyk.source	다운로드 페이지 열기
 shell.infobar.cmyk.later	나중에
 shell.infobar.cmyk.simple	간단한 변환으로 계속
+shell.infobar.cjk-font.title	글꼴
+shell.infobar.cjk-font.message	이 PDF는 포함되지 않은 일본어, 중국어 또는 한국어 글꼴을 사용하지만 이 PC에는 해당 글꼴이 없습니다. 텍스트를 표시하려면 글꼴을 다운로드하세요.
+shell.infobar.cjk-font.download	글꼴 다운로드
 shell.cmyk.profile.title	CMYK 프로필
 shell.cmyk.profile.simple	간단한 변환(프로필 없음)
 shell.cmyk.profile.choose-file	파일 선택…
@@ -1285,7 +1294,7 @@ shell.web-pdf.making	PDF를 만드는 중…
 shell.web-pdf.exported	PDF로 내보냈습니다
 shell.web-pdf.print-opened	PDF를 새 탭에서 열었습니다. 브라우저에서 인쇄하십시오
 shell.web-pdf.pictures-skipped	웹 브라우저 버전에서는 색, 틀, 유인물, 노트 및 개요의 인쇄 설정이 PDF에 적용되지 않습니다. 페이지는 있는 그대로 만들었습니다
-shell.web-pdf.missing-glyphs	글꼴 데이터를 가져올 수 없어 PDF에서 문자 {count}개가 빠졌습니다
+shell.web-pdf.missing-glyphs#other	글꼴 데이터를 가져올 수 없어 PDF에서 문자 {count}개가 빠졌습니다
 shell.host.export-not-allowed	이 형식으로 내보내기는 꺼져 있습니다.
 shell.host.local-save-refused	파일이 이 컴퓨터에 저장되지 않았습니다.
 shell.infobar.signature.title	디지털 서명
@@ -1352,9 +1361,9 @@ shell.signature.report.pdf-signer	  서명자(서명 필드에 적힌 이름): {
 shell.signature.report.pdf-reason	  사유: {reason}
 shell.signature.report.pdf-format	  서명 형식: {name}
 shell.signature.report.pdf-notice	구조만 비교했습니다: 서명이 다루는 바이트 범위가 파일과 맞는지, 서명 후에 파일이 추가되었는지. 서명 값(인증서의 서명), 인증서의 신뢰와 해지, 타임스탬프는 확인하지 않았으므로, 서명이 유효하다는 판단이 아닙니다.
-shell.signature.report.xps-count	이 파일에는 디지털 서명이 {count}개 있습니다. 그 값과 다이제스트는 비교하지 않았습니다.
+shell.signature.report.xps-count#other	이 파일에는 디지털 서명이 {count}개 있습니다. 그 값과 다이제스트는 비교하지 않았습니다.
 shell.signature.result.pdf-whole	서명된 범위가 파일 전체를 포함합니다
-shell.signature.result.pdf-later	서명 후에 파일이 추가되었습니다(리비전 {revision}, 객체 {count}개 변경)
+shell.signature.result.pdf-later#other	서명 후에 파일이 추가되었습니다(리비전 {revision}, 객체 {count}개 변경)
 shell.signature.result.pdf-invalid	서명된 범위가 올바르지 않거나 파일과 맞지 않습니다
 shell.signature.report.ofd-algorithms	  알고리즘: 서명 {sig}, 다이제스트 {check}
 toolbar.scene.doc.none	없음
@@ -1407,7 +1416,7 @@ review.accessibility-check	접근성 검사…
 review.compatibility-check	호환성 검사…
 review.pii-check	남아 있는 개인 정보 검사…
 pii.clean	남아 있는 개인 정보(숨겨진 슬라이드나 시트, 노트, 메모, 개인번호나 환자 ID처럼 보이는 숫자)가 없습니다.
-pii.found	{count}곳을 확인해야 합니다.
+pii.found#other	{count}곳을 확인해야 합니다.
 pii.more	{count}개 더
 insert.medical-image	의료 영상(DICOM)…
 dicom.insert.title	의료 영상(DICOM) 익명화 후 삽입
@@ -1416,10 +1425,7 @@ dicom.insert.no-image	이 DICOM 파일에서 그림을 꺼낼 수 없습니다.\
 dicom.insert.read-failed	파일을 읽을 수 없습니다: {error}
 dicom.insert.burned-in	이 영상은 환자 이름, ID 또는 날짜가 픽셀에 새겨져 있을 수 있다고 표시되어 있습니다(BurnedInAnnotation). 삽입하기 전에 왼쪽 그림에서 해당 부분을 끌어서 가리십시오.
 dicom.insert.hint	그림 위를 끌어서 가릴 영역을 추가하십시오. 영역을 끌면 이동합니다.
-dicom.insert.ranges	가릴 영역
-dicom.insert.none	아직 영역이 없습니다.
-dicom.insert.range-label	영역 {no}   왼쪽 {x}   위 {y}   {width} × {height}
-dicom.rect.delete	삭제
+dicom.insert.hint-select	{key}+클릭으로 영역을 선택에 추가하거나 선택에서 뺍니다. 선택한 영역을 삭제하려면 마우스 오른쪽 단추를 클릭하십시오.
 dicom.insert.strip-dates	날짜 제거(검사, 시리즈, 획득 및 내용 날짜)
 dicom.insert.extra-tags	추가로 제거할 태그
 dicom.tags.open	태그 선택...
@@ -1438,7 +1444,7 @@ dicom.tags.category.institution	기관
 dicom.tags.category.date	날짜
 dicom.tags.category.device	장치
 dicom.tags.category.other	기타
-dicom.insert.size	그림 크기: {width} × {height} 픽셀
+dicom.insert.size#other	그림 크기: {width} × {height} 픽셀
 dicom.insert.note	학회 발표, 증례 보고 및 연구 자료용입니다. 진단용이 아닙니다. 가린 영역은 픽셀에서 지워지며, 원본 픽셀은 문서에 보관되지 않습니다.
 dicom.insert.apply	삽입
 dicom.insert.inserted	익명화된 의료 영상을 삽입했습니다(가린 영역 {count}개).
@@ -1484,7 +1490,7 @@ app.hide	ibisOffice 숨기기
 file.copy-download	사본 저장(다운로드)
 shell.action.close	닫기
 pii.remove	제거…
-pii.remove.what	제거 대상: 숨겨진 슬라이드 {slides}개, 숨겨진 시트 {sheets}개, 노트 {notes}개, 메모 {comments}개.
+pii.remove.what	제거 대상: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	문서에서 제거됩니다. 실행 취소할 수 있습니다. 계속하시겠습니까?
 vsdx.read-only	Visio 그림은 읽기 전용입니다.
 vsdx.preview	Visio 미리 보기 · 읽기 전용
@@ -1631,9 +1637,9 @@ view.show-jtd-images	Ichitaro 포함 그림 표시
 view.show-jtd-body	Ichitaro 본문 미리 보기로 돌아가기
 view.jtd-gallery-loading	포함 그림을 불러오는 중…
 view.jtd-no-embedded-images	표시할 수 있는 포함 그림을 찾을 수 없습니다. 본문 미리 보기는 바뀌지 않았습니다.
-view.jtd-omitted-sheets	 추가 시트 {count}개는 표시하거나 변환하지 않습니다.
+view.jtd-omitted-sheets#other	 추가 시트 {count}개는 표시하거나 변환하지 않습니다.
 view.jtd-omitted-objects	 포함 개체 저장소 {count}개는 표시하거나 변환하지 않습니다.
-view.jtd-omitted-frames	 프레임 {count}개의 위치는 복원하지 않습니다(텍스트는 본문 뒤에 놓입니다).
+view.jtd-omitted-frames#other	 프레임 {count}개의 위치는 복원하지 않습니다(텍스트는 본문 뒤에 놓입니다).
 file.jtd-read-only	Ichitaro 문서는 읽기 전용입니다
 file.edit-as-docx	문서(DOCX)로 변환하여 편집
 file.edit-as-docx-done	문서(DOCX)로 변환했습니다. 지원되지 않는 서식, 그림 및 일부 표 선은 생략됩니다. 원본 Ichitaro 파일과 별도로 저장하십시오.
@@ -1667,8 +1673,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	한글 (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	형식마다 탐색기의 “다음으로 열기”에 ibisOffice를 표시할지, 축소판과 미리 보기 창에 ibisOffice가 그린 내용을 표시할지 선택하십시오. 바꾸면 즉시 적용됩니다. 더블클릭으로 여는 기본 앱은 Windows 설정에서 선택합니다.
 settings.assoc.col-format	형식
+settings.assoc.col-current	현재 기본 앱
+settings.assoc.col-actions	작업
 settings.assoc.col-open	다음으로 열기
 settings.assoc.col-thumbnail	축소판
 settings.assoc.col-preview	미리 보기
@@ -1686,6 +1699,8 @@ settings.assoc.mac-current	기본:
 settings.assoc.mac-none	기본: 없음
 settings.assoc.mac-set-default	ibisOffice를 기본으로 설정
 settings.assoc.mac-restore	되돌리기
+settings.assoc.mac-quicklook	Quick Look용 시스템 설정 열기
+settings.assoc.mac-quicklook-note	ibisOffice 파일의 Quick Look 미리보기와 섬네일은 시스템 설정 > 일반 > 로그인 항목 및 확장 프로그램(Quick Look)에서 켭니다. ibisOffice는 그 페이지를 열기만 하고 설정은 바꾸지 않습니다.
 settings.assoc.android-note	Android에서는 시스템이 형식을 여는 앱을 정합니다. ibisOffice가 기본으로 설정된 형식은 이 화면(“기본으로 열기”)에서 되돌릴 수 있습니다.
 settings.assoc.android-open	“기본으로 열기” 설정 열기
 shell.ai.settings.connections	AI 연결
@@ -1751,7 +1766,7 @@ shell.ai.test.title	연결 테스트
 shell.ai.test.running	연결을 확인하는 중...
 shell.ai.test.ok	연결됨({model}, {millis}ms)
 shell.ai.test.ok-no-model	연결됨({millis}ms)
-shell.ai.test.ok-models	연결되었습니다(모델 {count}개, {millis} ms)
+shell.ai.test.ok-models#other	연결되었습니다(모델 {count}개, {millis} ms)
 shell.ai.test.ok-unlisted	연결되었습니다({model}, {millis} ms). 다만 이 모델은 서비스의 목록에 없습니다.
 shell.ai.save.question	연결 오류가 있습니다. 그래도 저장하시겠습니까?
 shell.ai.error.detail	자세한 내용: {detail}
@@ -1799,7 +1814,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	다시 시도
 shell.ai.panel.stop	중지
 shell.ai.error.too-long	보낼 수 없습니다. 보낼 내용이 너무 많습니다. 범위를 좁히십시오.
-shell.ai.error.too-long-detail	{characters}자(제한: {limit}자)
+shell.ai.error.too-long-detail#other	{characters}자(제한: {limit}자)
 shell.ai.error.service	AI 서비스가 오류를 반환했습니다.
 shell.ai.note.applied	적용됨: {tool}
 shell.ai.note.read	읽음: {what}
@@ -1809,8 +1824,20 @@ shell.ai.proposal.apply	적용
 shell.ai.proposal.reject	버리기
 shell.ai.proposal.undo-note	적용한 후에는 실행 취소로 되돌릴 수 있습니다.
 shell.ai.error.tool-limit	중지됨: AI가 도구 호출 횟수 제한에 도달했습니다.
-shell.ai.error.tool-limit-detail	최대 {rounds}회
+shell.ai.error.tool-limit-detail#other	최대 {rounds}회
 shell.ai.proposal.now	현재: {value}
+shell.ai.file-access.title	AI 어시스턴트가 {folder} 폴더의 파일을 읽도록 허용할까요?
+shell.ai.file-access.note	답변은 ibisOffice를 종료할 때까지 기억됩니다.
+shell.ai.file-access.allow	허용
+shell.ai.file-access.deny	허용 안 함
+shell.ai.web-search.label	AI가 웹 검색을 사용
+shell.ai.web-search.note	웹 검색은 AI 서비스 쪽에서 요금이 발생할 수 있습니다.
+shell.ai.send-limit.label	한 번에 보내는 최대 글자 수
+shell.ai.send-limit.host-note	이 상한은 포함한 서비스가 정합니다.
+shell.ai.panel.shortened	보내는 내용이 길어 이전 대화를 줄여서 보냈습니다.
+shell.ai.panel.attach	첨부
+shell.ai.panel.new-session	새 세션
+shell.ai.panel.models	모델
 shell.ai.web-unavailable	AI 도우미는 웹 브라우저 버전에서 사용할 수 없습니다.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	리전
@@ -1867,6 +1894,8 @@ pdf.copy-not-allowed	이 PDF는 복사가 허용되지 않습니다(소유자 �
 pdf.print-not-allowed	이 PDF는 인쇄가 허용되지 않습니다(소유자 암호로 열면 인쇄할 수 있습니다).
 _shell.odf-protected-unsupported	암호로 보호된 OpenDocument 파일은 지원하지 않습니다.
 _shell.hwp-protected-unsupported	암호화된 파일, 배포용 파일, DRM이 적용된 HWP 5.0 파일은 지원하지 않습니다.
+_shell.epub-fixed-layout	고정 레이아웃 EPUB은 열 수 없습니다. 리플로형 EPUB만 열 수 있습니다.
+_shell.epub-encrypted	이 EPUB은 암호화(DRM)되어 있어 열 수 없습니다.
 _shell.ppt-protected	이 PowerPoint 97-2003(.ppt) 프레젠테이션은 암호로 보호되어 있습니다.
 _shell.xls-protected	이 Excel 97-2003(.xls) 통합 문서는 암호로 보호되어 있습니다.
 _shell.encryption-unsupported	이 파일의 암호화 방식({what})은 지원하지 않습니다.
@@ -1926,6 +1955,7 @@ shell.ai.object.fill	채우기
 shell.ai.object.sql_query	SQL 쿼리
 shell.ai.did.other	문서를 변경했습니다
 shell.ai.panel.to-bottom	최신 메시지로
+shell.ai.panel.copy-selection	복사
 shell.ai.doing.set	{object} 변경 중
 shell.ai.doing.insert	{object} 삽입 중
 shell.ai.doing.delete	{object} 삭제 중
@@ -1940,3 +1970,58 @@ shell.ai.doing.apply	{object} 적용 중
 shell.ai.doing.read	{object} 읽는 중
 shell.ai.doing.other	문서를 처리하는 중
 shell.ai.progress.n	처리 중 {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	회색 음영
+theme-colors.blue_warm	파랑 따뜻한 톤
+theme-colors.blue	파랑
+theme-colors.blue_ii	파랑 II
+theme-colors.blue_green	파랑 녹색
+theme-colors.green	녹색
+theme-colors.green_yellow	녹색 노랑
+theme-colors.yellow	노랑
+theme-colors.yellow_orange	노랑 주황
+theme-colors.orange	주황
+theme-colors.orange_red	주황 빨강
+theme-colors.red_orange	빨강 주황
+theme-colors.red	빨강
+theme-colors.red_violet	빨강 보라
+theme-colors.violet	보라
+theme-colors.violet_ii	보라 II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	투명도
+shape.kind.shape	도형
+shape.kind.picture	그림
+shell.open-original-unreadable	원본 파일을 읽을 수 없습니다. 이동하거나 삭제되었거나 읽기 권한이 만료되었을 수 있습니다. 「열기」로 다시 선택해 주세요.
+shell.pick-image.title	그림 선택
+shell.pick-image.photos	사진
+shell.pick-image.files	파일
+view.oasys-read-only-notice	OASYS: 본문만 읽기 전용으로 표시합니다. 서식, 그림, 틀의 배치, 세로쓰기는 생략했습니다.
+view.oasys-read-only-notice-unsupported#other	OASYS: 본문만 읽기 전용으로 표시합니다. 서식, 그림, 틀의 배치, 세로쓰기는 생략했습니다. 표시할 수 없는 문자 {count}자는 �로 나타냅니다.
+file.oasys-read-only	OASYS 문서는 읽기 전용입니다
+file.oasys-not-oasys	OASYS 문서가 아니거나 열 수 없는 버전의 OASYS 문서입니다(OASYS 온라인 형식과 OASYS/Win의 .oa2를 열 수 있습니다)
+file.oasys-damaged	OASYS 문서가 손상되어 열 수 없습니다
+file.oasys-too-large	OASYS 문서가 너무 커서 열 수 없습니다
+sidebar.verifiable-credentials	검증 가능한 자격 증명
+sidebar.marp-theme	Marp 테마
+sidebar.reason.marp	Marp .md 프레젠테이션에서 사용할 수 있습니다
+sidebar.borders-shading	테두리 및 음영
+count.rows#other	{n}행
+count.columns#other	{n}열
+count.errors#other	오류 {n}개
+count.warnings#other	경고 {n}개
+count.hints#other	힌트 {n}개
+count.records#other	레코드 {n}개
+count.fields#other	필드 {n}개
+count.hidden-slides#other	숨겨진 슬라이드 {n}개
+count.hidden-sheets#other	숨겨진 시트 {n}개
+count.notes#other	노트 {n}개
+count.comments#other	메모 {n}개
+count.copies#other	{n}부
+dedupe.unique-left#other	고유 값 {n}개가 남았습니다.
+_shell.live-update	실시간 업데이트

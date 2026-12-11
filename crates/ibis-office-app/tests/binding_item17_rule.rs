@@ -99,8 +99,8 @@ fn r19_the_settings_window_does_not_make_old_parts() {
 const R22_FILES_EXEMPT: &[&str] = &["binding.rs", "synced_field.rs"];
 const R22_NEEDLES: &[&str] = &["settings::set(", ".document.", ".execute(", "draft"];
 const R22_LIST: &[(&str, &str, usize, &str)] = &[
-    ("ibis-office-shell/src/chrome.rs", ".document.", 2, "not yet moved to a binding"),
     ("ibis-office-shell/src/chrome.rs", ".execute(", 1, "not yet moved to a binding"),
+    ("ibis-office-shell/src/chrome/live_update.rs", "settings::set(", 1, "ALLOWANCE ADDED (K0223): `LiveUpdate` is the one part that owns the リアルタイム更新 check box and its key (one key per panel, read ON unless `0`); a panel gives only the key (K0223 T10 forbids a panel to read or write it). It is not a field of a pane but the part's own flag; moving it to a `Binding<bool, Saved>` needs the key as a `SettingKey` in the five panels and a context in `set`, and is left to the item 17 migration"),
     ("ibis-office-shell/src/chrome.rs", "draft", 2, "words of a comment about the text field's draft (an input in progress), not the dialog's"),
 ];
 

@@ -429,7 +429,7 @@ fn export_pdf(file: &str, label: &str) -> PathBuf {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     let result = export(presentation, &options);
     // The export draws without font smoothing; the window's scenarios after this one draw with it.
@@ -747,7 +747,7 @@ pub(crate) fn corpus_report_xlsx_shape_text_clipped_at_shape_bottom() {
 
 /// xlsx-C004-b1・xlsx-C007-b3（同じきっかけ）「選択範囲内で中央」（`centerContinuous`）＋折り返し（`wrapText`）のセルを、
 /// 選択範囲（字のあるセルと、右の空の同じ書式のセル）ではなく 1 つの列の幅で折り返し、行の高さも測り直して伸ばす。
-/// 正解は 1 行で範囲の中央に出て、行の高さはファイルの `ht` のまま（実文書の正解 PDF）。
+/// 正解は 1 行で範囲の中央に出る（実文書の正解 PDF）。行の高さは、Windows の Excel では 1 行に合わせ直される（`customHeight` が無い。2026-12-09 にこの PC の Microsoft 365 で確かめた）。
 /// center-across-wrap-header.xlsx：8 列、見出し 4 組（それぞれ 2 列にまたがる 10 字、ＭＳ 明朝 11、`ht=26.4` で `customHeight` なし）。
 /// ibisOffice は見出しを 3 行に折り返して行を伸ばし、1 行目の下の数値の先頭が 80.1pt から 94.2pt に下がる。
 /// center-across-wrap-two-cells.xlsx：B2 に 8 字（B 幅 56pt、B+C 112pt）、C2 は空で同じ書式。ibisOffice は「ダミー項目」「名称一」の 2 行。
@@ -763,7 +763,8 @@ pub(crate) fn corpus_report_xlsx_center_across_wrapped_header_uses_the_whole_ran
     }
     // 見出しの行の高さを、罫線で測る（表の左の縦線の上端から、見出しの下の横線まで）。字の位置で測ると、本物の ＭＳ 明朝 が無い PC では
     // 行の高さでなく代わりの書体の字の上端の差が混ざる。1 ページに収める縮小（fitToPage）があるので、次の数値の行（`ht=14.4`）の間隔との比で見る。
-    // 正解は `ht=26.4` のままで 26.4 / 14.4 = 1.83 倍。折り返して伸びると 3 行分（約 14pt）増えて 2.8 倍を越える。画素（200 dpi）の丸めは 1 画素で約 0.03 倍。
+    // 正解は Windows の Excel（Microsoft 365）の PDF：見出しの行は `ht=26.4` でなく（`customHeight` が無いので）1 行の高さに合わせ直され、11.7pt で次の行の 12.4pt の 0.94 倍
+    // （2026-12-09、この PC で測った。以前の 26.4 / 14.4 = 1.83 倍は Excel for Mac の見方）。折り返して伸びると 2 倍を越える。画素（200 dpi）の丸めは 1 画素で約 0.03 倍。
     let page = raster(&pdf, 1, 200);
     let rules = page.horizontal_rules(page.px(300.0), 200);
     let left = *page.vertical_rules(100.0, 200).first().expect("表の左の縦線");
@@ -773,8 +774,8 @@ pub(crate) fn corpus_report_xlsx_center_across_wrapped_header_uses_the_whole_ran
     let header_height = rules[below].0 - table_top;
     let row_pitch = rules[below + 1].0 - rules[below].0;
     let ratio = header_height / row_pitch;
-    if (ratio - 26.4 / 14.4).abs() > 0.1 {
-        wrong.push(format!("見出しの行の高さは次の行の {ratio:.2} 倍（行の高さが `ht` のままなら 26.4 / 14.4 = 1.83 倍。見出し {header_height}pt、次の行 {row_pitch}pt）"));
+    if (ratio - 11.7 / 12.4).abs() > 0.1 {
+        wrong.push(format!("見出しの行の高さは次の行の {ratio:.2} 倍（Windows の Excel は 1 行に合わせ直して 11.7 / 12.4 = 0.94 倍。見出し {header_height}pt、次の行 {row_pitch}pt）"));
     }
     let pdf = export_pdf("center-across-wrap-two-cells.xlsx", "center_across_two");
     let pages = pdf_pages(&pdf);

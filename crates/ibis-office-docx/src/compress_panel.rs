@@ -2,7 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! 図の圧縮・画像のサイズと品質設定 (Word の「図の圧縮…」「画像のサイズと品質」、DOCX-OPTIONS-011).
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
@@ -111,8 +111,7 @@ impl BaseEditor {
         if let Some(s) = self.doc_state_mut() {
             s.compress_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn edit_docx_compress_panel(&mut self, change: impl FnOnce(&mut DocxCompressState), cx: &mut Context<Self>) {
@@ -141,12 +140,15 @@ impl BaseEditor {
                     cx.listener(|e, _, _, cx| e.edit_docx_compress_panel(|p| p.selected_only = false, cx)))).into_any_element(), (crate::shell::chrome::radio_button("docx-compress-selected", selected_only && has_pic, !has_pic, t("docx.compress.selected-picture"),
                     cx.listener(|e, _, _, cx| e.edit_docx_compress_panel(|p| p.selected_only = true, cx)))).into_any_element()]))
             .child(heading("docx.compress.options"))
-            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("docx-compress-delete")
-                    .label(t("docx.compress.delete-cropped"))
-                    .checked(delete_crop)
-                    .on_click(cx.listener(|e, on: &bool, _, cx| {
-                        e.edit_docx_compress_panel(|p| p.delete_crop = *on, cx);
-                    })),]))
+            .child(crate::shell::chrome::checkbox_row("", [checkbox_button(
+                    "docx-compress-delete",
+                    t("docx.compress.delete-cropped"),
+                    delete_crop,
+                    false,
+                    cx.listener(move |e, _, _, cx| {
+                        e.edit_docx_compress_panel(|p| p.delete_crop = !delete_crop, cx);
+                    }),
+                )]))
             .child(heading("docx.compress.resolution"))
             .child(crate::shell::chrome::radio_group_row("", [
                     ("docx-compress-hd", Resolution::Hd, "docx.compress.hd-330-ppi"),
@@ -178,8 +180,9 @@ impl BaseEditor {
         let message = if count == 0 {
             crate::shell::i18n::text("docx.compress.no-smaller").to_string()
         } else {
-            crate::shell::i18n::format(
+            crate::shell::i18n::plural(
                 "docx.compress.compressed-n",
+                Some(count as u64),
                 &[
                     ("n", &count.to_string()),
                     ("before", &(before / 1024).to_string()),

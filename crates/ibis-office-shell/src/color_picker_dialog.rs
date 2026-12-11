@@ -89,15 +89,9 @@ impl BaseEditor {
         }
     }
     pub(crate) fn close_color_picker_dialog(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if let Some(state) = self.color_picker_state() {
-            self.sidebar_open = state.borrow().sidebar;
-        }
+        let keep_sidebar = self.color_picker_state().is_some_and(|state| state.borrow().sidebar);
         self.document_memory.set(KEY, None::<Shared>);
-        if !self.close_child_dialog() {
-            self.dialog = Default::default();
-        }
-        self.focus_handle.focus(w, cx);
-        cx.notify();
+        self.finish_child_or_dialog_close(keep_sidebar, w, cx);
     }
     pub fn commit_color_picker(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.color_picker_state() else {

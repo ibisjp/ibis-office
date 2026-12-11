@@ -700,6 +700,18 @@ pub enum FlowCommand {
     EditTable { table: u32, edit: TableEdit },
     /// Remove a table.
     DeleteTable { table: u32 },
+    /// Rows `first` to `last` of a table marked inserted or deleted as a tracked change (#396 S1: a table or rows deleted, inserted, with the
+    /// changes recorded), as Word records them: a deleted row is marked (`w:trPr/w:del`) and its text marked deleted; a row that was itself a
+    /// tracked insertion goes (and the table, when no row is left). An inserted row is marked (`w:trPr/w:ins`), its text marked inserted.
+    TrackRows { table: u32, first: usize, last: usize, revision: crate::flow::Revision },
+    /// A cell deleted shifting the cells below it up (`down` false), or inserted shifting them down (`down` true), as Word records it with the
+    /// changes recorded (#396 S5; Word writes no `w:cellDel`/`w:cellIns`): the cells keep their places, and the text of the cells from row `row`
+    /// down in the cell's grid column moves, each cell's text marked deleted and the text of the cell above (below) put before it marked inserted.
+    /// Inserting adds a row at the bottom marked inserted, for the text of the last cell.
+    TrackCellShift { table: u32, row: usize, cell: usize, down: bool, author: String, date: String },
+    /// The paragraph's mark (`w:pPr/w:rPr/w:ins` or `w:del`) marked as a tracked change, or not (#396 S2: Enter with the changes recorded
+    /// marks the mark of the paragraph it ends inserted).
+    MarkParagraph { para: u32, revision: Option<crate::flow::Revision> },
     /// An inline picture of `media` (already in the presentation's media)
     /// at `at`, `size` big, formatted as the text before it.
     InsertPicture { at: FlowPos, media: crate::model::MediaId, size: crate::geometry::EmuSize },
@@ -722,7 +734,7 @@ pub enum FlowCommand {
     InsertTextBox { at: FlowPos, size: crate::geometry::EmuSize, text: String },
     /// A floating shape (a preset geometry; Word's 挿入 > 図形) at `at`, `size` big, filled with `fill` and
     /// outlined as `line` (none: no fill / no line).
-    InsertShape { at: FlowPos, size: crate::geometry::EmuSize, geometry: crate::drawing::Geometry, fill: Option<crate::drawing::Rgb>, line: Option<(crate::drawing::Rgb, crate::geometry::Emu)> },
+    InsertShape { at: FlowPos, size: crate::geometry::EmuSize, geometry: crate::drawing::Geometry, fill: Option<crate::drawing::Color>, line: Option<(crate::drawing::Color, crate::geometry::Emu)> },
     /// An inline chart (Word's 挿入 > グラフ): `shape` (a `ShapeKind::Chart`) at `at`, formatted as the text before it.
     InsertChart { at: FlowPos, shape: Box<crate::model::Shape> },
     /// The chart at `at` changed to `chart` (データの編集, a look changed).
@@ -737,7 +749,7 @@ pub enum FlowCommand {
     /// The fill and the line of the shape at `at`: `None` leaves one as it is, `Some(None)` takes it away.
     /// 図形の塗り（グラデーションを含む）と影: the fill and the shadow of a drawn shape (`None`: as it is; the shadow `Some(None)`: none).
     SetShapeEffects { at: FlowPos, fill: Option<crate::drawing::Fill>, shadow: Option<Option<crate::drawing::Shadow>>, glow: Option<Option<(crate::drawing::Color, i64)>>, soft_edge: Option<Option<i64>>, reflection: Option<Option<crate::drawing::Reflection>> },
-    SetShapeStyle { at: FlowPos, fill: Option<Option<crate::drawing::Rgb>>, line: Option<Option<(crate::drawing::Rgb, crate::geometry::Emu)>> },
+    SetShapeStyle { at: FlowPos, fill: Option<Option<crate::drawing::Color>>, line: Option<Option<(crate::drawing::Color, crate::geometry::Emu)>> },
     /// The text of the text box (or any shape with text) at `at`; the
     /// first paragraph's and run's formatting stays.
     SetShapeText { at: FlowPos, text: String },
@@ -746,6 +758,8 @@ pub enum FlowCommand {
     ReplaceShapeTextRange { at: FlowPos, start: usize, remove: usize, insert: String },
     /// Where the text sits vertically in the shape at `at` (DOCX-IMAGE-011, ribbon line 254: テキストの配置).
     SetShapeAnchor { at: FlowPos, anchor: crate::text::VerticalAnchor },
+    /// The text of the shape at `at` is not wrapped and the shape fits itself to it (`wrap="none"`, `a:spAutoFit`): a text box put by a click (K0142).
+    SetShapeTextFit { at: FlowPos },
     /// The size and (for a floating shape) the offset from where it is anchored of the
     /// shape at `at`; `None` leaves it as it is.
     SetShapeGeometry { at: FlowPos, size: Option<crate::geometry::EmuSize>, offset: Option<(crate::geometry::Emu, crate::geometry::Emu)> },
@@ -765,6 +779,8 @@ pub enum FlowCommand {
     SetShapeCharacterFormat { at: FlowPos, range: Option<(usize, usize)>, format: crate::text::CharacterFormat },
     /// The paper size and margins (of the document's last section).
     SetPage { page: crate::flow::PageSetup },
+    /// The last section's page setup changed as a tracked change, or not (`w:body/w:sectPr/w:sectPrChange`, #396 S6).
+    SetPageRevision(Option<crate::flow::PageRevision>),
     /// A header (or footer) for a document without one: an empty paragraph
     /// of the header (footer) style.
     AddHeader { footer: bool },
@@ -772,6 +788,8 @@ pub enum FlowCommand {
     InsertPageNumber { at: FlowPos },
     /// A field (a cross-reference, a caption's number) at `at`.
     InsertField { at: FlowPos, kind: FlowRunKind },
+    /// A run as it is (its kind and its own formatting) at `at`: a ruby copied and pasted (K0211: the clipboard keeps its base, its ruby and their formats).
+    InsertRun { at: FlowPos, run: Box<FlowRun> },
     /// Toggle a checkbox content control at `at`.
     ToggleCheckBox { at: FlowPos },
     /// Select item `index` of a drop-down list or combo box at `at`.
@@ -840,6 +858,13 @@ pub enum FlowCommand {
     /// its formatting now as the formatting before), for a tracked change of
     /// formatting that follows.
     TrackFormat { from: FlowPos, to: FlowPos, author: String, date: String },
+    /// Mark the paragraphs `first..=last` (in one list) as formatted differently, keeping their style and formatting now as the
+    /// formatting before (`w:pPrChange`), for a tracked change of paragraph formatting that follows; a paragraph already marked keeps
+    /// the formatting it had first (#396 S3).
+    TrackParagraphFormat { first: u32, last: u32, author: String, date: String },
+    /// Mark table `table` as formatted differently, keeping its formatting now (and its rows' and cells') as the formatting before, for
+    /// a tracked change of table formatting that follows; a table already marked keeps the formatting it had first (#396 S4).
+    TrackTableFormat { table: u32, author: String, date: String },
     /// The sections as `state` says (their breaks, setups, headers and
     /// footers, and the last section's).
     SetSections { state: Box<SectionState> },
@@ -921,8 +946,8 @@ pub enum TableEdit {
     InsertRow { row: usize, below: bool },
     /// Remove rows `first` to `last` (the table, if they are all its rows).
     DeleteRows { first: usize, last: usize },
-    /// A column like grid column `column`, left or right of it; the columns
-    /// are narrowed to keep the table's width.
+    /// A column like grid column `column` and as wide, left or right of it; the
+    /// other columns keep their widths and the table grows (Word's Columns.Add).
     InsertColumn { column: usize, right: bool },
     /// Remove grid column `column` (the table, if it is the only one).
     DeleteColumn { column: usize },
@@ -985,6 +1010,46 @@ pub enum TableEdit {
     Style(Option<String>),
 }
 
+impl TableEdit {
+    /// Whether the edit changes the formatting of the table, its rows or cells (recorded as `w:tblPrChange`, `w:tblGridChange`,
+    /// `w:trPrChange`, `w:tcPrChange` with the changes recorded, #396 S4), not its rows, columns or cells themselves.
+    pub fn is_format(&self) -> bool {
+        use TableEdit as E;
+        matches!(
+            self,
+            E::Shading { .. }
+                | E::Anchor { .. }
+                | E::Direction { .. }
+                | E::NoWrap { .. }
+                | E::Margins { .. }
+                | E::ColumnWidth { .. }
+                | E::RepeatHeader { .. }
+                | E::CantSplit { .. }
+                | E::RowHeight { .. }
+                | E::EqualColumns
+                | E::EqualRows
+                | E::AutoFitContents
+                | E::AutoFitWindow(_)
+                | E::FixedColumns
+                | E::Look(_)
+                | E::Align(_)
+                | E::Alignment(_)
+                | E::Indent(_)
+                | E::CellSpacing(_)
+                | E::Floating(_)
+                | E::FloatDistance(_)
+                | E::Style(_)
+        )
+    }
+
+    /// Whether Word records the edit, with the changes recorded, as a change of the table's formatting (#396 S5, measured in Word 16.0.20625:
+    /// `w:tblGridChange`, `w:trPrChange`, `w:tcPrChange`; rejecting it keeps the new cells): the formatting edits, a column inserted, a cell
+    /// inserted shifting the cells right.
+    pub fn is_tracked_as_format(&self) -> bool {
+        self.is_format() || matches!(self, TableEdit::InsertColumn { .. } | TableEdit::InsertCellShiftRight { .. })
+    }
+}
+
 pub(crate) fn apply(presentation: &mut Presentation, command: FlowCommand) -> Result<Command, EditError> {
     let Some(flow) = presentation.flow.as_mut() else { return Err(EditError::IndexOutOfRange) };
     let inverse = apply_to(Arc::make_mut(flow), command)?;
@@ -1022,6 +1087,41 @@ fn ordered(doc: &FlowDocument, a: FlowPos, b: FlowPos) -> Result<(Container, usi
 
 /// Apply a command to a document; return the command that undoes it. On
 /// error the document is unchanged.
+/// The floating picture an inline one becomes (its wrap made other than inline, its anchor set, or its wrap polygon set): the inline picture's look, all of it (its colour made
+/// clear, shadow and reflection too: they were dropped when each of the three commands made the picture itself, #365 T25), on a shape of the look's turn and flips.
+fn floating_picture(media: crate::model::MediaId, size: crate::geometry::EmuSize, look: &crate::flow::PictureLook, id: crate::model::ShapeId, anchor: crate::model::FloatingAnchor) -> crate::model::Shape {
+    let pic = crate::model::Picture {
+        media,
+        crop: look.crop,
+        stroke: look.stroke.clone(),
+        corner: 0,
+        duotone: look.duotone,
+        clear: look.clear,
+        luminance: look.luminance,
+        clip: None,
+        shadow: look.shadow,
+        reflection: look.reflection.clone(),
+        soft_edge: look.soft_edge,
+        alt_text: look.alt_text.clone(),
+        decorative: look.decorative,
+        name: look.name.clone(),
+        geometry: look.geometry.clone(),
+        effects: look.effects,
+        tile: None,
+        fill_rect: None,
+        artistic_effect: None,
+    };
+    crate::model::Shape {
+        id,
+        frame: crate::geometry::EmuRect::new(0, 0, size.width, size.height),
+        rotation: look.rotation,
+        flip_h: look.flip_h,
+        flip_v: look.flip_v,
+        kind: crate::model::ShapeKind::Picture(pic),
+        floating: Some(anchor),
+    }
+}
+
 pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowCommand, EditError> {
     let styles = doc.styles.clone();
     match command {
@@ -1131,21 +1231,11 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             };
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             let Block::Paragraph(p) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
-            let line = FlowBorder { width: 12_700 / 2, color: Rgb::BLACK, style: crate::flow::BorderStyle::Single, space: 0, art: None };
-            let style = Some(crate::flow::TableStyleRef {
-                id: "TableGrid".to_string(),
-                look: crate::flow::TableLook {
-                    first_row: true,
-                    last_row: false,
-                    first_column: true,
-                    last_column: false,
-                    no_hband: false,
-                    no_vband: true,
-                },
-                row_band: 1,
-                col_band: 1,
-            });
-            let mut table = FlowTable { id: id(), borders: [Some(Some(line)); 6], columns: vec![width / columns as Emu / 635 * 635; columns], style, fit_to_page: true, ..FlowTable::default() };
+            let line = FlowBorder { width: 12_700 / 2, color: Rgb::BLACK, style: crate::flow::BorderStyle::Single, space: 0, art: None, auto: false, theme: None };
+            let style = Some(crate::flow::TableStyleRef { id: "TableGrid".to_string(), row_band: 1, col_band: 1 });
+            // Word's new table (04A0).
+            let look = crate::flow::TableLook { first_row: true, last_row: false, first_column: true, last_column: false, no_hband: false, no_vband: true };
+            let mut table = FlowTable { id: id(), borders: [Some(Some(line)); 6], columns: new_table_columns(width, columns), style, look, fit_to_page: true, ..FlowTable::default() };
             for _ in 0..rows {
                 let mut row = FlowRow { id: id(), ..FlowRow::default() };
                 for _ in 0..columns {
@@ -1156,10 +1246,10 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                 table.rows.push(row);
             }
             // As a reader finds it in the saved file (`w:tblW` auto, each cell's `w:tcW` its column's width, the grid agreeing): a table laid out by the grid.
-            let column_width = table.columns[0];
+            let cells = table.columns.iter().map(|w| crate::flow::PreferredWidth::Fixed(*w)).collect::<Vec<_>>();
             table.autofit = Some(crate::flow::AutoFit {
                 width: crate::flow::PreferredWidth::Auto,
-                cells: table.rows.iter().map(|r| r.cells.iter().map(|_| crate::flow::PreferredWidth::Fixed(column_width)).collect()).collect(),
+                cells: table.rows.iter().map(|_| cells.clone()).collect(),
                 grid_trusted: true,
                 grid_given: true,
             });
@@ -1361,6 +1451,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                     soft_edge: None,
                     reflection: None,
                     bevel: None,
+                    text_box: true,
                 }),
                 floating: Some(crate::model::FloatingAnchor { offset_x: centred, relative_height, ..Default::default() }),
             };
@@ -1387,8 +1478,8 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                 flip_v: false,
                 kind: crate::model::ShapeKind::Auto(crate::model::AutoShape {
                     geometry,
-                    fill: fill.map_or(crate::drawing::Fill::None, |c| crate::drawing::Fill::Solid(crate::drawing::Color::opaque(c))),
-                    stroke: line.map(|(c, w)| crate::drawing::Stroke::solid(crate::drawing::Color::opaque(c), w)),
+                    fill: fill.map_or(crate::drawing::Fill::None, crate::drawing::Fill::Solid),
+                    stroke: line.map(|(c, w)| crate::drawing::Stroke::solid(c, w)),
                     text: Some(centred_shape_text_body(style.size)),
                     tilt: None,
                     shadow: None,
@@ -1397,6 +1488,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                     soft_edge: None,
                     reflection: None,
                     bevel: None,
+                    text_box: false,
                 }),
                 floating: Some(crate::model::FloatingAnchor { wrap: "square".into(), relative_height, ..Default::default() }),
             };
@@ -1453,6 +1545,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                     soft_edge: None,
                     reflection: None,
                     bevel: None,
+                    text_box: false,
                 }),
             };
             let shape = crate::model::Shape {
@@ -1554,10 +1647,10 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
             let crate::model::ShapeKind::Auto(auto) = &mut shape.kind else { return Err(EditError::IndexOutOfRange) };
             if let Some(fill) = fill {
-                auto.fill = fill.map_or(crate::drawing::Fill::None, |c| crate::drawing::Fill::Solid(crate::drawing::Color::opaque(c)));
+                auto.fill = fill.map_or(crate::drawing::Fill::None, crate::drawing::Fill::Solid);
             }
             if let Some(line) = line {
-                auto.stroke = line.map(|(c, w)| crate::drawing::Stroke::solid(crate::drawing::Color::opaque(c), w));
+                auto.stroke = line.map(|(c, w)| crate::drawing::Stroke::solid(c, w));
             }
             list[index] = Block::Paragraph(p);
             Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(old)] })
@@ -1621,6 +1714,24 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                 crate::model::ShapeKind::TextBox(body) => body.anchor = anchor,
                 _ => return Err(EditError::IndexOutOfRange),
             }
+            list[index] = Block::Paragraph(p);
+            Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(old)] })
+        }
+        FlowCommand::SetShapeTextFit { at } => {
+            let (container, index, _, at, _) = ordered(doc, at, at)?;
+            let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
+            let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
+            let mut p = old.clone();
+            let i = p.boundary(at.offset);
+            let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
+            let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
+            let body = match &mut shape.kind {
+                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(crate::text::TextBody::in_a_shape),
+                crate::model::ShapeKind::TextBox(body) => body,
+                _ => return Err(EditError::IndexOutOfRange),
+            };
+            body.wrap = false;
+            body.autofit = crate::text::TextAutofit::ResizeShape;
             list[index] = Block::Paragraph(p);
             Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(old)] })
         }
@@ -1813,6 +1924,8 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             use crate::model::PictureWrapType;
             let (container, index, _, at, _) = ordered(doc, at, at)?;
             let shape_id = doc.new_shape_id();
+            // an inline picture made floating comes in front of every floating shape, as an inserted one does
+            let relative_height = next_floating_relative_height(doc);
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
             let mut p = old.clone();
@@ -1833,38 +1946,12 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                         let anchor = crate::model::FloatingAnchor {
                             wrap: wrap_str.to_string(),
                             behind_doc,
+                            relative_height,
                             wrap_polygon: matches!(wrap, PictureWrapType::Tight | PictureWrapType::Through)
                                 .then(crate::model::WrapPolygon::default_rect_21600),
                             ..Default::default()
                         };
-                        let pic = crate::model::Picture {
-                            media: *media,
-                            crop: look.crop,
-                            stroke: look.stroke.clone(),
-                            corner: 0,
-                            duotone: look.duotone,
-                            clear: None,
-                            luminance: look.luminance,
-                            clip: None,
-                            shadow: None,
-                            reflection: None,
-                            soft_edge: look.soft_edge,
-                            alt_text: look.alt_text.clone(),
-                            decorative: look.decorative,
-                            name: look.name.clone(),
-                            geometry: look.geometry.clone(),
-                            effects: look.effects, tile: None, fill_rect: None,
-                            artistic_effect: None,
-                        };
-                        let shape = crate::model::Shape {
-                            id: crate::model::ShapeId(shape_id as u64),
-                            frame: crate::geometry::EmuRect::new(0, 0, size.width, size.height),
-                            rotation: look.rotation,
-                            flip_h: look.flip_h,
-                            flip_v: look.flip_v,
-                            kind: crate::model::ShapeKind::Picture(pic),
-                            floating: Some(anchor),
-                        };
+                        let shape = floating_picture(*media, *size, look, crate::model::ShapeId(shape_id as u64), anchor);
                         run.kind = FlowRunKind::Shape(Box::new(shape));
                     }
                 }
@@ -1980,34 +2067,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                     }
                 }
                 FlowRunKind::Picture { media, size, look } if anchor.is_some() => {
-                    let pic = crate::model::Picture {
-                        media: *media,
-                        crop: look.crop,
-                        stroke: look.stroke.clone(),
-                        corner: 0,
-                        duotone: look.duotone,
-                        clear: None,
-                        luminance: look.luminance,
-                        clip: None,
-                        shadow: None,
-                        reflection: None,
-                        soft_edge: look.soft_edge,
-                        alt_text: look.alt_text.clone(),
-                        decorative: look.decorative,
-                        name: look.name.clone(),
-                        geometry: look.geometry.clone(),
-                        effects: look.effects, tile: None, fill_rect: None,
-                        artistic_effect: None,
-                    };
-                    let shape = crate::model::Shape {
-                        id: crate::model::ShapeId(shape_id as u64),
-                        frame: crate::geometry::EmuRect::new(0, 0, size.width, size.height),
-                        rotation: look.rotation,
-                        flip_h: look.flip_h,
-                        flip_v: look.flip_v,
-                        kind: crate::model::ShapeKind::Picture(pic),
-                        floating: anchor,
-                    };
+                    let shape = floating_picture(*media, *size, look, crate::model::ShapeId(shape_id as u64), anchor.unwrap_or_default());
                     run.kind = FlowRunKind::Shape(Box::new(shape));
                 }
                 _ => return Err(EditError::IndexOutOfRange),
@@ -2018,6 +2078,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
         FlowCommand::SetPictureWrapPolygon { at, polygon } => {
             let (container, index, _, at, _) = ordered(doc, at, at)?;
             let shape_id = doc.new_shape_id();
+            let relative_height = next_floating_relative_height(doc);
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
             let mut p = old.clone();
@@ -2037,36 +2098,10 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                         wrap: "tight".to_string(),
                         behind_doc: false,
                         wrap_polygon: polygon,
+                        relative_height,
                         ..Default::default()
                     };
-                    let pic = crate::model::Picture {
-                        media: *media,
-                        crop: look.crop,
-                        stroke: look.stroke.clone(),
-                        corner: 0,
-                        duotone: look.duotone,
-                        clear: None,
-                        luminance: look.luminance,
-                        clip: None,
-                        shadow: None,
-                        reflection: None,
-                        soft_edge: look.soft_edge,
-                        alt_text: look.alt_text.clone(),
-                        decorative: look.decorative,
-                        name: look.name.clone(),
-                        geometry: look.geometry.clone(),
-                        effects: look.effects, tile: None, fill_rect: None,
-                        artistic_effect: None,
-                    };
-                    let shape = crate::model::Shape {
-                        id: crate::model::ShapeId(shape_id as u64),
-                        frame: crate::geometry::EmuRect::new(0, 0, size.width, size.height),
-                        rotation: look.rotation,
-                        flip_h: look.flip_h,
-                        flip_v: look.flip_v,
-                        kind: crate::model::ShapeKind::Picture(pic),
-                        floating: Some(anchor),
-                    };
+                    let shape = floating_picture(*media, *size, look, crate::model::ShapeId(shape_id as u64), anchor);
                     run.kind = FlowRunKind::Shape(Box::new(shape));
                 }
                 _ => return Err(EditError::IndexOutOfRange),
@@ -2133,8 +2168,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
             let mut p = old.clone();
-            let a = p.boundary(from.offset);
-            let b = p.boundary(to.offset);
+            let (a, b) = p.run_range(from.offset, to.offset);
             for run in &mut p.runs[a..b] {
                 run.link = link.clone();
             }
@@ -2172,6 +2206,20 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             }
             let mut p = FlowParagraph { runs: old.runs_before(at.offset), ..old.clone() };
             p.runs.push(FlowRun { kind, style, format, char_style, link: None, revision: None, show_field_code: false, field_locked: false, control: None });
+            p.runs.extend(old.runs_after(at.offset));
+            p.resolve(&styles);
+            p.normalize();
+            list[index] = Block::Paragraph(p);
+            Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(old)] })
+        }
+        FlowCommand::InsertRun { at, run } => {
+            let (container, index, _, at, _) = ordered(doc, at, at)?;
+            let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
+            let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
+            // Between two characters of a ruby's base the run goes after the pair: no part of a pair is made (K0211 D26; a paste moves there first).
+            let at = old.ruby_around(at.offset).map_or(at, |(_, _, end)| FlowPos::new(at.para, end));
+            let mut p = FlowParagraph { runs: old.runs_before(at.offset), ..old.clone() };
+            p.runs.push(*run);
             p.runs.extend(old.runs_after(at.offset));
             p.resolve(&styles);
             p.normalize();
@@ -2690,6 +2738,54 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let old = std::mem::replace(&mut doc.page, page);
             Ok(FlowCommand::SetPage { page: old })
         }
+        FlowCommand::SetPageRevision(revision) => Ok(FlowCommand::SetPageRevision(std::mem::replace(&mut doc.page_revision, revision))),
+        FlowCommand::MarkParagraph { para, revision } => {
+            let (container, index) = locate(doc, para).ok_or(EditError::IndexOutOfRange)?;
+            let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
+            let Block::Paragraph(p) = &mut list[index] else { return Err(EditError::IndexOutOfRange) };
+            let old = std::mem::replace(&mut p.mark_revision, revision);
+            Ok(FlowCommand::MarkParagraph { para, revision: old })
+        }
+        FlowCommand::TrackRows { table, first, last, revision } => {
+            let (container, index) = locate(doc, table).ok_or(EditError::IndexOutOfRange)?;
+            let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
+            let Block::Table(t) = &mut list[index] else { return Err(EditError::IndexOutOfRange) };
+            if first > last || last >= t.rows.len() {
+                return Err(EditError::IndexOutOfRange);
+            }
+            let old = Block::Table(t.clone());
+            let delete = revision.kind.is_delete();
+            let mut gone = Vec::new();
+            for row in t.rows.iter_mut().take(last + 1).skip(first) {
+                if delete && row.revision.as_ref().is_some_and(|r| r.kind.is_insert()) {
+                    gone.push(row.id);
+                    continue;
+                }
+                row.revision = Some(revision.clone());
+                for cell in &mut row.cells {
+                    mark(&mut cell.blocks, &revision);
+                }
+            }
+            if !gone.is_empty() {
+                match without_rows(t, &|r| gone.contains(&r.id)) {
+                    Some(edited) => *t = edited,
+                    None => {
+                        list.remove(index);
+                        return Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 0, blocks: vec![old] });
+                    }
+                }
+            }
+            Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![old] })
+        }
+        FlowCommand::TrackCellShift { table, row, cell, down, author, date } => {
+            let (container, index) = locate(doc, table).ok_or(EditError::IndexOutOfRange)?;
+            let mut next = doc.new_id();
+            let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
+            let Block::Table(t) = &mut list[index] else { return Err(EditError::IndexOutOfRange) };
+            let old = Block::Table(t.clone());
+            *t = track_cell_shift(t.clone(), row, cell, down, &author, &date, &mut next, &styles)?;
+            Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![old] })
+        }
         FlowCommand::DeleteTable { table } => {
             let (container, index) = locate(doc, table).ok_or(EditError::IndexOutOfRange)?;
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
@@ -2774,6 +2870,20 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                     list[index] = Block::Paragraph(p);
                     return Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(old)] });
                 }
+            }
+            // Text typed between two characters of a ruby's base goes into its base; its ruby stays (K0211 D26 (e)).
+            if !text.is_empty()
+                && !text.chars().any(char::is_control)
+                && let Some((run, start, _)) = old.ruby_around(at.offset)
+            {
+                let mut p = old.clone();
+                if let FlowRunKind::Ruby { base, .. } = &mut p.runs[run].kind {
+                    let byte = base.char_indices().nth(at.offset - start).map_or(base.len(), |(b, _)| b);
+                    base.insert_str(byte, &text);
+                }
+                p.resolve(&styles);
+                list[index] = Block::Paragraph(p);
+                return Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(old)] });
             }
             let (format, char_style, style) = match format {
                 Some(f) => {
@@ -2942,9 +3052,21 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                     return Ok(FlowCommand::ReplaceBlockRange { container, index: first, remove: 1, blocks: old });
                 }
             }
+            // A part of a ruby's base deleted: the rest of its base keeps its ruby; all of it deleted, the ruby goes (K0211 D26 (b)).
+            if first == last
+                && let Some((run, start, _)) = a.ruby_around(from.offset).filter(|&(run, _, _)| a.ruby_around(to.offset).is_some_and(|(r, _, _)| r == run))
+            {
+                let mut p = a.clone();
+                if let FlowRunKind::Ruby { base, .. } = &mut p.runs[run].kind {
+                    *base = base.chars().enumerate().filter(|&(i, _)| i + start < from.offset || i + start >= to.offset).map(|(_, c)| c).collect();
+                }
+                p.resolve(&styles);
+                list[first] = Block::Paragraph(p);
+                return Ok(FlowCommand::ReplaceBlockRange { container, index: first, remove: 1, blocks: old });
+            }
             let mut joined = a.clone();
-            let mut runs = a.runs_before(from.offset);
-            runs.extend(b.runs_after(to.offset));
+            let mut runs = a.runs_before_cutting_rubies(from.offset);
+            runs.extend(b.runs_after_cutting_rubies(to.offset));
             joined.runs = runs;
             joined.resolve(&styles);
             joined.normalize();
@@ -2977,8 +3099,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                 let start = if i == 0 { from.offset } else { 0 };
                 let end = if first + i == last { to.offset } else { p.len() };
                 if start < end {
-                    let a = p.boundary(start);
-                    let b = p.boundary(end);
+                    let (a, b) = p.run_range(start, end);
                     for run in &mut p.runs[a..b] {
                         run.char_style = style.clone();
                     }
@@ -3042,16 +3163,31 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let inverse = track_delete_text(doc, from.clone(), to.clone(), &styles, author.clone(), date.clone())?;
             // The marks of the paragraphs the range goes through (all but the last) are deleted too, as Word marks them: the paragraphs
             // join when the changes are accepted.
+            let mut tables = Vec::new();
             if let Ok((container, first, last, _, _)) = ordered(doc, from, to)
                 && let Some(list) = blocks_mut(doc, container)
             {
                 for block in &mut list[first..last] {
-                    if let Block::Paragraph(p) = block && p.mark_revision.is_none() {
-                        p.mark_revision = Some(crate::flow::Revision { kind: crate::flow::RevisionKind::Delete, author: author.clone(), date: date.clone() });
+                    match block {
+                        Block::Paragraph(p) if p.mark_revision.is_none() => {
+                            p.mark_revision = Some(crate::flow::Revision { kind: crate::flow::RevisionKind::Delete, author: author.clone(), date: date.clone() });
+                        }
+                        // A table the range goes over: every row of it deleted (#396 S1), not its text only.
+                        Block::Table(t) => tables.push((t.id, t.rows.len())),
+                        _ => {}
                     }
                 }
             }
-            Ok(inverse)
+            if tables.is_empty() {
+                return Ok(inverse);
+            }
+            let mut inverses = vec![inverse];
+            for (table, rows) in tables {
+                let revision = crate::flow::Revision { kind: crate::flow::RevisionKind::Delete, author: author.clone(), date: date.clone() };
+                inverses.push(apply_to(doc, FlowCommand::TrackRows { table, first: 0, last: rows - 1, revision })?);
+            }
+            inverses.reverse();
+            Ok(FlowCommand::Many(inverses))
         }
         FlowCommand::TrackFormat { from, to, author, date } => each_part(doc, from, to, &styles, move |p, a, b| {
             p.set_revision(a, b, |run| match &run.revision {
@@ -3086,6 +3222,28 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                 with_section_break(doc, &mut new, id, kind);
             }
             apply_to(doc, FlowCommand::SetSections { state: Box::new(new) })
+        }
+        FlowCommand::TrackTableFormat { table, author, date } => {
+            let (container, index) = locate(doc, table).ok_or(EditError::IndexOutOfRange)?;
+            let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
+            let Some(Block::Table(t)) = list.get_mut(index) else { return Err(EditError::IndexOutOfRange) };
+            let old = Block::Table(t.clone());
+            if t.format_revision.is_none() {
+                t.format_revision = Some(crate::flow::TableRevision { before: Box::new(t.format_snapshot()), author, date });
+            }
+            Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![old] })
+        }
+        FlowCommand::TrackParagraphFormat { first, last, author, date } => {
+            let (container, a, b, _, _) = ordered(doc, FlowPos::new(first, 0), FlowPos::new(last, 0))?;
+            let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
+            let old: Vec<Block> = list[a..=b].to_vec();
+            for block in &mut list[a..=b] {
+                let Block::Paragraph(p) = block else { continue };
+                if p.format_revision.is_none() {
+                    p.format_revision = Some(crate::flow::ParaRevision { style: p.style.clone(), direct: p.direct.clone(), author: author.clone(), date: date.clone() });
+                }
+            }
+            Ok(FlowCommand::ReplaceBlockRange { container, index: a, remove: b - a + 1, blocks: old })
         }
         FlowCommand::SetParagraphFormat { first, last, change } => {
             let (container, a, b, _, _) = ordered(doc, FlowPos::new(first, 0), FlowPos::new(last, 0))?;
@@ -3280,6 +3438,8 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
 pub struct SectionState {
     pub breaks: Vec<(u32, crate::flow::SectionBreak, Option<Arc<crate::flow::SectionSetup>>)>,
     pub page: crate::flow::PageSetup,
+    /// The last section's page setup changed as a tracked change (#396 S6).
+    pub page_revision: Option<crate::flow::PageRevision>,
     /// The last section's headers and footers, by [`crate::flow::PartKind::index`].
     pub parts: [Vec<Block>; 6],
     pub linked: [bool; 6],
@@ -3317,6 +3477,7 @@ pub fn section_state(doc: &FlowDocument, ids: &[u32]) -> SectionState {
     SectionState {
         breaks,
         page: doc.page,
+        page_revision: doc.page_revision.clone(),
         parts: [doc.header.clone(), doc.footer.clone(), doc.header_first.clone(), doc.footer_first.clone(), doc.header_even.clone(), doc.footer_even.clone()],
         linked: doc.linked,
         title_page: doc.title_page,
@@ -3343,6 +3504,7 @@ fn set_section_state(doc: &mut FlowDocument, state: &SectionState, ids: &[u32], 
         }
     }
     doc.page = state.page;
+    doc.page_revision = state.page_revision.clone();
     let [h, f, hf, ff, he, fe] = state.parts.clone();
     doc.header = h;
     doc.footer = f;
@@ -3463,6 +3625,7 @@ pub fn with_section_break(doc: &FlowDocument, state: &mut SectionState, id: u32,
                     page_chapter: state.page_chapter.clone(),
                     title_page: state.title_page,
                     parts: Default::default(),
+                    page_revision: None,
                 },
             };
             for k in 0..6 {
@@ -3520,6 +3683,7 @@ pub fn section_setup(doc: &FlowDocument, section: u32) -> Option<crate::flow::Se
             page_chapter: doc.page_chapter.clone(),
             title_page: doc.title_page,
             parts: std::array::from_fn(|k| (!doc.linked[k]).then(|| lists[k].clone())),
+            page_revision: None,
         });
     }
     paragraph(doc, section)?.section.as_deref().cloned()
@@ -3960,8 +4124,7 @@ fn each_part(doc: &mut FlowDocument, from: FlowPos, to: FlowPos, styles: &Arc<Fl
 /// A tracked deletion of the text from `from` to `to`: inserted text is removed, the rest marked deleted.
 fn track_delete_text(doc: &mut FlowDocument, from: FlowPos, to: FlowPos, styles: &Arc<FlowStyles>, author: String, date: String) -> Result<FlowCommand, EditError> {
     each_part(doc, from, to, styles, move |p, a, b| {
-        let a = p.boundary(a);
-        let b = p.boundary(b);
+        let (a, b) = p.run_range(a, b);
         let mut kept = Vec::new();
         for (i, mut run) in std::mem::take(&mut p.runs).into_iter().enumerate() {
             if i >= a && i < b {
@@ -4032,9 +4195,9 @@ pub fn resolve_revisions_filter(
         }
     }
 
-    // Whether the paragraph's mark is a deletion this call resolves.
+    // Whether the paragraph's mark is a change this call resolves (deleted or moved away, inserted or moved here, #123 and #396 S2).
     let mark_ok = |p: &FlowParagraph| -> bool {
-        let Some(r) = p.mark_revision.as_ref().filter(|r| r.kind.is_delete()) else { return false };
+        let Some(r) = p.mark_revision.as_ref() else { return false };
         if let Some(filter) = author_filter && !filter.contains(&r.author) {
             return false;
         }
@@ -4044,9 +4207,29 @@ pub fn resolve_revisions_filter(
             Some((a, b)) => i >= index(a.para) && (i < index(b.para) || (i == index(b.para) && b.offset >= p.len())),
         }
     };
+    // Whether the mark this call resolves goes (the paragraph joins the next): a deletion accepted, an insertion rejected.
+    let mark_goes = |p: &FlowParagraph| -> bool { mark_ok(p) && p.mark_revision.as_ref().is_some_and(|r| r.kind.mark_goes(accept)) };
     let mut commands = Vec::new();
+    // A paragraph's formatting change this call resolves: its author shown, the paragraph in the range (#396 S3).
+    let format_ok = |p: &FlowParagraph| -> bool {
+        let Some(r) = p.format_revision.as_ref() else { return false };
+        if let Some(filter) = author_filter && !filter.contains(&r.author) {
+            return false;
+        }
+        let i = index(p.id);
+        range.is_none_or(|(a, b)| i >= index(a.para) && i <= index(b.para))
+    };
+    // A section's page setup changed (#396 S6), in the paragraph that ends the section: in the range when that paragraph is.
+    let section_ok = |p: &FlowParagraph| -> bool {
+        let Some(r) = p.section.as_ref().and_then(|s| s.page_revision.as_ref()) else { return false };
+        if let Some(filter) = author_filter && !filter.contains(&r.author) {
+            return false;
+        }
+        let i = index(p.id);
+        range.is_none_or(|(a, b)| i >= index(a.para) && i <= index(b.para))
+    };
     for p in ps.iter().copied() {
-        if !p.runs.iter().any(|r| r.revision.is_some()) && !mark_ok(p) {
+        if !p.runs.iter().any(|r| r.revision.is_some()) && !mark_ok(p) && !format_ok(p) && !section_ok(p) {
             continue;
         }
         let i = index(p.id);
@@ -4121,9 +4304,21 @@ pub fn resolve_revisions_filter(
             runs.push(run);
         }
         q.runs = runs;
-        // Rejecting a deleted paragraph mark keeps the mark; accepting is done below, once the text is settled.
-        if !accept && mark_ok(p) {
+        // A mark that stays (a deletion rejected, an insertion accepted) loses its mark; one that goes (a deletion accepted, an insertion
+        // rejected) joins the paragraph to the next below, once the text is settled.
+        if mark_ok(p) && !mark_goes(p) {
             q.mark_revision = None;
+        }
+        // Accepting a formatting change keeps the formatting now; rejecting it puts the style and formatting before back.
+        if format_ok(p) && let Some(r) = q.format_revision.take() && !accept {
+            q.style = r.style;
+            q.direct = r.direct;
+        }
+        if section_ok(p) && let Some(section) = q.section.as_mut() {
+            let section = Arc::make_mut(section);
+            if let Some(r) = section.page_revision.take() && !accept {
+                section.page = r.before;
+            }
         }
         q.resolve(&doc.styles);
         q.normalize();
@@ -4135,12 +4330,12 @@ pub fn resolve_revisions_filter(
     }
     // Accepting a deleted paragraph mark joins the paragraph to the next one (a run of them into the paragraph whose mark stays), which has
     // the formatting of the mark that stays. A paragraph with no next one in its list just loses the mark.
-    if accept && ps.iter().any(|p| mark_ok(p)) {
+    if ps.iter().any(|p| mark_goes(p)) {
         let mut settled = doc.clone();
         for c in commands.clone() {
             let _ = apply_to(&mut settled, c);
         }
-        let marked: Vec<u32> = all_paragraphs(&settled).into_iter().filter(|p| mark_ok(p)).map(|p| p.id).collect();
+        let marked: Vec<u32> = all_paragraphs(&settled).into_iter().filter(|p| mark_goes(p)).map(|p| p.id).collect();
         let mut done: std::collections::HashSet<u32> = std::collections::HashSet::new();
         let mut tail = Vec::new();
         for id in marked {
@@ -4150,7 +4345,7 @@ pub fn resolve_revisions_filter(
             let Some((container, at)) = locate(&settled, id) else { continue };
             let Some(list) = blocks_mut(&mut settled, container) else { continue };
             let mut last = at;
-            let is_marked = |b: &Block| matches!(b, Block::Paragraph(p) if mark_ok(p));
+            let is_marked = |b: &Block| matches!(b, Block::Paragraph(p) if mark_goes(p));
             while is_marked(&list[last]) && matches!(list.get(last + 1), Some(Block::Paragraph(_))) {
                 last += 1;
             }
@@ -4166,7 +4361,258 @@ pub fn resolve_revisions_filter(
         tail.reverse();
         commands.extend(tail);
     }
+    // Table rows inserted or deleted as tracked changes (#393), once the text is settled: accepting removes a deleted row and keeps an inserted
+    // one as an ordinary row, rejecting the opposite; a table with no row left goes. A row is in the range when a paragraph of it is. A
+    // table's formatting changed (#396 S4): accepting keeps it, rejecting puts the formatting before back; the table is in the range when a
+    // paragraph of it is.
+    if has_row_revisions(&doc.body) || has_table_formats(&doc.body) {
+        let mut settled = doc.clone();
+        for c in commands.clone() {
+            let _ = apply_to(&mut settled, c);
+        }
+        let in_range = |row: &crate::flow::FlowRow| -> bool {
+            let Some((a, b)) = range else { return true };
+            let (lo, hi) = (index(a.para), index(b.para));
+            let mut ids = Vec::new();
+            for cell in &row.cells {
+                collect_paragraph_ids(&cell.blocks, &mut ids);
+            }
+            ids.iter().any(|id| order.contains(id) && (lo..=hi).contains(&index(*id)))
+        };
+        let resolves = |row: &crate::flow::FlowRow| -> bool {
+            row.revision.as_ref().is_some_and(|r| author_filter.is_none_or(|f| f.contains(&r.author))) && in_range(row)
+        };
+        let gone = |row: &crate::flow::FlowRow| resolves(row) && row.revision.as_ref().is_some_and(|r| if accept { r.kind.is_delete() } else { r.kind.is_insert() });
+        let formats = |t: &crate::flow::FlowTable| -> bool {
+            t.format_revision.as_ref().is_some_and(|r| author_filter.is_none_or(|f| f.contains(&r.author))) && t.rows.iter().any(&in_range)
+        };
+        let accepts = accept;
+        // limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+        fn settle(blocks: &mut [Block], resolves: &dyn Fn(&crate::flow::FlowRow) -> bool, formats: &dyn Fn(&crate::flow::FlowTable) -> bool, accept: bool) {
+            for block in blocks {
+                if let Block::Table(t) = block {
+                    if formats(t) && let Some(r) = t.format_revision.take() && !accept {
+                        t.restore_format(&r.before);
+                    }
+                    for row in &mut t.rows {
+                        if resolves(row) {
+                            row.revision = None;
+                        }
+                        for cell in &mut row.cells {
+                            settle(&mut cell.blocks, resolves, formats, accept);
+                        }
+                    }
+                }
+            }
+        }
+        // limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+        fn touched(blocks: &[Block], resolves: &dyn Fn(&crate::flow::FlowRow) -> bool, formats: &dyn Fn(&crate::flow::FlowTable) -> bool) -> bool {
+            blocks.iter().any(|b| matches!(b, Block::Table(t) if formats(t) || t.rows.iter().any(|r| resolves(r) || r.cells.iter().any(|c| touched(&c.blocks, resolves, formats)))))
+        }
+        // The outermost tables the call changes, from the last up so that each leaves the places of those before it.
+        let mut tables = Vec::new();
+        for b in &settled.body {
+            if let Block::Table(t) = b && touched(std::slice::from_ref(b), &resolves, &formats) {
+                tables.push(t.id);
+            }
+        }
+        let mut table_commands = Vec::new();
+        for id in tables {
+            let Some((container, at)) = locate(&settled, id) else { continue };
+            let Some(Block::Table(t)) = blocks_mut(&mut settled, container).and_then(|list| list.get(at)).cloned() else { continue };
+            let mut blocks = vec![Block::Table(t)];
+            drop_rows(&mut blocks, &gone);
+            settle(&mut blocks, &resolves, &formats, accepts);
+            table_commands.push(FlowCommand::ReplaceBlockRange { container, index: at, remove: 1, blocks });
+        }
+        table_commands.reverse();
+        commands.extend(table_commands);
+    }
+    // The last section's page setup changed (#396 S6): in the range when the body's last paragraph is.
+    if let Some(r) = &doc.page_revision
+        && author_filter.is_none_or(|f| f.contains(&r.author))
+        && range.is_none_or(|(_, b)| doc.body.iter().rev().find_map(|x| if let Block::Paragraph(p) = x { Some(p.id) } else { None }).is_some_and(|last| index(b.para) >= index(last)))
+    {
+        commands.push(FlowCommand::SetPageRevision(None));
+        if !accept {
+            commands.push(FlowCommand::SetPage { page: r.before });
+        }
+    }
     commands
+}
+
+/// The ids of the paragraphs of `blocks`, in tables at any depth too.
+// limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+fn collect_paragraph_ids(blocks: &[Block], out: &mut Vec<u32>) {
+    for b in blocks {
+        match b {
+            Block::Paragraph(p) => out.push(p.id),
+            Block::Table(t) => {
+                for row in &t.rows {
+                    for cell in &row.cells {
+                        collect_paragraph_ids(&cell.blocks, out);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// `table` without the rows `gone` says (#393: rows deleted or inserted as tracked changes, hidden by the markup or settled by 承諾・却下), its
+/// vertical merges kept whole: a cell that continued a merge whose first row is gone starts it. `None` when no row is left: the table goes too.
+/// The table itself when no row goes.
+pub fn without_rows(table: &FlowTable, gone: &dyn Fn(&crate::flow::FlowRow) -> bool) -> Option<FlowTable> {
+    use crate::flow::VerticalMerge;
+    if !table.rows.iter().any(gone) {
+        return Some(table.clone());
+    }
+    let mut out = table.clone();
+    out.rows.clear();
+    let mut fits = Vec::new();
+    // limit-ok: one entry per grid column of a table already in memory
+    let mut merging: std::collections::HashSet<u32> = std::collections::HashSet::new();
+    for (index, row) in table.rows.iter().enumerate() {
+        let dropped = gone(row);
+        if !dropped && let Some(fit) = table.autofit.as_ref().and_then(|f| f.cells.get(index)) {
+            fits.push(fit.clone());
+        }
+        let mut column = 0u32;
+        let mut kept = row.clone();
+        for cell in kept.cells.iter_mut() {
+            let here = column;
+            column += cell.span.max(1);
+            match cell.merge {
+                VerticalMerge::Continue if !dropped && !merging.contains(&here) => cell.merge = VerticalMerge::Start,
+                _ => {}
+            }
+            if !dropped {
+                match cell.merge {
+                    VerticalMerge::None => {
+                        merging.remove(&here);
+                    }
+                    _ => {
+                        merging.insert(here);
+                    }
+                }
+            }
+        }
+        if !dropped {
+            out.rows.push(kept);
+        }
+    }
+    // The widths the cells of each row prefer, as the rows left.
+    if let Some(fit) = &mut out.autofit {
+        fit.cells = fits;
+    }
+    (!out.rows.is_empty()).then_some(out)
+}
+
+/// With the changes recorded, each change of paragraph formatting in `commands` (a style, an alignment, indents, spacing, a list; not a
+/// bookmark or a section break, #396 S3), of table formatting (`TableEdit::is_format`, or a table of `doc` put in place with the same
+/// rows and cells formatted differently, #396 S4) and of a section's page setup (S6) first keeps the formatting before as a tracked change
+/// by `author` at `date`.
+// limit-ok: FlowCommand::Many is nested only by the code that builds a command, a few levels
+pub fn track_format_changes(doc: &FlowDocument, commands: Vec<FlowCommand>, author: &str, date: &str) -> Vec<FlowCommand> {
+    commands
+        .into_iter()
+        .map(|c| match c {
+            FlowCommand::Many(list) => FlowCommand::Many(track_format_changes(doc, list, author, date)),
+            FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: mut put } => {
+                let old = blocks(doc, container).and_then(|list| list.get(index));
+                if let ([Block::Table(new)], Some(Block::Table(old))) = (put.as_mut_slice(), old)
+                    && new.format_revision.is_none()
+                    && old.format_revision.is_none()
+                    && same_cells(old, new)
+                    && old.format_snapshot() != new.format_snapshot()
+                {
+                    // (A table that had a change and has none is the change accepted or rejected, not a new one.)
+                    new.format_revision = Some(crate::flow::TableRevision { before: Box::new(old.format_snapshot()), author: author.to_string(), date: date.to_string() });
+                }
+                FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: put }
+            }
+            // A section's page setup (#396 S6): the setup before kept, the first time.
+            FlowCommand::SetPage { page } if page != doc.page && doc.page_revision.is_none() => FlowCommand::Many(vec![
+                FlowCommand::SetPageRevision(Some(crate::flow::PageRevision { before: doc.page, author: author.to_string(), date: date.to_string() })),
+                FlowCommand::SetPage { page },
+            ]),
+            FlowCommand::SetSections { mut state } => {
+                let revision = |before: crate::flow::PageSetup| crate::flow::PageRevision { before, author: author.to_string(), date: date.to_string() };
+                if state.page != doc.page && state.page_revision.is_none() {
+                    state.page_revision = Some(revision(doc.page));
+                }
+                for (id, _, setup) in &mut state.breaks {
+                    let now = doc.body.iter().find_map(|b| match b {
+                        Block::Paragraph(p) if p.id == *id => p.section.as_ref(),
+                        _ => None,
+                    });
+                    if let (Some(setup), Some(now)) = (setup.as_mut(), now)
+                        && setup.page != now.page
+                        && setup.page_revision.is_none()
+                    {
+                        Arc::make_mut(setup).page_revision = Some(revision(now.page));
+                    }
+                }
+                FlowCommand::SetSections { state }
+            }
+            FlowCommand::EditTable { table, edit } if edit.is_tracked_as_format() => FlowCommand::Many(vec![
+                FlowCommand::TrackTableFormat { table, author: author.to_string(), date: date.to_string() },
+                FlowCommand::EditTable { table, edit },
+            ]),
+            FlowCommand::SetParagraphFormat { first, last, change }
+                if !matches!(change, ParaChange::AddBookmark(_) | ParaChange::DeleteBookmark(_) | ParaChange::SectionBreak(_)) =>
+            {
+                FlowCommand::Many(vec![
+                    FlowCommand::TrackParagraphFormat { first, last, author: author.to_string(), date: date.to_string() },
+                    FlowCommand::SetParagraphFormat { first, last, change },
+                ])
+            }
+            other => other,
+        })
+        .collect()
+}
+/// Whether the blocks hold a table row inserted or deleted as a tracked change (#393), in a table at any depth.
+// limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+pub fn has_row_revisions(blocks: &[Block]) -> bool {
+    blocks.iter().any(|b| match b {
+        Block::Paragraph(_) => false,
+        Block::Table(t) => t.rows.iter().any(|r| r.revision.is_some() || r.cells.iter().any(|c| has_row_revisions(&c.blocks))),
+    })
+}
+
+/// Whether `new` is `old` with the same rows and cells (by id), the table's formatting the only change it may have (#396 S4).
+fn same_cells(old: &crate::flow::FlowTable, new: &crate::flow::FlowTable) -> bool {
+    old.id == new.id && old.rows.len() == new.rows.len() && old.rows.iter().zip(&new.rows).all(|(a, b)| a.id == b.id && a.cells.len() == b.cells.len() && a.cells.iter().zip(&b.cells).all(|(x, y)| x.id == y.id && x.span == y.span && x.merge == y.merge))
+}
+
+/// Whether the blocks hold a table whose formatting changed as a tracked change (#396 S4), at any depth.
+// limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+pub fn has_table_formats(blocks: &[Block]) -> bool {
+    blocks.iter().any(|b| match b {
+        Block::Paragraph(_) => false,
+        Block::Table(t) => t.format_revision.is_some() || t.rows.iter().any(|r| r.cells.iter().any(|c| has_table_formats(&c.blocks))),
+    })
+}
+
+/// The blocks with the rows `gone` says left out of every table at any depth (`without_rows`), and a table with no row left out entirely.
+// limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+pub fn drop_rows(blocks: &mut Vec<Block>, gone: &dyn Fn(&crate::flow::FlowRow) -> bool) {
+    let mut out = Vec::with_capacity(blocks.len());
+    for block in std::mem::take(blocks) {
+        match block {
+            Block::Table(t) => {
+                if let Some(mut kept) = without_rows(&t, gone) {
+                    for row in &mut kept.rows {
+                        for cell in &mut row.cells {
+                            drop_rows(&mut cell.blocks, gone);
+                        }
+                    }
+                    out.push(Block::Table(kept));
+                }
+            }
+            other => out.push(other),
+        }
+    }
+    *blocks = out;
 }
 
 /// The paragraph that `chain` becomes once the marks of all but the last are gone: the last one's formatting and mark, the text of all of
@@ -4222,6 +4668,93 @@ fn empty_like(cell: &FlowCell, next: &mut u32, styles: &FlowStyles) -> FlowCell 
     FlowCell { id: id(), blocks: vec![Block::Paragraph(para)], merge: VerticalMerge::None, diagonals: [None; 2], ..cell.clone() }
 }
 
+/// The text of the blocks marked as `revision` (a tracked insertion or deletion; #396 S1): a deletion takes away the text that was itself
+/// a tracked insertion.
+// limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+fn mark(blocks: &mut [Block], revision: &crate::flow::Revision) {
+    for block in blocks {
+        match block {
+            Block::Paragraph(p) => {
+                let delete = revision.kind.is_delete();
+                p.runs.retain(|r| !(delete && r.revision.as_ref().is_some_and(|v| v.kind.is_insert())));
+                for run in &mut p.runs {
+                    if run.revision.as_ref().is_none_or(|v| matches!(v.kind, crate::flow::RevisionKind::Format(_))) {
+                        run.revision = Some(revision.clone());
+                    }
+                }
+            }
+            Block::Table(t) => {
+                for row in &mut t.rows {
+                    for cell in &mut row.cells {
+                        mark(&mut cell.blocks, revision);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The table with a cell deleted shifting the cells below up, or inserted shifting them down, as Word records it (#396 S5,
+/// `FlowCommand::TrackCellShift`).
+#[allow(clippy::too_many_arguments)]
+fn track_cell_shift(mut t: FlowTable, row: usize, cell: usize, down: bool, author: &str, date: &str, next: &mut u32, styles: &FlowStyles) -> Result<FlowTable, EditError> {
+    use crate::flow::{Revision, RevisionKind};
+    let column = *t.rows.get(row).map(cell_columns).ok_or(EditError::IndexOutOfRange)?.get(cell).ok_or(EditError::IndexOutOfRange)?;
+    let revision = |kind| Revision { kind, author: author.to_string(), date: date.to_string() };
+    if down {
+        let last = t.rows.len() - 1;
+        t = edit_table(t, TableEdit::InsertRow { row: last, below: true }, next, styles)?.ok_or(EditError::IndexOutOfRange)?;
+        let added = t.rows.last_mut().ok_or(EditError::IndexOutOfRange)?;
+        added.revision = Some(revision(RevisionKind::Insert));
+    }
+    // The cell of each row from `row` down that starts at the grid column (a row with none there takes no part).
+    let at: Vec<(usize, usize)> = (row..t.rows.len()).filter_map(|r| cell_columns(&t.rows[r]).iter().position(|&s| s == column).map(|c| (r, c))).collect();
+    // The text each holds now: its paragraphs without the text deleted as a tracked change.
+    let now: Vec<Vec<Block>> = at
+        .iter()
+        .map(|&(r, c)| {
+            let mut blocks = t.rows[r].cells[c].blocks.clone();
+            for b in &mut blocks {
+                if let Block::Paragraph(p) = b {
+                    p.runs.retain(|run| !run.revision.as_ref().is_some_and(|v| v.kind.is_delete()));
+                }
+            }
+            blocks
+        })
+        .collect();
+    for (k, &(r, c)) in at.iter().enumerate() {
+        // What comes into the cell: the text of the cell above it (inserting) or below it (deleting).
+        let from = if down { k.checked_sub(1) } else { Some(k + 1) };
+        let incoming = from.and_then(|f| now.get(f)).filter(|b| b.iter().any(|b| !matches!(b, Block::Paragraph(p) if p.runs.is_empty())));
+        let blocks = &mut t.rows[r].cells[c].blocks;
+        mark(blocks, &revision(RevisionKind::Delete));
+        // The paragraphs of the cell but its last are joined into it once the change is accepted.
+        let count = blocks.len();
+        for b in blocks.iter_mut().take(count.saturating_sub(1)) {
+            if let Block::Paragraph(p) = b
+                && p.mark_revision.is_none()
+            {
+                p.mark_revision = Some(revision(RevisionKind::Delete));
+            }
+        }
+        let Some(incoming) = incoming else { continue };
+        let mut put = renumbered(incoming, next);
+        mark(&mut put, &revision(RevisionKind::Insert));
+        // The last paragraph's text goes at the start of the cell's first paragraph (as Word puts it); the paragraphs before it are inserted whole.
+        if let (Some(Block::Paragraph(last)), Some(Block::Paragraph(first))) = (put.last(), blocks.first_mut()) {
+            first.runs.splice(0..0, last.runs.iter().cloned());
+            put.pop();
+        }
+        for b in &mut put {
+            if let Block::Paragraph(p) = b {
+                p.mark_revision = Some(revision(RevisionKind::Insert));
+            }
+        }
+        blocks.splice(0..0, put);
+    }
+    Ok(t)
+}
+
 /// A table after `edit` (none when it removes the whole table).
 fn edit_table(mut t: FlowTable, edit: TableEdit, next: &mut u32, styles: &FlowStyles) -> Result<Option<FlowTable>, EditError> {
     match edit {
@@ -4263,25 +4796,29 @@ fn edit_table(mut t: FlowTable, edit: TableEdit, next: &mut u32, styles: &FlowSt
             if column >= t.columns.len() {
                 return Err(EditError::IndexOutOfRange);
             }
-            // The columns are the grid's from now on.
-            t.autofit = None;
-            let total: Emu = t.columns.iter().sum();
             let at = if right { column + 1 } else { column };
             t.columns.insert(at, t.columns[column]);
-            // Keep the table's width.
-            // (In whole twips, as the file keeps them.)
-            let now: Emu = t.columns.iter().sum();
-            if now > 0 {
-                for w in &mut t.columns {
-                    *w = (*w * total / now) / 635 * 635;
-                }
-            }
             for row in &mut t.rows {
                 let starts = cell_columns(row);
                 let Some(i) = starts.iter().rposition(|&s| s <= column) else { continue };
                 let new = empty_like(&row.cells[i], next, styles);
                 let new = FlowCell { span: 1, ..new };
                 row.cells.insert(if right { i + 1 } else { i }, new);
+            }
+            // Word's Columns.Add (K0158 O4, D6): the other columns keep their widths and the table grows by the new one, its width then its
+            // columns' total in twips (`w:tblW` dxa, each cell's `w:tcW` its columns'), so that Word does not fit it back into the text's width.
+            // A slide's table keeps its width instead (PowerPoint's Columns.Add: `FlowTable` is not a slide's table).
+            // A table of a fixed layout (`autofit` is None: its columns are its widths) stays so; the writer sets its `w:tblW` to the columns' total.
+            if t.autofit.is_some() {
+            let cells = t
+                .rows
+                .iter()
+                .map(|row| {
+                    let starts = cell_columns(row);
+                    row.cells.iter().zip(starts).map(|(c, s)| crate::flow::PreferredWidth::Fixed(t.columns.iter().skip(s).take(c.span.max(1) as usize).sum())).collect()
+                })
+                .collect();
+            t.autofit = Some(crate::flow::AutoFit { width: crate::flow::PreferredWidth::Fixed(t.columns.iter().sum()), cells, grid_trusted: true, grid_given: true });
             }
         }
         TableEdit::DeleteColumn { column } => {
@@ -4644,8 +5181,8 @@ fn edit_table(mut t: FlowTable, edit: TableEdit, next: &mut u32, styles: &FlowSt
             }
         }
         TableEdit::Look(look) => {
-            let Some(style) = t.style.as_mut() else { return Err(EditError::IndexOutOfRange) };
-            style.look = look;
+            // A table without a style has them too (Word writes them there).
+            t.look = look;
         }
         TableEdit::Align(align) | TableEdit::Alignment(align) => {
             t.align = align;
@@ -4777,22 +5314,7 @@ fn edit_table(mut t: FlowTable, edit: TableEdit, next: &mut u32, styles: &FlowSt
             }
         }
         TableEdit::Style(style_id) => {
-            t.style = style_id.clone().map(|id| {
-                let look = t.style.as_ref().map(|s| s.look).unwrap_or(crate::flow::TableLook {
-                    first_row: true,
-                    last_row: false,
-                    first_column: true,
-                    last_column: false,
-                    no_hband: false,
-                    no_vband: true,
-                });
-                crate::flow::TableStyleRef {
-                    id,
-                    look,
-                    row_band: 1,
-                    col_band: 1,
-                }
-            });
+            t.style = style_id.clone().map(|id| crate::flow::TableStyleRef { id, row_band: 1, col_band: 1 });
             for row in &mut t.rows {
                 for cell in &mut row.cells {
                     for block in &mut cell.blocks {
@@ -4967,6 +5489,52 @@ impl FlowParagraph {
         self.runs.len()
     }
 
+    /// The ruby run `offset` is strictly inside (between two of its base's characters): its index, start and end. A ruby is as many positions as its base
+    /// has characters (K0211 D24 A), and these places between them are the ones a run boundary cannot be made at.
+    pub fn ruby_around(&self, offset: usize) -> Option<(usize, usize, usize)> {
+        let mut at = 0;
+        for (i, run) in self.runs.iter().enumerate() {
+            let len = run.len();
+            if offset > at && offset < at + len && matches!(run.kind, FlowRunKind::Ruby { .. }) {
+                return Some((i, at, at + len));
+            }
+            at += len;
+        }
+        None
+    }
+
+    /// The runs `a..b` from `start` to `end` (split at both ends). A ruby partly in the range is wholly in it: formatting, a link, a character style or a
+    /// tracked change given to a part of a pair goes to the whole pair (K0211 D26 (c): its base is one run of text; Word's `w:rubyBase` may hold several runs,
+    /// which the model does not have).
+    pub fn run_range(&mut self, start: usize, end: usize) -> (usize, usize) {
+        let start = self.ruby_around(start).map_or(start, |(_, s, _)| s);
+        let end = self.ruby_around(end).map_or(end, |(_, _, e)| e);
+        let a = self.boundary(start);
+        let b = self.boundary(end);
+        (a, b)
+    }
+
+    /// `runs_before`, a ruby that `offset` is inside cut to the characters of its base before it (its ruby kept): what a deletion from `offset` leaves
+    /// (K0211 D26 (b)).
+    pub fn runs_before_cutting_rubies(&self, offset: usize) -> Vec<FlowRun> {
+        let Some((i, start, _)) = self.ruby_around(offset) else { return self.runs_before(offset) };
+        let mut runs = self.runs[..=i].to_vec();
+        if let FlowRunKind::Ruby { base, .. } = &mut runs[i].kind {
+            *base = base.chars().take(offset - start).collect();
+        }
+        runs
+    }
+
+    /// `runs_after`, a ruby that `offset` is inside cut to the characters of its base after it (its ruby kept): what a deletion up to `offset` leaves.
+    pub fn runs_after_cutting_rubies(&self, offset: usize) -> Vec<FlowRun> {
+        let Some((i, start, _)) = self.ruby_around(offset) else { return self.runs_after(offset) };
+        let mut runs = self.runs[i..].to_vec();
+        if let FlowRunKind::Ruby { base, .. } = &mut runs[0].kind {
+            *base = base.chars().skip(offset - start).collect();
+        }
+        runs
+    }
+
     /// Apply `change` to the runs from `start` to `end`.
     /// Set the tracked change of the runs from `start` to `end` (split at
     /// both ends) to what `f` gives for each.
@@ -4974,8 +5542,7 @@ impl FlowParagraph {
         if start >= end {
             return;
         }
-        let a = self.boundary(start);
-        let b = self.boundary(end);
+        let (a, b) = self.run_range(start, end);
         for run in &mut self.runs[a..b] {
             run.revision = f(run);
         }
@@ -4985,8 +5552,7 @@ impl FlowParagraph {
         if start >= end {
             return;
         }
-        let a = self.boundary(start);
-        let b = self.boundary(end);
+        let (a, b) = self.run_range(start, end);
         for run in &mut self.runs[a..b] {
             change.apply(&mut run.format);
             // A colour given to the whole formula replaces those of its runs, as Word's does.
@@ -5001,8 +5567,7 @@ impl FlowParagraph {
         if start >= end {
             return 0;
         }
-        let a = self.boundary(start);
-        let b = self.boundary(end);
+        let (a, b) = self.run_range(start, end);
         let mut new_len = 0;
         for run in &mut self.runs[a..b] {
             if let FlowRunKind::Text(t) = &mut run.kind {
@@ -5078,6 +5643,8 @@ impl FlowParagraph {
                 }
                 // One position: an object character stands for the drop-down.
                 FlowRunKind::DropDownList { .. } => s.push('\u{fffc}'),
+                // A ruby's characters are its base's (K0211 R56: found, counted and copied as the text they are).
+                FlowRunKind::Ruby { base, .. } => s.push_str(base),
                 FlowRunKind::DatePicker { text, .. } => {
                     s.push_str(text);
                 }
@@ -5267,6 +5834,15 @@ pub fn split_cell(doc: &FlowDocument, table: &crate::flow::FlowTable, row: usize
     t.rows[row].cells.splice(cell + 1..cell + 1, cells);
     t.resolve_borders();
     Ok(t)
+}
+
+/// A new table's columns in `width`, in whole twips as Word's Tables.Add writes them: the width shared out evenly, the twips left over one
+/// each to the last columns (Word 365: 10762 twips in 3 columns are 3587, 3587 and 3588; 8498 are 2832, 2833 and 2833).
+fn new_table_columns(width: Emu, columns: usize) -> Vec<Emu> {
+    let twips = width / 635;
+    let n = columns as Emu;
+    let (each, rest) = (twips / n, twips % n);
+    (0..n).map(|c| (each + Emu::from(c >= n - rest)) * 635).collect()
 }
 
 /// The list a paragraph (or table) is in, and its index there.
@@ -6665,6 +7241,62 @@ mod tests {
         assert!(apply_to(&mut d, FlowCommand::InsertText { at: FlowPos::new(1, 6), text: "x".into(), format: None }).is_err());
         assert!(apply_to(&mut d, FlowCommand::Delete { from: FlowPos::new(9, 0), to: FlowPos::new(1, 0) }).is_err());
         assert_eq!(d, before);
+    }
+
+    /// An inline picture made floating (its wrap, or its wrap's points) comes in front of every floating shape there is, as an inserted shape does (`next_floating_relative_height`:
+    /// the highest relativeHeight + 1; the sheet and the slide put a new shape last in their list), so two pictures made floating are not one height (Word draws a tie by its own order).
+    #[test]
+    fn a_picture_made_floating_comes_in_front() {
+        use crate::model::PictureWrapType;
+        let mut d = doc();
+        for _ in 0..3 {
+            run(&mut d, FlowCommand::InsertPicture { at: FlowPos::new(1, 0), media: crate::model::MediaId(42), size: crate::geometry::EmuSize::new(100, 200) });
+        }
+        run(&mut d, FlowCommand::SetPictureWrap { at: FlowPos::new(1, 0), wrap: PictureWrapType::InFrontOfText });
+        run(&mut d, FlowCommand::SetPictureWrap { at: FlowPos::new(1, 1), wrap: PictureWrapType::Square });
+        run(&mut d, FlowCommand::SetPictureWrapPolygon { at: FlowPos::new(1, 2), polygon: Some(crate::model::WrapPolygon::default_rect_21600()) });
+        let Block::Paragraph(p) = &d.body[0] else { panic!() };
+        let heights: Vec<u32> = p.runs.iter().filter_map(|r| match &r.kind {
+            FlowRunKind::Shape(s) => s.floating.as_ref().map(|f| f.relative_height),
+            _ => None,
+        }).collect();
+        assert_eq!(heights.len(), 3, "three floating pictures");
+        assert!(heights[0] < heights[1] && heights[1] < heights[2], "each picture made floating is in front of the ones before: {heights:?}");
+    }
+
+    /// #365 T25 (the document screen): an inline picture with its colour made clear, a transparency, a shadow and a reflection keeps them all when it is made floating, by each of
+    /// the three commands that make it so (its wrap, its anchor, its wrap polygon). (They were dropped: the picture was made anew in each, without them.)
+    #[test]
+    fn a_picture_made_floating_keeps_its_clear_colour_shadow_and_reflection() {
+        use crate::model::PictureWrapType;
+        let shadow = crate::Shadow::simple(crate::drawing::Color::opaque(crate::drawing::Rgb(0)), 0, 38_100, 2_700_000);
+        let reflection = crate::Reflection::standard(0, 50_000);
+        let look = crate::flow::PictureLook { clear: Some(crate::drawing::Rgb(0x00FF00)), shadow: Some(shadow), reflection: Some(reflection), effects: crate::model::BlipEffects { opacity: Some(50_000), ..Default::default() }, ..Default::default() };
+        let mut d = doc();
+        for _ in 0..3 {
+            run(&mut d, FlowCommand::InsertPicture { at: FlowPos::new(1, 0), media: crate::model::MediaId(42), size: crate::geometry::EmuSize::new(100, 200) });
+        }
+        for n in 0..3 {
+            run(&mut d, FlowCommand::SetPictureLook { at: FlowPos::new(1, n), look: look.clone() });
+        }
+        run(&mut d, FlowCommand::SetPictureWrap { at: FlowPos::new(1, 0), wrap: PictureWrapType::InFrontOfText });
+        run(&mut d, FlowCommand::SetPictureFloating { at: FlowPos::new(1, 1), anchor: Some(Default::default()) });
+        run(&mut d, FlowCommand::SetPictureWrapPolygon { at: FlowPos::new(1, 2), polygon: Some(crate::model::WrapPolygon::default_rect_21600()) });
+        let Block::Paragraph(p) = &d.body[0] else { panic!() };
+        let pictures: Vec<&crate::model::Picture> = p.runs.iter().filter_map(|r| match &r.kind {
+            FlowRunKind::Shape(s) => match &s.kind {
+                crate::model::ShapeKind::Picture(pic) => Some(pic),
+                _ => None,
+            },
+            _ => None,
+        }).collect();
+        assert_eq!(pictures.len(), 3, "three floating pictures");
+        for (pic, by) in pictures.iter().zip(["the wrap", "the anchor", "the wrap polygon"]) {
+            assert_eq!(pic.clear, look.clear, "{by}: the colour made clear");
+            assert_eq!(pic.shadow, look.shadow, "{by}: the shadow");
+            assert_eq!(pic.reflection, look.reflection, "{by}: the reflection");
+            assert_eq!(pic.effects.opacity, Some(50_000), "{by}: the transparency");
+        }
     }
 
     #[test]
@@ -9865,8 +10497,8 @@ mod floating_zorder_and_shape_text_tests {
                 at: FlowPos::new(para_id, 1),
                 size: EmuSize::new(1_000_000, 500_000),
                 geometry: crate::drawing::Geometry::Rect,
-                fill: Some(Rgb(0x4472C4)),
-                line: Some((Rgb(0x2F528F), 12_700)),
+                fill: Some(crate::drawing::Color::opaque(Rgb(0x4472C4))),
+                line: Some((crate::drawing::Color::opaque(Rgb(0x2F528F)), 12_700)),
             },
         )
         .unwrap();

@@ -189,12 +189,9 @@ impl BaseEditor {
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(div().text_sm().child(current))
-            .child(crate::shell::chrome::text_field(&address).full_width())
-            .child(div().text_sm().text_color(rgb(0x666666)).child(crate::shell::i18n::text("xlsx.link-display-text")))
-            .child(crate::shell::chrome::text_field(&display_text).full_width())
-            .child(div().text_sm().text_color(rgb(0x666666)).child(crate::shell::i18n::text("xlsx.link-tooltip")))
-            .child(crate::shell::chrome::text_field(&tooltip).full_width());
+            .p_0().child(crate::shell::chrome::text_field_row(current, crate::shell::chrome::text_field(&address).full_width()))
+            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("xlsx.link-display-text"), crate::shell::chrome::text_field(&display_text).full_width()))
+            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("xlsx.link-tooltip"), crate::shell::chrome::text_field(&tooltip).full_width()));
 
         if !places.is_empty() {
             let mut place_row = h_flex().gap_1().flex_wrap();

@@ -24,8 +24,6 @@ const ALLOWED: &[(&str, &str)] = &[
     ("ibis-office-render/src/blur_shadow.rs", "a generated mask, not a picture of the document"),
     ("ibis-office-render/src/browser_raster.rs", "the browser's rasterizer (no threads: the one place's job there, `decoded_here`)"),
     ("ibis-office-render/src/media_web.rs", "a video's frame in the browser"),
-    ("ibis-xps/src/lib.rs", "the XPS reader decodes the file's bitmap to pixels for the page scene (CPU, transient); the texture is made by body_picture::picture_from_rgba at the size the page shows"),
-    ("ibis-ofd/src/lib.rs", "the OFD reader decodes the file's bitmap to pixels for the page scene (as the XPS reader); the texture is made at the size shown"),
     ("ibis-xdw-read/src/scan.rs", "DocuWorks' scanned page: the reader decodes its bitmap to pixels for the page scene; the texture is made at the size shown"),
     ("ibis-vsdx/src/bitmap.rs", "Visio's bitmap: the reader decodes it to pixels for the page scene; the texture is made at the size shown"),
     ("ibis-formats/src/hangul_structure.rs", "a test helper of the structure reader"),

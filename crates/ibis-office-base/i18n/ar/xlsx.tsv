@@ -975,7 +975,12 @@ xlsx.chart-3d-depth	العمق
 xlsx.chart-3d-reset-defaults	إعادة تعيين الإعدادات الافتراضية
 _xlsx.radar-style	نمط الرادار
 xlsx.import-text	من نص/CSV…
-import-text.done	تم استيراد {rows} صفوف.
+import-text.done#zero	تم استيراد {rows} صف.
+import-text.done#one	تم استيراد صف واحد.
+import-text.done#two	تم استيراد صفين.
+import-text.done#few	تم استيراد {rows} صفوف.
+import-text.done#many	تم استيراد {rows} صفًا.
+import-text.done#other	تم استيراد {rows} صف.
 import-text.file	الملف: {file}
 import-text.encoding	أصل الملف: {encoding}
 import-text.delimiter	الفاصل: {delimiter}
@@ -1062,7 +1067,12 @@ _xlsx.hidden-hide-the-formula	مخفي (إخفاء الصيغة)
 xlsx.cf-icons-reverse-menu	مجموعات أيقونات معكوسة
 _xlsx.unnamed	(بدون اسم)
 _xlsx.name-seconds-s	{name}، {seconds} ث
-_xlsx.count-shapes-selected	تم تحديد {count} أشكال
+_xlsx.count-shapes-selected#zero	تم تحديد {count} شكل
+_xlsx.count-shapes-selected#one	تم تحديد شكل واحد
+_xlsx.count-shapes-selected#two	تم تحديد شكلين
+_xlsx.count-shapes-selected#few	تم تحديد {count} أشكال
+_xlsx.count-shapes-selected#many	تم تحديد {count} شكلًا
+_xlsx.count-shapes-selected#other	تم تحديد {count} شكل
 _xlsx.hex-width-pt-dashed	#{hex}، {width} نقطة{dashed}
 _xlsx.dashed	، متقطع
 _xlsx.general	عام
@@ -1087,7 +1097,12 @@ _xlsx.fill-fill-desc	التعبئة ({fill_desc})
 _xlsx.protection-protect-desc	الحماية ({protect_desc})
 _xlsx.name-custom	{name} (مخصص)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: نطاق الخلايا يتجاوز حد الإصدار الأقدم (65,536 صفًا / 256 عمودًا) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	تحتوي هذه الورقة على {count} خلية تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#zero	تحتوي هذه الورقة على {count} خلية تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	تحتوي هذه الورقة على خلية واحدة تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#two	تحتوي هذه الورقة على خليتين تتجاوزان الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#few	تحتوي هذه الورقة على {count} خلايا تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#many	تحتوي هذه الورقة على {count} خليةً تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	تحتوي هذه الورقة على {count} خلية تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: يحتوي على الدالة غير المدعومة "{func}"
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	الدالة "{func}" غير مدعومة في Excel 97-2003 وتسبب الخطأ #NAME? عند فتحها في إصدار أقدم.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: تم تعيين أربع قواعد تنسيق شرطي أو أكثر
@@ -1097,7 +1112,12 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: سيتم تحويل الجدول "{tbl_name}" إلى نطاق عادي
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: الخطوط المصغّرة لا تُعرض في الإصدارات الأقدم ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: سيتم تحويل تعبئات التدرج إلى ألوان مصمتة ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	تحتوي هذه الورقة على {count} خلية بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#zero	تحتوي هذه الورقة على {count} خلية بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	تحتوي هذه الورقة على خلية واحدة بتعبئة تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#two	تحتوي هذه الورقة على خليتين بتعبئة تدرج. يستبدلهما Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#few	تحتوي هذه الورقة على {count} خلايا بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#many	تحتوي هذه الورقة على {count} خليةً بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	تحتوي هذه الورقة على {count} خلية بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	الاسم "{name}": يحتوي على الدالة غير المدعومة "{func}"
 _xlsx.the-function-func-in-this-defined-name-s-formula	الدالة "{func}" في صيغة هذا الاسم المعرَّف غير مدعومة في Excel 97-2003.
 _xlsx.formula-n	الصيغة{n}
@@ -1152,7 +1172,12 @@ _xlsx.mark-left-column	{mark} العمود الأيسر
 _xlsx.mark-create-links-to-source-data	{mark} إنشاء روابط بالبيانات المصدر
 _xlsx.this-name-cannot-be-used-name	لا يمكن استخدام هذا الاسم: {name}
 _xlsx.cannot-find-query	تعذّر العثور على "{query}"
-_xlsx.replaced-n-occurrence-s	تم استبدال {n} مرة
+_xlsx.replaced-n-occurrence-s#zero	تم استبدال {n} مرة
+_xlsx.replaced-n-occurrence-s#one	تم استبدال مرة واحدة
+_xlsx.replaced-n-occurrence-s#two	تم استبدال مرتين
+_xlsx.replaced-n-occurrence-s#few	تم استبدال {n} مرات
+_xlsx.replaced-n-occurrence-s#many	تم استبدال {n} مرةً
+_xlsx.replaced-n-occurrence-s#other	تم استبدال {n} مرة
 _xlsx.rotate-90-clockwise	تدوير 90° مع اتجاه عقارب الساعة
 _xlsx.rotate-90-counterclockwise	تدوير 90° عكس اتجاه عقارب الساعة
 _xlsx.2-2-table	جدول 2 × 2
@@ -1359,7 +1384,12 @@ _xlsx.unhide-workbook	إظهار المصنف
 _xlsx.to-show-the-workbook-again-choose-unhide-window	لإظهار المصنف مرة أخرى، اختر إظهار النافذة.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	أدخل نطاق القائمة بشكل صحيح (مثلًا A1:C10).
 _xlsx.advanced	متقدم
-_xlsx.min-to-max-arguments	من {min} إلى {max} وسيطات
+_xlsx.min-to-max-arguments#zero	من {min} إلى {max} وسيطة
+_xlsx.min-to-max-arguments#one	من {min} إلى وسيطة واحدة
+_xlsx.min-to-max-arguments#two	من {min} إلى وسيطتين
+_xlsx.min-to-max-arguments#few	من {min} إلى {max} وسيطات
+_xlsx.min-to-max-arguments#many	من {min} إلى {max} وسيطةً
+_xlsx.min-to-max-arguments#other	من {min} إلى {max} وسيطة
 _xlsx.style-name	اسم النمط
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	أدخل عددًا صحيحًا من 0 إلى 500 للمسافة بين العناصر.
 _xlsx.apply-template	تطبيق قالب…
@@ -1439,7 +1469,12 @@ _xlsx.clear-validation-circles	مسح دوائر التحقق
 _xlsx.unhide-window	إظهار النافذة
 _xlsx.enter-a-valid-extract-range-for-example-h1	أدخل نطاق استخراج صالحًا (مثلًا H1).
 _xlsx.criteria-range	نطاق المعايير
-_xlsx.n-arguments	{n} وسيطات
+_xlsx.n-arguments#zero	{n} وسيطة
+_xlsx.n-arguments#one	وسيطة واحدة
+_xlsx.n-arguments#two	وسيطتان
+_xlsx.n-arguments#few	{n} وسيطات
+_xlsx.n-arguments#many	{n} وسيطةً
+_xlsx.n-arguments#other	{n} وسيطة
 _xlsx.enter-a-style-name	أدخل اسم نمط.
 _xlsx.new-cell-style	نمط خلية جديد
 _xlsx.marker	العلامة
@@ -1897,12 +1932,27 @@ xlsx.slicer-settings.height	ارتفاع الزر
 xlsx.slicer-settings.connections	اتصالات التقرير: الجداول المحورية التي تصفّيها الأداة
 xlsx.slicer-settings.bad-number	الأعمدة: عدد صحيح من 1 إلى 20؛ الارتفاع: من 5 إلى 200 نقطة.
 xlsx.slicer-settings.connect-one	اربط جدولًا محوريًا واحدًا على الأقل.
-xlsx.links-banner.text	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنف آخر. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#zero	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنف آخر. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#one	تحذير أمني: يرتبط هذا المصنف بمصنف آخر واحد. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#two	تحذير أمني: يرتبط هذا المصنف بمصنفين آخرين. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#few	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنفات أخرى. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#many	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنفًا آخر. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#other	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنف آخر. القيم هي آخر قيم محفوظة.
 xlsx.links-banner.update	تحديث القيم
 xlsx.links-banner.edit	تحرير الروابط...
 xlsx.links-banner.close	تجاهل
-xlsx.links-banner.updated	تم تحديث قيم {count} رابط.
-xlsx.links-banner.partly	تم تحديث {count} رابط. الملفات غير الموجودة: {missing}
+xlsx.links-banner.updated#zero	تم تحديث قيم {count} رابط.
+xlsx.links-banner.updated#one	تم تحديث قيم رابط واحد.
+xlsx.links-banner.updated#two	تم تحديث قيم رابطين.
+xlsx.links-banner.updated#few	تم تحديث قيم {count} روابط.
+xlsx.links-banner.updated#many	تم تحديث قيم {count} رابطًا.
+xlsx.links-banner.updated#other	تم تحديث قيم {count} رابط.
+xlsx.links-banner.partly#zero	تم تحديث {count} رابط. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#one	تم تحديث رابط واحد. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#two	تم تحديث رابطين. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#few	تم تحديث {count} روابط. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#many	تم تحديث {count} رابطًا. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#other	تم تحديث {count} رابط. الملفات غير الموجودة: {missing}
 xlsx.query-from-table	من جدول/نطاق…
 xlsx.query-from-sqlite	من ملف SQLite
 query.sqlite-tables	اختر جدول SQLite
@@ -1925,7 +1975,12 @@ query.refresh	تحديث
 query.delete	حذف
 query.deleted	تم حذف الاستعلام {name}. الورقة التي تم تحميلها تبقى.
 query.refresh-failed	تعذّر تحديث {name}: {error}
-query.refreshed	تم تحديث {name} ({rows} صفوف).
+query.refreshed#zero	تم تحديث {name} ({rows} صف).
+query.refreshed#one	تم تحديث {name} (صف واحد).
+query.refreshed#two	تم تحديث {name} (صفان).
+query.refreshed#few	تم تحديث {name} ({rows} صفوف).
+query.refreshed#many	تم تحديث {name} ({rows} صفًا).
+query.refreshed#other	تم تحديث {name} ({rows} صف).
 query.queries-title	الاستعلامات والاتصالات
 query.editor-title	محرر الاستعلامات
 query.close-and-load	إغلاق وتحميل
@@ -1950,7 +2005,7 @@ query.source	المصدر
 query.source-blank	استعلام فارغ
 query.ok	موافق
 query.hint	اختر عملية أعلاه. لاستخدام الأعمدة، حدّدها بحسب عناوينها أولًا.
-query.status	{columns} أعمدة، {rows} صفوف
+query.status	{columns}، {rows}
 query.tab.home	الرئيسية
 query.tab.transform	تحويل
 query.tab.add	إضافة عمود
@@ -2155,10 +2210,30 @@ import-text.to-this-sheet	التحميل إلى: هذه الورقة
 import-text.to-new-sheet	التحميل إلى: ورقة جديدة
 xlsx.export-xls	مصنف Excel 97-2003 (.xls، المصنف بأكمله)
 xls.left-out	تم الحفظ. لا يمكن للتنسيق القديم (.xls) احتواء هذه العناصر، لذلك تم استبعادها: {items}
-xls.item.drawings	{n} صورة أو مخطط أو شكل
-xls.item.other	{n} ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول
-xls.item.formulas	{n} صيغة محفوظة كقيمها
-xls.item.cells	{n} خلية خارج حدود الصفوف والأعمدة
+xls.item.drawings#zero	{n} صورة أو مخطط أو شكل
+xls.item.drawings#one	صورة أو مخطط أو شكل واحد
+xls.item.drawings#two	صورتان أو مخططان أو شكلان
+xls.item.drawings#few	{n} صور أو مخططات أو أشكال
+xls.item.drawings#many	{n} صورةً أو مخططًا أو شكلًا
+xls.item.drawings#other	{n} صورة أو مخطط أو شكل
+xls.item.other#zero	{n} ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول
+xls.item.other#one	ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول واحد
+xls.item.other#two	ملاحظتان أو تنسيقان شرطيان أو تحققا صحة أو جدولان
+xls.item.other#few	{n} ملاحظات أو تنسيقات شرطية أو عمليات تحقق صحة أو جداول
+xls.item.other#many	{n} ملاحظةً أو تنسيقًا شرطيًا أو تحققًا من الصحة أو جدولًا
+xls.item.other#other	{n} ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول
+xls.item.formulas#zero	{n} صيغة محفوظة كقيمها
+xls.item.formulas#one	صيغة واحدة محفوظة كقيمتها
+xls.item.formulas#two	صيغتان محفوظتان كقيمتيهما
+xls.item.formulas#few	{n} صيغ محفوظة كقيمها
+xls.item.formulas#many	{n} صيغةً محفوظةً كقيمها
+xls.item.formulas#other	{n} صيغة محفوظة كقيمها
+xls.item.cells#zero	{n} خلية خارج حدود الصفوف والأعمدة
+xls.item.cells#one	خلية واحدة خارج حدود الصفوف والأعمدة
+xls.item.cells#two	خليتان خارج حدود الصفوف والأعمدة
+xls.item.cells#few	{n} خلايا خارج حدود الصفوف والأعمدة
+xls.item.cells#many	{n} خليةً خارج حدود الصفوف والأعمدة
+xls.item.cells#other	{n} خلية خارج حدود الصفوف والأعمدة
 xls.separator	;
 xlsx.timeline.all-periods	كل الفترات
 xlsx.timeline.level.years	السنوات
@@ -2453,7 +2528,12 @@ _xlsx.pivot-style-applied	تم تطبيق نمط PivotTable "{style}"
 _xlsx.cannot-use-on-multiple-selections	لا يمكن استخدام هذا الأمر مع عدة تحديدات
 xlsx.match-entire-cell	مطابقة محتويات الخلية كاملة
 xlsx.find-all	بحث عن الكل
-_xlsx.find-matches-count	تم العثور على {n} خلية
+_xlsx.find-matches-count#zero	تم العثور على {n} خلية
+_xlsx.find-matches-count#one	تم العثور على خلية واحدة
+_xlsx.find-matches-count#two	تم العثور على خليتين
+_xlsx.find-matches-count#few	تم العثور على {n} خلايا
+_xlsx.find-matches-count#many	تم العثور على {n} خليةً
+_xlsx.find-matches-count#other	تم العثور على {n} خلية
 xlsx.find-results	نتائج البحث
 xlsx.comment-new	تعليق جديد
 xlsx.comment-reply	الرد على التعليق…
@@ -2589,7 +2669,12 @@ xlsx.solver.reset-all	إعادة تعيين الكل
 xlsx.pivot.sum-of	مجموع {name}
 xlsx.pivot.count-of	عدد {name}
 xlsx.size.preset-default-row	18.75 نقطة (افتراضي)
-xlsx.size.preset-chars	{n} حرفًا
+xlsx.size.preset-chars#zero	{n} حرف
+xlsx.size.preset-chars#one	حرف واحد
+xlsx.size.preset-chars#two	حرفان
+xlsx.size.preset-chars#few	{n} أحرف
+xlsx.size.preset-chars#many	{n} حرفًا
+xlsx.size.preset-chars#other	{n} حرف
 xlsx.size.preset-default-column	8.43 حرفًا (افتراضي)
 _xlsx.data-validation	التحقق من صحة البيانات
 _xlsx.clear-all	مسح الكل
@@ -2750,7 +2835,6 @@ xlsx.sort-level.edit	تحرير شرط الفرز
 
 xlsx.sort.has-header	استخدام الصف الأول كترويسات
 
-xlsx.sort-realtime	التحديث في الوقت الفعلي
 
 text-columns.quote-label	محدِّد النص
 text-columns.column-label	العمود {n}
@@ -2798,7 +2882,12 @@ xlsx.names.filter.kind-lambda	النوع: LAMBDA
 xlsx.names.filter.errors-only	الأسماء التي بها أخطاء فقط
 xlsx.names.filter.hide-helpers	إخفاء الأسماء المساعدة (التي تبدأ بـ _ أو ¥)
 xlsx.names.filter.clear	مسح عوامل التصفية
-xlsx.names.count	{total} اسمًا
+xlsx.names.count#zero	{total} اسم
+xlsx.names.count#one	اسم واحد
+xlsx.names.count#two	اسمان
+xlsx.names.count#few	{total} أسماء
+xlsx.names.count#many	{total} اسمًا
+xlsx.names.count#other	{total} اسم
 xlsx.names.count-filtered	عرض {shown} من {total}
 xlsx.names.col.name	الاسم
 xlsx.names.col.value	القيمة
@@ -2819,7 +2908,12 @@ xlsx.names.dialog.current-value	القيمة الحالية
 xlsx.names.dialog.lambda-args	المعاملات
 xlsx.names.dialog.arg-required	مطلوب
 xlsx.names.dialog.arg-optional	اختياري
-xlsx.names.dialog.length	{n} حرفًا
+xlsx.names.dialog.length#zero	{n} حرف
+xlsx.names.dialog.length#one	حرف واحد
+xlsx.names.dialog.length#two	حرفان
+xlsx.names.dialog.length#few	{n} أحرف
+xlsx.names.dialog.length#many	{n} حرفًا
+xlsx.names.dialog.length#other	{n} حرف
 xlsx.names.dialog.error-ref	تم حذف الورقة أو الخلية المرجعية. اختر مرجعًا جديدًا.
 xlsx.names.action.add	إضافة
 xlsx.names.action.update	تحديث
@@ -2827,7 +2921,12 @@ xlsx.names.action.cancel	إلغاء
 xlsx.names.action.edit-row	تحرير: {name}
 xlsx.names.action.delete-row	حذف: {name}
 xlsx.names.action.more	إجراءات أخرى
-xlsx.names.menu.paste	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#zero	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#one	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#two	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#few	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#many	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#other	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
 xlsx.names.menu.copy	نسخ الأسماء المعروضة كـ TSV
 xlsx.names.menu.create-from-selection	إنشاء من التحديد (الصف العلوي)
 xlsx.names.menu.create-left	إنشاء من التحديد (العمود الأيسر)
@@ -2844,9 +2943,24 @@ xlsx.names.status.invalid-name	لا يمكن استخدام "{name}" كاسم
 xlsx.names.toast.added	تمت إضافة الاسم "{name}"
 xlsx.names.toast.updated	تم تحديث الاسم "{name}"
 xlsx.names.toast.deleted	تم حذف الاسم "{name}" (التراجع يستعيده)
-xlsx.names.toast.pasted	تم لصق {n} أسماء عند {cell} (التراجع يستعيدها)
-xlsx.names.toast.deleted-errors	تم حذف {n} أسماء بها أخطاء (التراجع يستعيدها)
-xlsx.names.toast.copied	تم نسخ {n} أسماء
+xlsx.names.toast.pasted#zero	تم لصق {n} اسم عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.pasted#one	تم لصق اسم واحد عند {cell} (التراجع يستعيده)
+xlsx.names.toast.pasted#two	تم لصق اسمين عند {cell} (التراجع يستعيدهما)
+xlsx.names.toast.pasted#few	تم لصق {n} أسماء عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.pasted#many	تم لصق {n} اسمًا عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.pasted#other	تم لصق {n} اسم عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors#zero	تم حذف {n} اسم بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors#one	تم حذف اسم واحد به أخطاء (التراجع يستعيده)
+xlsx.names.toast.deleted-errors#two	تم حذف اسمين بهما أخطاء (التراجع يستعيدهما)
+xlsx.names.toast.deleted-errors#few	تم حذف {n} أسماء بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors#many	تم حذف {n} اسمًا بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors#other	تم حذف {n} اسم بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.copied#zero	تم نسخ {n} اسم
+xlsx.names.toast.copied#one	تم نسخ اسم واحد
+xlsx.names.toast.copied#two	تم نسخ اسمين
+xlsx.names.toast.copied#few	تم نسخ {n} أسماء
+xlsx.names.toast.copied#many	تم نسخ {n} اسمًا
+xlsx.names.toast.copied#other	تم نسخ {n} اسم
 xlsx.cf.fill-color	لون التعبئة
 xlsx.cf.text-color	لون النص
 xlsx.cf.stop-if-true	إيقاف إذا تحقق الشرط
@@ -2857,8 +2971,18 @@ xlsx.format-pane.tab-protection	الحماية
 xlsx.table-design.tab-design	تصميم
 xlsx.table-design.tab-commands	الأوامر
 xlsx.pivot-fields.search-placeholder	البحث في الحقول
-xlsx.pivot-fields.count-all	{n} حقلًا
-xlsx.pivot-fields.count-found	{n} من {total} حقلًا
+xlsx.pivot-fields.count-all#zero	{n} حقل
+xlsx.pivot-fields.count-all#one	حقل واحد
+xlsx.pivot-fields.count-all#two	حقلان
+xlsx.pivot-fields.count-all#few	{n} حقول
+xlsx.pivot-fields.count-all#many	{n} حقلًا
+xlsx.pivot-fields.count-all#other	{n} حقل
+xlsx.pivot-fields.count-found#zero	{n} من {total} حقل
+xlsx.pivot-fields.count-found#one	{n} من حقل واحد
+xlsx.pivot-fields.count-found#two	{n} من حقلين
+xlsx.pivot-fields.count-found#few	{n} من {total} حقول
+xlsx.pivot-fields.count-found#many	{n} من {total} حقلًا
+xlsx.pivot-fields.count-found#other	{n} من {total} حقل
 xlsx.pivot-fields.hint	اسحب حقلًا أو حدده لوضعه
 xlsx.pivot-fields.column-field	الحقل
 xlsx.pivot-fields.column-area	موضوع في
@@ -2911,7 +3035,6 @@ xlsx.pivot.name-exists	اسم حقل PivotTable موجود بالفعل.
 xlsx.pivot.name-null	لا يمكن إدخال قيمة فارغة كاسم عنصر أو حقل في تقرير PivotTable.
 xlsx.pivot.name-formula	لا يمكن إدخال صيغة كاسم عنصر أو حقل في تقرير PivotTable.
 xlsx.pivot.not-an-item	'{item}' ليس عنصرًا في هذا الحقل.
-xlsx.format-pane.live-update	التحديث المباشر
 xlsx.format-pane.rotation-numeric	رقمي
 xlsx.format-pane.underline	تسطير
 xlsx.format-pane.stop-color	لون نقطة التوقف
@@ -2941,13 +3064,12 @@ xlsx.grid.plus-column	إضافة عمود (النقر بالزر الأيمن: �
 xlsx.grid.plus-row	إضافة صف (النقر بالزر الأيمن: عدة صفوف)
 xlsx.grid.at-limit-columns	يحتوي الشبكة على أكبر عدد من الأعمدة يمكن أن تحتويه.
 xlsx.grid.at-limit-rows	تحتوي الشبكة على أكبر عدد من الصفوف يمكن أن تحتويه.
-xlsx.grid.paste-trimmed	اللصق أكبر من أكبر شبكة ({columns} عمودًا × {rows} صفًا): تم استبعاد ما يقع خارجها.
+xlsx.grid.paste-trimmed	اللصق أكبر من أكبر شبكة ({columns} × {rows}): تم استبعاد ما يقع خارجها.
 xlsx.machine-readability-check	وكالة التحول الرقمي (اليابان): التحقق من قابلية القراءة الآلية…
 xlsx.machine.title	قابلية القراءة الآلية
 xlsx.machine.desc	يتحقق من المطابقة لـ "{rule}" الصادرة عن وكالة التحول الرقمي. بما يعادل {tool} الإصدار {version}.
 xlsx.machine.rule-link	القواعد الخاصة بقابلية القراءة الآلية في البيانات الإدارية
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	تحقق في الوقت الفعلي
 xlsx.machine.passed	لم يُعثر على مشكلات في قابلية القراءة الآلية.
 xlsx.machine.passed-sub	لم يُعثر على خلايا مدمجة أو صفوف أو أعمدة مخفية أو صيغ أو كائنات.
 xlsx.machine.scope-note	يتم فحص العناصر التي يمكن الحكم عليها من محتوى الورقة فقط. لا يتم فحص جداول الرموز ورموز المناطق والوحدات وما شابهها.
@@ -3071,10 +3193,15 @@ query.sql-alias-twice	اسم الإدخال "{alias}" مستخدم مرتين
 query.sql-bad-max	أدخل الحد كعدد صحيح
 query.sql-unknown-file	"{name}" ليس نوع ملف يمكن قراءته
 query.sql-web-csv-only	يمكن لنسخة المتصفح قراءة ملفات CSV وTSV لأغراض SQL (الأنواع الأخرى تحتاج إلى نسخة سطح المكتب)
-query.sql-too-many	الحد الأقصى {max} إدخالات
+query.sql-too-many#zero	الحد الأقصى {max} إدخال
+query.sql-too-many#one	الحد الأقصى إدخال واحد
+query.sql-too-many#two	الحد الأقصى إدخالان
+query.sql-too-many#few	الحد الأقصى {max} إدخالات
+query.sql-too-many#many	الحد الأقصى {max} إدخالًا
+query.sql-too-many#other	الحد الأقصى {max} إدخال
 query.sql-file-missing	لم يتم تحديد الملف "{name}" لـ "{alias}"
 query.sql-check-over	التحقق "{name}" تجاوز حده: {value} (الحد {max}). لم يتم تحميل أي شيء.
-query.refreshed-change	تم تحديث {name} ({before} صف ← {rows} صف).
+query.refreshed-change	تم تحديث {name} ({before} ← {rows}).
 xlsx.refresh-sql-queries	تحديث كل استعلامات SQL…
 query.sql-none	لا توجد استعلامات SQL في هذا المصنف
 query.sql-refreshed-all	تم تحديث استعلامات SQL: {done}؛ لم يتم تحديث: {failed}.
@@ -3127,3 +3254,141 @@ xlsx.cell-style.currency0	عملة [0]
 xlsx.cell-style.percent	نسبة مئوية
 docname.sheet	ورقة{n}
 docname.series	سلسلة{n}
+xlsx.show-verifiable-credentials	بيانات اعتماد قابلة للتحقق…
+xlsx.verifiable-credential.title	بيانات اعتماد قابلة للتحقق
+xlsx.verifiable-credential.tab-present	تقديم
+xlsx.verifiable-credential.tab-issue	إصدار
+xlsx.verifiable-credential.tab-verify	تحقق
+xlsx.verifiable-credential.template	قالب
+xlsx.verifiable-credential.template-pid	PID (الهوية)
+xlsx.verifiable-credential.template-mdl	mDL (رخصة القيادة)
+xlsx.verifiable-credential.template-applied	تم وضع القالب في الورقة.
+xlsx.verifiable-credential.claim-name	اسم المطالبة
+xlsx.verifiable-credential.bind-selective	الكشف الانتقائي عن التحديد
+xlsx.verifiable-credential.bind-always	الكشف الدائم عن التحديد
+xlsx.verifiable-credential.bound	تمت التسمية {name}.
+xlsx.verifiable-credential.bind-error	لا يمكن جعل التحديد مطالبة. اكتب اسمًا (أحرف وأرقام و . _ -) أو اكتب اسمًا في الخلية اليسرى.
+xlsx.verifiable-credential.issuer	المُصدِر (iss)
+xlsx.verifiable-credential.type	النوع (vct)
+xlsx.verifiable-credential.include-holder-key	الربط بمفتاح الحامل (cnf)
+xlsx.verifiable-credential.issuer-key	مفتاح المُصدِر
+xlsx.verifiable-credential.holder-key	مفتاح الحامل
+xlsx.verifiable-credential.no-key	لا يوجد
+xlsx.verifiable-credential.create-key	إنشاء
+xlsx.verifiable-credential.import-key	استيراد…
+xlsx.verifiable-credential.copy-public-key	نسخ المفتاح العام
+xlsx.verifiable-credential.delete-key	حذف
+xlsx.verifiable-credential.key-created	تم إنشاء المفتاح.
+xlsx.verifiable-credential.key-imported	تم استيراد المفتاح.
+xlsx.verifiable-credential.key-deleted	تم حذف المفتاح.
+xlsx.verifiable-credential.error.not-a-private-key	هذا ليس مفتاحًا خاصًا من نوع EC P-256 (JWK يحتوي على d).
+xlsx.verifiable-credential.error.key-seal-lost	تعذر فتح المفتاح (تغير ختمه أو فُقد). أنشئ المفتاح أو استورده من جديد.
+xlsx.verifiable-credential.error.key-unavailable	تعذر الاحتفاظ بالمفتاح (لا يمكن الكتابة في مجلد الإعدادات).
+xlsx.verifiable-credential.file-unreadable	تعذرت قراءة الملف.
+xlsx.verifiable-credential.no-issuer-key-guide	لا يوجد مفتاح للمُصدِر. أنشئ مفتاحًا أو استورد ملف JWK.
+xlsx.verifiable-credential.no-holder-key-guide	لا يوجد مفتاح للحامل. أنشئ مفتاحًا أو استورد ملف JWK.
+xlsx.verifiable-credential.no-claims	لا تحتوي الورقة على مطالبات. استخدم قالبًا أو اجعل نطاقًا مطالبة.
+xlsx.verifiable-credential.issue-credential	إصدار
+xlsx.verifiable-credential.issued#zero	تم الإصدار ({count} مطالبة، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#one	تم الإصدار (مطالبة واحدة، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#two	تم الإصدار (مطالبتان، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#few	تم الإصدار ({count} مطالبات، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#many	تم الإصدار ({count} مطالبةً، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#other	تم الإصدار ({count} مطالبة، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.copy-sd-jwt	نسخ SD-JWT
+xlsx.verifiable-credential.copy-mdoc	نسخ mdoc
+xlsx.verifiable-credential.copied	تم النسخ.
+xlsx.verifiable-credential.request	طلب OpenID4VP
+xlsx.verifiable-credential.read-request	قراءة الطلب
+xlsx.verifiable-credential.request-invalid	تعذرت قراءة هذا كطلب OpenID4VP.
+xlsx.verifiable-credential.request-read#zero	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#one	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#two	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#few	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#many	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#other	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.refusal.no-audience	لا يذكر الطلب جهة تحقق (client_id)، لذا لن يُنشأ عرض.
+xlsx.verifiable-credential.refusal.no-nonce	لا يحتوي الطلب على nonce، لذا لن يُنشأ عرض (قد يُعاد استخدامه).
+xlsx.verifiable-credential.claims	المطالبات المراد كشفها
+xlsx.verifiable-credential.create-presentation	إنشاء العرض
+xlsx.verifiable-credential.presented#zero	تم إنشاء العرض ({count} مطالبة مكشوفة).
+xlsx.verifiable-credential.presented#one	تم إنشاء العرض (مطالبة واحدة مكشوفة).
+xlsx.verifiable-credential.presented#two	تم إنشاء العرض (مطالبتان مكشوفتان).
+xlsx.verifiable-credential.presented#few	تم إنشاء العرض ({count} مطالبات مكشوفة).
+xlsx.verifiable-credential.presented#many	تم إنشاء العرض ({count} مطالبةً مكشوفةً).
+xlsx.verifiable-credential.presented#other	تم إنشاء العرض ({count} مطالبة مكشوفة).
+xlsx.verifiable-credential.copy-vp-token	نسخ vp_token
+xlsx.verifiable-credential.send	إرسال إلى جهة التحقق
+xlsx.verifiable-credential.sending	جارٍ الإرسال…
+xlsx.verifiable-credential.sent	تم الإرسال (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	تم الإرسال (HTTP {status}). تتابع جهة التحقق على: {uri}
+xlsx.verifiable-credential.send-refused	لم تقبله جهة التحقق (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	لا يحتوي الطلب على response_uri. انسخ vp_token وسلّمه.
+xlsx.verifiable-credential.uri.empty	response_uri فارغ.
+xlsx.verifiable-credential.uri.too-long	response_uri طويل جدًا.
+xlsx.verifiable-credential.uri.bad-character	يحتوي response_uri على حرف غير مسموح به.
+xlsx.verifiable-credential.uri.bad-host	مضيف response_uri غير صالح.
+xlsx.verifiable-credential.uri.not-encrypted	لا يُستخدم response_uri غير المشفر (http://) إلا على هذا الكمبيوتر.
+xlsx.verifiable-credential.uri.not-http	يجب أن يكون response_uri بصيغة https://.
+xlsx.verifiable-credential.net.unreachable	تعذر الوصول إلى جهة التحقق.
+xlsx.verifiable-credential.net.timeout	لم تستجب جهة التحقق في الوقت المحدد.
+xlsx.verifiable-credential.net.tls	لا يمكن الوثوق بالاتصال المشفر بجهة التحقق.
+xlsx.verifiable-credential.net.failed	تعذر الإرسال.
+xlsx.verifiable-credential.too-long	طويل جدًا (حتى 512 كيلوبايت).
+xlsx.verifiable-credential.credential	بيانات الاعتماد (SD-JWT أو mdoc)
+xlsx.verifiable-credential.issuer-public-key	المفتاح العام للمُصدِر (JWK)
+xlsx.verifiable-credential.expected-audience	الجمهور (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	تحقق
+xlsx.verifiable-credential.verified	تم التحقق.
+xlsx.verifiable-credential.not-verified	تعذر التحقق.
+xlsx.verifiable-credential.read-failed	تعذرت قراءة هذا كـ SD-JWT أو mdoc.
+xlsx.verifiable-credential.import	استيراد إلى الورقة
+xlsx.verifiable-credential.import-unverified	الاستيراد حتى لو لم يتم التحقق
+xlsx.verifiable-credential.imported	تم الاستيراد إلى الورقة.
+xlsx.verifiable-credential.failure.no-issuer-key	لا يوجد مفتاح عام للمُصدِر، لذا لم يُتحقق من التوقيع.
+xlsx.verifiable-credential.failure.issuer-signature	توقيع المُصدِر غير مطابق.
+xlsx.verifiable-credential.failure.hash-algorithm	خوارزمية التجزئة (_sd_alg) غير مدعومة.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	يوجد كشف غير مشار إليه في المحتوى الموقع.
+xlsx.verifiable-credential.failure.repeated-disclosure	يظهر كشف مرتين.
+xlsx.verifiable-credential.failure.expired	انتهت الصلاحية (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	ليس صالحًا بعد (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	توقيع الحامل (Key Binding JWT) مفقود.
+xlsx.verifiable-credential.failure.key-binding-form	توقيع الحامل (Key Binding JWT) غير صحيح الصيغة.
+xlsx.verifiable-credential.failure.key-binding-signature	توقيع الحامل (Key Binding JWT) لا يطابق المفتاح في cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	توقيع الحامل ليس لبيانات الاعتماد هذه (sd_hash).
+xlsx.verifiable-credential.failure.audience	الجمهور (aud) مختلف.
+xlsx.verifiable-credential.failure.nonce	قيمة nonce مختلفة.
+xlsx.verifiable-credential.failure.digests	تجزئات عناصر mdoc غير متطابقة.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	المطالبة (PID)
+xlsx.verifiable-credential.template.header-element	العنصر (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	القيمة
+xlsx.verifiable-credential.template.header-disclose	كشف
+xlsx.verifiable-credential.template.always	دائمًا
+xlsx.verifiable-credential.template.vct	نوع بيانات الاعتماد
+xlsx.verifiable-credential.template.iss	المُصدِر
+xlsx.verifiable-credential.template.family-name	اسم العائلة
+xlsx.verifiable-credential.template.given-name	الاسم الأول
+xlsx.verifiable-credential.template.birth-date	تاريخ الميلاد
+xlsx.verifiable-credential.template.country	رمز الدولة
+xlsx.verifiable-credential.template.region	المنطقة
+xlsx.verifiable-credential.template.locality	المدينة
+xlsx.verifiable-credential.template.postal-code	الرمز البريدي
+xlsx.verifiable-credential.template.age-over-20	20 عامًا أو أكثر
+xlsx.verifiable-credential.template.age-over-18	18 عامًا أو أكثر
+xlsx.verifiable-credential.template.nationalities	الجنسيات
+xlsx.verifiable-credential.template.issuing-country	دولة الإصدار
+xlsx.verifiable-credential.template.issuing-authority	الجهة المُصدِرة
+xlsx.verifiable-credential.template.document-number	رقم الرخصة
+xlsx.verifiable-credential.template.issue-date	تاريخ الإصدار
+xlsx.verifiable-credential.template.expiry-date	تاريخ الانتهاء
+xlsx.verifiable-credential.template.driving-privileges	فئات القيادة
+xlsx.verifiable-credential.template.sample-family-name	يامادا
+xlsx.verifiable-credential.template.sample-given-name	تارو
+xlsx.verifiable-credential.template.sample-region	طوكيو
+xlsx.verifiable-credential.template.sample-locality	تشيودا
+xlsx.verifiable-credential.template.sample-authority	لجنة السلامة العامة في طوكيو
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	أدخل رقمًا يساوي 0 أو أكبر للهوامش.
+xlsx.cell.calculating	جارٍ الحساب…

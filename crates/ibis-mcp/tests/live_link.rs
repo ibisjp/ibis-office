@@ -358,3 +358,33 @@ fn without_an_assistant_or_an_app_the_assistant_tools_say_so() {
 fn fixtures_present() -> bool {
     ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }
+
+/// GitHub issue #371, T13 (the link to the app): a server started with `--running-app` answers 2026-07-28's `tools/list` and `tools/call` on a window's document
+/// with the fields of that version, and 2025-11-25's as before (the answers are made by `protocol.rs` whatever the tools reach).
+#[test]
+fn the_link_answers_both_versions_in_their_forms() {
+    if !fixtures_present() { return; }
+    let dir = sandbox("live-371", &["autospace-letters.docx"]);
+    let windows = Arc::new(Mutex::new(Windows::default()));
+    windows.lock().unwrap().add("w7", &dir.join("autospace-letters.docx"));
+    let at = serve_windows("371", windows.clone());
+    let meta = json!({ "io.modelcontextprotocol/protocolVersion": "2026-07-28" });
+    let rpc = |id: u64, method: &str, params: Value| json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }).to_string();
+    let lines = [
+        rpc(1, "tools/list", json!({ "_meta": meta })),
+        rpc(2, "tools/call", json!({ "_meta": meta, "name": "docx_get_text", "arguments": { "document_id": "w7", "format": "plain" } })),
+        rpc(3, "tools/list", json!({})),
+        rpc(4, "tools/call", json!({ "name": "docx_get_text", "arguments": { "document_id": "w7", "format": "plain" } })),
+    ];
+    let mut output = Vec::new();
+    ibis_mcp::serve(client(&at, &dir, false), std::io::Cursor::new((lines.join("\n") + "\n").into_bytes()), &mut output).unwrap();
+    let answers: Vec<Value> = String::from_utf8(output).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    assert_eq!(answers[0]["result"]["resultType"], "complete");
+    assert!(answers[0]["result"]["ttlMs"].is_u64() && answers[0]["result"]["cacheScope"].is_string());
+    assert_eq!(answers[1]["result"]["isError"], false, "{}", answers[1]);
+    assert_eq!(answers[1]["result"]["resultType"], "complete");
+    for a in &answers[2..] {
+        assert!(a["result"].get("resultType").is_none() && a["result"].get("ttlMs").is_none(), "2025-11-25 as before: {a}");
+    }
+    assert_eq!(answers[3]["result"]["isError"], false);
+}

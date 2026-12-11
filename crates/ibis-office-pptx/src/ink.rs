@@ -108,14 +108,14 @@ impl InkEffect {
     pub(crate) fn glow(&self) -> Option<(Color, i64)> {
         match self {
             Self::None => None,
-            Self::Rainbow => Some((Color { rgb: Rgb(0xFFCC00), alpha: 160, theme: None }, 38_100)),
-            Self::Galaxy => Some((Color { rgb: Rgb(0xD980FA), alpha: 160, theme: None }, 38_100)),
-            Self::Lava => Some((Color { rgb: Rgb(0xFF5722), alpha: 160, theme: None }, 38_100)),
-            Self::Ocean => Some((Color { rgb: Rgb(0x48D1CC), alpha: 160, theme: None }, 38_100)),
-            Self::RoseGold => Some((Color { rgb: Rgb(0xE8A598), alpha: 160, theme: None }, 38_100)),
-            Self::Gold => Some((Color { rgb: Rgb(0xFFD700), alpha: 160, theme: None }, 38_100)),
-            Self::Silver => Some((Color { rgb: Rgb(0xCFD8DC), alpha: 160, theme: None }, 38_100)),
-            Self::Bronze => Some((Color { rgb: Rgb(0xCD7F32), alpha: 160, theme: None }, 38_100)),
+            Self::Rainbow => Some((Color { rgb: Rgb(0xFFCC00), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 38_100)),
+            Self::Galaxy => Some((Color { rgb: Rgb(0xD980FA), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 38_100)),
+            Self::Lava => Some((Color { rgb: Rgb(0xFF5722), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 38_100)),
+            Self::Ocean => Some((Color { rgb: Rgb(0x48D1CC), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 38_100)),
+            Self::RoseGold => Some((Color { rgb: Rgb(0xE8A598), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 38_100)),
+            Self::Gold => Some((Color { rgb: Rgb(0xFFD700), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 38_100)),
+            Self::Silver => Some((Color { rgb: Rgb(0xCFD8DC), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 38_100)),
+            Self::Bronze => Some((Color { rgb: Rgb(0xCD7F32), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 38_100)),
         }
     }
 }
@@ -595,7 +595,7 @@ impl BaseEditor {
                     Recognized::Ellipse => "ellipse",
                     _ => "triangle",
                 };
-                let mut s = super::editing::new_shape(id, preset, frame);
+                let mut s = super::editing::new_shape(id, preset, frame, &crate::shell::format::theme_ten(self));
                 if let (ShapeKind::Auto(auto), Some(stroke)) = (&mut s.kind, stroke) {
                     auto.stroke = Some(stroke);
                     auto.fill = ibis_doc_model::Fill::None;
@@ -740,7 +740,7 @@ impl BaseEditor {
             let effect = p.effect;
             let stroke_color = if effect != InkEffect::None { effect.base_color() } else { p.color };
             let stroke = ink_stroke(p.pen, stroke_color, p.width);
-            let color = rgba(((stroke.color.rgb.0) << 8) | u32::from(stroke.color.alpha));
+            let color = rgba(((stroke.color.rgb.0) << 8) | u32::from(stroke.color.alpha.u8()));
             let width = (stroke.width as f32 * scale).max(1.0);
             let pts: Vec<Point<Pixels>> = points.iter().map(|&(x, y)| point(px(x as f32 * scale), px(y as f32 * scale))).collect();
             (pts, color, width, effect)
@@ -792,7 +792,7 @@ impl BaseEditor {
                             if *effect != InkEffect::None {
                                 if let Some((glow_color, glow_rad)) = effect.glow() {
                                     let glow_px = (glow_rad as f32 / emu_per_pt() as f32 * 2.0 * scale).max(width * 1.5);
-                                    let glow_rgba = rgba(((glow_color.rgb.0) << 8) | u32::from(glow_color.alpha / 2));
+                                    let glow_rgba = rgba(((glow_color.rgb.0) << 8) | u32::from(glow_color.alpha.u8() / 2));
                                     for path in crate::render::shape_view::polygon_pieces(&shifted, Some(px(glow_px)), false, LineCap::Round, LineJoin::Round) {
                                         window.paint_path(path, glow_rgba);
                                     }

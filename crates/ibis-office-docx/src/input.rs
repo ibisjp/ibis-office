@@ -93,6 +93,8 @@ impl BaseEditor {
         if let Some(state) = self.doc_state_mut() {
             state.marked_clauses = if state.marked.is_some() { clauses } else { Vec::new() };
         }
+        // The page draws the composing text with these lines (`flow_layout::with_ime_text`).
+        self.sync_ime_layout(false, cx);
         cx.notify();
     }
 
@@ -115,14 +117,17 @@ impl BaseEditor {
         let marked = self.doc_state().and_then(|s| s.marked.clone()).filter(|m| !m.is_empty());
         let caret = self.doc_state().filter(|s| s.box_edit.is_none()).and_then(|s| s.caret);
         let want = match (&marked, caret) {
-            (Some(text), Some(caret)) => Some((caret.para, caret.offset, std::sync::Arc::<str>::from(text.as_str()))),
+            (Some(text), Some(caret)) => {
+                let spans = crate::render::ime_text::spans(text, self.doc_state().map_or(&[][..], |s| &s.marked_clauses));
+                Some((caret.para, caret.offset, std::sync::Arc::<str>::from(text.as_str()), std::sync::Arc::from(spans)))
+            }
             _ => None,
         };
         if self.resources.ime_marked != want {
             self.resources.ime_marked = want.clone();
             self.relayout_now(cx);
         }
-        if reveal && let Some((para, offset, text)) = want {
+        if reveal && let Some((para, offset, text, _)) = want {
             let lines = self.flow_lines_arc();
             // The end of the composing text: the layout has it typed in.
             if let Some((page, _, y, h)) = self.caret_box(&lines, FlowPos::new(para, offset + text.chars().count())) {

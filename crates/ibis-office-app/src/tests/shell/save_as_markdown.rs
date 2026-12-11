@@ -163,7 +163,7 @@ fn failure_is_told() {
 }
 
 /// The source of another file of the same kind cannot place what the model has: its save is refused. The file saved over is not replaced (not by a blank document written with
-/// the model either: the .docx branch of `bytes_for_path` wrote that when the source refused), and the refusal comes back as the failure of the save.
+/// the model either: the .docx branch of the save's bytes (`ibis_doc_service::save_bytes`) wrote that when the source refused), and the refusal comes back as the failure of the save.
 fn refused_save_keeps_the_file(file: &str, other: &str) {
     let mut s = Scenario::open(file);
     s.size(1200., 900.);

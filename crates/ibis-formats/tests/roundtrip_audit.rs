@@ -49,7 +49,17 @@ fn what_is_not_understood_comes_through_an_edit() {
         let changed: Vec<&str> = before.names().filter(|n| before.read(n).ok() != after.read(n).ok()).collect();
         // Only the first slide, the content types and the properties are written again. `ppt/viewProps.xml` too, and only to get a `normalViewPr`
         // when the file has none: PowerPoint 365 makes it at every save, with nothing done to the notes pane (tasks/doc/m114-pptx-notes-pane-save.md, (c)).
-        let unexpected: Vec<&&str> = changed.iter().filter(|n| !(n.starts_with("ppt/slides/slide") && !n.contains("_rels") || **n == "[Content_Types].xml" || n.starts_with("docProps/") || **n == "ppt/viewProps.xml")).collect();
+        // A file with no `viewProps.xml` gets one (as above), and so its relationship in `ppt/_rels/presentation.xml.rels`: that is the only change allowed there
+        // (every relationship it had stays as it was, and the one added is the view properties').
+        let view_props_made = !before.contains("ppt/viewProps.xml") && after.contains("ppt/viewProps.xml");
+        let unexpected: Vec<&&str> = changed.iter().filter(|n| !(n.starts_with("ppt/slides/slide") && !n.contains("_rels") || **n == "[Content_Types].xml" || n.starts_with("docProps/") || **n == "ppt/viewProps.xml" || (view_props_made && **n == "ppt/_rels/presentation.xml.rels"))).collect();
+        if view_props_made && changed.contains(&"ppt/_rels/presentation.xml.rels") {
+            let had = String::from_utf8(before.read("ppt/_rels/presentation.xml.rels").unwrap().to_vec()).unwrap();
+            let now = String::from_utf8(after.read("ppt/_rels/presentation.xml.rels").unwrap().to_vec()).unwrap();
+            let kept = had.split("<Relationship ").skip(1).all(|r| now.contains(&format!("<Relationship {}", r.split("/>").next().unwrap())));
+            let added = now.split("<Relationship ").skip(1).filter(|r| !had.contains(&format!("<Relationship {}", r.split("/>").next().unwrap()))).count();
+            assert!(kept && added == 1 && now.contains("relationships/viewProps"), "{name}: the presentation's relationships changed beyond the added viewProps one: {now}");
+        }
         assert!(changed.contains(&"ppt/slides/slide1.xml"), "{name}: the slide of the moved shape is written again");
         assert!(unexpected.is_empty(), "{name}: parts changed that no edit touched: {unexpected:?}");
         if changed.contains(&"ppt/viewProps.xml") {

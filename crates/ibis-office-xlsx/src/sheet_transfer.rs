@@ -140,13 +140,13 @@ impl BaseEditor {
         cx.notify();
     }
 
-    fn sheet_transfer_cancel(&mut self, cx: &mut Context<Self>) {
+    fn sheet_transfer_cancel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.wb_mut().panels.sheet_transfer = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// OK: do what the dialog says.
-    pub(crate) fn confirm_sheet_transfer(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn confirm_sheet_transfer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let slide = self.current_slide;
         let Some(wb) = self.presentation().workbook.clone() else { return };
         let Some(at) = wb.sheets.iter().position(|s| s.slide == Some(slide)) else { return };
@@ -156,6 +156,7 @@ impl BaseEditor {
         let Some(target) = dest.editor.as_ref() else {
             // This workbook.
             self.wb_mut().panels.sheet_transfer = None;
+            self.close_dialog(window, cx);
             let mut commands = Vec::new();
             let new_slide = self.document.ids().new_slide_id();
             if copy {
@@ -227,6 +228,7 @@ impl BaseEditor {
         let from = (!copy).then(|| (cx.weak_entity(), slide));
         let pending = PendingSheet { source, content, name, index: before_pos, formulas, from };
         self.wb_mut().panels.sheet_transfer = None;
+        self.close_dialog(window, cx);
         target.update(cx, |t, cx| t.receive_sheet(pending, cx));
         // The destination's window comes forward (it may be asking about a name).
         let id = target.entity_id();
@@ -370,8 +372,8 @@ impl BaseEditor {
             .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("sheet-transfer-copy", text("xlsx.sheet-transfer.copy"), copy, false, cx.listener(move |e, _, _, cx| e.set_sheet_transfer_copy(!copy, cx)))]));
         body = body.children(crate::shell::chrome::panel_message(&message));
         let footer = crate::shell::chrome::action_bar()
-            .action(ActionDefinition::new("sheet-transfer-ok", text("shell.action.ok"), ActionButtonKind::Primary).on_click(cx.listener(|e, _, _, cx| e.confirm_sheet_transfer(cx))))
-            .action(ActionDefinition::new("sheet-transfer-cancel", text("_shell.cancel"), ActionButtonKind::Normal).on_click(cx.listener(|e, _, _, cx| e.sheet_transfer_cancel(cx))));
+            .action(ActionDefinition::new("sheet-transfer-ok", text("shell.action.ok"), ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.confirm_sheet_transfer(w, cx))))
+            .action(ActionDefinition::new("sheet-transfer-cancel", text("_shell.cancel"), ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.sheet_transfer_cancel(w, cx))));
         Some(SidebarPanel::with_footer(text("xlsx.sheet-transfer.title"), body.into_any_element(), footer))
     }
 }

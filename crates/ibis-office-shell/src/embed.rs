@@ -30,6 +30,50 @@ pub fn notify_open_failed(name: &str, error: &str) {
     let _ = (name, error);
 }
 
+/// What the embedding page is told as a document opens (GitHub issue #418): its first view is drawn, a part of it is read, all of it is read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LoadNotice {
+    /// `ibisoffice:rendered` (the host's `rendered`): the first frame with the document in it is drawn.
+    Rendered,
+    /// `ibisoffice:load-progress` (`loadProgress`): `done` of `total` parts (a workbook's sheets) are read.
+    Progress { done: usize, total: usize },
+    /// `ibisoffice:load-completed` (`loadCompleted`): all of the document is read.
+    Completed,
+}
+
+/// The embedding page (or the host) is told `notice` of the document `name` (its format `kind`: docx, xlsx, pptx...): one entrance for every
+/// format and every way a document opens (`BaseEditor::load`).
+pub fn notify_load(notice: LoadNotice, name: &str, kind: &str) {
+    #[cfg(target_arch = "wasm32")]
+    match notice {
+        LoadNotice::Rendered => load_notice_js("rendered", name, kind, 0, 0),
+        LoadNotice::Progress { done, total } => load_notice_js("progress", name, kind, done as u32, total as u32),
+        LoadNotice::Completed => load_notice_js("completed", name, kind, 0, 0),
+    }
+    // (No page to tell on the desktop: in the scenarios the last few are kept for them to read; the app keeps none.)
+    #[cfg(all(not(target_arch = "wasm32"), not(feature = "scenarios")))]
+    let _ = (notice, name, kind);
+    #[cfg(all(not(target_arch = "wasm32"), feature = "scenarios"))]
+    LOAD_NOTICES.with(|n| {
+        let mut n = n.borrow_mut();
+        if n.len() >= 64 {
+            n.remove(0);
+        }
+        n.push((notice, name.to_string(), kind.to_string()));
+    });
+}
+
+#[cfg(all(not(target_arch = "wasm32"), feature = "scenarios"))]
+thread_local! {
+    static LOAD_NOTICES: std::cell::RefCell<Vec<(LoadNotice, String, String)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The notices of `notify_load` made so far on this thread (the last 64; scenarios only), taken out.
+#[cfg(all(not(target_arch = "wasm32"), feature = "scenarios"))]
+pub fn take_load_notices() -> Vec<(LoadNotice, String, String)> {
+    LOAD_NOTICES.with(|n| std::mem::take(&mut *n.borrow_mut()))
+}
+
 #[cfg(test)]
 thread_local! {
     static OPEN_FAILURES: std::cell::RefCell<Vec<(String, String)>> = const { std::cell::RefCell::new(Vec::new()) };
@@ -146,6 +190,9 @@ extern "C" {
     /// Defined by `www/main.ts`: tells the embedding page that the document could not be opened (the name, the reason).
     #[wasm_bindgen(js_name = ibisOfficeOpenFailed)]
     fn open_failed_js(name: &str, error: &str);
+    /// Defined by `www/main.ts`: tells the embedding page (or the host) how far a document has opened (#418): `rendered`, `progress`, `completed`.
+    #[wasm_bindgen(js_name = ibisOfficeLoadNotice)]
+    fn load_notice_js(notice: &str, name: &str, kind: &str, done: u32, total: u32);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -162,8 +209,8 @@ impl BaseEditor {
     }
 
     /// Download only the content currently recognized from the read-only JTD.
-    pub(crate) fn export_jtd_docx(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.is_jtd_read_only() || self.jtd_gallery { return; }
+    pub(crate) fn export_foreign_docx(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.is_foreign_read_only() || self.jtd_gallery { return; }
         match ibis_jtd::export_docx(self.presentation()) {
             Ok(bytes) => {
                 let name = self.file_name.as_deref().unwrap_or("document.jtd");
@@ -179,13 +226,13 @@ impl BaseEditor {
     }
 
     /// Download the content currently recognized from the read-only JTD as HTML.
-    pub(crate) fn export_jtd_html(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.is_jtd_read_only() { return; }
+    pub(crate) fn export_foreign_html(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.is_foreign_read_only() { return; }
         match ibis_jtd::export_html(self.presentation()) {
             Ok(bytes) => {
                 let name = self.file_name.as_deref().unwrap_or("document.jtd");
                 let stem = name.rsplit_once('.').map_or(name, |(stem, _)| stem);
-                // Like every export (see `export_jtd_docx`).
+                // Like every export (see `export_foreign_docx`).
                 let done = crate::i18n::text("file.html-done").to_string();
                 if !self.browser_export_noted(format!("{stem}.html"), "text/html;charset=utf-8", bytes, Some(done.clone()), window, cx) {
                     self.set_status(done, cx);
@@ -198,16 +245,17 @@ impl BaseEditor {
     /// The download button: the document as it is now, in its own format, goes to the embedding page.
     pub(crate) fn embed_download(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_pending_edit(window, cx);
-        if let Some(bytes) = self.jtd_original.as_ref() {
+        if let Some(bytes) = self.foreign_original.as_ref() {
             embed_action_js("download", self.file_name.as_deref().unwrap_or(""), Some(bytes.to_vec()));
             return;
         }
-        let Some(source) = self.source.clone() else {
+        if self.source.is_none() {
             self.status = Some(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").into());
             return cx.notify();
-        };
-        match source.save(&self.presentation_for_save(), ibis_formats::SaveOptions::default()) {
-            Ok(bytes) => embed_action_js("download", self.file_name.as_deref().unwrap_or(""), Some(bytes)),
+        }
+        // What the file's name says, as every save writes it (`ibis_doc_service::save_bytes`).
+        match self.bytes_named(self.file_name.as_deref().unwrap_or("")) {
+            Ok(saved) => embed_action_js("download", self.file_name.as_deref().unwrap_or(""), Some(saved.bytes)),
             Err(err) => {
                 self.tell_save_failure(&err, cx);
             }

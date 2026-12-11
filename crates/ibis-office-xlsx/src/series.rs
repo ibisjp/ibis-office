@@ -171,7 +171,7 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn apply_series_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_series_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return;
         }
@@ -191,7 +191,8 @@ impl BaseEditor {
             };
             if along.len() <= 1 {
                 self.wb_mut().panels.series = None;
-                return cx.notify();
+                self.close_dialog(window, cx);
+                return;
             }
             let mut cells = Vec::new();
             for lane in lanes {
@@ -246,7 +247,8 @@ impl BaseEditor {
                 }
             }
             self.wb_mut().panels.series = None;
-            return cx.notify();
+            self.close_dialog(window, cx);
+            return;
         }
         if trend {
             let (Some(range), Some((_, sheet))) = (self.selected_range(), self.current_sheet()) else { return };
@@ -315,7 +317,8 @@ impl BaseEditor {
                 return self.series_message(crate::shell::i18n::format("edit.refused", &[("error", &err)]).into(), cx);
             }
             self.wb_mut().panels.series = None;
-            return cx.notify();
+            self.close_dialog(window, cx);
+            return;
         }
         let date1904 = self.presentation().workbook.as_ref().is_some_and(|w| w.date1904);
         let number = |e: &Entity<InputState>| -> Option<f64> {
@@ -384,7 +387,7 @@ impl BaseEditor {
             return self.series_message(crate::shell::i18n::format("edit.refused", &[("error", &err)]).into(), cx);
         }
         self.wb_mut().panels.series = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn series_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -451,16 +454,14 @@ impl BaseEditor {
             body = body.child(toggle("series-trend", p.trend, "_xlsx.trend", |p| p.trend = !p.trend));
             if !p.trend {
                 body = body
-                    .child(div().text_sm().child(text("fix.series.step-value")))
-                    .child(mark("step", crate::shell::chrome::text_field(&p.step).full_width().into_any_element()))
-                    .child(div().text_sm().child(text("fix.series.stop-value")))
-                    .child(mark("stop", crate::shell::chrome::text_field(&p.stop).full_width().into_any_element()));
+                    .child(crate::shell::chrome::control_row(text("fix.series.step-value"), mark("step", crate::shell::chrome::text_field(&p.step).full_width().into_any_element())))
+                    .child(crate::shell::chrome::control_row(text("fix.series.stop-value"), mark("stop", crate::shell::chrome::text_field(&p.stop).full_width().into_any_element())));
             }
         }
         body = body
             .children(crate::shell::chrome::panel_message(&p.message))
             ;
-        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("series-apply", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("OK")).on_click(cx.listener(|this, _, _, cx| this.apply_series_panel(cx)))))
+        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("series-apply", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("OK")).on_click(cx.listener(|this, _, window, cx| this.apply_series_panel(window, cx)))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer("fix.series.series", body.into_any_element(), panel_terminal_actions))
     }

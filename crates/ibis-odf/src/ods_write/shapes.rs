@@ -17,11 +17,21 @@ fn hex(rgb: ibis_doc_model::Rgb) -> String {
 fn style_xml(name: &str, fill: &Fill, stroke: Option<&Stroke>, text: Option<&TextBody>) -> String {
     let mut g = String::new();
     match fill {
-        Fill::Solid(c) => g.push_str(&format!(" draw:fill=\"solid\" draw:fill-color=\"{}\"", hex(c.rgb))),
+        Fill::Solid(c) => {
+            g.push_str(&format!(" draw:fill=\"solid\" draw:fill-color=\"{}\"", hex(c.rgb)));
+            if !c.alpha.is_opaque() {
+                g.push_str(&format!(" draw:opacity=\"{}\"", crate::odp_style::opacity_percent(c.alpha.ooxml())));
+            }
+        }
         _ => g.push_str(" draw:fill=\"none\""),
     }
     match stroke {
-        Some(s) => g.push_str(&format!(" draw:stroke=\"{}\" svg:stroke-width=\"{}\" svg:stroke-color=\"{}\"", if s.dashed { "dash" } else { "solid" }, cm(s.width.max(1)), hex(s.color.rgb))),
+        Some(s) => {
+            g.push_str(&format!(" draw:stroke=\"{}\" svg:stroke-width=\"{}\" svg:stroke-color=\"{}\"", if s.dashed { "dash" } else { "solid" }, cm(s.width.max(1)), hex(s.color.rgb)));
+            if !s.color.alpha.is_opaque() {
+                g.push_str(&format!(" svg:stroke-opacity=\"{}\"", crate::odp_style::opacity_percent(s.color.alpha.ooxml())));
+            }
+        }
         None => g.push_str(" draw:stroke=\"none\""),
     }
     let (mut para, mut t) = (String::new(), String::new());

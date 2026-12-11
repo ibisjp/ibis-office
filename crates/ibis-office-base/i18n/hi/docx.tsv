@@ -458,8 +458,10 @@ docx.context-menu.delete-column	कॉलम हटाएँ
 docx.paragraph-panel.align-indent	संरेखित करें & इंडेंट
 docx.cell-structure.merging-splitting-cells-can-t	इस दस्तावेज़ में सेल मर्ज या विभाजित करना सहेजा नहीं जा सकता: {error}
 docx.find.i-n	{n} में से {i}
-docx.find.n-results	{n} परिणाम
-docx.mod.n-characters	{n} वर्ण
+docx.find.n-results#one	{n} परिणाम
+docx.find.n-results#other	{n} परिणाम
+docx.mod.n-characters#one	{n} वर्ण
+docx.mod.n-characters#other	{n} वर्ण
 docx.style-panel.modify-style-name	शैली बदलें: {name}
 docx.help-panels.heading-n	शीर्षक {n}
 docx.toolbar.toc-n	विषय-सूची {n}
@@ -474,6 +476,19 @@ docx.toolbar.phonetic-guide	ध्वन्यात्मक गाइड…
 docx.ruby-panel.phonetic-guide	ध्वन्यात्मक गाइड
 docx.ruby-panel.ruby-text	रूबी टेक्स्ट
 docx.ruby-panel.remove-ruby	रूबी हटाएँ
+docx.ruby-panel.unify	ऑफ़सेट, आकार और फ़ॉन्ट पूरे दस्तावेज़ पर लागू करें
+docx.ruby-panel.offset	ऑफ़सेट
+docx.ruby-panel.font	फ़ॉन्ट
+docx.ruby-panel.size	आकार
+docx.ruby-panel.alignment	संरेखण
+docx.ruby-panel.align-center	मध्य
+docx.ruby-panel.align-distribute-1	वितरित 1
+docx.ruby-panel.align-distribute-2	वितरित 2
+docx.ruby-panel.align-left	बाएँ
+docx.ruby-panel.align-right	दाएँ
+docx.ruby-panel.align-right-vertical	दाएँ लंबवत
+docx.ruby-panel.split	विभाजित करें
+docx.ruby-panel.join	जोड़ें
 docx.ruby-panel.select-text-add-phonetic-guide	जिस टेक्स्ट में ध्वन्यात्मक गाइड जोड़नी है, उसे चुनें
 xlsx.table-to-range	सीमा में बदलें
 xlsx.conditional-menu	सशर्त फ़ॉर्मैटिंग
@@ -676,13 +691,6 @@ docx.picture.saturation.50	संतृप्ति 50%
 docx.picture.saturation.100	संतृप्ति 100% (सामान्य)
 docx.picture.saturation.200	संतृप्ति 200%
 docx.picture.saturation.300	संतृप्ति 300%
-docx.picture.transparency	चित्र पारदर्शिता
-docx.picture.transparency.0	पारदर्शिता 0% (अपारदर्शी)
-docx.picture.transparency.15	पारदर्शिता 15%
-docx.picture.transparency.30	पारदर्शिता 30%
-docx.picture.transparency.50	पारदर्शिता 50%
-docx.picture.transparency.65	पारदर्शिता 65%
-docx.picture.transparency.80	पारदर्शिता 80%
 docx.picture.soft-edge	नरम किनारे
 docx.picture.soft-edge.none	कोई नहीं
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1170,8 @@ docx.merge-panel.there-no-recipient-list	कोई प्राप्तकर�
 docx.merge-panel.there-no-document	कोई दस्तावेज़ नहीं है
 docx.merge-panel.mail-merge	मेल मर्ज
 docx.mail-merge	मेल मर्ज…
-merge.done	{n} प्राप्तकर्ताओं के परिणाम सहेजे गए
+merge.done#one	{n} प्राप्तकर्ता के परिणाम सहेजे गए
+merge.done#other	{n} प्राप्तकर्ताओं के परिणाम सहेजे गए
 docx.picture-panel.picture-corrections	चित्र सुधार
 docx.picture-panel.brightness-10-percent	चमक −10%
 docx.picture-panel.brightness-plus-10-percent	चमक +10%
@@ -1214,7 +1223,7 @@ _docx.moved-to-item-name-idx	{item_name} {idx} पर ले जाया गय
 _docx.moved-to-bookmark-name	बुकमार्क "{name}" पर ले जाया गया
 _docx.picture-n	चित्र {n}
 _docx.heading-level	शीर्षक {level}
-_docx.table-rows-rows-columns-columns	तालिका ({rows} पंक्तियाँ × {columns} कॉलम)
+_docx.table-rows-rows-columns-columns	तालिका ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	मर्ज किया परिणाम {n}
 _docx.style-st	शैली: {st}
@@ -1233,7 +1242,7 @@ _docx.form-item-2	आइटम 2
 _docx.form-item-3	आइटम 3
 _docx.heading-level-skipped-from-prev-to-curr-title	{prev} से {curr} तक शीर्षक स्तर छोड़ा गया ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	अस्पष्ट लिंक टेक्स्ट ("{text}")। ऐसा टेक्स्ट लिखें जो बताए कि लिंक कहाँ जाता है।
-_docx.check-results-errors-errors-warnings-warnings-no	जाँच परिणाम: {errors} त्रुटियाँ, {warnings} चेतावनियाँ, {notices} संकेत
+_docx.check-results-errors-errors-warnings-warnings-no	जाँच परिणाम: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	प्रतीक
 _docx.no-index-entries-found	कोई सूचकांक प्रविष्टि नहीं मिली।
 _docx.hyphen	हाइफ़न
@@ -1281,7 +1290,8 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	परिवर्तन 
 _docx.enter-a-field-code	फ़ील्ड कोड लिखें।
 _docx.caption-text	कैप्शन टेक्स्ट
 _docx.caption-text-2	कैप्शन टेक्स्ट
-_docx.count-results	{count} परिणाम
+_docx.count-results#one	{count} परिणाम
+_docx.count-results#other	{count} परिणाम
 _docx.in-line-with-text	पाठ के साथ पंक्ति में
 _docx.tab-stop-position-pt	टैब स्टॉप की स्थिति
 _docx.distribute-horizontally	क्षैतिज वितरित करें
@@ -1412,8 +1422,10 @@ docx.merge-panel.range-current	वर्तमान प्राप्तकर
 docx.merge-panel.range-from-to	से - तक
 docx.merge-panel.print-from	से
 docx.merge-panel.print-to	तक
-docx.merge.printed-count	{n} मर्ज किए दस्तावेज़ छापे गए
-docx.merge.exported-pdf-count	{n} मर्ज किए दस्तावेज़ PDF में निर्यात किए गए
+docx.merge.printed-count#one	{n} मर्ज किया दस्तावेज़ छापा गया
+docx.merge.printed-count#other	{n} मर्ज किए दस्तावेज़ छापे गए
+docx.merge.exported-pdf-count#one	{n} मर्ज किया दस्तावेज़ PDF में निर्यात किया गया
+docx.merge.exported-pdf-count#other	{n} मर्ज किए दस्तावेज़ PDF में निर्यात किए गए
 docx.merge.print-failed	मर्ज किए दस्तावेज़ छापने में विफल: {error}
 docx.merge.pdf-failed	मर्ज किया PDF निर्यात करने में विफल: {error}
 docx.merge.printing	मर्ज किए दस्तावेज़ संसाधित हो रहे हैं…
@@ -1470,7 +1482,8 @@ docx.compress.print-220-ppi	प्रिंट (220 ppi)
 docx.compress.web-150-ppi	वेब (150 ppi)
 docx.compress.email-96-ppi	ई-मेल (96 ppi)
 docx.compress.no-smaller	कोई चित्र छोटा नहीं किया जा सकता
-docx.compress.compressed-n	{n} चित्र संपीड़ित किए गए ({before} KB → {after} KB)
+docx.compress.compressed-n#one	{n} चित्र संपीड़ित किया गया ({before} KB → {after} KB)
+docx.compress.compressed-n#other	{n} चित्र संपीड़ित किए गए ({before} KB → {after} KB)
 docx.options.image-quality	इमेज आकार और गुणवत्ता…
 docx.options.image-quality.heading	इमेज आकार और गुणवत्ता
 docx.options.image.do-not-compress	फ़ाइल में इमेज संपीड़ित न करें
@@ -1538,8 +1551,9 @@ docx.merge-panel.check-errors	त्रुटियों की जाँच �
 docx.merge-panel.error-check.no-recipients	कोई प्राप्तकर्ता सूची लोड नहीं है।
 docx.merge-panel.error-check.no-fields	दस्तावेज़ में कोई मर्ज फ़ील्ड नहीं मिला।
 docx.merge-panel.error-check.missing-fields	प्राप्तकर्ता सूची में ये फ़ील्ड नहीं मिले: {fields}
-docx.merge-panel.error-check.empty-records	{count} खाली रिकॉर्ड मिले।
-docx.merge-panel.error-check.passed	मेल मर्ज में कोई त्रुटि नहीं मिली ({count} रिकॉर्ड, {field_count} फ़ील्ड)।
+docx.merge-panel.error-check.empty-records#one	{count} खाली रिकॉर्ड मिला।
+docx.merge-panel.error-check.empty-records#other	{count} खाली रिकॉर्ड मिले।
+docx.merge-panel.error-check.passed	मेल मर्ज में कोई त्रुटि नहीं मिली ({count}, {field_count})।
 docx.picture.artistic-effects	कलात्मक प्रभाव
 docx.picture.artistic-effects.applied	कलात्मक प्रभाव लागू किया गया।
 docx.picture.artistic-effects.none	कोई नहीं
@@ -1634,8 +1648,10 @@ docx.reference.insert-citation	उद्धरण सम्मिलित क�
 docx.reference.bibliography	संदर्भ सूची
 docx.reference.bibliography.update	संदर्भ सूची अद्यतन करें
 docx.reference.citation.inserted	उद्धरण "{tag}" सम्मिलित किया गया।
-docx.reference.bibliography.inserted	संदर्भ सूची सम्मिलित की गई ({count} प्रविष्टियाँ)।
-docx.reference.bibliography.updated	संदर्भ सूची अद्यतन की गई ({count} प्रविष्टियाँ)।
+docx.reference.bibliography.inserted#one	संदर्भ सूची सम्मिलित की गई ({count} प्रविष्टि)।
+docx.reference.bibliography.inserted#other	संदर्भ सूची सम्मिलित की गई ({count} प्रविष्टियाँ)।
+docx.reference.bibliography.updated#one	संदर्भ सूची अद्यतन की गई ({count} प्रविष्टि)।
+docx.reference.bibliography.updated#other	संदर्भ सूची अद्यतन की गई ({count} प्रविष्टियाँ)।
 docx.reference.bibliography.heading	संदर्भ सूची
 docx.reference.bibliography.no-citations	वर्तमान दस्तावेज़ में कोई स्रोत नहीं है।
 docx.reference.citation.default-tag	स्रोत
@@ -1796,9 +1812,12 @@ _docx.company-value	कंपनी: {value}
 _docx.last-modified-by-value	अंतिम बार संशोधित करने वाला: {value}
 _docx.custom-properties-count	कस्टम गुण ({count})
 _docx.found-details	मिला: {details}
-_docx.count-comments-found	{count} टिप्पणियाँ मिलीं
-_docx.count-revisions-found	{count} ट्रैक किए गए परिवर्तन मिले
-_docx.count-headers-footers-found	{count} हेडर और फ़ुटर मिले
+_docx.count-comments-found#one	{count} टिप्पणी मिली
+_docx.count-comments-found#other	{count} टिप्पणियाँ मिलीं
+_docx.count-revisions-found#one	{count} ट्रैक किया गया परिवर्तन मिला
+_docx.count-revisions-found#other	{count} ट्रैक किए गए परिवर्तन मिले
+_docx.count-headers-footers-found#one	{count} हेडर या फ़ुटर मिला
+_docx.count-headers-footers-found#other	{count} हेडर और फ़ुटर मिले
 _docx.count-hidden-text-found	{count} छिपे टेक्स्ट अंश मिले
 _docx.items	आइटम
 _docx.para-item	अनुच्छेद {para}
@@ -1831,13 +1850,15 @@ docx.print-panel.nup.8	प्रति शीट 8 पृष्ठ
 docx.print-panel.nup.16	प्रति शीट 16 पृष्ठ
 docx.print-panel.page-border	पृष्ठ बॉर्डर बनाएँ
 docx.print-panel.section.options	छपाई विकल्प
-docx.print-panel.summary	{total} में से {pages} पृष्ठ ({copies} प्रतियाँ)
+docx.print-panel.summary#one	{total} में से {pages} पृष्ठ ({copies})
+docx.print-panel.summary#other	{total} में से {pages} पृष्ठ ({copies})
 docx.print-panel.print	छापें
 docx.print-panel.no-pages-selected	छापने के लिए कोई पृष्ठ नहीं चुना गया।
 docx.print-panel.invalid-range-token	अमान्य पृष्ठ विनिर्देश: '{token}'
 docx.print-panel.section-not-found	निर्दिष्ट अनुभाग नहीं मिला: '{section}'
 docx.print-panel.page-in-section-not-found	अनुभाग {section} में पृष्ठ {page} नहीं मिला
-docx.print-panel.page-out-of-range	निर्दिष्ट पृष्ठ {page} सीमा से बाहर है (कुल {total} पृष्ठ)
+docx.print-panel.page-out-of-range#one	निर्दिष्ट पृष्ठ {page} सीमा से बाहर है (कुल {total} पृष्ठ)
+docx.print-panel.page-out-of-range#other	निर्दिष्ट पृष्ठ {page} सीमा से बाहर है (कुल {total} पृष्ठ)
 docx.reference.source-manager	स्रोत प्रबंधक…
 docx.source-manager.title	स्रोत प्रबंधक
 docx.source-manager.master-list	मास्टर सूची
@@ -2016,19 +2037,6 @@ docx.design.themes.slice	स्लाइस
 docx.design.themes.customize	थीम रंग और फ़ॉन्ट संपादित करें…
 docx.design.themes.applied	"{name}" थीम लागू की गई
 docx.design.theme-colors	रंग
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	ग्रेस्केल
-docx.design.theme-colors.blue_warm	नीला गर्म
-docx.design.theme-colors.blue	नीला
-docx.design.theme-colors.blue_green	नीला हरा
-docx.design.theme-colors.green	हरा
-docx.design.theme-colors.orange	नारंगी
-docx.design.theme-colors.red_orange	लाल नारंगी
-docx.design.theme-colors.violet	बैंगनी
-docx.design.theme-colors.aspect	एस्पेक्ट
-docx.design.theme-colors.median	मीडियन
 docx.design.theme-colors.customize	रंग अनुकूलित करें…
 docx.design.theme-colors.applied	"{name}" थीम रंग लागू किए गए
 docx.design.theme-colors.custom-applied	कस्टम थीम रंग और फ़ॉन्ट लागू किए गए
@@ -2084,7 +2092,8 @@ docx.ink.erase-all	सारा इंक मिटाएँ
 docx.ink.status.drawn	इंक स्ट्रोक जोड़ा गया
 docx.ink.status.converted-shape	इंक को आकार में बदला गया
 docx.ink.status.erased	इंक मिटाया गया
-docx.ink.status.selected-count	{count} इंक स्ट्रोक चुने गए
+docx.ink.status.selected-count#one	{count} इंक स्ट्रोक चुना गया
+docx.ink.status.selected-count#other	{count} इंक स्ट्रोक चुने गए
 docx.ink.status.gesture-delete	इशारा: स्ट्राइकथ्रू से टेक्स्ट हटाया गया
 docx.ink.status.gesture-select	इशारा: गोले से टेक्स्ट चुना गया
 docx.ink.status.gesture-highlight	इशारा: टेक्स्ट हाइलाइट किया गया
@@ -2173,7 +2182,8 @@ docx.source-manager.saved-current	"{tag}" वर्तमान दस्ता�
 docx.source-manager.citation-inserted	उद्धरण "{tag}" सम्मिलित किया गया।
 docx.list-style.default-name	कस्टम सूची
 docx.print-panel.range.no-selection	कोई चयन नहीं
-docx.print-panel.pages-of-total	{total} पृष्ठों में से
+docx.print-panel.pages-of-total#one	{total} पृष्ठ में से
+docx.print-panel.pages-of-total#other	{total} पृष्ठों में से
 docx.template.parse-error	पार्स त्रुटि: {error}
 docx.template.no-word-data	टेम्पलेट में Word दस्तावेज़ का डेटा नहीं है।
 docx.template.no-document	कोई दस्तावेज़ खुला नहीं है।
@@ -2211,7 +2221,8 @@ merge.flow.formats	फ़ॉर्मैट: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	प्राप्तकर्ता सूची + यह दस्तावेज़ → व्यक्तिगत पत्र
 merge.flow.edit-recipients	प्राप्तकर्ता संपादित करें…
 merge.flow.count	{n} चयनित / कुल {total}
-merge.flow.target-count	{n} प्राप्तकर्ता चुने गए
+merge.flow.target-count#one	{n} प्राप्तकर्ता चुना गया
+merge.flow.target-count#other	{n} प्राप्तकर्ता चुने गए
 merge.flow.new-list	प्राप्तकर्ता सूची बनाएँ…
 merge.flow.name	नाम
 merge.flow.company	कंपनी
@@ -2267,13 +2278,15 @@ merge.flow.filter-value	मिलाने वाला मान
 merge.review.fields-list	सम्मिलित करने वाले मर्ज फ़ील्ड
 merge.review.row-number	प्राप्तकर्ता {n}
 merge.review.no-issues	कोई मर्ज फ़ील्ड समस्या नहीं मिली।
-merge.review.issue-count	{n} आइटम जाँच माँगते हैं
+merge.review.issue-count#one	{n} आइटम जाँच माँगता है
+merge.review.issue-count#other	{n} आइटम जाँच माँगते हैं
 merge.review.empty-field	{name}: {field} खाली है
 merge.review.missing-field	फ़ील्ड “{field}” प्राप्तकर्ता सूची में नहीं है
 merge.review.more-issues	और खाली फ़ील्ड बचे हैं। प्राप्तकर्ता सूची जाँचें।
 merge.review.continue-empty	खाली फ़ील्ड के साथ आउटपुट करें
 merge.review.fix-missing	दस्तावेज़ देखने और फ़ील्ड या प्राप्तकर्ता सूची सुधारने के लिए कोई आइटम चुनें।
-merge.review.actual-output	यह आउटपुट: {n} प्राप्तकर्ता
+merge.review.actual-output#one	यह आउटपुट: {n} प्राप्तकर्ता
+merge.review.actual-output#other	यह आउटपुट: {n} प्राप्तकर्ता
 merge.review.more-recipients	और {n} अन्य
 merge.review.invalid-range	चुनी गई प्राप्तकर्ता सूची के भीतर मान्य आरंभ और अंत स्थिति लिखें।
 merge.review.output-range	आउटपुट के प्राप्तकर्ता (लक्ष्य सूची में स्थितियाँ)
@@ -2371,7 +2384,12 @@ docx.view.marks.optional-hyphens	वैकल्पिक हाइफ़न
 docx.view.marks.anchors	ऑब्जेक्ट एंकर
 docx.page-setup.tab-other	लेआउट
 docx.page-setup.columns	कॉलम
-docx.page-setup.columns-unit	कॉलम
+docx.page-setup.columns-n#one	{n} कॉलम
+docx.page-setup.columns-n#other	{n} कॉलम
+docx.page-setup.chars-unit#one	वर्ण
+docx.page-setup.chars-unit#other	वर्ण
+docx.page-setup.lines-unit#one	पंक्ति
+docx.page-setup.lines-unit#other	पंक्तियाँ
 docx.page-setup.grid-spec	ग्रिड
 docx.page-setup.grid-default	कोई ग्रिड नहीं
 docx.page-setup.grid-lines	केवल पंक्ति ग्रिड निर्दिष्ट करें
@@ -2408,10 +2426,28 @@ docx.style-panel.theme-body-latin	+मुख्य टेक्स्ट
 docx.style-panel.theme-heading-latin	+शीर्षक
 docx.style-panel.theme-body-east-asian	+मुख्य टेक्स्ट (एशियाई)
 docx.style-panel.theme-heading-east-asian	+शीर्षक (एशियाई)
-docx.odt-unkept.headers	हेडर और फ़ूटर
-docx.odt-unkept.notes	फ़ुटनोट और एंडनोट
-docx.odt-unkept.comments	टिप्पणियाँ
 docx.odt-unkept.shapes	आकृतियाँ और टेक्स्ट बॉक्स
-docx.odt-unkept.layout	पृष्ठ सेटअप, अनुच्छेद इंडेंट और अंतर, क्रमांकन, तालिका की सीमाएँ और चौड़ाई
-docx.odt-unkept.controls	फ़ॉर्म और सामग्री नियंत्रण (चेक बॉक्स, ड्रॉप-डाउन सूचियाँ आदि; जो वे दिखाते हैं वह पाठ के रूप में रहता है)
-docx.odt-unkept.table-styles	तालिका शैलियाँ (शीर्ष पंक्तियों और पट्टियों का स्वरूप; तालिकाएँ अपना रूप बनाए रखती हैं)
+docx.odt-unkept.row-lines	तालिका की पंक्तियों के भीतर खींची गई रेखाएँ (Ichitaro दस्तावेज़ों से)
+docx.odt-unkept.format-changes	अनुच्छेद, तालिका और पृष्ठ स्वरूपण के ट्रैक किए गए परिवर्तन
+docx.print.comment-balloon	टिप्पणी की गई [{mark}]:
+docx.show-borders-and-shading	बॉर्डर और छायांकन…
+docx.borders-shading.title	बॉर्डर और छायांकन
+docx.borders-shading.setting	सेटिंग
+docx.borders-shading.box	बॉक्स
+docx.borders-shading.all	सभी
+docx.borders-shading.grid	ग्रिड
+docx.borders-shading.custom	कस्टम
+docx.borders-shading.edges	बॉर्डर
+docx.borders-shading.inside-horizontal	अंदर का क्षैतिज बॉर्डर
+docx.borders-shading.inside-vertical	अंदर का लंबवत बॉर्डर
+docx.borders-shading.style	शैली
+docx.borders-shading.width	चौड़ाई
+docx.borders-shading.color	रंग
+docx.borders-shading.shading	भराव
+docx.borders-shading.no-color	कोई रंग नहीं
+docx.borders-shading.apply-to	इस पर लागू करें
+docx.borders-shading.cell	सेल
+docx.borders-shading.table	तालिका
+docx.borders-shading.paragraph	अनुच्छेद
+docx.ruby-panel.help-mouse	पूर्वावलोकन में आधार पाठ चुनें और राइट-क्लिक से जोड़ें। लाल ऊर्ध्वाधर रेखा दिखने पर राइट-क्लिक से विभाजित करें।
+docx.ruby-panel.help-touch	पूर्वावलोकन में आधार पाठ चुनें और देर तक दबाने से जोड़ें। लाल ऊर्ध्वाधर रेखा दिखने पर देर तक दबाने से विभाजित करें।

@@ -70,8 +70,13 @@ pub fn register_hooks() {
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         crate::ai_backend::register();
         crate::shell::document_release::register(crate::docx::flow_layout::forget_document);
+        // The values of the typefaces Office ships, for what the formats measure where this PC has not the typeface or GDI is not there: the rows, and the digit the columns count in (GitHub issue #364).
+        ibis_office_render::font_metrics::install_missing_face_metrics();
         // How a CSV or TSV is read as a table (K0149): the setting `xlsx.csv.excel-compat`, off until the user turns it on (the libraries below ask here).
         ibis_calc::input::set_csv_excel_compat_source(crate::shell::settings_dialog::csv_excel_compat);
+        // A PDF pasted as a picture is read by the interpreter every PDF of the app goes through (#362 T54).
+        #[cfg(headless_export)]
+        crate::shell::pdf_picture::register(ibis_office_pdf::svg::picture_svg);
         ibis_office_render::shape_view::format_hooks::register(ibis_office_render::shape_view::format_hooks::Hooks {
             sheet_element,
             page_element,

@@ -1,0 +1,1009 @@
+book	page	x0	y0	x1	y1	excel_x	excel_y	sheet	face	size	angle	vertical	align
+angles	1	51.05	142.22	93.92	168.23	72.23	155.36	angles	ＭＳ 明朝	8	15	bottom	general
+angles	1	144.91	142.22	187.78	168.23	166.09	155.36	angles	ＭＳ 明朝	8	15	bottom	left
+angles	1	267.22	142.22	310.09	168.23	288.40	155.36	angles	ＭＳ 明朝	8	15	bottom	center
+angles	1	389.64	142.22	432.51	168.23	410.76	155.36	angles	ＭＳ 明朝	8	15	bottom	right
+angles	1	51.09	225.63	92.84	258.60	71.43	242.43	angles	ＭＳ 明朝	8	30	bottom	general
+angles	1	144.93	225.63	186.67	258.60	165.27	242.43	angles	ＭＳ 明朝	8	30	bottom	left
+angles	1	267.84	225.63	309.58	258.60	288.18	242.43	angles	ＭＳ 明朝	8	30	bottom	center
+angles	1	390.74	225.63	432.48	258.60	411.08	242.43	angles	ＭＳ 明朝	8	30	bottom	right
+angles	1	51.10	310.78	89.37	349.05	69.94	330.46	angles	ＭＳ 明朝	8	45	bottom	general
+angles	1	144.94	310.78	183.21	349.05	163.78	330.46	angles	ＭＳ 明朝	8	45	bottom	left
+angles	1	269.41	310.78	307.68	349.05	288.13	330.46	angles	ＭＳ 明朝	8	45	bottom	center
+angles	1	393.99	310.78	432.26	349.05	412.77	330.46	angles	ＭＳ 明朝	8	45	bottom	right
+angles	1	51.20	397.55	84.17	439.30	67.52	418.79	angles	ＭＳ 明朝	8	60	bottom	general
+angles	1	145.04	397.55	178.01	439.30	161.36	418.79	angles	ＭＳ 明朝	8	60	bottom	left
+angles	1	272.15	397.55	305.12	439.30	288.47	418.79	angles	ＭＳ 明朝	8	60	bottom	center
+angles	1	399.37	397.55	432.34	439.30	415.63	418.79	angles	ＭＳ 明朝	8	60	bottom	right
+angles	1	51.11	487.02	77.13	529.88	64.25	508.68	angles	ＭＳ 明朝	8	75	bottom	general
+angles	1	144.95	487.02	170.96	529.88	158.09	508.68	angles	ＭＳ 明朝	8	75	bottom	left
+angles	1	275.54	487.02	301.55	529.88	288.56	508.68	angles	ＭＳ 明朝	8	75	bottom	center
+angles	1	406.24	487.02	432.25	529.88	419.32	508.68	angles	ＭＳ 明朝	8	75	bottom	right
+angles	1	132.95	578.27	148.03	620.43	142.13	599.45	angles	ＭＳ 明朝	8	90	bottom	general
+angles	1	148.03	578.27	163.11	620.43	154.21	599.45	angles	ＭＳ 明朝	8	90	bottom	left
+angles	1	279.74	578.27	297.78	620.43	288.80	599.45	angles	ＭＳ 明朝	8	90	bottom	center
+angles	1	414.52	578.27	432.56	620.43	423.70	599.45	angles	ＭＳ 明朝	8	90	bottom	right
+angles	1	108.13	685.75	147.98	711.76	129.43	698.83	angles	ＭＳ 明朝	8	105	bottom	general
+angles	1	147.98	685.75	187.83	711.76	166.28	698.83	angles	ＭＳ 明朝	8	105	bottom	left
+angles	1	267.28	685.75	310.14	711.76	288.58	698.83	angles	ＭＳ 明朝	8	105	bottom	center
+angles	1	389.70	685.75	432.56	711.76	411.06	698.83	angles	ＭＳ 明朝	8	105	bottom	right
+angles	2	109.17	134.72	147.93	167.69	129.81	151.04	angles	ＭＳ 明朝	8	120	bottom	general
+angles	2	147.93	134.72	186.68	167.69	165.57	151.04	angles	ＭＳ 明朝	8	120	bottom	left
+angles	2	267.84	134.72	309.59	167.69	288.36	151.04	angles	ＭＳ 明朝	8	120	bottom	center
+angles	2	390.74	134.72	432.49	167.69	411.38	151.04	angles	ＭＳ 明朝	8	120	bottom	right
+angles	2	112.30	219.58	147.69	257.85	131.08	238.42	angles	ＭＳ 明朝	8	135	bottom	general
+angles	2	147.69	219.58	183.09	257.85	163.59	238.42	angles	ＭＳ 明朝	8	135	bottom	left
+angles	2	269.29	219.58	307.56	257.85	287.95	238.42	angles	ＭＳ 明朝	8	135	bottom	center
+angles	2	393.87	219.58	432.14	257.85	412.59	238.42	angles	ＭＳ 明朝	8	135	bottom	right
+angles	2	117.52	306.48	147.62	348.22	133.72	326.82	angles	ＭＳ 明朝	8	150	bottom	general
+angles	2	147.62	306.48	177.73	348.22	160.94	326.82	angles	ＭＳ 明朝	8	150	bottom	left
+angles	2	271.87	306.48	304.84	348.22	288.07	326.82	angles	ＭＳ 明朝	8	150	bottom	center
+angles	2	399.09	306.48	432.06	348.22	415.35	326.82	angles	ＭＳ 明朝	8	150	bottom	right
+angles	2	124.48	395.62	147.63	438.49	137.44	416.80	angles	ＭＳ 明朝	8	165	bottom	general
+angles	2	147.63	395.62	170.78	438.49	157.71	416.80	angles	ＭＳ 明朝	8	165	bottom	left
+angles	2	275.35	395.62	301.37	438.49	288.31	416.80	angles	ＭＳ 明朝	8	165	bottom	center
+angles	2	406.05	395.62	432.07	438.49	419.07	416.80	angles	ＭＳ 明朝	8	165	bottom	right
+angles	2	50.87	487.19	68.91	529.35	59.93	508.49	angles	ＭＳ 明朝	8	180	bottom	general
+angles	2	144.73	487.19	162.77	529.35	153.67	508.49	angles	ＭＳ 明朝	8	180	bottom	left
+angles	2	279.40	487.19	297.44	529.35	288.34	508.49	angles	ＭＳ 明朝	8	180	bottom	center
+angles	2	414.18	487.19	432.22	529.35	423.24	508.49	angles	ＭＳ 明朝	8	180	bottom	right
+angles	2	51.21	590.15	104.68	621.27	77.55	605.93	angles	ＭＳ 明朝	10.5	15	bottom	general
+angles	2	145.07	590.15	198.54	621.27	171.47	605.93	angles	ＭＳ 明朝	10.5	15	bottom	left
+angles	2	262.22	590.15	315.69	621.27	288.50	605.93	angles	ＭＳ 明朝	10.5	15	bottom	center
+angles	2	379.48	590.15	432.95	621.27	405.82	605.93	angles	ＭＳ 明朝	10.5	15	bottom	right
+angles	2	51.33	671.28	103.13	711.51	76.53	691.80	angles	ＭＳ 明朝	10.5	30	bottom	general
+angles	2	145.16	671.28	196.96	711.51	170.36	691.80	angles	ＭＳ 明朝	10.5	30	bottom	left
+angles	2	263.03	671.28	314.83	711.51	288.29	691.80	angles	ＭＳ 明朝	10.5	30	bottom	center
+angles	2	380.89	671.28	432.69	711.51	406.09	691.80	angles	ＭＳ 明朝	10.5	30	bottom	right
+angles	3	51.37	120.36	98.60	167.59	74.47	144.66	angles	ＭＳ 明朝	10.5	45	bottom	general
+angles	3	145.21	120.36	192.44	167.59	168.31	144.66	angles	ＭＳ 明朝	10.5	45	bottom	left
+angles	3	265.24	120.36	312.47	167.59	288.34	144.66	angles	ＭＳ 明朝	10.5	45	bottom	center
+angles	3	385.26	120.36	432.49	167.59	408.42	144.66	angles	ＭＳ 明朝	10.5	45	bottom	right
+angles	3	51.37	206.27	91.49	257.88	71.11	232.61	angles	ＭＳ 明朝	10.5	60	bottom	general
+angles	3	145.20	206.27	185.33	257.88	164.94	232.61	angles	ＭＳ 明朝	10.5	60	bottom	left
+angles	3	268.59	206.27	308.72	257.88	288.33	232.61	angles	ＭＳ 明朝	10.5	60	bottom	center
+angles	3	392.09	206.27	432.22	257.88	411.89	232.61	angles	ＭＳ 明朝	10.5	60	bottom	right
+angles	3	51.42	294.81	82.54	348.28	66.96	321.75	angles	ＭＳ 明朝	10.5	75	bottom	general
+angles	3	145.26	294.81	176.37	348.28	160.80	321.75	angles	ＭＳ 明朝	10.5	75	bottom	left
+angles	3	273.21	294.81	304.32	348.28	288.81	321.75	angles	ＭＳ 明朝	10.5	75	bottom	center
+angles	3	401.15	294.81	432.26	348.28	416.81	321.75	angles	ＭＳ 明朝	10.5	75	bottom	right
+angles	3	130.19	386.73	148.03	438.97	140.63	412.83	angles	ＭＳ 明朝	10.5	90	bottom	general
+angles	3	148.03	386.73	165.87	438.97	155.71	412.83	angles	ＭＳ 明朝	10.5	90	bottom	left
+angles	3	278.54	386.73	299.10	438.97	288.86	412.83	angles	ＭＳ 明朝	10.5	90	bottom	center
+angles	3	411.76	386.73	432.32	438.97	422.20	412.83	angles	ＭＳ 明朝	10.5	90	bottom	right
+angles	3	98.07	499.55	148.39	530.66	124.71	515.21	angles	ＭＳ 明朝	10.5	105	bottom	general
+angles	3	148.39	499.55	198.70	530.66	171.91	515.21	angles	ＭＳ 明朝	10.5	105	bottom	left
+angles	3	262.38	499.55	315.85	530.66	289.02	515.21	angles	ＭＳ 明朝	10.5	105	bottom	center
+angles	3	379.64	499.55	433.11	530.66	406.34	515.21	angles	ＭＳ 明朝	10.5	105	bottom	right
+angles	3	99.28	580.61	148.09	620.84	124.78	600.47	angles	ＭＳ 明朝	10.5	120	bottom	general
+angles	3	148.09	580.61	196.91	620.84	170.59	600.47	angles	ＭＳ 明朝	10.5	120	bottom	left
+angles	3	262.99	580.61	314.78	620.84	288.55	600.47	angles	ＭＳ 明朝	10.5	120	bottom	center
+angles	3	380.85	580.61	432.64	620.84	406.47	600.47	angles	ＭＳ 明朝	10.5	120	bottom	right
+angles	3	103.53	663.93	147.90	711.16	126.63	687.15	angles	ＭＳ 明朝	10.5	135	bottom	general
+angles	3	147.90	663.93	192.28	711.16	168.12	687.15	angles	ＭＳ 明朝	10.5	135	bottom	left
+angles	3	265.08	663.93	312.31	711.16	288.18	687.15	angles	ＭＳ 明朝	10.5	135	bottom	center
+angles	3	385.10	663.93	432.33	711.16	408.14	687.15	angles	ＭＳ 明朝	10.5	135	bottom	right
+angles	4	110.37	115.40	147.77	167.02	130.11	140.54	angles	ＭＳ 明朝	10.5	150	bottom	general
+angles	4	147.77	115.40	185.17	167.02	164.75	140.54	angles	ＭＳ 明朝	10.5	150	bottom	left
+angles	4	268.44	115.40	308.56	167.02	288.06	140.54	angles	ＭＳ 明朝	10.5	150	bottom	center
+angles	4	391.94	115.40	432.06	167.02	411.62	140.54	angles	ＭＳ 明朝	10.5	150	bottom	right
+angles	4	119.34	204.11	147.74	257.58	134.82	230.51	angles	ＭＳ 明朝	10.5	165	bottom	general
+angles	4	147.74	204.11	176.14	257.58	160.46	230.51	angles	ＭＳ 明朝	10.5	165	bottom	left
+angles	4	272.97	204.11	304.09	257.58	288.51	230.51	angles	ＭＳ 明朝	10.5	165	bottom	center
+angles	4	400.91	204.11	432.03	257.58	416.51	230.51	angles	ＭＳ 明朝	10.5	165	bottom	right
+angles	4	51.11	296.13	71.67	348.37	61.43	322.35	angles	ＭＳ 明朝	10.5	180	bottom	general
+angles	4	144.97	296.13	165.53	348.37	155.17	322.35	angles	ＭＳ 明朝	10.5	180	bottom	left
+angles	4	278.20	296.13	298.76	348.37	288.40	322.35	angles	ＭＳ 明朝	10.5	180	bottom	center
+angles	4	411.42	296.13	431.98	348.37	421.74	322.35	angles	ＭＳ 明朝	10.5	180	bottom	right
+angles	4	51.78	402.06	119.25	440.04	84.96	421.26	angles	ＭＳ 明朝	14	15	bottom	general
+angles	4	145.62	402.06	213.08	440.04	178.80	421.26	angles	ＭＳ 明朝	14	15	bottom	left
+angles	4	254.85	402.06	322.31	440.04	288.03	421.26	angles	ＭＳ 明朝	14	15	bottom	center
+angles	4	364.19	402.06	431.65	440.04	397.43	421.26	angles	ＭＳ 明朝	14	15	bottom	right
+angles	4	51.87	480.24	117.09	530.22	83.43	505.86	angles	ＭＳ 明朝	14	30	bottom	general
+angles	4	145.71	480.24	210.93	530.22	177.27	505.86	angles	ＭＳ 明朝	14	30	bottom	left
+angles	4	256.02	480.24	321.24	530.22	287.58	505.86	angles	ＭＳ 明朝	14	30	bottom	center
+angles	4	366.32	480.24	431.54	530.22	397.94	505.86	angles	ＭＳ 明朝	14	30	bottom	right
+angles	4	51.90	560.94	111.23	620.27	81.00	591.42	angles	ＭＳ 明朝	14	45	bottom	general
+angles	4	145.73	560.94	205.07	620.27	174.83	591.42	angles	ＭＳ 明朝	14	45	bottom	left
+angles	4	258.92	560.94	318.26	620.27	288.02	591.42	angles	ＭＳ 明朝	14	45	bottom	center
+angles	4	372.10	560.94	431.44	620.27	401.26	591.42	angles	ＭＳ 明朝	14	45	bottom	right
+angles	4	52.02	645.58	101.90	710.61	76.62	678.70	angles	ＭＳ 明朝	14	60	bottom	general
+angles	4	145.86	645.58	195.73	710.61	170.46	678.70	angles	ＭＳ 明朝	14	60	bottom	left
+angles	4	263.73	645.58	313.60	710.61	288.33	678.70	angles	ＭＳ 明朝	14	60	bottom	center
+angles	4	381.59	645.58	431.46	710.61	406.25	678.70	angles	ＭＳ 明朝	14	60	bottom	right
+angles	5	52.01	99.35	90.00	166.81	70.97	133.43	angles	ＭＳ 明朝	14	75	bottom	general
+angles	5	145.85	99.35	183.84	166.81	164.81	133.43	angles	ＭＳ 明朝	14	75	bottom	left
+angles	5	269.72	99.35	307.71	166.81	288.68	133.43	angles	ＭＳ 明朝	14	75	bottom	center
+angles	5	393.70	99.35	431.69	166.81	412.72	133.43	angles	ＭＳ 明朝	14	75	bottom	right
+angles	5	126.36	191.10	148.16	257.26	138.60	224.16	angles	ＭＳ 明朝	14	90	bottom	general
+angles	5	148.16	191.10	169.96	257.26	158.12	224.16	angles	ＭＳ 明朝	14	90	bottom	left
+angles	5	276.87	191.10	300.91	257.26	288.99	224.16	angles	ＭＳ 明朝	14	90	bottom	center
+angles	5	407.93	191.10	431.97	257.26	420.17	224.16	angles	ＭＳ 明朝	14	90	bottom	right
+angles	5	82.59	311.24	147.82	349.23	116.13	330.20	angles	ＭＳ 明朝	14	105	bottom	general
+angles	5	147.82	311.24	213.05	349.23	179.20	330.20	angles	ＭＳ 明朝	14	105	bottom	left
+angles	5	254.82	311.24	322.28	349.23	288.36	330.20	angles	ＭＳ 明朝	14	105	bottom	center
+angles	5	364.16	311.24	431.62	349.23	397.76	330.20	angles	ＭＳ 明朝	14	105	bottom	right
+angles	5	84.63	389.13	147.72	439.11	116.79	413.79	angles	ＭＳ 明朝	14	120	bottom	general
+angles	5	147.72	389.13	210.81	439.11	177.72	413.79	angles	ＭＳ 明朝	14	120	bottom	left
+angles	5	255.90	389.13	321.12	439.11	288.06	413.79	angles	ＭＳ 明朝	14	120	bottom	center
+angles	5	366.20	389.13	431.42	439.11	398.42	413.79	angles	ＭＳ 明朝	14	120	bottom	right
+angles	5	90.34	469.78	147.61	529.12	119.38	498.94	angles	ＭＳ 明朝	14	135	bottom	general
+angles	5	147.61	469.78	204.87	529.12	174.49	498.94	angles	ＭＳ 明朝	14	135	bottom	left
+angles	5	258.73	469.78	318.06	529.12	287.65	498.94	angles	ＭＳ 明朝	14	135	bottom	center
+angles	5	371.91	469.78	431.24	529.12	400.89	498.94	angles	ＭＳ 明朝	14	135	bottom	right
+angles	5	99.51	554.00	147.37	619.03	123.99	585.50	angles	ＭＳ 明朝	14	150	bottom	general
+angles	5	147.37	554.00	195.22	619.03	169.81	585.50	angles	ＭＳ 明朝	14	150	bottom	left
+angles	5	263.22	554.00	313.09	619.03	287.70	585.50	angles	ＭＳ 明朝	14	150	bottom	center
+angles	5	381.08	554.00	430.95	619.03	405.62	585.50	angles	ＭＳ 明朝	14	150	bottom	right
+angles	5	111.67	642.14	147.52	709.60	130.57	675.26	angles	ＭＳ 明朝	14	165	bottom	general
+angles	5	147.52	642.14	183.37	709.60	164.26	675.26	angles	ＭＳ 明朝	14	165	bottom	left
+angles	5	269.26	642.14	307.24	709.60	288.16	675.26	angles	ＭＳ 明朝	14	165	bottom	center
+angles	5	393.24	642.14	431.22	709.60	412.20	675.26	angles	ＭＳ 明朝	14	165	bottom	right
+angles	6	51.46	100.02	75.50	166.18	63.46	133.20	angles	ＭＳ 明朝	14	180	bottom	general
+angles	6	145.32	100.02	169.36	166.18	157.20	133.20	angles	ＭＳ 明朝	14	180	bottom	left
+angles	6	276.27	100.02	300.31	166.18	288.15	133.20	angles	ＭＳ 明朝	14	180	bottom	center
+angles	6	407.33	100.02	431.37	166.18	419.33	133.20	angles	ＭＳ 明朝	14	180	bottom	right
+angles	6	52.61	208.83	144.67	258.79	97.85	234.03	angles	ＭＳ 明朝	20	15	bottom	general
+angles	6	146.44	208.83	238.50	258.79	191.68	234.03	angles	ＭＳ 明朝	20	15	bottom	left
+angles	6	242.59	208.83	334.65	258.79	287.89	234.03	angles	ＭＳ 明朝	20	15	bottom	center
+angles	6	338.85	208.83	430.91	258.79	384.21	234.03	angles	ＭＳ 明朝	20	15	bottom	right
+angles	6	52.66	281.55	141.54	348.66	95.62	315.81	angles	ＭＳ 明朝	20	30	bottom	general
+angles	6	146.49	281.55	235.37	348.66	189.45	315.81	angles	ＭＳ 明朝	20	30	bottom	left
+angles	6	244.20	281.55	333.08	348.66	287.10	315.81	angles	ＭＳ 明朝	20	30	bottom	center
+angles	6	341.90	281.55	430.78	348.66	384.86	315.81	angles	ＭＳ 明朝	20	30	bottom	right
+angles	6	52.69	358.24	133.14	438.69	91.99	399.58	angles	ＭＳ 明朝	20	45	bottom	general
+angles	6	146.53	358.24	226.97	438.69	185.83	399.58	angles	ＭＳ 明朝	20	45	bottom	left
+angles	6	248.44	358.24	328.88	438.69	287.74	399.58	angles	ＭＳ 明朝	20	45	bottom	center
+angles	6	350.34	358.24	430.78	438.69	389.70	399.58	angles	ＭＳ 明朝	20	45	bottom	right
+angles	6	52.84	440.09	119.88	528.01	85.78	485.27	angles	ＭＳ 明朝	20	60	bottom	general
+angles	6	146.67	440.09	213.71	528.01	179.61	485.27	angles	ＭＳ 明朝	20	60	bottom	left
+angles	6	255.18	440.09	322.22	528.01	288.18	485.27	angles	ＭＳ 明朝	20	60	bottom	center
+angles	6	363.80	440.09	430.84	528.01	396.86	485.27	angles	ＭＳ 明朝	20	60	bottom	right
+angles	6	52.80	528.01	102.75	619.24	77.76	573.55	angles	ＭＳ 明朝	20	75	bottom	general
+angles	6	146.63	528.01	196.59	619.24	171.59	573.55	angles	ＭＳ 明朝	20	75	bottom	left
+angles	6	263.78	528.01	313.74	619.24	288.62	573.55	angles	ＭＳ 明朝	20	75	bottom	center
+angles	6	381.04	528.01	431.00	619.24	405.94	573.55	angles	ＭＳ 明朝	20	75	bottom	right
+angles	6	119.77	619.46	148.29	709.62	134.95	664.46	angles	ＭＳ 明朝	20	90	bottom	general
+angles	6	148.29	619.46	176.81	709.62	162.03	664.46	angles	ＭＳ 明朝	20	90	bottom	left
+angles	6	274.00	619.46	304.04	709.62	289.18	664.46	angles	ＭＳ 明朝	20	90	bottom	center
+angles	6	401.34	619.46	431.38	709.62	416.64	664.46	angles	ＭＳ 明朝	20	90	bottom	right
+angles	7	57.05	117.95	147.66	167.91	102.77	142.91	angles	ＭＳ 明朝	20	105	bottom	general
+angles	7	147.66	117.95	238.27	167.91	191.94	142.91	angles	ＭＳ 明朝	20	105	bottom	left
+angles	7	242.36	117.95	334.42	167.91	288.14	142.91	angles	ＭＳ 明朝	20	105	bottom	center
+angles	7	338.62	117.95	430.68	167.91	384.46	142.91	angles	ＭＳ 明朝	20	105	bottom	right
+angles	7	60.09	190.35	147.61	257.46	103.83	223.35	angles	ＭＳ 明朝	20	120	bottom	general
+angles	7	147.61	190.35	235.13	257.46	189.91	223.35	angles	ＭＳ 明朝	20	120	bottom	left
+angles	7	243.96	190.35	332.84	257.46	287.76	223.35	angles	ＭＳ 明朝	20	120	bottom	center
+angles	7	341.66	190.35	430.54	257.46	385.40	223.35	angles	ＭＳ 明朝	20	120	bottom	right
+angles	7	68.39	266.92	147.49	347.36	107.63	306.22	angles	ＭＳ 明朝	20	135	bottom	general
+angles	7	147.49	266.92	226.59	347.36	185.29	306.22	angles	ＭＳ 明朝	20	135	bottom	left
+angles	7	248.05	266.92	328.50	347.36	287.17	306.22	angles	ＭＳ 明朝	20	135	bottom	center
+angles	7	349.95	266.92	430.40	347.36	389.13	306.22	angles	ＭＳ 明朝	20	135	bottom	right
+angles	7	81.62	348.48	147.35	436.41	114.44	391.32	angles	ＭＳ 明朝	20	150	bottom	general
+angles	7	147.35	348.48	213.09	436.41	178.97	391.32	angles	ＭＳ 明朝	20	150	bottom	left
+angles	7	254.56	348.48	321.60	436.41	287.44	391.32	angles	ＭＳ 明朝	20	150	bottom	center
+angles	7	363.18	348.48	430.22	436.41	396.12	391.32	angles	ＭＳ 明朝	20	150	bottom	right
+angles	7	98.85	436.41	147.41	527.63	123.75	480.93	angles	ＭＳ 明朝	20	165	bottom	general
+angles	7	147.41	436.41	195.97	527.63	170.87	480.93	angles	ＭＳ 明朝	20	165	bottom	left
+angles	7	263.16	436.41	313.12	527.63	287.94	480.93	angles	ＭＳ 明朝	20	165	bottom	center
+angles	7	380.42	436.41	430.38	527.63	405.26	480.93	angles	ＭＳ 明朝	20	165	bottom	right
+angles	7	52.08	528.35	82.12	618.51	67.02	573.71	angles	ＭＳ 明朝	20	180	bottom	general
+angles	7	145.91	528.35	175.95	618.51	160.85	573.71	angles	ＭＳ 明朝	20	180	bottom	left
+angles	7	273.14	528.35	303.18	618.51	287.96	573.71	angles	ＭＳ 明朝	20	180	bottom	center
+angles	7	400.48	528.35	430.52	618.51	415.42	573.71	angles	ＭＳ 明朝	20	180	bottom	right
+angles	7	51.65	675.49	105.61	708.46	78.65	693.25	angles	メイリオ	10.5	15	bottom	general
+angles	7	145.48	675.49	199.44	708.46	172.48	693.25	angles	メイリオ	10.5	15	bottom	left
+angles	7	261.55	675.49	315.51	708.46	288.55	693.25	angles	メイリオ	10.5	15	bottom	center
+angles	7	377.61	675.49	431.57	708.46	404.67	693.25	angles	メイリオ	10.5	15	bottom	right
+angles	8	51.71	123.00	104.47	164.90	77.87	145.20	angles	メイリオ	10.5	30	bottom	general
+angles	8	145.54	123.00	198.30	164.90	171.70	145.20	angles	メイリオ	10.5	30	bottom	left
+angles	8	261.61	123.00	314.37	164.90	287.71	145.20	angles	メイリオ	10.5	30	bottom	center
+angles	8	377.79	123.00	430.55	164.90	403.95	145.20	angles	メイリオ	10.5	30	bottom	right
+angles	8	51.79	207.06	100.38	255.65	76.27	232.68	angles	メイリオ	10.5	45	bottom	general
+angles	8	145.62	207.06	194.22	255.65	170.10	232.68	angles	メイリオ	10.5	45	bottom	left
+angles	8	263.25	207.06	311.85	255.65	287.73	232.68	angles	メイリオ	10.5	45	bottom	center
+angles	8	380.99	207.06	429.59	255.65	405.53	232.68	angles	メイリオ	10.5	45	bottom	right
+angles	8	51.81	294.04	93.60	346.61	73.17	321.22	angles	メイリオ	10.5	60	bottom	general
+angles	8	145.65	294.04	187.43	346.61	167.01	321.22	angles	メイリオ	10.5	60	bottom	left
+angles	8	266.28	294.04	308.06	346.61	287.64	321.22	angles	メイリオ	10.5	60	bottom	center
+angles	8	386.90	294.04	428.68	346.61	408.20	321.22	angles	メイリオ	10.5	60	bottom	right
+angles	8	51.77	383.78	84.74	437.74	68.93	411.14	angles	メイリオ	10.5	75	bottom	general
+angles	8	145.61	383.78	178.58	437.74	162.77	411.14	angles	メイリオ	10.5	75	bottom	left
+angles	8	270.44	383.78	303.41	437.74	287.66	411.14	angles	メイリオ	10.5	75	bottom	center
+angles	8	395.38	383.78	428.35	437.74	412.66	411.14	angles	メイリオ	10.5	75	bottom	right
+angles	8	124.23	476.99	146.21	529.23	136.47	503.15	angles	メイリオ	10.5	90	bottom	general
+angles	8	146.21	476.99	168.19	529.23	157.97	503.15	angles	メイリオ	10.5	90	bottom	left
+angles	8	275.70	476.99	298.18	529.23	287.94	503.15	angles	メイリオ	10.5	90	bottom	center
+angles	8	405.80	476.99	428.28	529.23	418.16	503.15	angles	メイリオ	10.5	90	bottom	right
+angles	8	96.93	584.86	148.63	617.83	123.63	602.14	angles	メイリオ	10.5	105	bottom	general
+angles	8	148.63	584.86	200.33	617.83	173.05	602.14	angles	メイリオ	10.5	105	bottom	left
+angles	8	262.44	584.86	316.40	617.83	289.14	602.14	angles	メイリオ	10.5	105	bottom	center
+angles	8	378.50	584.86	432.46	617.83	405.14	602.14	angles	メイリオ	10.5	105	bottom	right
+angles	8	97.82	666.65	148.86	708.54	123.32	688.07	angles	メイリオ	10.5	120	bottom	general
+angles	8	148.86	666.65	199.90	708.54	172.68	688.07	angles	メイリオ	10.5	120	bottom	left
+angles	8	263.21	666.65	315.97	708.54	288.77	688.07	angles	メイリオ	10.5	120	bottom	center
+angles	8	379.39	666.65	432.15	708.54	405.01	688.07	angles	メイリオ	10.5	120	bottom	right
+angles	9	101.51	116.34	148.91	164.94	124.61	140.82	angles	メイリオ	10.5	135	bottom	general
+angles	9	148.91	116.34	196.30	164.94	170.81	140.82	angles	メイリオ	10.5	135	bottom	left
+angles	9	265.34	116.34	313.93	164.94	288.32	140.82	angles	メイリオ	10.5	135	bottom	center
+angles	9	383.08	116.34	431.67	164.94	406.12	140.82	angles	メイリオ	10.5	135	bottom	right
+angles	9	107.90	203.14	148.96	255.72	127.52	229.24	angles	メイリオ	10.5	150	bottom	general
+angles	9	148.96	203.14	190.01	255.72	167.86	229.24	angles	メイリオ	10.5	150	bottom	left
+angles	9	268.85	203.14	310.64	255.72	288.47	229.24	angles	メイリオ	10.5	150	bottom	center
+angles	9	389.47	203.14	431.26	255.72	409.15	229.24	angles	メイリオ	10.5	150	bottom	right
+angles	9	116.78	293.11	149.16	347.07	132.02	320.11	angles	メイリオ	10.5	165	bottom	general
+angles	9	149.16	293.11	181.55	347.07	163.80	320.11	angles	メイリオ	10.5	165	bottom	left
+angles	9	273.41	293.11	306.38	347.07	288.71	320.11	angles	メイリオ	10.5	165	bottom	center
+angles	9	398.35	293.11	431.32	347.07	413.71	320.11	angles	メイリオ	10.5	165	bottom	right
+angles	9	54.82	386.37	77.30	438.61	65.14	412.65	angles	メイリオ	10.5	180	bottom	general
+angles	9	148.65	386.37	171.13	438.61	158.97	412.65	angles	メイリオ	10.5	180	bottom	left
+angles	9	278.64	386.37	301.12	438.61	288.84	412.65	angles	メイリオ	10.5	180	bottom	center
+angles	9	408.74	386.37	431.22	438.61	419.06	412.65	angles	メイリオ	10.5	180	bottom	right
+angles	9	52.25	485.75	120.38	526.20	86.27	507.71	angles	メイリオ	14	15	bottom	general
+angles	9	146.09	485.75	214.21	526.20	180.11	507.71	angles	メイリオ	14	15	bottom	left
+angles	9	254.12	485.75	322.24	526.20	288.14	507.71	angles	メイリオ	14	15	bottom	center
+angles	9	362.26	485.75	430.38	526.20	396.34	507.71	angles	メイリオ	14	15	bottom	right
+angles	9	52.38	564.43	118.88	616.63	85.32	592.27	angles	メイリオ	14	30	bottom	general
+angles	9	146.22	564.43	212.72	616.63	179.16	592.27	angles	メイリオ	14	30	bottom	left
+angles	9	254.37	564.43	320.87	616.63	287.31	592.27	angles	メイリオ	14	30	bottom	center
+angles	9	362.51	564.43	429.01	616.63	395.51	592.27	angles	メイリオ	14	30	bottom	right
+angles	9	52.42	646.45	113.56	707.59	83.26	678.73	angles	メイリオ	14	45	bottom	general
+angles	9	146.26	646.45	207.40	707.59	177.10	678.73	angles	メイリオ	14	45	bottom	left
+angles	9	256.45	646.45	317.59	707.59	287.17	678.73	angles	メイリオ	14	45	bottom	center
+angles	9	366.75	646.45	427.89	707.59	397.53	678.73	angles	メイリオ	14	45	bottom	right
+angles	10	52.46	97.97	104.55	164.28	79.04	132.29	angles	メイリオ	14	60	bottom	general
+angles	10	146.29	97.97	198.38	164.28	172.87	132.29	angles	メイリオ	14	60	bottom	left
+angles	10	260.44	97.97	312.53	164.28	287.02	132.29	angles	メイリオ	14	60	bottom	center
+angles	10	374.70	97.97	426.79	164.28	401.34	132.29	angles	メイリオ	14	60	bottom	right
+angles	10	52.41	187.66	92.86	255.78	73.65	222.40	angles	メイリオ	14	75	bottom	general
+angles	10	146.24	187.66	186.70	255.78	167.48	222.40	angles	メイリオ	14	75	bottom	left
+angles	10	266.03	187.66	306.49	255.78	287.27	222.40	angles	メイリオ	14	75	bottom	center
+angles	10	385.93	187.66	426.39	255.78	407.11	222.40	angles	メイリオ	14	75	bottom	right
+angles	10	118.26	281.25	144.85	347.41	132.90	314.25	angles	メイリオ	14	90	bottom	general
+angles	10	146.34	281.25	172.93	347.41	160.98	314.25	angles	メイリオ	14	90	bottom	left
+angles	10	273.09	281.25	299.68	347.41	287.73	314.25	angles	メイリオ	14	90	bottom	center
+angles	10	399.83	281.25	426.42	347.41	414.59	314.25	angles	メイリオ	14	90	bottom	right
+angles	10	81.82	395.03	148.58	435.49	115.42	416.27	angles	メイリオ	14	105	bottom	general
+angles	10	148.58	395.03	215.34	435.49	180.74	416.27	angles	メイリオ	14	105	bottom	left
+angles	10	255.25	395.03	323.37	435.49	288.73	416.27	angles	メイリオ	14	105	bottom	center
+angles	10	363.39	395.03	431.51	435.49	396.93	416.27	angles	メイリオ	14	105	bottom	right
+angles	10	82.85	473.58	148.73	525.78	115.01	500.28	angles	メイリオ	14	120	bottom	general
+angles	10	148.73	473.58	214.62	525.78	180.29	500.28	angles	メイリオ	14	120	bottom	left
+angles	10	256.27	473.58	322.77	525.78	288.43	500.28	angles	メイリオ	14	120	bottom	center
+angles	10	364.41	473.58	430.91	525.78	396.63	500.28	angles	メイリオ	14	120	bottom	right
+angles	10	88.01	555.51	149.12	616.65	116.93	586.29	angles	メイリオ	14	135	bottom	general
+angles	10	149.12	555.51	210.23	616.65	178.04	586.29	angles	メイリオ	14	135	bottom	left
+angles	10	259.28	555.51	320.42	616.65	288.20	586.29	angles	メイリオ	14	135	bottom	center
+angles	10	369.58	555.51	430.72	616.65	398.56	586.29	angles	メイリオ	14	135	bottom	right
+angles	10	96.62	641.06	148.71	707.37	121.04	673.88	angles	メイリオ	14	150	bottom	general
+angles	10	149.78	641.06	201.87	707.37	174.20	673.88	angles	メイリオ	14	150	bottom	left
+angles	10	263.93	641.06	316.02	707.37	288.35	673.88	angles	メイリオ	14	150	bottom	center
+angles	10	378.19	641.06	430.28	707.37	402.67	673.88	angles	メイリオ	14	150	bottom	right
+angles	11	108.33	96.65	148.78	164.77	127.05	130.67	angles	メイリオ	14	165	bottom	general
+angles	11	150.21	96.65	190.66	164.77	168.93	130.67	angles	メイリオ	14	165	bottom	left
+angles	11	270.00	96.65	310.45	164.77	288.72	130.67	angles	メイリオ	14	165	bottom	center
+angles	11	389.90	96.65	430.35	164.77	408.56	130.67	angles	メイリオ	14	165	bottom	right
+angles	11	56.43	190.62	83.03	256.78	68.43	223.86	angles	メイリオ	14	180	bottom	general
+angles	11	150.27	190.62	176.86	256.78	162.27	223.86	angles	メイリオ	14	180	bottom	left
+angles	11	277.02	190.62	303.61	256.78	289.02	223.86	angles	メイリオ	14	180	bottom	center
+angles	11	403.76	190.62	430.35	256.78	415.88	223.86	angles	メイリオ	14	180	bottom	right
+faces	1	52.76	136.14	85.16	168.54	69.38	153.00	Hxg	Arial	11	45	bottom	general
+faces	1	146.60	136.14	178.99	168.54	163.22	153.00	Hxg	Arial	11	45	bottom	left
+faces	1	273.71	136.14	306.10	168.54	290.33	153.00	Hxg	Arial	11	45	bottom	center
+faces	1	400.81	136.14	433.20	168.54	417.43	153.00	Hxg	Arial	11	45	bottom	right
+faces	1	52.76	194.34	85.16	226.74	69.38	211.20	Hxg	Arial	11	45	center	general
+faces	1	146.60	194.34	178.99	226.74	163.22	211.20	Hxg	Arial	11	45	center	left
+faces	1	273.71	194.34	306.10	226.74	290.33	211.20	Hxg	Arial	11	45	center	center
+faces	1	400.81	194.34	433.20	226.74	417.43	211.20	Hxg	Arial	11	45	center	right
+faces	1	116.86	317.27	146.74	349.66	132.52	333.89	Hxg	Arial	11	135	bottom	general
+faces	1	146.74	317.27	176.62	349.66	159.88	333.89	Hxg	Arial	11	135	bottom	left
+faces	1	271.33	317.27	303.73	349.66	286.87	333.89	Hxg	Arial	11	135	bottom	center
+faces	1	398.43	317.27	430.83	349.66	414.09	333.89	Hxg	Arial	11	135	bottom	right
+faces	1	116.86	375.47	146.74	407.86	132.52	392.09	Hxg	Arial	11	135	center	general
+faces	1	146.74	375.47	176.62	407.86	159.88	392.09	Hxg	Arial	11	135	center	left
+faces	1	271.33	375.47	303.73	407.86	286.87	392.09	Hxg	Arial	11	135	center	center
+faces	1	398.43	375.47	430.83	407.86	414.09	392.09	Hxg	Arial	11	135	center	right
+faces	1	53.48	492.14	92.17	530.83	73.34	512.36	Hxg	Arial	14	45	bottom	general
+faces	1	147.32	492.14	186.01	530.83	167.18	512.36	Hxg	Arial	14	45	bottom	left
+faces	1	270.83	492.14	309.52	530.83	290.69	512.36	Hxg	Arial	14	45	bottom	center
+faces	1	394.45	492.14	433.14	530.83	414.25	512.36	Hxg	Arial	14	45	bottom	right
+faces	1	53.48	553.70	92.17	592.39	73.34	573.92	Hxg	Arial	14	45	center	general
+faces	1	147.32	553.70	186.01	592.39	167.18	573.92	Hxg	Arial	14	45	center	left
+faces	1	270.83	553.70	309.52	592.39	290.69	573.92	Hxg	Arial	14	45	center	center
+faces	1	394.45	553.70	433.14	592.39	414.25	573.92	Hxg	Arial	14	45	center	right
+faces	1	110.06	673.60	146.62	712.29	128.60	693.46	Hxg	Arial	14	135	bottom	general
+faces	1	146.62	673.60	183.19	712.29	163.12	693.46	Hxg	Arial	14	135	bottom	left
+faces	1	268.01	673.60	306.70	712.29	286.55	693.46	Hxg	Arial	14	135	bottom	center
+faces	1	391.63	673.60	430.32	712.29	410.23	693.46	Hxg	Arial	14	135	bottom	right
+faces	2	110.06	100.88	146.62	139.57	128.60	120.74	Hxg	Arial	14	135	center	general
+faces	2	146.62	100.88	183.19	139.57	163.12	120.74	Hxg	Arial	14	135	center	left
+faces	2	268.01	100.88	306.70	139.57	286.55	120.74	Hxg	Arial	14	135	center	center
+faces	2	391.63	100.88	430.32	139.57	410.23	120.74	Hxg	Arial	14	135	center	right
+faces	2	55.04	208.32	105.88	259.16	81.08	234.96	Hxg	Arial	20	45	bottom	general
+faces	2	148.88	208.32	199.72	259.16	174.92	234.96	Hxg	Arial	20	45	bottom	left
+faces	2	265.31	208.32	316.15	259.16	291.35	234.96	Hxg	Arial	20	45	bottom	center
+faces	2	381.85	208.32	432.69	259.16	407.89	234.96	Hxg	Arial	20	45	bottom	right
+faces	2	55.04	276.75	105.88	327.59	81.08	303.27	Hxg	Arial	20	45	center	general
+faces	2	148.88	276.75	199.72	327.59	174.92	303.27	Hxg	Arial	20	45	center	left
+faces	2	265.31	276.75	316.15	327.59	291.35	303.27	Hxg	Arial	20	45	center	center
+faces	2	381.85	276.75	432.69	327.59	407.89	303.27	Hxg	Arial	20	45	center	right
+faces	2	95.96	389.39	145.68	440.23	120.32	415.43	Hxg	Arial	20	135	bottom	general
+faces	2	145.68	389.39	195.40	440.23	168.84	415.43	Hxg	Arial	20	135	bottom	left
+faces	2	260.99	389.39	311.83	440.23	285.35	415.43	Hxg	Arial	20	135	bottom	center
+faces	2	377.53	389.39	428.37	440.23	401.89	415.43	Hxg	Arial	20	135	bottom	right
+faces	2	95.96	457.81	145.68	508.64	120.32	483.85	Hxg	Arial	20	135	center	general
+faces	2	145.68	457.81	195.40	508.64	168.84	483.85	Hxg	Arial	20	135	center	left
+faces	2	260.99	457.81	311.83	508.64	285.35	483.85	Hxg	Arial	20	135	center	center
+faces	2	377.53	457.81	428.37	508.64	401.89	483.85	Hxg	Arial	20	135	center	right
+faces	2	53.61	591.33	83.22	620.94	68.55	606.21	Hxg	Calibri	11	45	bottom	general
+faces	2	147.45	591.33	177.06	620.94	162.39	606.21	Hxg	Calibri	11	45	bottom	left
+faces	2	275.28	591.33	304.89	620.94	290.22	606.21	Hxg	Calibri	11	45	bottom	center
+faces	2	403.22	591.33	432.83	620.94	418.10	606.21	Hxg	Calibri	11	45	bottom	right
+faces	2	53.61	648.72	83.22	678.33	68.55	663.48	Hxg	Calibri	11	45	center	general
+faces	2	147.45	648.72	177.06	678.33	162.39	663.48	Hxg	Calibri	11	45	center	left
+faces	2	275.28	648.72	304.89	678.33	290.22	663.48	Hxg	Calibri	11	45	center	center
+faces	2	403.22	648.72	432.83	678.33	418.10	663.48	Hxg	Calibri	11	45	center	right
+faces	3	119.07	138.21	146.77	167.82	133.95	153.15	Hxg	Calibri	11	135	bottom	general
+faces	3	146.77	138.21	174.48	167.82	159.73	153.15	Hxg	Calibri	11	135	bottom	left
+faces	3	272.70	138.21	302.31	167.82	287.58	153.15	Hxg	Calibri	11	135	bottom	center
+faces	3	400.64	138.21	430.25	167.82	415.58	153.15	Hxg	Calibri	11	135	bottom	right
+faces	3	119.07	195.57	146.77	225.18	133.95	210.51	Hxg	Calibri	11	135	center	general
+faces	3	146.77	195.57	174.48	225.18	159.73	210.51	Hxg	Calibri	11	135	center	left
+faces	3	272.70	195.57	302.31	225.18	287.58	210.51	Hxg	Calibri	11	135	center	center
+faces	3	400.64	195.57	430.25	225.18	415.58	210.51	Hxg	Calibri	11	135	center	right
+faces	3	54.66	314.16	89.67	349.17	72.24	331.56	Hxg	Calibri	14	45	bottom	general
+faces	3	148.49	314.16	183.50	349.17	166.07	331.56	Hxg	Calibri	14	45	bottom	left
+faces	3	273.08	314.16	308.09	349.17	290.66	331.56	Hxg	Calibri	14	45	bottom	center
+faces	3	397.78	314.16	432.79	349.17	415.42	331.56	Hxg	Calibri	14	45	bottom	right
+faces	3	54.66	374.76	89.67	409.77	72.24	392.16	Hxg	Calibri	14	45	center	general
+faces	3	148.49	374.76	183.50	409.77	166.07	392.16	Hxg	Calibri	14	45	center	left
+faces	3	273.08	374.76	308.09	409.77	290.66	392.16	Hxg	Calibri	14	45	center	center
+faces	3	397.78	374.76	432.79	409.77	415.42	392.16	Hxg	Calibri	14	45	center	right
+faces	3	112.66	495.22	146.30	530.23	130.36	512.86	Hxg	Calibri	14	135	bottom	general
+faces	3	146.30	495.22	179.95	530.23	162.56	512.86	Hxg	Calibri	14	135	bottom	left
+faces	3	269.53	495.22	304.54	530.23	287.11	512.86	Hxg	Calibri	14	135	bottom	center
+faces	3	394.23	495.22	429.24	530.23	411.87	512.86	Hxg	Calibri	14	135	bottom	right
+faces	3	112.66	555.82	146.30	590.83	130.36	573.46	Hxg	Calibri	14	135	center	general
+faces	3	146.30	555.82	179.95	590.83	162.56	573.46	Hxg	Calibri	14	135	center	left
+faces	3	269.53	555.82	304.54	590.83	287.11	573.46	Hxg	Calibri	14	135	center	center
+faces	3	394.23	555.82	429.24	590.83	411.87	573.46	Hxg	Calibri	14	135	center	right
+faces	3	56.76	665.65	102.35	711.24	79.68	688.33	Hxg	Calibri	20	45	bottom	general
+faces	3	150.59	665.65	196.19	711.24	173.51	688.33	Hxg	Calibri	20	45	bottom	left
+faces	3	268.58	665.65	314.18	711.24	291.38	688.33	Hxg	Calibri	20	45	bottom	center
+faces	3	386.56	665.65	432.16	711.24	409.48	688.33	Hxg	Calibri	20	45	bottom	right
+faces	4	56.76	98.45	102.35	144.04	79.68	121.13	Hxg	Calibri	20	45	center	general
+faces	4	150.59	98.45	196.19	144.04	173.51	121.13	Hxg	Calibri	20	45	center	left
+faces	4	268.58	98.45	314.18	144.04	291.38	121.13	Hxg	Calibri	20	45	center	center
+faces	4	386.56	98.45	432.16	144.04	409.48	121.13	Hxg	Calibri	20	45	center	right
+faces	4	99.84	212.27	145.43	257.87	122.88	235.19	Hxg	Calibri	20	135	bottom	general
+faces	4	145.44	212.27	191.03	257.87	168.48	235.19	Hxg	Calibri	20	135	bottom	left
+faces	4	263.43	212.27	309.02	257.87	286.35	235.19	Hxg	Calibri	20	135	bottom	center
+faces	4	381.41	212.27	427.00	257.87	404.45	235.19	Hxg	Calibri	20	135	bottom	right
+faces	4	99.84	279.38	145.43	324.98	122.88	302.18	Hxg	Calibri	20	135	center	general
+faces	4	145.44	279.38	191.03	324.98	168.48	302.18	Hxg	Calibri	20	135	center	left
+faces	4	263.43	279.38	309.02	324.98	286.35	302.18	Hxg	Calibri	20	135	center	center
+faces	4	381.41	279.38	427.00	324.98	404.45	302.18	Hxg	Calibri	20	135	center	right
+faces	4	54.87	408.71	86.43	440.27	71.25	424.97	Hxg	游ゴシック	11	45	bottom	general
+faces	4	148.71	408.71	180.26	440.27	165.09	424.97	Hxg	游ゴシック	11	45	bottom	left
+faces	4	274.02	408.71	305.57	440.27	290.40	424.97	Hxg	游ゴシック	11	45	bottom	center
+faces	4	399.44	408.71	430.99	440.27	415.88	424.97	Hxg	游ゴシック	11	45	bottom	right
+faces	4	54.87	468.61	86.43	500.17	71.25	484.81	Hxg	游ゴシック	11	45	center	general
+faces	4	148.71	468.61	180.26	500.17	165.09	484.81	Hxg	游ゴシック	11	45	center	left
+faces	4	274.02	468.61	305.57	500.17	290.40	484.81	Hxg	游ゴシック	11	45	center	center
+faces	4	399.44	468.61	430.99	500.17	415.88	484.81	Hxg	游ゴシック	11	45	center	right
+faces	4	113.48	589.76	144.68	621.31	128.96	606.20	Hxg	游ゴシック	11	135	bottom	general
+faces	4	144.68	589.76	175.88	621.31	159.80	606.20	Hxg	游ゴシック	11	135	bottom	left
+faces	4	269.63	589.76	301.19	621.31	285.11	606.20	Hxg	游ゴシック	11	135	bottom	center
+faces	4	395.05	589.76	426.61	621.31	410.47	606.20	Hxg	游ゴシック	11	135	bottom	right
+faces	4	113.48	649.67	144.68	681.22	128.96	666.17	Hxg	游ゴシック	11	135	center	general
+faces	4	144.68	649.67	175.88	681.22	159.80	666.17	Hxg	游ゴシック	11	135	center	left
+faces	4	269.63	649.67	301.19	681.22	285.11	666.17	Hxg	游ゴシック	11	135	center	center
+faces	4	395.05	649.67	426.61	681.22	410.47	666.17	Hxg	游ゴシック	11	135	center	right
+faces	5	56.25	130.98	93.72	168.45	75.75	150.18	Hxg	游ゴシック	14	45	bottom	general
+faces	5	150.08	130.98	187.55	168.45	169.58	150.18	Hxg	游ゴシック	14	45	bottom	left
+faces	5	271.43	130.98	308.90	168.45	290.93	150.18	Hxg	游ゴシック	14	45	bottom	center
+faces	5	392.89	130.98	430.36	168.45	412.33	150.18	Hxg	游ゴシック	14	45	bottom	right
+faces	5	56.25	194.70	93.72	232.17	75.75	213.90	Hxg	游ゴシック	14	45	center	general
+faces	5	150.08	194.70	187.55	232.17	169.58	213.90	Hxg	游ゴシック	14	45	center	left
+faces	5	271.43	194.70	308.90	232.17	290.93	213.90	Hxg	游ゴシック	14	45	center	center
+faces	5	392.89	194.70	430.36	232.17	412.33	213.90	Hxg	游ゴシック	14	45	center	right
+faces	5	105.67	312.11	143.14	349.58	124.03	331.61	Hxg	游ゴシック	14	135	bottom	general
+faces	5	144.43	312.11	181.90	349.58	162.79	331.61	Hxg	游ゴシック	14	135	bottom	left
+faces	5	265.78	312.11	303.25	349.58	284.14	331.61	Hxg	游ゴシック	14	135	bottom	center
+faces	5	387.24	312.11	424.71	349.58	405.66	331.61	Hxg	游ゴシック	14	135	bottom	right
+faces	5	105.67	375.83	143.14	413.30	124.03	395.33	Hxg	游ゴシック	14	135	center	general
+faces	5	144.43	375.83	181.90	413.30	162.79	395.33	Hxg	游ゴシック	14	135	center	left
+faces	5	265.78	375.83	303.25	413.30	284.14	395.33	Hxg	游ゴシック	14	135	center	center
+faces	5	387.24	375.83	424.71	413.30	405.66	395.33	Hxg	游ゴシック	14	135	center	right
+faces	5	58.87	481.71	108.10	530.93	84.55	507.03	Hxg	游ゴシック	20	45	bottom	general
+faces	5	152.71	481.71	201.93	530.93	178.39	507.03	Hxg	游ゴシック	20	45	bottom	left
+faces	5	266.14	481.71	315.36	530.93	291.82	507.03	Hxg	游ゴシック	20	45	bottom	center
+faces	5	379.56	481.71	428.78	530.93	405.24	507.03	Hxg	游ゴシック	20	45	bottom	right
+faces	5	58.87	553.23	108.10	602.45	84.55	578.55	Hxg	游ゴシック	20	45	center	general
+faces	5	152.71	553.23	201.93	602.45	178.39	578.55	Hxg	游ゴシック	20	45	center	left
+faces	5	266.14	553.23	315.36	602.45	291.82	578.55	Hxg	游ゴシック	20	45	center	center
+faces	5	379.56	553.23	428.78	602.45	405.24	578.55	Hxg	游ゴシック	20	45	center	right
+faces	5	89.92	662.79	139.15	712.01	113.92	688.47	Hxg	游ゴシック	20	135	bottom	general
+faces	5	144.64	662.79	193.86	712.01	168.64	688.47	Hxg	游ゴシック	20	135	bottom	left
+faces	5	258.07	662.79	307.29	712.01	282.07	688.47	Hxg	游ゴシック	20	135	bottom	center
+faces	5	371.49	662.79	420.71	712.01	395.61	688.47	Hxg	游ゴシック	20	135	bottom	right
+faces	6	89.92	100.03	139.15	149.25	113.92	125.71	Hxg	游ゴシック	20	135	center	general
+faces	6	144.64	100.03	193.86	149.25	168.64	125.71	Hxg	游ゴシック	20	135	center	left
+faces	6	258.07	100.03	307.29	149.25	282.07	125.71	Hxg	游ゴシック	20	135	center	center
+faces	6	371.49	100.03	420.71	149.25	395.61	125.71	Hxg	游ゴシック	20	135	center	right
+faces	6	51.56	228.86	80.94	258.24	66.50	244.58	Hxg	ＭＳ 明朝	11	45	bottom	general
+faces	6	145.39	228.86	174.77	258.24	160.33	244.58	Hxg	ＭＳ 明朝	11	45	bottom	left
+faces	6	274.18	228.86	303.56	258.24	289.12	244.58	Hxg	ＭＳ 明朝	11	45	bottom	center
+faces	6	402.96	228.86	432.34	258.24	417.90	244.58	Hxg	ＭＳ 明朝	11	45	bottom	right
+faces	6	51.56	285.41	80.94	314.79	66.50	301.13	Hxg	ＭＳ 明朝	11	45	center	general
+faces	6	145.39	285.41	174.77	314.79	160.33	301.13	Hxg	ＭＳ 明朝	11	45	center	left
+faces	6	274.18	285.41	303.56	314.79	289.12	301.13	Hxg	ＭＳ 明朝	11	45	center	center
+faces	6	402.96	285.41	432.34	314.79	417.90	301.13	Hxg	ＭＳ 明朝	11	45	center	right
+faces	6	121.12	409.90	147.81	439.28	134.80	424.84	Hxg	ＭＳ 明朝	11	135	bottom	general
+faces	6	147.81	409.90	174.50	439.28	158.85	424.84	Hxg	ＭＳ 明朝	11	135	bottom	left
+faces	6	273.91	409.90	303.29	439.28	287.59	424.84	Hxg	ＭＳ 明朝	11	135	bottom	center
+faces	6	402.69	409.90	432.07	439.28	416.49	424.84	Hxg	ＭＳ 明朝	11	135	bottom	right
+faces	6	121.12	466.44	147.81	495.82	134.80	481.38	Hxg	ＭＳ 明朝	11	135	center	general
+faces	6	147.81	466.44	174.50	495.82	158.85	481.38	Hxg	ＭＳ 明朝	11	135	center	left
+faces	6	273.91	466.44	303.29	495.82	287.59	481.38	Hxg	ＭＳ 明朝	11	135	center	center
+faces	6	402.69	466.44	432.07	495.82	416.49	481.38	Hxg	ＭＳ 明朝	11	135	center	right
+faces	6	51.90	585.57	86.60	620.27	69.48	604.41	Hxg	ＭＳ 明朝	14	45	bottom	general
+faces	6	145.73	585.57	180.43	620.27	163.31	604.41	Hxg	ＭＳ 明朝	14	45	bottom	left
+faces	6	271.40	585.57	306.10	620.27	288.98	604.41	Hxg	ＭＳ 明朝	14	45	bottom	center
+faces	6	397.18	585.57	431.88	620.27	414.82	604.41	Hxg	ＭＳ 明朝	14	45	bottom	right
+faces	6	51.90	645.12	86.60	679.82	69.48	663.96	Hxg	ＭＳ 明朝	14	45	center	general
+faces	6	145.73	645.12	180.43	679.82	163.31	663.96	Hxg	ＭＳ 明朝	14	45	center	left
+faces	6	271.40	645.12	306.10	679.82	288.98	663.96	Hxg	ＭＳ 明朝	14	45	center	center
+faces	6	397.18	645.12	431.88	679.82	414.82	663.96	Hxg	ＭＳ 明朝	14	45	center	right
+faces	7	115.42	132.29	147.83	166.99	131.50	149.87	Hxg	ＭＳ 明朝	14	135	bottom	general
+faces	7	147.83	132.29	180.24	166.99	161.63	149.87	Hxg	ＭＳ 明朝	14	135	bottom	left
+faces	7	271.21	132.29	305.91	166.99	287.17	149.87	Hxg	ＭＳ 明朝	14	135	bottom	center
+faces	7	396.99	132.29	431.69	166.99	413.01	149.87	Hxg	ＭＳ 明朝	14	135	bottom	right
+faces	7	115.42	191.81	147.83	226.51	131.50	209.39	Hxg	ＭＳ 明朝	14	135	center	general
+faces	7	147.83	191.81	180.24	226.51	161.63	209.39	Hxg	ＭＳ 明朝	14	135	center	left
+faces	7	271.21	191.81	305.91	226.51	287.17	209.39	Hxg	ＭＳ 明朝	14	135	center	center
+faces	7	396.99	191.81	431.69	226.51	413.01	209.39	Hxg	ＭＳ 明朝	14	135	center	right
+faces	7	52.69	302.80	97.98	348.09	75.67	327.46	Hxg	ＭＳ 明朝	20	45	bottom	general
+faces	7	146.53	302.80	191.81	348.09	169.51	327.46	Hxg	ＭＳ 明朝	20	45	bottom	left
+faces	7	266.20	302.80	311.48	348.09	289.18	327.46	Hxg	ＭＳ 明朝	20	45	bottom	center
+faces	7	385.98	302.80	431.26	348.09	409.02	327.46	Hxg	ＭＳ 明朝	20	45	bottom	right
+faces	7	52.69	368.08	97.98	413.37	75.67	392.74	Hxg	ＭＳ 明朝	20	45	center	general
+faces	7	146.53	368.08	191.81	413.37	169.51	392.74	Hxg	ＭＳ 明朝	20	45	center	left
+faces	7	266.20	368.08	311.48	413.37	289.18	392.74	Hxg	ＭＳ 明朝	20	45	center	center
+faces	7	385.98	368.08	431.26	413.37	409.02	392.74	Hxg	ＭＳ 明朝	20	45	center	right
+faces	7	104.02	483.78	147.72	529.06	124.78	506.82	Hxg	ＭＳ 明朝	20	135	bottom	general
+faces	7	147.72	483.78	191.43	529.06	166.80	506.82	Hxg	ＭＳ 明朝	20	135	bottom	left
+faces	7	265.81	483.78	311.10	529.06	286.45	506.82	Hxg	ＭＳ 明朝	20	135	bottom	center
+faces	7	385.59	483.78	430.88	529.06	406.29	506.82	Hxg	ＭＳ 明朝	20	135	bottom	right
+faces	7	104.02	549.06	147.72	594.34	124.78	572.10	Hxg	ＭＳ 明朝	20	135	center	general
+faces	7	147.72	549.06	191.43	594.34	166.80	572.10	Hxg	ＭＳ 明朝	20	135	center	left
+faces	7	265.81	549.06	311.10	594.34	286.45	572.10	Hxg	ＭＳ 明朝	20	135	center	center
+faces	7	385.59	549.06	430.88	594.34	406.29	572.10	Hxg	ＭＳ 明朝	20	135	center	right
+faces	8	54.87	119.46	103.86	168.44	79.29	144.24	kana	游ゴシック	11	45	bottom	general
+faces	8	148.71	119.46	197.69	168.44	173.13	144.24	kana	游ゴシック	11	45	bottom	left
+faces	8	265.38	119.46	314.36	168.44	289.80	144.24	kana	游ゴシック	11	45	bottom	center
+faces	8	382.16	119.46	431.14	168.44	406.64	144.24	kana	游ゴシック	11	45	bottom	right
+faces	8	54.87	187.98	103.86	236.96	79.29	212.76	kana	游ゴシック	11	45	center	general
+faces	8	148.71	187.98	197.69	236.96	173.13	212.76	kana	游ゴシック	11	45	center	left
+faces	8	265.38	187.98	314.36	236.96	289.80	212.76	kana	游ゴシック	11	45	center	center
+faces	8	382.16	187.98	431.14	236.96	406.64	212.76	kana	游ゴシック	11	45	center	right
+faces	8	96.20	300.66	144.75	349.64	120.50	325.08	kana	游ゴシック	11	135	bottom	general
+faces	8	144.75	300.66	193.30	349.64	168.57	325.08	kana	游ゴシック	11	135	bottom	left
+faces	8	260.99	300.66	309.97	349.64	285.29	325.08	kana	游ゴシック	11	135	bottom	center
+faces	8	377.77	300.66	426.75	349.64	402.01	325.08	kana	游ゴシック	11	135	bottom	right
+faces	8	96.20	369.18	144.75	418.16	120.50	393.60	kana	游ゴシック	11	135	center	general
+faces	8	144.75	369.18	193.30	418.16	168.57	393.60	kana	游ゴシック	11	135	center	left
+faces	8	260.99	369.18	309.97	418.16	285.29	393.60	kana	游ゴシック	11	135	center	center
+faces	8	377.77	369.18	426.75	418.16	402.01	393.60	kana	游ゴシック	11	135	center	right
+faces	8	56.25	471.57	115.58	530.90	85.89	501.69	kana	游ゴシック	14	45	bottom	general
+faces	8	150.08	471.57	209.42	530.90	179.72	501.69	kana	游ゴシック	14	45	bottom	left
+faces	8	260.39	471.57	319.73	530.90	290.03	501.69	kana	游ゴシック	14	45	bottom	center
+faces	8	370.81	471.57	430.15	530.90	400.39	501.69	kana	游ゴシック	14	45	bottom	right
+faces	8	56.25	546.33	115.58	605.66	85.89	576.45	kana	游ゴシック	14	45	center	general
+faces	8	150.08	546.33	209.42	605.66	179.72	576.45	kana	游ゴシック	14	45	center	left
+faces	8	260.39	546.33	319.73	605.66	290.03	576.45	kana	游ゴシック	14	45	center	center
+faces	8	370.81	546.33	430.15	605.66	400.39	576.45	kana	游ゴシック	14	45	center	right
+faces	8	83.59	652.48	142.93	711.82	112.99	682.06	kana	游ゴシック	14	135	bottom	general
+faces	8	144.43	652.48	203.76	711.82	173.83	682.06	kana	游ゴシック	14	135	bottom	left
+faces	8	254.74	652.48	314.07	711.82	284.14	682.06	kana	游ゴシック	14	135	bottom	center
+faces	8	365.16	652.48	424.49	711.82	394.62	682.06	kana	游ゴシック	14	135	bottom	right
+faces	9	83.59	92.96	142.93	152.30	112.99	122.60	kana	游ゴシック	14	135	center	general
+faces	9	144.43	92.96	203.76	152.30	173.83	122.60	kana	游ゴシック	14	135	center	left
+faces	9	254.74	92.96	314.07	152.30	284.14	122.60	kana	游ゴシック	14	135	center	center
+faces	9	365.16	92.96	424.49	152.30	394.62	122.60	kana	游ゴシック	14	135	center	right
+faces	9	58.87	178.28	139.68	259.08	99.13	219.26	kana	游ゴシック	20	45	bottom	general
+faces	9	152.71	178.28	233.51	259.08	192.97	219.26	kana	游ゴシック	20	45	bottom	left
+faces	9	250.42	178.28	331.22	259.08	290.68	219.26	kana	游ゴシック	20	45	bottom	center
+faces	9	348.12	178.28	428.92	259.08	388.32	219.26	kana	游ゴシック	20	45	bottom	right
+faces	9	58.87	265.55	139.68	346.35	99.13	306.59	kana	游ゴシック	20	45	center	general
+faces	9	152.71	265.55	233.51	346.35	192.97	306.59	kana	游ゴシック	20	45	center	left
+faces	9	250.42	265.55	331.22	346.35	290.68	306.59	kana	游ゴシック	20	45	center	center
+faces	9	348.12	265.55	428.92	346.35	388.32	306.59	kana	游ゴシック	20	45	center	right
+faces	9	58.48	359.38	139.29	440.18	98.38	399.64	kana	游ゴシック	20	135	bottom	general
+faces	9	144.64	359.38	225.44	440.18	184.54	399.64	kana	游ゴシック	20	135	bottom	left
+faces	9	242.35	359.38	323.15	440.18	282.25	399.64	kana	游ゴシック	20	135	bottom	center
+faces	9	340.05	359.38	420.85	440.18	380.01	399.64	kana	游ゴシック	20	135	bottom	right
+faces	9	58.48	446.64	139.29	527.44	98.38	486.84	kana	游ゴシック	20	135	center	general
+faces	9	144.64	446.64	225.44	527.44	184.54	486.84	kana	游ゴシック	20	135	center	left
+faces	9	242.35	446.64	323.15	527.44	282.25	486.84	kana	游ゴシック	20	135	center	center
+faces	9	340.05	446.64	420.85	527.44	380.01	486.84	kana	游ゴシック	20	135	center	right
+faces	9	51.56	571.71	100.54	620.69	75.62	596.85	kana	ＭＳ 明朝	11	45	bottom	general
+faces	9	145.39	571.71	194.38	620.69	169.45	596.85	kana	ＭＳ 明朝	11	45	bottom	left
+faces	9	264.46	571.71	313.45	620.69	288.52	596.85	kana	ＭＳ 明朝	11	45	bottom	center
+faces	9	383.52	571.71	432.51	620.69	407.52	596.85	kana	ＭＳ 明朝	11	45	bottom	right
+faces	9	51.56	637.98	100.54	686.96	75.62	663.12	kana	ＭＳ 明朝	11	45	center	general
+faces	9	145.39	637.98	194.38	686.96	169.45	663.12	kana	ＭＳ 明朝	11	45	center	left
+faces	9	264.46	637.98	313.45	686.96	288.52	663.12	kana	ＭＳ 明朝	11	45	center	center
+faces	9	383.52	637.98	432.51	686.96	407.52	663.12	kana	ＭＳ 明朝	11	45	center	right
+faces	10	101.68	118.63	147.89	167.62	125.62	142.69	kana	ＭＳ 明朝	11	135	bottom	general
+faces	10	147.89	118.63	194.10	167.62	169.07	142.69	kana	ＭＳ 明朝	11	135	bottom	left
+faces	10	264.19	118.63	313.17	167.62	288.13	142.69	kana	ＭＳ 明朝	11	135	bottom	center
+faces	10	383.25	118.63	432.23	167.62	407.25	142.69	kana	ＭＳ 明朝	11	135	bottom	right
+faces	10	101.68	184.87	147.89	233.86	125.62	208.93	kana	ＭＳ 明朝	11	135	center	general
+faces	10	147.89	184.87	194.10	233.86	169.07	208.93	kana	ＭＳ 明朝	11	135	center	left
+faces	10	264.19	184.87	313.17	233.86	288.13	208.93	kana	ＭＳ 明朝	11	135	center	center
+faces	10	383.25	184.87	432.23	233.86	407.25	208.93	kana	ＭＳ 明朝	11	135	center	right
+faces	10	51.90	289.12	111.23	348.45	81.00	319.54	kana	ＭＳ 明朝	14	45	bottom	general
+faces	10	145.73	289.12	205.07	348.45	174.83	319.54	kana	ＭＳ 明朝	14	45	bottom	left
+faces	10	258.92	289.12	318.26	348.45	288.02	319.54	kana	ＭＳ 明朝	14	45	bottom	center
+faces	10	372.10	289.12	431.44	348.45	401.26	319.54	kana	ＭＳ 明朝	14	45	bottom	right
+faces	10	51.90	361.24	111.23	420.57	81.00	391.66	kana	ＭＳ 明朝	14	45	center	general
+faces	10	145.73	361.24	205.07	420.57	174.83	391.66	kana	ＭＳ 明朝	14	45	center	left
+faces	10	258.92	361.24	318.26	420.57	288.02	391.66	kana	ＭＳ 明朝	14	45	center	center
+faces	10	372.10	361.24	431.44	420.57	401.26	391.66	kana	ＭＳ 明朝	14	45	center	right
+faces	10	90.34	469.78	147.61	529.12	119.38	498.94	kana	ＭＳ 明朝	14	135	bottom	general
+faces	10	147.61	469.78	204.87	529.12	174.49	498.94	kana	ＭＳ 明朝	14	135	bottom	left
+faces	10	258.73	469.78	318.06	529.12	287.65	498.94	kana	ＭＳ 明朝	14	135	bottom	center
+faces	10	371.91	469.78	431.24	529.12	400.89	498.94	kana	ＭＳ 明朝	14	135	bottom	right
+faces	10	90.34	541.90	147.61	601.24	119.38	571.06	kana	ＭＳ 明朝	14	135	center	general
+faces	10	147.61	541.90	204.87	601.24	174.49	571.06	kana	ＭＳ 明朝	14	135	center	left
+faces	10	258.73	541.90	318.06	601.24	287.65	571.06	kana	ＭＳ 明朝	14	135	center	center
+faces	10	371.91	541.90	431.24	601.24	400.89	571.06	kana	ＭＳ 明朝	14	135	center	right
+faces	10	52.69	629.74	133.49	710.54	92.17	671.32	kana	ＭＳ 明朝	20	45	bottom	general
+faces	10	146.53	629.74	227.33	710.54	186.01	671.32	kana	ＭＳ 明朝	20	45	bottom	left
+faces	10	248.44	629.74	329.24	710.54	287.92	671.32	kana	ＭＳ 明朝	20	45	bottom	center
+faces	10	350.34	629.74	431.14	710.54	389.88	671.32	kana	ＭＳ 明朝	20	45	bottom	right
+faces	11	52.69	78.62	133.49	159.42	92.17	120.08	kana	ＭＳ 明朝	20	45	center	general
+faces	11	146.53	78.62	227.33	159.42	186.01	120.08	kana	ＭＳ 明朝	20	45	center	left
+faces	11	248.44	78.62	329.24	159.42	287.92	120.08	kana	ＭＳ 明朝	20	45	center	center
+faces	11	350.34	78.62	431.14	159.42	389.88	120.08	kana	ＭＳ 明朝	20	45	center	right
+faces	11	68.39	176.29	147.66	257.09	107.81	215.77	kana	ＭＳ 明朝	20	135	bottom	general
+faces	11	147.66	176.29	226.94	257.09	185.52	215.77	kana	ＭＳ 明朝	20	135	bottom	left
+faces	11	248.05	176.29	328.85	257.09	287.35	215.77	kana	ＭＳ 明朝	20	135	bottom	center
+faces	11	349.95	176.29	430.75	257.09	389.31	215.77	kana	ＭＳ 明朝	20	135	bottom	right
+faces	11	68.39	259.48	147.66	340.28	107.81	298.96	kana	ＭＳ 明朝	20	135	center	general
+faces	11	147.66	259.48	226.94	340.28	185.52	298.96	kana	ＭＳ 明朝	20	135	center	left
+faces	11	248.05	259.48	328.85	340.28	287.35	298.96	kana	ＭＳ 明朝	20	135	center	center
+faces	11	349.95	259.48	430.75	340.28	389.31	298.96	kana	ＭＳ 明朝	20	135	center	right
+yu	1	52.75	77.04	107.85	109.02	79.99	93.18	yu	游ゴシック	11	15	top	general
+yu	1	146.59	77.04	201.68	109.02	173.83	93.18	yu	游ゴシック	11	15	top	left
+yu	1	261.70	77.04	316.79	109.02	289.00	93.18	yu	游ゴシック	11	15	top	center
+yu	1	376.92	77.04	432.01	109.02	404.28	93.18	yu	游ゴシック	11	15	top	right
+yu	1	52.75	197.88	107.85	229.86	79.99	214.02	yu	游ゴシック	11	15	center	general
+yu	1	146.59	197.88	201.68	229.86	173.83	214.02	yu	游ゴシック	11	15	center	left
+yu	1	261.70	197.88	316.79	229.86	289.00	214.02	yu	游ゴシック	11	15	center	center
+yu	1	376.92	197.88	432.01	229.86	404.28	214.02	yu	游ゴシック	11	15	center	right
+yu	1	52.75	318.75	107.85	349.58	79.99	334.77	yu	游ゴシック	11	15	bottom	general
+yu	1	146.59	318.75	201.68	349.58	173.83	334.77	yu	游ゴシック	11	15	bottom	left
+yu	1	261.70	318.75	316.79	349.58	289.00	334.77	yu	游ゴシック	11	15	bottom	center
+yu	1	376.92	318.75	432.01	349.58	404.28	334.77	yu	游ゴシック	11	15	bottom	right
+yu	1	53.89	349.58	107.46	389.96	80.17	369.32	yu	游ゴシック	11	30	top	general
+yu	1	147.72	349.58	201.30	389.96	174.00	369.32	yu	游ゴシック	11	30	top	left
+yu	1	262.83	349.58	316.41	389.96	289.11	369.32	yu	游ゴシック	11	30	top	center
+yu	1	377.93	349.58	431.51	389.96	404.27	369.32	yu	游ゴシック	11	30	top	right
+yu	1	53.89	464.36	107.46	505.90	80.17	485.36	yu	游ゴシック	11	30	center	general
+yu	1	147.72	464.36	201.30	505.90	174.00	485.36	yu	游ゴシック	11	30	center	left
+yu	1	262.83	464.36	316.41	505.90	289.11	485.36	yu	游ゴシック	11	30	center	center
+yu	1	377.93	464.36	431.51	505.90	404.27	485.36	yu	游ゴシック	11	30	center	right
+yu	1	53.89	580.40	107.46	620.52	80.17	601.40	yu	游ゴシック	11	30	bottom	general
+yu	1	147.72	580.40	201.30	620.52	174.00	601.40	yu	游ゴシック	11	30	bottom	left
+yu	1	262.83	580.40	316.41	620.52	289.11	601.40	yu	游ゴシック	11	30	bottom	center
+yu	1	377.93	580.40	431.51	620.52	404.27	601.40	yu	游ゴシック	11	30	bottom	right
+yu	1	54.87	620.52	103.86	668.08	79.29	643.98	yu	游ゴシック	11	45	top	general
+yu	1	148.71	620.52	197.69	668.08	173.13	643.98	yu	游ゴシック	11	45	top	left
+yu	1	265.38	620.52	314.36	668.08	289.80	643.98	yu	游ゴシック	11	45	top	center
+yu	1	382.16	620.52	431.14	668.08	406.64	643.98	yu	游ゴシック	11	45	top	right
+yu	2	54.87	97.38	103.86	146.36	79.29	122.16	yu	游ゴシック	11	45	center	general
+yu	2	148.71	97.38	197.69	146.36	173.13	122.16	yu	游ゴシック	11	45	center	left
+yu	2	265.38	97.38	314.36	146.36	289.80	122.16	yu	游ゴシック	11	45	center	center
+yu	2	382.16	97.38	431.14	146.36	406.64	122.16	yu	游ゴシック	11	45	center	right
+yu	2	54.87	210.06	103.86	257.18	79.29	234.84	yu	游ゴシック	11	45	bottom	general
+yu	2	148.71	210.06	197.69	257.18	173.13	234.84	yu	游ゴシック	11	45	bottom	left
+yu	2	265.38	210.06	314.36	257.18	289.80	234.84	yu	游ゴシック	11	45	bottom	center
+yu	2	382.16	210.06	431.14	257.18	406.64	234.84	yu	游ゴシック	11	45	bottom	right
+yu	2	55.61	257.18	97.04	308.71	76.37	282.26	yu	游ゴシック	11	60	top	general
+yu	2	149.45	257.18	190.87	308.71	170.21	282.26	yu	游ゴシック	11	60	top	left
+yu	2	269.24	257.18	310.66	308.71	290.06	282.26	yu	游ゴシック	11	60	top	center
+yu	2	389.14	257.18	430.56	308.71	410.02	282.26	yu	游ゴシック	11	60	top	right
+yu	2	55.61	366.08	97.04	419.47	76.37	393.08	yu	游ゴシック	11	60	center	general
+yu	2	149.45	366.08	190.87	419.47	170.21	393.08	yu	游ゴシック	11	60	center	left
+yu	2	269.24	366.08	310.66	419.47	290.06	393.08	yu	游ゴシック	11	60	center	center
+yu	2	389.14	366.08	430.56	419.47	410.02	393.08	yu	游ゴシック	11	60	center	right
+yu	2	55.61	476.86	97.04	527.74	76.37	503.92	yu	游ゴシック	11	60	bottom	general
+yu	2	149.45	476.86	190.87	527.74	170.21	503.92	yu	游ゴシック	11	60	bottom	left
+yu	2	269.24	476.86	310.66	527.74	290.06	503.92	yu	游ゴシック	11	60	bottom	center
+yu	2	389.14	476.86	430.56	527.74	410.02	503.92	yu	游ゴシック	11	60	bottom	right
+yu	2	56.08	527.74	88.06	580.33	72.22	552.88	yu	游ゴシック	11	75	top	general
+yu	2	149.92	527.74	181.90	580.33	166.06	552.88	yu	游ゴシック	11	75	top	left
+yu	2	274.15	527.74	306.13	580.33	290.29	552.88	yu	游ゴシック	11	75	top	center
+yu	2	398.37	527.74	430.35	580.33	414.57	552.88	yu	游ゴシック	11	75	top	right
+yu	2	56.08	635.79	88.06	690.88	72.22	663.39	yu	游ゴシック	11	75	center	general
+yu	2	149.92	635.79	181.90	690.88	166.06	663.39	yu	游ゴシック	11	75	center	left
+yu	2	274.15	635.79	306.13	690.88	290.29	663.39	yu	游ゴシック	11	75	center	center
+yu	2	398.37	635.79	430.35	690.88	414.57	663.39	yu	游ゴシック	11	75	center	right
+yu	3	56.08	112.15	88.06	167.24	72.22	139.75	yu	游ゴシック	11	75	bottom	general
+yu	3	149.92	112.15	181.90	163.69	166.06	139.75	yu	游ゴシック	11	75	bottom	left
+yu	3	274.15	112.15	306.13	163.69	290.29	139.75	yu	游ゴシック	11	75	bottom	center
+yu	3	398.37	112.15	430.35	163.69	414.57	139.75	yu	游ゴシック	11	75	bottom	right
+yu	3	124.50	160.14	145.54	214.30	135.06	187.26	yu	游ゴシック	11	90	top	general
+yu	3	146.82	163.69	167.86	214.30	157.38	187.21	yu	游ゴシック	11	90	top	left
+yu	3	276.45	163.69	297.49	214.30	287.01	187.21	yu	游ゴシック	11	90	top	center
+yu	3	406.07	163.69	427.11	214.30	416.75	187.21	yu	游ゴシック	11	90	top	right
+yu	3	124.50	272.37	145.54	326.53	135.06	299.49	yu	游ゴシック	11	90	center	general
+yu	3	146.82	272.37	167.86	326.53	157.38	299.49	yu	游ゴシック	11	90	center	left
+yu	3	276.45	272.37	297.49	326.53	287.01	299.49	yu	游ゴシック	11	90	center	center
+yu	3	406.07	272.37	427.11	326.53	416.75	299.49	yu	游ゴシック	11	90	center	right
+yu	3	124.50	384.57	145.54	438.73	135.06	411.69	yu	游ゴシック	11	90	bottom	general
+yu	3	146.82	384.57	167.86	438.73	157.38	411.69	yu	游ゴシック	11	90	bottom	left
+yu	3	276.45	384.57	297.49	438.73	287.01	411.69	yu	游ゴシック	11	90	bottom	center
+yu	3	406.07	384.57	427.11	438.73	416.75	411.69	yu	游ゴシック	11	90	bottom	right
+yu	3	93.68	439.41	146.85	471.39	121.28	455.61	yu	游ゴシック	11	105	top	general
+yu	3	146.85	439.41	200.01	471.39	172.53	455.61	yu	游ゴシック	11	105	top	left
+yu	3	260.03	439.41	315.12	471.39	287.69	455.61	yu	游ゴシック	11	105	top	center
+yu	3	375.25	439.41	430.34	471.39	402.85	455.61	yu	游ゴシック	11	105	top	right
+yu	3	93.68	560.25	146.85	592.23	121.28	576.45	yu	游ゴシック	11	105	center	general
+yu	3	146.85	560.25	200.01	592.23	172.53	576.45	yu	游ゴシック	11	105	center	left
+yu	3	260.03	560.25	315.12	592.23	287.69	576.45	yu	游ゴシック	11	105	center	center
+yu	3	375.25	560.25	430.34	592.23	402.85	576.45	yu	游ゴシック	11	105	center	right
+yu	3	93.68	681.12	146.85	713.10	121.28	697.32	yu	游ゴシック	11	105	bottom	general
+yu	3	146.85	681.12	200.01	713.10	172.53	697.32	yu	游ゴシック	11	105	bottom	left
+yu	3	260.03	681.12	315.12	713.10	287.69	697.32	yu	游ゴシック	11	105	bottom	center
+yu	3	375.25	681.12	430.34	713.10	402.85	697.32	yu	游ゴシック	11	105	bottom	right
+yu	4	93.36	76.49	145.83	118.02	119.94	97.31	yu	游ゴシック	11	120	top	general
+yu	4	145.83	76.49	198.29	118.02	171.33	97.31	yu	游ゴシック	11	120	top	left
+yu	4	259.83	76.49	313.40	118.02	286.41	97.31	yu	游ゴシック	11	120	top	center
+yu	4	374.93	76.49	428.50	118.02	401.57	97.31	yu	游ゴシック	11	120	top	right
+yu	4	93.36	192.41	145.83	233.94	119.94	213.23	yu	游ゴシック	11	120	center	general
+yu	4	145.83	192.41	198.29	233.94	171.33	213.23	yu	游ゴシック	11	120	center	left
+yu	4	259.83	192.41	313.40	233.94	286.41	213.23	yu	游ゴシック	11	120	center	center
+yu	4	374.93	192.41	428.50	233.94	401.57	213.23	yu	游ゴシック	11	120	center	right
+yu	4	93.36	308.48	145.83	348.61	119.94	329.36	yu	游ゴシック	11	120	bottom	general
+yu	4	145.83	308.48	198.29	348.61	171.33	329.36	yu	游ゴシック	11	120	bottom	left
+yu	4	259.83	308.48	313.40	348.61	286.41	329.36	yu	游ゴシック	11	120	bottom	center
+yu	4	374.93	308.48	428.50	348.61	401.57	329.36	yu	游ゴシック	11	120	bottom	right
+yu	4	96.20	348.61	144.75	396.20	120.50	371.59	yu	游ゴシック	11	135	top	general
+yu	4	144.75	348.61	193.30	396.20	168.57	371.59	yu	游ゴシック	11	135	top	left
+yu	4	260.99	348.61	309.97	396.20	285.29	371.59	yu	游ゴシック	11	135	top	center
+yu	4	377.77	348.61	426.75	396.20	402.01	371.59	yu	游ゴシック	11	135	top	right
+yu	4	96.20	459.80	144.75	508.78	120.50	484.28	yu	游ゴシック	11	135	center	general
+yu	4	144.75	459.80	193.30	508.78	168.57	484.28	yu	游ゴシック	11	135	center	left
+yu	4	260.99	459.80	309.97	508.78	285.29	484.28	yu	游ゴシック	11	135	center	center
+yu	4	377.77	459.80	426.75	508.78	402.01	484.28	yu	游ゴシック	11	135	center	right
+yu	4	96.20	572.48	144.75	619.47	120.50	596.96	yu	游ゴシック	11	135	bottom	general
+yu	4	144.75	572.48	193.30	619.47	168.57	596.96	yu	游ゴシック	11	135	bottom	left
+yu	4	260.99	572.48	309.97	619.47	285.29	596.96	yu	游ゴシック	11	135	bottom	center
+yu	4	377.77	572.48	426.75	619.47	402.01	596.96	yu	游ゴシック	11	135	bottom	right
+yu	4	102.23	619.47	143.66	670.87	122.87	643.71	yu	游ゴシック	11	150	top	general
+yu	4	144.11	619.47	185.54	670.87	164.75	643.71	yu	游ゴシック	11	150	top	left
+yu	4	263.90	619.47	305.33	670.87	284.48	643.71	yu	游ゴシック	11	150	top	center
+yu	4	383.80	619.47	425.23	670.87	404.44	643.71	yu	游ゴシック	11	150	top	right
+yu	5	102.23	93.96	143.66	147.35	122.87	120.12	yu	游ゴシック	11	150	center	general
+yu	5	144.11	93.96	185.54	147.35	164.75	120.12	yu	游ゴシック	11	150	center	left
+yu	5	263.90	93.96	305.33	147.35	284.48	120.12	yu	游ゴシック	11	150	center	center
+yu	5	383.80	93.96	425.23	147.35	404.44	120.12	yu	游ゴシック	11	150	center	right
+yu	5	102.23	204.72	143.66	255.57	122.87	230.88	yu	游ゴシック	11	150	bottom	general
+yu	5	144.11	204.72	185.54	255.57	164.75	230.88	yu	游ゴシック	11	150	bottom	left
+yu	5	263.90	204.72	305.33	255.57	284.48	230.88	yu	游ゴシック	11	150	bottom	center
+yu	5	383.80	204.72	425.23	255.57	404.44	230.88	yu	游ゴシック	11	150	bottom	right
+yu	5	110.86	255.57	142.84	308.12	126.94	280.29	yu	游ゴシック	11	165	top	general
+yu	5	143.98	255.57	175.96	308.12	160.06	280.29	yu	游ゴシック	11	165	top	left
+yu	5	268.21	255.57	300.19	308.12	284.17	280.29	yu	游ゴシック	11	165	top	center
+yu	5	392.43	255.57	424.41	308.12	408.45	280.29	yu	游ゴシック	11	165	top	right
+yu	5	110.86	363.58	142.84	418.67	126.94	390.88	yu	游ゴシック	11	165	center	general
+yu	5	143.98	363.58	175.96	418.67	160.06	390.88	yu	游ゴシック	11	165	center	left
+yu	5	268.21	363.58	300.19	418.67	284.17	390.88	yu	游ゴシック	11	165	center	center
+yu	5	392.43	363.58	424.41	418.67	408.45	390.88	yu	游ゴシック	11	165	center	right
+yu	5	110.86	474.24	142.84	529.33	126.94	501.60	yu	游ゴシック	11	165	bottom	general
+yu	5	143.98	474.24	175.96	525.96	160.06	501.60	yu	游ゴシック	11	165	bottom	left
+yu	5	268.21	474.24	300.19	525.96	284.17	501.60	yu	游ゴシック	11	165	bottom	center
+yu	5	392.43	474.24	424.41	525.96	408.45	501.60	yu	游ゴシック	11	165	bottom	right
+yu	5	53.34	522.59	74.38	576.75	63.90	549.83	yu	游ゴシック	11	180	top	general
+yu	5	147.18	525.96	168.22	576.75	157.74	549.72	yu	游ゴシック	11	180	top	left
+yu	5	276.81	525.96	297.85	576.75	287.37	549.72	yu	游ゴシック	11	180	top	center
+yu	5	406.43	525.96	427.47	576.75	417.11	549.72	yu	游ゴシック	11	180	top	right
+yu	5	53.34	634.82	74.38	688.98	63.90	661.94	yu	游ゴシック	11	180	center	general
+yu	5	147.18	634.82	168.22	688.98	157.74	661.94	yu	游ゴシック	11	180	center	left
+yu	5	276.81	634.82	297.85	688.98	287.37	661.94	yu	游ゴシック	11	180	center	center
+yu	5	406.43	634.82	427.47	688.98	417.11	661.94	yu	游ゴシック	11	180	center	right
+yu	6	53.34	112.74	74.38	166.90	63.90	139.86	yu	游ゴシック	11	180	bottom	general
+yu	6	147.18	112.74	168.22	166.90	157.74	139.86	yu	游ゴシック	11	180	bottom	left
+yu	6	276.81	112.74	297.85	166.90	287.37	139.86	yu	游ゴシック	11	180	bottom	center
+yu	6	406.43	112.74	427.47	166.90	417.11	139.86	yu	游ゴシック	11	180	bottom	right
+yu	6	53.51	169.78	120.97	207.77	86.93	188.86	yu	游ゴシック	14	15	top	general
+yu	6	147.34	169.78	214.81	207.77	180.76	188.86	yu	游ゴシック	14	15	top	left
+yu	6	255.61	169.78	323.08	207.77	288.91	188.86	yu	游ゴシック	14	15	top	center
+yu	6	363.87	169.78	431.34	207.77	397.23	188.86	yu	游ゴシック	14	15	top	right
+yu	6	53.51	286.69	120.97	324.68	86.93	305.71	yu	游ゴシック	14	15	center	general
+yu	6	147.34	286.69	214.81	324.68	180.76	305.71	yu	游ゴシック	14	15	center	left
+yu	6	255.61	286.69	323.08	324.68	288.91	305.71	yu	游ゴシック	14	15	center	center
+yu	6	363.87	286.69	431.34	324.68	397.23	305.71	yu	游ゴシック	14	15	center	right
+yu	6	53.51	403.69	120.97	441.45	86.93	422.71	yu	游ゴシック	14	15	bottom	general
+yu	6	147.34	403.69	214.81	441.45	180.76	422.71	yu	游ゴシック	14	15	bottom	left
+yu	6	255.61	403.69	323.08	441.45	288.91	422.71	yu	游ゴシック	14	15	bottom	center
+yu	6	363.87	403.69	431.34	441.45	397.23	422.71	yu	游ゴシック	14	15	bottom	right
+yu	6	54.97	441.45	120.19	491.21	86.95	466.53	yu	游ゴシック	14	30	top	general
+yu	6	148.80	441.45	214.02	491.21	180.78	466.53	yu	游ゴシック	14	30	top	left
+yu	6	257.07	441.45	322.29	491.21	289.05	466.53	yu	游ゴシック	14	30	top	center
+yu	6	365.45	441.45	430.67	491.21	397.49	466.53	yu	游ゴシック	14	30	top	right
+yu	6	54.97	551.98	120.19	601.97	86.95	577.30	yu	游ゴシック	14	30	center	general
+yu	6	148.80	551.98	214.02	601.97	180.78	577.30	yu	游ゴシック	14	30	center	left
+yu	6	257.07	551.98	322.29	601.97	289.05	577.30	yu	游ゴシック	14	30	center	center
+yu	6	365.45	551.98	430.67	601.97	397.49	577.30	yu	游ゴシック	14	30	center	right
+yu	6	54.97	662.77	120.19	712.76	86.95	687.97	yu	游ゴシック	14	30	bottom	general
+yu	6	148.80	662.77	214.02	712.76	180.78	687.97	yu	游ゴシック	14	30	bottom	left
+yu	6	257.07	662.77	322.29	712.76	289.05	687.97	yu	游ゴシック	14	30	bottom	center
+yu	6	365.45	662.77	430.67	712.76	397.49	687.97	yu	游ゴシック	14	30	bottom	right
+yu	7	56.25	77.56	115.58	136.89	85.89	107.62	yu	游ゴシック	14	45	top	general
+yu	7	150.08	77.56	209.42	136.89	179.72	107.62	yu	游ゴシック	14	45	top	left
+yu	7	260.39	77.56	319.73	136.89	290.03	107.62	yu	游ゴシック	14	45	top	center
+yu	7	370.81	77.56	430.15	136.89	400.39	107.62	yu	游ゴシック	14	45	top	right
+yu	7	56.25	183.88	115.58	243.21	85.89	213.94	yu	游ゴシック	14	45	center	general
+yu	7	150.08	183.88	209.42	243.21	179.72	213.94	yu	游ゴシック	14	45	center	left
+yu	7	260.39	183.88	319.73	243.21	290.03	213.94	yu	游ゴシック	14	45	center	center
+yu	7	370.81	183.88	430.15	243.21	400.39	213.94	yu	游ゴシック	14	45	center	right
+yu	7	56.25	290.35	115.58	348.67	85.89	320.41	yu	游ゴシック	14	45	bottom	general
+yu	7	150.08	290.35	209.42	348.67	179.72	320.41	yu	游ゴシック	14	45	bottom	left
+yu	7	260.39	290.35	319.73	348.67	290.03	320.41	yu	游ゴシック	14	45	bottom	center
+yu	7	370.81	290.35	430.15	348.67	400.39	320.41	yu	游ゴシック	14	45	bottom	right
+yu	7	57.16	348.67	107.04	412.69	82.18	380.53	yu	游ゴシック	14	60	top	general
+yu	7	151.00	348.67	200.88	412.69	176.02	380.53	yu	游ゴシック	14	60	top	left
+yu	7	265.39	348.67	315.27	412.69	290.41	380.53	yu	游ゴシック	14	60	top	center
+yu	7	379.77	348.67	429.65	412.69	404.85	380.53	yu	游ゴシック	14	60	top	right
+yu	7	57.16	451.60	107.04	516.63	82.18	484.48	yu	游ゴシック	14	60	center	general
+yu	7	151.00	451.60	200.88	516.63	176.02	484.48	yu	游ゴシック	14	60	center	left
+yu	7	265.39	451.60	315.27	516.63	290.41	484.48	yu	游ゴシック	14	60	center	center
+yu	7	379.77	451.60	429.65	516.63	404.85	484.48	yu	游ゴシック	14	60	center	right
+yu	7	57.16	555.64	107.04	618.73	82.18	588.52	yu	游ゴシック	14	60	bottom	general
+yu	7	151.00	555.64	200.88	618.73	176.02	588.52	yu	游ゴシック	14	60	bottom	left
+yu	7	265.39	555.64	315.27	618.73	290.41	588.52	yu	游ゴシック	14	60	bottom	center
+yu	7	379.77	555.64	429.65	618.73	404.85	588.52	yu	游ゴシック	14	60	bottom	right
+yu	7	57.73	618.73	95.71	684.26	76.81	650.53	yu	游ゴシック	14	75	top	general
+yu	7	151.57	618.73	189.55	684.26	170.65	650.53	yu	游ゴシック	14	75	top	left
+yu	7	271.48	618.73	309.46	684.26	290.56	650.53	yu	游ゴシック	14	75	top	center
+yu	7	391.50	618.73	429.48	684.26	410.64	650.53	yu	游ゴシック	14	75	top	right
+yu	8	57.73	86.31	95.71	153.78	76.81	120.09	yu	游ゴシック	14	75	center	general
+yu	8	151.57	86.31	189.55	153.78	170.65	120.09	yu	游ゴシック	14	75	center	left
+yu	8	271.48	86.31	309.46	153.78	290.56	120.09	yu	游ゴシック	14	75	center	center
+yu	8	391.50	86.31	429.48	153.78	410.64	120.09	yu	游ゴシック	14	75	center	right
+yu	8	57.73	190.11	95.71	257.58	76.81	223.89	yu	游ゴシック	14	75	bottom	general
+yu	8	151.57	190.11	189.55	254.41	170.65	223.89	yu	游ゴシック	14	75	bottom	left
+yu	8	271.48	190.11	309.46	254.41	290.56	223.89	yu	游ゴシック	14	75	bottom	center
+yu	8	391.50	190.11	429.48	254.41	410.64	223.89	yu	游ゴシック	14	75	bottom	right
+yu	8	119.82	251.25	143.86	317.41	131.94	284.31	yu	游ゴシック	14	90	top	general
+yu	8	147.66	254.41	171.70	317.41	159.78	284.23	yu	游ゴシック	14	90	top	left
+yu	8	274.53	254.41	298.57	317.41	286.65	284.23	yu	游ゴシック	14	90	top	center
+yu	8	401.39	254.41	425.43	317.41	413.63	284.23	yu	游ゴシック	14	90	top	right
+yu	8	119.82	356.97	143.86	423.13	131.94	390.03	yu	游ゴシック	14	90	center	general
+yu	8	147.66	356.97	171.70	423.13	159.78	390.03	yu	游ゴシック	14	90	center	left
+yu	8	274.53	356.97	298.57	423.13	286.65	390.03	yu	游ゴシック	14	90	center	center
+yu	8	401.39	356.97	425.43	423.13	413.63	390.03	yu	游ゴシック	14	90	center	right
+yu	8	119.82	462.71	143.86	528.87	131.94	495.89	yu	游ゴシック	14	90	bottom	general
+yu	8	147.66	462.71	171.70	528.87	159.78	495.89	yu	游ゴシック	14	90	bottom	left
+yu	8	274.53	462.71	298.57	528.87	286.65	495.89	yu	游ゴシック	14	90	bottom	center
+yu	8	401.39	462.71	425.43	528.87	413.63	495.89	yu	游ゴシック	14	90	bottom	right
+yu	8	80.39	532.14	146.64	570.12	114.23	551.28	yu	游ゴシック	14	105	top	general
+yu	8	146.64	532.14	212.89	570.12	179.28	551.28	yu	游ゴシック	14	105	top	left
+yu	8	253.69	532.14	321.16	570.12	287.41	551.28	yu	游ゴシック	14	105	top	center
+yu	8	361.95	532.14	429.42	570.12	395.73	551.28	yu	游ゴシック	14	105	top	right
+yu	8	80.39	649.05	146.64	687.03	114.23	668.25	yu	游ゴシック	14	105	center	general
+yu	8	146.64	649.05	212.89	687.03	179.28	668.25	yu	游ゴシック	14	105	center	left
+yu	8	253.69	649.05	321.16	687.03	287.41	668.25	yu	游ゴシック	14	105	center	center
+yu	8	361.95	649.05	429.42	687.03	395.73	668.25	yu	游ゴシック	14	105	center	right
+yu	9	80.39	131.77	146.64	169.44	114.23	150.85	yu	游ゴシック	14	105	bottom	general
+yu	9	146.64	131.77	212.89	169.44	179.28	150.85	yu	游ゴシック	14	105	bottom	left
+yu	9	253.69	131.77	321.16	169.44	287.41	150.85	yu	游ゴシック	14	105	bottom	center
+yu	9	361.95	131.77	429.42	169.44	395.73	150.85	yu	游ゴシック	14	105	bottom	right
+yu	9	79.98	169.44	145.05	219.11	112.38	194.28	yu	游ゴシック	14	120	top	general
+yu	9	145.05	169.44	210.12	219.11	177.33	194.28	yu	游ゴシック	14	120	top	left
+yu	9	253.17	169.44	318.39	219.11	285.57	194.28	yu	游ゴシック	14	120	top	center
+yu	9	361.55	169.44	426.77	219.11	394.01	194.28	yu	游ゴシック	14	120	top	right
+yu	9	79.98	279.91	145.05	329.90	112.38	304.99	yu	游ゴシック	14	120	center	general
+yu	9	145.05	279.91	210.12	329.90	177.33	304.99	yu	游ゴシック	14	120	center	left
+yu	9	253.17	279.91	318.39	329.90	285.57	304.99	yu	游ゴシック	14	120	center	center
+yu	9	361.55	279.91	426.77	329.90	394.01	304.99	yu	游ゴシック	14	120	center	right
+yu	9	79.98	390.67	145.05	440.18	112.38	415.75	yu	游ゴシック	14	120	bottom	general
+yu	9	145.05	390.67	210.12	440.18	177.33	415.75	yu	游ゴシック	14	120	bottom	left
+yu	9	253.17	390.67	318.39	440.18	285.57	415.75	yu	游ゴシック	14	120	bottom	center
+yu	9	361.55	390.67	426.77	440.18	394.01	415.75	yu	游ゴシック	14	120	bottom	right
+yu	9	83.59	440.18	142.93	499.03	112.99	469.28	yu	游ゴシック	14	135	top	general
+yu	9	144.43	440.18	203.76	499.03	173.83	469.28	yu	游ゴシック	14	135	top	left
+yu	9	254.74	440.18	314.07	499.03	284.14	469.28	yu	游ゴシック	14	135	top	center
+yu	9	365.16	440.18	424.49	499.03	394.62	469.28	yu	游ゴシック	14	135	top	right
+yu	9	83.59	546.01	142.93	605.35	112.99	575.59	yu	游ゴシック	14	135	center	general
+yu	9	144.43	546.01	203.76	605.35	173.83	575.59	yu	游ゴシック	14	135	center	left
+yu	9	254.74	546.01	314.07	605.35	284.14	575.59	yu	游ゴシック	14	135	center	center
+yu	9	365.16	546.01	424.49	605.35	394.62	575.59	yu	游ゴシック	14	135	center	right
+yu	9	83.59	652.48	142.93	711.82	112.99	682.06	yu	游ゴシック	14	135	bottom	general
+yu	9	144.43	652.48	203.76	711.82	173.83	682.06	yu	游ゴシック	14	135	bottom	left
+yu	9	254.74	652.48	314.07	711.82	284.14	682.06	yu	游ゴシック	14	135	bottom	center
+yu	9	365.16	652.48	424.49	711.82	394.62	682.06	yu	游ゴシック	14	135	bottom	right
+yu	10	91.36	75.24	141.24	140.28	116.14	107.10	yu	游ゴシック	14	150	top	general
+yu	10	144.16	75.24	194.04	140.28	168.94	107.10	yu	游ゴシック	14	150	top	left
+yu	10	258.55	75.24	308.43	140.28	283.33	107.10	yu	游ゴシック	14	150	top	center
+yu	10	372.93	75.24	422.81	140.28	397.77	107.10	yu	游ゴシック	14	150	top	right
+yu	10	91.36	179.16	141.24	244.20	116.14	211.02	yu	游ゴシック	14	150	center	general
+yu	10	144.16	179.16	194.04	244.20	168.94	211.02	yu	游ゴシック	14	150	center	left
+yu	10	258.55	179.16	308.43	244.20	283.33	211.02	yu	游ゴシック	14	150	center	center
+yu	10	372.93	179.16	422.81	244.20	397.77	211.02	yu	游ゴシック	14	150	center	right
+yu	10	91.36	283.23	141.24	346.40	116.14	315.09	yu	游ゴシック	14	150	bottom	general
+yu	10	144.16	283.23	194.04	346.40	168.94	315.09	yu	游ゴシック	14	150	bottom	left
+yu	10	258.55	283.23	308.43	346.40	283.33	315.09	yu	游ゴシック	14	150	bottom	center
+yu	10	372.93	283.23	422.81	346.40	397.77	315.09	yu	游ゴシック	14	150	bottom	right
+yu	10	102.35	346.40	140.34	412.00	121.43	377.90	yu	游ゴシック	14	165	top	general
+yu	10	143.99	346.40	181.98	412.00	163.07	377.90	yu	游ゴシック	14	165	top	left
+yu	10	263.90	346.40	301.89	412.00	282.86	377.90	yu	游ゴシック	14	165	top	center
+yu	10	383.92	346.40	421.91	412.00	402.94	377.90	yu	游ゴシック	14	165	top	right
+yu	10	102.35	448.35	140.34	515.82	121.43	481.71	yu	游ゴシック	14	165	center	general
+yu	10	143.99	448.35	181.98	515.82	163.07	481.71	yu	游ゴシック	14	165	center	left
+yu	10	263.90	448.35	301.89	515.82	282.86	481.71	yu	游ゴシック	14	165	center	center
+yu	10	383.92	448.35	421.91	515.82	402.94	481.71	yu	游ゴシック	14	165	center	right
+yu	10	102.35	552.15	140.34	619.62	121.43	585.51	yu	游ゴシック	14	165	bottom	general
+yu	10	143.99	552.15	181.98	616.66	163.07	585.51	yu	游ゴシック	14	165	bottom	left
+yu	10	263.90	552.15	301.89	616.66	282.86	585.51	yu	游ゴシック	14	165	bottom	center
+yu	10	383.92	552.15	421.91	616.66	402.94	585.51	yu	游ゴシック	14	165	bottom	right
+yu	10	54.18	613.70	78.22	679.86	66.18	646.88	yu	游ゴシック	14	180	top	general
+yu	10	148.02	616.66	172.06	679.86	160.02	646.96	yu	游ゴシック	14	180	top	left
+yu	10	274.89	616.66	298.93	679.86	286.89	646.96	yu	游ゴシック	14	180	top	center
+yu	10	401.75	616.66	425.79	679.86	413.87	646.96	yu	游ゴシック	14	180	top	right
+yu	11	54.18	85.14	78.22	151.30	66.18	118.32	yu	游ゴシック	14	180	center	general
+yu	11	148.02	85.14	172.06	151.30	160.02	118.32	yu	游ゴシック	14	180	center	left
+yu	11	274.89	85.14	298.93	151.30	286.89	118.32	yu	游ゴシック	14	180	center	center
+yu	11	401.75	85.14	425.79	151.30	413.87	118.32	yu	游ゴシック	14	180	center	right
+yu	11	54.18	190.86	78.22	257.02	66.18	224.04	yu	游ゴシック	14	180	bottom	general
+yu	11	148.02	190.86	172.06	257.02	160.02	224.04	yu	游ゴシック	14	180	bottom	left
+yu	11	274.89	190.86	298.93	257.02	286.89	224.04	yu	游ゴシック	14	180	bottom	center
+yu	11	401.75	190.86	425.79	257.02	413.87	224.04	yu	游ゴシック	14	180	bottom	right
+yu	11	55.02	264.86	147.08	314.81	100.38	289.88	yu	游ゴシック	20	15	top	general
+yu	11	148.86	264.86	240.91	314.81	194.22	289.88	yu	游ゴシック	20	15	top	left
+yu	11	243.45	264.86	335.50	314.81	288.87	289.88	yu	游ゴシック	20	15	top	center
+yu	11	338.15	264.86	430.20	314.81	383.63	289.88	yu	游ゴシック	20	15	top	right
+yu	11	55.02	373.82	147.08	423.77	100.38	398.84	yu	游ゴシック	20	15	center	general
+yu	11	148.86	373.82	240.91	423.77	194.22	398.84	yu	游ゴシック	20	15	center	left
+yu	11	243.45	373.82	335.50	423.77	288.87	398.84	yu	游ゴシック	20	15	center	center
+yu	11	338.15	373.82	430.20	423.77	383.63	398.84	yu	游ゴシック	20	15	center	right
+yu	11	55.02	482.92	147.08	532.87	100.38	508.00	yu	游ゴシック	20	15	bottom	general
+yu	11	148.86	482.92	240.91	532.87	194.22	508.00	yu	游ゴシック	20	15	bottom	left
+yu	11	243.45	482.92	335.50	532.87	288.87	508.00	yu	游ゴシック	20	15	bottom	center
+yu	11	338.15	482.92	430.20	532.87	383.63	508.00	yu	游ゴシック	20	15	bottom	right
+yu	11	57.13	536.08	146.01	603.19	100.57	569.98	yu	游ゴシック	20	30	top	general
+yu	11	150.96	536.08	239.84	603.19	194.40	569.98	yu	游ゴシック	20	30	top	left
+yu	11	245.67	536.08	334.55	603.19	289.17	569.98	yu	游ゴシック	20	30	top	center
+yu	11	340.37	536.08	429.25	603.19	383.93	569.98	yu	游ゴシック	20	30	top	right
+yu	11	57.13	636.31	146.01	703.42	100.57	670.21	yu	游ゴシック	20	30	center	general
+yu	11	150.96	636.31	239.84	703.42	194.40	670.21	yu	游ゴシック	20	30	center	left
+yu	11	245.67	636.31	334.55	703.42	289.17	670.21	yu	游ゴシック	20	30	center	center
+yu	11	340.37	636.31	429.25	703.42	383.93	670.21	yu	游ゴシック	20	30	center	right
+yu	12	57.13	102.35	146.01	169.46	100.57	136.25	yu	游ゴシック	20	30	bottom	general
+yu	12	150.96	102.35	239.84	169.46	194.40	136.25	yu	游ゴシック	20	30	bottom	left
+yu	12	245.67	102.35	334.55	169.46	289.17	136.25	yu	游ゴシック	20	30	bottom	center
+yu	12	340.37	102.35	429.25	169.46	383.93	136.25	yu	游ゴシック	20	30	bottom	right
+yu	12	58.87	171.56	139.68	252.36	99.13	212.54	yu	游ゴシック	20	45	top	general
+yu	12	152.71	171.56	233.51	252.36	192.97	212.54	yu	游ゴシック	20	45	top	left
+yu	12	250.42	171.56	331.22	252.36	290.68	212.54	yu	游ゴシック	20	45	top	center
+yu	12	348.12	171.56	428.92	252.36	388.32	212.54	yu	游ゴシック	20	45	top	right
+yu	12	58.87	265.55	139.68	346.35	99.13	306.59	yu	游ゴシック	20	45	center	general
+yu	12	152.71	265.55	233.51	346.35	192.97	306.59	yu	游ゴシック	20	45	center	left
+yu	12	250.42	265.55	331.22	346.35	290.68	306.59	yu	游ゴシック	20	45	center	center
+yu	12	348.12	265.55	428.92	346.35	388.32	306.59	yu	游ゴシック	20	45	center	right
+yu	12	58.87	359.51	139.68	440.31	99.13	400.55	yu	游ゴシック	20	45	bottom	general
+yu	12	152.71	359.51	233.51	440.31	192.97	400.55	yu	游ゴシック	20	45	bottom	left
+yu	12	250.42	359.51	331.22	440.31	290.68	400.55	yu	游ゴシック	20	45	bottom	center
+yu	12	348.12	359.51	428.92	440.31	388.32	400.55	yu	游ゴシック	20	45	bottom	right
+yu	12	60.15	441.20	127.19	529.95	93.69	486.02	yu	游ゴシック	20	60	top	general
+yu	12	153.99	441.20	221.03	529.95	187.53	486.02	yu	游ゴシック	20	60	top	left
+yu	12	257.34	441.20	324.38	529.95	290.94	486.02	yu	游ゴシック	20	60	top	center
+yu	12	360.80	441.20	427.84	529.95	394.46	486.02	yu	游ゴシック	20	60	top	right
+yu	12	60.15	531.68	127.19	620.43	93.69	576.50	yu	游ゴシック	20	60	center	general
+yu	12	153.99	531.68	221.03	620.43	187.53	576.50	yu	游ゴシック	20	60	center	left
+yu	12	257.34	531.68	324.38	620.43	290.94	576.50	yu	游ゴシック	20	60	center	center
+yu	12	360.80	531.68	427.84	620.43	394.46	576.50	yu	游ゴシック	20	60	center	right
+yu	12	60.15	622.19	127.19	710.94	93.69	667.07	yu	游ゴシック	20	60	bottom	general
+yu	12	153.99	622.19	221.03	710.94	187.53	667.07	yu	游ゴシック	20	60	bottom	left
+yu	12	257.34	622.19	324.38	710.94	290.94	667.07	yu	游ゴシック	20	60	bottom	center
+yu	12	360.80	622.19	427.84	710.94	394.46	667.07	yu	游ゴシック	20	60	bottom	right
+yu	13	61.03	75.22	110.98	166.37	86.23	121.36	yu	游ゴシック	20	75	top	general
+yu	13	154.87	75.22	204.82	166.37	180.07	121.36	yu	游ゴシック	20	75	top	left
+yu	13	266.26	75.22	316.21	166.37	291.46	121.36	yu	游ゴシック	20	75	top	center
+yu	13	377.76	75.22	427.71	166.37	403.02	121.36	yu	游ゴシック	20	75	top	right
+yu	13	61.03	166.37	110.98	256.57	86.23	211.55	yu	游ゴシック	20	75	center	general
+yu	13	154.87	166.37	204.82	256.57	180.07	211.55	yu	游ゴシック	20	75	center	left
+yu	13	266.26	166.37	316.21	256.57	291.46	211.55	yu	游ゴシック	20	75	center	center
+yu	13	377.76	166.37	427.71	256.57	403.02	211.55	yu	游ゴシック	20	75	center	right
+yu	13	61.03	256.57	110.98	347.67	86.23	301.63	yu	游ゴシック	20	75	bottom	general
+yu	13	154.87	256.57	204.82	345.18	180.07	301.63	yu	游ゴシック	20	75	bottom	left
+yu	13	266.26	256.57	316.21	345.18	291.46	301.63	yu	游ゴシック	20	75	bottom	center
+yu	13	377.76	256.57	427.71	345.18	403.02	301.63	yu	游ゴシック	20	75	bottom	right
+yu	13	110.22	342.69	140.26	432.85	125.34	387.69	yu	游ゴシック	20	90	top	general
+yu	13	149.22	345.18	179.26	432.85	164.34	387.66	yu	游ゴシック	20	90	top	left
+yu	13	270.45	345.18	300.49	432.85	285.57	387.66	yu	游ゴシック	20	90	top	center
+yu	13	391.79	345.18	421.83	432.85	407.03	387.66	yu	游ゴシック	20	90	top	right
+yu	13	110.22	435.59	140.26	525.75	125.34	480.71	yu	游ゴシック	20	90	center	general
+yu	13	149.22	435.59	179.26	525.75	164.34	480.71	yu	游ゴシック	20	90	center	left
+yu	13	270.45	435.59	300.49	525.75	285.57	480.71	yu	游ゴシック	20	90	center	center
+yu	13	391.79	435.59	421.83	525.75	407.03	480.71	yu	游ゴシック	20	90	center	right
+yu	13	110.22	528.47	140.26	618.63	125.34	573.59	yu	游ゴシック	20	90	bottom	general
+yu	13	149.22	528.47	179.26	618.63	164.34	573.59	yu	游ゴシック	20	90	bottom	left
+yu	13	270.45	528.47	300.49	618.63	285.57	573.59	yu	游ゴシック	20	90	bottom	center
+yu	13	391.79	528.47	421.83	618.63	407.03	573.59	yu	游ゴシック	20	90	bottom	right
+yu	13	53.68	627.15	145.74	677.10	99.70	652.29	yu	游ゴシック	20	105	top	general
+yu	13	145.96	627.15	238.02	677.10	191.98	652.29	yu	游ゴシック	20	105	top	left
+yu	13	240.55	627.15	332.61	677.10	286.63	652.29	yu	游ゴシック	20	105	top	center
+yu	13	335.25	627.15	427.31	677.10	381.39	652.29	yu	游ゴシック	20	105	top	right
+yu	14	53.68	101.83	145.74	151.78	99.70	127.03	yu	游ゴシック	20	105	center	general
+yu	14	145.96	101.83	238.02	151.78	191.98	127.03	yu	游ゴシック	20	105	center	left
+yu	14	240.55	101.83	332.61	151.78	286.63	127.03	yu	游ゴシック	20	105	center	center
+yu	14	335.25	101.83	427.31	151.78	381.39	127.03	yu	游ゴシック	20	105	center	right
+yu	14	53.68	210.91	145.74	260.86	99.70	236.11	yu	游ゴシック	20	105	bottom	general
+yu	14	145.96	210.91	238.02	260.86	191.98	236.11	yu	游ゴシック	20	105	bottom	left
+yu	14	240.55	210.91	332.61	260.86	286.63	236.11	yu	游ゴシック	20	105	bottom	center
+yu	14	335.25	210.91	427.31	260.86	381.39	236.11	yu	游ゴシック	20	105	bottom	right
+yu	14	53.10	263.94	141.98	331.05	97.20	297.54	yu	游ゴシック	20	120	top	general
+yu	14	145.26	263.94	234.14	331.05	189.36	297.54	yu	游ゴシック	20	120	top	left
+yu	14	239.97	263.94	328.85	331.05	284.13	297.54	yu	游ゴシック	20	120	top	center
+yu	14	334.67	263.94	423.55	331.05	378.89	297.54	yu	游ゴシック	20	120	top	right
+yu	14	53.10	364.14	141.98	431.25	97.20	397.74	yu	游ゴシック	20	120	center	general
+yu	14	145.26	364.14	234.14	431.25	189.36	397.74	yu	游ゴシック	20	120	center	left
+yu	14	239.97	364.14	328.85	431.25	284.13	397.74	yu	游ゴシック	20	120	center	center
+yu	14	334.67	364.14	423.55	431.25	378.89	397.74	yu	游ゴシック	20	120	center	right
+yu	14	53.10	464.48	141.98	531.59	97.20	498.14	yu	游ゴシック	20	120	bottom	general
+yu	14	145.26	464.48	234.14	531.59	189.36	498.14	yu	游ゴシック	20	120	bottom	left
+yu	14	239.97	464.48	328.85	531.59	284.13	498.14	yu	游ゴシック	20	120	bottom	center
+yu	14	334.67	464.48	423.55	531.59	378.89	498.14	yu	游ゴシック	20	120	bottom	right
+yu	14	58.48	533.88	139.29	614.68	98.38	574.08	yu	游ゴシック	20	135	top	general
+yu	14	144.64	533.88	225.44	614.68	184.54	574.08	yu	游ゴシック	20	135	top	left
+yu	14	242.35	533.88	323.15	614.68	282.25	574.08	yu	游ゴシック	20	135	top	center
+yu	14	340.05	533.88	420.85	614.68	380.01	574.08	yu	游ゴシック	20	135	top	right
+yu	14	58.48	627.87	139.29	708.67	98.38	668.13	yu	游ゴシック	20	135	center	general
+yu	14	144.64	627.87	225.44	708.67	184.54	668.13	yu	游ゴシック	20	135	center	left
+yu	14	242.35	627.87	323.15	708.67	282.25	668.13	yu	游ゴシック	20	135	center	center
+yu	14	340.05	627.87	420.85	708.67	380.01	668.13	yu	游ゴシック	20	135	center	right
+yu	15	58.48	87.55	139.29	168.35	98.38	127.81	yu	游ゴシック	20	135	bottom	general
+yu	15	144.64	87.55	225.44	168.35	184.54	127.81	yu	游ゴシック	20	135	bottom	left
+yu	15	242.35	87.55	323.15	168.35	282.25	127.81	yu	游ゴシック	20	135	bottom	center
+yu	15	340.05	87.55	420.85	168.35	380.01	127.81	yu	游ゴシック	20	135	bottom	right
+yu	15	69.50	168.60	136.54	257.36	102.74	211.98	yu	游ゴシック	20	150	top	general
+yu	15	144.26	168.60	211.30	257.36	177.50	211.98	yu	游ゴシック	20	150	top	left
+yu	15	247.61	168.60	314.65	257.36	280.91	211.98	yu	游ゴシック	20	150	top	center
+yu	15	351.07	168.60	418.11	257.36	384.43	211.98	yu	游ゴシック	20	150	top	right
+yu	15	69.50	259.11	136.54	347.87	102.74	302.55	yu	游ゴシック	20	150	center	general
+yu	15	144.26	259.11	211.30	347.87	177.50	302.55	yu	游ゴシック	20	150	center	left
+yu	15	247.61	259.11	314.65	347.87	280.91	302.55	yu	游ゴシック	20	150	center	center
+yu	15	351.07	259.11	418.11	347.87	384.43	302.55	yu	游ゴシック	20	150	center	right
+yu	15	69.50	349.59	136.54	437.69	102.74	393.03	yu	游ゴシック	20	150	bottom	general
+yu	15	144.26	349.59	211.30	437.69	177.50	393.03	yu	游ゴシック	20	150	bottom	left
+yu	15	247.61	349.59	314.65	437.69	280.91	393.03	yu	游ゴシック	20	150	bottom	center
+yu	15	351.07	349.59	418.11	437.69	384.43	393.03	yu	游ゴシック	20	150	bottom	right
+yu	15	85.34	437.69	135.30	528.18	110.30	482.45	yu	游ゴシック	20	165	top	general
+yu	15	144.02	437.69	193.97	528.18	168.98	482.45	yu	游ゴシック	20	165	top	left
+yu	15	255.41	437.69	305.36	528.18	280.37	482.45	yu	游ゴシック	20	165	top	center
+yu	15	366.91	437.69	416.86	528.18	391.93	482.45	yu	游ゴシック	20	165	top	right
+yu	15	85.34	528.18	135.30	618.37	110.30	572.70	yu	游ゴシック	20	165	center	general
+yu	15	144.02	528.18	193.97	618.37	168.98	572.70	yu	游ゴシック	20	165	center	left
+yu	15	255.41	528.18	305.36	618.37	280.37	572.70	yu	游ゴシック	20	165	center	center
+yu	15	366.91	528.18	416.86	618.37	391.93	572.70	yu	游ゴシック	20	165	center	right
+yu	15	85.34	618.37	135.30	709.48	110.30	662.77	yu	游ゴシック	20	165	bottom	general
+yu	15	144.02	618.37	193.97	709.48	168.98	662.77	yu	游ゴシック	20	165	bottom	left
+yu	15	255.41	618.37	305.36	709.48	280.37	662.77	yu	游ゴシック	20	165	bottom	center
+yu	15	366.91	618.37	416.86	709.48	391.93	662.77	yu	游ゴシック	20	165	bottom	right
+yu	16	55.98	70.84	86.02	161.00	70.98	116.08	yu	游ゴシック	20	180	top	general
+yu	16	149.82	70.84	179.86	161.00	164.82	116.08	yu	游ゴシック	20	180	top	left
+yu	16	271.05	70.84	301.09	161.00	286.05	116.08	yu	游ゴシック	20	180	top	center
+yu	16	392.39	70.84	422.43	161.00	407.51	116.08	yu	游ゴシック	20	180	top	right
+yu	16	55.98	163.74	86.02	253.90	70.98	208.98	yu	游ゴシック	20	180	center	general
+yu	16	149.82	163.74	179.86	253.90	164.82	208.98	yu	游ゴシック	20	180	center	left
+yu	16	271.05	163.74	301.09	253.90	286.05	208.98	yu	游ゴシック	20	180	center	center
+yu	16	392.39	163.74	422.43	253.90	407.51	208.98	yu	游ゴシック	20	180	center	right
+yu	16	55.98	256.65	86.02	346.81	70.98	301.89	yu	游ゴシック	20	180	bottom	general
+yu	16	149.82	256.65	179.86	346.81	164.82	301.89	yu	游ゴシック	20	180	bottom	left
+yu	16	271.05	256.65	301.09	346.81	286.05	301.89	yu	游ゴシック	20	180	bottom	center
+yu	16	392.39	256.65	422.43	346.81	407.51	301.89	yu	游ゴシック	20	180	bottom	right

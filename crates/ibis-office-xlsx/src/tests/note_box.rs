@@ -82,6 +82,25 @@ pub(super) fn new_note_text_and_caret() {
     s.key("escape");
 }
 
+/// R14 (`realistic-input-parts.md`): a finger has no hover, so a tap on a cell that has a note shows its card (the tap selects the cell, as the pointer's second on it does), a tap on another cell takes it away.
+pub(super) fn tap_shows_the_note() {
+    let mut s = super::new_sheet();
+    s.size(1200., 800.);
+    put_note(&mut s, 2, 2, "Tester:\nHello");
+    s.update(|e, _, _| e.set_touch_seen(true));
+    let tr = s.with(|e, _| e.cell_top_right(2, 2)).map(|p| (f32::from(p.x), f32::from(p.y))).unwrap();
+    let in_cell = (tr.0 - 12., tr.1 + 8.);
+    let away = (tr.0 + 300., tr.1 + 300.);
+    let shown = |s: &mut Scenario| s.with(|e, _| e.wb().note_card.shown);
+    s.tap(in_cell);
+    s.wait(300);
+    assert_eq!(shown(&mut s), Some((2, 2)), "a tap on the cell shows its note (no second of hovering for a finger)");
+    s.tap(away);
+    s.wait(1300);
+    assert_eq!(shown(&mut s), None, "a tap on another cell takes the card away");
+    s.update(|e, _, _| e.set_touch_seen(false));
+}
+
 /// The pointer on the selected cell that has a note for a second shows it; it stays a second after the pointer left the
 /// cell, and while the pointer is on it; the pointer on a cell that is not selected shows nothing; a click on it edits it.
 pub(super) fn hover_shows_the_note() {

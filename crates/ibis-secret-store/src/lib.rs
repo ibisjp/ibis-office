@@ -3,14 +3,10 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! A thin layer over the operating system's vault for secrets such as the API keys of the AI connections (#229).
 //!
-//! * Windows: Credential Manager (`CredWriteW`, `CredReadW`, `CredDeleteW`; a generic credential).
-//! * macOS and iOS: the Keychain (a generic password; on iOS the item is for this device, not synced: see `os`).
-//! * Linux: the Secret Service (GNOME Keyring, KWallet) over D-Bus (K0127): `OpenSession` (plain), the default collection, `CreateItem`/`SearchItems`/`GetSecret`/`Delete`, the items
-//!   carrying the attributes `service=ibisOffice` and `account=<account>`. Every call runs in a thread with a limit of [`linux::LIMIT`] seconds and answers `Unavailable` when
-//!   there is no session bus, no service, a locked collection (no unlock dialog is asked for: the caller keeps the secret in memory) or no answer in time.
-//! * Android: the Keystore through `SecretVault.java` over JNI (K0127; not yet run on a device or an emulator).
-//! * Elsewhere (the browser): no vault is used; every call fails with [`SecretError::Unavailable`] and the caller keeps the
-//!   secret in memory for the session only. A secret is never written to a plain file.
+//! * Windows: Credential Manager (`CredWriteW`, `CredReadW`, `CredDeleteW`; a generic credential). It is only here to carry a key that an older version kept there into the sealed place
+//!   (`ibis-office-app`'s `init`, K0146); the app itself keeps the AI keys sealed in its settings, in no vault of the operating system.
+//! * Elsewhere: no vault is used; every call fails with [`SecretError::Unavailable`]. The macOS and iOS Keychain, the Linux Secret Service and the Android Keystore parts (and their
+//!   dependencies `security-framework`, `zbus`, `jni`, `ndk-context`) were taken out in K0146: nothing used them any more (the user's decision, 2026-12-06). A secret is never written to a plain file.
 //!
 //! The `keyring` crate is deliberately not used (the user's decision of 2026-11-25): the three calls below are all that is needed.
 
@@ -51,8 +47,34 @@ pub trait SecretStore: Send + Sync {
     fn delete(&self, account: &str) -> Result<(), SecretError>;
 }
 
-/// The operating system's vault.
-pub struct OsStore;
+/// The operating system's vault, under a service name: [`SERVICE`] for the app's own secrets. A test that really writes to the vault takes a service name of its own (`OsStore::with_service`,
+/// `ibisOffice-test-<pid>`), so that it never meets the secrets of the installed app (K0146 Z5: a test does not use the real service name).
+pub struct OsStore {
+    service: String,
+}
+
+impl OsStore {
+    /// The vault of the app's own secrets (`SERVICE`).
+    pub fn new() -> Self {
+        Self { service: SERVICE.to_string() }
+    }
+
+    /// The vault under another service name (a test's).
+    pub fn with_service(service: impl Into<String>) -> Self {
+        Self { service: service.into() }
+    }
+
+    /// The service name.
+    pub fn service(&self) -> &str {
+        &self.service
+    }
+}
+
+impl Default for OsStore {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 /// A vault in memory (the tests).
 #[derive(Default)]
@@ -107,7 +129,7 @@ impl SecretStore for MemoryStore {
 
 #[cfg(windows)]
 mod os {
-    use super::{SERVICE, SecretError, SecretStore};
+    use super::{SecretError, SecretStore};
     use windows::Win32::Foundation::ERROR_NOT_FOUND;
     use windows::Win32::Security::Credentials::{CRED_FLAGS, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredDeleteW, CredFree, CredReadW, CredWriteW};
     use windows::core::{PCWSTR, PWSTR};
@@ -117,8 +139,8 @@ mod os {
     }
 
     /// The target name of the credential (`ibisOffice/<account>`).
-    fn target(account: &str) -> Vec<u16> {
-        wide(&format!("{SERVICE}/{account}"))
+    fn target(service: &str, account: &str) -> Vec<u16> {
+        wide(&format!("{service}/{account}"))
     }
 
     fn unavailable(error: windows::core::Error) -> SecretError {
@@ -127,8 +149,8 @@ mod os {
 
     impl SecretStore for super::OsStore {
         fn set(&self, account: &str, secret: &str) -> Result<(), SecretError> {
-            let mut target = target(account);
-            let mut user = wide(SERVICE);
+            let mut target = target(&self.service, account);
+            let mut user = wide(&self.service);
             // The secret goes in as UTF-16 bytes (what the Credential Manager's own tools show as the password).
             let blob: Vec<u8> = secret.encode_utf16().flat_map(|unit| unit.to_le_bytes()).collect();
             // `CRED_MAX_CREDENTIAL_BLOB_SIZE` (5 * 512): more is refused with an RPC error that says nothing; say what it is.
@@ -150,7 +172,7 @@ mod os {
         }
 
         fn get(&self, account: &str) -> Result<Option<String>, SecretError> {
-            let target = target(account);
+            let target = target(&self.service, account);
             let mut found: *mut CREDENTIALW = std::ptr::null_mut();
             // SAFETY: `found` receives a credential the API allocates; it is freed with `CredFree` below.
             let read = unsafe { CredReadW(PCWSTR(target.as_ptr()), CRED_TYPE_GENERIC, None, &mut found) };
@@ -173,7 +195,7 @@ mod os {
         }
 
         fn delete(&self, account: &str) -> Result<(), SecretError> {
-            let target = target(account);
+            let target = target(&self.service, account);
             // SAFETY: `target` is a NUL-terminated wide string that lives through the call.
             match unsafe { CredDeleteW(PCWSTR(target.as_ptr()), CRED_TYPE_GENERIC, None) } {
                 Ok(()) => Ok(()),
@@ -184,82 +206,7 @@ mod os {
     }
 }
 
-#[cfg(any(target_os = "macos", target_os = "ios"))]
-mod os {
-    use super::{SERVICE, SecretError, SecretStore};
-    use security_framework::passwords::{delete_generic_password, get_generic_password, set_generic_password};
-
-    /// `errSecItemNotFound`.
-    const NOT_FOUND: i32 = -25300;
-
-    fn unavailable(error: security_framework::base::Error) -> SecretError {
-        SecretError::Unavailable(format!("Keychain: {}", error.code()))
-    }
-
-    impl SecretStore for super::OsStore {
-        fn set(&self, account: &str, secret: &str) -> Result<(), SecretError> {
-            set_generic_password(SERVICE, account, secret.as_bytes()).map_err(unavailable)
-        }
-
-        fn get(&self, account: &str) -> Result<Option<String>, SecretError> {
-            match get_generic_password(SERVICE, account) {
-                Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
-                Err(error) if error.code() == NOT_FOUND => Ok(None),
-                Err(error) => Err(unavailable(error)),
-            }
-        }
-
-        fn delete(&self, account: &str) -> Result<(), SecretError> {
-            match delete_generic_password(SERVICE, account) {
-                Ok(()) => Ok(()),
-                Err(error) if error.code() == NOT_FOUND => Ok(()),
-                Err(error) => Err(unavailable(error)),
-            }
-        }
-    }
-}
-
-#[cfg(target_os = "linux")]
-pub mod linux;
-
-#[cfg(target_os = "linux")]
-mod os {
-    use super::{SecretError, SecretStore};
-
-    impl SecretStore for super::OsStore {
-        fn set(&self, account: &str, secret: &str) -> Result<(), SecretError> {
-            super::linux::set(account, secret)
-        }
-        fn get(&self, account: &str) -> Result<Option<String>, SecretError> {
-            super::linux::get(account)
-        }
-        fn delete(&self, account: &str) -> Result<(), SecretError> {
-            super::linux::delete(account)
-        }
-    }
-}
-
-#[cfg(target_os = "android")]
-pub mod android;
-
-#[cfg(target_os = "android")]
-mod os {
-    use super::{SecretError, SecretStore};
-
-    impl SecretStore for super::OsStore {
-        fn set(&self, account: &str, secret: &str) -> Result<(), SecretError> {
-            super::android::set(account, secret)
-        }
-        fn get(&self, account: &str) -> Result<Option<String>, SecretError> {
-            super::android::get(account)
-        }
-        fn delete(&self, account: &str) -> Result<(), SecretError> {
-            super::android::delete(account)
-        }
-    }
-}
-
-#[cfg(not(any(windows, target_os = "macos", target_os = "ios", target_os = "linux", target_os = "android")))]
+#[cfg(not(windows))]
 mod os {
     use super::{SecretError, SecretStore};
 
@@ -300,13 +247,30 @@ mod tests {
         assert!(store.delete("a").is_err());
     }
 
-    /// The real vault, with an account of its own (removed at the end). Only on the systems that have one.
+    /// The service name a test that writes to the real vault uses: its own, never `SERVICE` (K0146 Z5).
+    #[cfg(windows)]
+    fn test_store() -> OsStore {
+        OsStore::with_service(format!("{SERVICE}-test-{}", std::process::id()))
+    }
+
+    /// The service of a test's vault is not the app's own (what Z5 asks of every test: the app's secrets are never written or read by a test).
     #[test]
-    #[cfg(any(windows, target_os = "macos", target_os = "linux", target_os = "ios", target_os = "android"))]
+    fn a_test_vault_is_not_under_the_apps_service() {
+        let store = OsStore::with_service(format!("{SERVICE}-test-{}", std::process::id()));
+        assert_ne!(store.service(), SERVICE);
+        assert_eq!(OsStore::new().service(), SERVICE); // real-vault-ok: only the service name is read, no call reaches the vault
+        assert_eq!(OsStore::default().service(), SERVICE); // real-vault-ok: only the service name is read, no call reaches the vault
+    }
+
+    /// The real vault, under a service of its own (`ibisOffice-test-<pid>`: not the app's) and an account of its own (removed at the end). Only on the systems that have one, and only when asked for
+    /// (`IBIS_TEST_REAL_VAULT=1`: on a Mac the keychain asks the person for each access; a Windows PC's Credential Manager takes the writes without asking).
+    #[test]
+    #[ignore = "real vault: IBIS_TEST_REAL_VAULT=1 only (cargo test -- --ignored)"]
+    #[cfg(windows)]
     fn the_os_vault_round_trips_a_secret() {
         let account = format!("test-{}-{}", std::process::id(), line!());
         let secret = "sk-test-日本語-0123456789";
-        let store = OsStore;
+        let store = test_store();
         // A system with no vault running (a Linux with no Secret Service, a CI machine) is skipped, not failed.
         if let Err(SecretError::Unavailable(why)) = store.set(&account, secret) {
             eprintln!("no vault here, skipped: {why}");
@@ -322,9 +286,10 @@ mod tests {
 
     /// K0127 S5 S8: awkward values (Japanese, emoji, line breaks, quotes, one character, 4 KB, 64 KB) come back as they went, and another account is not touched. Skipped without a vault.
     #[test]
-    #[cfg(any(windows, target_os = "macos", target_os = "linux", target_os = "ios", target_os = "android"))]
+    #[ignore = "real vault: IBIS_TEST_REAL_VAULT=1 only (cargo test -- --ignored)"]
+    #[cfg(windows)]
     fn the_os_vault_round_trips_awkward_secrets() {
-        let store = OsStore;
+        let store = test_store();
         let account = format!("test-awkward-{}", std::process::id());
         let other = format!("test-other-{}", std::process::id());
         if let Err(SecretError::Unavailable(why)) = store.set(&other, "keep") {

@@ -40,13 +40,9 @@ impl BaseEditor {
             let b = end.offset.saturating_sub(offset).min(len);
             offset += len;
             if a == b { continue; }
-            let FlowRunKind::Text(value) = &r.kind else { return false };
             if r.revision.is_some() || matches!(r.link, Some(Link::Anchor(_))) { return false; }
-            let mut run = r.clone();
-            run.kind = FlowRunKind::Text(value.chars().skip(a).take(b - a).collect());
-            run.format = resolved_format(r);
-            run.char_style = None;
-            runs.push(run);
+            let Some(kind) = copied_kind(&r.kind, a, b) else { return false };
+            runs.push(copied_run(r, kind));
         }
         let token = format!("ibis-docx-text-v2:{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
         TEXT_CLIPBOARD.with(|c| *c.borrow_mut() = Some((token.clone(), text.into(), runs)));
@@ -66,7 +62,8 @@ impl BaseEditor {
         // outside this path.
         if track && start.para != end.para { return false; }
         let who = crate::comments::comment_author();
-        let mut at = if track && start != end { super::editing::after_tracked_delete(doc,start,end) } else { start };
+        let at = if track && start != end { super::editing::after_tracked_delete(doc,start,end) } else { start };
+        let mut at = self.pasted_at(start, end, at, track, &runs);
         let mut commands = Vec::new();
         if start != end {
             if track {
@@ -80,6 +77,17 @@ impl BaseEditor {
         }
         for r in runs {
             let len = r.len();
+            if matches!(r.kind, FlowRunKind::Ruby { .. }) {
+                // A ruby goes back as it was copied: its base, its ruby, their values and its own formatting (K0211 R20).
+                commands.push(FlowCommand::InsertRun { at, run: Box::new(r) });
+                let to = FlowPos::new(at.para, at.offset + len);
+                if track {
+                    let revision = ibis_doc_model::Revision { kind:ibis_doc_model::RevisionKind::Insert, author:who.author.clone(), date:who.date.clone() };
+                    commands.push(FlowCommand::MarkRevision { from:at,to,revision:Some(revision) });
+                }
+                at = to;
+                continue;
+            }
             let FlowRunKind::Text(text) = r.kind else { return false };
             commands.push(FlowCommand::InsertText { at, text, format: Some(InsertFormat {
                 format: r.format, char_style: None,
@@ -99,6 +107,23 @@ impl BaseEditor {
         true
     }
 
+    /// Where pasted `runs` go: `at`, or, when they hold a ruby and `at` is (after the selection's deletion) between two characters of a ruby's base, the
+    /// end of that pair (no part of a pair is made, and a ruby is not put in a ruby: K0211 D26; `InsertRun` puts it there too, and the caret follows).
+    fn pasted_at(&self, start: FlowPos, end: FlowPos, at: FlowPos, track: bool, runs: &[FlowRun]) -> FlowPos {
+        if !runs.iter().any(|r| matches!(r.kind, FlowRunKind::Ruby { .. })) {
+            return at;
+        }
+        let Some(p) = self.paragraph_of(at.para) else { return at };
+        if track || start == end {
+            return p.ruby_around(at.offset).map_or(at, |(_, _, e)| FlowPos::new(at.para, e));
+        }
+        // The deletion takes `start..end` out of the pair `start` is in: when `end` is in it too, `start` stays inside, before what is left of it.
+        match p.ruby_around(start.offset) {
+            Some((_, _, e)) if end.para == start.para && end.offset < e => FlowPos::new(at.para, e - (end.offset - start.offset)),
+            _ => at,
+        }
+    }
+
     /// Paste matching destination formatting (DOCX-EDIT-009).
     /// Inherits destination font, size, and color while preserving inline emphasis (bold, italic, underline, strike, highlight).
     pub(crate) fn paste_matching_format(&mut self, item: &ClipboardItem, cx: &mut Context<Self>) -> bool {
@@ -110,7 +135,8 @@ impl BaseEditor {
         let track = doc.track_changes;
         if track && start.para != end.para { return false; }
         let who = crate::comments::comment_author();
-        let mut at = if track && start != end { super::editing::after_tracked_delete(doc, start, end) } else { start };
+        let at = if track && start != end { super::editing::after_tracked_delete(doc, start, end) } else { start };
+        let mut at = self.pasted_at(start, end, at, track, &runs);
         let mut commands = Vec::new();
         if start != end {
             if track {
@@ -125,7 +151,6 @@ impl BaseEditor {
         let (dest_direct, _) = self.current_format().unwrap_or_default();
         for r in runs {
             let len = r.len();
-            let FlowRunKind::Text(text) = r.kind else { return false };
             let mut merged = dest_direct.clone();
             if r.style.bold { merged.bold = Some(true); }
             if r.style.italic { merged.italic = Some(true); }
@@ -137,6 +162,22 @@ impl BaseEditor {
             if r.style.strike { merged.strike = Some(true); }
             if r.style.double_strike { merged.double_strike = Some(true); }
             if r.style.highlight.is_some() { merged.highlight = Some(r.style.highlight); }
+            let text = match r.kind {
+                FlowRunKind::Text(text) => text,
+                // A ruby keeps its base, its ruby and their values, its run taking the destination's formatting as text does.
+                kind @ FlowRunKind::Ruby { .. } => {
+                    let run = FlowRun { kind, format: merged, char_style: None, ..r };
+                    commands.push(FlowCommand::InsertRun { at, run: Box::new(run) });
+                    let to = FlowPos::new(at.para, at.offset + len);
+                    if track {
+                        let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone() };
+                        commands.push(FlowCommand::MarkRevision { from: at, to, revision: Some(revision) });
+                    }
+                    at = to;
+                    continue;
+                }
+                _ => return false,
+            };
 
             commands.push(FlowCommand::InsertText {
                 at,
@@ -172,8 +213,13 @@ impl BaseEditor {
             let Block::Paragraph(p) = block else { return false };
             if p.section.is_some() || !p.bookmarks.is_empty() || p.field_start.is_some() || p.field_end
                 || p.runs.iter().any(|r| r.revision.is_some() || matches!(r.link, Some(Link::Anchor(_)))
-                    || !matches!(r.kind, FlowRunKind::Text(_) | FlowRunKind::Picture { .. } | FlowRunKind::PictureControl { .. } | FlowRunKind::Shape(_) | FlowRunKind::Tab | FlowRunKind::PositionalTab { .. } | FlowRunKind::LineBreak | FlowRunKind::CheckBox { .. } | FlowRunKind::DropDownList { .. } | FlowRunKind::DatePicker { .. } | FlowRunKind::RichText { .. } | FlowRunKind::PlainText { .. } | FlowRunKind::BuildingBlockGallery { .. } | FlowRunKind::RepeatingSection { .. } | FlowRunKind::Group { .. } | FlowRunKind::FormField(_))) { return false; }
-            paragraphs.push(p.clone());
+                    || copied_kind(&r.kind, 0, r.len()).is_none() && !matches!(r.kind, FlowRunKind::Picture { .. } | FlowRunKind::PictureControl { .. } | FlowRunKind::Shape(_) | FlowRunKind::Tab | FlowRunKind::PositionalTab { .. } | FlowRunKind::LineBreak | FlowRunKind::CheckBox { .. } | FlowRunKind::DropDownList { .. } | FlowRunKind::DatePicker { .. } | FlowRunKind::RichText { .. } | FlowRunKind::PlainText { .. } | FlowRunKind::BuildingBlockGallery { .. } | FlowRunKind::RepeatingSection { .. } | FlowRunKind::Group { .. } | FlowRunKind::FormField(_))) { return false; }
+            // The text and the rubies of the paragraph as `copied_kind` copies them (K0211 T54: one place for what a copy keeps of them).
+            let mut p = p.clone();
+            for r in &mut p.runs {
+                if let Some(kind) = copied_kind(&r.kind, 0, r.len()) { r.kind = kind; }
+            }
+            paragraphs.push(p);
         }
         if end.offset != paragraphs.last().unwrap().len() { return false; }
         let token = format!("ibis-docx-paragraphs-v1:{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
@@ -489,6 +535,24 @@ fn last_caret_in_blocks(blocks: &[Block]) -> Option<FlowPos> {
 }
 
 /// Materialize all supported run properties so destination defaults cannot leak.
+/// What a copy keeps of the part `a..b` of a run of text or a ruby (`None`: neither): the text of the part, a ruby whole with its base, its ruby and their
+/// values (K0211 R20), a part of a ruby's base as text without its ruby (D26 (a): no part of a ruby is made). Both copies (`copy_formatted_text` and
+/// `copy_paragraphs`) take these runs through it (T54).
+fn copied_kind(kind: &FlowRunKind, a: usize, b: usize) -> Option<FlowRunKind> {
+    match kind {
+        FlowRunKind::Text(value) => Some(FlowRunKind::Text(value.chars().skip(a).take(b - a).collect())),
+        FlowRunKind::Ruby { base, .. } if a > 0 || b < base.chars().count() => Some(FlowRunKind::Text(base.chars().skip(a).take(b - a).collect())),
+        FlowRunKind::Ruby { .. } => Some(kind.clone()),
+        _ => None,
+    }
+}
+
+/// The run a copy keeps: `kind` (the part of the run inside the selection) with the run's resolved formatting and no character style, so that
+/// it looks the same in another document.
+fn copied_run(r: &FlowRun, kind: FlowRunKind) -> FlowRun {
+    FlowRun { kind, format: resolved_format(r), char_style: None, ..r.clone() }
+}
+
 pub(super) fn resolved_format(r: &FlowRun) -> RunFormat {
     let s = &r.style;
     RunFormat { font_theme: None, east_asian_font_theme: None, h_ansi_font_theme: None, cs_font_theme: None, font: s.font.clone(), h_ansi_font: s.h_ansi_font.clone(), east_asian_font: s.east_asian_font.clone(), cs_font: s.cs_font.clone(), east_asia_hint: Some(s.east_asia_hint), size: Some(s.size), cs_size: s.cs_size,

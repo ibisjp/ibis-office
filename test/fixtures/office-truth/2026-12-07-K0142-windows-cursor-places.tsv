@@ -1,0 +1,94 @@
+app	id	state	label	x	y	cursor	hotspot	kind
+Word	W01	N	text	705	340	ibeam	8,9	ibeam
+Word	W02	N	right of the line	1038	340	ibeam	8,9	ibeam
+Word	W02	N	empty paragraph	688	388	ibeam	8,9	ibeam
+Word	W03	N	left margin 30px	638	340	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W03	N	left margin 8px	660	340	ibeam	8,9	ibeam
+Word	W04	N	top margin above header	768	212	arrow	0,0	arrow
+Word	W04	N	top margin between header and body	768	317	ibeam	8,9	ibeam
+Word	W05	N	header text	688	260	arrow	0,0	arrow
+Word	W07	N	outside the page	525	340	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W09	N	cell text	874	438	ibeam	8,9	ibeam
+Word	W10	N	cell left edge (inside) dx=1	858	438	other:0x36860619	18,11	black up-right arrow (own)
+Word	W10	N	cell left edge (inside) dx=2	859	438	other:0x36860619	18,11	black up-right arrow (own)
+Word	W10	N	cell left edge (inside) dx=3	860	438	other:0x36860619	18,11	black up-right arrow (own)
+Word	W10	N	cell left edge (inside) dx=4	861	438	other:0x36860619	18,11	black up-right arrow (own)
+Word	W10	N	cell left edge (inside) dx=5	862	438	other:0x36860619	18,11	black up-right arrow (own)
+Word	W10	N	cell left edge (inside) dx=6	863	438	other:0x36860619	18,11	black up-right arrow (own)
+Word	W10	N	cell left edge (inside) dx=7	864	438	ibeam	8,9	ibeam
+Word	W10	N	cell left edge (inside) dx=8	865	438	ibeam	8,9	ibeam
+Word	W11	N	table top over column 2 dy=-8	887	393	ibeam	8,9	ibeam
+Word	W11	N	table top over column 2 dy=-7	887	394	ibeam	8,9	ibeam
+Word	W11	N	table top over column 2 dy=-6	887	395	ibeam	8,9	ibeam
+Word	W11	N	table top over column 2 dy=-5	887	396	ibeam	8,9	ibeam
+Word	W11	N	table top over column 2 dy=-4	887	397	ibeam	8,9	ibeam
+Word	W11	N	table top over column 2 dy=-3	887	398	ibeam	8,9	ibeam
+Word	W11	N	table top over column 2 dy=-2	887	399	ibeam	8,9	ibeam
+Word	W11	N	table top over column 2 dy=-1	887	400	other:0x2e0009d	14,20	black down arrow (own)
+Word	W11	N	table top over column 2 dy=0	887	401	other:0x2e0009d	14,20	black down arrow (own)
+Word	W11	N	table top over column 2 dy=1	887	402	other:0x2e0009d	14,20	black down arrow (own)
+Word	W12	N	left of the table, row 2 dx=-30	638	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-29	639	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-28	640	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-27	641	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-26	642	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-25	643	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-24	644	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-23	645	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-22	646	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-21	647	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-20	648	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-19	649	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-18	650	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-17	651	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-16	652	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-15	653	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-14	654	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-13	655	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-12	656	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-11	657	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-10	658	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-9	659	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-8	660	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-7	661	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-6	662	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-5	663	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-4	664	434	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W12	N	left of the table, row 2 dx=-3	665	434	other:0x2080073	15,15	column split with bars (own)
+Word	W12	N	left of the table, row 2 dx=-2	666	434	other:0x2080073	15,15	column split with bars (own)
+Word	W12	N	left of the table, row 2 dx=-1	667	434	other:0x2080073	15,15	column split with bars (own)
+Word	W13	N	vertical border col1|col2, row 2 dx=-4	853	434	other:0x2080073	15,15	column split with bars (own)
+Word	W13	N	vertical border col1|col2, row 2 dx=-3	854	434	other:0x2080073	15,15	column split with bars (own)
+Word	W13	N	vertical border col1|col2, row 2 dx=-2	855	434	other:0x2080073	15,15	column split with bars (own)
+Word	W13	N	vertical border col1|col2, row 2 dx=-1	856	434	other:0x2080073	15,15	column split with bars (own)
+Word	W13	N	vertical border col1|col2, row 2 dx=0	857	434	ibeam	8,9	ibeam
+Word	W13	N	vertical border col1|col2, row 2 dx=1	858	434	other:0x36860619	18,11	black up-right arrow (own)
+Word	W13	N	vertical border col1|col2, row 2 dx=2	859	434	other:0x36860619	18,11	black up-right arrow (own)
+Word	W13	N	vertical border col1|col2, row 2 dx=3	860	434	other:0x36860619	18,11	black up-right arrow (own)
+Word	W13	N	vertical border col1|col2, row 2 dx=4	861	434	other:0x36860619	18,11	black up-right arrow (own)
+Word	W14	N	horizontal border row1|row2, col 2 dy=-4	887	422	ibeam	8,9	ibeam
+Word	W14	N	horizontal border row1|row2, col 2 dy=-3	887	423	ibeam	8,9	ibeam
+Word	W14	N	horizontal border row1|row2, col 2 dy=-2	887	424	ibeam	8,9	ibeam
+Word	W14	N	horizontal border row1|row2, col 2 dy=-1	887	425	other:0x4a90183	15,16	row split with bars (own)
+Word	W14	N	horizontal border row1|row2, col 2 dy=0	887	426	other:0x4a90183	15,16	row split with bars (own)
+Word	W14	N	horizontal border row1|row2, col 2 dy=1	887	427	other:0x4a90183	15,16	row split with bars (own)
+Word	W14	N	horizontal border row1|row2, col 2 dy=2	887	428	other:0x4a90183	15,16	row split with bars (own)
+Word	W14	N	horizontal border row1|row2, col 2 dy=3	887	429	ibeam	8,9	ibeam
+Word	W14	N	horizontal border row1|row2, col 2 dy=4	887	430	ibeam	8,9	ibeam
+Word	W15	N	move handle	661	394	other:0x784043f	9,9	move: arrow with four arrows (own)
+Word	W16	N	size handle	1239	558	ibeam	8,9	ibeam
+Word	W17	N	vertical cell text	1217	479	other:0x1ef0275	11,5	turned I beam (own)
+Word	W18	N	link text	704	364	other:0x54a02b7	5,0	hand (own)
+Word	W18	K	link text	704	364	other:0x54a02b7	5,0	hand (own)
+Word	W19	N	inline picture	728	615	other:0x308027f	12,7	arrow with plus and dotted box (own, unclear)
+Word	W19	S	inline picture	728	615	other:0x308027f	12,7	arrow with plus and dotted box (own, unclear)
+Word	W08	S	selected text	731	340	arrow	0,0	arrow
+Word	W08	D	selected text dragged	731	380	other:0x35ed0135	0,0	arrow dragging a box (own)
+Word	W01	D	text dragged	753	340	ibeam	8,9	ibeam
+Word	W03	D	left margin dragged	638	370	other:0x251605f5	31,0	selection arrow up-right, white (own)
+Word	W13	D	vertical border dragged	872	434	ibeam	8,9	ibeam
+Word	W14	D	horizontal border dragged	887	436	other:0x4a90183	15,16	row split with bars (own)
+Word	W20	N	shape: 1 px outside left	954	929	ibeam	8,9	ibeam
+Word	W20	N	shape: 8 px outside left	947	929	ibeam	8,9	ibeam
+Word	W20	N	shape: inside	1035	929	other:0x308027f	12,7	arrow with plus and dotted box (own, unclear)
+Word	W22	I	insert mode over the text	705	340	other:0x308027f	12,7	arrow with plus and dotted box (own, unclear)

@@ -231,6 +231,15 @@ fn mcp_xlsx_page_setup_protection_calculation_and_properties() {
     assert_eq!(t.err("xlsx_set_page_setup", json!({ "document_id": x, "sheet": sheet, "paper": "tabloid-ish" })), "invalid_argument");
     assert_eq!(t.err("xlsx_set_page_setup", json!({ "document_id": x, "sheet": sheet, "print_titles": "A1" })), "invalid_argument");
     assert_eq!(t.err("xlsx_set_page_setup", json!({ "document_id": x, "sheet": sheet, "scale": 1000 })), "invalid_argument");
+    // #406 V7: margins that do not fit the paper are refused, as the page setup dialog refuses them (A4 is 595.3 pt across).
+    assert_eq!(t.err("xlsx_set_page_setup", json!({ "document_id": x, "sheet": sheet, "margins": { "left": 600, "right": 600 } })), "invalid_argument");
+    // #406 E4: all six margins are written and read back.
+    let s = sheet.clone();
+    let read = move |t: &mut T, x: &str| {
+        let p = t.call("xlsx_get_page_setup", json!({ "document_id": x, "sheet": s }));
+        json!(["left", "right", "top", "bottom", "header", "footer"].map(|k| p["margins"][k].clone()))
+    };
+    t.check(&x, "xlsx_set_page_setup", json!({ "document_id": x, "sheet": sheet, "margins": { "left": 30, "right": 31, "top": 32, "bottom": 33, "header": 14, "footer": 15 } }), &read, json!([30.0, 31.0, 32.0, 33.0, 14.0, 15.0]));
     // Protection: no password is taken.
     let read = |t: &mut T, x: &str| {
         let l = t.call("xlsx_list_sheets", json!({ "document_id": x }));

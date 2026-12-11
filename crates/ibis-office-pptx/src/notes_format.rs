@@ -95,6 +95,7 @@ impl BaseEditor {
         let Some(source) = self.source.clone() else {
             return self.set_status(crate::shell::i18n::text("pptx.notes-format.notes-document-cannot-formatted").to_string(), cx);
         };
+        // save-bytes-ok: the notes formatting's own page, inside the window (the file is saved when it is closed).
         let bytes = match source.save(self.presentation(), ibis_formats::SaveOptions::default()) {
             Ok(bytes) => bytes,
             Err(err) => return self.tell_save_failure(&err.to_string(), cx),
@@ -141,6 +142,7 @@ impl BaseEditor {
             .source
             .clone()
             .ok_or_else(|| crate::shell::i18n::text("_pptx.can-t-save").to_string())
+            // save-bytes-ok: the notes formatting's own page, inside the window (the file is saved when it is closed).
             .and_then(|source| source.save(self.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| e.to_string()))
             .and_then(|edited| match view.kind {
                 PageKind::Notes => ibis_formats::notes_page::apply(&view.base, &edited, view.slide_index),

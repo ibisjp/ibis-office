@@ -19,23 +19,31 @@ use gpui_kit::*;
 
 use crate::editor::BaseEditor;
 
-/// A tap of one place within this of the last, within [`MULTI_TAP_INTERVAL`], counts as the next click of a double or triple click
-/// (gpui's `GestureTuning` values for taps).
-const MULTI_TAP_SLOP: f32 = 16.;
-const MULTI_TAP_INTERVAL: std::time::Duration = std::time::Duration::from_millis(400);
-/// A finger that comes down within this of the last one (at the same place) is the next of a double or triple tap: the interval between the lifts, 400 ms, and a tap's own time.
-const REPEAT_INTERVAL: std::time::Duration = std::time::Duration::from_millis(650);
-/// A touch that moves less than this is a tap (gpui's `touch_slop`).
-const TAP_SLOP: f32 = 8.;
-/// A finger held within [`TAP_SLOP`] this long is the right click (K0073; gpui's `GestureTuning::long_press_duration`: the same 500 ms on every platform).
-const LONG_PRESS: std::time::Duration = std::time::Duration::from_millis(500);
+// The times and distances of the taps and the long press are the system's row of `touch_mode::gesture_for` (K0116 Q2: one table, with the published values in its comment).
+fn multi_tap_slop() -> f32 {
+    ibis_office_base::touch_mode::gesture().multi_tap_slop
+}
+fn multi_tap_interval() -> std::time::Duration {
+    std::time::Duration::from_millis(ibis_office_base::touch_mode::gesture().multi_tap_interval_ms)
+}
+/// A finger that comes down within this of the last one (at the same place) is the next of a double or triple tap: the interval between the lifts and a tap's own time.
+fn repeat_interval() -> std::time::Duration {
+    std::time::Duration::from_millis(ibis_office_base::touch_mode::gesture().repeat_interval_ms)
+}
+/// A touch that moves less than this is a tap.
+fn tap_slop() -> f32 {
+    ibis_office_base::touch_mode::gesture().tap_slop
+}
+/// A finger held within [`tap_slop`] this long is the right click (K0073).
+fn long_press() -> std::time::Duration {
+    std::time::Duration::from_millis(ibis_office_base::touch_mode::gesture().long_press_ms)
+}
 
-/// How far outside a selected shape a finger still takes hold of it and its handles (44 points across a handle, as a splitter's: iOS's advice for a touch target).
-const SHAPE_REACH: f32 = 22.;
-
-/// How far from a splitter's line a finger takes hold of it (K0084): 22 points to each side, 44 across (iOS's advice for a touch target, Android's 48 dp), where the
-/// mouse has the line's own few points.
-const SPLITTER_GRAB: f32 = 22.;
+/// How far outside a selected shape a finger still takes hold of it and its handles, and how far from a splitter's line (K0084): `touch_mode::touch_reach()`, half of the system's
+/// target to each side, so a handle or a line is [`touch_mode::min_target`] across where the mouse has the line's own few points. One value, derived (K0113 R2).
+fn grab_reach() -> f32 {
+    ibis_office_base::touch_mode::touch_reach()
+}
 
 /// The state of the touch drags of a window (`BaseEditor::touch_scroll`).
 #[derive(Default)]
@@ -55,7 +63,7 @@ pub struct TouchScroll {
     long_press: Option<Task<()>>,
     long_pressed: bool,
     /// The touch took hold of a splitter (K0084): how far the finger's places are from the line's (the press, the moves and the release are sent at the line's
-    /// places: the finger's plus this), so a finger beside the line, within [`SPLITTER_GRAB`], moves it as one on it does.
+    /// places: the finger's plus this), so a finger beside the line, within [`reach`], moves it as one on it does.
     splitter: Option<Point<Pixels>>,
     /// The touch took hold of a handle of a text selection (GitHub issue #330): its mouse is sent with the shift key held, so that the press and the moves widen the selection from its
     /// other end (the anchor) and do not start a new one.
@@ -112,10 +120,10 @@ impl BaseEditor {
         }
         if !self.uses_shape_edit() {
             // A document's floating shape (and a workbook's drawings) are the format's own: it says whether the finger is on the selected one.
-            return crate::format::with_format!(self, touch_hits_selection(self, position, SHAPE_REACH));
+            return crate::format::with_format!(self, touch_hits_selection(self, position, grab_reach()));
         }
         let Some(layout) = self.slide_layout() else { return false };
-        let reach = px(SHAPE_REACH);
+        let reach = px(grab_reach());
         self.selected_shapes().iter().any(|shape| {
             let f = shape.frame;
             let (left, top) = (layout.origin.x + layout.to_px(f.x), layout.origin.y + layout.to_px(f.y));
@@ -153,9 +161,9 @@ impl BaseEditor {
                 self.touch_scroll.extend = false;
                 if splitter.is_none() && self.finger_drags_at(event.start_position, cx) {
                     // The text being edited (a shape's, a cell's) has its handles here; a document's selection has its own (the format's).
-                    let grabbed = match self.touch_grab_text_handle(event.start_position, SHAPE_REACH) {
+                    let grabbed = match self.touch_grab_text_handle(event.start_position, grab_reach()) {
                         Some(shift) => Some(shift),
-                        None => crate::format::with_format!(self, touch_grab_selection_handle(self, event.start_position, SHAPE_REACH)),
+                        None => crate::format::with_format!(self, touch_grab_selection_handle(self, event.start_position, grab_reach())),
                     };
                     if let Some(shift) = grabbed {
                         splitter = Some(shift);
@@ -168,7 +176,7 @@ impl BaseEditor {
                 // counts the touches, whether they were taps or not). Held and dragged, it is the page's mouse: the way of selecting by touch now that one finger scrolls (select the
                 // word by the double tap's second touch and drag on to widen it by words, the triple tap's by paragraphs).
                 let repeated = on_page.then(|| match &self.touch_scroll.last_start {
-                    Some((at, last, count)) if at.elapsed() <= REPEAT_INTERVAL && distance(*last, position) <= MULTI_TAP_SLOP => count % 3 + 1,
+                    Some((at, last, count)) if at.elapsed() <= repeat_interval() && distance(*last, position) <= multi_tap_slop() => count % 3 + 1,
                     _ => 1,
                 });
                 if let Some(count) = repeated {
@@ -179,7 +187,7 @@ impl BaseEditor {
                     return false;
                 }
                 let clicks = match &self.touch_scroll.last_tap {
-                    Some((at, last, count)) if at.elapsed() <= MULTI_TAP_INTERVAL && distance(*last, position) <= MULTI_TAP_SLOP => count % 3 + 1,
+                    Some((at, last, count)) if at.elapsed() <= multi_tap_interval() && distance(*last, position) <= multi_tap_slop() => count % 3 + 1,
                     _ => repeated.unwrap_or(1),
                 };
                 self.touch_scroll.dragging = true;
@@ -190,7 +198,7 @@ impl BaseEditor {
                 self.touch_scroll.splitter = splitter;
                 // (A finger on a splitter has no right click.)
                 self.touch_scroll.long_press = splitter.is_none().then(|| cx.spawn_in(window, async move |this, cx| {
-                    cx.background_executor().timer(LONG_PRESS).await;
+                    cx.background_executor().timer(long_press()).await;
                     this.update_in(cx, |this, window, cx| this.long_press_on_page(window, cx)).ok();
                 }));
                 true
@@ -200,7 +208,7 @@ impl BaseEditor {
                 let start = self.touch_scroll.started_at;
                 let clicks = self.touch_scroll.clicks;
                 let mut inputs = Vec::new();
-                if !self.touch_scroll.pressed && distance(start, event.position) >= TAP_SLOP {
+                if !self.touch_scroll.pressed && distance(start, event.position) >= tap_slop() {
                     self.touch_scroll.pressed = true;
                     self.touch_scroll.long_press = None;
                     let at = self.at_line(start);
@@ -304,7 +312,7 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// The finger has been held on the page for [`LONG_PRESS`] without leaving the slop: the right click at the place it went down (the menu opens as a
+    /// The finger has been held on the page for [`long_press`] without leaving the slop: the right click at the place it went down (the menu opens as a
     /// right click's does, with the caret as #140 has it), while the finger is still down.
     fn long_press_on_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.touch_scroll.long_press = None;
@@ -337,18 +345,23 @@ impl BaseEditor {
     }
 
     /// An element to put in a splitter's line (inside the positioned line itself): the line's place is kept (`splitter_lines`) so that a finger within
-    /// [`SPLITTER_GRAB`] of it takes hold of it (`on_touch_drag`). The lines are forgotten with each render and kept again as they are drawn.
+    /// [`reach`] of it takes hold of it (`on_touch_drag`). The lines are forgotten with each render and kept again as they are drawn.
     pub fn splitter_mark(&self) -> impl IntoElement {
         let lines = self.splitter_lines.clone();
         crate::editor::bounds_observer(move |bounds, _, _| lines.borrow_mut().push(bounds))
     }
 
-    /// How far a finger that goes down at `position` is from the line of the splitter it can take hold of: the nearest line within [`SPLITTER_GRAB`] across it and
+    /// How far a finger that goes down at `position` is from the line of the splitter it can take hold of: the nearest line within [`reach`] across it and
     /// along it, a vertical one (taller than wide) is moved across, a horizontal one down.
     fn splitter_shift_at(&self, position: Point<Pixels>) -> Option<Point<Pixels>> {
         let (x, y) = (f32::from(position.x), f32::from(position.y));
         let mut best: Option<(f32, Point<Pixels>)> = None;
-        for line in self.splitter_lines.borrow().iter() {
+        // With a modal dialog open, only its own splitters (the settings dialog's): one of the window under it (the sidebar's) is covered and is not
+        // taken (K0216: a long press on the medical image dialog's picture over the sidebar's edge was taken as that splitter's drag; the sidebar's line runs
+        // the window's height, past the dialog).
+        let modal = self.dialog_is_modal().then_some(self.dialog.bounds);
+        let within = |line: &Bounds<Pixels>, b: Bounds<Pixels>| line.left() >= b.left() && line.right() <= b.right() && line.top() >= b.top() && line.bottom() <= b.bottom();
+        for line in self.splitter_lines.borrow().iter().filter(|line| modal.is_none_or(|bounds| bounds.is_some_and(|b| within(line, b)))) {
             let (left, top, right, bottom) = (f32::from(line.left()), f32::from(line.top()), f32::from(line.right()), f32::from(line.bottom()));
             let (across, shift, along_ok) = if (right - left) <= (bottom - top) {
                 let middle = (left + right) / 2.0;
@@ -357,7 +370,7 @@ impl BaseEditor {
                 let middle = (top + bottom) / 2.0;
                 ((y - middle).abs(), point(px(0.), px(middle - y)), x >= left && x <= right)
             };
-            if along_ok && across <= SPLITTER_GRAB && best.as_ref().is_none_or(|(d, _)| across < *d) {
+            if along_ok && across <= grab_reach() && best.as_ref().is_none_or(|(d, _)| across < *d) {
                 best = Some((across, shift));
             }
         }

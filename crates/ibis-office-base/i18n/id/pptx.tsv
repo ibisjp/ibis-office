@@ -228,6 +228,7 @@ pptx.normal-view	Tampilan Normal
 pptx.grid-view	Tampilan Kisi
 pptx.reading-view	Tampilan Baca
 pptx.reading.slide-count	Slide {current} dari {total}
+pptx.thumbnails-pane	Gambar Mini
 pptx.notes	Tampilkan Catatan Pembicara
 pptx.new-slide	Slide Baru
 pptx.duplicate-slide	Duplikat Slide
@@ -862,7 +863,7 @@ fill.path.rect	Biru ke Putih dari Tengah, Persegi Panjang
 fill.path.shape	Biru ke Putih dari Tengah, Bentuk
 pptx.chrome.clear-all-formatting	Hapus Semua Format (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} d
-pptx.chrome.count-shapes-selected	{count} bentuk dipilih
+pptx.chrome.count-shapes-selected#other	{count} bentuk dipilih
 pptx.chrome.pattern-preset	Pola ({preset})
 pptx.chrome.slide-index	Slide {index}
 pptx.grid-view.slide-n	Slide {n}
@@ -1012,14 +1013,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Bentuk diskalakan agar sesuai dengan 
 pptx.theme-colors	Warna dan Font Tema…
 pptx.theme.palette	Palet Warna Tema
 pptx.theme.palette-selected	Terapkan Warna Tema ke Slide yang Dipilih
-pptx.theme.palette.office	Office (Standar)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	Simpan Tema Saat Ini...
 pptx.theme.effects	Efek Tema
 pptx.theme.effects.office	Office (Standar)
@@ -1144,7 +1137,7 @@ pptx.replace-fonts	Ganti Font…
 pptx.replace-fonts.with	Dengan
 pptx.replace-fonts.replace	Ganti dengan
 pptx.replace-fonts.fonts-used-presentation	Font yang digunakan dalam presentasi
-pptx.replace-fonts.replaced-fonts-n-location-s	Font diganti di {n} lokasi
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Font diganti di {n} lokasi
 pptx.replace-fonts.font-replace-was-not-found	Font yang akan diganti tidak ditemukan
 pptx.table-style-options	Opsi Gaya Tabel
 pptx.table-style	Gaya Tabel
@@ -1246,7 +1239,7 @@ pptx.misc.clear-all-ink-slide	Hapus Semua Coretan di Slide
 pptx.slideshow.see-all-slides	Lihat Semua Slide
 pptx.misc.see-all-slides	Lihat Semua Slide
 pptx.grid-view.slide-sorter	Pengurut Slide
-pptx.grid-view.n-slides	{n} Slide
+pptx.grid-view.n-slides#other	{n} Slide
 pptx.gridlines	Garis Kisi
 pptx.guides	Panduan
 pptx.snap-to-grid	Tangkap ke Kisi
@@ -1594,7 +1587,7 @@ pptx.print-panel.current-slide	Slide Saat Ini
 pptx.print-panel.custom-range	Rentang Kustom
 pptx.print-panel.slides-placeholder	misalnya 1,3,5-8
 pptx.print-panel.full-page-slides	Slide Satu Halaman Penuh
-pptx.print-panel.handouts-n-slides-per-page	Selebaran ({n} Slide Per Halaman)
+pptx.print-panel.handouts-n-slides-per-page#other	Selebaran ({n} Slide Per Halaman)
 pptx.print-panel.color	Warna
 pptx.print-panel.grayscale	Skala Abu-abu
 pptx.print-panel.pure-black-white	Hitam Putih Murni
@@ -1620,7 +1613,7 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	Email (96 ppi)
 pptx.compress.compress-pictures	Kompres Gambar
 pptx.compress.no-pictures-can-made-smaller	Tidak ada gambar yang dapat dikecilkan
-pptx.compress.compressed-n-picture-s-before	Mengompres {n} gambar ({before} KB menjadi {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	Mengompres {n} gambar ({before} KB menjadi {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objek
 transition.dir.by-word	Kata
@@ -1751,15 +1744,15 @@ _pptx.company-value	Perusahaan: {value}
 _pptx.last-modified-by-value	Terakhir Diubah oleh: {value}
 _pptx.custom-properties-count	Properti Kustom ({count})
 _pptx.found-details	Ditemukan: {details}
-_pptx.count-comments-found	{count} komentar ditemukan
-_pptx.speaker-notes-found-on-count-slides	Catatan pembicara ditemukan di {count} slide
-_pptx.count-hidden-slides-found	{count} slide tersembunyi ditemukan
+_pptx.count-comments-found#other	{count} komentar ditemukan
+_pptx.speaker-notes-found-on-count-slides#other	Catatan pembicara ditemukan di {count} slide
+_pptx.count-hidden-slides-found#other	{count} slide tersembunyi ditemukan
 _pptx.count-off-slide-objects-found	{count} objek di luar slide ditemukan
 _pptx.series-number	Seri {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} slide)
+_pptx.count-slides#other	({count} slide)
 _pptx.shape-n	Bentuk {n}
-_pptx.n-times	🔁{n} Kali
+_pptx.n-times#other	🔁{n} Kali
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value} detik
 _pptx.on-click-name	⚡️ Saat Diklik: {name}
@@ -1774,7 +1767,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slide {slide_num}: Kontra
 _pptx.the-contrast-between-the-text-color-text-and-the	Kontras antara warna teks (#{text}) dan warna latar belakang (#{background}) rendah ({ratio}:1; disarankan {recommended}:1 atau lebih), sehingga teks mungkin sulit dibaca. Ubah warna teks atau latar belakang.
 _pptx.slide-slide-num-check-the-reading-order	Slide {slide_num}: Periksa urutan pembacaan
 _pptx.slide-slide-num-duplicate-slide-title-title	Slide {slide_num}: Judul slide duplikat ({title})
-_pptx.checked-again-count-issues	Diperiksa ulang: {count} masalah
+_pptx.checked-again-count-issues#other	Diperiksa ulang: {count} masalah
 _pptx.slide-slide-num-shape-name	Slide {slide_num} - {shape_name}
 _pptx.group-n	Grup {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1842,10 @@ _pptx.poster-image	Gambar Poster
 _pptx.kind-background	Latar Belakang {kind}
 _pptx.slide-n-of-total	Slide {n} dari {total}
 _pptx.left-indent-pt	Indentasi kiri
-_pptx.outer-shadow-count-shapes	Bayangan Luar ({count} bentuk)
+_pptx.outer-shadow-count-shapes#other	Bayangan Luar ({count} bentuk)
 _pptx.100	100%
 _pptx.items	item
-_pptx.kind-count-shapes	{kind} ({count} bentuk)
+_pptx.kind-count-shapes#other	{kind} ({count} bentuk)
 _pptx.return-to-normal-view	Kembali ke Tampilan Normal
 _pptx.first-line-indent-pt	Indentasi baris pertama
 _pptx.custom-show	Presentasi Kustom
@@ -1861,7 +1854,7 @@ _pptx.n-of-total	{n} dari {total}
 _pptx.speaker-notes	Catatan Pembicara
 _pptx.paragraph-line-spacing-spacing-indentation	Paragraf (Spasi Baris, Spasi, Indentasi)
 _pptx.this-file-is-not-a-picture	Berkas ini bukan gambar.
-_pptx.glow-count-shapes	Pendar ({count} bentuk)
+_pptx.glow-count-shapes#other	Pendar ({count} bentuk)
 _pptx.can-t-save	Tidak dapat menyimpan.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Masukkan nilai yang valid dalam pt untuk spasi baris, spasi paragraf, atau indentasi.
 _pptx.replace-fonts	Ganti Font
@@ -2035,7 +2028,7 @@ pptx.audio.insert-to-slide	Sisipkan ke Slide
 pptx.audio.recorded-inserted	Audio "{name}" telah disisipkan
 pptx.audio-record	Rekam Audio…
 pptx.media.section-title	Kompres Media & Kompatibilitas
-pptx.media.media-count	{count} berkas media
+pptx.media.media-count#other	{count} berkas media
 pptx.media.compress	Kompres Media
 pptx.media.compress-1080p	HD Penuh (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2132,7 @@ pptx.compare.kind.line	Garis
 pptx.compare.kind.shape	Bentuk
 pptx.compare.kind.table	Tabel
 pptx.compare.kind.object	Objek
-pptx.compare.title-count	{title} ({n} perubahan)
+pptx.compare.title-count#other	{title} ({n} perubahan)
 pptx.compare.slide-added	➕ [Slide ditambahkan] Slide {n}: {title}
 pptx.compare.slide-deleted	➖ [Slide dihapus] Slide {n}: {title}
 pptx.compare.slide-modified	📝 Slide {n}: {title}
@@ -2714,3 +2707,7 @@ pptx.grid-guides-panel.show-guides	Tampilkan panduan gambar di layar
 pptx.grid-guides-panel.smart-guides	Tampilkan panduan cerdas saat bentuk sejajar
 pptx.grid-guides-panel.spacing-error	Masukkan jarak kisi sebagai angka dari 0,03 cm sampai 14,2 cm
 pptx.links.enter-address	Masukkan alamat tautan, atau pilih tempat dalam dokumen ini.
+pptx.marp-theme	Tema Marp…
+pptx.marp-theme.title	Tema Marp
+pptx.marp-theme.theme	Tema
+pptx.marp-theme.custom	(Warna kustom)

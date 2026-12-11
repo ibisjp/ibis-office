@@ -119,7 +119,12 @@ impl BaseEditor {
     /// Which drag, if any, the scrolling serves: cells (or the fill handle) being selected, a selection being moved,
     /// or columns or rows being selected along a header.
     fn drag_active(&self) -> bool {
-        self.sheet_state().is_some_and(|s| s.cell_drag || s.cell_move.is_some() || s.header_select.is_some())
+        self.sheet_state().is_some_and(|s| s.cell_drag || s.cell_move.is_some() || s.header_select.is_some()) || self.shape_drag_active()
+    }
+
+    /// A shape, chart or picture being carried or resized (the press began on it: `shape_edit` holds nothing for the sheet's).
+    pub(crate) fn shape_drag_active(&self) -> bool {
+        matches!(&self.drag, Some(crate::shell::editor::Drag::Shape(d)) if d.moved())
     }
 
     /// The pointer moved outside the window during a drag (the button is held, so the window keeps getting the moves, but
@@ -185,6 +190,13 @@ impl BaseEditor {
         let (dx, dy) = self.drag_scroll_steps(pointer);
         if let Some(axis) = self.sheet_state().and_then(|s| s.header_select) {
             self.header_autoscroll(axis, if axis == Axis::Columns { dx } else { dy }, cx);
+        } else if self.shape_drag_active() {
+            // A shape held past the edge: the sheet scrolls under the pointer, and the shape (which the drag measures from the place pressed,
+            // moved with the content: `ShapeDrag::following`) stays under it.
+            let (unit_w, unit_h) = self.drag_unit_px();
+            let offset = self.workspace_scroll.offset();
+            self.workspace_scroll.set_offset(point(offset.x - px(dx as f32 * unit_w), offset.y - px(dy as f32 * unit_h)));
+            self.clamp_workspace_scroll();
         } else {
             let clamped = self.drag_clamped(pointer);
             if self.sheet_state().is_some_and(|s| s.cell_move.is_some() || s.fill_source.is_some()) {

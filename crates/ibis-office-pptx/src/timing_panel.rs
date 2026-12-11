@@ -80,7 +80,7 @@ impl BaseEditor {
 
     pub(crate) fn close_timing_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() { s.timing_panel = None; }
-        self.focus_handle.focus(window, cx); cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn set_timing_panel_duration(&mut self, seconds: f64, window: &mut Window, cx: &mut Context<Self>) {

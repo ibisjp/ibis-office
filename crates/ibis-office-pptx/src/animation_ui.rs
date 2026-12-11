@@ -11,7 +11,7 @@ use ibis_doc_model::{Animation, AnimationAfterEffect, AnimationClass as C, Anima
 
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
 use crate::shell::editor::BaseEditor;
-use gpui_kit::Context;
+use gpui_kit::{Context, Window};
 use crate::ext::*;
 
 const ANIMATION_TABLE: &str = "anim-table";
@@ -61,17 +61,32 @@ fn first_option(class: C, id: u32) -> u32 {
 /// The effects of PowerPoint's gallery that the menu has no item of its own for (the effects drawn by a look of their own, and the
 /// basic filter effects, are the menu's), as a menu: 開始・終了・強調・軌跡 → その他の効果.
 fn catalog_items(class: C, mine: &[&Animation], selected: usize) -> Vec<MenuEntry> {
-    let items: Vec<MenuEntry> = ibis_formats::animation_catalog::effects_of(class)
+    catalog_effects(class)
+        .iter()
+        .map(|&(id, key, first)| {
+            let on = mine.len() == selected && mine.iter().all(|a| a.class == class && a.preset.0 == id && matches!(a.look, L::Preset | L::Motion(..) | L::Other));
+            MenuItem::tr(key).checked(on).on(move |ed, _, cx| ed.set_shape_preset(class, id, first, cx)).into()
+        })
+        .collect()
+}
+
+/// The effects `catalog_items` makes an item of for `class` (id, key, first option): which of the catalogue's effects they are does not depend on the document, so it is worked out once for each class
+/// (making each effect to see its look is what the toolbar did again on every frame, #392: all of the window's toolbar was built for each key and each blink of the caret).
+fn catalog_effects(class: C) -> &'static [(u32, &'static str, u32)] {
+    static WORKED_OUT: std::sync::Mutex<Vec<(C, &'static [(u32, &'static str, u32)])>> = std::sync::Mutex::new(Vec::new());
+    let mut worked_out = WORKED_OUT.lock().unwrap();
+    if let Some((_, effects)) = worked_out.iter().find(|(c, _)| *c == class) {
+        return effects;
+    }
+    crate::shell::frame_stats::count("catalog_effects_worked_out");
+    let effects: Vec<(u32, &'static str, u32)> = ibis_formats::animation_catalog::effects_of(class)
         .filter(|e| !is_filter_preset(class, e.id) && !(class == C::Path && STRAIGHT_PATHS.contains(&e.id)))
         .filter(|e| ibis_formats::animation_catalog::make(ShapeId(0), class, e.id, e.options[0].0).is_some_and(|a| matches!(a.look, L::Preset | L::Motion(..) | L::Other)))
-        .map(|e| {
-            let id = e.id;
-            let on = mine.len() == selected && mine.iter().all(|a| a.class == class && a.preset.0 == id && matches!(a.look, L::Preset | L::Motion(..) | L::Other));
-            let first = e.options[0].0;
-            MenuItem::tr(e.key).checked(on).on(move |ed, _, cx| ed.set_shape_preset(class, id, first, cx)).into()
-        })
+        .map(|e| (e.id, e.key, e.options[0].0))
         .collect();
-    items
+    let effects: &'static [(u32, &'static str, u32)] = Box::leak(effects.into_boxed_slice());
+    worked_out.push((class, effects));
+    effects
 }
 
 /// The menu items of the catalogue effects for `class`: each effect's first option; its others are the 効果のオプション.
@@ -577,15 +592,15 @@ impl BaseEditor {
     }
 
     /// 効果のオプション詳細設定パネルを閉じる.
-    pub fn close_animation_options_panel(&mut self, cx: &mut Context<Self>) {
+    pub fn close_animation_options_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.animation_options_panel = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 効果のオプション詳細設定パネルの設定を適用して保存.
-    pub(crate) fn apply_animation_options_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_animation_options_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.pptx().and_then(|s| s.animation_options_panel.as_ref()).cloned() else { return };
         let slide = self.current_slide;
         let mut all = self.slide().animations.clone();
@@ -605,7 +620,7 @@ impl BaseEditor {
             a.behaviors = p.behaviors;
             self.run(vec![Command::SetAnimations { slide, animations: all }], cx);
         }
-        self.close_animation_options_panel(cx);
+        self.close_animation_options_panel(window, cx);
     }
 
     /// The effects the dialog's effect dropdown offers for `class`: the menu's key, the look and (for the catalogue's) the preset.
@@ -1414,11 +1429,11 @@ impl BaseEditor {
 
         // 4. フッターボタン
         let footer = crate::shell::chrome::action_bar()
-            .action(crate::shell::chrome::ActionDefinition::new("pptx-anim-opt-apply", t("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, _, cx| e.apply_animation_options_panel(cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("pptx-anim-opt-cancel", t("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, _, cx| e.close_animation_options_panel(cx))))
+            .action(crate::shell::chrome::ActionDefinition::new("pptx-anim-opt-apply", t("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_animation_options_panel(w, cx))))
+            .action(crate::shell::chrome::ActionDefinition::new("pptx-anim-opt-cancel", t("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_animation_options_panel(w, cx))))
             .action(crate::shell::chrome::ActionDefinition::new("pptx-anim-opt-delete", t("_shell.delete"), crate::shell::chrome::ActionButtonKind::Destructive).on_click({
                 let index = p.index;
-                cx.listener(move |e, _, _, cx| { e.close_animation_options_panel(cx); e.remove_effect(index, cx) })
+                cx.listener(move |e, _, w, cx| { e.close_animation_options_panel(w, cx); e.remove_effect(index, cx) })
             }));
 
         let panel_terminal_actions = footer;

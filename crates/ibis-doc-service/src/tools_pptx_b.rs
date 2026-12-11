@@ -1434,10 +1434,7 @@ fn set_line(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let dash = args.get("dash").map(|v| v.as_str().ok_or_else(|| ToolError::invalid("dash is a name")).and_then(dash_of)).transpose()?;
     let head = args.get("arrow_head").map(|v| v.as_str().ok_or_else(|| ToolError::invalid("arrow_head is a name")).and_then(end_of)).transpose()?;
     let tail = args.get("arrow_tail").map(|v| v.as_str().ok_or_else(|| ToolError::invalid("arrow_tail is a name")).and_then(end_of)).transpose()?;
-    let alpha = match args.get("transparency") {
-        None | Some(Value::Null) => None,
-        Some(v) => Some(ibis_doc_model::transparency::alpha_of_percent(v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid("transparency is 0 to 1"))? * 100.0).expect("a finite number")),
-    };
+    let alpha = crate::tools_transparency::transparency_arg(args, "transparency")?.map(|p| ibis_doc_model::transparency::alpha_of_percent(p).expect("a finite number"));
     if color.is_none() && width.is_none() && dash.is_none() && head.is_none() && tail.is_none() && alpha.is_none() {
         return Err(ToolError::invalid("no line format is given (color, width, dash, arrow_head, arrow_tail or transparency)"));
     }
@@ -1533,10 +1530,10 @@ fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, To
     let number = args.usize_arg("slide")?;
     let open = service.open_document(id)?;
     let (slide, shape) = shape_id(open, number, args.usize_arg("shape")? as u64)?;
-    let (rotation, flip_h, flip_v, alt_text) = {
+    let (rotation, flip_h, flip_v, alt_text, unturnable) = {
         let sl = slide_at(presentation_of(open)?, number)?;
         let s = sl.shapes.iter().find(|s| s.id == shape).ok_or_else(|| ToolError::new("no_such_shape", "shape"))?;
-        (s.rotation, s.flip_h, s.flip_v, sl.shape_alt_texts.get(&shape).cloned().unwrap_or_default())
+        (s.rotation, s.flip_h, s.flip_v, sl.shape_alt_texts.get(&shape).cloned().unwrap_or_default(), s.kind.is_unturnable())
     };
     let mut commands = Vec::new();
     if let Some(v) = args.get("name") {
@@ -1569,6 +1566,10 @@ fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, To
         commands.push(Command::SetShapeLink { slide, shape, link });
     }
     if args.get("rotation").is_some() || args.get("flip").is_some() {
+        if unturnable {
+            // Office refuses it too (`Shape.Rotation`: "the shape is locked"): a chart, a table, a SmartArt graphic, a slicer, a timeline, a form control (K0167).
+            return Err(ToolError::new("edit_rejected", "this shape cannot be rotated or flipped"));
+        }
         let mut rotation = rotation;
         if let Some(v) = args.get("rotation") {
             let degrees = v.as_f64().filter(|d| d.is_finite()).ok_or_else(|| ToolError::invalid("rotation is a number of degrees"))?;

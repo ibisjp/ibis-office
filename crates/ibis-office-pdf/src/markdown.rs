@@ -7,12 +7,9 @@ use std::fmt::Write as _;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use ibis_pdf::text_layout::{TextLayout, page_text};
-use ibis_pdf::{
-    DisplayCmd, Error, PdfRect, Result,
-    scene::{FillRule, PageScene, PathCmd},
-};
-use image::ImageEncoder as _;
+use ibis_pdf::{Error, Result, scene::PageScene};
 
+use crate::svg::{graphics, page_extent};
 use crate::{PdfViewerState, ViewerSource};
 
 /// How the text of each page is written.
@@ -117,194 +114,11 @@ fn longest_backtick_run(text: &str) -> usize {
     longest
 }
 
-fn rect_attrs(rect: PdfRect) -> String {
-    format!(
-        "x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"",
-        rect.x0,
-        rect.y0,
-        rect.width(),
-        rect.height()
-    )
-}
-
-fn paint_attrs(kind: &str, color: Option<[u8; 4]>) -> String {
-    let Some([r, g, b, alpha]) = color else {
-        return format!("{kind}=\"none\"");
-    };
-    format!(
-        "{kind}=\"#{r:02x}{g:02x}{b:02x}\" {kind}-opacity=\"{}\"",
-        f32::from(alpha) / 255.0,
-    )
-}
-
-fn intersect(a: PdfRect, b: PdfRect) -> PdfRect {
-    let x = a.x0.max(b.x0);
-    let y = a.y0.max(b.y0);
-    PdfRect {
-        x0: x,
-        y0: y,
-        x1: a.x1.min(b.x1).max(x),
-        y1: a.y1.min(b.y1).max(y),
-    }
-}
-
-fn page_extent(scene: &PageScene) -> (f32, f32) {
-    let (width, height) = (scene.info.crop_box.width(), scene.info.crop_box.height());
-    if matches!(scene.info.rotate, 90 | 270) {
-        (height, width)
-    } else {
-        (width, height)
-    }
-}
-
-/// A positioned, text-free layer of the graphics decoded by the viewer.
-fn graphics(scene: &PageScene) -> Result<(Option<String>, usize)> {
-    let mut svg = String::new();
-    let (width, height) = page_extent(scene);
-    if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
-        return Err(Error::new(format!(
-            "Invalid size on page {}",
-            scene.info.index + 1
-        )));
-    }
-    let _ = write!(
-        svg,
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{width}pt\" height=\"{height}pt\" viewBox=\"0 0 {width} {height}\">",
-    );
-    let mut has_graphics = false;
-    let mut omitted_images = 0;
-    let mut clip = None;
-    let mut clips = Vec::new();
-    let mut groups = 0;
-    for (index, command) in scene.display_list.iter().enumerate() {
-        match command {
-            DisplayCmd::SetClipRect(rect) => {
-                clip = *rect;
-                continue;
-            }
-            DisplayCmd::PushClip(rect) => {
-                clips.push(clip);
-                clip = Some(clip.map_or(*rect, |previous| intersect(previous, *rect)));
-                continue;
-            }
-            DisplayCmd::PopClip => {
-                clip = clips.pop().flatten();
-                continue;
-            }
-            DisplayCmd::PushTransparencyGroup { opacity } => {
-                let _ = write!(svg, "<g opacity=\"{}\">", opacity.clamp(0.0, 1.0));
-                groups += 1;
-                continue;
-            }
-            DisplayCmd::PopTransparencyGroup => {
-                if groups > 0 {
-                    svg.push_str("</g>");
-                    groups -= 1;
-                }
-                continue;
-            }
-            DisplayCmd::DrawGlyphRun { .. } | DisplayCmd::DrawStyledGlyphRun { .. } => continue,
-            DisplayCmd::DrawImage { rgba, .. } if rgba.is_empty() => {
-                omitted_images += 1;
-                continue;
-            }
-            _ => {}
-        }
-        if let Some(rect) = clip {
-            let attrs = rect_attrs(rect);
-            let _ = write!(
-                svg,
-                "<defs><clipPath id=\"clip{index}\"><rect {attrs}/></clipPath></defs><g clip-path=\"url(#clip{index})\">"
-            );
-        }
-        match command {
-            DisplayCmd::DrawRect {
-                rect,
-                fill_rgba: Some(color),
-            } => {
-                let _ = write!(
-                    svg,
-                    "<rect {} {}/>",
-                    rect_attrs(*rect),
-                    paint_attrs("fill", Some(*color))
-                );
-                has_graphics = true;
-            }
-            DisplayCmd::DrawPath {
-                commands,
-                fill_rule,
-                fill_rgba,
-                stroke_rgba,
-                stroke_width,
-                ..
-            } if !commands.is_empty() && (fill_rgba.is_some() || stroke_rgba.is_some()) => {
-                let mut path = String::new();
-                for command in commands {
-                    let _ = match command {
-                        PathCmd::MoveTo(x, y) => write!(path, "M{x} {y} "),
-                        PathCmd::LineTo(x, y) => write!(path, "L{x} {y} "),
-                        PathCmd::QuadTo(x1, y1, x, y) => write!(path, "Q{x1} {y1} {x} {y} "),
-                        PathCmd::CubicTo(x1, y1, x2, y2, x, y) => {
-                            write!(path, "C{x1} {y1} {x2} {y2} {x} {y} ")
-                        }
-                        PathCmd::Close => write!(path, "Z "),
-                    };
-                }
-                let rule = if *fill_rule == FillRule::EvenOdd {
-                    "evenodd"
-                } else {
-                    "nonzero"
-                };
-                let _ = write!(
-                    svg,
-                    "<path d=\"{path}\" fill-rule=\"{rule}\" {} {} stroke-width=\"{stroke_width}\"/>",
-                    paint_attrs("fill", *fill_rgba),
-                    paint_attrs("stroke", *stroke_rgba)
-                );
-                has_graphics = true;
-            }
-            DisplayCmd::DrawImage {
-                bounds,
-                width,
-                height,
-                rgba,
-            } => {
-                let len = u64::from(*width) * u64::from(*height);
-                if *width == 0 || *height == 0 || len.checked_mul(4) != Some(rgba.len() as u64) {
-                    return Err(Error::new(format!(
-                        "Invalid image on page {}",
-                        scene.info.index + 1
-                    )));
-                }
-                let mut png = Vec::new();
-                image::codecs::png::PngEncoder::new(&mut png)
-                    .write_image(rgba, *width, *height, image::ExtendedColorType::Rgba8)
-                    .map_err(|error| Error::new(error.to_string()))?;
-                let _ = write!(
-                    svg,
-                    "<image {} preserveAspectRatio=\"none\" xlink:href=\"data:image/png;base64,{}\"/>",
-                    rect_attrs(*bounds),
-                    STANDARD.encode(png)
-                );
-                has_graphics = true;
-            }
-            _ => {}
-        }
-        if clip.is_some() {
-            svg.push_str("</g>");
-        }
-    }
-    for _ in 0..groups {
-        svg.push_str("</g>");
-    }
-    svg.push_str("</svg>");
-    Ok((has_graphics.then_some(svg), omitted_images))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ibis_pdf::{CharBox, PageInfo, PageTextIndex};
+    use ibis_pdf::scene::{FillRule, PathCmd};
+    use ibis_pdf::{CharBox, DisplayCmd, PageInfo, PageTextIndex, PdfRect};
 
     #[test]
     fn exports_text_and_preserves_vector_and_image_commands() {

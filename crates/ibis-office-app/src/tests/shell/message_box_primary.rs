@@ -15,14 +15,15 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
-/// Messages with one button: the OK closes them.
+/// The alert (OK and コピー) and the panel message (one button): the OK closes them.
 fn alert_and_panel_message() {
     let _probe = buttons::Probe::new();
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.update(|e, _, cx| e.show_alert("Title".into(), "Message".into(), cx));
     s.settle();
     let ids = buttons::all();
-    assert_eq!(ids.iter().filter(|id| id.contains("alert-")).count(), 1, "an alert has one button: {ids:?}");
+    let alert: Vec<&String> = ids.iter().filter(|id| id.contains("alert-")).collect();
+    assert_eq!(alert, ["alert-copy", "alert-ok"], "an alert has OK and コピー (its words copied whole): {ids:?}");
     buttons::click(&mut s, "alert-ok");
     s.settle();
     assert!(s.with(|e, _| e.alert.is_none()), "OK closes the alert");

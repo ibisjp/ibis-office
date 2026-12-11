@@ -73,6 +73,8 @@ pub fn english_names() -> bool {
 }
 
 mod animation;
+pub mod oasys;
+pub mod document_types;
 pub mod transition_sounds;
 pub mod symbol_font;
 pub mod animation_catalog;
@@ -89,6 +91,8 @@ mod chart;
 mod chart_ex;
 pub mod csv;
 pub mod dicom;
+pub mod image_limit;
+pub(crate) mod sheet_anchor;
 pub mod sbom_review;
 pub mod form_data;
 pub mod form_fill;
@@ -105,15 +109,18 @@ mod docx;
 pub mod docx_convert;
 pub mod lawtext;
 pub mod markdown;
+pub mod marp;
 pub mod mermaid;
 pub(crate) mod drawing_table_style;
 pub mod geometry;
 pub mod shape_clipboard;
 pub mod math_xml;
+pub mod mathml;
 pub mod new_file;
 mod package;
 mod reader;
 pub mod save;
+pub mod save_format;
 mod style;
 mod table_style;
 pub use table_style::{restyled_cells, styled_cells, styled_with_table};
@@ -123,6 +130,7 @@ pub use xlsx_pivot::{pivot_data, pivot_source, rebuilt_pivot, refreshed_pivot};
 pub mod test_files;
 pub mod svg_convert;
 pub mod theme_effects;
+pub mod theme_colors;
 mod theme;
 mod drawing_props;
 mod xlsb;
@@ -132,11 +140,13 @@ mod msdoc;
 mod hangul_structure;
 pub mod hwp;
 pub mod hwpx;
+pub mod epub;
 pub mod slides_html;
 pub mod officeart_xml;
 pub mod ppt;
 mod ppt_timing;
 mod ppt_write;
+mod notes_master;
 mod xlsx_timeline;
 mod xlsx_legacy_controls;
 pub mod xls_chart;
@@ -208,7 +218,9 @@ pub use geometry::text_warp as text_warp_geometry;
 pub use new_file::new_presentation;
 #[cfg(not(target_family = "wasm"))]
 pub use save::open_package_file;
-pub use save::{CsvProgressiveChunk, ForeignSlide, NewChartKind, Opened, SaveOptions, Source, open, open_progressive, open_progressive_table_with, open_progressive_with};
+pub use save::{can_open_staged, open_staged};
+pub use save::staged::{BookPiece, BookRest, is_unread};
+pub use save::{CsvProgressiveChunk, ForeignChart, ForeignSlide, NewChartKind, Opened, SaveOptions, Source, open, open_progressive, open_progressive_table_with, open_progressive_with, table_change};
 pub use reader::script_pieces;
 pub use save::pptx_chart_data::{ChartData, SeriesRefs, bubble_refs_for_range, chart_from_data, sheet_chart_from_data, format_ref, grown_refs, parse_ref, quote_sheet, refs_for_range, preferred_series_columns, leading_line_is_time_axis, refs_range, scatter_refs_for_range, sheet_of, stock_refs_for_range};
 pub use svg_convert::convert_svg_to_shapes;
@@ -256,9 +268,10 @@ pub(crate) fn is_opendocument(data: &[u8]) -> bool {
 /// `.docx` document (see [`read_docx`]): which one is told by the package's
 /// main part.
 pub fn read(data: &[u8]) -> Result<Presentation, Error> {
+    if epub::is_epub(data) { return Ok(epub::open(data)?.presentation); }
     if is_opendocument(data) { return Err(Error::new(ODF_MESSAGE)); }
     if xls::is_bare_biff(data) { return Err(xls::bare_biff_error()); }
-    if markdown::is_markdown(data) { return markdown::read_markdown(data); }
+    if markdown::is_markdown(data) { return markdown::open_markdown_file(data.to_vec(), None).map(|o| o.presentation); }
     // An old workbook (.xls) is read as the .xlsx made from it.
     let converted;
     let data = if ppt::is_ppt(data) {
@@ -307,10 +320,35 @@ impl Kind {
         match extension.to_ascii_lowercase().as_str() {
             "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm" | "ppt" | "pps" | "pot" | "odp" | "otp" => Some(Kind::Presentation),
             "xlsx" | "xlsm" | "xlsb" | "xls" | "ods" | "ots" | "csv" | "tsv" | "tab" | "xltx" | "xltm" | "xlk" => Some(Kind::Workbook),
-            "docx" | "docm" | "dotx" | "dotm" | "doc" | "dot" | "odt" | "ott" | "hwp" | "hwpx" | "md" | "markdown" | "jtd" | "jtt" | "jttc" => Some(Kind::Document),
+            "docx" | "docm" | "dotx" | "dotm" | "doc" | "dot" | "odt" | "ott" | "hwp" | "hwpx" | "epub" | "md" | "markdown" | "jtd" | "jtt" | "jttc" | "oas" | "oa2" => Some(Kind::Document),
             "pdf" | "ofd" | "xps" | "oxps" | "xdw" | "xbd" | "vsdx" => Some(Kind::Pdf),
             _ => None,
         }
+    }
+
+    /// The kind a file opens as, by its extension and the start of its bytes (`head`, `marp::HEAD_BYTES` are enough): a Markdown file whose front matter
+    /// says it is a Marp deck is a presentation (GitHub #404), any other Markdown a document. Every way of opening a file asks this (or [`Kind::of_path`]):
+    /// the window shown while it loads, the icon of the recent files, the Web, the MCP server.
+    pub fn of_file(extension: &str, head: &[u8]) -> Option<Self> {
+        let kind = Self::from_extension(extension)?;
+        if kind == Kind::Document && matches!(extension.to_ascii_lowercase().as_str(), "md" | "markdown") && marp::is_marp(head) {
+            return Some(Kind::Presentation);
+        }
+        Some(kind)
+    }
+
+    /// [`Kind::of_file`] of the file at `path` (its first bytes read; a file that cannot be read is told by its extension).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn of_path(path: &std::path::Path) -> Option<Self> {
+        use std::io::Read;
+        let extension = path.extension()?.to_str()?;
+        let mut head = Vec::new();
+        if matches!(extension.to_ascii_lowercase().as_str(), "md" | "markdown")
+            && let Ok(file) = std::fs::File::open(path)
+        {
+            let _ = file.take(marp::HEAD_BYTES as u64).read_to_end(&mut head);
+        }
+        Self::of_file(extension, &head)
     }
 
     /// Whether `extension` names a text table (`csv`, `tsv`, `tab`, any case): read as a table whatever its text looks like (#368).
@@ -319,7 +357,7 @@ impl Kind {
     }
 
     /// The extensions of the files that can be opened (what `from_extension` knows), for the file dialog.
-    pub const OPENABLE_EXTENSIONS: &[&str] = &["pptx", "pptm", "ppsx", "ppsm", "potx", "potm", "ppt", "pps", "pot", "odp", "otp", "xlsx", "xlsm", "xlsb", "xls", "ods", "ots", "csv", "tsv", "tab", "xltx", "xltm", "xlk", "docx", "docm", "dotx", "dotm", "doc", "dot", "hwp", "hwpx", "md", "markdown", "jtd", "jtt", "jttc", "pdf", "ofd", "xps", "oxps", "xdw", "xbd", "vsdx"];
+    pub const OPENABLE_EXTENSIONS: &[&str] = &["pptx", "pptm", "ppsx", "ppsm", "potx", "potm", "ppt", "pps", "pot", "odp", "otp", "xlsx", "xlsm", "xlsb", "xls", "ods", "ots", "csv", "tsv", "tab", "xltx", "xltm", "xlk", "docx", "docm", "dotx", "dotm", "doc", "dot", "odt", "ott", "hwp", "hwpx", "epub", "md", "markdown", "jtd", "jtt", "jttc", "oas", "oa2", "pdf", "ofd", "xps", "oxps", "xdw", "xbd", "vsdx"];
 
     /// The kind of document contained in `presentation`.
     pub fn of(presentation: &Presentation) -> Self {
@@ -333,6 +371,15 @@ impl Kind {
             Kind::Document
         } else {
             Kind::Presentation
+        }
+    }
+
+    /// Whether the app draws the first page of a file of this kind as a picture (`ibisOffice.exe --export png --range 1`): what Explorer's thumbnail and preview handler asks for
+    /// (K0185). Every kind does now (measured on Windows 2026-12-06: a file of each reader drew its first page); a kind that cannot says so here, and the settings page then has no
+    /// thumbnail or preview cell for it (`document_types::draws_first_page`).
+    pub fn draws_first_page(self) -> bool {
+        match self {
+            Kind::Presentation | Kind::Workbook | Kind::Document | Kind::Pdf | Kind::Diagram => true,
         }
     }
 
@@ -357,7 +404,7 @@ pub fn is_chart_template(extension: &str) -> bool {
     extension.eq_ignore_ascii_case("crtx")
 }
 
-pub use blank::{blank_file, blank_file_for};
+pub use blank::{blank_file, blank_file_for, blank_markdown_file};
 pub use ppt::dump as ppt_dump;
 pub use ppt_write::to_pptx as ppt_to_pptx;
 pub use xlsb::to_xlsx as xlsb_to_xlsx;

@@ -83,12 +83,11 @@ impl BaseEditor {
     }
 
     /// Closes the audio record panel.
-    pub(crate) fn close_audio_record_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_audio_record_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.audio_record = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Starts audio recording in the panel.
@@ -111,7 +110,7 @@ impl BaseEditor {
     }
 
     /// Inserts the recorded audio onto the current slide.
-    pub(crate) fn insert_recorded_audio(&mut self, name: &str, duration_secs: f32, cx: &mut Context<Self>) -> Option<ShapeId> {
+    pub(crate) fn insert_recorded_audio(&mut self, name: &str, duration_secs: f32, window: &mut Window, cx: &mut Context<Self>) -> Option<ShapeId> {
         let clean_name = if name.trim().is_empty() {
             text("pptx.audio.recorded-sound-default").to_string()
         } else {
@@ -156,7 +155,7 @@ impl BaseEditor {
             Command::SetAspectLocked { slide, shape: id, locked: true },
         ], cx);
         self.set_selection(vec![id]);
-        self.close_audio_record_panel(cx);
+        self.close_audio_record_panel(window, cx);
         self.set_status(format("pptx.audio.recorded-inserted", &[("name", &clean_name)]), cx);
         Some(id)
     }
@@ -184,12 +183,7 @@ impl BaseEditor {
         let body = v_flex()
             .gap_3()
             .p_3()
-            .p_0().child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().text_color(cx.theme().muted_foreground).child(text("pptx.audio.sound-name")))
-                    .child(crate::shell::chrome::text_field(&name_input).full_width()),
-            )
+            .p_0().child(crate::shell::chrome::text_field_row(text("pptx.audio.sound-name"), crate::shell::chrome::text_field(&name_input).full_width()))
             .child(
                 v_flex()
                     .gap_1()
@@ -231,15 +225,15 @@ impl BaseEditor {
                     .action(
                         crate::shell::chrome::ActionDefinition::new("audio-record-insert", text("pptx.audio.insert-to-slide"), crate::shell::chrome::ActionButtonKind::Primary)
                             .disabled(is_recording)
-                            .on_click(cx.listener(move |this, _, _, cx| {
+                            .on_click(cx.listener(move |this, _, window, cx| {
                                 let name = name_input.read(cx).value().to_string();
-                                this.insert_recorded_audio(&name, duration, cx);
+                                this.insert_recorded_audio(&name, duration, window, cx);
                             })),
                     )
                     .action(
                         crate::shell::chrome::ActionDefinition::new("audio-record-cancel", text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.close_audio_record_panel(cx);
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.close_audio_record_panel(window, cx);
                             })),
                     );
         Some(SidebarPanel::with_footer(text("pptx.audio.record-title"), body.into_any_element(), panel_actions))

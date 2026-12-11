@@ -30,34 +30,24 @@ pub(super) fn write_shape_edits(package: &mut Package, map: &SourceMap, baseline
     let mut handled = HashSet::new();
     let Some(workbook) = current.workbook.as_deref() else { return Ok(handled) };
     let mut media: HashMap<MediaId, String> = HashMap::new();
+    // The shapes added on every sheet first, then those removed: a chart cut and pasted (on this sheet or another) is a copy of
+    // the part of the chart removed (`add_shape`), which is still there to copy.
+    let mut removals: Vec<Shape> = Vec::new();
     for new_slide in &current.slides {
         let Some(new_sheet) = sheet_of(new_slide) else { continue };
         let Some(old_slide) = baseline.slide(new_slide.id) else { continue };
         let is_floating = |s: &Shape| !matches!(s.kind, ShapeKind::Sheet(_)) && !moved.contains(&s.id);
         let added: Vec<&Shape> = new_slide.shapes.iter().filter(|s| is_floating(s) && !old_slide.shapes.iter().any(|o| o.id == s.id)).collect();
         let removed: Vec<&Shape> = old_slide.shapes.iter().filter(|s| is_floating(s) && !new_slide.shapes.iter().any(|n| n.id == s.id)).collect();
-        if added.is_empty() && removed.is_empty() {
+        let groups_changed = old_slide.groups != new_slide.groups;
+        if added.is_empty() && removed.is_empty() && !groups_changed {
             continue;
         }
         let index = workbook.sheets.iter().position(|s| s.slide == Some(new_slide.id)).ok_or_else(|| unsupported("このシートの変更"))?;
         let sheet_part = map.sheet_parts.get(index).cloned().flatten().ok_or_else(|| unsupported("このシートの変更"))?;
-        for shape in &removed {
-            match &shape.kind {
-                // Slicers, timelines, and form controls are removed with their parts, apart.
-                ShapeKind::Slicer(_) | ShapeKind::Timeline(_) | ShapeKind::Control(_) => {}
-                ShapeKind::Chart(_) => {
-                    let source = map.charts.iter().find(|s| s.shape == shape.id).ok_or_else(|| unsupported("このグラフの削除"))?;
-                    remove_anchor(package, &source.drawing, source.frame_id.as_deref().unwrap_or(""), "graphicFrame")?;
-                    remove_chart_parts(package, &source.drawing, &source.chart)?;
-                    handled.insert(shape.id);
-                }
-                _ => {
-                    let source = map.shapes.iter().find(|s| s.shape == shape.id).ok_or_else(|| unsupported("この図形の削除"))?;
-                    remove_anchor(package, &source.drawing, &source.c_nv_pr_id, "")?;
-                    handled.insert(shape.id);
-                }
-            }
-        }
+        // The anchor each shape added got (the drawing's last element after it is added), for the groups among them.
+        let mut anchors: HashMap<ShapeId, NodeId> = HashMap::new();
+        let mut sheet_drawing: Option<String> = None;
         for shape in &added {
             if let ShapeKind::Slicer(slicer) = &shape.kind {
                 // A slicer's parts: its anchor, its entry and its cache.
@@ -88,11 +78,218 @@ pub(super) fn write_shape_edits(package: &mut Package, map: &SourceMap, baseline
             } else {
                 ibis_doc_model::ObjectPlacement::MoveAndSize
             });
-            add_shape(package, &drawing, new_sheet, shape, current, &mut media, new_charts, chart_data, formula, placement, new_slide.shape_names.get(&shape.id).map(String::as_str))?;
+            add_shape(package, map, baseline, &drawing, new_sheet, shape, current, &mut media, new_charts, chart_data, formula, placement, new_slide.shape_names.get(&shape.id).map(String::as_str))?;
             handled.insert(shape.id);
+            let doc = package.xml_mut(&drawing)?;
+            if let Some(root) = doc.root_element()
+                && let Some(&last) = doc.children(root).last()
+            {
+                anchors.insert(shape.id, last);
+            }
+            sheet_drawing = Some(drawing);
+        }
+        if groups_changed {
+            write_group_changes(package, map, new_sheet, old_slide, new_slide, &mut anchors, sheet_drawing)?;
+        }
+        removals.extend(removed.into_iter().cloned());
+    }
+    for shape in &removals {
+        match &shape.kind {
+            // Slicers, timelines, and form controls are removed with their parts, apart.
+            ShapeKind::Slicer(_) | ShapeKind::Timeline(_) | ShapeKind::Control(_) => {}
+            ShapeKind::Chart(_) => {
+                let source = map.charts.iter().find(|s| s.shape == shape.id).ok_or_else(|| unsupported("このグラフの削除"))?;
+                remove_anchor(package, &source.drawing, source.frame_id.as_deref().unwrap_or(""), "graphicFrame")?;
+                remove_chart_parts(package, &source.drawing, &source.chart)?;
+                handled.insert(shape.id);
+            }
+            _ => {
+                let source = map.shapes.iter().find(|s| s.shape == shape.id).ok_or_else(|| unsupported("この図形の削除"))?;
+                remove_anchor(package, &source.drawing, &source.c_nv_pr_id, "")?;
+                handled.insert(shape.id);
+            }
         }
     }
     Ok(handled)
+}
+
+// limit-ok: a group's nest is kept within MAX_PARSE_DEPTH by every reader and by `Slide::valid_groups`
+fn group_leaves(group: &ibis_doc_model::ShapeGroup, out: &mut Vec<ShapeId>) {
+    for child in &group.children {
+        match child {
+            ibis_doc_model::GroupMember::Shape(id) => out.push(*id),
+            ibis_doc_model::GroupMember::Group(inner) => group_leaves(inner, out),
+        }
+    }
+}
+
+/// `group`'s shapes, each in the anchor `anchors` gives, moved into one anchor of the group's frame (`xdr:twoCellAnchor` with an `xdr:grpSp`, a group in it an
+/// `xdr:grpSp` of its own); their anchors are removed. A group's children's space is its own (`chOff`, `chExt` = `off`, `ext`): the shapes keep the frames they were written with.
+fn group_anchors(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Sheet, slide: &ibis_doc_model::Slide, group: &ibis_doc_model::ShapeGroup, anchors: &HashMap<ShapeId, NodeId>) -> Result<(), Error> {
+    let doc = package.xml_mut(drawing)?;
+    let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
+    let mut next_id = 1 + doc.descendants(root).into_iter().filter(|&n| doc.local_name(n) == "cNvPr").filter_map(|n| doc.attr(n, "id")?.parse::<u32>().ok()).max().unwrap_or(0);
+    let x = Prefixes::drawing(doc, root);
+    let (xdr, a) = (x.p.clone(), x.a.clone());
+    let frame_of = |g: &ibis_doc_model::ShapeGroup| {
+        let mut ids = Vec::new();
+        group_leaves(g, &mut ids);
+        let frames: Vec<_> = ids.iter().filter_map(|id| slide.shape(*id)).map(|s| s.frame).collect();
+        let x0 = frames.iter().map(|f| f.x).min().unwrap_or(0);
+        let y0 = frames.iter().map(|f| f.y).min().unwrap_or(0);
+        let x1 = frames.iter().map(|f| f.x + f.width).max().unwrap_or(0);
+        let y1 = frames.iter().map(|f| f.y + f.height).max().unwrap_or(0);
+        (x0, y0, x1, y1)
+    };
+    let group_xml = |g: &ibis_doc_model::ShapeGroup, id: u32| {
+        let (x0, y0, x1, y1) = frame_of(g);
+        let (w, h) = (x1 - x0, y1 - y0);
+        format!(
+            "<{xdr}grpSp><{xdr}nvGrpSpPr><{xdr}cNvPr id=\"{id}\" name=\"{}\"/><{xdr}cNvGrpSpPr/></{xdr}nvGrpSpPr><{xdr}grpSpPr><{a}xfrm><{a}off x=\"{x0}\" y=\"{y0}\"/><{a}ext cx=\"{w}\" cy=\"{h}\"/><{a}chOff x=\"{x0}\" y=\"{y0}\"/><{a}chExt cx=\"{w}\" cy=\"{h}\"/></{a}xfrm></{xdr}grpSpPr></{xdr}grpSp>",
+            escape(if g.name.is_empty() { "Group" } else { &g.name })
+        )
+    };
+    let (x0, y0, x1, y1) = frame_of(group);
+    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(x0, y0);
+    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(x1, y1);
+    let corner = |name: &str, c: u32, co: i64, r: u32, ro: i64| format!("<{xdr}{name}><{xdr}col>{c}</{xdr}col><{xdr}colOff>{co}</{xdr}colOff><{xdr}row>{r}</{xdr}row><{xdr}rowOff>{ro}</{xdr}rowOff></{xdr}{name}>");
+    let outer = group_xml(group, next_id);
+    next_id += 1;
+    let anchor_xml = format!("<{xdr}twoCellAnchor>{}{}{outer}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", c0, co0, r0, ro0), corner("to", c1, co1, r1, ro1));
+    let anchor = x.import(doc, &anchor_xml)?;
+    let grp = doc.children(anchor).iter().copied().find(|&n| doc.local_name(n) == "grpSp").ok_or_else(|| Error::new("グループの XML"))?;
+    // limit-ok: a group's nest is kept within MAX_PARSE_DEPTH by `valid_groups`
+    fn fill(doc: &mut ibis_ooxml::XmlDocument, x: &Prefixes, grp: NodeId, g: &ibis_doc_model::ShapeGroup, anchors: &HashMap<ShapeId, NodeId>, next_id: &mut u32, group_xml: &dyn Fn(&ibis_doc_model::ShapeGroup, u32) -> String) -> Result<(), Error> {
+        for child in &g.children {
+            match child {
+                ibis_doc_model::GroupMember::Shape(id) => {
+                    let Some(&old) = anchors.get(id) else { continue };
+                    let element = doc.children(old).iter().copied().find(|&n| !matches!(doc.local_name(n), "from" | "to" | "ext" | "pos" | "clientData"));
+                    if let Some(element) = element {
+                        doc.detach(element);
+                        let count = doc.children(grp).len();
+                        doc.insert(grp, count, element);
+                    }
+                    doc.detach(old);
+                }
+                ibis_doc_model::GroupMember::Group(inner) => {
+                    let node = x.import(doc, &group_xml(inner, *next_id))?;
+                    *next_id += 1;
+                    let count = doc.children(grp).len();
+                    doc.insert(grp, count, node);
+                    fill(doc, x, node, inner, anchors, next_id, group_xml)?;
+                }
+            }
+        }
+        Ok(())
+    }
+    // The group goes where the first of its shapes was (in the drawing's order, which is the order the shapes are drawn in).
+    let mut ids = Vec::new();
+    group_leaves(group, &mut ids);
+    let at = ids.iter().filter_map(|id| anchors.get(id)).filter_map(|&a| doc.children(root).iter().position(|&n| n == a)).min();
+    fill(doc, &x, grp, group, anchors, &mut next_id, &group_xml)?;
+    let count = doc.children(root).len();
+    doc.insert(root, at.unwrap_or(count).min(count), anchor);
+    Ok(())
+}
+
+/// The groups of a sheet changed (made, undone, made again of other shapes; K0142, #367): the shapes of the groups that went or came, each read from the file
+/// (`map.shapes`) or added by this save (`anchors`), get an anchor of their own where they are (`own_anchor`; the anchors of the groups that went are left empty
+/// and removed), and each group made is one anchor with its shapes in an `xdr:grpSp` (`group_anchors`; a slide's group pasted, GitHub issue #367 W4a: Excel keeps
+/// it a group). A group that went keeps nothing of its own (its `grpSpPr`: the reader keeps none of it either).
+fn write_group_changes(package: &mut Package, map: &SourceMap, sheet: &ibis_doc_model::Sheet, old_slide: &ibis_doc_model::Slide, new_slide: &ibis_doc_model::Slide, anchors: &mut HashMap<ShapeId, NodeId>, mut drawing: Option<String>) -> Result<(), Error> {
+    let gone: Vec<&ibis_doc_model::ShapeGroup> = old_slide.groups.iter().filter(|g| !new_slide.groups.contains(g)).collect();
+    let made: Vec<&ibis_doc_model::ShapeGroup> = new_slide.groups.iter().filter(|g| !old_slide.groups.contains(g)).collect();
+    let mut leaves = Vec::new();
+    for group in gone.iter().chain(&made) {
+        group_leaves(group, &mut leaves);
+    }
+    for id in leaves {
+        if anchors.contains_key(&id) {
+            continue;
+        }
+        let Some(shape) = new_slide.shape(id) else { continue };
+        let source = map.shapes.iter().find(|s| s.shape == id).ok_or_else(|| unsupported("グループの図形の位置"))?;
+        let placement = new_slide.shape_placements.get(&id).copied().unwrap_or(ibis_doc_model::ObjectPlacement::MoveAndSize);
+        let anchor = own_anchor(package, &source.drawing, &source.c_nv_pr_id, sheet, shape, placement)?;
+        anchors.insert(id, anchor);
+        drawing.get_or_insert_with(|| source.drawing.clone());
+    }
+    let Some(drawing) = drawing else { return Ok(()) };
+    for group in made {
+        let mut ids = Vec::new();
+        group_leaves(group, &mut ids);
+        if !ids.is_empty() && ids.iter().all(|id| anchors.contains_key(id)) {
+            group_anchors(package, &drawing, sheet, new_slide, group, anchors)?;
+        }
+    }
+    Ok(())
+}
+
+/// The anchor of its own the shape whose `cNvPr` id is `id` has: the one it is in where it is the anchor's shape, else a new `xdr:twoCellAnchor` of its frame (by
+/// `placement`'s `editAs`) put before the anchor of its group, with the shape's element moved into it and its `a:xfrm` set to the frame (out of the group's child space);
+/// the group's anchor is removed when no shape is left in it.
+fn own_anchor(package: &mut Package, drawing: &str, id: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, placement: ibis_doc_model::ObjectPlacement) -> Result<NodeId, Error> {
+    const SHAPES: [&str; 5] = ["sp", "cxnSp", "pic", "graphicFrame", "grpSp"];
+    let doc = package.xml_mut(drawing)?;
+    let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
+    let element = doc
+        .descendants(root)
+        .into_iter()
+        .filter(|&n| doc.local_name(n) == "cNvPr" && doc.attr(n, "id") == Some(id))
+        .filter_map(|n| doc.parent(n).and_then(|nv| doc.parent(nv)))
+        .find(|&e| SHAPES.contains(&doc.local_name(e)))
+        .ok_or_else(|| unsupported("グループの図形の位置"))?;
+    let mut top = doc.parent(element);
+    while let Some(n) = top {
+        if ANCHORS.contains(&doc.local_name(n)) {
+            break;
+        }
+        top = doc.parent(n);
+    }
+    let top = top.ok_or_else(|| unsupported("グループの図形の位置"))?;
+    if doc.parent(element) == Some(top) {
+        return Ok(top);
+    }
+    let x = Prefixes::drawing(doc, root);
+    let xdr = x.p.clone();
+    let f = shape.frame;
+    // Anchored by its box turned a quarter when it is turned nearer a quarter turn than not (`sheet_anchor`; #365 T24e).
+    let boxed = crate::sheet_anchor::anchor_box(f, shape.rotation as i64);
+    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(boxed.x, boxed.y);
+    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(boxed.x + boxed.width, boxed.y + boxed.height);
+    let corner = |name: &str, c: u32, co: i64, r: u32, ro: i64| format!("<{xdr}{name}><{xdr}col>{c}</{xdr}col><{xdr}colOff>{co}</{xdr}colOff><{xdr}row>{r}</{xdr}row><{xdr}rowOff>{ro}</{xdr}rowOff></{xdr}{name}>");
+    let edit_as = match placement {
+        ibis_doc_model::ObjectPlacement::MoveOnly => " editAs=\"oneCell\"",
+        ibis_doc_model::ObjectPlacement::Free => " editAs=\"absolute\"",
+        _ => "",
+    };
+    let anchor = x.import(doc, &format!("<{xdr}twoCellAnchor{edit_as}>{}{}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", c0, co0, r0, ro0), corner("to", c1, co1, r1, ro1)))?;
+    doc.detach(element);
+    doc.insert(anchor, 2, element);
+    let xfrm = doc
+        .elements(element)
+        .find(|&n| matches!(doc.local_name(n), "spPr" | "grpSpPr"))
+        .and_then(|pr| doc.elements(pr).find(|&n| doc.local_name(n) == "xfrm"))
+        .or_else(|| doc.elements(element).find(|&n| doc.local_name(n) == "xfrm"));
+    if let Some(xfrm) = xfrm {
+        let off = doc.elements(xfrm).find(|&n| doc.local_name(n) == "off");
+        let ext = doc.elements(xfrm).find(|&n| doc.local_name(n) == "ext");
+        if let Some(off) = off {
+            doc.set_attr(off, "x", &f.x.to_string());
+            doc.set_attr(off, "y", &f.y.to_string());
+        }
+        if let Some(ext) = ext {
+            doc.set_attr(ext, "cx", &f.width.to_string());
+            doc.set_attr(ext, "cy", &f.height.to_string());
+        }
+    }
+    doc.insert_before(top, anchor);
+    let left = doc.descendants(top).into_iter().any(|n| matches!(doc.local_name(n), "sp" | "cxnSp" | "pic" | "graphicFrame"));
+    if !left {
+        doc.detach(top);
+    }
+    Ok(anchor)
 }
 
 /// The anchor holding the element with `cNvPr` id `id` (of local name
@@ -143,11 +340,56 @@ fn remove_chart_parts(package: &mut Package, drawing: &str, chart: &str) -> Resu
     Ok(())
 }
 
-fn add_shape(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, current: &Presentation, media: &mut HashMap<MediaId, String>, new_charts: &HashMap<ShapeId, super::super::NewChartEntry>, chart_data: &super::super::pptx_chart_data::ChartDataEdits, formula: Option<&str>, placement: ibis_doc_model::ObjectPlacement, name: Option<&str>) -> Result<(), Error> {
+thread_local! {
+    /// The charts of other workbooks this save put in (their parts), whose references are linked once the model's links are written.
+    static FOREIGN_LINKS: std::cell::RefCell<Vec<(String, super::super::ForeignChart)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Forgets the charts of other workbooks noted by a save that did not end.
+pub(super) fn begin_foreign_links() {
+    FOREIGN_LINKS.with(|l| l.borrow_mut().clear());
+}
+
+/// The references of the charts of other workbooks this save put in: to their files (`link_chart_refs`), after the model's own links.
+pub(super) fn link_foreign_charts(package: &mut Package, workbook_part: &str, current: &ibis_doc_model::Presentation) -> Result<(), Error> {
+    let charts = FOREIGN_LINKS.with(|l| std::mem::take(&mut *l.borrow_mut()));
+    let has_sheet = |name: &str| current.slides.iter().any(|s| s.name.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(name)));
+    for (part, foreign) in charts {
+        super::super::pptx_foreign::link_chart_refs(package, workbook_part, &part, &foreign, &has_sheet)?;
+    }
+    Ok(())
+}
+
+fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, drawing: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, current: &Presentation, media: &mut HashMap<MediaId, String>, new_charts: &HashMap<ShapeId, super::super::NewChartEntry>, chart_data: &super::super::pptx_chart_data::ChartDataEdits, formula: Option<&str>, placement: ibis_doc_model::ObjectPlacement, name: Option<&str>) -> Result<(), Error> {
     // The relationship of a picture's image, or of a chart's part.
     let rel = match &shape.kind {
         ShapeKind::Chart(after) => {
-            if let Some(entry) = new_charts.get(&shape.id) {
+            if let Some(foreign) = new_charts.get(&shape.id).and_then(|e| e.foreign.as_ref()) {
+                // A chart of another file (GitHub issue #367): its part copied from there, with the changes made to the copy since.
+                let part = super::super::pptx_foreign::foreign_chart_part(package, foreign, "xl")?;
+                // Its references to sheets this workbook does not have: links to the file it came from, or the values they showed (after the
+                // model's own links are written: `link_foreign_charts`).
+                FOREIGN_LINKS.with(|l| l.borrow_mut().push((part.clone(), foreign.clone())));
+                if foreign.chart != **after {
+                    super::write_chart_settings(package, &part, &foreign.chart, after)?;
+                }
+                Some(package.add_relationship(drawing, super::super::pptx_new_chart::REL_CHART, &super::super::pptx::relative(drawing, &part), false)?)
+            } else if let Some(original) = new_charts.get(&shape.id).and_then(|e| e.copy_of) {
+                // A copy of a chart of the file: its part (and what only it relates to) copied, with the changes made to the copy since.
+                let source = map.charts.iter().find(|c| c.shape == original).ok_or_else(|| unsupported("グラフの複製・貼り付け"))?;
+                let kind = package.relationships(&source.drawing)?.into_iter().find(|r| !r.external && r.target_part(&source.drawing).as_deref() == Some(source.chart.as_str())).map(|r| r.kind).ok_or_else(|| unsupported("グラフの複製・貼り付け"))?;
+                let part = super::super::pptx::copy_owned_part(package, &source.chart)?;
+                let old = baseline.slides.iter().flat_map(|s| &s.shapes).find_map(|s| match &s.kind {
+                    ShapeKind::Chart(c) if s.id == original => Some(c.clone()),
+                    _ => None,
+                });
+                if let Some(old) = old
+                    && *old != **after
+                {
+                    super::write_chart_settings(package, &part, &old, after)?;
+                }
+                Some(package.add_relationship(drawing, &kind, &super::super::pptx::relative(drawing, &part), false)?)
+            } else if let Some(entry) = new_charts.get(&shape.id) {
                 if entry.kind.is_chart_ex() {
                     // A new kind (waterfall, histogram, Pareto, funnel): it reads the cells its references name.
                     let cells = ex_cells(current, &entry.refs, entry.kind).ok_or_else(|| unsupported("このグラフのデータ"))?;
@@ -326,12 +568,14 @@ fn add_anchor(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Shee
     } else {
         body
     };
-    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(frame.x, frame.y);
-    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(frame.x + frame.width, frame.y + frame.height);
+    // A shape turned nearer a quarter turn than not is anchored by its box turned a quarter, as Excel anchors it (`sheet_anchor`; #365 T24e).
+    let boxed = crate::sheet_anchor::anchor_box(frame, shape.rotation as i64);
+    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(boxed.x, boxed.y);
+    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(boxed.x + boxed.width, boxed.y + boxed.height);
     let corner = |name: &str, c: u32, co: i64, r: u32, ro: i64| format!("<{xdr}{name}><{xdr}col>{c}</{xdr}col><{xdr}colOff>{co}</{xdr}colOff><{xdr}row>{r}</{xdr}row><{xdr}rowOff>{ro}</{xdr}rowOff></{xdr}{name}>");
     let anchor = match placement {
         ibis_doc_model::ObjectPlacement::MoveOnly if matches!(shape.kind, ShapeKind::Picture(_)) => {
-            format!("<{xdr}oneCellAnchor>{}<{xdr}ext cx=\"{}\" cy=\"{}\"/>{body}<{xdr}clientData/></{xdr}oneCellAnchor>", corner("from", c0, co0, r0, ro0), frame.width, frame.height)
+            format!("<{xdr}oneCellAnchor>{}<{xdr}ext cx=\"{}\" cy=\"{}\"/>{body}<{xdr}clientData/></{xdr}oneCellAnchor>", corner("from", c0, co0, r0, ro0), boxed.width, boxed.height)
         }
         ibis_doc_model::ObjectPlacement::MoveOnly => {
             format!("<{xdr}twoCellAnchor editAs=\"oneCell\">{}{}{body}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", c0, co0, r0, ro0), corner("to", c1, co1, r1, ro1))

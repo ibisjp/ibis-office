@@ -70,6 +70,7 @@ ibisOffice -- -report.docx
 | `FILE` | ファイルパス | 起動時に開く `.docx`, `.xlsx`, `.pptx` ファイルのパス。 |
 | `--slide` | `<number>` | 起動時に指定したスライド番号（1 始まり）を直接表示します（PowerPoint 向け）。 |
 | `--read-only` | （なし） | 閲覧だけのために開きます。編集はできず、サイドパネルは閉じたままです。 |
+| `--background` | （なし） | 窓を他のアプリの後ろに開きます。ibisOffice は前面に出ず、どの窓もキーボードのフォーカスを取りません。起動済みのアプリに後から渡したファイルも同じで、利用者が自分で前に出す（Dock のアイコン、窓の一覧、Cmd+Tab）まで続きます。Mac では `open -g` も付けて起動します（`open -g -n ibisOffice.app --args --background FILE`）。`--export`・`--mcp` では無視されます。 |
 
 **例:**
 ```bash
@@ -88,7 +89,7 @@ ibisOffice --read-only report.docx
 
 | オプション | 引数 | 説明 |
 |---|---|---|
-| `--export` | `<format>` | エクスポート形式を指定します（必須）。<br>・`pdf`: ベクターグラフィックスと埋め込みフォントを含む高品質 PDF<br>・`png`: 各ページ/スライドを PNG 画像として連番出力<br>・`pdf-image`: ページを画像化して埋め込んだ PDF<br>・`html`: 文書を 1 つの HTML ページ（グラフと SmartArt は画像）として `--out-dir` に `<名前>.html` で書き出す。表計算の場合は `--range` の最初の番号でシートを選ぶ<br>・`md`（`markdown` も可）: Markdown を `<名前>.md` で書き出す。DOCX・XLSX・PPTX・PDF・XPS・OFD・Markdown・法令 XML・Lawtext のファイルを受け付ける（[固定レイアウト文書を Markdown に書き出す](#固定レイアウト文書を-markdown-に書き出す)を参照）<br>・`txt`（`text` も可）: PDF・XPS・OFD の文字だけを `<名前>.txt` で書き出す（同じ節を参照）<br>・`lawxml`: 法令 XML を `<名前>.xml` で書き出す。入力は `md` と同じ<br>・`lawtext`: Lawtext を `<名前>.lawtext` で書き出す。入力は `md` と同じ<br>・`sbom-review`: 2 つのリリースの CycloneDX SBOM と OSV-Scanner の結果を比べた Markdown またはブック<br>・`sbom-table`: CycloneDX の SBOM・CBOM、または OSV-Scanner の JSON をブックにする<br>・`row-heights`: `.xlsx`・`.xls` の各シートの各行の高さ（ポイント）。ibisOffice がファイルを開いたときの高さ（[ブックの行の高さ](#ブックの行の高さrow-heights)を参照）<br>・`ui`: エディタの UI 画面のスナップショット |
+| `--export` | `<format>` | エクスポート形式を指定します（必須）。<br>・`pdf`: ベクターグラフィックスと埋め込みフォントを含む高品質 PDF<br>・`pdfa-2b`: 長期保存用の PDF/A-2b（ISO 19005-2）として書き出すベクター PDF。すべてのフォントを埋め込み、sRGB の出力インテントを付け、文書のプロパティ（タイトル・作成者・日時）を XMP に入れる。条件を満たせない文書（埋め込みを許さないフォント、どのフォントにも無い文字）は書き出さず、理由を出して失敗する<br>・`pdfa-3b`: 同じく PDF/A-3b（ISO 19005-3）。変換元のファイルを元の名前のまま、ソースとして埋め込む（`/AFRelationship /Source`）<br>・`png`: 各ページ/スライドを PNG 画像として連番出力<br>・`pdf-image`: ページを画像化して埋め込んだ PDF<br>・`html`: 文書を 1 つの HTML ページ（グラフと SmartArt は画像）として `--out-dir` に `<名前>.html` で書き出す。表計算の場合は `--range` の最初の番号でシートを選ぶ<br>・`md`（`markdown` も可）: Markdown を `<名前>.md` で書き出す。DOCX・XLSX・PPTX・PDF・XPS・OFD・Markdown・法令 XML・Lawtext のファイルを受け付ける（[固定レイアウト文書を Markdown に書き出す](#固定レイアウト文書を-markdown-に書き出す)を参照）<br>・`txt`（`text` も可）: PDF・XPS・OFD の文字だけを `<名前>.txt` で書き出す（同じ節を参照）<br>・`lawxml`: 法令 XML を `<名前>.xml` で書き出す。入力は `md` と同じ<br>・`lawtext`: Lawtext を `<名前>.lawtext` で書き出す。入力は `md` と同じ<br>・`sbom-review`: 2 つのリリースの CycloneDX SBOM と OSV-Scanner の結果を比べた Markdown またはブック<br>・`sbom-table`: CycloneDX の SBOM・CBOM、または OSV-Scanner の JSON をブックにする<br>・`row-heights`: `.xlsx`・`.xls` の各シートの各行の高さ（ポイント）。ibisOffice がファイルを開いたときの高さ（[ブックの行の高さ](#ブックの行の高さrow-heights)を参照）<br>・`ui`: エディタの UI 画面のスナップショット |
 | `--out-dir` | `<dir>` | 出力先ディレクトリを指定します（デフォルト: カレントディレクトリ `.`）。ディレクトリが存在しない場合は自動作成されます。 |
 | `--out-file` | `<file>` | `sbom-review`・`sbom-table`・`row-heights` の出力先。`sbom-review`: `.xlsx` ならブック、それ以外は Markdown。省略時は標準出力。`sbom-table`: 必須で、`.xlsx` の名前にします。`row-heights`: 省略時は標準出力。`sbom-review` と `sbom-table` は既存のファイルを上書きしません。 |
 | `--old-sbom`、`--new-sbom`、`--old-scan`、`--new-scan` | `<file>` | `--export sbom-review` の 4 つの JSON の入力。 |

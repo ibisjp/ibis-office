@@ -24,7 +24,9 @@ const FUNCTIONS: &[(&str, &[&str])] = &[
     ("export_ods", &["xlsx.export-ods"]),
 ];
 /// Listed without a function of its own (a menu item with no handler: it never did anything).
-const NO_HANDLER: &[&str] = &["file.export.svg"];
+/// Menu items with no handler in the browser at all (the item is not wired there). `xlsx.show-verifiable-credentials`: the
+/// 検証可能な証明書 pane needs the OS's key store and the network (K0072, its browser version a later stage).
+const NO_HANDLER: &[&str] = &["file.export.svg", "xlsx.show-verifiable-credentials"];
 
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };

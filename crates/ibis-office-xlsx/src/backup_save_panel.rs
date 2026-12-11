@@ -55,11 +55,11 @@ impl BaseEditor {
     }
 
     /// パネルを閉じる.
-    pub(crate) fn close_xlsx_backup_save_settings_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_xlsx_backup_save_settings_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(wb) = self.sheet_state_mut() {
             wb.panels.backup_save = None;
-            cx.notify();
         }
+        self.close_dialog(window, cx);
     }
 
     /// 既定の保存場所を OS 既定にリセット.
@@ -210,6 +210,10 @@ impl BaseEditor {
         let wb_override = panel.workbook_override;
         let message = panel.message.clone();
 
+        let default_field_target = default_save_input.clone();
+        let default_field = crate::shell::chrome::text_field(&default_save_input).full_width().path_picker("backup-default-folder",crate::shell::chrome::PathMode::Folder,&[],cx,move |_,path,w,cx|default_field_target.update(cx,|i,cx|i.set_value(path.to_string_lossy().to_string(),w,cx)));
+        let custom_field_target = custom_input.clone();
+        let custom_field = crate::shell::chrome::text_field(&custom_input).full_width().path_picker("backup-custom-folder",crate::shell::chrome::PathMode::Folder,&[],cx,move |_,path,w,cx|custom_field_target.update(cx,|i,cx|i.set_value(path.to_string_lossy().to_string(),w,cx)));
         let body = v_flex()
             .p_4()
             .gap_4()
@@ -231,7 +235,7 @@ impl BaseEditor {
                             .text_color(theme.muted_foreground)
                             .child(text("xlsx.backupsave.default-loc-desc")),
                     )
-                    .child({let target=default_save_input.clone();crate::shell::chrome::text_field(&default_save_input).full_width().path_picker("backup-default-folder",crate::shell::chrome::PathMode::Folder,&[],cx,move |_,path,w,cx|target.update(cx,|i,cx|i.set_value(path.to_string_lossy().to_string(),w,cx)))})
+                    .child(crate::shell::chrome::text_field_row(SharedString::default(), default_field))
                     .child(
                         h_flex()
                             .justify_end()
@@ -314,7 +318,7 @@ impl BaseEditor {
                                         .text_color(theme.muted_foreground)
                                         .child(text("xlsx.backupsave.custom-folder-label")),
                                 )
-                                .child({let target=custom_input.clone();crate::shell::chrome::text_field(&custom_input).full_width().path_picker("backup-custom-folder",crate::shell::chrome::PathMode::Folder,&[],cx,move |_,path,w,cx|target.update(cx,|i,cx|i.set_value(path.to_string_lossy().to_string(),w,cx)))}),
+                                .child(crate::shell::chrome::text_field_row(SharedString::default(), custom_field)),
                         )
                     }),
             )
@@ -330,10 +334,12 @@ impl BaseEditor {
                             .child(text("xlsx.backupsave.section-workbook")),
                     )
                     .child(crate::shell::chrome::checkbox_row("", [
-                        crate::shell::chrome::Checkbox::new("toggle-wb-backup-override-btn")
-                            .label(text("xlsx.backupsave.wb-backup-label"))
-                            .shown(&match wb_override { Some(on) => crate::shell::chrome::Shown::One(on), None => crate::shell::chrome::Shown::Mixed })
-                            .on_click(cx.listener(|this, _, _, cx| {
+                        crate::shell::chrome::checkbox_button_shown(
+                            "toggle-wb-backup-override-btn",
+                            text("xlsx.backupsave.wb-backup-label"),
+                            &match wb_override { Some(on) => crate::shell::chrome::Shown::One(on), None => crate::shell::chrome::Shown::Mixed },
+                            false,
+                            cx.listener(|this, _, _, cx| {
                                 if let Some(p) = this.wb_mut().panels.backup_save.as_mut() {
                                     p.workbook_override = match p.workbook_override {
                                         None => Some(true),
@@ -342,7 +348,8 @@ impl BaseEditor {
                                     };
                                     cx.notify();
                                 }
-                            })),
+                            }),
+                        ),
                     ]))
                     .child(
                         crate::shell::chrome::action_button("manual-backup-now-btn")
@@ -381,8 +388,8 @@ impl BaseEditor {
                     .action(
                         crate::shell::chrome::ActionDefinition::new("cancel-backup-save-settings-btn", "", crate::shell::chrome::ActionButtonKind::Normal)
                             .label(text("_shell.cancel"))
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.close_xlsx_backup_save_settings_panel(cx);
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.close_xlsx_backup_save_settings_panel(window, cx);
                             })),
                     );
 

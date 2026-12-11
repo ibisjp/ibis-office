@@ -85,7 +85,9 @@ impl BaseEditor {
         } else {
             style.changes
         };
-        let commands: Vec<Command> = changes.into_iter().map(|change| Command::Sheet(SheetCommand::SetFormat { sheet: slide, ranges: ranges.clone(), change })).collect();
+        // K0197: 通貨・パーセント・桁区切り make numbers of the numbers held as text (the same step).
+        let Some(before) = self.text_numbers_before(&ranges, &changes, cx) else { return };
+        let commands: Vec<Command> = before.into_iter().chain(changes.into_iter().map(|change| Command::Sheet(SheetCommand::SetFormat { sheet: slide, ranges: ranges.clone(), change }))).collect();
         if let Err(err) = self.document.execute(commands) {
             self.status = Some(crate::shell::i18n::format("_xlsx.this-action-is-unavailable-err", &[("err", &err)]).into());
         }
@@ -110,9 +112,10 @@ impl BaseEditor {
             return;
         }
         let changes = custom_style.to_style_changes();
-        let commands: Vec<Command> = changes
+        let Some(before) = self.text_numbers_before(&ranges, &changes, cx) else { return };
+        let commands: Vec<Command> = before
             .into_iter()
-            .map(|change| Command::Sheet(SheetCommand::SetFormat { sheet: slide, ranges: ranges.clone(), change }))
+            .chain(changes.into_iter().map(|change| Command::Sheet(SheetCommand::SetFormat { sheet: slide, ranges: ranges.clone(), change })))
             .collect();
         if let Err(err) = self.document.execute(commands) {
             self.status = Some(crate::shell::i18n::format("_xlsx.this-action-is-unavailable-err", &[("err", &err)]).into());
@@ -173,7 +176,7 @@ impl BaseEditor {
     }
 
     /// Apply and create the custom cell style from the panel.
-    pub(crate) fn apply_new_cell_style_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_new_cell_style_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.new_cell_style.as_ref()) else { return };
         let name = p.name.read(cx).value().trim().to_string();
         if name.is_empty() {
@@ -207,7 +210,7 @@ impl BaseEditor {
             self.status = Some(crate::shell::i18n::format("_xlsx.this-action-is-unavailable-err", &[("err", &err)]).into());
         }
         self.wb_mut().panels.new_cell_style = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Sidebar panel for creating a new cell style.
@@ -235,8 +238,7 @@ impl BaseEditor {
         let base = &p.base_format;
         let mut body = v_flex().gap_2().px(px(16.)).py(px(8.)).p_0();
 
-        body = body.child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.style-name")));
-        body = body.child(mark("style-name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element()));
+        body = body.child(crate::shell::chrome::control_row(text("_xlsx.style-name"), mark("style-name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element())));
 
         if !p.message.is_empty() {
             body = body.child(div().text_sm().text_color(red()).child(SharedString::from(p.message.clone())));
@@ -306,7 +308,7 @@ impl BaseEditor {
         body = body.child(check_btn("include-protection", "btn-protect", p.include_protection, crate::shell::i18n::format("_xlsx.protection-protect-desc", &[("protect_desc", &protect_desc)])));
 
         let btn_row = crate::shell::chrome::action_bar()
-            .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("cell-style-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("OK")).on_click(cx.listener(|this, _, _, cx| this.apply_new_cell_style_panel(cx)))))
+            .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("cell-style-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("OK")).on_click(cx.listener(|this, _, window, cx| this.apply_new_cell_style_panel(window, cx)))))
             .action(mark_action("close", crate::shell::chrome::ActionDefinition::new("cell-style-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("_shell.cancel")).on_click(cx.listener(|this, _, _, cx| {
                 this.wb_mut().panels.new_cell_style = None;
                 cx.notify();

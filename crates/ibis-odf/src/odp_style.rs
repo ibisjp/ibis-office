@@ -57,6 +57,29 @@ pub(crate) fn points(text: &str) -> Option<f64> {
 }
 
 /// A percentage ("45%") as a fraction.
+/// An opacity in 100 000ths (an alpha, or a picture's `alphaModFix`) as ODF's percent ("50%"), as exact as it was read: the
+/// one place every OpenDocument writer turns a transparency into `draw:opacity`, `svg:stroke-opacity` or `draw:image-opacity`
+/// (GitHub issue #365).
+pub(crate) fn opacity_percent(opacity: u32) -> String {
+    format!("{}%", f64::from(opacity) / 1000.0)
+}
+
+/// ` draw:image-opacity="…"` of a picture's opacity (`BlipEffects::opacity`, 100 000ths; `None` and 100 % are opaque, left out).
+pub(crate) fn image_opacity_attr(opacity: Option<i32>) -> String {
+    match opacity.filter(|o| (0..100_000).contains(o)) {
+        Some(o) => format!(r#" draw:image-opacity="{}""#, opacity_percent(o as u32)),
+        None => String::new(),
+    }
+}
+
+/// `<a:alphaModFix>` of ODF's `draw:image-opacity` (a fraction from `percent`): the blip of a translucent picture.
+pub(crate) fn blip(rid: &str, image_opacity: Option<f64>) -> String {
+    match image_opacity.filter(|a| *a < 1.0) {
+        Some(a) => format!(r#"<a:blip r:embed="{rid}"><a:alphaModFix amt="{}"/></a:blip>"#, (a.max(0.0) * 100_000.0).round() as i64),
+        None => format!(r#"<a:blip r:embed="{rid}"/>"#),
+    }
+}
+
 pub(crate) fn percent(text: &str) -> Option<f64> {
     text.trim().strip_suffix('%')?.trim().parse::<f64>().ok().map(|v| v / 100.0)
 }
@@ -73,6 +96,8 @@ pub(crate) struct Styles<'a, 'i> {
     defaults: HashMap<String, Node<'a, 'i>>,
     pub(crate) lists: HashMap<String, Node<'a, 'i>>,
     pub(crate) gradients: HashMap<String, Node<'a, 'i>>,
+    /// The transparency gradients (`draw:opacity`, ODF 1.3 16.40.21) a fill's `draw:opacity-name` names.
+    pub(crate) opacities: HashMap<String, Node<'a, 'i>>,
     pub(crate) dashes: HashMap<String, Node<'a, 'i>>,
     pub(crate) markers: HashMap<String, Node<'a, 'i>>,
     pub(crate) images: HashMap<String, Node<'a, 'i>>,
@@ -90,6 +115,7 @@ impl<'a, 'i> Styles<'a, 'i> {
             defaults: HashMap::new(),
             lists: HashMap::new(),
             gradients: HashMap::new(),
+            opacities: HashMap::new(),
             dashes: HashMap::new(),
             markers: HashMap::new(),
             images: HashMap::new(),
@@ -148,6 +174,11 @@ impl<'a, 'i> Styles<'a, 'i> {
             (Some(DRAW), "gradient") | (Some(LOEXT), "gradient") => {
                 if let Some(name) = name {
                     self.gradients.insert(name, st);
+                }
+            }
+            (Some(DRAW), "opacity") => {
+                if let Some(name) = name {
+                    self.opacities.insert(name, st);
                 }
             }
             (Some(DRAW), "stroke-dash") => {

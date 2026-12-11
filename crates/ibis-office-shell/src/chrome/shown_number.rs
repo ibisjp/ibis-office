@@ -36,6 +36,11 @@ impl ShownNumber {
         Self { raw, per_unit, text }
     }
 
+    /// The value the objects share (`Shown::of`): blank when they differ, for a panel of another crate that edits several objects (K0180 T9).
+    pub fn of<T>(objects: &[T], value: impl Fn(&T) -> i64, per_unit: f64, spec: SpinnerSpec) -> Self {
+        Self::new(Shown::of(objects, value), per_unit, spec)
+    }
+
     /// The same value in every object (a panel of one object).
     pub fn one(raw: i64, per_unit: f64, spec: SpinnerSpec) -> Self {
         Self::new(Shown::One(raw), per_unit, spec)
@@ -56,7 +61,8 @@ impl ShownNumber {
     /// shown; else the typed number in the model's unit, rounded once; nothing (`Untouched`) while a field that showed
     /// "mixed" is still empty. `Invalid` when it is not a finite number.
     pub fn resolve(&self, typed: &str) -> Typed<f64> {
-        let typed = typed.trim();
+        let normalized = super::number_field::half_width_number(typed);
+        let typed = normalized.as_str();
         match &self.raw {
             Shown::One(raw) if typed == self.text => return Typed::Value(*raw as f64),
             Shown::Mixed | Shown::None if typed.is_empty() => return Typed::Untouched,

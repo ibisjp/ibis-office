@@ -30,12 +30,17 @@ mod native {
     const FILE: &str = "ai-key-seal.bin";
     const NONCE: usize = 12;
 
-    fn path() -> Option<PathBuf> {
-        ibis_office_base::settings::directory().map(|dir| dir.join(FILE))
+    /// The seal file beside the settings file of `dir` (the settings folder; `None` when none is decided: the browser's memory-only settings).
+    fn path_in(dir: Option<PathBuf>) -> Option<PathBuf> {
+        dir.map(|dir| dir.join(FILE))
     }
 
     fn read_master() -> Result<[u8; 32], SealError> {
-        let path = path().ok_or_else(|| SealError::Unavailable("no settings folder".into()))?;
+        read_master_in(ibis_office_base::settings::directory())
+    }
+
+    fn read_master_in(dir: Option<PathBuf>) -> Result<[u8; 32], SealError> {
+        let path = path_in(dir).ok_or_else(|| SealError::Unavailable("no settings folder".into()))?;
         match std::fs::read(&path) {
             Ok(bytes) => <[u8; 32]>::try_from(bytes.as_slice()).map_err(|_| SealError::Damaged),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Err(SealError::NoSeal),
@@ -43,8 +48,8 @@ mod native {
         }
     }
 
-    fn make_master() -> Result<[u8; 32], SealError> {
-        let path = path().ok_or_else(|| SealError::Unavailable("no settings folder".into()))?;
+    fn make_master_in(dir: Option<PathBuf>) -> Result<[u8; 32], SealError> {
+        let path = path_in(dir).ok_or_else(|| SealError::Unavailable("no settings folder".into()))?;
         let mut key = [0u8; 32];
         getrandom::fill(&mut key).map_err(|error| SealError::Unavailable(error.to_string()))?;
         if let Some(dir) = path.parent() {
@@ -96,9 +101,14 @@ mod native {
 
     /// Seal the key of connection `id` (the seal file is made the first time; one that is cut or changed is made again: what it sealed is lost already).
     pub fn seal(id: &str, plain: &str) -> Result<String, SealError> {
-        let master = match read_master() {
+        seal_in(ibis_office_base::settings::directory(), id, plain)
+    }
+
+    /// [`seal`] with the settings folder given (`None`: none is decided, so nothing is made and the answer is `Unavailable`: K0127 E3).
+    pub fn seal_in(dir: Option<PathBuf>, id: &str, plain: &str) -> Result<String, SealError> {
+        let master = match read_master_in(dir.clone()) {
             Ok(key) => key,
-            Err(SealError::NoSeal | SealError::Damaged) => make_master()?,
+            Err(SealError::NoSeal | SealError::Damaged) => make_master_in(dir)?,
             Err(error) => return Err(error),
         };
         let mut nonce = [0u8; NONCE];

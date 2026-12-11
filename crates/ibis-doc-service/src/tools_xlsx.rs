@@ -261,7 +261,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "xlsx_set_format",
-            description: "Set the format of a range: bold, italic, underline, strike, size (pt), color, font, fill, number_format (Excel's format code), horizontal_alignment, vertical_alignment, wrap_text, indent, text_rotation, shrink_to_fit, locked, hidden (formula hidden when the sheet is protected), style (a cell style from xlsx_list_cell_styles, applied first). Borders: xlsx_set_borders. What is not given is not changed; null takes a format back to the Normal style's.",
+            description: "Set the format of a range: bold, italic, underline, strike, size (pt), color, font, fill, number_format (Excel's format code; a format of numbers makes numbers of the numbers held as text, except those with a leading zero, 16 digits or more, or an exponent), horizontal_alignment, vertical_alignment, wrap_text, indent, text_rotation, shrink_to_fit, locked, hidden (formula hidden when the sheet is protected), style (a cell style from xlsx_list_cell_styles, applied first). Borders: xlsx_set_borders. What is not given is not changed; null takes a format back to the Normal style's.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -614,7 +614,10 @@ fn set_format(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     if changes.is_empty() {
         return Err(ToolError::invalid("no format is given"));
     }
-    let commands: Vec<SheetCommand> = changes.into_iter().map(|change| SheetCommand::SetFormat { sheet, ranges: vec![range], change }).collect();
+    // K0197: a number format of numbers makes numbers of the numbers held as text first, in the same step (as the app's buttons do).
+    let model = sheets_of(open)?.into_iter().find(|(i, _, _)| open.document.presentation().slides[*i].id == sheet).map(|(_, _, s)| s);
+    let before = model.and_then(|s| ibis_doc_model::number_text::before_format(s, sheet, &[range], &changes));
+    let commands: Vec<SheetCommand> = before.into_iter().chain(changes.into_iter().map(|change| SheetCommand::SetFormat { sheet, ranges: vec![range], change })).collect();
     execute(open, commands.into_iter().map(Command::Sheet).collect())?;
     Ok(edited(id, open, json!({}), warnings))
 }

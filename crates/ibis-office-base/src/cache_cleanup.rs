@@ -130,7 +130,7 @@ pub fn update_cache_dir() -> Option<PathBuf> {
         ibis_doc_model::app_temp::System::Windows => Some(get("LOCALAPPDATA")?.join("ibisOffice").join("Update")),
         ibis_doc_model::app_temp::System::Macos => Some(get("HOME")?.join("Library/Caches/ibisOffice/Update")),
         ibis_doc_model::app_temp::System::Linux => Some(get("XDG_CACHE_HOME").or_else(|| Some(get("HOME")?.join(".cache")))?.join("ibisOffice").join("Update")),
-        ibis_doc_model::app_temp::System::Sandboxed => None,
+        ibis_doc_model::app_temp::System::Ios | ibis_doc_model::app_temp::System::Android => None,
     }
 }
 

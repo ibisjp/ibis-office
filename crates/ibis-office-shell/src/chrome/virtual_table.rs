@@ -289,6 +289,8 @@ pub(crate) struct Virtual {
     pub fit_rows: Option<usize>,
     /// No heading row (`DataTable::headerless`).
     pub headerless: bool,
+    /// Columns of buttons that are as wide as the widest button (`DataTable::fit_button_column`): the column's id and the labels.
+    pub fit: Vec<(&'static str, Vec<SharedString>)>,
 }
 
 fn eid(id: &str, part: &str) -> ElementId {
@@ -304,8 +306,8 @@ fn cell_box(column: &TableColumn, width: f32) -> Div {
 }
 
 pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEntity<BaseEditor>, header_bg: u32) -> Stateful<Div> {
-    let Virtual { columns, header, state, count, build, empty, dnd, row_actions: all_actions, wide_actions, drag_handle, live_reorder, fit_rows, headerless } = v;
-    let grip_width = if drag_handle { GRIP_WIDTH } else { 0. };
+    let Virtual { columns, header, state, count, build, empty, dnd, row_actions: all_actions, wide_actions, drag_handle, live_reorder, fit_rows, headerless, fit: _ } = v;
+    let grip_width = if drag_handle { ibis_office_base::touch_mode::control_size(GRIP_WIDTH) } else { 0. };
     let widths: Vec<f32> = columns.iter().map(|c| state.width(c)).collect();
     if let (Some((d, _)), true) = (dnd.as_ref(), live_reorder) {
         d.set_live(id, count, height);
@@ -386,8 +388,8 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
     // The drag of a row follows the pointer anywhere in the window, and ends where the button goes up.
     if let Some((dnd, handler)) = dnd.clone() {
         dnd.handle(id, handler);
-        let (moving, up) = (dnd.clone(), dnd.clone());
-        let (moving_editor, up_editor) = (editor.clone(), editor.clone());
+        let (moving, up, touching) = (dnd.clone(), dnd.clone(), dnd.clone());
+        let (moving_editor, up_editor, touching_editor) = (editor.clone(), editor.clone(), editor.clone());
         head = head.child(
             canvas(
                 |_, _, _| (),
@@ -407,17 +409,32 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
                         if phase != DispatchPhase::Capture || ev.button != MouseButton::Left || !dnd.pressed() {
                             return;
                         }
-                        let was_drag = dnd.dragging().is_some();
-                        let drop = dnd.released();
-                        let _ = ed.update(cx, |e, cx| {
-                            if let Some((handler, event)) = drop {
-                                handler(e, event, w, cx);
-                            }
-                            cx.notify();
-                        });
-                        if was_drag {
+                        if finish_row_drag(&dnd, &ed, w, cx) {
                             cx.stop_propagation();
                         }
+                    });
+                    // A finger that took a row's grip (below) drives the same drag: it follows the finger, is dropped where the finger is lifted, and goes back where it was when the touch is taken back
+                    // (a second finger, the palm: `TouchPhase::Cancelled`, as Escape does).
+                    let (dnd, ed) = (touching.clone(), touching_editor.clone());
+                    window.on_mouse_event(move |ev: &TouchDragEvent, phase, w, cx| {
+                        if !phase.bubble() || ev.phase == TouchPhase::Started || !dnd.pressed() {
+                            return;
+                        }
+                        match ev.phase {
+                            TouchPhase::Moved => {
+                                if dnd.moved(ev.position) {
+                                    let _ = ed.update(cx, |_, cx| cx.notify());
+                                }
+                            }
+                            TouchPhase::Ended => {
+                                finish_row_drag(&dnd, &ed, w, cx);
+                            }
+                            _ => {
+                                dnd.cancel();
+                                let _ = ed.update(cx, |_, cx| cx.notify());
+                            }
+                        }
+                        cx.stop_propagation();
                     });
                 },
             )
@@ -485,7 +502,14 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
                         line = line.child(group_cell(g));
                     } else {
                         for ((column, width), cell) in row_columns.iter().zip(row_widths.iter()).zip(row.cells) {
-                            line = line.child(cell_box(column, *width).child(div().w_full().min_w_0().child(cell)));
+                            let boxed = cell_box(column, *width);
+                            // Scenario tests measure the cell where it was painted (what a cell's content must stay inside).
+                            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                            let boxed = {
+                                let key = format!("{id}-cell-{}-{i}", column.id);
+                                boxed.relative().child(canvas(|_, _, _| (), move |b, _, _, _| crate::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0())
+                            };
+                            line = line.child(boxed.child(div().w_full().min_w_0().child(cell)));
                         }
                     }
                     if row.actions.iter().any(|a| wide || !a.wide_only) {
@@ -530,9 +554,34 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
                         line = line.child(div().w(px(actions_width)).h_full().flex_none());
                     }
                     if drag_handle && !grouped {
-                        line = line.child(
-                            div().w(px(grip_width)).h_full().flex_none().flex().items_center().justify_center().children(row.drag.is_some().then(|| icon("drag_handle", 18., rgb(TEXT_SECONDARY).into()))),
-                        );
+                        let mut grip = div().w(px(grip_width)).h_full().flex_none().flex().items_center().justify_center().children(row.drag.is_some().then(|| icon("drag_handle", 18., rgb(TEXT_SECONDARY).into())));
+                        // A finger that comes down on the grip lifts the row at once (K0166): the touch is taken before it can be a scroll, a tap or a long press, and the row follows the finger as it
+                        // follows the mouse after its press. A finger anywhere else on the row is the table's scroll.
+                        if let (Some(d), Some(drag)) = (row_dnd.clone(), row.drag.as_ref()) {
+                            let (label, did, scope, on_press) = (drag.label.clone(), drag.id, row.scope, row.on_press.clone());
+                            grip = grip.child(
+                                canvas(
+                                    |_, _, _| (),
+                                    move |bounds, _, window, _| {
+                                        let (d, label, on_press) = (d.clone(), label.clone(), on_press.clone());
+                                        window.on_mouse_event(move |ev: &TouchDragEvent, phase, window, cx| {
+                                            if !phase.bubble() || ev.phase != TouchPhase::Started || window.default_prevented() || !bounds.contains(&ev.start_position) {
+                                                return;
+                                            }
+                                            window.prevent_default();
+                                            d.press(id, did, i, scope, label.clone(), ev.start_position);
+                                            if let Some(f) = on_press.as_ref() {
+                                                f(window, cx);
+                                            }
+                                            window.refresh();
+                                        });
+                                    },
+                                )
+                                .absolute()
+                                .inset_0(),
+                            );
+                        }
+                        line = line.child(grip.relative());
                     }
                     if let (Some(d), Some(drag)) = (row_dnd.clone(), row.drag) {
                         let label = drag.label;
@@ -624,6 +673,12 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
         Some(most) => surface.h(px(head_height + height * count.clamp(1, most.max(1)) as f32 + 2.)).flex_none(),
         None => surface.h_full().min_h_0(),
     };
+    // Scenario tests measure the table where it was painted (the edge the cells must stay inside).
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    let surface = {
+        let key = format!("{id}-surface");
+        surface.relative().child(canvas(|_, _, _| (), move |b, _, _, _| crate::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0())
+    };
     surface.child(head).child(body).children(ghost)
 }
 
@@ -644,4 +699,17 @@ fn group_cell(g: GroupHeader) -> AnyElement {
         cell = cell.child(div().flex_none().text_size(px(12.)).text_color(rgb(TEXT_SECONDARY)).child(SharedString::from(n.to_string())));
     }
     cell.into_any_element()
+}
+
+/// The end of a row's drag, by the mouse's release or by a finger's lift: the drop is made (the handler's `RowDropEvent`), and the screen drawn again. Whether a row was being dragged.
+fn finish_row_drag(dnd: &RowDnd, editor: &WeakEntity<BaseEditor>, window: &mut Window, cx: &mut App) -> bool {
+    let was_drag = dnd.dragging().is_some();
+    let drop = dnd.released();
+    let _ = editor.update(cx, |e, cx| {
+        if let Some((handler, event)) = drop {
+            handler(e, event, window, cx);
+        }
+        cx.notify();
+    });
+    was_drag
 }

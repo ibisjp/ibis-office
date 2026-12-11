@@ -686,6 +686,8 @@ file.print-failed	无法打印：{error}
 file.print-exit	无法使用预览打印（退出代码 {status}）
 file.pick-failed	无法选择文件：{error}
 file.opening	正在打开 {name}…
+file.saving-progress	正在保存 {name}…
+file.exporting-progress	正在导出 {name}…
 file.open-failed	无法打开 {name}：{error}
 file.read-crashed	无法读取此文件的内容（内部错误）
 align.left	左对齐
@@ -820,6 +822,10 @@ autocorrect.auto-lists	将以 * 或 1. 开头的段落转为列表
 autocorrect.auto-borders	按 Enter 将 --- 或 === 段落转为边框线
 _shell.hide-notes-pane	隐藏备注
 _shell.show-notes-pane	显示备注
+_shell.hide-thumbnails-pane	隐藏缩略图
+_shell.show-thumbnails-pane	显示缩略图
+_shell.hide-navigation-pane	隐藏导航窗格
+_shell.show-navigation-pane	显示导航窗格
 shell.linux-desktop.ask	将 ibisOffice 添加到应用列表？
 shell.linux-desktop.ask.detail	添加后，可从应用列表启动它，并且在文档、工作簿和演示文稿（.docx、.xlsx、.pptx 等）的“用其他应用程序打开”中显示。不添加的话，程序坞可能不显示 ibisOffice 的图标。只会更改您的主文件夹，之后也可以通过“帮助”>“添加到应用列表”来添加。
 shell.linux-desktop.yes	添加
@@ -835,8 +841,8 @@ grammar.missing-space	缺少空格
 grammar.multiple-spaces	多个空格
 grammar.capitalization	大小写
 editor.csv.loading-first	正在加载 CSV…（已加载 100,000 行）
-editor.csv.loaded	CSV 已加载（{rows} 行）
-editor.csv.loading	正在加载 CSV…（已加载 {rows} 行）
+editor.csv.loaded#other	CSV 已加载（{rows} 行）
+editor.csv.loading#other	正在加载 CSV…（已加载 {rows} 行）
 shell.embed.download	下载
 shell.embed.close	关闭
 settings.view.scrollbars-always	始终显示滚动条
@@ -1171,6 +1177,9 @@ shell.infobar.cmyk.choose-short	选择
 shell.infobar.cmyk.source	打开下载页面
 shell.infobar.cmyk.later	以后再说
 shell.infobar.cmyk.simple	继续使用简单转换
+shell.infobar.cjk-font.title	字体
+shell.infobar.cjk-font.message	此 PDF 使用了未嵌入的日文、中文或韩文字体，而此电脑上没有这些字体。下载字体即可显示文字。
+shell.infobar.cjk-font.download	下载字体
 shell.cmyk.profile.title	CMYK 配置文件
 shell.cmyk.profile.simple	简单转换（无配置文件）
 shell.cmyk.profile.choose-file	选择文件…
@@ -1285,7 +1294,7 @@ shell.web-pdf.making	正在生成 PDF…
 shell.web-pdf.exported	已导出为 PDF
 shell.web-pdf.print-opened	PDF 已在新标签页中打开。请从浏览器打印
 shell.web-pdf.pictures-skipped	在浏览器版中，颜色、边框、讲义、备注和大纲的打印设置不适用于 PDF。页面将按原样生成
-shell.web-pdf.missing-glyphs	无法获取字体数据，PDF 中缺少 {count} 个字符
+shell.web-pdf.missing-glyphs#other	无法获取字体数据，PDF 中缺少 {count} 个字符
 shell.host.export-not-allowed	已禁用此格式的导出。
 shell.host.local-save-refused	文件未保存到此电脑。
 shell.infobar.signature.title	数字签名
@@ -1352,9 +1361,9 @@ shell.signature.report.pdf-signer	  签名者（签名域中写入的名称）�
 shell.signature.report.pdf-reason	  原因：{reason}
 shell.signature.report.pdf-format	  签名格式：{name}
 shell.signature.report.pdf-notice	仅比较了结构：签名所涵盖的字节范围是否与文件相符，以及签名后文件是否被追加内容。未检查签名值（证书的签名）、证书的信任与吊销以及时间戳，因此这并不是对签名有效性的判定。
-shell.signature.report.xps-count	此文件有 {count} 个数字签名。未比较其值和摘要。
+shell.signature.report.xps-count#other	此文件有 {count} 个数字签名。未比较其值和摘要。
 shell.signature.result.pdf-whole	已签名范围涵盖整个文件
-shell.signature.result.pdf-later	签名后文件被追加了内容（修订版 {revision}，{count} 个对象已更改）
+shell.signature.result.pdf-later#other	签名后文件被追加了内容（修订版 {revision}，{count} 个对象已更改）
 shell.signature.result.pdf-invalid	已签名范围格式错误或与文件不符
 shell.signature.report.ofd-algorithms	  算法：签名 {sig}，摘要 {check}
 toolbar.scene.doc.none	无
@@ -1407,7 +1416,7 @@ review.accessibility-check	检查辅助功能…
 review.compatibility-check	检查兼容性…
 review.pii-check	检查残留的个人信息…
 pii.clean	未发现残留的个人信息（隐藏的幻灯片或工作表、备注、批注，以及形似个人编号或患者 ID 的数字）。
-pii.found	有 {count} 处需要查看。
+pii.found#other	有 {count} 处需要查看。
 pii.more	另有 {count} 项
 insert.medical-image	医学图像 (DICOM)…
 dicom.insert.title	匿名化并插入医学图像 (DICOM)
@@ -1416,10 +1425,7 @@ dicom.insert.no-image	无法从此 DICOM 文件中提取图片。\n{reason}
 dicom.insert.read-failed	无法读取该文件：{error}
 dicom.insert.burned-in	此图像被标记 (BurnedInAnnotation) 为患者姓名、ID 或日期已烧录到像素中。插入前，请在左侧图片上拖动选择这些部分将其涂黑。
 dicom.insert.hint	在图片上拖动以添加要涂黑的区域。拖动区域可移动。
-dicom.insert.ranges	要涂黑的区域
-dicom.insert.none	尚无区域。
-dicom.insert.range-label	区域 {no}   左 {x}   上 {y}   {width} × {height}
-dicom.rect.delete	删除
+dicom.insert.hint-select	{key}+单击可将区域添加到所选内容或从中移除。右键单击可删除所选区域。
 dicom.insert.strip-dates	删除日期（检查、序列、采集和内容日期）
 dicom.insert.extra-tags	要删除的更多标签
 dicom.tags.open	选择标签...
@@ -1438,7 +1444,7 @@ dicom.tags.category.institution	机构
 dicom.tags.category.date	日期
 dicom.tags.category.device	设备
 dicom.tags.category.other	其他
-dicom.insert.size	图片大小：{width} × {height} 像素
+dicom.insert.size#other	图片大小：{width} × {height} 像素
 dicom.insert.note	用于学会发表、病例报告和研究资料。不用于诊断。涂黑的区域已从像素中消失；原始像素不会保留在文档中。
 dicom.insert.apply	插入
 dicom.insert.inserted	已插入匿名化的医学图像（{count} 个涂黑区域）。
@@ -1484,7 +1490,7 @@ app.hide	隐藏 ibisOffice
 file.copy-download	保存副本（下载）
 shell.action.close	关闭
 pii.remove	删除…
-pii.remove.what	将删除：{slides} 张隐藏的幻灯片、{sheets} 个隐藏的工作表、{notes} 条备注、{comments} 条批注。
+pii.remove.what	将删除：{slides}、{sheets}、{notes}、{comments}。
 pii.remove.confirm	它们将从文档中删除。可以撤销。是否继续？
 vsdx.read-only	Visio 绘图为只读。
 vsdx.preview	Visio 预览 · 只读
@@ -1631,9 +1637,9 @@ view.show-jtd-images	显示 Ichitaro 嵌入图像
 view.show-jtd-body	返回 Ichitaro 正文预览
 view.jtd-gallery-loading	正在加载嵌入图像…
 view.jtd-no-embedded-images	未找到可显示的嵌入图像。正文预览保持不变。
-view.jtd-omitted-sheets	 另有 {count} 个工作表未显示或转换。
+view.jtd-omitted-sheets#other	 另有 {count} 个工作表未显示或转换。
 view.jtd-omitted-objects	 另有 {count} 个嵌入对象存储未显示或转换。
-view.jtd-omitted-frames	 未还原 {count} 个框架的位置（其文字跟随正文）。
+view.jtd-omitted-frames#other	 未还原 {count} 个框架的位置（其文字跟随正文）。
 file.jtd-read-only	Ichitaro 文档为只读
 file.edit-as-docx	转换为文档 (DOCX) 并编辑
 file.edit-as-docx-done	已转换为文档 (DOCX)。不支持的格式、图像和部分表格线已省略。请与原始 Ichitaro 文件分开保存。
@@ -1667,8 +1673,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	一太郎 (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	针对每种格式，选择是否在资源管理器的“打开方式”中列出 ibisOffice，以及缩略图和预览窗格是否显示由 ibisOffice 绘制的内容。更改立即生效。双击文件时打开它的应用（默认应用）需要在 Windows 设置中选择。
 settings.assoc.col-format	格式
+settings.assoc.col-current	当前默认
+settings.assoc.col-actions	操作
 settings.assoc.col-open	打开方式
 settings.assoc.col-thumbnail	缩略图
 settings.assoc.col-preview	预览
@@ -1686,6 +1699,8 @@ settings.assoc.mac-current	默认：
 settings.assoc.mac-none	默认：无
 settings.assoc.mac-set-default	将 ibisOffice 设为默认
 settings.assoc.mac-restore	还原
+settings.assoc.mac-quicklook	打开 Quick Look 的系统设置
+settings.assoc.mac-quicklook-note	ibisOffice 文件的 Quick Look 预览和缩略图，需在“系统设置 > 通用 > 登录项与扩展”（Quick Look）中开启。ibisOffice 只会打开该页面，不会更改设置。
 settings.assoc.android-note	在 Android 上，由系统决定用哪个应用打开某种格式。已将 ibisOffice 设为默认的格式，需在此画面撤销（“默认打开”）。
 settings.assoc.android-open	打开“默认打开”设置
 shell.ai.settings.connections	AI 连接
@@ -1751,7 +1766,7 @@ shell.ai.test.title	测试连接
 shell.ai.test.running	正在检查连接...
 shell.ai.test.ok	已连接（{model}，{millis} 毫秒）
 shell.ai.test.ok-no-model	已连接（{millis} 毫秒）
-shell.ai.test.ok-models	已连接（{count} 个模型，{millis} ms）
+shell.ai.test.ok-models#other	已连接（{count} 个模型，{millis} ms）
 shell.ai.test.ok-unlisted	已连接（{model}，{millis} ms）。但该模型不在服务的列表中。
 shell.ai.save.question	存在连接错误。仍要保存吗？
 shell.ai.error.detail	详细信息：{detail}
@@ -1799,7 +1814,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	重试
 shell.ai.panel.stop	停止
 shell.ai.error.too-long	无法发送。要发送的内容太多。请缩小范围。
-shell.ai.error.too-long-detail	{characters} 个字符（上限为 {limit}）
+shell.ai.error.too-long-detail#other	{characters} 个字符（上限为 {limit}）
 shell.ai.error.service	AI 服务返回了错误。
 shell.ai.note.applied	已应用：{tool}
 shell.ai.note.read	已读取：{what}
@@ -1809,8 +1824,20 @@ shell.ai.proposal.apply	应用
 shell.ai.proposal.reject	放弃
 shell.ai.proposal.undo-note	应用后，可用“撤销”还原。
 shell.ai.error.tool-limit	已停止：AI 已达到工具调用轮数上限。
-shell.ai.error.tool-limit-detail	最多 {rounds} 轮
+shell.ai.error.tool-limit-detail#other	最多 {rounds} 轮
 shell.ai.proposal.now	当前：{value}
+shell.ai.file-access.title	允许 AI 助手读取文件夹 {folder} 中的文件吗？
+shell.ai.file-access.note	该回答会保留到您退出 ibisOffice 为止。
+shell.ai.file-access.allow	允许
+shell.ai.file-access.deny	不允许
+shell.ai.web-search.label	允许 AI 使用网页搜索
+shell.ai.web-search.note	网页搜索可能会在 AI 服务一侧产生费用。
+shell.ai.send-limit.label	单次发送的最大字符数
+shell.ai.send-limit.host-note	此上限由宿主服务决定。
+shell.ai.panel.shortened	发送内容过长，较早的对话已缩短后发送。
+shell.ai.panel.attach	附加
+shell.ai.panel.new-session	新会话
+shell.ai.panel.models	模型
 shell.ai.web-unavailable	浏览器版不提供 AI 助手。
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	区域
@@ -1867,6 +1894,8 @@ pdf.copy-not-allowed	此 PDF 不允许复制（用所有者密码打开即可复
 pdf.print-not-allowed	此 PDF 不允许打印（用所有者密码打开即可打印）。
 _shell.odf-protected-unsupported	不支持受密码保护的 OpenDocument 文件。
 _shell.hwp-protected-unsupported	不支持已加密、仅供分发或带 DRM 的 HWP 5.0 文件。
+_shell.epub-fixed-layout	无法打开固定版式的 EPUB 图书。只能打开可重排的 EPUB 图书。
+_shell.epub-encrypted	此 EPUB 图书已加密（DRM），无法打开。
 _shell.ppt-protected	此 PowerPoint 97-2003（.ppt）演示文稿受密码保护。
 _shell.xls-protected	此 Excel 97-2003（.xls）工作簿受密码保护。
 _shell.encryption-unsupported	不支持此文件的加密方式（{what}）。
@@ -1926,6 +1955,7 @@ shell.ai.object.fill	填充
 shell.ai.object.sql_query	SQL 查询
 shell.ai.did.other	已更改文档
 shell.ai.panel.to-bottom	转到最新消息
+shell.ai.panel.copy-selection	复制
 shell.ai.doing.set	正在更改{object}
 shell.ai.doing.insert	正在插入{object}
 shell.ai.doing.delete	正在删除{object}
@@ -1940,3 +1970,58 @@ shell.ai.doing.apply	正在应用{object}
 shell.ai.doing.read	正在读取{object}
 shell.ai.doing.other	正在处理文档
 shell.ai.progress.n	处理中 {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	灰度
+theme-colors.blue_warm	暖蓝色
+theme-colors.blue	蓝色
+theme-colors.blue_ii	蓝色 II
+theme-colors.blue_green	蓝绿色
+theme-colors.green	绿色
+theme-colors.green_yellow	黄绿色
+theme-colors.yellow	黄色
+theme-colors.yellow_orange	橙黄色
+theme-colors.orange	橙色
+theme-colors.orange_red	橙红色
+theme-colors.red_orange	橙红色
+theme-colors.red	红色
+theme-colors.red_violet	紫红色
+theme-colors.violet	紫罗兰色
+theme-colors.violet_ii	紫罗兰色 II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	透明度
+shape.kind.shape	形状
+shape.kind.picture	图片
+shell.open-original-unreadable	无法读取原始文件。它可能已被移动或删除，或读取权限已失效。请通过“打开”重新选择。
+shell.pick-image.title	选择图片来源
+shell.pick-image.photos	照片
+shell.pick-image.files	文件
+view.oasys-read-only-notice	OASYS：仅以只读方式显示正文。已省略格式、图片、框的位置和竖排。
+view.oasys-read-only-notice-unsupported#other	OASYS：仅以只读方式显示正文。已省略格式、图片、框的位置和竖排。有 {count} 个字符无法显示，显示为 �。
+file.oasys-read-only	OASYS 文档为只读
+file.oasys-not-oasys	这不是 OASYS 文档，或是无法打开的 OASYS 版本（可以打开 OASYS 在线格式和 OASYS/Win 的 .oa2）
+file.oasys-damaged	OASYS 文档已损坏，无法打开
+file.oasys-too-large	OASYS 文档太大，无法打开
+sidebar.verifiable-credentials	可验证凭证
+sidebar.marp-theme	Marp 主题
+sidebar.reason.marp	在 Marp .md 演示文稿中可用
+sidebar.borders-shading	边框和底纹
+count.rows#other	{n} 行
+count.columns#other	{n} 列
+count.errors#other	{n} 个错误
+count.warnings#other	{n} 个警告
+count.hints#other	{n} 个提示
+count.records#other	{n} 条记录
+count.fields#other	{n} 个域
+count.hidden-slides#other	{n} 张隐藏的幻灯片
+count.hidden-sheets#other	{n} 个隐藏的工作表
+count.notes#other	{n} 条备注
+count.comments#other	{n} 条批注
+count.copies#other	{n} 份
+dedupe.unique-left#other	保留了 {n} 个唯一值。
+_shell.live-update	实时更新

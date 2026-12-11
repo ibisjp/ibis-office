@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+mod common;
 use ibis_xdw_read::{Document, Error};
 
 fn tlv(tag: u8, value: &[u8]) -> Vec<u8> {
@@ -85,18 +86,13 @@ fn produces_scene_from_rotated_jpeg_document() {
         let pages = document.pages().unwrap();
         let scene = document.page_scene(index, &pages[index]).unwrap();
         assert!(scene.info.crop_box.width() > scene.info.crop_box.height());
-        let [
-            ibis_pdf::DisplayCmd::DrawImage {
-                width,
-                height,
-                rgba,
-                ..
-            },
-        ] = scene.display_list.as_slice()
-        else {
+        let [picture] = scene.display_list.as_slice() else {
             panic!("expected one image");
         };
-        assert_eq!((*width, *height), (48, 32));
+        // The scan is kept as its file (32x48, turned 90 degrees when it is drawn): read it at its own size, turned.
+        assert!(matches!(picture, ibis_pdf::DisplayCmd::DrawPicture { width: 32, height: 48, matrix, .. } if ibis_pixels::picture_turn(*matrix) == ibis_pixels::PictureTurn::Quarter { rotation: 90, flip_h: false, flip_v: false }));
+        let (width, height, rgba) = common::pixels(picture).unwrap();
+        assert_eq!((width, height), (48, 32));
         assert!(rgba[2] > 200 && rgba[47 * 4] > 200);
     }
 }

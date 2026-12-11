@@ -4,8 +4,9 @@
 //! 挿入 > 画像 > 医療画像（DICOM）… (`insert.medical-image`, moved from 校閲 on 2026-11-27 by the user, GitHub issue #246), on the document and presentation screens.
 //!
 //! The user picks a DICOM file; the dialog shows its picture on the left. Dragging over the picture adds a rectangle to black out, dragging
-//! a rectangle moves it; the list on the right (with the number fields of the chosen one) adds, chooses, deletes. Under the list: the
-//! dates to take out, and more tags to take out. When the file says patient information is burned into the pixels (`BurnedInAnnotation`),
+//! a rectangle moves it (all the chosen ones together), Ctrl (⌘) + a click adds a rectangle to the choice or takes it out, Delete and the
+//! right-click (long press) menu's 削除 take the chosen ones away, the wheel zooms (K0159, K0216); the dialog's own undo and redo take back
+//! and redo these steps. On the right: the dates to take out, and more tags to take out. When the file says patient information is burned into the pixels (`BurnedInAnnotation`),
 //! a warning stands on top. 挿入 makes the picture again from the file with the rectangles painted into the pixels
 //! (`ibis_formats::dicom::anonymize_and_extract`: the PNG holds only the blacked-out pixels, the original ones are in no file) and puts it
 //! where the screen puts a picture (`FormatEditor::insert_made_picture`), as one step that one undo takes back.
@@ -20,7 +21,7 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 use ibis_formats::dicom::{DicomAnonymizationProfile, RedactionRect};
 
-use crate::chrome::{self, ActionButtonKind, ActionDefinition, Checkbox, MenuEntry, MenuItem, Shown, SidebarPanel};
+use crate::chrome::{self, ActionButtonKind, ActionDefinition, MenuEntry, MenuItem, Shown, SidebarPanel};
 use crate::chrome::data_table::DataTable;
 use crate::chrome::virtual_table::{TableColumn, TableRow, TableState};
 use ibis_formats::dicom::{Tag, TagCategory, TagInfo};
@@ -39,18 +40,28 @@ const PREVIEW_H: f32 = 380.;
 /// The smallest rectangle a drag makes (smaller ones are a click, not a rectangle).
 const MIN_DRAG: f32 = 3.;
 const SELECTED_EDGE: u32 = 0xffc400;
+/// The right side's least width beside the picture; narrower, it goes under the picture.
+const RIGHT_MIN_W: f32 = 240.;
 
 /// What the pointer is doing over the picture.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum Drag {
     /// A new rectangle from `anchor` (image pixels).
     New { anchor: (f32, f32), index: usize },
-    /// The rectangle `index` carried; `grab` is where inside it the pointer took hold.
-    Move { grab: (f32, f32), index: usize },
-    /// A handle of the chosen rectangle dragged: the rectangle as it was, and which handle.
-    Resize { handle: ResizeHandle, orig: RedactionRect, index: usize },
+    /// The chosen rectangles carried together: where the pointer took hold (image pixels), the rectangles as they were, and the one
+    /// pressed when it alone is to be chosen if the press was only a click (`only`).
+    Move { start: (f32, f32), orig: Vec<(usize, RedactionRect)>, only: Option<usize> },
+    /// A handle of the rectangle `index` dragged: its edges follow the pointer, the same edges of the other chosen ones move as much (`orig`: the chosen ones as they were).
+    Resize { handle: ResizeHandle, index: usize, orig: Vec<(usize, RedactionRect)> },
     /// The picture panned (Shift + the left button): the pointer's last place on the screen.
     Pan { last: Point<Pixels> },
+}
+
+/// One step of the dialog's own history (K0216 D3): the rectangles and the choice as they were.
+#[derive(Clone)]
+struct Step {
+    rects: Vec<RedactionRect>,
+    selected: Vec<usize>,
 }
 
 /// How far the picture may be zoomed (1 = fitted into its room).
@@ -106,7 +117,13 @@ pub struct DicomDialogState {
     pub burned_in: bool,
     /// The rectangles to black out, in image pixels.
     pub rects: Vec<RedactionRect>,
-    pub selected: Option<usize>,
+    /// The chosen rectangles (indices into `rects`), the last chosen at the end.
+    pub selected: Vec<usize>,
+    /// The dialog's own undo and redo (closed with the dialog; 挿入 is one step of the document's).
+    undo: Vec<Step>,
+    redo: Vec<Step>,
+    /// The rectangles and the choice when the button went down (a drag that changes them is one step).
+    pressed: Option<Step>,
     pub strip_dates: bool,
     /// The elements of the file (what the table of tags lists), and the extra tags chosen to be taken out.
     tags: Rc<Vec<TagInfo>>,
@@ -135,6 +152,22 @@ impl DicomDialogState {
     /// The table of tags is open (for the scenarios).
     pub fn tags_view_open(&self) -> bool {
         self.tags_view.is_some()
+    }
+
+    /// The rectangles and the choice now (a step of the history to come back to).
+    fn step(&self) -> Step {
+        Step { rects: self.rects.clone(), selected: self.selected.clone() }
+    }
+
+    /// A change was made from `before`: it is one step to undo, and what was undone cannot be redone any more.
+    fn record(&mut self, before: Step) {
+        self.undo.push(before);
+        self.redo.clear();
+    }
+
+    /// The rectangle at the picture's pixel (`x`, `y`): the last one is on top.
+    fn hit(&self, x: f32, y: f32) -> Option<usize> {
+        self.rects.iter().rposition(|r| x >= r.x as f32 && x < (r.x + r.width) as f32 && y >= r.y as f32 && y < (r.y + r.height) as f32)
     }
 
     /// The picture's size on the screen at the zoom.
@@ -250,7 +283,10 @@ impl BaseEditor {
             size,
             burned_in: asset.burned_in,
             rects: Vec::new(),
-            selected: None,
+            selected: Vec::new(),
+            undo: Vec::new(),
+            redo: Vec::new(),
+            pressed: None,
             strip_dates: true,
             tags,
             chosen: BTreeSet::new(),
@@ -270,27 +306,68 @@ impl BaseEditor {
     #[cfg(feature = "scenarios")]
     pub fn dicom_add_rect(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.dicom_dialog.as_mut() else { return };
+        let before = state.step();
         let (w, h) = state.size;
         state.rects.push(RedactionRect { x: 0, y: 0, width: w, height: (h / 10).max(1) });
-        state.selected = Some(state.rects.len() - 1);
+        state.selected = vec![state.rects.len() - 1];
+        state.record(before);
         cx.notify();
     }
 
-    /// 選んだ範囲を消す.
-    pub fn dicom_delete_rect(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+    /// 削除 (the Delete key, the right-click menu, 編集 > 削除): the chosen rectangles go, as one step.
+    pub fn dicom_delete_rect(&mut self, cx: &mut Context<Self>) {
         let Some(state) = self.dicom_dialog.as_mut() else { return };
-        if let Some(index) = state.selected.take().filter(|i| *i < state.rects.len()) {
+        let mut gone: Vec<usize> = state.selected.iter().copied().filter(|i| *i < state.rects.len()).collect();
+        if gone.is_empty() {
+            return;
+        }
+        let before = state.step();
+        gone.sort_unstable();
+        gone.dedup();
+        for index in gone.into_iter().rev() {
             state.rects.remove(index);
         }
-                cx.notify();
+        state.selected.clear();
+        state.record(before);
+        cx.notify();
     }
 
+    /// The number of chosen rectangles while the dialog is open (`None`: no dialog), for 編集 > 削除.
+    pub fn dicom_selection_len(&self) -> Option<usize> {
+        self.dicom_dialog.as_ref().filter(|s| s.tags_view.is_none()).map(|s| s.selected.len())
+    }
+
+    /// The dialog's own undo (`undo`) or redo: `true` while the dialog is open (the document's history is not touched then).
+    pub fn dicom_undo(&mut self, undo: bool, cx: &mut Context<Self>) -> bool {
+        let Some(state) = self.dicom_dialog.as_mut() else { return false };
+        let (from, to) = if undo { (&mut state.undo, &mut state.redo) } else { (&mut state.redo, &mut state.undo) };
+        if let Some(step) = from.pop() {
+            to.push(Step { rects: state.rects.clone(), selected: state.selected.clone() });
+            state.rects = step.rects;
+            state.selected = step.selected;
+            state.drag = None;
+            cx.notify();
+        }
+        true
+    }
+
+    /// Whether 元に戻す can do something now: the dialog's own history while it is open, else the document's.
+    pub fn can_undo_now(&self) -> bool {
+        self.dicom_dialog.as_ref().map_or_else(|| self.document.can_undo(), |s| !s.undo.is_empty())
+    }
+
+    /// Whether やり直し can do something now (as [`Self::can_undo_now`]).
+    pub fn can_redo_now(&self) -> bool {
+        self.dicom_dialog.as_ref().map_or_else(|| self.document.can_redo(), |s| !s.redo.is_empty())
+    }
+
+    /// Choose only the rectangle `index` (for the scenarios and the keys).
     pub fn dicom_select_rect(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(state) = self.dicom_dialog.as_mut() {
             state.focus.focus(window, cx);
-            state.selected = (index < state.rects.len()).then_some(index);
+            state.selected = if index < state.rects.len() { vec![index] } else { Vec::new() };
         }
-                cx.notify();
+        cx.notify();
     }
 
     /// The pointer position in the picture's pixels (kept inside it); `None` while the dialog's picture is not painted yet.
@@ -320,53 +397,77 @@ impl BaseEditor {
         self.dicom_dialog.as_ref().map(|s| s.bounds.get())
     }
 
-    /// The pointer went down on the picture: with Shift it pans; on a rectangle it takes hold of it (and chooses it), elsewhere it starts a new one.
-    pub fn dicom_press(&mut self, position: Point<Pixels>, shift: bool, window: &mut Window, cx: &mut Context<Self>) {
+    /// The pointer went down on the picture: with Shift it pans; with Ctrl (⌘) it adds the rectangle under it to the choice or takes it
+    /// out; on a rectangle it takes hold of the chosen ones, elsewhere it starts a new one.
+    pub fn dicom_press(&mut self, position: Point<Pixels>, modifiers: Modifiers, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(state) = self.dicom_dialog.as_mut() {
             state.focus.focus(window, cx);
-            if shift {
+            if modifiers.shift && !crate::selection_handles::toggles_selection(modifiers) {
                 state.drag = Some(Drag::Pan { last: position });
                 return;
             }
         }
         let Some((x, y)) = self.dicom_image_point(position) else { return };
-        self.dicom_press_px(x, y, window, cx);
+        self.dicom_press_px(x, y, crate::selection_handles::toggles_selection(modifiers), window, cx);
     }
 
-    /// [`Self::dicom_press`] at a point given in the picture's pixels.
-    pub fn dicom_press_px(&mut self, x: f32, y: f32, window: &mut Window, cx: &mut Context<Self>) {
+    /// [`Self::dicom_press`] at a point given in the picture's pixels (`toggle`: Ctrl or ⌘ is held).
+    pub fn dicom_press_px(&mut self, x: f32, y: f32, toggle: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.dicom_dialog.as_mut() else { return };
         state.focus.focus(window, cx);
-        // The last one is on top.
-        let hit = state.rects.iter().rposition(|r| x >= r.x as f32 && x < (r.x + r.width) as f32 && y >= r.y as f32 && y < (r.y + r.height) as f32);
-        match hit {
-            Some(index) => {
-                let r = state.rects[index];
-                state.selected = Some(index);
-                state.drag = Some(Drag::Move { grab: (x - r.x as f32, y - r.y as f32), index });
+        let hit = state.hit(x, y);
+        match (hit, toggle) {
+            (Some(index), true) => {
+                // Ctrl (⌘) + a click: in or out of the choice; nothing is carried.
+                if let Some(at) = state.selected.iter().position(|&i| i == index) {
+                    state.selected.remove(at);
+                } else {
+                    state.selected.push(index);
+                }
             }
-            None => {
+            // Ctrl (⌘) on the empty picture makes no rectangle and keeps the choice (K0216 D7).
+            (None, true) => {}
+            (Some(index), false) => {
+                // On a chosen one the choice stays (to carry them all); a click that does not move then chooses that one alone.
+                let only = if state.selected.contains(&index) {
+                    (state.selected.len() > 1).then_some(index)
+                } else {
+                    state.selected = vec![index];
+                    None
+                };
+                state.pressed = Some(state.step());
+                state.selected.retain(|&i| i != index);
+                state.selected.push(index);
+                let orig = state.selected.iter().filter_map(|&i| state.rects.get(i).map(|r| (i, *r))).collect();
+                state.drag = Some(Drag::Move { start: (x, y), orig, only });
+            }
+            (None, false) => {
+                state.pressed = Some(state.step());
                 state.rects.push(RedactionRect { x: x as u32, y: y as u32, width: 0, height: 0 });
                 let index = state.rects.len() - 1;
-                state.selected = Some(index);
+                state.selected = vec![index];
                 state.drag = Some(Drag::New { anchor: (x, y), index });
             }
         }
         cx.notify();
     }
 
-    /// A handle of the chosen rectangle was pressed: the drag that follows changes its size.
-    pub fn dicom_press_handle(&mut self, handle: ResizeHandle, window: &mut Window, cx: &mut Context<Self>) {
+    /// A handle of the chosen rectangle `index` was pressed: the drag that follows changes the size of the chosen ones.
+    pub fn dicom_press_handle(&mut self, handle: ResizeHandle, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.dicom_dialog.as_mut() else { return };
-        let Some(index) = state.selected.filter(|i| *i < state.rects.len()) else { return };
+        if !state.selected.contains(&index) || index >= state.rects.len() {
+            return;
+        }
         state.focus.focus(window, cx);
-        state.drag = Some(Drag::Resize { handle, orig: state.rects[index], index });
+        state.pressed = Some(state.step());
+        let orig = state.selected.iter().filter_map(|&i| state.rects.get(i).map(|r| (i, *r))).collect();
+        state.drag = Some(Drag::Resize { handle, index, orig });
         cx.notify();
     }
 
     /// The pointer moved with the button down.
     pub fn dicom_drag(&mut self, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(Drag::Pan { last }) = self.dicom_dialog.as_ref().and_then(|s| s.drag) {
+        if let Some(Drag::Pan { last }) = self.dicom_dialog.as_ref().and_then(|s| s.drag.clone()) {
             let (dx, dy) = (f32::from(position.x - last.x), f32::from(position.y - last.y));
             if let Some(state) = self.dicom_dialog.as_mut() {
                 state.drag = Some(Drag::Pan { last: position });
@@ -384,7 +485,7 @@ impl BaseEditor {
     pub fn dicom_drag_px(&mut self, x: f32, y: f32, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.dicom_dialog.as_mut() else { return };
         let (iw, ih) = (state.size.0 as f32, state.size.1 as f32);
-        match state.drag {
+        match state.drag.clone() {
             Some(Drag::New { anchor, index }) => {
                 let (x0, x1) = (anchor.0.min(x), anchor.0.max(x));
                 let (y0, y1) = (anchor.1.min(y), anchor.1.max(y));
@@ -392,32 +493,45 @@ impl BaseEditor {
                     *r = RedactionRect { x: x0 as u32, y: y0 as u32, width: (x1 - x0).ceil() as u32, height: (y1 - y0).ceil() as u32 };
                 }
             }
-            Some(Drag::Move { grab, index }) => {
-                if let Some(r) = state.rects.get_mut(index) {
-                    let nx = (x - grab.0).clamp(0., (iw - r.width as f32).max(0.));
-                    let ny = (y - grab.1).clamp(0., (ih - r.height as f32).max(0.));
-                    r.x = nx.round() as u32;
-                    r.y = ny.round() as u32;
+            Some(Drag::Move { start, orig, .. }) => {
+                // All the chosen ones move by the same amount; the one nearest an edge stops them all there (they keep their places to each other).
+                let (mut dx, mut dy) = (x - start.0, y - start.1);
+                for (_, r) in &orig {
+                    dx = dx.clamp(-(r.x as f32), (iw - (r.x + r.width) as f32).max(-(r.x as f32)));
+                    dy = dy.clamp(-(r.y as f32), (ih - (r.y + r.height) as f32).max(-(r.y as f32)));
+                }
+                let (dx, dy) = (dx.round(), dy.round());
+                for (i, o) in orig {
+                    if let Some(r) = state.rects.get_mut(i) {
+                        r.x = (o.x as f32 + dx).max(0.) as u32;
+                        r.y = (o.y as f32 + dy).max(0.) as u32;
+                    }
                 }
             }
-            Some(Drag::Resize { handle, orig, index }) => {
-                // The edges the handle moves follow the pointer; the others stay. The rectangle keeps at least one pixel and stays in the picture.
-                let (mut left, mut top) = (orig.x as f32, orig.y as f32);
-                let (mut right, mut bottom) = ((orig.x + orig.width) as f32, (orig.y + orig.height) as f32);
-                if handle.moves_left() {
-                    left = x.clamp(0., right - 1.);
-                }
-                if handle.moves_right() {
-                    right = x.clamp(left + 1., iw);
-                }
-                if handle.moves_top() {
-                    top = y.clamp(0., bottom - 1.);
-                }
-                if handle.moves_bottom() {
-                    bottom = y.clamp(top + 1., ih);
-                }
-                if let Some(r) = state.rects.get_mut(index) {
-                    *r = RedactionRect { x: left.round() as u32, y: top.round() as u32, width: (right - left).round().max(1.) as u32, height: (bottom - top).round().max(1.) as u32 };
+            Some(Drag::Resize { handle, index, orig }) => {
+                // The pressed one's edges that the handle moves follow the pointer; the same edges of the other chosen ones move as much.
+                // Each keeps at least one pixel and stays in the picture.
+                let Some(&(_, g)) = orig.iter().find(|(i, _)| *i == index) else { return };
+                let (dl, dr) = (x - g.x as f32, x - (g.x + g.width) as f32);
+                let (dt, db) = (y - g.y as f32, y - (g.y + g.height) as f32);
+                for (i, o) in orig {
+                    let (mut left, mut top) = (o.x as f32, o.y as f32);
+                    let (mut right, mut bottom) = ((o.x + o.width) as f32, (o.y + o.height) as f32);
+                    if handle.moves_left() {
+                        left = (left + dl).clamp(0., right - 1.);
+                    }
+                    if handle.moves_right() {
+                        right = (right + dr).clamp(left + 1., iw);
+                    }
+                    if handle.moves_top() {
+                        top = (top + dt).clamp(0., bottom - 1.);
+                    }
+                    if handle.moves_bottom() {
+                        bottom = (bottom + db).clamp(top + 1., ih);
+                    }
+                    if let Some(r) = state.rects.get_mut(i) {
+                        *r = RedactionRect { x: left.round() as u32, y: top.round() as u32, width: (right - left).round().max(1.) as u32, height: (bottom - top).round().max(1.) as u32 };
+                    }
                 }
             }
             Some(Drag::Pan { .. }) | None => return,
@@ -425,31 +539,32 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// The button went up: a rectangle that is only a click is dropped.
+    /// The button went up: a rectangle that is only a click is dropped; a drag that changed the rectangles is one step of the history.
     pub fn dicom_release(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.dicom_dialog.as_mut() else { return };
         let Some(drag) = state.drag.take() else { return };
-        if let Drag::New { index, .. } = drag
-            && state.rects.get(index).is_some_and(|r| (r.width as f32) < MIN_DRAG || (r.height as f32) < MIN_DRAG)
-        {
-            state.rects.remove(index);
-            state.selected = None;
+        let pressed = state.pressed.take();
+        match drag {
+            Drag::New { index, .. } if state.rects.get(index).is_some_and(|r| (r.width as f32) < MIN_DRAG || (r.height as f32) < MIN_DRAG) => {
+                state.rects.remove(index);
+                state.selected.clear();
+            }
+            Drag::Move { only: Some(index), .. } if pressed.as_ref().is_some_and(|p| p.rects == state.rects) => state.selected = vec![index],
+            _ => {}
+        }
+        if let Some(before) = pressed.filter(|p| p.rects != state.rects) {
+            state.record(before);
         }
         cx.notify();
     }
 
-    /// Ctrl + the wheel zooms about the pointer; the wheel alone scrolls a zoomed picture.
-    pub fn dicom_wheel(&mut self, position: Point<Pixels>, delta: Point<Pixels>, zoom: bool, cx: &mut Context<Self>) {
+    /// The wheel over the picture zooms about the pointer (K0159: with or without Ctrl (⌘), a mouse's notches or a trackpad's pixels).
+    pub fn dicom_wheel(&mut self, position: Point<Pixels>, delta: Point<Pixels>, cx: &mut Context<Self>) {
         let anchor = self.dicom_image_point(position);
         let Some(state) = self.dicom_dialog.as_mut() else { return };
-        if zoom {
-            let notches = f32::from(delta.y) / 20.;
-            let next = (state.zoom * ZOOM_STEP.powf(notches)).clamp(ZOOM_MIN, ZOOM_MAX);
-            state.zoom_to(next, anchor, position);
-        } else {
-            let (px0, py0) = state.pan();
-            state.set_pan((px0 - f32::from(delta.x), py0 - f32::from(delta.y)));
-        }
+        let notches = f32::from(delta.y) / 20.;
+        let next = (state.zoom * ZOOM_STEP.powf(notches)).clamp(ZOOM_MIN, ZOOM_MAX);
+        state.zoom_to(next, anchor, position);
         cx.notify();
     }
 
@@ -464,29 +579,32 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// 削除 of the rectangle's context menu.
+    /// The rectangles' context menu: 削除 (the shared `edit.delete`, as on the slides), for all the chosen ones.
     pub fn dicom_context_menu_entries(&self) -> Vec<MenuEntry> {
-        vec![MenuItem::tr("dicom.rect.delete").on(|this, window, cx| this.dicom_delete_rect(window, cx)).into()]
+        vec![MenuItem::tr("edit.delete").icon("delete").shortcut("⌫").on(|this, _, cx| this.dicom_delete_rect(cx)).into()]
     }
 
-    /// A right-click on the picture: on a rectangle it chooses it and offers 削除.
+    /// A right-click (or a finger's long press) on the picture: on a rectangle outside the choice it chooses that one alone, on a chosen one
+    /// the choice stays; then the shared context menu offers 削除. On the empty picture nothing happens (K0216 D9).
     pub fn dicom_context_menu(&mut self, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
         let Some((x, y)) = self.dicom_image_point(position) else { return };
         let Some(state) = self.dicom_dialog.as_mut() else { return };
-        let hit = state.rects.iter().rposition(|r| x >= r.x as f32 && x < (r.x + r.width) as f32 && y >= r.y as f32 && y < (r.y + r.height) as f32);
-        let Some(index) = hit else { return };
-        state.selected = Some(index);
-        state.focus.focus(window, cx);
-        let entries = std::rc::Rc::new(self.dicom_context_menu_entries());
-        let editor = cx.entity().downgrade();
-        let menu = gpui_kit::component::menu::PopupMenu::build(window, cx, move |menu, window, cx| chrome::fill_menu(menu.min_w(px(160.)), &entries, &editor, window, cx));
-        let dismiss = cx.subscribe_in(&menu, window, |this, _, _: &DismissEvent, _window, cx| {
-            this.shape_edit.popup = None;
+        // A press the long press began (a finger that went down and stayed) is no drag.
+        if let Some(pressed) = state.pressed.take() {
+            state.rects = pressed.rects;
+            state.selected = pressed.selected;
+        }
+        state.drag = None;
+        let Some(index) = state.hit(x, y) else {
             cx.notify();
-        });
-        menu.read(cx).focus_handle(cx).focus(window, cx);
-        self.shape_edit.popup = Some(crate::shape_state::ContextPopup { menu, position, _dismiss: dismiss });
-        cx.notify();
+            return;
+        };
+        if !state.selected.contains(&index) {
+            state.selected = vec![index];
+        }
+        // When the menu closes, the keys go back to the picture (its Delete, undo and redo).
+        let back = Some(state.focus.clone());
+        self.open_popup_entries_returning(self.dicom_context_menu_entries(), position, back, window, cx);
     }
 
     /// The extra tags chosen so far (what the table of tags was closed with by OK).
@@ -658,7 +776,7 @@ impl BaseEditor {
                 .into_any_element()
         };
         let header = vec![
-            crate::chrome::cell_checkbox_row(Checkbox::new("dicom-tags-all").shown(&all_state).accessibility_label(text("dicom.tags.all")).on_click(cx.listener(|this, _: &bool, _, cx| this.dicom_tag_toggle_all(cx))).into_any_element()).into_any_element(),
+            crate::chrome::cell_checkbox_row(crate::chrome::checkbox_button_a11y("dicom-tags-all", text("dicom.tags.all"), &all_state, false, cx.listener(|this, _, _, cx| this.dicom_tag_toggle_all(cx))).into_any_element()).into_any_element(),
             heading(1, "dicom.tags.col.tag"),
             heading(2, "dicom.tags.col.name"),
             heading(3, "dicom.tags.col.vr"),
@@ -678,15 +796,16 @@ impl BaseEditor {
                         let locked = t.always_stripped;
                         let checked = locked || draft.contains(&(t.tag.0, t.tag.1));
                         let editor = editor.clone();
-                        let check = crate::chrome::cell_checkbox_row(Checkbox::new(SharedString::from(format!("dicom-tag-{i}")))
-                            .checked(checked)
-                            .disabled(locked)
-                            .accessibility_label(tag_text(t.tag))
-                            .on_click(move |next: &bool, _, cx| {
-                                let next = *next;
+                        let next = !checked;
+                        let check = crate::chrome::cell_checkbox_row(crate::chrome::checkbox_button_a11y(
+                            SharedString::from(format!("dicom-tag-{i}")),
+                            tag_text(t.tag),
+                            &Shown::One(checked),
+                            locked,
+                            move |_, _, cx| {
                                 let _ = editor.update(cx, |this, cx| this.dicom_tag_toggle(i, next, cx));
-                            })
-                            .into_any_element()).into_any_element();
+                            },
+                        ).into_any_element()).into_any_element();
                         let kind = format!("{}{}", text(category_key(t.category)), if t.may_identify { " ※" } else { "" });
                         let cell = |s: String| div().text_sm().truncate().child(s).into_any_element();
                         TableRow::new(vec![check, cell(tag_text(t.tag)), cell(t.name.clone()), cell(t.vr.clone()), cell(t.value.clone()), cell(kind)])
@@ -748,7 +867,7 @@ impl BaseEditor {
         let bounds = state.bounds.clone();
         let viewport = state.viewport.clone();
         let rects = state.rects.clone();
-        let selected = state.selected;
+        let selected = state.selected.clone();
         let (content_w, content_h) = (pw.max(PREVIEW_W), ph.max(PREVIEW_H));
         let (left, top) = ((content_w - pw) / 2., (content_h - ph) / 2.);
         let scroll = state.scroll.clone();
@@ -762,12 +881,13 @@ impl BaseEditor {
             .top(px(top))
             .w(px(pw))
             .h(px(ph))
-            .bg(rgb(0x000000))
+            // The picture's own black (what the made picture's pixels are), also in the dark appearance (K0216 R19).
+            .bg(crate::palette::doc(0x000000))
             .cursor_crosshair()
             .child(img(state.preview.clone()).absolute().inset_0().size_full().object_fit(ObjectFit::Fill)) // body-picture-ok: the preview of the DICOM import dialog, not a picture of a document
             .child(canvas(|_, _, _| {}, move |b, _, _, _| bounds.set(b)).absolute().inset_0());
         for (i, r) in rects.iter().enumerate() {
-            let chosen = selected == Some(i);
+            let chosen = selected.contains(&i);
             picture = picture.child(
                 div()
                     .absolute()
@@ -775,29 +895,31 @@ impl BaseEditor {
                     .top(px(r.y as f32 * scale))
                     .w(px((r.width as f32 * scale).max(1.)))
                     .h(px((r.height as f32 * scale).max(1.)))
-                    .bg(rgb(0x000000))
+                    .bg(crate::palette::doc(0x000000))
                     .border_1()
-                    .border_color(rgb(if chosen { SELECTED_EDGE } else { 0xffffff })),
+                    .border_color(crate::palette::doc(if chosen { SELECTED_EDGE } else { 0xffffff })),
             );
         }
-        // The eight handles of the chosen rectangle (the shared selection handles).
-        if let Some(r) = selected.and_then(|i| rects.get(i)) {
+        // The eight handles of every chosen rectangle (the shared selection handles), as on the slides (K0216 D5).
+        for &i in &selected {
+            let Some(r) = rects.get(i) else { continue };
             let (rx, ry, rw, rh) = (r.x as f32 * scale, r.y as f32 * scale, r.width as f32 * scale, r.height as f32 * scale);
             let points = ResizeHandle::ALL.map(|h| {
                 let (ax, ay) = h.anchor();
                 (h, point(px(rx + rw * ax as f32 / 2.), px(ry + rh * ay as f32 / 2.)))
             });
-            let handles = crate::selection_handles::group(SharedString::from("dicom-handle"), points, None, crate::selection_handles::Options::default(), rgb(0x1a73e8).into(), rgb(0xffffff).into());
+            let handles = crate::selection_handles::group(SharedString::from(format!("dicom-handle-{i}")), points, None, crate::selection_handles::Options::default(), rgb(0x1a73e8).into(), rgb(0xffffff).into());
             for (handle, element) in handles {
                 let Some(handle) = handle else { continue };
                 picture = picture.child(element.on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, w, cx| {
                     cx.stop_propagation();
-                    this.dicom_press_handle(handle, w, cx);
+                    this.dicom_press_handle(handle, i, w, cx);
                 })));
             }
         }
         let picture = picture
-            .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, w, cx| this.dicom_press(e.position, e.modifiers.shift, w, cx)))
+            .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, w, cx| this.dicom_press(e.position, e.modifiers, w, cx)))
+            // The right click, and a finger's long press, which the window sends as the right button (K0073; K0216 R13): the same menu.
             .on_mouse_down(MouseButton::Right, cx.listener(|this, e: &MouseDownEvent, w, cx| {
                 cx.stop_propagation();
                 this.dicom_context_menu(e.position, w, cx);
@@ -810,8 +932,8 @@ impl BaseEditor {
             .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, w, cx| this.dicom_release(w, cx)))
             .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, w, cx| this.dicom_release(w, cx)));
 
-        // The room of the picture: it scrolls the zoomed picture (shared scroll bars); Ctrl + the wheel zooms, a pinch of two fingers zooms;
-        // the keys act on the chosen rectangle.
+        // The room of the picture: the wheel zooms (K0159), the shared scroll bars, Shift + a drag and two fingers move the zoomed picture,
+        // a pinch zooms. The keys (Delete, undo, redo) are the app's own, routed to the dialog while it is open (`BaseEditor::delete_selection`, `undo`, `redo`).
         let content = div().relative().flex_none().w(px(content_w)).h(px(content_h)).child(picture);
         let room = div()
             .id("dicom-room")
@@ -822,7 +944,10 @@ impl BaseEditor {
             .h(px(PREVIEW_H))
             .track_focus(&state.focus)
             .key_context("DicomPicture")
-            .on_action(cx.listener(|this, _: &crate::dialog::DicomDeleteRect, w, cx| this.dicom_delete_rect(w, cx)))
+            // The app's own Delete, undo and redo (the keys the user set): they reach the dialog here, where the picture has the focus.
+            .on_action(cx.listener(|this, a: &crate::actions::DeleteSelection, w, cx| this.delete_selection(a, w, cx)))
+            .on_action(cx.listener(|this, a: &crate::actions::Undo, w, cx| this.undo(a, w, cx)))
+            .on_action(cx.listener(|this, a: &crate::actions::Redo, w, cx| this.redo(a, w, cx)))
             .on_pinch(cx.listener(|this, e: &PinchEvent, _, cx| {
                 this.dicom_pinch(e.position, 1. + e.delta, (0., 0.), cx);
                 cx.stop_propagation();
@@ -835,11 +960,9 @@ impl BaseEditor {
                     .overflow_scroll()
                     .track_scroll(&scroll)
                     .on_scroll_wheel(cx.listener(|this, e: &ScrollWheelEvent, _, cx| {
-                        // Only Ctrl (⌘) + the wheel is ours (it zooms); the wheel alone scrolls the zoomed picture as every scroll area does.
-                        if e.modifiers.control || e.modifiers.platform {
-                            this.dicom_wheel(e.position, e.delta.pixel_delta(px(20.)), true, cx);
-                            cx.stop_propagation();
-                        }
+                        // The wheel over the picture zooms, with or without Ctrl (⌘), notches or a trackpad's pixels (K0159, D4).
+                        this.dicom_wheel(e.position, e.delta.pixel_delta(px(20.)), cx);
+                        cx.stop_propagation();
                     }))
                     .child(content),
             )
@@ -851,38 +974,16 @@ impl BaseEditor {
             .flex_none()
             .w(px(PREVIEW_W))
             .child(room)
-            .child(chrome::panel_note(format("dicom.insert.size", &[("width", &state.size.0), ("height", &state.size.1)]).to_string()));
+            .child(chrome::panel_note(crate::i18n::plural("dicom.insert.size", Some(state.size.1 as u64), &[("width", &state.size.0), ("height", &state.size.1)]).to_string()));
 
-        // The list of the rectangles.
-        let mut list = v_flex().gap_1().w_full();
-        if rects.is_empty() {
-            list = list.child(chrome::panel_note(text("dicom.insert.none").to_string()));
-        }
-        for (i, r) in rects.iter().enumerate() {
-            let label = format("dicom.insert.range-label", &[("no", &(i + 1)), ("x", &r.x), ("y", &r.y), ("width", &r.width), ("height", &r.height)]).to_string();
-            list = list.child(
-                div()
-                    .id(SharedString::from(format!("dicom-range-{i}")))
-                    .w_full()
-                    .px_2()
-                    .py_1()
-                    .rounded_sm()
-                    .cursor_pointer()
-                    .text_sm()
-                    .bg(rgb(if selected == Some(i) { chrome::SELECTED_ROW_BG } else { 0xffffff }))
-                    .child(label)
-                    .on_click(cx.listener(move |this, _, w, cx| this.dicom_select_rect(i, w, cx))),
-            );
-        }
         let strip_dates = state.strip_dates;
         let chosen_count = state.chosen.len();
         let right = v_flex()
             .gap_2()
             .flex_1()
-            .min_w_0()
-            .child(chrome::section_heading(text("dicom.insert.ranges")))
+            .min_w(px(RIGHT_MIN_W))
             .child(chrome::panel_note(text("dicom.insert.hint").to_string()))
-            .child(div().id("dicom-ranges").w_full().max_h(px(120.)).overflow_y_scroll().child(list))
+            .child(chrome::panel_note(format("dicom.insert.hint-select", &[("key", &secondary_key_name())]).to_string()))
             .child(chrome::checkbox_row("", [chrome::checkbox_button("dicom-strip-dates", text("dicom.insert.strip-dates"), strip_dates, false, cx.listener(|this, _, _, cx| {
                 if let Some(state) = this.dicom_dialog.as_mut() {
                     state.strip_dates = !state.strip_dates;
@@ -910,7 +1011,8 @@ impl BaseEditor {
                     .child(text("dicom.insert.burned-in").to_string()),
             );
         }
-        let body = body.child(h_flex().gap_4().items_start().w_full().child(left_pane).child(right));
+        // On a narrow screen (a phone) the right side goes under the picture (K0216 D6).
+        let body = body.child(h_flex().flex_wrap().gap_4().items_start().w_full().child(left_pane).child(right));
         let actions = chrome::action_bar()
             .action(ActionDefinition::new("dicom-insert", text("dicom.insert.apply"), ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_dicom_dialog(w, cx))))
             .action(chrome::dialog_cancel_definition(cx));
@@ -921,6 +1023,11 @@ impl BaseEditor {
 /// The menu line, the same on the document and presentation screens.
 pub fn insert_medical_image_item() -> chrome::MenuItem {
     chrome::MenuItem::tr("insert.medical-image").icon("image").on(|this, window, cx| this.insert_medical_image(window, cx))
+}
+
+/// The key that adds a click to the choice, as the hint names it: ⌘ on macOS, Ctrl elsewhere.
+fn secondary_key_name() -> &'static str {
+    if crate::app::is_mac() { "⌘" } else { "Ctrl" } // i18n-ok（キーの名前）
 }
 
 fn dialog_title() -> SharedString {

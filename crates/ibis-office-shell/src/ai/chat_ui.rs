@@ -31,10 +31,21 @@ use crate::editor::BaseEditor;
 use crate::i18n::{format, text};
 use crate::palette::rgb;
 
+/// The numbers the bubbles that are not a message have in the selection (after every message's: K0193).
+const NUMBER_REPLY_NOW: usize = usize::MAX - 2;
+const NUMBER_PROPOSAL: usize = usize::MAX - 1;
+const NUMBER_ERROR: usize = usize::MAX;
+
 /// The answer being received.
 pub struct Streaming {
     stream: Stream,
     text: String,
+}
+
+/// K0194: a round of calls that waits for the person's answer about a folder (a file by its full path, outside the window's folder): the folder, and the calls.
+pub struct FolderQuestion {
+    folder: std::path::PathBuf,
+    calls: Vec<ToolCall>,
 }
 
 /// The changes the AI asked for that wait for the user's 適用: the calls of the round (the reads already ran; their results are in `results`,
@@ -89,18 +100,28 @@ pub struct AiChat {
     error: Option<TestError>,
     /// Changes shown and waiting for 適用 (the answer waits too).
     proposal: Option<Proposal>,
+    /// Files attached to the next message (K0194): the name and the words of each; they go with the message and are cleared by the send.
+    pub(crate) attachments: Vec<(String, String)>,
+    /// The question about a folder, waiting for the answer (K0194).
+    folder_question: Option<FolderQuestion>,
     /// A tool is running (the round is between the answer and the next send).
     working: bool,
+    /// Counts the stops while tools ran (K0212: a tool of the host's folder waits for the host): a round that ends after a stop is dropped.
+    stops: u64,
     /// How many times the AI called tools since the user's message.
     rounds: usize,
     /// While the AI works (it has called tools since the user's message): the one line that says so: how many calls so far and what the last one is doing (K0138). The lines of what it read or did are not kept.
     pub progress: Option<Progress>,
+    /// K0206: the last send was made shorter to fit the limit (the panel says so under the conversation).
+    pub shortened: bool,
     /// The run of the link (#281) this conversation is working on, and the runs that wait for it (the run's id and the instruction).
     run: Option<String>,
     queue: Vec<(String, String)>,
     /// The conversation's scroll view, and the motion that takes it to its end (K0138: 「いちばん下へ」 and a send).
     pub scroll: ScrollHandle,
     pub glide: crate::scroll_glide::Glide,
+    /// The words selected by a drag of the pointer (K0193).
+    pub select: super::select::Shared,
 }
 
 impl AiChat {
@@ -109,6 +130,10 @@ impl AiChat {
     }
     pub fn error(&self) -> Option<&TestError> {
         self.error.as_ref()
+    }
+    /// K0207: the session's ask has been answered and there is no error: the connection works, so the panel hides the dropdowns at its top (an error, or a new session, shows them again).
+    pub fn answered(&self) -> bool {
+        self.error.is_none() && self.messages.iter().any(|m| m.role == Role::Assistant)
     }
     pub fn proposal(&self) -> Option<&Proposal> {
         self.proposal.as_ref()
@@ -176,13 +201,17 @@ fn current_value_call(name: &str, args: &serde_json::Value) -> Option<(&'static 
     }
 }
 
-/// A result as it goes to the AI: cut at [`RESULT_CHARS_MAX`], with a note when it was.
-fn shown_to_ai(result: Result<serde_json::Value, String>) -> String {
+/// The largest file that is attached (its words are cut at [`RESULT_CHARS_MAX`]).
+const ATTACH_BYTES_MAX: u64 = 2 * 1024 * 1024;
+
+/// A result as it goes to the AI: cut at [`RESULT_CHARS_MAX`], with a note when it was. The tools of a category are not cut (K0194: they are what the AI calls the tools by; a category's list is about 30,000
+/// characters at most, and a tool cut off is a tool the AI does not find).
+fn shown_to_ai(name: &str, result: Result<serde_json::Value, String>) -> String {
     let text = match result {
         Ok(value) => value.to_string(),
         Err(error) => format!("error: {error}"),
     };
-    if text.chars().count() > RESULT_CHARS_MAX {
+    if name != "app_list_category_tools" && text.chars().count() > RESULT_CHARS_MAX {
         text.chars().take(RESULT_CHARS_MAX).collect::<String>() + "\n[the result was cut: ask for a smaller range]"
     } else {
         text
@@ -200,8 +229,13 @@ impl BaseEditor {
         tools::screen_of(self.kind()).map(tools::definitions).unwrap_or_default()
     }
 
+    /// The guide to the tools of this window's screen that goes with the system words (K0194).
+    fn ai_guide(&self) -> String {
+        tools::screen_of(self.kind()).map(tools::guide).unwrap_or_default()
+    }
+
     /// What a send needs of a connection; a variable that is not set is the error (nothing is sent).
-    fn ai_target(&self, connection: &connection::Connection) -> Result<Target, TestError> {
+    pub(crate) fn ai_target(&self, connection: &connection::Connection) -> Result<Target, TestError> {
         let credentials = connection::credentials_of(connection).map_err(|name| TestError { models: Vec::new(), summary: "shell.ai.error.no-variable", detail: name })?;
         if connection.env.is_none() && credentials.key.is_empty() && connection::key_place(&connection.id) == connection::KeyPlace::Lost {
             // A key was saved and cannot be opened (the seal file is gone or changed): nothing is sent, the person is told to type it again.
@@ -211,7 +245,7 @@ impl BaseEditor {
             // No key (an older version kept it in the operating system's vault, and a key is not moved from there: K0146): nothing is sent, the person is told to type it.
             return Err(TestError { models: Vec::new(), summary: "shell.ai.error.key-unset", detail: String::new() });
         }
-        Ok(Target { service: connection.service, base_url: connection.base_url.clone(), model: super::models::model_in_use(connection, &credentials.model), key: credentials.key, tools: self.ai_tool_defs(),
+        Ok(Target { service: connection.service, base_url: connection.base_url.clone(), model: super::models::model_in_use(connection, &credentials.model), key: credentials.key, tools: self.ai_tool_defs(), guide: self.ai_guide(), web_search: connection::web_search_enabled(),
             region: connection.region.clone(),
             openai: super::chat::OpenAiOptions { responses: connection::uses_responses(connection), auto: connection.api_format == connection::ApiFormat::Auto, reasoning: connection.reasoning.clone(), connection_id: Some(connection.id.clone()) },
             host: None,
@@ -232,6 +266,8 @@ impl BaseEditor {
                 model: String::new(),
                 key: String::new(),
                 tools: self.ai_tool_defs(),
+                guide: self.ai_guide(),
+                web_search: false,
                 region: String::new(),
                 openai: Default::default(),
                 host: Some(super::chat::HostTarget { max_chars: super::host_ai::max_chars() }),
@@ -262,7 +298,7 @@ impl BaseEditor {
 
     /// Begin the next run of the link when the panel is free (not answering, no 変更案 waiting, no run on).
     fn ai_run_queue(&mut self, cx: &mut Context<Self>) {
-        if self.ai_chat.is_busy() || self.ai_chat.proposal.is_some() || self.ai_chat.run.is_some() || self.ai_chat.queue.is_empty() {
+        if self.ai_chat.is_busy() || self.ai_chat.proposal.is_some() || self.ai_chat.folder_question.is_some() || self.ai_chat.run.is_some() || self.ai_chat.queue.is_empty() {
             return;
         }
         let (run, words) = self.ai_chat.queue.remove(0);
@@ -273,6 +309,8 @@ impl BaseEditor {
             self.ai_end_run("failed", cx);
             return;
         };
+        // What the earlier asks explored (the categories and their tools, with schemas) is cut to names: it is not what the person asked.
+        chat::shrink_exploration(&mut self.ai_chat.messages);
         let mut messages = self.ai_chat.messages.clone();
         messages.push(ChatMsg::user(words.clone()));
         let target = match self.ai_target_via(&via) {
@@ -291,6 +329,7 @@ impl BaseEditor {
             return;
         }
         self.ai_chat.messages.push(ChatMsg::user(words));
+        self.ai_chat.attachments.clear();
         self.ai_chat.rounds = 0;
         self.ai_chat.progress = None;
         self.ai_start(target, "instruction", cx);
@@ -309,7 +348,7 @@ impl BaseEditor {
 
     /// 送信 (and Shift+Enter): send what is in the input.
     pub(crate) fn ai_send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.ai_chat.is_busy() || self.ai_chat.proposal.is_some() {
+        if self.ai_chat.is_busy() || self.ai_chat.proposal.is_some() || self.ai_chat.folder_question.is_some() {
             return;
         }
         let Some(input) = self.ai_panel.as_ref().map(|p| p.input()) else { return };
@@ -317,7 +356,13 @@ impl BaseEditor {
         if words.is_empty() {
             return;
         }
+        // The attached files' words go with the message (K0194).
+        let mut words = words;
+        for (name, body) in &self.ai_chat.attachments {
+            words.push_str(&format!("\n\n[{name}]\n{body}"));
+        }
         let Some(via) = self.ai_via() else { return };
+        chat::shrink_exploration(&mut self.ai_chat.messages);
         let mut messages = self.ai_chat.messages.clone();
         messages.push(ChatMsg::user(words.clone()));
         let target = match self.ai_target_via(&via) {
@@ -365,14 +410,18 @@ impl BaseEditor {
         // The folder the folder tools read is the one of this window's file.
         #[cfg(not(target_family = "wasm"))]
         super::folder::set_root(cx, self.file_path());
+        // K0212: a document the host gave reads the host's folder (the browser has no other).
+        super::host_folder::set_place(cx, self.is_host_bound(), self.host.binding.as_ref().and_then(|b| b.folder_id.clone()));
         match chat::start(&target, &self.ai_chat.messages) {
             Err(error) => self.ai_chat.error = Some(error),
             Ok(stream) => {
                 // The send log is of the desktop's connections; a send through the host is the host's to record.
                 if target.host.is_none() {
                     let host = connection::selected().map(|c| c.host()).unwrap_or_default();
-                    send_log::record(&send_log::Entry { host, characters: chat::sent_characters(&self.ai_chat.messages), range: range.to_string() });
+                    let range = if stream.shortened { format!("{range},shortened") } else { range.to_string() };
+                    send_log::record(&send_log::Entry { host, characters: stream.characters, range });
                 }
+                self.ai_chat.shortened = stream.shortened;
                 self.ai_chat.streaming = Some(Streaming { stream, text: String::new() });
                 cx.spawn(async move |this, cx| {
                     loop {
@@ -445,26 +494,38 @@ impl BaseEditor {
             for call in &calls {
                 self.ai_chat.messages.push(ChatMsg::tool_result(call, "error: too many rounds of tools"));
             }
-            let error = TestError { models: Vec::new(), summary: "shell.ai.error.tool-limit", detail: format("shell.ai.error.tool-limit-detail", &[("rounds", &MAX_TOOL_ROUNDS)]) };
+            let error = TestError { models: Vec::new(), summary: "shell.ai.error.tool-limit", detail: crate::i18n::plural("shell.ai.error.tool-limit-detail", Some(MAX_TOOL_ROUNDS as u64), &[("rounds", &MAX_TOOL_ROUNDS)]) };
             self.ai_link_event(cx, serde_json::json!({"type": "error", "summary": error.summary, "detail": error.detail}));
             self.ai_chat.error = Some(error);
             self.ai_end_run("failed", cx);
             return;
         }
+        // K0194: a file by its full path in a folder the person has not answered about: asked first; the round goes on after the answer.
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let unanswered = calls.iter().filter(|c| !super::host_folder::handles(cx, &c.name)).find_map(|c| super::folder::undecided(cx, &c.name, &serde_json::from_str(&c.args).unwrap_or_else(|_| serde_json::json!({}))));
+            if let Some(folder) = unanswered {
+                self.ai_chat.rounds -= 1;
+                self.ai_chat.folder_question = Some(FolderQuestion { folder, calls });
+                self.ai_chat.progress = None;
+                cx.notify();
+                return;
+            }
+        }
         // The progress line: one more call for each, and what the last does.
         for call in &calls {
             Progress::step(&mut self.ai_chat.progress, &call.name);
         }
-        let defs = self.ai_tool_defs();
-        let edit_names: Vec<String> = defs.iter().filter(|d| d.edits).map(|d| d.name.clone()).collect();
+        let edit_names: Vec<String> = tools::edit_names();
         let auto = connection::apply_mode() == ApplyMode::Auto;
         let window_id = self.ai_window_id(cx);
         let results: Vec<Option<ChatMsg>> = vec![None; calls.len()];
         let waiting: Vec<usize> = calls.iter().enumerate().filter(|(_, c)| edit_names.contains(&c.name) && !auto).map(|(i, _)| i).collect();
         self.ai_chat.working = true;
+        let stops = self.ai_chat.stops;
         cx.spawn(async move |this, cx| {
             let to_run: Vec<usize> = (0..calls.len()).filter(|i| !waiting.contains(i)).collect();
-            let (results, notes, applied) = run_calls(cx, &window_id, &calls, results, &edit_names, &to_run);
+            let (results, notes, applied) = run_calls(cx, &window_id, &calls, results, &edit_names, &to_run).await;
             // What is there now, for the change that waits (read with the reading tool; the AI is not told).
             let mut current: Vec<Option<String>> = vec![None; calls.len()];
             for &i in &waiting {
@@ -480,6 +541,10 @@ impl BaseEditor {
                 }
             }
             this.update(cx, |this, cx| {
+                // Stopped while the tools ran: what they gave is not used.
+                if this.ai_chat.stops != stops {
+                    return;
+                }
                 this.ai_chat.working = false;
                 for n in &notes {
                     this.ai_link_event(cx, serde_json::json!({"type": "tool", "text": n}));
@@ -508,6 +573,56 @@ impl BaseEditor {
         .detach();
     }
 
+    /// Files dropped on the panel or chosen with the attach button: the words of each text file are kept for the next message (nothing is asked: the person put the file there). A file of a kind the app opens
+    /// (a document) is not attached here.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn ai_attach_paths(&mut self, paths: &[std::path::PathBuf], cx: &mut Context<Self>) {
+        for path in paths {
+            if path.extension().and_then(|e| e.to_str()).and_then(ibis_formats::Kind::from_extension).is_some() {
+                continue;
+            }
+            let Some(name) = path.file_name().map(|n| n.to_string_lossy().into_owned()) else { continue };
+            let Ok(meta) = std::fs::metadata(path) else { continue };
+            if !meta.is_file() || meta.len() > ATTACH_BYTES_MAX {
+                continue;
+            }
+            let Ok(bytes) = std::fs::read(path) else { continue };
+            if bytes.contains(&0) {
+                continue;
+            }
+            let text: String = String::from_utf8_lossy(&bytes).chars().take(RESULT_CHARS_MAX).collect();
+            self.ai_chat.attachments.push((name, text));
+        }
+        cx.notify();
+    }
+
+    /// 添付: the system's file chooser; the files chosen are attached.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn ai_pick_attachments(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: true, prompt: None });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(Ok(Some(paths))) = picked.await else { return };
+            this.update_in(cx, |this, _, cx| this.ai_attach_paths(&paths, cx)).ok();
+        })
+        .detach();
+    }
+
+    /// The attached file at `index` is taken off.
+    pub(crate) fn ai_detach(&mut self, index: usize, cx: &mut Context<Self>) {
+        if index < self.ai_chat.attachments.len() {
+            self.ai_chat.attachments.remove(index);
+            cx.notify();
+        }
+    }
+
+    /// The answer to the question about a folder (kept while the app runs): the round goes on, and a folder not allowed is refused to the AI as an error.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn ai_answer_folder(&mut self, allow: bool, cx: &mut Context<Self>) {
+        let Some(FolderQuestion { folder, calls }) = self.ai_chat.folder_question.take() else { return };
+        super::folder::decide(cx, &folder, allow);
+        self.ai_run_round(calls, cx);
+    }
+
     /// The results of a round go back to the AI, which goes on.
     fn ai_continue(&mut self, results: Vec<ChatMsg>, cx: &mut Context<Self>) {
         self.ai_chat.messages.extend(results);
@@ -526,14 +641,14 @@ impl BaseEditor {
     pub(crate) fn ai_apply_proposal(&mut self, cx: &mut Context<Self>) {
         let Some(proposal) = self.ai_chat.proposal.take() else { return };
         let window_id = self.ai_window_id(cx);
-        let edit_names: Vec<String> = self.ai_tool_defs().into_iter().filter(|d| d.edits).map(|d| d.name).collect();
+        let edit_names: Vec<String> = tools::edit_names();
         self.ai_chat.working = true;
         cx.notify();
         cx.spawn(async move |this, cx| {
             let Proposal { calls, results, .. } = proposal;
             // Only the calls that wait are run now (the others ran and have their results).
             let pending: Vec<usize> = (0..calls.len()).filter(|i| results[*i].is_none()).collect();
-            let (results, notes, applied) = run_calls(cx, &window_id, &calls, results, &edit_names, &pending);
+            let (results, notes, applied) = run_calls(cx, &window_id, &calls, results, &edit_names, &pending).await;
             this.update(cx, |this, cx| {
                 this.ai_chat.working = false;
                 if let Some(run) = this.ai_chat.run.clone() {
@@ -573,7 +688,37 @@ impl BaseEditor {
             }
             self.ai_end_run("stopped", cx);
             cx.notify();
+        } else if self.ai_chat.working && self.ai_chat.proposal.is_none() {
+            // K0212: the tools are running (a host that does not answer): each call of the round is answered as stopped (the conversation stays well formed) and what they give later is dropped.
+            self.ai_chat.stops += 1;
+            self.ai_chat.working = false;
+            self.ai_chat.progress = None;
+            let calls = self.ai_chat.messages.last().map(|m| m.calls.clone()).unwrap_or_default();
+            for call in &calls {
+                self.ai_chat.messages.push(ChatMsg::tool_result(call, "error: stopped by the person"));
+            }
+            self.ai_end_run("stopped", cx);
+            cx.notify();
         }
+    }
+
+    /// 新しいセッション (K0207): what is coming is stopped (an answer that arrives later is not put in the new session: the stream is cancelled and dropped), then this window's conversation, its error, its change proposal and what was
+    /// attached are emptied; the next send has only the system's words and the new ask.
+    pub(crate) fn ai_new_session(&mut self, cx: &mut Context<Self>) {
+        self.ai_stop(cx);
+        self.ai_end_run("stopped", cx);
+        let chat = &mut self.ai_chat;
+        chat.streaming = None;
+        chat.working = false;
+        chat.rounds = 0;
+        chat.messages.clear();
+        chat.error = None;
+        chat.proposal = None;
+        chat.folder_question = None;
+        chat.attachments.clear();
+        chat.shortened = false;
+        chat.progress = None;
+        cx.notify();
     }
 
     /// The conversation as the panel draws it: the turns, the answer coming, the lines of what the AI read, the 変更案, the error card.
@@ -584,20 +729,26 @@ impl BaseEditor {
         let border: Hsla = cx.theme().border;
         // The AI's words are Markdown (headings, strong text, lists, tables, code, links: GitHub issue-less K0138), drawn by the shared Markdown part from the one reader's blocks; the user's own words
         // and the lines of what the AI read are plain text.
-        let bubble = |role: Role, words: String, id: String| {
+        // K0193: the words are texts that can be selected: each bubble and card asks the selection for the hooks of its paragraphs (the bubble's number: the message's; the answer coming and the cards
+        // have numbers after the messages').
+        let select = self.ai_chat.select.clone();
+        select.borrow_mut().begin_frame();
+        let bubble = |role: Role, words: String, id: String, number: usize, probe: Option<String>| {
             let user = role == Role::User;
-            div()
+            let hook = super::select::hook(&select, number);
+            let holder = super::select::with_place(div(), &select, probe)
                 .max_w(relative(0.88))
                 .px_2()
                 .py_1()
                 .rounded(px(8.))
                 .text_sm()
                 .bg(rgb(if user { 0xe3ecfb } else { 0xf1f2f4 }))
-                .when(user, |d| d.self_end())
-                .child(if user { div().child(words).into_any_element() } else { crate::markdown_view::markdown_view(&words, &id, 14., border) })
+                .when(user, |d| d.self_end());
+            holder.child(if user { crate::markdown_view::plain_view(&words, Some(&hook)) } else { crate::markdown_view::markdown_view_with(&words, &id, 14., border, Some(&hook)) })
         };
         let note = |words: String| div().text_xs().text_color(rgb(TEXT_SECONDARY)).child(words);
-        let mut log = v_flex().id("ai-panel-log").size_full().gap_2().overflow_y_scroll().track_scroll(&self.ai_chat.scroll).role(gpui_kit::Role::Log);
+        let focus = select.borrow_mut().focus_handle(cx);
+        let mut log = super::select::wire(v_flex().id("ai-panel-log").size_full().gap_2().overflow_y_scroll().track_scroll(&self.ai_chat.scroll).role(gpui_kit::Role::Log), &focus, cx);
         // A reply that is coming while the view is at its end keeps it at the end (the next layout puts the view at the end of what has come: K0138 S7).
         if self.ai_chat.streaming.is_some() && !self.ai_can_scroll_down() {
             self.ai_chat.scroll.scroll_to_bottom();
@@ -609,12 +760,12 @@ impl BaseEditor {
             if message.role == Role::Tool || (message.role == Role::Assistant && message.text.is_empty()) {
                 continue;
             }
-            log = log.child(bubble(message.role, message.text.clone(), format!("ai-reply-{index}")));
+            log = log.child(bubble(message.role, message.text.clone(), format!("ai-reply-{index}"), index, Some(format!("ai-bubble-{index}"))));
         }
         // The progress line is not in the scrolling conversation (it would be below the fold whenever the view is not at its end): it stands under the conversation, in view whatever the scroll (K0138).
         match (&self.ai_chat.streaming, &self.ai_chat.progress) {
             // The words coming (the answer so far).
-            (Some(current), _) if !current.text.is_empty() => log = log.child(bubble(Role::Assistant, current.text.clone(), "ai-reply-now".to_string())),
+            (Some(current), _) if !current.text.is_empty() => log = log.child(bubble(Role::Assistant, current.text.clone(), "ai-reply-now".to_string(), NUMBER_REPLY_NOW, None)),
             (_, Some(_)) => {}
             // Just after a send: the same turning mark in the AI's colour of bubble, until the first words come (K0138 W2).
             (Some(_), None) => log = log.child(div().id("ai-panel-waiting").px_2().py_1().rounded(px(8.)).bg(rgb(0xf1f2f4)).self_start().child(crate::busy_mark::busy_mark(14., accent))),
@@ -623,11 +774,13 @@ impl BaseEditor {
         }
         if let Some(proposal) = &self.ai_chat.proposal {
             let lines = proposal.lines();
-            let mut card = v_flex().id("ai-panel-proposal").gap_1().p_2().rounded(px(8.)).border_1().border_color(rgb(0x7c4dff)).text_sm().child(div().font_weight(FontWeight::MEDIUM).child(format("shell.ai.proposal.title", &[("count", &lines.len())])));
+            let hook = super::select::hook(&select, NUMBER_PROPOSAL);
+            let words = |words: String| crate::markdown_view::plain_view(&words, Some(&hook));
+            let mut card = super::select::with_place(v_flex(), &select, Some("ai-panel-proposal".to_string())).id("ai-panel-proposal").gap_1().p_2().rounded(px(8.)).border_1().border_color(rgb(0x7c4dff)).text_sm().child(div().font_weight(FontWeight::MEDIUM).child(words(format("shell.ai.proposal.title", &[("count", &lines.len())]).to_string())));
             for line in lines {
-                card = card.child(div().text_xs().text_color(rgb(TEXT_SECONDARY)).child(line));
+                card = card.child(div().text_xs().text_color(rgb(TEXT_SECONDARY)).child(words(line)));
             }
-            card = card.child(div().text_xs().text_color(rgb(TEXT_SECONDARY)).child(text("shell.ai.proposal.undo-note"))).child(
+            card = card.child(div().text_xs().text_color(rgb(TEXT_SECONDARY)).child(words(text("shell.ai.proposal.undo-note").to_string()))).child(
                 h_flex()
                     .gap_2()
                     .child(primary_button("ai-panel-apply").label(text("shell.ai.proposal.apply")).on_click(cx.listener(|e, _, _, cx| e.ai_apply_proposal(cx))))
@@ -635,19 +788,43 @@ impl BaseEditor {
             );
             log = log.child(card);
         }
+        #[cfg(not(target_family = "wasm"))]
+        if let Some(question) = &self.ai_chat.folder_question {
+            let hook = super::select::hook(&select, NUMBER_PROPOSAL);
+            let words = |words: String| crate::markdown_view::plain_view(&words, Some(&hook));
+            let card = super::select::with_place(v_flex(), &select, Some("ai-panel-file-access".to_string()))
+                .id("ai-panel-file-access")
+                .gap_1()
+                .p_2()
+                .rounded(px(8.))
+                .border_1()
+                .border_color(rgb(0x7c4dff))
+                .text_sm()
+                .child(div().font_weight(FontWeight::MEDIUM).child(words(format("shell.ai.file-access.title", &[("folder", &question.folder.display())]).to_string())))
+                .child(div().text_xs().text_color(rgb(TEXT_SECONDARY)).child(words(text("shell.ai.file-access.note").to_string())))
+                .child(
+                    h_flex()
+                        .gap_2()
+                        .child(primary_button("ai-file-access-allow").label(text("shell.ai.file-access.allow")).on_click(cx.listener(|e, _, _, cx| e.ai_answer_folder(true, cx))))
+                        .child(action_button("ai-file-access-deny").label(text("shell.ai.file-access.deny")).on_click(cx.listener(|e, _, _, cx| e.ai_answer_folder(false, cx)))),
+                );
+            log = log.child(card);
+        }
         if let Some(error) = &self.ai_chat.error {
             let retry = action_button("ai-panel-retry").label(text("shell.ai.panel.retry")).on_click(cx.listener(|e, _, _, cx| e.ai_retry(cx)));
             let settings = action_button("ai-panel-error-settings").label(text("shell.ai.panel.connect")).on_click(|_, _, cx| crate::settings_dialog::open_at(crate::settings_dialog::CATEGORY_AI, cx));
+            let hook = super::select::hook(&select, NUMBER_ERROR);
+            let words = |words: String| crate::markdown_view::plain_view(&words, Some(&hook));
             log = log.child(
-                v_flex()
+                super::select::with_place(v_flex(), &select, Some("ai-panel-error".to_string()))
                     .gap_1()
                     .p_2()
                     .rounded(px(8.))
                     .border_1()
                     .border_color(rgb(0xc5221f))
                     .text_sm()
-                    .child(div().font_weight(FontWeight::MEDIUM).child(text(error.summary)))
-                    .when(!error.detail.trim().is_empty(), |d| d.child(div().text_color(rgb(TEXT_SECONDARY)).child(format("shell.ai.error.detail", &[("detail", &error.detail)]))))
+                    .child(div().font_weight(FontWeight::MEDIUM).child(words(text(error.summary).to_string())))
+                    .when(!error.detail.trim().is_empty(), |d| d.child(div().text_color(rgb(TEXT_SECONDARY)).child(words(format("shell.ai.error.detail", &[("detail", &error.detail)]).to_string()))))
                     .child(h_flex().gap_2().child(retry).child(settings)),
             );
         }
@@ -681,10 +858,14 @@ impl BaseEditor {
             .w_full()
             .on_scroll_wheel(cx.listener(|_, _, _, cx| cx.notify()))
             .child(log)
-            .when(self.ai_can_scroll_down(), |d| d.child(to_bottom));
+            .when(self.ai_can_scroll_down(), |d| d.child(to_bottom))
+            .child(super::select::layer(&select, cx.entity(), theme.foreground, theme.background, theme.muted_foreground));
         // The conversation, and under it the one line of progress while the AI works: ONE line whatever the number of calls (the turning mark, how many calls so far, what the last is doing; it does not wrap, and
         // what does not fit ends in 「…」).
-        v_flex().size_full().gap_1().child(conversation).when_some(self.ai_chat.progress.as_ref(), |d, progress| d.child(progress_row(progress, accent))).into_any_element()
+        let shortened = self.ai_chat.shortened.then(|| {
+            super::select::marked(div().id("ai-panel-shortened").w_full().flex_none().text_xs().text_color(rgb(TEXT_SECONDARY)).child(text("shell.ai.panel.shortened")), "ai-panel-shortened".to_string())
+        });
+        v_flex().size_full().gap_1().child(conversation).when_some(shortened, |d, note| d.child(note)).when_some(self.ai_chat.progress.as_ref(), |d, progress| d.child(progress_row(progress, accent))).into_any_element()
     }
 
     /// Whether the conversation has more below what the view shows (more than a pixel of it).
@@ -723,7 +904,7 @@ fn progress_row(progress: &Progress, accent: Hsla) -> AnyElement {
 
 /// Run the calls `run` names, each in an update of the app (where a window's document can be taken). The results are put in place; the lines say
 /// what was read or done.
-fn run_calls(cx: &mut AsyncApp, window_id: &str, calls: &[ToolCall], mut results: Vec<Option<ChatMsg>>, edit_names: &[String], run: &[usize]) -> (Vec<Option<ChatMsg>>, Vec<String>, usize) {
+async fn run_calls(cx: &mut AsyncApp, window_id: &str, calls: &[ToolCall], mut results: Vec<Option<ChatMsg>>, edit_names: &[String], run: &[usize]) -> (Vec<Option<ChatMsg>>, Vec<String>, usize) {
     let mut notes = Vec::new();
     // What this answer changes is one Undo step.
     let from = cx.update(|app| crate::live_access::undo_len(app, window_id));
@@ -732,12 +913,17 @@ fn run_calls(cx: &mut AsyncApp, window_id: &str, calls: &[ToolCall], mut results
     for &i in run {
         let call = &calls[i];
         let args: serde_json::Value = serde_json::from_str(&call.args).unwrap_or_else(|_| serde_json::json!({}));
-        let result = cx.update(|app| tools::call(app, window_id, &call.name, &args));
+        // K0212: the folder tools of a document the host gave wait for the host's answers.
+        let result = if cx.update(|app| super::host_folder::handles(app, &call.name)) {
+            super::host_folder::call(cx, &call.name, &args).await
+        } else {
+            cx.update(|app| tools::call(app, window_id, &call.name, &args))
+        };
         let changed = edit_names.contains(&call.name) && result.is_ok();
         changes += usize::from(changed);
         applied += usize::from(changed);
         notes.push(if changed { super::tool_words::done(&call.name) } else { format("shell.ai.note.read", &[("what", &tools::summary(&call.name, &args))]) });
-        results[i] = Some(ChatMsg::tool_result(call, shown_to_ai(result)));
+        results[i] = Some(ChatMsg::tool_result(call, shown_to_ai(&call.name, result)));
     }
     if let (Some(from), true) = (from, changes > 1) {
         cx.update(|app| crate::live_access::merge_undo_since(app, window_id, from));

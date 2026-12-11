@@ -458,8 +458,10 @@ docx.context-menu.delete-column	Sütunu Sil
 docx.paragraph-panel.align-indent	Hizalama ve Girinti
 docx.cell-structure.merging-splitting-cells-can-t	Hücreleri birleştirme veya bölme bu belgede kaydedilemiyor: {error}
 docx.find.i-n	{i} / {n}
-docx.find.n-results	{n} sonuç
-docx.mod.n-characters	{n} karakter
+docx.find.n-results#one	{n} sonuç
+docx.find.n-results#other	{n} sonuç
+docx.mod.n-characters#one	{n} karakter
+docx.mod.n-characters#other	{n} karakter
 docx.style-panel.modify-style-name	Stili Değiştir: {name}
 docx.help-panels.heading-n	Başlık {n}
 docx.toolbar.toc-n	İçindekiler {n}
@@ -474,6 +476,19 @@ docx.toolbar.phonetic-guide	Okunuş Kılavuzu…
 docx.ruby-panel.phonetic-guide	Okunuş Kılavuzu
 docx.ruby-panel.ruby-text	Ruby metni
 docx.ruby-panel.remove-ruby	Ruby'yi sil
+docx.ruby-panel.unify	Kaydırma, boyut ve yazı tipini tüm belgeye uygula
+docx.ruby-panel.offset	Kaydırma
+docx.ruby-panel.font	Yazı tipi
+docx.ruby-panel.size	Boyut
+docx.ruby-panel.alignment	Hizalama
+docx.ruby-panel.align-center	Ortala
+docx.ruby-panel.align-distribute-1	Dağıtılmış 1
+docx.ruby-panel.align-distribute-2	Dağıtılmış 2
+docx.ruby-panel.align-left	Sola
+docx.ruby-panel.align-right	Sağa
+docx.ruby-panel.align-right-vertical	Sağ dikey
+docx.ruby-panel.split	Böl
+docx.ruby-panel.join	Birleştir
 docx.ruby-panel.select-text-add-phonetic-guide	Okunuş kılavuzu eklenecek metni seçin
 xlsx.table-to-range	Aralığa Dönüştür
 xlsx.conditional-menu	Koşullu Biçimlendirme
@@ -676,13 +691,6 @@ docx.picture.saturation.50	Doygunluk %50
 docx.picture.saturation.100	Doygunluk %100 (Normal)
 docx.picture.saturation.200	Doygunluk %200
 docx.picture.saturation.300	Doygunluk %300
-docx.picture.transparency	Resim Saydamlığı
-docx.picture.transparency.0	Saydamlık %0 (Opak)
-docx.picture.transparency.15	Saydamlık %15
-docx.picture.transparency.30	Saydamlık %30
-docx.picture.transparency.50	Saydamlık %50
-docx.picture.transparency.65	Saydamlık %65
-docx.picture.transparency.80	Saydamlık %80
 docx.picture.soft-edge	Yumuşak Kenarlar
 docx.picture.soft-edge.none	Yok
 docx.picture.soft-edge.1pt	1 nk
@@ -1162,7 +1170,8 @@ docx.merge-panel.there-no-recipient-list	Alıcı listesi yok
 docx.merge-panel.there-no-document	Belge yok
 docx.merge-panel.mail-merge	Yazışma Birleştirme
 docx.mail-merge	Yazışma Birleştirme…
-merge.done	{n} alıcı için sonuçlar kaydedildi
+merge.done#one	{n} alıcı için sonuçlar kaydedildi
+merge.done#other	{n} alıcı için sonuçlar kaydedildi
 docx.picture-panel.picture-corrections	Resim Düzeltmeleri
 docx.picture-panel.brightness-10-percent	Parlaklık −%10
 docx.picture-panel.brightness-plus-10-percent	Parlaklık +%10
@@ -1214,7 +1223,7 @@ _docx.moved-to-item-name-idx	{item_name} {idx} konumuna taşındı
 _docx.moved-to-bookmark-name	"{name}" yer imine taşındı
 _docx.picture-n	Resim {n}
 _docx.heading-level	Başlık {level}
-_docx.table-rows-rows-columns-columns	Tablo ({rows} satır × {columns} sütun)
+_docx.table-rows-rows-columns-columns	Tablo ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Birleştirilmiş Sonuç {n}
 _docx.style-st	Stil: {st}
@@ -1233,7 +1242,7 @@ _docx.form-item-2	Öğe 2
 _docx.form-item-3	Öğe 3
 _docx.heading-level-skipped-from-prev-to-curr-title	{prev} düzeyinden {curr} düzeyine geçilirken başlık düzeyi atlandı ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Belirsiz bağlantı metni ("{text}"). Bağlantının nereye gittiğini belirten bir metin kullanın.
-_docx.check-results-errors-errors-warnings-warnings-no	Denetim sonuçları: {errors} hata, {warnings} uyarı, {notices} ipucu
+_docx.check-results-errors-errors-warnings-warnings-no	Denetim sonuçları: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Simgeler
 _docx.no-index-entries-found	Dizin girdisi bulunamadı.
 _docx.hyphen	Kısa Çizgi
@@ -1281,7 +1290,8 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Değişiklikleri izleme k
 _docx.enter-a-field-code	Bir alan kodu girin.
 _docx.caption-text	Başlık metni
 _docx.caption-text-2	Başlık metni
-_docx.count-results	{count} sonuç
+_docx.count-results#one	{count} sonuç
+_docx.count-results#other	{count} sonuç
 _docx.in-line-with-text	Metinle Satır İçi
 _docx.tab-stop-position-pt	Sekme Durağı Konumu
 _docx.distribute-horizontally	Yatay Dağıt
@@ -1412,8 +1422,10 @@ docx.merge-panel.range-current	Geçerli Alıcı
 docx.merge-panel.range-from-to	Başlangıç - Bitiş
 docx.merge-panel.print-from	Başlangıç
 docx.merge-panel.print-to	Bitiş
-docx.merge.printed-count	{n} birleştirilmiş belge yazdırıldı
-docx.merge.exported-pdf-count	{n} birleştirilmiş belge PDF olarak dışa aktarıldı
+docx.merge.printed-count#one	{n} birleştirilmiş belge yazdırıldı
+docx.merge.printed-count#other	{n} birleştirilmiş belge yazdırıldı
+docx.merge.exported-pdf-count#one	{n} birleştirilmiş belge PDF olarak dışa aktarıldı
+docx.merge.exported-pdf-count#other	{n} birleştirilmiş belge PDF olarak dışa aktarıldı
 docx.merge.print-failed	Birleştirilmiş belgeler yazdırılamadı: {error}
 docx.merge.pdf-failed	Birleştirilmiş PDF dışa aktarılamadı: {error}
 docx.merge.printing	Birleştirilmiş belgeler işleniyor…
@@ -1470,7 +1482,8 @@ docx.compress.print-220-ppi	Yazdırma (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	E-posta (96 ppi)
 docx.compress.no-smaller	Hiçbir resim daha küçük yapılamaz
-docx.compress.compressed-n	{n} resim sıkıştırıldı ({before} KB → {after} KB)
+docx.compress.compressed-n#one	{n} resim sıkıştırıldı ({before} KB → {after} KB)
+docx.compress.compressed-n#other	{n} resim sıkıştırıldı ({before} KB → {after} KB)
 docx.options.image-quality	Resim Boyutu ve Kalitesi…
 docx.options.image-quality.heading	Resim Boyutu ve Kalitesi
 docx.options.image.do-not-compress	Dosyadaki resimleri sıkıştırma
@@ -1538,8 +1551,9 @@ docx.merge-panel.check-errors	Hataları Denetle
 docx.merge-panel.error-check.no-recipients	Alıcı listesi yüklenmedi.
 docx.merge-panel.error-check.no-fields	Belgede birleştirme alanı bulunamadı.
 docx.merge-panel.error-check.missing-fields	Alıcı listesinde bulunamayan alanlar: {fields}
-docx.merge-panel.error-check.empty-records	{count} boş kayıt bulundu.
-docx.merge-panel.error-check.passed	Yazışma birleştirme hatası bulunamadı ({count} kayıt, {field_count} alan).
+docx.merge-panel.error-check.empty-records#one	{count} boş kayıt bulundu.
+docx.merge-panel.error-check.empty-records#other	{count} boş kayıt bulundu.
+docx.merge-panel.error-check.passed	Yazışma birleştirme hatası bulunamadı ({count}, {field_count}).
 docx.picture.artistic-effects	Sanatsal Efektler
 docx.picture.artistic-effects.applied	Sanatsal efekt uygulandı.
 docx.picture.artistic-effects.none	Yok
@@ -1634,8 +1648,10 @@ docx.reference.insert-citation	Alıntı Ekle
 docx.reference.bibliography	Kaynakça
 docx.reference.bibliography.update	Kaynakçayı Güncelle
 docx.reference.citation.inserted	"{tag}" alıntısı eklendi.
-docx.reference.bibliography.inserted	Kaynakça eklendi ({count} girdi).
-docx.reference.bibliography.updated	Kaynakça güncellendi ({count} girdi).
+docx.reference.bibliography.inserted#one	Kaynakça eklendi ({count} girdi).
+docx.reference.bibliography.inserted#other	Kaynakça eklendi ({count} girdi).
+docx.reference.bibliography.updated#one	Kaynakça güncellendi ({count} girdi).
+docx.reference.bibliography.updated#other	Kaynakça güncellendi ({count} girdi).
 docx.reference.bibliography.heading	Kaynakça
 docx.reference.bibliography.no-citations	Geçerli belgede kaynak yok.
 docx.reference.citation.default-tag	Kaynak
@@ -1796,9 +1812,12 @@ _docx.company-value	Şirket: {value}
 _docx.last-modified-by-value	Son Değiştiren: {value}
 _docx.custom-properties-count	Özel Özellikler ({count})
 _docx.found-details	Bulunan: {details}
-_docx.count-comments-found	{count} açıklama bulundu
-_docx.count-revisions-found	{count} izlenen değişiklik bulundu
-_docx.count-headers-footers-found	{count} üst ve alt bilgi bulundu
+_docx.count-comments-found#one	{count} açıklama bulundu
+_docx.count-comments-found#other	{count} açıklama bulundu
+_docx.count-revisions-found#one	{count} izlenen değişiklik bulundu
+_docx.count-revisions-found#other	{count} izlenen değişiklik bulundu
+_docx.count-headers-footers-found#one	{count} üst ve alt bilgi bulundu
+_docx.count-headers-footers-found#other	{count} üst ve alt bilgi bulundu
 _docx.count-hidden-text-found	{count} gizli metin parçası bulundu
 _docx.items	öğe
 _docx.para-item	Paragraf {para}
@@ -1831,13 +1850,15 @@ docx.print-panel.nup.8	Sayfa başına 8 sayfa
 docx.print-panel.nup.16	Sayfa başına 16 sayfa
 docx.print-panel.page-border	Sayfa kenarlıklarını çiz
 docx.print-panel.section.options	Yazdırma Seçenekleri
-docx.print-panel.summary	{pages} / {total} sayfa ({copies} kopya)
+docx.print-panel.summary#one	{pages} / {total} sayfa ({copies})
+docx.print-panel.summary#other	{pages} / {total} sayfa ({copies})
 docx.print-panel.print	Yazdır
 docx.print-panel.no-pages-selected	Yazdırılacak sayfa seçilmedi.
 docx.print-panel.invalid-range-token	Geçersiz sayfa belirtimi: '{token}'
 docx.print-panel.section-not-found	Belirtilen bölüm bulunamadı: '{section}'
 docx.print-panel.page-in-section-not-found	{section} bölümünde {page} numaralı sayfa bulunamadı
-docx.print-panel.page-out-of-range	Belirtilen {page} numaralı sayfa aralık dışında (toplam {total} sayfa)
+docx.print-panel.page-out-of-range#one	Belirtilen {page} numaralı sayfa aralık dışında (toplam {total} sayfa)
+docx.print-panel.page-out-of-range#other	Belirtilen {page} numaralı sayfa aralık dışında (toplam {total} sayfa)
 docx.reference.source-manager	Kaynak Yöneticisi…
 docx.source-manager.title	Kaynak Yöneticisi
 docx.source-manager.master-list	Ana Liste
@@ -2016,19 +2037,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	Tema Renklerini ve Yazı Tiplerini Düzenle…
 docx.design.themes.applied	"{name}" teması uygulandı
 docx.design.theme-colors	Renkler
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	Gri Tonlama
-docx.design.theme-colors.blue_warm	Mavi Sıcak
-docx.design.theme-colors.blue	Mavi
-docx.design.theme-colors.blue_green	Mavi Yeşil
-docx.design.theme-colors.green	Yeşil
-docx.design.theme-colors.orange	Turuncu
-docx.design.theme-colors.red_orange	Kırmızı Turuncu
-docx.design.theme-colors.violet	Mor
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	Renkleri Özelleştir…
 docx.design.theme-colors.applied	"{name}" teması renkleri uygulandı
 docx.design.theme-colors.custom-applied	Özel tema renkleri ve yazı tipleri uygulandı
@@ -2084,7 +2092,8 @@ docx.ink.erase-all	Tüm Mürekkebi Sil
 docx.ink.status.drawn	Mürekkep çizgisi eklendi
 docx.ink.status.converted-shape	Mürekkep şekle dönüştürüldü
 docx.ink.status.erased	Mürekkep silindi
-docx.ink.status.selected-count	{count} mürekkep çizgisi seçildi
+docx.ink.status.selected-count#one	{count} mürekkep çizgisi seçildi
+docx.ink.status.selected-count#other	{count} mürekkep çizgisi seçildi
 docx.ink.status.gesture-delete	Jest: Üstü çizilerek metin silindi
 docx.ink.status.gesture-select	Jest: Daire çizilerek metin seçildi
 docx.ink.status.gesture-highlight	Jest: Metin vurgulandı
@@ -2173,7 +2182,8 @@ docx.source-manager.saved-current	"{tag}" geçerli belgeye kaydedildi.
 docx.source-manager.citation-inserted	"{tag}" alıntısı eklendi.
 docx.list-style.default-name	Özel Liste
 docx.print-panel.range.no-selection	seçim yok
-docx.print-panel.pages-of-total	/ {total} sayfa
+docx.print-panel.pages-of-total#one	/ {total} sayfa
+docx.print-panel.pages-of-total#other	/ {total} sayfa
 docx.template.parse-error	Ayrıştırma hatası: {error}
 docx.template.no-word-data	Şablonda Word belge verisi yok.
 docx.template.no-document	Açık belge yok.
@@ -2211,7 +2221,8 @@ merge.flow.formats	Biçimler: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Alıcı listesi + bu belge → kişiselleştirilmiş mektuplar
 merge.flow.edit-recipients	Alıcıları düzenle…
 merge.flow.count	{n} seçili / {total} toplam
-merge.flow.target-count	{n} alıcı seçili
+merge.flow.target-count#one	{n} alıcı seçili
+merge.flow.target-count#other	{n} alıcı seçili
 merge.flow.new-list	Alıcı listesi oluştur…
 merge.flow.name	Ad
 merge.flow.company	Şirket
@@ -2267,13 +2278,15 @@ merge.flow.filter-value	Eşleşecek değer
 merge.review.fields-list	Eklenecek birleştirme alanları
 merge.review.row-number	Alıcı {n}
 merge.review.no-issues	Birleştirme alanı sorunu bulunamadı.
-merge.review.issue-count	{n} öğe gözden geçirilmeli
+merge.review.issue-count#one	{n} öğe gözden geçirilmeli
+merge.review.issue-count#other	{n} öğe gözden geçirilmeli
 merge.review.empty-field	{name}: {field} boş
 merge.review.missing-field	"{field}" alanı alıcı listesinde yok
 merge.review.more-issues	Hâlâ boş alanlar var. Alıcı listesini gözden geçirin.
 merge.review.continue-empty	Boş alanlarla çıktı al
 merge.review.fix-missing	Belgeyi incelemek ve alanı veya alıcı listesini düzeltmek için bir öğe seçin.
-merge.review.actual-output	Bu çıktı: {n} alıcı
+merge.review.actual-output#one	Bu çıktı: {n} alıcı
+merge.review.actual-output#other	Bu çıktı: {n} alıcı
 merge.review.more-recipients	ve {n} tane daha
 merge.review.invalid-range	Seçili alıcı listesi içinde geçerli bir başlangıç ve bitiş konumu girin.
 merge.review.output-range	Çıktı alınacak alıcılar (hedef listedeki konumlar)
@@ -2371,7 +2384,12 @@ docx.view.marks.optional-hyphens	İsteğe bağlı kısa çizgiler
 docx.view.marks.anchors	Nesne çapaları
 docx.page-setup.tab-other	Düzen
 docx.page-setup.columns	Sütunlar
-docx.page-setup.columns-unit	sütun
+docx.page-setup.columns-n#one	{n} sütun
+docx.page-setup.columns-n#other	{n} sütun
+docx.page-setup.chars-unit#one	karakter
+docx.page-setup.chars-unit#other	karakter
+docx.page-setup.lines-unit#one	satır
+docx.page-setup.lines-unit#other	satır
 docx.page-setup.grid-spec	Izgara
 docx.page-setup.grid-default	Izgara yok
 docx.page-setup.grid-lines	Yalnızca satır ızgarası belirtin
@@ -2408,10 +2426,28 @@ docx.style-panel.theme-body-latin	+Gövde
 docx.style-panel.theme-heading-latin	+Başlıklar
 docx.style-panel.theme-body-east-asian	+Gövde Asya
 docx.style-panel.theme-heading-east-asian	+Başlıklar Asya
-docx.odt-unkept.headers	üst bilgi ve alt bilgiler
-docx.odt-unkept.notes	dipnotlar ve son notlar
-docx.odt-unkept.comments	açıklamalar
 docx.odt-unkept.shapes	şekiller ve metin kutuları
-docx.odt-unkept.layout	sayfa yapısı, paragraf girintileri ve aralıkları, numaralandırma, tablo kenarlıkları ve genişlikleri
-docx.odt-unkept.controls	form ve içerik denetimleri (onay kutuları, açılır listeler vb.; gösterdikleri metin olarak kalır)
-docx.odt-unkept.table-styles	tablo stilleri (başlık satırlarının ve bantların biçimi; tablolar görünümünü korur)
+docx.odt-unkept.row-lines	tablo satırlarının içine çizilen çizgiler (Ichitaro belgelerinden)
+docx.odt-unkept.format-changes	paragraf, tablo ve sayfa biçimindeki izlenen değişiklikler
+docx.print.comment-balloon	Yorum Yapıldı [{mark}]:
+docx.show-borders-and-shading	Kenarlıklar ve Gölgelendirme…
+docx.borders-shading.title	Kenarlıklar ve Gölgelendirme
+docx.borders-shading.setting	Ayar
+docx.borders-shading.box	Kutu
+docx.borders-shading.all	Tümü
+docx.borders-shading.grid	Kılavuz
+docx.borders-shading.custom	Özel
+docx.borders-shading.edges	Kenarlıklar
+docx.borders-shading.inside-horizontal	İç Yatay Kenarlık
+docx.borders-shading.inside-vertical	İç Dikey Kenarlık
+docx.borders-shading.style	Stil
+docx.borders-shading.width	Genişlik
+docx.borders-shading.color	Renk
+docx.borders-shading.shading	Dolgu
+docx.borders-shading.no-color	Renk Yok
+docx.borders-shading.apply-to	Uygulama yeri
+docx.borders-shading.cell	Hücre
+docx.borders-shading.table	Tablo
+docx.borders-shading.paragraph	Paragraf
+docx.ruby-panel.help-mouse	Önizlemede ana metni seçin ve sağ tıklayarak birleştirin. Kırmızı dikey çizgi görünürken sağ tıklayarak bölebilirsiniz.
+docx.ruby-panel.help-touch	Önizlemede ana metni seçin ve uzun basarak birleştirin. Kırmızı dikey çizgi görünürken uzun basarak bölebilirsiniz.

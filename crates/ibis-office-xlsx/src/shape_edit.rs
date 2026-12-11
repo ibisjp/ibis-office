@@ -24,11 +24,7 @@ pub(crate) fn sheet_text_style() -> TextStyle {
 
 /// The size of a shape put by a click, and of a text box (EMU): Excel's usual ones for a click are about this.
 pub(crate) const SHEET_SHAPE_SIZE: (i64, i64) = (crate::shell::shape_items::CLICK_SHAPE_SIZE, crate::shell::shape_items::CLICK_SHAPE_SIZE);
-/// The length a line or a connector put by a click has (not measured: the size of a shape put by a click is).
-pub(crate) const SHEET_LINE_LENGTH: i64 = 2_000_000;
 pub(crate) const SHEET_TEXT_BOX_SIZE: (i64, i64) = (2_000_000, 1_000_000);
-/// The height an elbow or curved connector put by a click bends in (EMU).
-const SHEET_CONNECTOR_BEND_HEIGHT: i64 = 1_000_000;
 
 #[ibis_office_macros::editor_ext(ShapeEdit)]
 impl BaseEditor {
@@ -78,15 +74,16 @@ impl BaseEditor {
                 self.insert_sheet_shape_in(preset, frame, cx);
             }
             Tool::TextBox => {
-                let frame = if dragged { crate::shell::interaction::drawn_frame(a, b, false) } else { EmuRect::new(a.x, a.y, SHEET_TEXT_BOX_SIZE.0, SHEET_TEXT_BOX_SIZE.1) };
-                self.insert_sheet_textbox_in(frame, window, cx);
+                // A click puts an empty box that fits itself to its text (Excel's: 14.55 x 20.83 pt at 11 pt); a drag, the box dragged out.
+                let frame = if dragged { crate::shell::interaction::drawn_frame(a, b, false) } else { EmuRect::new(a.x, a.y, 0, 0) };
+                self.insert_sheet_textbox_in(frame, !dragged, window, cx);
             }
             Tool::Line { kind, arrow } => {
                 let (frame, flip_h, flip_v) = if dragged {
                     crate::shell::interaction::line_frame(a, b, event.modifiers.shift && kind == crate::shell::shape_items::LineKind::Straight)
                 } else {
-                    let height = if kind == crate::shell::shape_items::LineKind::Straight { 0 } else { SHEET_CONNECTOR_BEND_HEIGHT };
-                    (EmuRect::new(a.x, a.y, SHEET_LINE_LENGTH, height), false, false)
+                    // A click: the line of the three screens' click (`shape_items::click_line_end`).
+                    crate::shell::interaction::line_frame(a, crate::shell::shape_items::click_line_end(a), false)
                 };
                 self.insert_sheet_connector_in(frame, flip_h, flip_v, kind, arrow, cx);
             }
@@ -99,16 +96,25 @@ impl BaseEditor {
     /// Insert a text box on the worksheet at the current selection.
     pub fn insert_sheet_textbox(&mut self, window: &mut Window, cx: &mut Context<Self>) -> ShapeId {
         let (x, y) = self.sheet_insertion_origin();
-        self.insert_sheet_textbox_in(EmuRect::new(x, y, SHEET_TEXT_BOX_SIZE.0, SHEET_TEXT_BOX_SIZE.1), window, cx)
+        self.insert_sheet_textbox_in(EmuRect::new(x, y, SHEET_TEXT_BOX_SIZE.0, SHEET_TEXT_BOX_SIZE.1), false, window, cx)
     }
 
-    /// Insert a text box on the worksheet in `frame`.
-    pub(crate) fn insert_sheet_textbox_in(&mut self, frame: EmuRect, window: &mut Window, cx: &mut Context<Self>) -> ShapeId {
+    /// Insert a text box on the worksheet in `frame`; `fitting`: not wrapped and fitting itself to its text, `frame` only where it starts (its size is the text's).
+    pub(crate) fn insert_sheet_textbox_in(&mut self, mut frame: EmuRect, fitting: bool, window: &mut Window, cx: &mut Context<Self>) -> ShapeId {
         let id = self.document.ids().new_shape_id();
         let slide = self.current_slide;
         let index = self.slide().shapes.len();
         // A new text box has a pale yellow fill and a thin black outline (0.75 pt).
-        let body = TextBody::plain("", sheet_text_style());
+        // The text of the box is in the workbook's Normal font (Excel's: Calibri 11 for the default file, the line then the typeface's own, `sheet_line_em`).
+        let mut style = sheet_text_style();
+        style.font = Some(crate::row_fit::normal_font(self.presentation()).0.into());
+        let mut body = TextBody::plain("", style);
+        body.sheet_lines = true;
+        if fitting {
+            body.wrap = false;
+            body.autofit = ibis_doc_model::TextAutofit::ResizeShape;
+            frame = self.click_text_box_frame(&body, ibis_doc_model::EmuPoint::new(frame.x, frame.y));
+        }
         let mut auto = ibis_doc_model::AutoShape::text_box(Fill::Solid(Color::opaque(ibis_doc_model::Rgb(NEW_TEXT_BOX_FILL))), body);
         auto.stroke = Some(Stroke::solid(Color::BLACK, NEW_TEXT_BOX_LINE_WIDTH));
         let shape = Shape::new(id, frame, ShapeKind::Auto(auto));
@@ -655,10 +661,22 @@ impl BaseEditor {
                 format.strike = Some(if !cur_strike { Strike::Single } else { Strike::None });
             }
             StyleChange::FontSize(s) => format.font_size = Some(*s),
-            StyleChange::Font(f) => format.font = Some(f.clone()),
+            // A shape's text has both scripts' typefaces: a picked one goes to its slots as on slides (GitHub issue #387).
+            StyleChange::Font(Some(f)) => {
+                let east_asian = self.resources.is_east_asian_code_page_typeface(f);
+                let picked = ibis_doc_model::CharacterFormat::picked_typeface(f, east_asian);
+                format.script_fonts = picked.script_fonts;
+                format.latin_font = picked.latin_font;
+            }
+            StyleChange::Font(None) => format.font = Some(None),
             StyleChange::Color(c) | StyleChange::ColorTheme(c, _) => format.color = Some(*c),
             _ => return false,
         }
+        // The typeface a whole shape takes as its text's own (`TextStyle::font`, the Latin slot): a picked typeface goes to the slots (#387), and its Latin
+        // one is the body's too, so a shape formatted as a whole (no text selected) has it (#152).
+        let body_font = format.font.clone().or_else(|| {
+            format.latin_font.clone().or_else(|| format.script_fonts.as_ref().and_then(|(latin, _)| latin.clone())).map(Some)
+        });
         let mut commands = Vec::new();
         for (shape_id, range) in targets {
             let (from, to) = (range.start, range.end);
@@ -676,7 +694,7 @@ impl BaseEditor {
                 if let Some(s) = format.font_size {
                     style.font_size = s;
                 }
-                if let Some(f) = format.font.clone() {
+                if let Some(f) = body_font.clone() {
                     style.font = f;
                 }
                 if let Some(c) = format.color {
@@ -699,7 +717,7 @@ impl BaseEditor {
                 if let Some(s) = format.font_size {
                     style.font_size = s;
                 }
-                if let Some(ref f) = format.font {
+                if let Some(ref f) = body_font {
                     style.font = f.clone();
                 }
                 if let Some(c) = format.color {
@@ -888,7 +906,7 @@ impl BaseEditor {
         let id = self.document.ids().new_shape_id();
         let slide = self.current_slide;
         let index = self.slide().shapes.len();
-        let shape = crate::shell::shape_items::new_shape(id, preset, frame);
+        let shape = crate::shell::shape_items::new_shape(id, preset, frame, &crate::shell::format::theme_ten(self));
         self.run_sheet(vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }], cx);
         self.set_selection(vec![id]);
         cx.notify();
@@ -962,12 +980,7 @@ impl BaseEditor {
         self.commit_cell_edit(cx);
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions {
-                files: true,
-                directories: false, extensions: Vec::new(),
-                multiple: false,
-                prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()),
-            });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("_shell.insert").to_string().into()), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -1053,13 +1066,7 @@ impl BaseEditor {
         let (col, row) = self.current_cell().unwrap_or((0, 0));
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions {
-                files: true,
-                directories: false,
-                extensions: Vec::new(),
-                multiple: true,
-                prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()),
-            });
+            let picked = self.pick_image_paths(true, Some(crate::shell::i18n::text("_shell.insert").to_string().into()), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let mut items = Vec::new();
@@ -1592,6 +1599,7 @@ impl BaseEditor {
                         soft_edge: None,
                         reflection: None,
                         bevel: None,
+                        text_box: false,
                     };
                     commands.push(Command::SetShapeKind { slide, shape: id, kind: Box::new(ShapeKind::Auto(auto)) });
                 }
@@ -1777,7 +1785,7 @@ impl BaseEditor {
         style.bold = preset.bold;
 
         let shadow = preset.shadow.map(|(dir, dist, blur)| Shadow {
-            color: Color { rgb: ibis_doc_model::Rgb(0), alpha: 102, theme: None },
+            color: Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None },
             blur,
             distance: dist,
             direction: dir,
@@ -1933,7 +1941,7 @@ impl BaseEditor {
         } else {
             let before_kb = before / 1024;
             let after_kb = after / 1024;
-            crate::shell::i18n::format("pptx.compress.compressed-n-picture-s-before", &[
+            crate::shell::i18n::plural("pptx.compress.compressed-n-picture-s-before", Some(count as u64), &[
                 ("n", &count),
                 ("before", &before_kb),
                 ("after", &after_kb),

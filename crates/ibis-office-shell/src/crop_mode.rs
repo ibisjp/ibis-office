@@ -116,12 +116,13 @@ pub(crate) fn recropped_frame(frame: EmuRect, rotation: i32, flip_h: bool, flip_
     Some(EmuRect { x: (cx - kept.width as f64 / 2.).round() as i64, y: (cy - kept.height as f64 / 2.).round() as i64, width: kept.width, height: kept.height })
 }
 
-/// The crop after a drag of `(dx, dy)` EMU from `from`: a handle moves the sides it is on (never to cut a side away or
-/// to add space); no handle moves the picture under the frame (the crop shifts from one side to the opposite one).
+/// The crop after a drag of `(dx, dy)` EMU from `from`: a handle moves the sides it is on (never to cut a side away; dragged
+/// out past the picture's edge, it adds a transparent margin, a negative crop, as PowerPoint's does: K0119 T15b); no handle
+/// moves the picture under the frame (the crop shifts from one side to the opposite one).
 pub(crate) fn dragged(full: EmuRect, from: Crop, handle: Option<ResizeHandle>, dx: f64, dy: f64) -> Crop {
     let (fx, fy) = (dx / full.width.max(1) as f64 * WHOLE, dy / full.height.max(1) as f64 * WHOLE);
     let (l, t, r, b) = (f64::from(from.left), f64::from(from.top), f64::from(from.right), f64::from(from.bottom));
-    let clamp_side = |value: f64, other: f64| value.clamp(0., (WHOLE - MIN_KEPT - other).max(0.));
+    let clamp_side = |value: f64, other: f64| value.min(WHOLE - MIN_KEPT - other);
     let round = |v: f64| v.round() as i32;
     match handle {
         Some(h) => {
@@ -328,19 +329,14 @@ fn crop_overlay(full: EmuRect, crop: Crop, scale: f32, image: &dyn Fn() -> AnyEl
     let dimmed = div().absolute().left(at(full.x)).top(at(full.y)).w(at(full.width)).h(at(full.height)).bg(rgb(0xffffff))
         .child(div().absolute().size_full().opacity(0.4).child(div().absolute().left(at(-full.x)).top(at(-full.y)).child(image())));
     let window = div().id("crop-mode-picture").absolute().left(at(kept.x)).top(at(kept.y)).w(at(kept.width)).h(at(kept.height)).overflow_hidden().bg(rgb(0xffffff))
-        .cursor(CursorStyle::OpenHand)
+        .cursor(crate::cursor_place::CursorPlace::CropPan.cursor())
         .on_mouse_down(MouseButton::Left, cx.listener(|e, event: &MouseDownEvent, _, cx| e.crop_down(None, event, cx)))
         .child(div().absolute().left(at(-kept.x)).top(at(-kept.y)).child(image()));
     let frame = div().absolute().left(at(kept.x)).top(at(kept.y)).w(at(kept.width)).h(at(kept.height)).border_1().border_color(rgb(0x000000));
     let handles = ResizeHandle::ALL.map(|handle| {
         let (ax, ay) = handle.anchor();
         let (cx_, cy_) = (kept.x as f32 + kept.width as f32 * ax as f32 / 2., kept.y as f32 + kept.height as f32 * ay as f32 / 2.);
-        let cursor = match handle {
-            ResizeHandle::TopLeft | ResizeHandle::BottomRight => CursorStyle::ResizeUpLeftDownRight,
-            ResizeHandle::TopRight | ResizeHandle::BottomLeft => CursorStyle::ResizeUpRightDownLeft,
-            ResizeHandle::Top | ResizeHandle::Bottom => CursorStyle::ResizeUpDown,
-            _ => CursorStyle::ResizeLeftRight,
-        };
+        let cursor = crate::cursor_place::CursorPlace::CropSize(crate::cursor_place::Sizing::of_handle(handle)).cursor();
         // Black, thick on the corners (an L) and on the edges (a bar), as in Office's crop handles.
         let (w, h) = match handle {
             ResizeHandle::Top | ResizeHandle::Bottom => (HANDLE * 2., HANDLE / 2.),
@@ -380,8 +376,8 @@ mod tests {
         assert_eq!(dragged(full, Crop::default(), Some(ResizeHandle::Left), 100_000., 0.), Crop { left: 10_000, ..Default::default() });
         // The bottom-right corner 250 000 left and 50 000 up: 25 % off the right and 10 % off the bottom.
         assert_eq!(dragged(full, Crop::default(), Some(ResizeHandle::BottomRight), -250_000., -50_000.), Crop { right: 25_000, bottom: 10_000, ..Default::default() });
-        // Beyond the edge: nothing added; past the opposite side: 1 % stays.
-        assert_eq!(dragged(full, Crop::default(), Some(ResizeHandle::Left), -90_000., 0.), Crop::default());
+        // Beyond the edge: a margin added (a negative crop, 9 % of the width); past the opposite side: 1 % stays.
+        assert_eq!(dragged(full, Crop::default(), Some(ResizeHandle::Left), -90_000., 0.), Crop { left: -9_000, ..Default::default() });
         let far = dragged(full, Crop { right: 50_000, ..Default::default() }, Some(ResizeHandle::Left), 9_000_000., 0.);
         assert_eq!(far, Crop { left: 49_000, right: 50_000, ..Default::default() });
     }

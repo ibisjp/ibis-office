@@ -84,17 +84,17 @@ pub struct GradientPanel {
     pub pattern:Option<String>,
     pub focus:[Entity<InputState>;4],
     slider: crate::chrome::gradient_slider::GradientSliderState,
-    /// The opacity slider of each stop (the same index as `stops`); it writes the stop's opacity field.
+    /// The transparency slider of each stop (the same index as `stops`); it writes the stop's transparency field.
     pub(crate) alphas:Vec<Entity<SliderState>>,
     _subscriptions:Vec<Subscription>,
     selected_stop: usize,
     target:Target,
     error:Option<SharedString>,
 }
-/// The opacity slider (0 to 100 %) of a row: a drag (or a typed number) writes the row's opacity field.
+/// The transparency slider (0 to 100 %, 0 opaque) of a row: a drag (or a typed number) writes the row's transparency field.
 pub(super) fn alpha_slider(field:&Entity<InputState>,window:&mut Window,cx:&mut Context<BaseEditor>,subscriptions:&mut Vec<Subscription>)->Entity<SliderState> {
-    // An empty field (a mixed opacity of several shapes) starts the slider at its minimum; `ValueSlider::mixed` draws it blank.
-    let text=field.read(cx).value();let percent=if text.trim().is_empty() {0.} else {text.trim().parse::<f32>().unwrap_or(100.).clamp(0.,100.)};
+    // An empty field (a mixed value of several shapes) starts the slider at its minimum; `ValueSlider::mixed` draws it blank.
+    let text=field.read(cx).value();let percent=if text.trim().is_empty() {0.} else {text.trim().parse::<f32>().unwrap_or(0.).clamp(0.,100.)};
     let slider=cx.new(|_|SliderState::new().min(0.).max(100.).step(1.).default_value(percent));
     let field=field.clone();
     subscriptions.push(cx.subscribe_in(&slider,window,move|_,_,event:&SliderEvent,w,cx|{
@@ -110,17 +110,18 @@ fn static_id(prefix:&str,index:usize)->&'static str {
     thread_local!{static IDS:std::cell::RefCell<std::collections::HashMap<(String,usize),&'static str>>=Default::default();}
     IDS.with(|ids|*ids.borrow_mut().entry((prefix.into(),index)).or_insert_with(||Box::leak(format!("{prefix}-{index}").into_boxed_str())))
 }
-/// A colour from a code field and an opacity field (the gradient panel's stops; they show one value each, no mixed state).
-fn color(rgb_field:&Entity<InputState>,opacity_field:&Entity<InputState>,cx:&App)->Option<Color> {
+/// A colour from a code field and a transparency field (the gradient panel's stops; they show one value each, no mixed state). The transparency is
+/// PowerPoint's 「透明度」 of a stop (0 opaque), through `ibis_doc_model::transparency` as every other transparency field (GitHub issue #365).
+fn color(rgb_field:&Entity<InputState>,transparency_field:&Entity<InputState>,cx:&App)->Option<Color> {
     let text=rgb_field.read(cx).value();let hex=text.trim().trim_start_matches('#');
     if hex.len()!=6 || !hex.bytes().all(|c|c.is_ascii_hexdigit()) {return None;}
-    let rgb=Rgb(u32::from_str_radix(hex,16).ok()?);let opacity:f64=opacity_field.read(cx).value().trim().parse().ok()?;
-    if !opacity.is_finite() || !(0. ..=100.).contains(&opacity) {return None;}
-    Some(Color {rgb,alpha:(opacity*255./100.).round() as u8, theme: None })
+    let rgb=Rgb(u32::from_str_radix(hex,16).ok()?);
+    let alpha=ibis_doc_model::transparency::alpha_of_exact_text(&transparency_field.read(cx).value())?;
+    Some(Color {rgb,alpha, theme: None })
 }
 
 fn row(stop:GradientStop,window:&mut Window,cx:&mut Context<BaseEditor>)->Row {
-    [format!("{:.3}",stop.position as f64/1000.),format!("{:06X}",stop.color.rgb.0),format!("{:.8}",stop.color.alpha as f64*100./255.)].map(|v|cx.new(|cx|InputState::new(window,cx).default_value(v)))
+    [format!("{:.3}",stop.position as f64/1000.),format!("{:06X}",stop.color.rgb.0),ibis_doc_model::transparency::exact_text_of_alpha(stop.color.alpha)].map(|v|cx.new(|cx|InputState::new(window,cx).default_value(v)))
 }
 fn value(panel:&GradientPanel,cx:&App)->Option<Fill> {
     if let Some(preset)=&panel.pattern {
@@ -234,10 +235,10 @@ impl BaseEditor {
         if self.apply_pptx_commands_checked(commands,cx) {self.close_gradient_panel(window,cx);} else {if let Some(p)=self.shape_edit.gradient_panel.as_mut() {p.error=Some(crate::i18n::text("pptx.gradient-panel.fill-cannot-saved-selected-target").into());}cx.notify();}
     }
     pub fn close_gradient_panel(&mut self,window:&mut Window,cx:&mut Context<Self>) {
-        if self.uses_shape_edit() { with_format!(self, panel_closed(self, crate::shape_state::ShapePanel::Gradient)); self.shape_edit.gradient_panel=None; }self.focus_handle.focus(window,cx);cx.notify();
+        if self.uses_shape_edit() { with_format!(self, panel_closed(self, crate::shape_state::ShapePanel::Gradient)); self.shape_edit.gradient_panel=None; }self.close_dialog(window,cx);
     }
     pub fn pptx_gradient_panel(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
-        let p=self.shape_edit.gradient_panel.as_ref()?;let angle=p.angle.clone();let stops=p.stops.clone();let p_alphas=p.alphas.clone();let error=p.error.clone();let path=p.path;let pattern=p.pattern.clone();let focus=p.focus.clone();let kind=if pattern.is_some() {crate::i18n::text("pptx.chrome.pattern")} else if path.is_some() {crate::i18n::text("pptx.gradient-panel.path-gradient")} else {crate::i18n::text("pptx.gradient-panel.linear-gradient")};let title=match &p.target {Target::Background {..}=>crate::i18n::format("_pptx.kind-background", &[("kind", &kind)]),Target::Shapes {shapes,..}=>crate::i18n::format("_pptx.kind-count-shapes", &[("kind", &kind), ("count", &shapes.len())])};
+        let p=self.shape_edit.gradient_panel.as_ref()?;let angle=p.angle.clone();let stops=p.stops.clone();let p_alphas=p.alphas.clone();let error=p.error.clone();let path=p.path;let pattern=p.pattern.clone();let focus=p.focus.clone();let kind=if pattern.is_some() {crate::i18n::text("pptx.chrome.pattern")} else if path.is_some() {crate::i18n::text("pptx.gradient-panel.path-gradient")} else {crate::i18n::text("pptx.gradient-panel.linear-gradient")};let title=match &p.target {Target::Background {..}=>crate::i18n::format("_pptx.kind-background", &[("kind", &kind)]),Target::Shapes {shapes,..}=>crate::i18n::plural("_pptx.kind-count-shapes", Some(shapes.len() as u64), &[("kind", &kind), ("count", &shapes.len())])};
         let mut body=v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         let stops_rgb:Vec<String>=stops.iter().map(|f|f[1].read(cx).value().to_string()).collect();
         if pattern.is_none() {
@@ -252,7 +253,7 @@ impl BaseEditor {
                     let old = e.shape_edit.gradient_panel.as_ref().map(|p| p.stops.clone()).unwrap_or_default();
                     let fields = points.into_iter().enumerate().map(|(i, point)| {
                         if let Some(fields) = old.get(i) {
-                            let values = [format!("{:.3}", point.position as f64 / 1000.), format!("{:06X}", point.color.rgb.0), format!("{:.8}", point.color.alpha as f64 * 100. / 255.)];
+                            let values = [format!("{:.3}", point.position as f64 / 1000.), format!("{:06X}", point.color.rgb.0), ibis_doc_model::transparency::exact_text_of_alpha(point.color.alpha)];
                             for (field, value) in fields.iter().zip(values) {if field.read(cx).value().as_str() != value {field.update(cx, |f, cx| f.set_value(value, w, cx));}}
                             fields.clone()
                         } else {row(point, w, cx)}
@@ -284,7 +285,7 @@ impl BaseEditor {
         let alphas=p_alphas;
         // A colour is chosen with the shared colour field (swatch dropdown + code), an opacity with the shared slider (value at its left).
         let colour_row=|id:&'static str,input:&Entity<InputState>,cx:&Context<BaseEditor>|crate::chrome::color_row(crate::i18n::text("pptx.gradient-panel.color-rgb-rrggbb"),crate::chrome::panel_color_field(id,input,cx));
-        let opacity_row=|id:&'static str,slider:Option<&Entity<SliderState>>,cx:&Context<BaseEditor>|slider.map(|s|crate::chrome::slider_row(crate::i18n::text("pptx.gradient-panel.intensity-percent"),crate::chrome::slider(id,s).value(cx).unit("%")));
+        let opacity_row=|id:&'static str,slider:Option<&Entity<SliderState>>,cx:&Context<BaseEditor>|slider.map(|s|crate::chrome::slider_row(crate::i18n::text("shape.gradient-stop-transparency"),crate::chrome::slider(id,s).value(cx).unit("%")));
         if pattern.is_some() {
             for (side,(label,fields)) in [crate::i18n::text("pptx.gradient-panel.foreground"),crate::i18n::text("_shell.background")].into_iter().zip(stops).enumerate() {
                 body=body.child(div().child(label))

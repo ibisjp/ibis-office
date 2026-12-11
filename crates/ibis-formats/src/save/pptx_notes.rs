@@ -15,6 +15,10 @@ use crate::save::unsupported;
 const REL_NOTES_SLIDE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide";
 const REL_NOTES_MASTER: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesMaster";
 const REL_SLIDE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide";
+const REL_SLIDE_MASTER: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster";
+const REL_THEME: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme";
+const CT_NOTES_MASTER: &str = "application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml";
+const CT_THEME: &str = "application/vnd.openxmlformats-officedocument.theme+xml";
 const CT_NOTES: &str = "application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml";
 
 /// The part a relationship of kind `kind` from `source` points at.
@@ -238,9 +242,44 @@ fn rewrite_notes(package: &mut Package, part: &str, notes: &str) -> Result<(), E
     Ok(())
 }
 
+/// The presentation's notes master, made when it has none (a presentation the AI assistant made, a new file): the part (`notes_master::notes_master_xml`, the same one a converted .ppt gets) with a copy of
+/// the first slide master's theme for its own, `notesMasterIdLst` after the slide masters, the relationship from the presentation and the content types.
+fn ensure_notes_master(package: &mut Package, presentation: &str) -> Result<String, Error> {
+    if let Some(master) = related(package, presentation, REL_NOTES_MASTER)? {
+        return Ok(master);
+    }
+    // The theme the notes master refers to: a copy of the first slide master's.
+    let slide_master = related(package, presentation, REL_SLIDE_MASTER)?.ok_or_else(|| unsupported("スライド マスターの無いファイルへのノートの追加"))?;
+    let theme = related(package, &slide_master, REL_THEME)?.ok_or_else(|| unsupported("テーマの無いスライド マスターのファイルへのノートの追加"))?;
+    let theme_copy = next_part_name(package, "ppt/theme/theme1.xml");
+    let bytes = package.read(&theme)?;
+    package.set_bytes(&theme_copy, bytes);
+    package.set_override(&theme_copy, CT_THEME)?;
+    // What the theme refers to (its pictures) stays: the copy is in the same folder, so the targets are the same.
+    for r in package.relationships(&theme)? {
+        package.add_relationship(&theme_copy, &r.kind, &r.target, r.external)?;
+    }
+    let part = next_part_name(package, "ppt/notesMasters/notesMaster1.xml");
+    let xml = crate::notes_master::notes_master_xml(None, None);
+    package.set_xml(&part, XmlDocument::parse(xml.as_bytes()).map_err(|e| Error::new(format!("ノートのマスターを作れません: {e}")))?);
+    package.set_override(&part, CT_NOTES_MASTER)?;
+    package.add_relationship(&part, REL_THEME, &relative(&part, &theme_copy), false)?;
+    let rid = package.add_relationship(presentation, REL_NOTES_MASTER, &relative(presentation, &part), false)?;
+    let doc = package.xml_mut(presentation)?;
+    let root = doc.root_element().ok_or_else(|| Error::new("プレゼンテーションが空です"))?;
+    if doc.child(root, "notesMasterIdLst").is_none() {
+        // After the slide masters, before the handout master and the slides.
+        let at = doc.children(root).iter().rposition(|&c| doc.is_element(c) && doc.local_name(c) == "sldMasterIdLst").map_or(0, |i| i + 1);
+        let x = Prefixes::at(doc, root);
+        let list = x.import(doc, &format!("<{p}notesMasterIdLst><{p}notesMasterId {r}id=\"{rid}\"/></{p}notesMasterIdLst>", p = x.p, r = x.r))?;
+        doc.insert(root, at, list);
+    }
+    Ok(part)
+}
+
 /// Make a notes page for slide `slide` holding `notes`.
 pub(crate) fn new_notes(package: &mut Package, presentation: &str, slide: &str, notes: &str) -> Result<(), Error> {
-    let master = related(package, presentation, REL_NOTES_MASTER)?.ok_or_else(|| unsupported("ノートのマスターの無いファイルへのノートの追加"))?;
+    let master = ensure_notes_master(package, presentation)?;
     let part = next_part_name(package, "ppt/notesSlides/notesSlide1.xml");
     let xml = format!(
         concat!(

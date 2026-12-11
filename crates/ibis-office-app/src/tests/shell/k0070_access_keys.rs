@@ -32,6 +32,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0070_t12_an_app_shortcut_with_alt_then_alt_released_does_not_enter_bar_mode", t12_shortcut_then_alt_release),
         ("shell::k0070_t13_esc_in_a_submenu_closes_one_level", t13_esc_closes_one_level),
         ("shell::k0070_t14_esc_on_a_menu_opened_from_bar_mode_goes_back_to_the_bar", t14_esc_back_to_the_bar),
+        ("shell::k0070_t15_alt_alone_then_a_letter_opens_its_menu_on_every_screen", t15_alt_then_letter),
+        ("shell::k0070_t16_in_bar_mode_a_letter_no_menu_has_is_not_typed", t16_unknown_letter_in_bar_mode),
     ]
 }
 
@@ -325,4 +327,80 @@ fn t14_esc_back_to_the_bar() {
     s.key("escape");
     assert!(s.with(|e, _| e.bar_keys.focus.is_none()), "the next Esc leaves the bar mode");
     assert!(open_index(&mut s).is_none());
+}
+
+/// A letter key with no modifier, as Windows delivers it (the key with its character).
+fn letter(s: &mut Scenario, letter: &str) {
+    s.key_stroke(Keystroke { modifiers: Modifiers::default(), key: letter.into(), key_char: Some(letter.into()) });
+}
+
+/// T15: Alt pressed and let go alone, then F (Alt up before F, as Windows' menu bar mode takes it: Notepad and Word open File) opens File on the
+/// document, spreadsheet, presentation and drawing screens; with the caret in the text no `f` is typed. Esc then gives the focus back to File, the next Esc
+/// leaves the bar mode. The bar's keys are one part for every screen (`bar_keys.rs`).
+fn t15_alt_then_letter() {
+    let _on = access_key::override_supported(true);
+    // One Scenario at a time (a second one waits for the first to be dropped).
+    for name in ["docx", "xlsx", "pptx", "vsdx"] {
+        let mut s = match FILES.iter().find(|(n, _)| *n == name) {
+            Some((_, file)) => Scenario::open(file),
+            None => {
+                let mut drawing = Scenario::start_view();
+                drawing.update(|e, window, cx| e.new_file(ibis_formats::Kind::Diagram, window, cx));
+                drawing.settle();
+                drawing
+            }
+        };
+        s.size(1600., 900.);
+        let typed = if name == "docx" {
+            let (id, _) = s.paragraph(2);
+            s.click_text(ibis_doc_model::FlowPos::new(id, 0));
+            Some(s.paragraph(2).1)
+        } else {
+            None
+        };
+        let file_ix = file_index(&mut s);
+        s.modifiers_changed(alt());
+        alt_release(&mut s);
+        assert_eq!(s.with(|e, _| e.bar_keys.focus), Some(file_ix), "{name}: Alt alone puts the focus on the bar");
+        letter(&mut s, "f");
+        assert_eq!(open_index(&mut s), Some(file_ix), "{name}: Alt, then F opens File");
+        if let Some(before) = typed {
+            assert_eq!(s.paragraph(2).1, before, "{name}: no `f` is typed into the text");
+        }
+        s.key("escape");
+        assert!(open_index(&mut s).is_none(), "{name}: Esc closes the menu");
+        assert_eq!(s.with(|e, _| e.bar_keys.focus), Some(file_ix), "{name}: and the focus goes back to File");
+        s.key("escape");
+        assert!(s.with(|e, _| e.bar_keys.focus.is_none()), "{name}: the next Esc leaves the bar mode");
+        let edit_ix = s.with(|e, _| e.bar_items().iter().position(|(m, _)| *m == BarMenu::Static(MenuId::Edit)).expect("the Edit menu is in the bar"));
+        s.modifiers_changed(alt());
+        alt_release(&mut s);
+        letter(&mut s, "E");
+        assert_eq!(open_index(&mut s), Some(edit_ix), "{name}: Alt, then Shift+E opens Edit too");
+        s.key("escape");
+        s.key("escape");
+    }
+}
+
+/// T16: in the bar mode a letter that no menu has opens nothing, is not typed into the text, and the bar keeps the focus (Windows beeps and stays).
+fn t16_unknown_letter_in_bar_mode() {
+    let _on = access_key::override_supported(true);
+    let mut s = Scenario::open(FILES[0].1);
+    s.size(1600., 900.);
+    let (id, _) = s.paragraph(2);
+    s.click_text(ibis_doc_model::FlowPos::new(id, 0));
+    let before = s.paragraph(2).1;
+    let used: Vec<char> = s.with(|e, _| e.bar_items().iter().filter_map(|(m, _)| m.display().key).collect());
+    let free = ('a'..='z').find(|c| !used.contains(c) && *c != 'd' && *c != 'j').expect("a letter no menu has");
+    s.modifiers_changed(alt());
+    alt_release(&mut s);
+    let at = s.with(|e, _| e.bar_keys.focus);
+    assert!(at.is_some(), "Alt alone puts the focus on the bar");
+    letter(&mut s, &free.to_string());
+    assert!(open_index(&mut s).is_none(), "{free}: no menu opens");
+    assert_eq!(s.with(|e, _| e.bar_keys.focus), at, "{free}: the bar keeps the focus");
+    assert_eq!(s.paragraph(2).1, before, "{free}: nothing is typed into the text");
+    s.key("escape");
+    s.type_text("c");
+    assert_eq!(s.paragraph(2).1, format!("c{before}"), "after Esc typing goes on in the document");
 }

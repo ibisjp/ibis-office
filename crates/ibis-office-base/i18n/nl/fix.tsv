@@ -44,16 +44,20 @@ fix.help-panels.start	Beginnen bij
 fix.dedupe-edit.select-all	Alles selecteren
 fix.validation.clear-all	Alles wissen
 fix.pivot.settings	Instellingen
-dedupe.done	{gone} dubbele waarden gevonden en verwijderd; {left} unieke waarden blijven over.
+dedupe.done#one	{gone} dubbele waarde gevonden en verwijderd; {left}
+dedupe.done#other	{gone} dubbele waarden gevonden en verwijderd; {left}
 dedupe.column-heading	Kolom {column} ({heading})
 dedupe.column	Kolom {column}
-text-columns.done	{rows} rijen gesplitst.
+text-columns.done#one	{rows} rij gesplitst.
+text-columns.done#other	{rows} rijen gesplitst.
 text-columns.source	Te splitsen cellen: {cells}
 text-columns.quote	Tekstkwalificatie: {quote}
 text-columns.format	Gegevensindeling van kolom: {format}
-goto-special.done	{count} cellen geselecteerd.
+goto-special.done#one	{count} cel geselecteerd.
+goto-special.done#other	{count} cellen geselecteerd.
 edit.refused	Dit kan niet ({error}).
-flash-fill.done	Snel invullen: {count} cellen ingevuld.
+flash-fill.done#one	Snel invullen: {count} cel ingevuld.
+flash-fill.done#other	Snel invullen: {count} cellen ingevuld.
 fix.misc.flash-fill-couldn-t-recognize	Snel invullen kon geen patroon herkennen. Typ een voorbeeld in de kolom en probeer het opnieuw.
 fix.validation.any-value	Willekeurige waarde
 fix.validation.whole-number	Geheel getal
@@ -548,7 +552,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Deze map bevat {count} bestand(en) die niet bij ibisOffice horen. De update verwijdert ze niet. Voor de zekerheid raden we aan ze naar een andere map te verplaatsen.
+fix.update.user-files#one	Deze map bevat {count} bestand dat niet bij ibisOffice hoort. De update verwijdert het niet. Voor de zekerheid raden we aan het naar een andere map te verplaatsen.
+fix.update.user-files#other	Deze map bevat {count} bestanden die niet bij ibisOffice horen. De update verwijdert ze niet. Voor de zekerheid raden we aan ze naar een andere map te verplaatsen.
 fix.update.manual	Er is een nieuwe versie {version} beschikbaar.
 fix.update.flatpak.detail	Haal op de downloadpagina het .flatpak-bestand voor uw systeem (x86_64 of aarch64) op en installeer het opnieuw met deze opdracht: {command}
 fix.update.source.detail	Werk de broncode bij en bouw deze opnieuw. Downloadpagina: {url}
@@ -575,7 +580,8 @@ docx.form-fill.export-csv	Schrijven als CSV
 docx.form-fill.export-json	Schrijven als JSON
 docx.form-fill.exported	Geschreven
 docx.form-fill.load-csv	CSV lezen
-docx.form-fill.csv-loaded	{count} rijen van de CSV gelezen; de eerste vult het formulier in.
+docx.form-fill.csv-loaded#one	{count} rij van de CSV gelezen; de eerste vult het formulier in.
+docx.form-fill.csv-loaded#other	{count} rijen van de CSV gelezen; de eerste vult het formulier in.
 docx.form-fill.csv-empty	De CSV bevat geen rijen.
 docx.form-fill.csv-native-only	Het lezen van een CSV is in de browserversie nog niet beschikbaar.
 docx.form-fill.prev	Vorige rij
@@ -584,11 +590,14 @@ docx.form-fill.write-documents	Ingevulde documenten schrijven
 docx.form-fill.write-needs-file	Sla het formulier eerst op; het bestand is de sjabloon voor de documenten.
 docx.form-fill.write-needs-csv	Lees eerst een CSV; elke rij levert één document op.
 docx.form-fill.write-definition	Kies de formulierdefinitie (JSON of YAML)
-docx.form-fill.write-done	{count} documenten (record-1.docx ...) naar de map geschreven.
+docx.form-fill.write-done#one	{count} document (record-1.docx ...) naar de map geschreven.
+docx.form-fill.write-done#other	{count} documenten (record-1.docx ...) naar de map geschreven.
 docx.form-fill.load-definition	Een formulierdefinitie lezen
 docx.form-fill.make-definition	Formulierdefinitie maken (elk veld als tekst)
-docx.form-fill.definition-loaded	De definitie van {count} velden gelezen (type, maxChars, indeling).
-docx.form-fill.too-long	{chars} tekens; de limiet is {max}.
+docx.form-fill.definition-loaded#one	De definitie van {count} veld gelezen (type, maxChars, indeling).
+docx.form-fill.definition-loaded#other	De definitie van {count} velden gelezen (type, maxChars, indeling).
+docx.form-fill.too-long#one	{chars} teken; de limiet is {max}.
+docx.form-fill.too-long#other	{chars} tekens; de limiet is {max}.
 docx.form-fill.not-number	Voer een getal in (cijfers en een decimaalpunt, geen komma's of eenheden).
 docx.form-fill.export-refused	Niet geschreven: corrigeer eerst deze velden: {fields}
 fix.update.log-none	Er is nog geen updatelogboek.

@@ -19,6 +19,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue104_t1_t4_t7_t9_the_preview_costs_no_more_than_the_normal_view", speed_against_normal),
         ("xlsx::issue104_t40_t41_the_number_size_is_the_same_for_pages_of_one_size_and_does_not_follow_the_scroll", number_size),
         ("xlsx::issue104_t43_the_page_breaks_are_where_excels_are", breaks_match_excel),
+        ("xlsx::issue104_t42_the_number_follows_its_pages_width", number_follows_page_width),
     ]
 }
 
@@ -256,20 +257,33 @@ fn breaks_match_excel() {
                 let mut found: Vec<u32> = starts.into_iter().filter_map(|st| offsets.iter().position(|o| origin + *o == st)).map(|i| i as u32 + 1).collect();
                 found.sort();
                 found.dedup();
-                found.retain(|c| *c > 1);
+                // The first page's start (row 1, or the print area's first row) is not a break.
+                if !found.is_empty() {
+                    found.remove(0);
+                }
                 found
             };
             (first(pages.1.iter().map(|p| p.x).collect(), &xs, frame.x), first(pages.1.iter().map(|p| p.y).collect(), &ys, frame.y))
         });
-        // Known: Excel lists a break one past the last used column when the last page ends exactly there (a4_colw: 5 columns a page, 20 columns); a Letter sheet breaks a row later here than
-        // Excel's (37 rows to the page, Excel 36: the Letter-on-A4 scale `LETTER_ON_A4`, not understood yet).
+        // Known: Excel lists a break one past the last used column when the last page ends exactly there (a4_colw: 5 columns a page, 20 columns).
         let vs: Vec<u32> = if name == "a4_colw" { vs.into_iter().filter(|c| *c <= 20).collect() } else { vs };
-        let hs = if name == "letter" { hx.clone() } else { hs };
         if vx != vs || hx != hs {
             wrong.push(format!("{name}: columns {vx:?} (Excel {vs:?}), rows {hx:?} (Excel {hs:?})"));
         }
     }
     assert!(wrong.is_empty(), "T43: the page breaks differ from Excel's:\n{}", wrong.join("\n"));
+}
+
+/// T42 (Excel, measured 2026-12-02): the number's size is 0.0702 of its page's width (its label is 0.28 of the width).
+fn number_follows_page_width() {
+    let mut s = big_book();
+    preview(&mut s);
+    s.render_frame();
+    let built = last_preview_built();
+    assert!(!built.numbers.is_empty());
+    for (w, _, size) in built.numbers {
+        assert!((size - (w as f32 * 0.0702).max(2.0)).abs() <= 0.06, "T42: a page {w} px wide has a number of {size} px");
+    }
 }
 
 /// R8: a change that moves the pages works them out again (a value past the used cells makes the range larger).

@@ -126,6 +126,7 @@ impl BaseEditor {
                     }
                 });
                 if changed {
+                    crate::frame_stats::count("bounds_changed");
                     window.on_next_frame(move |window, _| window.refresh());
                 }
             }))
@@ -218,6 +219,14 @@ impl BaseEditor {
             .when(with_format!(self, workspace_page_shadow()), |d| d.shadow_md())
             .child(slide_backdrop(slide, scale, &self.resources))
             .children(shapes)
+            .children(self.unselected_frames().into_iter().map(|(id, f, rotation, outline)| {
+                let bounds = Bounds::new(point(px(f.x as f32 * scale), px(f.y as f32 * scale)), gpui_kit::size(px(f.width as f32 * scale), px(f.height as f32 * scale)));
+                super::selection_handles::border_region(format!("workspace-hover-frame-{}", id.0), bounds, rotation, outline, cx.listener(move |e, event: &MouseDownEvent, w, cx| {
+                    let mut event = event.clone();
+                    event.click_count = 1;
+                    e.on_shape_down(id, &event, w, cx);
+                }))
+            }))
             .when_some(self.render_selection(scale, cx), |d, sel| d.child(sel))
             .when_some(self.creation_rect().map(|rect| self.mirror_frame(rect)), |d, rect| {
                 let (x0, y0, x1, y1) = (rect.x as f32 * scale, rect.y as f32 * scale, rect.right() as f32 * scale, rect.bottom() as f32 * scale);
@@ -241,7 +250,7 @@ impl BaseEditor {
                 }
             }
             return place(div().id(("shape", id.0)), frame, scale)
-                .when(self.tool == Tool::Select, |d| d.cursor(CursorStyle::Arrow))
+                .when(self.tool == Tool::Select, |d| d.cursor(crate::cursor_place::CursorPlace::Cell.cursor()))
                 .on_mouse_down(MouseButton::Left, cx.listener(|this, event: &MouseDownEvent, window, cx| with_format!(this, workspace_grid_down(this, event, window, cx))))
                 .on_mouse_down(MouseButton::Right, cx.listener(|this, event: &MouseDownEvent, window, cx| with_format!(this, workspace_grid_down(this, event, window, cx))))
                 .child(shape_element(shape, EmuRect { x: 0, y: 0, ..frame }, scale, &self.resources, None))
@@ -249,7 +258,8 @@ impl BaseEditor {
         }
         let frame = self.display_frame(shape);
         let editing = self.editing.as_ref().filter(|e| e.shape == id);
-        let positions = editing.map(|e| e.positions.clone());
+        // Where its letters are painted, for a click on it (GitHub issue #366, `shape_click`).
+        let positions = editing.map(|e| e.positions.clone()).or_else(|| crate::shape_click::has_letters(shape.text_body()).then(|| self.resources.drawn_texts.slot(id)));
         let mut drawn = shape.clone();
         drawn.rotation = self.display_rotation(shape);
         if let Some(composing) = self.composing_body(id)
@@ -279,13 +289,13 @@ impl BaseEditor {
                     .absolute()
                     .left(left)
                     .top(top)
-                    .cursor(CursorStyle::OpenHand)
+                    .cursor(crate::selection_handles::MOVE_CURSOR)
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |this, event: &MouseDownEvent, _window, cx| {
                             cx.stop_propagation();
                             if let Some(origin) = this.slide().shape(id).map(|s| s.frame) {
-                                this.drag = Some(crate::editor::Drag::Shape(crate::shape_gesture::ShapeDrag::carry(vec![(id, origin)], event.position)));
+                                this.drag = Some(crate::editor::Drag::Shape(crate::shape_gesture::ShapeDrag::carry(vec![(id, origin)], event.position).at_scroll(this.workspace_scroll.offset())));
                             }
                             cx.notify();
                         }),
@@ -365,7 +375,7 @@ impl BaseEditor {
         div()
             .absolute()
             .inset_0()
-            .cursor_text()
+            .cursor(crate::cursor_place::CursorPlace::Text.cursor())
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |this, event: &MouseDownEvent, window, cx| {
@@ -445,12 +455,51 @@ impl BaseEditor {
         if let Some(crop) = self.render_crop_mode(scale, cx) {
             return Some(crop);
         }
-        let shape = self.selected_shape()?;
+        let primary = self.selected_shape()?;
         if with_format!(self, workspace_hide_ink(self)) {
-            if crate::ink::stroke_points(shape).is_some() {
+            if crate::ink::stroke_points(primary).is_some() {
                 return None;
             }
         }
+        // Every selected shape has its own frame, handles and rotation handle, and its whole rectangle takes the move cursor while white, as on the slide
+        // (K0142 T17: with several selected only the first had them, the others an outline that took no press).
+        let mut shapes = vec![primary];
+        shapes.extend(self.selected_shapes().into_iter().filter(|s| s.id != primary.id));
+        // A group whose shapes are all selected is one box (K0142, `group_box`); its shapes have no frame or handles of their own.
+        let groups = super::group_box::slide_groups(self.slide(), &shapes.iter().map(|s| s.id).collect::<Vec<_>>());
+        let grouped = |id: ibis_doc_model::ShapeId| groups.iter().any(|g| g.leaves.contains(&id));
+        let boxes: Vec<AnyElement> = groups.iter().filter_map(|g| self.render_group_selection(g, scale, cx)).collect();
+        let singles: Vec<Div> = shapes.into_iter().filter(|s| !grouped(s.id)).map(|shape| self.render_shape_selection(shape, scale, cx)).collect();
+        Some(div().absolute().size_full().top_0().left_0().children(boxes).children(singles))
+    }
+
+    /// The selection of a group: the box around its shapes as they are drawn now, the band that moves them, the box's eight handles and its rotation handle.
+    fn render_group_selection(&self, group: &super::group_box::GroupBox, scale: f32, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let leaf = *group.leaves.first()?;
+        let frame = super::group_box::box_of(group.leaves.iter().filter_map(|id| self.slide().shape(*id)).map(|s| self.display_frame(s)))?;
+        let bounds = Bounds::new(point(px(frame.x as f32 * scale), px(frame.y as f32 * scale)), size(px(frame.width as f32 * scale), px(frame.height as f32 * scale)));
+        let outline = super::selection_handles::outline(bounds, super::selection_handles::frame_blue(), false);
+        let border = super::selection_handles::selected_region(format!("workspace-group-frame-{}", leaf.0), bounds, 0, super::selection_handles::Outline::Rect, true, cx.listener(move |e, event: &MouseDownEvent, w, cx| {
+            e.commit_edit(w, cx);
+            let mut event = event.clone();
+            event.click_count = 1;
+            e.on_shape_down(leaf, &event, w, cx);
+        }), None::<fn(&MouseDownEvent, &mut Window, &mut App)>);
+        let points = ResizeHandle::ALL.map(|handle| { let p = super::interaction::handle_point(frame, 0, handle); (handle, point(px(p.x as f32 * scale), px(p.y as f32 * scale))) });
+        let turns = super::group_box::turns(self.slide(), group);
+        let rotate = turns.then(|| { let p = super::interaction::rotation_handle_point(frame, 0, super::interaction::ROTATE_HANDLE_PX as f64 / scale as f64); point(px(p.x as f32 * scale), px(p.y as f32 * scale)) });
+        let all = super::selection_handles::shape_handles(format!("workspace-group-handles-{}", leaf.0).into(), points, rotate, super::selection_handles::Options { rotation: turns, angle: 0 }, false);
+        let last = all.len().saturating_sub(1);
+        let handles = all.into_iter().enumerate().map(|(position, (handle, element))| match handle {
+            Some(handle) => element.on_mouse_down(MouseButton::Left, cx.listener(move |this, event, window, cx| this.on_group_handle_down(leaf, Some(handle), event, window, cx))),
+            None if position == last => element.on_mouse_down(MouseButton::Left, cx.listener(move |this, event, window, cx| this.on_group_handle_down(leaf, None, event, window, cx))),
+            None => element,
+        });
+        Some(div().absolute().size_full().top_0().left_0().child(outline).child(border).children(handles).into_any_element())
+    }
+
+    /// The selection of one shape: its outline, the band that moves it, its eight handles and its rotation handle.
+    fn render_shape_selection(&self, shape: &ibis_doc_model::Shape, scale: f32, cx: &mut Context<Self>) -> Div {
         let id = shape.id;
         let frame = self.display_frame(shape);
         let editing = self.editing.as_ref().is_some_and(|e| e.shape == id);
@@ -462,13 +511,12 @@ impl BaseEditor {
             let corners = super::interaction::corners(frame, rotation).map(|p| point(px(p.x as f32*scale), px(p.y as f32*scale)));
             super::selection_handles::outline_polygon(corners, super::selection_handles::frame_blue(), editing)
         };
-        let others=self.selected_shapes().into_iter().filter(|s|s.id!=id).map(|shape|{let f=self.display_frame(shape);super::selection_handles::outline(Bounds::new(point(px(f.x as f32*scale),px(f.y as f32*scale)),size(px(f.width as f32*scale),px(f.height as f32*scale))),super::selection_handles::frame_blue(),false)}).collect::<Vec<_>>();
 
         let points=ResizeHandle::ALL.map(|handle|{let p=super::interaction::handle_point(frame,rotation,handle);(handle,point(px(p.x as f32*scale),px(p.y as f32*scale)))});
         // The rotation handle, over the top edge as the slide's is (a line or a connector is not turned).
         let turnable = super::shape_items::can_turn(&shape.kind);
         let rotate = turnable.then(|| { let p = super::interaction::rotation_handle_point(frame, rotation, super::interaction::ROTATE_HANDLE_PX as f64 / scale as f64); point(px(p.x as f32*scale), px(p.y as f32*scale)) });
-        let all_handles=super::selection_handles::shape_handles("workspace-selection-handles".into(),points,rotate,super::selection_handles::Options{rotation:turnable,angle:rotation},editing);
+        let all_handles=super::selection_handles::shape_handles(format!("workspace-selection-handles-{}",id.0).into(),points,rotate,super::selection_handles::Options{rotation:turnable,angle:rotation},editing);
         let last=all_handles.len().saturating_sub(1);
         let handles=all_handles.into_iter().enumerate().map(|(position,(handle,element))|{
             // The elements with no resize handle: the line to the rotation handle (first, it takes no press) and the rotation handle (last).
@@ -505,7 +553,8 @@ impl BaseEditor {
 
         // The outline is a sibling of the handles, so it never takes clicks
         // meant for the shape beneath it.
-        let border=super::selection_handles::border_region_with_menu("workspace-frame",Bounds::new(point(px(frame.x as f32*scale),px(frame.y as f32*scale)),size(px(frame.width as f32*scale),px(frame.height as f32*scale))),shape.rotation,cx.listener(move|e,event:&MouseDownEvent,w,cx|{if let Some(edit)=e.editing.as_mut(){edit.edit.is_new=false;}e.commit_edit(w,cx);let mut event=event.clone();event.click_count=1;e.on_shape_down(id,&event,w,cx);}),with_format!(self, workspace_shape_has_right_click(self)).then(||cx.listener(move|e,event:&MouseDownEvent,w,cx|with_format!(e, workspace_shape_right_down(e, id, event, w, cx)))));
-        Some(div().absolute().size_full().top_0().left_0().child(outline).children(others).child(border).children(handles))
+        let edits_at = (!editing).then(|| crate::shape_click::body_edits_predicate(shape, self.slide().placeholders.contains_key(&id), self.resources.drawn_texts.clone()));
+        let border=super::selection_handles::selected_shape_region(format!("workspace-frame-{}",id.0),Bounds::new(point(px(frame.x as f32*scale),px(frame.y as f32*scale)),size(px(frame.width as f32*scale),px(frame.height as f32*scale))),shape.rotation,super::selection_handles::Outline::of(shape),!editing,edits_at,cx.listener(move|e,event:&MouseDownEvent,w,cx|{if let Some(edit)=e.editing.as_mut(){edit.edit.is_new=false;}e.commit_edit(w,cx);let mut event=event.clone();event.click_count=1;e.on_shape_down(id,&event,w,cx);}),with_format!(self, workspace_shape_has_right_click(self)).then(||cx.listener(move|e,event:&MouseDownEvent,w,cx|with_format!(e, workspace_shape_right_down(e, id, event, w, cx)))));
+        div().absolute().size_full().top_0().left_0().child(outline).child(border).children(handles)
     }
 }

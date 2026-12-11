@@ -318,11 +318,11 @@ impl BaseEditor {
     }
 
     /// レビューの終了 (End Review)
-    pub(crate) fn compare_end_review(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn compare_end_review(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.compare_panel = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 差分項目を選択し、該当スライド・図形へフォーカスを移動
@@ -408,7 +408,7 @@ impl BaseEditor {
             MenuEntry::Separator,
             MenuItem::tr("pptx.review.end-review")
                 .icon("close")
-                .on(|e, _, cx| e.compare_end_review(cx))
+                .on(|e, w, cx| e.compare_end_review(w, cx))
                 .into(),
         ]
     }
@@ -478,7 +478,7 @@ impl BaseEditor {
                 if diffs.is_empty() {
                     text("pptx.compare.no-changes").to_string()
                 } else {
-                    crate::shell::i18n::format("pptx.compare.title-count", &[("title", &text("pptx.compare.title")), ("n", &diffs.len())])
+                    crate::shell::i18n::plural("pptx.compare.title-count", Some(diffs.len() as u64), &[("title", &text("pptx.compare.title"))])
                 }
             ));
         body = body.child(header);
@@ -562,7 +562,7 @@ impl BaseEditor {
         // レビュー終了ボタン
 
         let panel_terminal_actions = crate::shell::chrome::action_bar()
-            .action(crate::shell::chrome::ActionDefinition::new("cmp-close", text("pptx.review.end-review"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| this.compare_end_review(cx))))
+            .action(crate::shell::chrome::ActionDefinition::new("cmp-close", text("pptx.review.end-review"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, window, cx| this.compare_end_review(window, cx))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(title, body.into_any_element(), panel_terminal_actions))
     }

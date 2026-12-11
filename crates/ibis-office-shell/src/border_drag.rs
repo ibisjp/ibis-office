@@ -19,8 +19,8 @@ impl BorderAxis {
     /// The cursor over a border of this axis.
     pub fn cursor(self) -> CursorStyle {
         match self {
-            BorderAxis::Column => CursorStyle::ResizeLeftRight,
-            BorderAxis::Row => CursorStyle::ResizeUpDown,
+            BorderAxis::Column => crate::cursor_place::CursorPlace::ColumnBorder.cursor(),
+            BorderAxis::Row => crate::cursor_place::CursorPlace::RowBorder.cursor(),
         }
     }
 }
@@ -135,7 +135,7 @@ mod tests {
 
     #[test]
     fn the_cursor_of_each_axis() {
-        assert_eq!(BorderAxis::Column.cursor(), CursorStyle::ResizeLeftRight);
-        assert_eq!(BorderAxis::Row.cursor(), CursorStyle::ResizeUpDown);
+        assert_eq!(BorderAxis::Column.cursor(), gpui_kit::CursorStyle::ResizeLeftRight);
+        assert_eq!(BorderAxis::Row.cursor(), gpui_kit::CursorStyle::ResizeUpDown);
     }
 }

@@ -27,10 +27,12 @@ impl BaseEditor {
         let initial=format!("{:06X}",color.0);
         let field=cx.new(|cx| {let mut input=InputState::new(window,cx);input.set_value(initial.clone(),window,cx);input});
         let picker=crate::shell::color_editor::ColorEditorState::new(color,window,cx,Self::edit_color_picker);
-        let subscription=cx.subscribe_in(&field,window,|this,_,event:&InputEvent,window,cx| {
-            if matches!(event,InputEvent::Change) {this.edit_color_picker(crate::shell::color_editor::ColorAction::Hex,window,cx);}
-            if let InputEvent::PressEnter {..}=event {this.apply_color_edit(window,cx);}
-        });
+        let subscription=Subscription::join(
+            cx.subscribe_in(&field,window,|this,_,event:&InputEvent,window,cx| {
+                if matches!(event,InputEvent::Change) {this.edit_color_picker(crate::shell::color_editor::ColorAction::Hex,window,cx);}
+            }),
+            crate::shell::dialog::on_field_enter(&field,window,cx,|this,_,window,cx| this.apply_color_edit(window,cx)),
+        );
         if let Some(state)=self.doc_state_mut() {
             state.color_edit=Some(ColorEditState {field,picker,target,underline,applied:None,error:None,_subscription:subscription});
             state.font_edit=None; state.paragraph_edit=None;state.picture_edit=None;state.table_size=None;state.style_edit=None;state.link=None;state.find=None;state.comments=None;
@@ -72,9 +74,7 @@ impl BaseEditor {
             .action(crate::shell::chrome::ActionDefinition::new("docx-color-cancel", crate::shell::i18n::text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
                 .on_click(cx.listener(|this, _, window, cx| {
                     if let Some(state) = this.doc_state_mut() { state.color_edit = None; }
-                    this.sidebar_open = false;
-                    this.focus_handle.focus(window, cx);
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 })));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text(if edit.underline { "docx.color-panel.underline-color" } else { "docx.color-panel.text-color" }), body.into_any_element(), footer))
     }

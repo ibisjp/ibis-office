@@ -502,6 +502,8 @@ mod tests {
 type PreviewKey = (usize, u64, u32, u32, String);
 type PreviewCache = Option<(PreviewKey, Vec<(u32, String)>)>;
 thread_local! {
+    /// The current region of the cell being typed into: (sheet, column, row) and the region.
+    static REGION_CACHE: std::cell::RefCell<Option<((usize, u32, u32), ibis_doc_model::CellRange)>> = const { std::cell::RefCell::new(None) };
     static FLASH_FILL_CACHE: std::cell::RefCell<PreviewCache> = const { std::cell::RefCell::new(None) };
 }
 
@@ -509,6 +511,19 @@ thread_local! {
 impl crate::shell::editor::BaseEditor {
     /// Compute inline Flash Fill ghost predictions `(row, predicted_text)` for `column` starting at `row`
     /// while the user is typing `typed` into an empty cell `(row, column)`.
+    /// The current region of the cell typed into. The sheet does not change while a cell is typed into, so the region is worked out for the first character and the next ones use it (a key's cost
+    /// is then not that of walking the table: on a table of 10,000 rows the walk was most of a key's time).
+    fn region_of_typing(sheet: &ibis_doc_model::Sheet, column: u32, row: u32, typed: &str) -> ibis_doc_model::CellRange {
+        let key = (sheet as *const ibis_doc_model::Sheet as usize, column, row);
+        let first_character = typed.chars().nth(1).is_none();
+        if !first_character && let Some(hit) = REGION_CACHE.with(|c| c.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| *v)) {
+            return hit;
+        }
+        let region = super::goto_special::current_region(sheet, row, column, Some(MAX_REGION_ROWS));
+        REGION_CACHE.with(|c| *c.borrow_mut() = Some((key, region)));
+        region
+    }
+
     pub(crate) fn compute_flash_fill_preview(sheet: &ibis_doc_model::Sheet, column: u32, row: u32, typed: &str) -> Vec<(u32, String)> {
         use ibis_doc_model::CellValue;
         if typed.is_empty() || typed.starts_with('=') || typed.starts_with('\'') || typed.contains('\n') {
@@ -517,16 +532,7 @@ impl crate::shell::editor::BaseEditor {
         if sheet.cell(row, column).is_some_and(|c| !c.value.is_empty() || c.formula.is_some()) {
             return Vec::new();
         }
-        let region = super::goto_special::find(
-            sheet,
-            super::goto_special::Special::CurrentRegion,
-            super::goto_special::Types::ALL,
-            super::goto_special::Scope::All,
-            super::goto_special::TraceLevel::DirectOnly,
-            ibis_doc_model::CellRange { first_row: row, last_row: row, first_column: column, last_column: column },
-            (column, row),
-            None,
-        )[0];
+        let region = Self::region_of_typing(sheet, column, row, typed);
         let sources: Vec<u32> = (region.first_column..=region.last_column).filter(|&c| c != column).collect();
         if sources.is_empty() || sources.len() > MAX_SOURCE_COLUMNS || region.last_row - region.first_row >= MAX_REGION_ROWS || typed.chars().count() > MAX_TEXT_CHARS {
             return Vec::new();
@@ -639,7 +645,7 @@ impl crate::shell::editor::BaseEditor {
             cx.notify();
             return true;
         }
-        self.status = Some(crate::shell::i18n::format("flash-fill.done", &[("count", &count)]).into());
+        self.status = Some(crate::shell::i18n::plural("flash-fill.done", Some(count as u64), &[("count", &count)]).into());
         self.sync_shape_formulas(cx);
         self.sync_peers(cx);
         cx.notify();
@@ -693,7 +699,7 @@ impl crate::shell::editor::BaseEditor {
             self.status = Some(crate::shell::i18n::format("edit.refused", &[("error", &err)]).into());
             return cx.notify();
         }
-        self.status = Some(crate::shell::i18n::format("flash-fill.done", &[("count", &count)]).into());
+        self.status = Some(crate::shell::i18n::plural("flash-fill.done", Some(count as u64), &[("count", &count)]).into());
         cx.notify();
     }
 }

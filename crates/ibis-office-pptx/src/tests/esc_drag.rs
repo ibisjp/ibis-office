@@ -20,6 +20,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::esc_gives_the_slide_list_its_width_back", esc_gives_the_slide_list_its_width_back),
         ("pptx::esc_at_the_window_drops_the_move_of_a_shape", esc_at_the_window_drops_the_move_of_a_shape),
         ("pptx::esc_at_the_window_drops_the_rubber_band", esc_at_the_window_drops_the_rubber_band),
+        ("pptx::esc_in_the_workspace_drops_the_move_of_a_shape", esc_in_the_workspace_drops_the_move_of_a_shape),
+        ("pptx::esc_in_the_workspace_drops_the_rubber_band", esc_in_the_workspace_drops_the_rubber_band),
     ]
 }
 
@@ -159,4 +161,46 @@ fn esc_at_the_window_drops_the_rubber_band() {
     s.dispatch(vec![PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position: to, click_count: 1, modifiers: shift, ..Default::default() })]);
     s.settle();
     assert_eq!(s.with(|e, _| e.selected_ids()), vec![ids[0]], "releasing the button changes nothing");
+}
+
+/// The focus stays in the slide's workspace (where a press on the slide puts it): Esc reaches the workspace's own handler, which dropped no drag
+/// (it let the selection go instead, with the shape moved on at the release). Before the fix the shape moved and the selection was empty.
+fn esc_in_the_workspace_drops_the_move_of_a_shape() {
+    let (mut s, ids) = fixture();
+    let before = frame(&mut s, ids[0]);
+    let from = middle(&mut s, ids[0]);
+    let to = point(from.x + px(80.), from.y + px(60.));
+    s.dispatch(vec![
+        PlatformInput::MouseMove(MouseMoveEvent { position: from, ..Default::default() }),
+        PlatformInput::MouseDown(MouseDownEvent { button: MouseButton::Left, position: from, click_count: 1, ..Default::default() }),
+        PlatformInput::MouseMove(MouseMoveEvent { position: to, pressed_button: Some(MouseButton::Left), ..Default::default() }),
+    ]);
+    assert!(s.with(|e, _| matches!(e.shape_edit.drag, Some(Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { .. }, .. })))), "the shape is being moved");
+    s.key("escape");
+    assert!(s.with(|e, _| e.shape_edit.drag.is_none()), "Esc drops the drag");
+    assert_eq!(s.with(|e, _| e.selected_ids()), vec![ids[0]], "the shape stays selected: the drag was what Esc took");
+    s.dispatch(vec![PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position: to, click_count: 1, ..Default::default() })]);
+    s.settle();
+    assert_eq!(frame(&mut s, ids[0]), before, "the shape stays where it was");
+}
+
+fn esc_in_the_workspace_drops_the_rubber_band() {
+    let (mut s, ids) = fixture();
+    s.update(|e, _, cx| {
+        e.set_selection(vec![ids[0]]);
+        cx.notify();
+    });
+    s.settle();
+    let shift = Modifiers { shift: true, ..Default::default() };
+    let from = free_point(&mut s);
+    let to = point(from.x - px(40.), from.y - px(30.));
+    s.dispatch(vec![
+        PlatformInput::MouseMove(MouseMoveEvent { position: from, modifiers: shift, ..Default::default() }),
+        PlatformInput::MouseDown(MouseDownEvent { button: MouseButton::Left, position: from, click_count: 1, modifiers: shift, ..Default::default() }),
+        PlatformInput::MouseMove(MouseMoveEvent { position: to, pressed_button: Some(MouseButton::Left), modifiers: shift, ..Default::default() }),
+    ]);
+    assert!(s.with(|e, _| matches!(e.shape_edit.drag, Some(Drag::Band { .. }))), "a rubber band is being drawn");
+    s.key("escape");
+    assert!(s.with(|e, _| e.shape_edit.drag.is_none()), "Esc drops the rubber band");
+    assert_eq!(s.with(|e, _| e.selected_ids()), vec![ids[0]], "the selection is the one before the band");
 }

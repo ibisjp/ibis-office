@@ -15,6 +15,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::fix_20261106_view_master_view_lists_the_masters_on_the_left", master_list_on_the_left),
         ("pptx::fix_20261106_view_slide_list_keeps_its_width_between_tabs", list_width_between_tabs),
         ("pptx::fix_20261106_view_clip_bar_time_is_inside_the_bar", clip_bar_time_inside),
+        ("pptx::fix_20261106_view_a_tap_on_a_clip_shows_its_bar", tap_shows_the_clip_bar),
     ]
 }
 
@@ -83,4 +84,23 @@ fn clip_bar_time_inside() {
     assert!(width >= geometry(0.0).time_x, "the label starts inside the bar");
     s.settle();
     s.screenshot("clip-bar-audio");
+}
+
+/// R13 (`realistic-input-parts.md`): a finger has no hover, so a tap on a clip shows its bar (under it), and a tap elsewhere takes the bar away.
+fn tap_shows_the_clip_bar() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
+    let video = root.join("clip-test.mp4");
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    s.page(2);
+    let v = s.update(|e, _, cx| e.insert_clip(&video, std::fs::read(&video).unwrap(), false, cx)).unwrap();
+    s.key("escape");
+    let frame = s.with(|e, _| e.slide().shape(v).unwrap().frame);
+    let center = s.at(EmuPoint::new(frame.x + frame.width / 2, frame.y + frame.height / 2));
+    let shown = |s: &mut Scenario| s.with(|e, _| e.clip_bars_shown());
+    s.tap((5.0, 5.0));
+    assert!(shown(&mut s).is_empty(), "no bar while nothing is tapped");
+    s.tap(center);
+    assert_eq!(shown(&mut s), vec![v], "a tap on the clip shows its bar");
+    s.tap((5.0, 5.0));
+    assert!(shown(&mut s).is_empty(), "a tap elsewhere takes the bar away");
 }

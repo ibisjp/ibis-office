@@ -80,28 +80,17 @@ impl BaseEditor {
                     .text_color(rgb(0x5f6368))
                     .child(t("xlsx.alt-text.hint")),
             )
-            .child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(t("xlsx.alt-text.title")))
-                    .child(crate::shell::chrome::text_field(&title_field).full_width()),
-            )
-            .child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(t("xlsx.alt-text.description")))
-                    .child(crate::shell::chrome::text_field(&desc_field).full_width()),
-            )
+            .child(crate::shell::chrome::text_field_row(t("xlsx.alt-text.title"), crate::shell::chrome::text_field(&title_field).full_width()))
+            .child(crate::shell::chrome::text_field_row(t("xlsx.alt-text.description"), crate::shell::chrome::text_field(&desc_field).full_width()))
             ;
         let panel_actions = crate::shell::chrome::action_bar()
                     .action(
                         crate::shell::chrome::ActionDefinition::new("alt-text-apply", "", crate::shell::chrome::ActionButtonKind::Primary)
                             .label(t("xlsx.alt-text.apply"))
-                            .on_click(cx.listener(|this, _, _, cx| {
+                            .on_click(cx.listener(|this, _, window, cx| {
                                 this.apply_sheet_alt_text(cx);
                                 this.wb_mut().panels.alt_text = None;
-                                this.sidebar_open = false;
-                                cx.notify();
+                                this.close_dialog(window, cx);
                             })),
                     )
 

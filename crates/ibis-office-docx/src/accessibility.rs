@@ -138,7 +138,7 @@ pub(crate) fn check_document_accessibility(doc: &FlowDocument) -> Vec<Accessibil
                             category: IssueCategory::Warning,
                             title: crate::shell::i18n::text("docx.accessibility.table-header").to_string(),
                             description: crate::shell::i18n::text("docx.accessibility.table-header.desc").to_string(),
-                            target_name: crate::shell::i18n::format("_docx.table-rows-rows-columns-columns", &[("rows", &table.rows.len()), ("columns", &table.columns.len())]),
+                            target_name: crate::shell::i18n::format("_docx.table-rows-rows-columns-columns", &[("rows", &crate::shell::i18n::plural("count.rows", Some(table.rows.len() as u64), &[])), ("columns", &crate::shell::i18n::plural("count.columns", Some(table.columns.len() as u64), &[]))]),
                         });
                     }
                     // Scan cells recursively
@@ -227,7 +227,7 @@ impl BaseEditor {
                 div().text_sm().text_color(rgb(0x5f6368)).child(
                     crate::shell::i18n::format(
                         "_docx.check-results-errors-errors-warnings-warnings-no",
-                        &[("errors", &error_count.to_string()), ("warnings", &warn_count.to_string()), ("notices", &notice_count.to_string())],
+                        &[("errors", &crate::shell::i18n::plural("count.errors", Some(error_count as u64), &[])), ("warnings", &crate::shell::i18n::plural("count.warnings", Some(warn_count as u64), &[])), ("notices", &crate::shell::i18n::plural("count.hints", Some(notice_count as u64), &[]))],
                     )
                 )
             );
@@ -985,7 +985,7 @@ impl BaseEditor {
             return None;
         }
         let speeds = [0.5f32, 0.75, 1.0, 1.25, 1.5, 2.0];
-        let speed_row = crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
+        let speed_row = crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("docx.read-aloud.speed"))
             .children(speeds.into_iter().map(|sp| crate::shell::chrome::segment_control::SegmentItem::label(
                 SharedString::from(format!("ra-speed-{sp}")),format!("{sp}x"),(ra.speed-sp).abs()<0.01)
                 .on_click(cx.listener(move |e,_,_,cx|e.docx_read_aloud_set_speed(sp,cx)))));
@@ -1035,7 +1035,6 @@ impl BaseEditor {
                             })),
                     ),
             )
-            .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("docx.read-aloud.speed")))
             .child(speed_row)
             .child(crate::shell::chrome::radio_group_row(
                 crate::shell::i18n::text("docx.read-aloud.voice"),

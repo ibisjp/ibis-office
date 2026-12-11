@@ -218,6 +218,7 @@ impl BaseEditor {
                         Some((r, field)) if *r == id => {
                             let ok = editor.clone();
                             no_drag(h_flex().w_full().min_w_0().gap_1()
+                                // ui-row-ok: the name of an item renamed in place, inside the list
                                 .child(div().flex_1().min_w_0().child(crate::chrome::text_field(field).full_width()))
                                 .child(crate::chrome::primary_button(("sel-rename-ok", n)).small().label("OK").on_click(move |_, w, cx| { let _ = ok.update(cx, |e, cx| e.finish_renaming(w, cx)); }))).w_full().into_any_element()
                         }

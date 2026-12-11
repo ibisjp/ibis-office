@@ -989,8 +989,21 @@ mod tests {
         fn the_list_in_the_repository_is_a_valid_list_and_starts_with_ipamj_mincho() {
             let list = parse_list(include_str!("../../../publish/docs/font-list.txt"));
             // IPAmj Mincho, then the Digital Agency's Add Character_GJMincho (the characters MJ lacks, #158), then the PDF stand-ins BIZ UDGothic / BIZ UDMincho
-            // and the Korean stand-ins Noto Sans / Serif CJK KR (K0136, #297): six lines.
-            assert_eq!(list.len(), 6);
+            // the Korean stand-ins Noto Sans / Serif CJK KR (K0136, #297), and the Japanese, Simplified and Traditional Chinese
+            // Noto Sans / Serif CJK (#362, for a PDF whose CJK fonts are not embedded): twelve lines.
+            assert_eq!(list.len(), 12);
+            for (id, file, size) in [
+                ("NotoSansCJKjp", "NotoSansCJKjp-Regular.otf", 16_467_736),
+                ("NotoSerifCJKjp", "NotoSerifCJKjp-Regular.otf", 24_573_864),
+                ("NotoSansCJKsc", "NotoSansCJKsc-Regular.otf", 16_437_364),
+                ("NotoSerifCJKsc", "NotoSerifCJKsc-Regular.otf", 24_543_080),
+                ("NotoSansCJKtc", "NotoSansCJKtc-Regular.otf", 16_435_884),
+                ("NotoSerifCJKtc", "NotoSerifCJKtc-Regular.otf", 24_541_904),
+            ] {
+                let n = list.iter().find(|e| e.id == id).unwrap_or_else(|| panic!("{id} is in the list"));
+                assert_eq!((n.file.as_str(), n.size, n.license.as_str()), (file, size, "SIL OFL 1.1"), "{id}");
+                assert!(n.url.ends_with(&format!("/fonts/{id}/{file}")), "{id}");
+            }
             let b = list.iter().find(|e| e.id == PDF_FALLBACK_GOTHIC.0).unwrap();
             assert_eq!((b.file.as_str(), b.size, b.license.as_str()), (PDF_FALLBACK_GOTHIC.1, 4_667_380, "SIL OFL 1.1"));
             let b = list.iter().find(|e| e.id == PDF_FALLBACK_MINCHO.0).unwrap();

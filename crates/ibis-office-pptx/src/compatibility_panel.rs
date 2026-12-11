@@ -211,11 +211,11 @@ impl BaseEditor {
     }
 
     /// 互換性チェックパネルを閉じる
-    pub(crate) fn close_pptx_compatibility_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_pptx_compatibility_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(pptx) = self.pptx_mut() {
             pptx.compatibility_panel = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 互換性を再検査する
@@ -225,7 +225,7 @@ impl BaseEditor {
         if let Some(pptx) = self.pptx_mut() {
             if let Some(panel) = &mut pptx.compatibility_panel {
                 panel.report = report;
-                panel.message = Some(crate::shell::i18n::format("_pptx.checked-again-count-issues", &[("count", &count)]));
+                panel.message = Some(crate::shell::i18n::plural("_pptx.checked-again-count-issues", Some(count as u64), &[("count", &count)]));
             }
         }
         cx.notify();
@@ -361,7 +361,7 @@ impl BaseEditor {
                 .into(),
             MenuItem::tr("_shell.close")
                 .icon("close")
-                .on(|e, _, cx| e.close_pptx_compatibility_panel(cx))
+                .on(|e, w, cx| e.close_pptx_compatibility_panel(w, cx))
                 .into(),
         ]
     }

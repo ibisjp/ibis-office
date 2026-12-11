@@ -167,6 +167,8 @@ file.print-failed	印刷できませんでした: {error}
 file.print-exit	プレビューで印刷できませんでした（終了コード {status}）
 file.pick-failed	ファイルを選べませんでした: {error}
 file.opening	{name} を開いています…
+file.saving-progress	{name} を保存しています…
+file.exporting-progress	{name} を書き出しています…
 file.open-failed	{name} を開けませんでした: {error}
 file.read-crashed	このファイルの内容を読み込めませんでした（内部エラー）
 align.left	左揃え
@@ -818,6 +820,10 @@ autocorrect.auto-lists	* や 1. で始まる段落を箇条書き・段落番号
 autocorrect.auto-borders	--- や === だけの段落を Enter で罫線にする
 _shell.hide-notes-pane	ノートを非表示
 _shell.show-notes-pane	ノートを表示
+_shell.hide-thumbnails-pane	サムネイルを非表示
+_shell.show-thumbnails-pane	サムネイルを表示
+_shell.hide-navigation-pane	ナビゲーション ウィンドウを非表示
+_shell.show-navigation-pane	ナビゲーション ウィンドウを表示
 shell.linux-desktop.ask	ibisOffice をアプリの一覧に登録しますか？
 shell.linux-desktop.ask.detail	アプリの一覧から起動できるようになり、文書・ブック・プレゼンテーション（.docx・.xlsx・.pptx など）の「別のアプリで開く」にも出ます。登録しないと、Dock（タスクバー）にアイコンが出ないことがあります。登録は自分のホーム フォルダーにだけ書き、あとでヘルプ メニューの「アプリの一覧に登録」からやり直せます。
 shell.linux-desktop.yes	登録する
@@ -833,8 +839,8 @@ grammar.missing-space	空白の欠落
 grammar.multiple-spaces	連続する空白
 grammar.capitalization	文頭の大文字化
 editor.csv.loading-first	CSV を読み込み中... (100,000 行読み込み済み)
-editor.csv.loaded	CSV 読み込み完了 ({rows} 行)
-editor.csv.loading	CSV を読み込み中... ({rows} 行読み込み済み)
+editor.csv.loaded#other	CSV 読み込み完了 ({rows} 行)
+editor.csv.loading#other	CSV を読み込み中... ({rows} 行読み込み済み)
 shell.embed.download	ダウンロード
 shell.embed.close	閉じる
 settings.view.scrollbars-always	スクロール バーを常に表示する
@@ -1169,6 +1175,9 @@ shell.infobar.cmyk.choose-short	選ぶ
 shell.infobar.cmyk.source	入手先を開く
 shell.infobar.cmyk.later	あとで
 shell.infobar.cmyk.simple	簡易変換で続ける
+shell.infobar.cjk-font.title	書体
+shell.infobar.cjk-font.message	この PDF は埋め込まれていない日本語・中国語・韓国語の書体を使っていますが、この PC にはその書体がありません。書体をダウンロードすると表示されます。
+shell.infobar.cjk-font.download	フォントをダウンロード
 shell.cmyk.profile.title	CMYK のプロファイル
 shell.cmyk.profile.simple	簡易変換（プロファイルなし）
 shell.cmyk.profile.choose-file	ファイルを選ぶ…
@@ -1283,7 +1292,7 @@ shell.web-pdf.making	PDF を作成しています…
 shell.web-pdf.exported	PDF を書き出しました
 shell.web-pdf.print-opened	PDF を新しいタブで開きました。ブラウザーの印刷で印刷してください
 shell.web-pdf.pictures-skipped	ブラウザー版では、色・枠・配布資料・ノート・アウトラインの印刷設定は PDF に反映されません。ページをそのまま PDF にしました
-shell.web-pdf.missing-glyphs	書体のデータが取れず、{count} 文字を PDF に入れられませんでした
+shell.web-pdf.missing-glyphs#other	書体のデータが取れず、{count} 文字を PDF に入れられませんでした
 shell.host.export-not-allowed	この形式での書き出しは、使えないように設定されています。
 shell.host.local-save-refused	このパソコンには保存できませんでした。
 shell.infobar.signature.title	電子署名
@@ -1350,9 +1359,9 @@ shell.signature.report.pdf-signer	　署名者（署名欄に書かれた名前�
 shell.signature.report.pdf-reason	　理由：{reason}
 shell.signature.report.pdf-format	　署名の形式：{name}
 shell.signature.report.pdf-notice	確認したのは構造だけです。署名が対象にするバイト範囲がファイルに合っているか、署名の後でファイルに追記されていないかを比べました。署名値（証明書による署名）、証明書の信頼・失効、タイムスタンプは確認していないため、署名が有効であるという判定ではありません。
-shell.signature.report.xps-count	このファイルには電子署名が {count} 件あります。署名値とダイジェストは比べていません。
+shell.signature.report.xps-count#other	このファイルには電子署名が {count} 件あります。署名値とダイジェストは比べていません。
 shell.signature.result.pdf-whole	署名の対象範囲がファイル全体に及んでいます
-shell.signature.result.pdf-later	署名の後でファイルに追記されています（版 {revision}、変更されたオブジェクト {count} 件）
+shell.signature.result.pdf-later#other	署名の後でファイルに追記されています（版 {revision}、変更されたオブジェクト {count} 件）
 shell.signature.result.pdf-invalid	署名の対象範囲の指定が不正か、ファイルに合っていません
 shell.signature.report.ofd-algorithms	　アルゴリズム：署名 {sig}、ダイジェスト {check}
 toolbar.scene.doc.none	選択なし
@@ -1405,7 +1414,7 @@ review.accessibility-check	アクセシビリティ チェック…
 review.compatibility-check	互換性チェック…
 review.pii-check	個人情報の消し忘れの検査…
 pii.clean	個人情報の消し忘れ（非表示のスライド・シート、ノート、コメント、マイナンバーや患者 ID に見える数字）は見つかりませんでした。
-pii.found	{count} 件の確認が要る所が見つかりました。
+pii.found#other	{count} 件の確認が要る所が見つかりました。
 pii.more	ほか {count} 件
 insert.medical-image	医療画像（DICOM）…
 dicom.insert.title	医療画像（DICOM）の匿名化と挿入
@@ -1414,10 +1423,7 @@ dicom.insert.no-image	この DICOM から画像を取り出せませんでした
 dicom.insert.read-failed	ファイルを読み込めませんでした: {error}
 dicom.insert.burned-in	この画像には、患者の名前・ID・日付などが画素そのものに焼き込まれている印（BurnedInAnnotation）があります。画像の中のその部分を、左の画像をドラッグして黒く塗りつぶしてから挿入してください。
 dicom.insert.hint	画像の上をドラッグすると、黒く塗る範囲を足せます。範囲の上をドラッグすると動かせます。
-dicom.insert.ranges	黒く塗る範囲
-dicom.insert.none	範囲はまだありません。
-dicom.insert.range-label	範囲 {no}　左 {x}　上 {y}　{width} × {height}
-dicom.rect.delete	削除
+dicom.insert.hint-select	{key}＋クリックで範囲を選択に足したり外したりできます。右クリックで、選んだ範囲を削除できます。
 dicom.insert.strip-dates	日付を取り除く（検査・シリーズ・撮影・内容の日付）
 dicom.insert.extra-tags	追加で取り除くタグ
 dicom.tags.open	タグを選ぶ…
@@ -1436,7 +1442,7 @@ dicom.tags.category.institution	施設
 dicom.tags.category.date	日付
 dicom.tags.category.device	機器
 dicom.tags.category.other	その他
-dicom.insert.size	画像の大きさ: {width} × {height} 画素
+dicom.insert.size#other	画像の大きさ: {width} × {height} 画素
 dicom.insert.note	学会発表・症例報告・研究資料のための挿入です。診断には使えません。黒く塗った所は画素ごと消え、元の画素は文書に残りません。
 dicom.insert.apply	挿入
 dicom.insert.inserted	医療画像を匿名化して挿入しました（黒く塗った範囲 {count} 件）。
@@ -1482,7 +1488,7 @@ app.hide	ibisOffice を隠す
 file.copy-download	コピーの保存（ダウンロード）
 shell.action.close	閉じる
 pii.remove	取り除く…
-pii.remove.what	取り除くもの：非表示のスライド {slides} 枚、非表示のシート {sheets} 枚、ノート {notes} 件、コメント {comments} 件。
+pii.remove.what	取り除くもの：{slides}、{sheets}、{notes}、{comments}。
 pii.remove.confirm	取り除きます。「元に戻す」で戻せます。よろしいですか？
 vsdx.read-only	Visio 図面は読み取り専用です。
 vsdx.preview	Visio プレビュー（読み取り専用）
@@ -1629,9 +1635,9 @@ view.show-jtd-images	一太郎の埋め込み画像を一覧表示
 view.show-jtd-body	一太郎の本文プレビューに戻る
 view.jtd-gallery-loading	埋め込み画像を読み込んでいます…
 view.jtd-no-embedded-images	表示できる埋め込み画像がありません。本文はそのままです。
-view.jtd-omitted-sheets	 追加シート{count}件は表示・変換されません。
+view.jtd-omitted-sheets#other	 追加シート{count}件は表示・変換されません。
 view.jtd-omitted-objects	 埋め込み関連の格納領域{count}件は表示・変換されません。
-view.jtd-omitted-frames	 枠{count}件の位置は復元していません（本文の後ろに続けて表示しています）。
+view.jtd-omitted-frames#other	 枠{count}件の位置は復元していません（本文の後ろに続けて表示しています）。
 file.jtd-read-only	一太郎文書は読み取り専用です
 file.edit-as-docx	文書（DOCX）に変換して編集
 file.edit-as-docx-done	文書（DOCX）に変換しました。未対応の書式・画像や一部の罫線は失われます。元の一太郎文書とは別に保存してください。
@@ -1666,8 +1672,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	一太郎 (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	形式ごとに、エクスプローラーの「プログラムから開く」に ibisOffice を入れるか、サムネイルとプレビュー ウィンドウに ibisOffice で描いた中身を出すかを選びます。変更はすぐに反映されます。ダブルクリックで開くアプリ（既定のアプリ）は Windows の設定で選びます。
 settings.assoc.col-format	形式
+settings.assoc.col-current	今の既定
+settings.assoc.col-actions	操作
 settings.assoc.col-open	プログラムから開く
 settings.assoc.col-thumbnail	サムネイル
 settings.assoc.col-preview	プレビュー
@@ -1685,6 +1698,8 @@ settings.assoc.mac-current	既定：
 settings.assoc.mac-none	既定：なし
 settings.assoc.mac-set-default	ibisOffice を既定にする
 settings.assoc.mac-restore	元に戻す
+settings.assoc.mac-quicklook	Quick Look の設定をシステム設定で開く
+settings.assoc.mac-quicklook-note	ibisOffice のファイルの Quick Look のプレビューとサムネイルは、システム設定 > 一般 > ログイン項目と機能拡張（Quick Look）でオンにします。ibisOffice はそのページを開くだけで、設定は変えません。
 settings.assoc.android-note	Android では、ibisOffice が開く形式は端末の設定で決まります。既定になっている形式の解除はこの画面で行います（「デフォルトで開く」）。
 settings.assoc.android-open	デフォルトで開く設定を開く
 shell.ai.settings.connections	AI接続情報
@@ -1750,7 +1765,7 @@ shell.ai.test.title	テスト接続
 shell.ai.test.running	接続を確かめています…
 shell.ai.test.ok	接続できました（{model}、{millis} ms）
 shell.ai.test.ok-no-model	接続できました（{millis} ms）
-shell.ai.test.ok-models	接続できました（モデル {count} 個、{millis} ms）
+shell.ai.test.ok-models#other	接続できました（モデル {count} 個、{millis} ms）
 shell.ai.test.ok-unlisted	接続できました（{model}、{millis} ms）。ただしこのモデルは接続先の一覧にありません。
 shell.ai.save.question	接続エラーがあります。保存しますか？
 shell.ai.error.detail	詳細：{detail}
@@ -1798,7 +1813,7 @@ shell.ai.panel.waiting	…
 shell.ai.panel.retry	もう一度送る
 shell.ai.panel.stop	停止
 shell.ai.error.too-long	送れません。送る内容が多すぎます。範囲を狭めてください。
-shell.ai.error.too-long-detail	{characters} 字（上限 {limit} 字）
+shell.ai.error.too-long-detail#other	{characters} 字（上限 {limit} 字）
 shell.ai.error.service	AI のサービスからエラーが返りました。
 shell.ai.note.applied	適用しました：{tool}
 shell.ai.note.read	読み取り：{what}
@@ -1808,8 +1823,20 @@ shell.ai.proposal.apply	適用
 shell.ai.proposal.reject	やめる
 shell.ai.proposal.undo-note	適用の後は、元に戻す（Undo）で戻せます。
 shell.ai.error.tool-limit	AI がツールを呼ぶ回数の上限に達したので止めました。
-shell.ai.error.tool-limit-detail	{rounds} 往復まで
+shell.ai.error.tool-limit-detail#other	{rounds} 往復まで
 shell.ai.proposal.now	今：{value}
+shell.ai.file-access.title	AIアシスタントが次のフォルダーのファイルを読むことを許可しますか？ {folder}
+shell.ai.file-access.note	答えは ibisOffice を終了するまで覚えておきます。
+shell.ai.file-access.allow	許可する
+shell.ai.file-access.deny	許可しない
+shell.ai.web-search.label	AIがWeb検索を使う
+shell.ai.web-search.note	Web検索は、AIサービスの側で料金がかかることがあります。
+shell.ai.send-limit.label	1 回の送信の文字数の上限
+shell.ai.send-limit.host-note	上限は、組み込み先のサービスが決めています。
+shell.ai.panel.shortened	長いため、古いやり取りを短くして送りました。
+shell.ai.panel.attach	添付
+shell.ai.panel.new-session	新しいセッション
+shell.ai.panel.models	モデル
 shell.ai.web-unavailable	AIアシスタントは、ブラウザー版では使えません。
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	リージョン
@@ -1865,6 +1892,8 @@ pdf.copy-not-allowed	この PDF はコピーが許可されていません（所
 pdf.print-not-allowed	この PDF は印刷が許可されていません（所有者のパスワードで開くと印刷できます）。
 _shell.odf-protected-unsupported	パスワードで保護された OpenDocument 文書には対応していません。
 _shell.hwp-protected-unsupported	暗号化・配布用・DRM 付きの HWP 5.0 には対応していません。
+_shell.epub-fixed-layout	固定レイアウトの EPUB は開けません。開けるのはリフロー型の EPUB だけです。
+_shell.epub-encrypted	この EPUB は暗号化（DRM）されているため開けません。
 _shell.ppt-protected	この PowerPoint 97-2003（.ppt）のプレゼンテーションはパスワードで保護されています。
 _shell.xls-protected	この Excel 97-2003（.xls）のブックはパスワードで保護されています。
 _shell.encryption-unsupported	このファイルの暗号化の方式（{what}）には対応していません。
@@ -1924,6 +1953,7 @@ shell.ai.object.fill	塗りつぶし
 shell.ai.object.sql_query	SQL クエリ
 shell.ai.did.other	文書を変更しました
 shell.ai.panel.to-bottom	最新のメッセージへ
+shell.ai.panel.copy-selection	コピー
 shell.ai.doing.set	{object}を変更しています
 shell.ai.doing.insert	{object}を挿入しています
 shell.ai.doing.delete	{object}を削除しています
@@ -1938,3 +1968,58 @@ shell.ai.doing.apply	{object}を適用しています
 shell.ai.doing.read	{object}を読んでいます
 shell.ai.doing.other	文書を処理しています
 shell.ai.progress.n	処理中 {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	グレースケール
+theme-colors.blue_warm	暖かみのある青
+theme-colors.blue	青
+theme-colors.blue_ii	青 II
+theme-colors.blue_green	青緑
+theme-colors.green	緑
+theme-colors.green_yellow	黄緑
+theme-colors.yellow	黄
+theme-colors.yellow_orange	黄色がかったオレンジ
+theme-colors.orange	オレンジ
+theme-colors.orange_red	オレンジがかった赤
+theme-colors.red_orange	赤味がかったオレンジ
+theme-colors.red	赤
+theme-colors.red_violet	赤紫
+theme-colors.violet	紫
+theme-colors.violet_ii	紫 II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	透明度
+shape.kind.shape	図形
+shape.kind.picture	画像
+shell.open-original-unreadable	元のファイルを読めませんでした。移動・削除されたか、読む許可が切れた可能性があります。「開く」からもう一度選んでください。
+shell.pick-image.title	画像の選び方
+shell.pick-image.photos	フォト
+shell.pick-image.files	ファイル
+view.oasys-read-only-notice	OASYS：本文だけを読み取り専用で表示しています。書式・図・枠の配置・縦書きは省いています。
+view.oasys-read-only-notice-unsupported#other	OASYS：本文だけを読み取り専用で表示しています。書式・図・枠の配置・縦書きは省いています。表示できない字が {count} 字あり、� で示しています。
+file.oasys-read-only	OASYS の文書は読み取り専用です
+file.oasys-not-oasys	OASYS の文書ではないか、開けない版の OASYS の文書です（開けるのは OASYS オンライン形式と OASYS/Win の .oa2 です）
+file.oasys-damaged	OASYS の文書が壊れているため開けません
+file.oasys-too-large	OASYS の文書が大きすぎるため開けません
+sidebar.verifiable-credentials	検証可能な資格情報
+sidebar.marp-theme	Marp のテーマ
+sidebar.reason.marp	Marp の .md で使えます
+sidebar.borders-shading	線種と網かけ
+count.rows#other	{n} 行
+count.columns#other	{n} 列
+count.errors#other	エラー {n} 件
+count.warnings#other	警告 {n} 件
+count.hints#other	ヒント {n} 件
+count.records#other	{n} 件のレコード
+count.fields#other	{n} 個のフィールド
+count.hidden-slides#other	非表示のスライド {n} 枚
+count.hidden-sheets#other	非表示のシート {n} 枚
+count.notes#other	ノート {n} 件
+count.comments#other	コメント {n} 件
+count.copies#other	{n} 部
+dedupe.unique-left#other	{n} 個の一意の値が残っています。
+_shell.live-update	リアルタイム更新

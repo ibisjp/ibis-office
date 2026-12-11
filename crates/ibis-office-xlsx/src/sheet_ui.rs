@@ -487,7 +487,7 @@ impl BaseEditor {
         };
         if editing_text.is_none(){let lines=super::formula_layout::visual_lines(&content,width,window);self.wb_mut().bar_shapes=lines.iter().map(|(_,l)|std::rc::Rc::new(super::formula_layout::shape_bar_line(l,window))).collect();self.wb_mut().bar_visual_lines=lines;}
         let field = || {
-            div().cursor_text()
+            div().cursor(crate::shell::cursor_place::CursorPlace::Text.cursor())
                 .h(px(if expanded { bar_height } else { ibis_office_base::touch_mode::control_height(30. - 8.) }))
                 .px_2()
                 .flex()
@@ -628,7 +628,7 @@ impl BaseEditor {
                     .when_some(bar_rect, |d, rect| d.child(canvas(|_, _, _| {}, move |bounds, _, w, _| {
                         #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                         crate::shell::scenario::button_probe::record_bounds("formula-bar-field", bounds);
-                        if rect.replace(Some(bounds))!=Some(bounds){w.refresh();}}).absolute().size_full()))
+                        if rect.replace(Some(bounds))!=Some(bounds){crate::shell::frame_stats::count("formula_bar_bounds_refresh");w.refresh();}}).absolute().size_full()))
                     .relative()
                     .overflow_hidden()
                     .child(match editing_bar_lines {
@@ -1198,11 +1198,13 @@ impl BaseEditor {
             let (a, b) = if from_left { (dark, clear) } else { (clear, dark) };
             div().absolute().top_0().bottom_0().w(px(18.)).map(|d| if from_left { d.left_0() } else { d.right_0() }).bg(linear_gradient(90., linear_color_stop(a, 0.), linear_color_stop(b, 1.)))
         };
+        let strip = self.wb().tab_strip_bounds.clone();
         h_flex()
             .id("sheet-tabs")
             .relative()
             .h(px(bar_height))
             .flex_shrink_0()
+            .child(canvas(|_, _, _| {}, move |bounds, _, _, _| strip.set(Some(bounds))).absolute().size_full())
             .map(|d| {
                 #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                 let d = d.child(crate::shell::scenario::button_probe::probe_child("sheet-tabs"));
@@ -1595,8 +1597,9 @@ impl BaseEditor {
                 let strip_x = o.x + px(direction.span_left(0.0, f32::from(gw), f32::from(bounds.size.width)));
                 window.paint_quad(fill(Bounds::new(point(strip_x, o.y + gh), size(gw, (bounds.size.height - gh).max(px(0.)))), white()));
                 let flipped = direction.is_right_to_left().then(|| f32::from(bounds.size.width));
-                let buttons = super::outline_gutter::paint(window, cx, sheet, o, (outline_w, outline_h), (f32::from(head_w), f32::from(head_h)), &rows, &columns, &label, flipped);
+                let (buttons, lines) = super::outline_gutter::paint(window, cx, sheet, o, (outline_w, outline_h), (f32::from(head_w), f32::from(head_h)), &rows, &columns, &label, flipped);
                 geometry.borrow_mut().outline_buttons = buttons;
+                geometry.borrow_mut().outline_lines = lines;
             }
 
             // A line being dragged: where the column or row will end, across the sheet.
@@ -1616,9 +1619,9 @@ impl BaseEditor {
         let on_line = |axis: Axis| self.wb().header_drag.is_some_and(|d| d.axis == axis) || self.wb().header_hover == Some(axis);
         let (drag_columns, drag_rows) = (on_line(Axis::Columns), on_line(Axis::Rows));
         let active_drag_cursor = if let Some(m) = self.cell_move() {
-            Some(if m.copy { CursorStyle::DragCopy } else { CursorStyle::ClosedHand })
+            Some(if m.copy { crate::shell::cursor_place::CursorPlace::CellsCopying.cursor() } else { crate::shell::cursor_place::CursorPlace::CellsMoving.cursor() })
         } else if self.sheet_state().is_some_and(|s| s.fill_source.is_some()) {
-            Some(if self.sheet_state().is_some_and(|s| s.fill_copy) { CursorStyle::DragCopy } else { CursorStyle::Crosshair })
+            Some(if self.sheet_state().is_some_and(|s| s.fill_copy) { crate::shell::cursor_place::CursorPlace::FillCopy.cursor() } else { crate::shell::cursor_place::CursorPlace::FillHandle.cursor() })
         } else if self.ink_pen().is_some() || self.tool != Tool::Select {
             // The pen of the Draw panel and the insert mode are modes: the pointer shows it (the insert mode's is the one of the three
             // screens).
@@ -1626,6 +1629,10 @@ impl BaseEditor {
         } else {
             None
         };
+        // A drag with a cursor of its own: the one the drag keeps (K0142 T32).
+        if let Some(cursor) = active_drag_cursor {
+            self.drag_cursor.set(cursor);
+        }
 
         // 限られたグリッド表示 (#273): the + after the last column and below the last row, outside the grid (a press adds one; a right press asks how many).
         let plus_buttons: Vec<AnyElement> = if show_headings && crate::shell::settings_dialog::limited_grid() {
@@ -1886,7 +1893,7 @@ impl BaseEditor {
                 .absolute()
                 .left(px(box_left - clip_left))
                 .top(px(box_top - clip_top))
-                .cursor_text()
+                .cursor(crate::shell::cursor_place::CursorPlace::Text.cursor())
                 .w(px(box_w + 1.0 + bar_w))
                 .h(px(visible_h + 1.0))
                 .bg(style.fill.map_or_else(|| white(), |c| rgb(c.0).into()))
@@ -1911,6 +1918,10 @@ impl BaseEditor {
                     cx.listener(|this, e: &MouseDownEvent, window, cx| {
                         cx.stop_propagation();
                         this.focus_handle.focus(window, cx);
+                        // The list's own cell pressed while the list was only opened: it closes, and the cell stays selected (#284 D8).
+                        if this.dismiss_validation_list(cx) {
+                            return;
+                        }
                         this.set_selection(Vec::new());
                         this.press_in_cell_text(e.position, e.click_count, e.modifiers.shift, cx);
                     }),
@@ -2491,7 +2502,7 @@ impl BaseEditor {
                         .left(px(rx - x0 - 7.))
                         .top(px(by - y0 - 7.))
                         .size(px(9.))
-                        .cursor(CursorStyle::ResizeLeftRight)
+                        .cursor(crate::shell::cursor_place::CursorPlace::TableSize.cursor())
                         .on_mouse_down(MouseButton::Left, cx.listener(Self::on_table_handle_down))
                         .child(div().absolute().right(px(0.)).bottom(px(0.)).size(px(7.)).bg(rgb(0x595959)).border_1().border_color(white()))
                 }))
@@ -2508,7 +2519,7 @@ impl BaseEditor {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .cursor(if fill_copy { CursorStyle::DragCopy } else { CursorStyle::Crosshair })
+                            .cursor(if fill_copy { crate::shell::cursor_place::CursorPlace::FillCopy.cursor() } else { crate::shell::cursor_place::CursorPlace::FillHandle.cursor() })
                             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_fill_handle_down))
                             .child(div().size(px(7.)).bg(green).border_1().border_color(white())),
                     )
@@ -2528,6 +2539,8 @@ impl BaseEditor {
             return;
         }
         cx.stop_propagation();
+        // A press anywhere on the cells, the list's own cell too, closes a validation list that was only opened (#284 D8).
+        self.dismiss_validation_list(cx);
         self.commit_edit(window, cx);
         self.focus_handle.focus(window, cx);
         self.set_selection(Vec::new());
@@ -2538,6 +2551,7 @@ impl BaseEditor {
             return;
         }
         let Some((column, row)) = self.cell_under(event.position) else { return cx.notify() };
+        self.press_note_card((column, row), cx);
         if let (Some(ws), Some(content)) = (self.workspace_bounds, self.workspace_content())
             && let Some((split_x, split_y)) = self.frozen_split(content)
         {
@@ -2650,10 +2664,10 @@ impl BaseEditor {
     /// while it is dragged, the copy pointer with Option (#11).
     pub fn cell_move_cursor(&self, copy: bool) -> CursorStyle {
         match self.cell_move() {
-            Some(m) if m.copy || copy => CursorStyle::DragCopy,
-            Some(_) => CursorStyle::ClosedHand,
-            None if copy => CursorStyle::DragCopy,
-            None => CursorStyle::OpenHand,
+            Some(m) if m.copy || copy => crate::shell::cursor_place::CursorPlace::CellsCopying.cursor(),
+            Some(_) => crate::shell::cursor_place::CursorPlace::CellsMoving.cursor(),
+            None if copy => crate::shell::cursor_place::CursorPlace::CellsFrameCopy.cursor(),
+            None => crate::shell::cursor_place::CursorPlace::CellsFrame.cursor(),
         }
     }
 
@@ -3055,16 +3069,19 @@ impl BaseEditor {
             }
         }
         let mut built = super::export_hooks::PreviewBuilt { numbers: Vec::new(), lines: lines.len() };
-        // The number's size is the page's, not the cut one's: every page has the size of a whole page (the widest of the sheet, which a cut page at the right edge or between manual
-        // breaks is not), so pages of one size have one size of number, and the size does not follow the scroll or the page's width. (Its proportion to the page, 0.18, is the one the
-        // preview had; Excel's rule is to be measured on its screen, #104.)
-        let whole_page_px = pages.iter().map(|p| to_px(p.width)).fold(0.0f32, f32::max);
-        let number_size = (whole_page_px * 0.18).clamp(10.0, 160.0);
+        // The number's size follows the width of its own page (the page as drawn: a page cut by the sheet's edge or a manual break has a smaller number). Measured on this PC's Excel
+        // (Microsoft 365, page break preview, 2026-12-02, #104): the label "1 ページ" is as wide as 0.279 to 0.288 of the page's width for A3, A4, A5, Letter, Legal, margins of 0.7 and
+        // 1.5 inch and zoom 50, 70 and 100 %, and for the narrow second page of a sheet cut at the right edge (122 px of 432). Legal and Letter, equal in width, have the same number.
+        // The label's font is not the cell's (Arial, Times New Roman, Normal 20 pt: the same number) and is MS Gothic-like: its ink is 4.0 em wide, so the em is NUMBER_EM_OF_PAGE_WIDTH.
+        // Why Excel sizes it so is not known: a measured value the user allowed as an exception (2026-12-07, board d-104 answer A; docs/rule/implimentationRule.md
+        // "測った係数を使ってよい例外"). Only here; replace it when the rule is found.
+        const NUMBER_EM_OF_PAGE_WIDTH: f32 = 0.0702;
         let numbers: Vec<Div> = pages.iter().enumerate().filter(|_| lines_layer).filter_map(|(i, page)| {
             let (l, t, r, b) = (to_px(page.x), to_px(page.y), to_px(page.x + page.width), to_px(page.y + page.height));
             if !seen(l, t, r, b) {
                 return None;
             }
+            let number_size = ((r - l) * NUMBER_EM_OF_PAGE_WIDTH).max(2.0);
             built.numbers.push(((r - l).round() as i32, (b - t).round() as i32, number_size));
             Some(div()
                 .absolute()
@@ -3252,6 +3269,13 @@ impl BaseEditor {
     /// Tab: as → (after finishing the entry), remembering the column the
     /// Tabs began at for Enter.
     pub(crate) fn cell_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // K0228 T27: while a sheet popup (filter panel, pivot popup) is open, Tab moves focus among its controls instead of stepping cells behind it.
+        if self.cell_edit().is_none()
+            && self.sheet_state().is_some_and(|s| s.filter_panel.is_some() || s.panels.pivot_popup.is_some())
+        {
+            window.focus_next(cx);
+            return;
+        }
         // A note's box keeps its text (Esc or a click elsewhere leaves it).
         if self.note_edit().is_some() {
             return;
@@ -3300,7 +3324,19 @@ impl BaseEditor {
             return;
         }
         if self.sheet_state().is_some_and(|s| s.panels.cells_dialog.is_some()) {
-            self.apply_cells_dialog(cx);
+            self.apply_cells_dialog(window, cx);
+            return;
+        }
+        // A shape selected alone (white): Enter edits its text, all of it selected, as on the slide (GitHub issue #366 R7, T9).
+        if self.editing.is_none()
+            && let [shape] = self.selected_ids()[..]
+            && self.slide().shape(shape).is_some_and(|s| matches!(crate::shell::shape_click::click_kind(s, false), crate::shell::shape_click::ClickKind::TextBox | crate::shell::shape_click::ClickKind::Shape))
+        {
+            self.begin_edit(shape, false, window, cx);
+            if let Some(edit) = self.editing.as_mut() {
+                edit.edit.anchor = 0;
+            }
+            cx.notify();
             return;
         }
         let tab = self.wb_mut().tab_start.take().filter(|t| Some(t.1) == self.current_cell());
@@ -4094,6 +4130,7 @@ impl BaseEditor {
             .on_action(cx.listener(|this, _: &SelectAllCells, _, cx| this.select_all_cells(cx)))
             .on_action(cx.listener(|this, _: &InsertLink, window, cx| this.open_link_panel(window, cx)))
             .on_action(cx.listener(|this, _: &OpenSheetFind, window, cx| this.open_sheet_find(window, cx)))
+            .on_action(cx.listener(|this, _: &crate::shell::find::OpenReplace, window, cx| this.open_sheet_find_as(true, window, cx)))
             .on_action(cx.listener(|this, _: &SheetFindNext, window, cx| this.sheet_find_shortcut(true, window, cx)))
             .on_action(cx.listener(|this, _: &SheetFindPrevious, window, cx| this.sheet_find_shortcut(false, window, cx)))
             .on_action(cx.listener(|this, _: &CycleReference, _, cx| {

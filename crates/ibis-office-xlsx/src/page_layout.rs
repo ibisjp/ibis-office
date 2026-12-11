@@ -10,7 +10,7 @@
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use ibis_doc_model::{Command, EMU_PER_INCH, EMU_PER_POINT, SheetCommand};
+use ibis_doc_model::{EMU_PER_INCH, EMU_PER_POINT};
 
 use crate::header_footer_edit::HfActiveSection;
 use crate::shell::editor::{RulerUnit, BaseEditor, SlideLayout, WorkspaceContent};
@@ -315,7 +315,7 @@ impl BaseEditor {
             .when(!header, |d| d.bottom(px(0.0)))
             .w(px(width))
             .h(px(height))
-            .cursor_text()
+            .cursor(crate::shell::cursor_place::CursorPlace::Text.cursor())
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |this, e: &MouseDownEvent, window, cx| {
@@ -731,13 +731,13 @@ impl BaseEditor {
         let Some(state) = self.sheet_state_mut() else { return false };
         let Some(drag) = state.ruler_margin_drag.take() else { return false };
         let new_margins = Self::calculate_dragged_margins(&drag);
-        if new_margins != drag.initial_margins {
-            let slide = self.current_slide;
-            if let Some((_, sheet)) = self.current_sheet() {
-                let mut print = sheet.print.clone();
-                print.margins = new_margins;
-                self.execute(vec![Command::Sheet(SheetCommand::SetPrint { sheet: slide, print, area: None })], cx);
-            }
+        if new_margins != drag.initial_margins
+            && let Some(print) = self.current_print()
+        {
+            // The same way in as the page setup dialog's fields (one check, #406 V8).
+            let mut m = super::print::margins_of(&print);
+            m[..4].copy_from_slice(&new_margins);
+            self.set_margins(m, cx);
         }
         cx.notify();
         true

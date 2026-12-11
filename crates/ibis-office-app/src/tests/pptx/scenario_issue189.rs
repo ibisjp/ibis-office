@@ -50,7 +50,7 @@ fn pdf() -> Option<PathBuf> {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     let result = export(presentation, &options);
     gpui_macos::set_font_smoothing(true);

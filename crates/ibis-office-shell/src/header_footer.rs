@@ -8,7 +8,6 @@
 //! are the layout's (the file's reading of them, when there is a file).
 //! すべてに適用 also marks the presentation (see `HeaderFooterMarks`).
 
-use crate::chrome::Checkbox;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -86,8 +85,7 @@ impl BaseEditor {
         if self.uses_shape_edit() {
             self.shape_edit.header_footer = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// A check box of the panel changed.
@@ -303,7 +301,7 @@ impl BaseEditor {
         let p = self.shape_edit.header_footer.as_ref()?;
         let t = crate::i18n::text;
         let check = |id: &'static str, label: &'static str, on: bool, which: &'static str| {
-            crate::chrome::checkbox_row("", [Checkbox::new(id).label(t(label)).checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| this.toggle_header_footer(which, *on, cx)))])
+            crate::chrome::checkbox_row("", [crate::chrome::checkbox_button(id, t(label), on, false, cx.listener(move |this, _, _, cx| this.toggle_header_footer(which, !on, cx)))])
         };
         let body = v_flex()
             .id("pptx-header-footer-panel")
@@ -316,10 +314,11 @@ impl BaseEditor {
             }))
             .child(check("pptx-hf-date", "_shell.date-time", p.date, "date"))
             .child(check("pptx-hf-auto", "pptx.notes-marks-panel.update-automatically", p.auto_date, "auto"))
-            .child(crate::chrome::text_field(&p.date_text).full_width().disabled(p.auto_date))
+            // The field belongs to the check box above it (its label): a row with no label of its own.
+            .child(crate::chrome::text_field_row(SharedString::default(), crate::chrome::text_field(&p.date_text).full_width().disabled(p.auto_date)))
             .child(check("pptx-hf-number", "pptx.header-footer.slide-number", p.number, "number"))
             .child(check("pptx-hf-footer", "_shell.footer", p.footer, "footer"))
-            .child(crate::chrome::text_field(&p.footer_text).full_width())
+            .child(crate::chrome::text_field_row(SharedString::default(), crate::chrome::text_field(&p.footer_text).full_width()))
             .child(check("pptx-hf-title", "pptx.header-footer.don-t-show-title-slide", p.not_on_title, "title"))
             ;
         let panel_actions = crate::chrome::action_bar()

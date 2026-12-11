@@ -1,0 +1,2 @@
+# Excel's PDFs as they are (some have CR LF in their streams: text=auto would change them).
+*.pdf binary

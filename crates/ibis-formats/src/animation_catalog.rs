@@ -232,17 +232,18 @@ mod tests {
         assert!((light(base) - light(dark) - 0.259).abs() < 0.02, "{} {}", light(base), light(dark));
     }
 
-    /// フォントの色: the text keeps its colour for the 2 s and takes the new one at the end (PowerPoint's frames, 30 a second: black
-    /// to 1.9 s, the accent colour from 2.0 s).
+    /// フォントの色: the text's colour runs to the new one over the 2 s, as the fill's does (PowerPoint's video on Windows, Microsoft 365,
+    /// 2026-12-05: black text and white text both pass through the colours between, #89).
     #[test]
-    fn change_font_color_changes_at_the_end() {
+    fn change_font_color_runs() {
         use ibis_doc_model::animation_preset::{PptBox, sample};
         use ibis_doc_model::Rgb;
         let a = make(ShapeId(1), AnimationClass::Emphasis, 3, 2).unwrap();
         let b = PptBox { x: 0.5, y: 0.5, w: 0.5, h: 0.5 };
         let theme = |n: &str| (n == "accent2").then_some(Rgb::from_rgb(237, 125, 49));
         let at = |ms: f64| sample(&a.behaviors, ms, b).colors.first().map(|c| c.resolve(Rgb::BLACK, &theme));
-        assert_eq!(at(1900.0), Some(Rgb::BLACK));
+        let half = at(1000.0).unwrap();
+        assert!(half != Rgb::BLACK && half != Rgb::from_rgb(237, 125, 49), "{half:?}");
         assert_eq!(at(2000.0), Some(Rgb::from_rgb(237, 125, 49)));
     }
 

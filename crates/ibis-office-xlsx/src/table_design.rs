@@ -360,8 +360,7 @@ impl BaseEditor {
             .gap_1()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(text("_xlsx.table-name"))
-            .child(crate::shell::chrome::text_field(&p.name).full_width())
+            .p_0().child(crate::shell::chrome::text_field_row(text("_xlsx.table-name"), crate::shell::chrome::text_field(&p.name).full_width()))
             .child(div().pt(px(6.)).child(text("_xlsx.table-style-options")))
             .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-header", crate::shell::i18n::text("docx.table-design.header-row"), t.header_rows > 0, false, cx.listener(move |this, _, _, cx| this.toggle_header_row(index, cx)))]))
             .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-totals", crate::shell::i18n::text("docx.table-design.total-row"), t.totals_rows > 0, false, cx.listener(move |this, _, _, cx| this.toggle_totals_row(index, cx)))]))
@@ -910,7 +909,7 @@ impl BaseEditor {
     }
 
     /// 新しいテーブル スタイルを適用.
-    pub(crate) fn apply_new_table_style(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_new_table_style(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.new_table_style.as_ref()) else { return };
         let index = p.index;
         let mut style_name = p.name.read(cx).value().trim().to_string();
@@ -931,7 +930,7 @@ impl BaseEditor {
         }, cx);
 
         self.wb_mut().panels.new_table_style = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn new_table_style_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -963,8 +962,7 @@ impl BaseEditor {
             .gap_1()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(text("xlsx.new-table-style.name"))
-            .child(mark("name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element()))
+            .p_0().child(crate::shell::chrome::control_row(text("xlsx.new-table-style.name"), mark("name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element())))
             .child(div().pt(px(6.)).child(text("_xlsx.table-style-options")))
             .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("custom-row-stripes", crate::shell::i18n::text("_xlsx.banded-rows"), row_stripes, false, cx.listener(|this, _, _, cx| {
                 if let Some(p) = this.wb_mut().panels.new_table_style.as_mut() {
@@ -997,7 +995,7 @@ impl BaseEditor {
         let panel_actions = crate::shell::chrome::action_bar().action(
             crate::shell::chrome::ActionDefinition::new("new-table-style-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                 .label(text("OK"))
-                .on_click(cx.listener(|this, _, _, cx| this.apply_new_table_style(cx)))
+                .on_click(cx.listener(|this, _, window, cx| this.apply_new_table_style(window, cx)))
         )
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("xlsx.new-table-style.title"), body.into_any_element(), panel_actions))

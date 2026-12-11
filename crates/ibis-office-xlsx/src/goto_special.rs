@@ -197,6 +197,53 @@ fn cells_equal(a: Option<&ibis_doc_model::SheetCell>, b: Option<&ibis_doc_model:
     ca.formula == cb.formula && ca.value == cb.value
 }
 
+/// The current region of the cell (`row`, `column`): the rectangle that grows while a filled cell is in the ring around it (what Ctrl+A on a table and Go To Special's "current region" select).
+/// With `limit` the growing stops when the rectangle is `limit` rows high (the caller does not use a region that tall): what it costs then follows `limit` and not the rows of the sheet.
+pub(crate) fn current_region(sheet: &Sheet, row: u32, column: u32, limit: Option<u32>) -> CellRange {
+    // The filled cells by column (rows in order), so that "is anything filled in this column between these rows" is a bisection: the old walk looked at every row of the rectangle for each row
+    // the rectangle grew by (a column of 10,000 rows was 10^8 looks). With a limit only the rows the rectangle can reach are put in.
+    crate::shell::frame_stats::count("current_region");
+    let (window_first, window_last) = limit.map_or((0, u32::MAX), |l| (row.saturating_sub(l.saturating_add(1)), row.saturating_add(l.saturating_add(1))));
+    let mut by_column: std::collections::BTreeMap<u32, Vec<u32>> = std::collections::BTreeMap::new();
+    for c in sheet.cells_in_rows(window_first, window_last).iter().filter(|c| !c.value.is_empty() || c.formula.is_some()) {
+        by_column.entry(c.column).or_default().push(c.row);
+    }
+    let column_has = |c: u32, first: u32, last: u32| {
+        by_column.get(&c).is_some_and(|rows| {
+            let at = rows.partition_point(|&x| x < first);
+            rows.get(at).is_some_and(|&x| x <= last)
+        })
+    };
+    // A row's cells are next to each other in the sheet (rows come in order): the columns asked for are looked for among the row's own cells.
+    let row_has = |row: u32, first: u32, last: u32| sheet.cells_in_rows(row, row).iter().any(|c| c.column >= first && c.column <= last && (!c.value.is_empty() || c.formula.is_some()));
+    let mut r = CellRange { first_row: row, first_column: column, last_row: row, last_column: column };
+    loop {
+        crate::shell::frame_stats::count("current_region_step");
+        if limit.is_some_and(|l| r.last_row - r.first_row >= l) {
+            return r;
+        }
+        let mut grown = r;
+        let (rows_first, rows_last) = (r.first_row.saturating_sub(1), r.last_row + 1);
+        let (columns_first, columns_last) = (r.first_column.saturating_sub(1), r.last_column + 1);
+        if r.first_row > 0 && row_has(r.first_row - 1, columns_first, columns_last) {
+            grown.first_row -= 1;
+        }
+        if row_has(r.last_row + 1, columns_first, columns_last) {
+            grown.last_row += 1;
+        }
+        if r.first_column > 0 && column_has(r.first_column - 1, rows_first, rows_last) {
+            grown.first_column -= 1;
+        }
+        if column_has(r.last_column + 1, rows_first, rows_last) {
+            grown.last_column += 1;
+        }
+        if grown == r {
+            return r;
+        }
+        r = grown;
+    }
+}
+
 /// The cells of `kind` in `area` (the current region and the last cell
 /// do not look at it: `selected` is the selected cell (column, row)).
 pub(crate) fn find(
@@ -239,28 +286,7 @@ pub(crate) fn find(
         }
         Special::CurrentRegion => {
             let (column, row) = selected;
-            let mut r = CellRange { first_row: row, first_column: column, last_row: row, last_column: column };
-            loop {
-                let mut grown = r;
-                let rows = r.first_row.saturating_sub(1)..=r.last_row + 1;
-                let columns = r.first_column.saturating_sub(1)..=r.last_column + 1;
-                if r.first_row > 0 && columns.clone().any(|c| filled(r.first_row - 1, c)) {
-                    grown.first_row -= 1;
-                }
-                if columns.clone().any(|c| filled(r.last_row + 1, c)) {
-                    grown.last_row += 1;
-                }
-                if r.first_column > 0 && rows.clone().any(|x| filled(x, r.first_column - 1)) {
-                    grown.first_column -= 1;
-                }
-                if rows.clone().any(|x| filled(x, r.last_column + 1)) {
-                    grown.last_column += 1;
-                }
-                if grown == r {
-                    break vec![r];
-                }
-                r = grown;
-            }
+            vec![current_region(sheet, row, column, None)]
         }
         Special::LastCell => {
             let used = used_range(sheet);
@@ -671,7 +697,7 @@ impl BaseEditor {
                 state.panels.extra_ranges = None;
             }
             if let Some(p) = self.wb_mut().panels.goto_special.as_mut() {
-                p.message = crate::shell::i18n::format("goto-special.done", &[("count", &count)]);
+                p.message = crate::shell::i18n::plural("goto-special.done", Some(count as u64), &[("count", &count)]);
             }
             cx.notify();
             return true;
@@ -706,7 +732,7 @@ impl BaseEditor {
         }
         state.panels.extra_ranges = Some(ExtraRanges { slide, cell: (first.first_column, first.first_row), end, ranges: found[1..].to_vec() });
         if let Some(p) = state.panels.goto_special.as_mut() {
-            p.message = crate::shell::i18n::format("goto-special.done", &[("count", &count)]);
+            p.message = crate::shell::i18n::plural("goto-special.done", Some(count as u64), &[("count", &count)]);
         }
         cx.notify();
         true
@@ -732,7 +758,7 @@ impl BaseEditor {
             if let Some(state) = self.sheet_state_mut() {
                 state.panels.extra_ranges = None;
             }
-            self.status = Some(crate::shell::i18n::format("goto-special.done", &[("count", &count)]).into());
+            self.status = Some(crate::shell::i18n::plural("goto-special.done", Some(count as u64), &[("count", &count)]).into());
             return cx.notify();
         }
 
@@ -771,7 +797,7 @@ impl BaseEditor {
             end,
             ranges: found[1..].to_vec(),
         });
-        self.status = Some(crate::shell::i18n::format("goto-special.done", &[("count", &count)]).into());
+        self.status = Some(crate::shell::i18n::plural("goto-special.done", Some(count as u64), &[("count", &count)]).into());
         cx.notify();
     }
 
@@ -1089,8 +1115,109 @@ mod tests {
         ]);
     }
 
+
+    /// The rectangle the old walk gave (each side looked at over the whole rectangle at every step): what `CurrentRegion` still has to give.
+    fn region_by_the_old_walk(sheet: &Sheet, row: u32, column: u32) -> CellRange {
+        let filled = |r: u32, c: u32| sheet.cell(r, c).is_some_and(|x| !x.value.is_empty() || x.formula.is_some());
+        let mut r = CellRange { first_row: row, first_column: column, last_row: row, last_column: column };
+        loop {
+            let mut grown = r;
+            let rows = r.first_row.saturating_sub(1)..=r.last_row + 1;
+            let columns = r.first_column.saturating_sub(1)..=r.last_column + 1;
+            if r.first_row > 0 && columns.clone().any(|c| filled(r.first_row - 1, c)) {
+                grown.first_row -= 1;
+            }
+            if columns.clone().any(|c| filled(r.last_row + 1, c)) {
+                grown.last_row += 1;
+            }
+            if r.first_column > 0 && rows.clone().any(|x| filled(x, r.first_column - 1)) {
+                grown.first_column -= 1;
+            }
+            if rows.clone().any(|x| filled(x, r.last_column + 1)) {
+                grown.last_column += 1;
+            }
+            if grown == r {
+                return r;
+            }
+            r = grown;
+        }
+    }
+
+    fn region_of(sheet: &Sheet, row: u32, column: u32) -> CellRange {
+        let one = CellRange { first_row: row, last_row: row, first_column: column, last_column: column };
+        find(sheet, Special::CurrentRegion, Types::ALL, Scope::All, TraceLevel::DirectOnly, one, (column, row), None)[0]
+    }
+
+    fn sheet_of(cells: &[(u32, u32)]) -> Sheet {
+        let mut sheet = Sheet::default();
+        for &(r, c) in cells {
+            sheet.put_cell(r, c, Some(make_cell(r, c, CellValue::Number(1.0))));
+        }
+        sheet
+    }
+
+    /// The current region is what it was: a lone cell, a lone row and column, an empty row or column in between (the region stops), the table's edges (row 0 and column 0), a formula
+    /// cell, a cell beside the table (the region takes the table in) and 600 sheets of cells put at random (every selected cell of each), against the old walk.
+    fn check_current_region_is_unchanged() {
+        let r = |a, b, c, d| CellRange { first_row: a, last_row: b, first_column: c, last_column: d };
+        // Nothing around: the cell itself, also at the sheet's top left.
+        assert_eq!(region_of(&sheet_of(&[]), 0, 0), r(0, 0, 0, 0));
+        assert_eq!(region_of(&sheet_of(&[]), 5, 5), r(5, 5, 5, 5));
+        // One row of cells, one column of cells.
+        assert_eq!(region_of(&sheet_of(&[(2, 1), (2, 2), (2, 3)]), 2, 2), r(2, 2, 1, 3));
+        assert_eq!(region_of(&sheet_of(&[(1, 4), (2, 4), (3, 4)]), 1, 4), r(1, 3, 4, 4));
+        // An empty row and an empty column in between end the region.
+        let table = sheet_of(&[(0, 0), (0, 1), (1, 0), (1, 1), (3, 0), (3, 1), (0, 3), (1, 3)]);
+        assert_eq!(region_of(&table, 0, 0), r(0, 1, 0, 1));
+        assert_eq!(region_of(&table, 3, 1), r(3, 3, 0, 1));
+        assert_eq!(region_of(&table, 1, 3), r(0, 1, 3, 3));
+        // An empty cell beside a table, below it and diagonal to its corner takes the table in.
+        let table = sheet_of(&[(1, 1), (1, 2), (2, 1), (2, 2)]);
+        assert_eq!(region_of(&table, 1, 3), r(1, 2, 1, 3));
+        assert_eq!(region_of(&table, 3, 1), r(1, 3, 1, 2));
+        assert_eq!(region_of(&table, 3, 3), r(1, 3, 1, 3));
+        assert_eq!(region_of(&table, 0, 0), r(0, 2, 0, 2));
+        // A formula without a value counts as filled; a cell with neither does not.
+        let mut with_formula = sheet_of(&[(0, 0)]);
+        with_formula.put_cell(1, 0, Some(make_formula_cell(1, 0, "=A1")));
+        with_formula.put_cell(2, 0, Some(make_cell(2, 0, CellValue::Empty)));
+        assert_eq!(region_of(&with_formula, 0, 0), r(0, 1, 0, 0));
+        // A table that is long: ten thousand rows of ten columns, the cell beside it and below it.
+        let long: Vec<(u32, u32)> = (0..10_000).flat_map(|row| (0..10).map(move |c| (row, c))).collect();
+        let long = sheet_of(&long);
+        assert_eq!(region_of(&long, 1, 10), r(0, 9_999, 0, 10));
+        assert_eq!(region_of(&long, 10_000, 4), r(0, 10_000, 0, 9));
+        // With a limit the growing stops at that height (what the caller does not use), and a region lower than that is the same.
+        assert_eq!(super::current_region(&long, 1, 10, Some(2000)).last_row - super::current_region(&long, 1, 10, Some(2000)).first_row, 2000);
+        let small = sheet_of(&[(1, 1), (2, 1), (3, 1), (3, 2)]);
+        assert_eq!(super::current_region(&small, 2, 1, Some(2000)), r(1, 3, 1, 2));
+        assert_eq!(super::current_region(&small, 2, 1, Some(2)), r(1, 3, 1, 2));
+        // Cells put at random: the same as the old walk, for every cell of the area.
+        let mut seed = 12345u64;
+        let mut next = move |n: u32| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((seed >> 33) % u64::from(n)) as u32
+        };
+        for _ in 0..600 {
+            let (rows, columns) = (1 + next(12), 1 + next(12));
+            let mut cells = Vec::new();
+            for _ in 0..next(40) {
+                cells.push((next(rows), next(columns)));
+            }
+            cells.sort();
+            cells.dedup();
+            let sheet = sheet_of(&cells);
+            for row in 0..rows + 1 {
+                for column in 0..columns + 1 {
+                    assert_eq!(region_of(&sheet, row, column), region_by_the_old_walk(&sheet, row, column), "cells {cells:?} selected ({row},{column})");
+                }
+            }
+        }
+    }
+
     #[test]
     fn test_goto_special() {
+        check_current_region_is_unchanged();
         check_cells_into_ranges();
         check_row_differences();
         check_column_differences();

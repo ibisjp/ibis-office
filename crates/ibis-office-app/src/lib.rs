@@ -94,7 +94,7 @@ mod offscreen_3d_scenarios;
 #[path = "tests/picture_turn.rs"]
 mod picture_turn_scenarios;
 
-#[cfg(all(test, any(target_os = "macos", all(target_os = "linux", feature = "export"))))]
+#[cfg(all(test, any(target_os = "macos", windows, all(target_os = "linux", feature = "export"))))]
 #[path = "tests/offscreen_readback.rs"]
 mod offscreen_readback_tests;
 
@@ -106,15 +106,15 @@ mod pptx_scenarios;
 
 // The text rectangle check of a slide (`crate::export`, the app's): a `#[test]` on Windows, a scenario elsewhere, so it is declared here and
 // not under `pptx_scenarios` (which only Mac and Linux build).
-#[cfg(all(headless_export, any(all(test, windows), all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))))]
+#[cfg(all(headless_export, any(all(test, windows), all(any(target_os = "macos", target_os = "linux"), feature = "scenarios"))))]
 #[path = "tests/pptx/text_rect.rs"]
 mod pptx_text_rect;
 
 // The document's layout checks that export a page (`crate::export`, the app's): they stay in the app (tasks/doc/crate-split-plan.md, 15.2).
-#[cfg(any(all(test, windows), all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios")))]
+#[cfg(any(all(test, windows), all(any(target_os = "macos", target_os = "linux"), feature = "scenarios")))]
 #[path = "tests/docx/layout_tests.rs"]
 pub(crate) mod docx_layout_tests;
-#[cfg(any(all(test, windows), all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios")))]
+#[cfg(any(all(test, windows), all(any(target_os = "macos", target_os = "linux"), feature = "scenarios")))]
 #[path = "tests/docx/layout_tests_grid.rs"]
 pub(crate) mod docx_layout_tests_grid;
 #[cfg(all(test, windows))]
@@ -141,6 +141,18 @@ mod docx_layout_tests_mirror_foot;
 #[cfg(all(test, windows))]
 #[path = "tests/docx/layout_tests_smartart_wrap.rs"]
 mod docx_layout_tests_smartart_wrap;
+#[cfg(all(test, windows))]
+#[path = "tests/docx/issue400_comments_print.rs"]
+mod docx_issue400_comments_print;
+#[cfg(all(test, windows))]
+#[path = "tests/docx/issue400_paragraph_borders.rs"]
+mod docx_issue400_paragraph_borders;
+#[cfg(all(test, windows))]
+#[path = "tests/docx/issue400_tables.rs"]
+mod docx_issue400_tables;
+#[cfg(all(test, windows))]
+#[path = "tests/docx/issue400_regress.rs"]
+mod docx_issue400_regress;
 #[cfg(test)]
 #[path = "tests/docx/probe.rs"]
 mod docx_probe;
@@ -148,6 +160,9 @@ mod docx_probe;
 #[cfg(all(target_os = "macos", feature = "scenarios"))]
 #[path = "tests/xlsx/corpus_report.rs"]
 pub(crate) mod xlsx_corpus_report;
+#[cfg(all(target_os = "macos", feature = "scenarios"))]
+#[path = "tests/xlsx/issue208_axis_format.rs"]
+pub(crate) mod xlsx_issue208_axis_format;
 #[cfg(all(target_os = "macos", feature = "scenarios"))]
 #[path = "tests/xlsx/scenario_issue189.rs"]
 pub(crate) mod xlsx_issue189;
@@ -157,6 +172,24 @@ mod xlsx_print_bounds;
 #[cfg(all(test, target_os = "windows", feature = "export"))]
 #[path = "tests/xlsx/k0129_rtl_pdf.rs"]
 mod xlsx_k0129_rtl_pdf;
+#[cfg(all(test, feature = "export", not(target_os = "macos")))] // #372 T18: Windows and Linux (on macOS the export makes the Mac platform, which must be on the main thread, and libtest runs a test on its own thread)
+#[path = "tests/xlsx/issue372_export.rs"]
+mod xlsx_issue372_export;
+#[cfg(all(test, feature = "export", not(target_os = "macos")))]
+#[path = "tests/xlsx/issue372_pixels.rs"]
+mod issue372_pixels;
+#[cfg(all(test, target_os = "windows", feature = "export"))]
+#[path = "tests/xlsx/issue189_print.rs"]
+mod xlsx_issue189_print;
+#[cfg(all(test, target_os = "windows", feature = "export"))]
+#[path = "tests/xlsx/issue189_drawings.rs"]
+mod xlsx_issue189_drawings;
+#[cfg(all(test, target_os = "windows", feature = "export"))]
+#[path = "tests/xlsx/issue189_turned.rs"]
+mod xlsx_issue189_turned;
+#[cfg(all(test, target_os = "windows", feature = "export"))]
+#[path = "tests/xlsx/issue189_rows.rs"]
+mod xlsx_issue189_rows;
 #[cfg(all(test, target_os = "windows", feature = "export"))]
 #[path = "tests/pptx/k0129_rtl_paragraph_pdf.rs"]
 mod pptx_k0129_rtl_paragraph_pdf;
@@ -213,6 +246,32 @@ use xlsx::sheet_ui;
 use gpui_kit::*;
 
 
+/// The carry of the keys an older version kept in the Windows Credential Manager (`read`, `forget`: the vault's two calls). A scenario or test build (`test_build`) never calls them: the vault holds the
+/// user's own keys, and a test must neither read nor delete them (K0146 Z7).
+#[cfg_attr(not(windows), allow(dead_code))]
+fn adopt_old_vault_keys(test_build: bool, read: &dyn Fn(&str) -> Option<String>, forget: &dyn Fn(&str)) -> usize {
+    if test_build {
+        return 0;
+    }
+    shell::ai::connection::adopt_keys_from_old_vault(read, forget)
+}
+
+#[cfg(test)]
+mod old_vault_guard_tests {
+    use super::adopt_old_vault_keys;
+    use std::cell::Cell;
+
+    /// K0146 Z7: in a test build the old vault is neither read nor emptied (counting fakes: 0 calls). Runs on every system (the function is plain); on Windows `init` calls it with the real vault.
+    #[test]
+    fn z7_init_does_not_read_the_real_vault_in_a_test_build() {
+        let (reads, forgets) = (Cell::new(0), Cell::new(0));
+        let carried = adopt_old_vault_keys(true, &|_| { reads.set(reads.get() + 1); Some("sk-test-old".into()) }, &|_| forgets.set(forgets.get() + 1));
+        assert_eq!((carried, reads.get(), forgets.get()), (0, 0, 0));
+        // The build this test runs in is a test build (so `init` passes `true`).
+        assert!(ibis_office_base::app_data::is_test_build());
+    }
+}
+
 /// Register components, theme and key bindings. Call once, before opening a window.
 pub fn init(cx: &mut App) {
     register_hooks();
@@ -221,8 +280,8 @@ pub fn init(cx: &mut App) {
     #[cfg(windows)]
     {
         use ibis_secret_store::{OsStore, SecretStore as _};
-        shell::ai::connection::adopt_keys_from_old_vault(&|account| OsStore.get(account).ok().flatten(), &|account| {
-            let _ = OsStore.delete(account);
+        adopt_old_vault_keys(ibis_office_base::app_data::is_test_build(), &|account| OsStore::new().get(account).ok().flatten(), &|account| {
+            let _ = OsStore::new().delete(account);
         });
     }
     #[cfg(not(any(target_family = "wasm", target_os = "android", target_os = "ios")))]
@@ -231,6 +290,9 @@ pub fn init(cx: &mut App) {
     shell::read_file::register_query_workbook_loader();
     // The window knows the system's fonts; the words (ibis-office-base) ask it for their English names.
     ibis_office_base::i18n::set_english_font_name(shell::font_list::english_name);
+    // The names of a typeface in each language, from its font file (GitHub issue #387: 新宋体 and NSimSun are one typeface).
+    #[cfg(not(target_family = "wasm"))]
+    ibis_office_base::i18n::set_typeface_name(render::shape_view::typeface_name_in);
     gpui_kit::init(cx);
     shell::dialog::init(cx);
     // Questions drawn as ibisOffice's dialogs where the system has none (Linux).
@@ -429,6 +491,8 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(&secondary("q"), Quit, None),
         KeyBinding::new(&secondary(","), OpenSettings, None),
     ]);
+    // The receiver of Android's Back: the app's (the key's focus path may reach no element).
+    shell::back_button::init(cx);
     // Windows: Ctrl is the secondary key, so the show's Ctrl keys (pen, laser, grid ...) have a binding with no context beside them (Ctrl+P
     // Print, Ctrl+S Save ...), and a binding with no context is as deep as any: the later one wins. Bound again here, after the global ones,
     // the show's keys win in the show (as PowerPoint for Windows: Ctrl+P is the pen). Macs bind the show's Control keys apart from Command.
@@ -502,6 +566,8 @@ pub fn init(cx: &mut App) {
         cx.on_action(|_: &StartNewDrawing, cx| shell::app::new_file_window(ibis_formats::Kind::Diagram, cx));
         cx.on_action(|_: &Open, cx| shell::app::open_file_dialog(cx));
         cx.on_action(|action: &OpenRecent, cx| shell::app::open_path_in_app(action.path.clone(), cx));
+        // The Dock icon's menu lists the open windows (K0210).
+        shell::dock_menu::install(cx);
     }
     set_app_menus(cx);
 }
@@ -589,6 +655,8 @@ struct Args {
     bench_hz: Option<f64>,
     /// `--read-only`: open document in read-only viewing mode.
     read_only: bool,
+    /// `--background`: the windows open behind, and the app takes no keyboard focus (`shell::front`).
+    background: bool,
 }
 
 /// A file read for a command-line export: one that asks for a password says so in words (the command line takes no password, which would stay in the process list and the shell history: GitHub issues #347, #352), not as the marker the windows ask by.
@@ -672,6 +740,7 @@ fn parse_args_from(arguments: impl IntoIterator<Item = String>) -> Result<Args, 
             // The Finder of old macOS passed `-psn_<number>` to a program it started: not an option and not a file.
             _ if arg.starts_with("-psn_") => {}
             "--read-only" => args.read_only = true,
+            "--background" => args.background = true,
             "--slide" => args.slide = Some(value()?.parse().map_err(|_| "--slide needs a slide number".to_string())?),
             "--export" => args.export = Some(value()?),
             "--text-layout" => {
@@ -831,13 +900,15 @@ fn export_options(args: &Args, format: export::Format, out_dir: std::path::PathB
         notes_pages: args.notes_pages,
         outline_pages: args.outline_pages,
         notes_source: args.notes_pages.then(|| data.to_vec()),
-        handout_marks: handout_marks(args, data),
+        pdfa: None, handout_marks: handout_marks(args, data),
     })
 }
 
 /// `--export`: write the slides of the file and quit, without a window.
 #[cfg(not(target_family = "wasm"))]
 fn run_export(args: &Args, format: &str) -> Result<(), String> {
+    // Started by a window to make the file of its export (K0200 T5): how far the pages and the file have got is written for it.
+    ibis_formats::progress::report_to_parent();
     // The command line's export draws without a window, in a process of its own (the thumbnail and the preview of Explorer start it): DirectWrite's system fonts are not
     // checked for changes, which was 60 to 90 ms of each run (K0114). The windows of the app, which set up fonts while they run (K0115), keep the check (the fork's
     // `IBIS_DWRITE_FONT_UPDATE_CHECK`).
@@ -919,22 +990,29 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
         let is_text_md = law_md.is_some() || path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "md" | "markdown"));
         let data = law_md.map(String::into_bytes).unwrap_or(raw_data);
         let presentation = if is_text_md {
-            ibis_formats::markdown::open_markdown_with_base_dir(data, path.parent()).map_err(|e| format!("{}: {e}", path.display()))?.presentation
+            ibis_formats::markdown::open_markdown_file(data, path.parent()).map_err(|e| format!("{}: {e}", path.display()))?.presentation
         } else {
             ibis_odf::read(&data).map_err(|e| format!("{}: {e}", path.display()))?
         };
-        let (ext, content) = match format {
-            "lawxml" => ("xml", ibis_formats::lawtext::export_presentation_to_law_xml(&presentation)),
-            "lawtext" => ("lawtext", ibis_formats::lawtext::export_presentation_to_lawtext(&presentation)),
-            _ => ("md", ibis_formats::markdown::export_presentation_to_markdown(&presentation)),
+        let ext = match format {
+            "lawxml" => "xml",
+            "lawtext" => "lawtext",
+            _ => "md",
         };
-        let content = content.map_err(|e| format!("{}: {e}", path.display()))?;
-        let out_path = out_dir.join(format!("{stem}.{ext}"));
-        std::fs::write(&out_path, content.as_bytes()).map_err(|e| format!("{}: {e}", out_path.display()))?;
+        let name = format!("{stem}.{ext}");
+        let mut facts = ibis_formats::save_format::SaveFacts::of(&presentation, path.file_name().and_then(|n| n.to_str()));
+        // The word names the format: a document is written as a law file when it is asked for by --export lawxml or lawtext.
+        facts.law |= matches!(format, "lawxml" | "lawtext");
+        // What saving it under that name writes (the one choice of every save): a document as Markdown or a law file, a Marp deck as its Markdown (GitHub #404).
+        let request = ibis_doc_service::save_bytes::SaveRequest { model: &presentation, source: None, name: &name, facts, sheet: 0, copy: false };
+        let content = ibis_doc_service::save_bytes::command_line_text(&request).map_err(|e| format!("{}: {e}", path.display()))?;
+        let out_path = out_dir.join(&name);
+        std::fs::write(&out_path, &content).map_err(|e| format!("{}: {e}", out_path.display()))?;
         return Ok(());
     }
     #[cfg(headless_export)]
     {
+        let format_name = format;
         let format = match format {
             "row-heights" => {
                 let path = args.path.as_deref().ok_or("name the .xlsx or .xls file")?;
@@ -976,8 +1054,23 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
                 println!("{}", written.display());
                 return Ok(());
             }
+            "pptx" => {
+                // A presentation as a .pptx (GitHub #404: a Marp deck, its boxes fitted as its window fits them).
+                let path = args.path.as_deref().ok_or("name the presentation (.pptx, .odp, a Marp .md) to export")?;
+                let out_dir = args.out_dir.clone().unwrap_or_else(|| ".".into());
+                std::fs::create_dir_all(&out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
+                let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "slides".into());
+                let loaded = read_file_for_export(path)?;
+                let bytes = export::pptx(loaded.presentation, &loaded.source).map_err(|e| format!("{}: {e}", path.display()))?;
+                let out_path = args.out_file.clone().unwrap_or_else(|| out_dir.join(format!("{stem}.pptx")));
+                std::fs::write(&out_path, bytes).map_err(|e| format!("{}: {e}", out_path.display()))?;
+                println!("{}", out_path.display());
+                return Ok(());
+            }
             "png" => export::Format::Png,
             "pdf" => export::Format::Pdf,
+            // A PDF/A is the vector PDF with the profile's conditions (#378).
+            name if pdf_vector::PdfAPart::of_format(name).is_some() => export::Format::Pdf,
             "pdf-image" => export::Format::PdfImage,
             other => return Err(format!("--export takes {}: {other}", cli_help::EXPORT_FORMATS)),
         };
@@ -986,6 +1079,8 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
         std::fs::create_dir_all(&out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
         let name = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "slides".into());
         let data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        // What a PDF/A-3b carries as its source: the file as it was given.
+        let source = data.clone();
         // Read as the window reads it when the file is opened (a text table .csv/.tsv/.tab, Markdown, a legacy binary file, a fixed layout file...),
         // not as an OOXML/ODF package only: `ibis_odf::read` alone refused a .csv or .tsv ("not a ZIP file").
         let presentation = read_file_for_export(path)?.presentation;
@@ -995,7 +1090,11 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
         // A PDF opened with its password is exported from the file in the clear.
         let data = presentation.pdf_bytes.as_ref().filter(|_| presentation.pdf_protection.is_some()).map_or(data, |bytes| bytes.to_vec());
         let file_name = path.file_name().map(|s| s.to_string_lossy().into_owned());
-        let options = export_options(args, format, out_dir, name, file_name, &data)?;
+        let mut options = export_options(args, format, out_dir, name, file_name.clone(), &data)?;
+        if let Some(part) = pdf_vector::PdfAPart::of_format(format_name) {
+            let source = (part == pdf_vector::PdfAPart::A3b).then(|| (file_name.unwrap_or_else(|| "document".into()), source));
+            options.pdfa = Some(pdf_vector::PdfA { part, source });
+        }
         export::export(presentation, &options)
     }
     #[cfg(not(headless_export))]
@@ -1006,11 +1105,23 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
 }
 
 
-/// Quick Look (K0068, K0069): the first page of the file `name` (whose bytes are `input`, as far as the extension read them) as a PDF at `out`.
-/// The same path as `--export pdf --range 1`: the file is read as the window reads it and drawn by the headless export. `read_downloaded_fonts` false (always,
+/// Quick Look (K0068, K0069, ql-all-pages): the file `name` (whose bytes are `input`, as far as the extension read them) as a PDF at `out`: its first `max_pages` pages, or
+/// every page for 0 (the preview; the thumbnail asks for 1). The same path as `--export pdf` (`--range 1-N` with a cap): the file is read as the window reads it and drawn by the headless export. `read_downloaded_fonts` false (always,
 /// in an extension) points the app's data folder at an empty one, so the fonts the setup downloaded (26 MB each) are not read; the render crate is not touched.
+#[cfg(all(headless_export, target_os = "macos"))]
+pub fn quicklook_prepare() {
+    export::prepare_shared_text_system();
+}
+
+/// Where there is nothing to prepare (the platform is not made by the drawing, or the drawing runs where it is asked).
+#[cfg(not(all(headless_export, target_os = "macos")))]
+pub fn quicklook_prepare() {}
+
 #[cfg(any(headless_export, quicklook_export))]
-pub fn quicklook_first_page_pdf(name: &str, input: &[u8], out: &std::path::Path, read_downloaded_fonts: bool) -> Result<(), String> {
+pub fn quicklook_pdf(name: &str, input: &[u8], out: &std::path::Path, max_pages: u32, read_downloaded_fonts: bool) -> Result<(), String> {
+    // One drawing at a time: the caches of the drawing belong to the thread and the export, and Quick Look may call the extension from several queues.
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     // The shell asks the app for its hooks when a file is read (the app's own start does this before anything).
     register_hooks();
     let work = out.with_extension("work");
@@ -1027,13 +1138,30 @@ pub fn quicklook_first_page_pdf(name: &str, input: &[u8], out: &std::path::Path,
         let file_name = std::path::Path::new(name).file_name().ok_or("no file name")?.to_owned();
         let path = work.join(&file_name);
         std::fs::write(&path, input).map_err(|e| format!("{}: {e}", path.display()))?;
-        let args = Args { slides: Some("1".into()), ..Args::default() };
+        let args = Args::default();
         let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "document".into());
+        ibis_ooxml::memory_guard::begin_request();
+        ibis_ooxml::memory_guard::trace("request begins");
         let presentation = read_file_for_export(&path)?.presentation;
+        ibis_ooxml::memory_guard::trace("file read");
+        // Where the host bounds the memory (an extension on iOS) and the document has taken all of it: a card says so, the drawing would take the process down.
+        if ibis_ooxml::memory_guard::low() {
+            return Err(ibis_ooxml::memory_guard::LOW_MEMORY.into());
+        }
         let options = export_options(&args, export::Format::Pdf, work.clone(), stem.clone(), Some(file_name.to_string_lossy().into_owned()), input)?;
-        export::set_first_page_only(true);
+        // The first `max_pages` pages (a file of fewer is drawn whole): the cap is made here, once, for the slides and for the printed pages of the sheets.
+        export::set_slide_cap(max_pages as usize);
+        export::set_sheet_page_cap(max_pages as usize);
+        // Where the memory is bounded, the layout is cut when what is left is what the drawing of what it has made needs (and the request is refused when the pages asked for are not made by then).
+        ibis_ooxml::memory_guard::begin_layout(max_pages as usize);
         let exported = export::export(presentation, &options);
-        export::set_first_page_only(false);
+        ibis_ooxml::memory_guard::end_layout();
+        ibis_ooxml::memory_guard::trace("exported");
+        export::set_slide_cap(0);
+        export::set_sheet_page_cap(0);
+        // The extension's process lives on for the next request, under a memory limit: what the layout kept of this document (its pagination, each laid-out block) goes now.
+        // Measured on the iOS simulator (a 160-page docx): 189 MB stayed in the process after the drawing, and the next file drew on top of it.
+        crate::docx::flow_layout::clear_layout_caches();
         exported?;
         std::fs::rename(work.join(format!("{stem}.pdf")), out).map_err(|e| format!("{}: {e}", out.display()))
     })();
@@ -1078,6 +1206,7 @@ fn url_path(url: &str) -> Option<std::path::PathBuf> {
 /// Native entry point; see [`Args`] for the command line.
 #[cfg(all(not(target_family = "wasm"), not(target_os = "android"), not(target_os = "ios")))]
 pub fn run_native() {
+    ibis_office_shell::frame_stats::start_from_environment();
     // `ibisOffice --mcp ...`: the MCP server (GitHub issue #159), headless: no window, no hooks of the windows. (On Windows the GUI program has no standard
     // input and output: `ibisOffice-mcp.exe` is the same server.)
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
@@ -1135,7 +1264,7 @@ pub fn run_native() {
         && args.slide.is_none()
         && std::env::var_os("IBIS_NO_SINGLE_INSTANCE").is_none();
     #[cfg(any(windows, target_os = "linux"))]
-    if single && single_instance::hand_over(&single_instance::requests_for(args.path.as_deref())) {
+    if single && single_instance::hand_over(&single_instance::requests_for(args.path.as_deref(), args.background)) {
         std::process::exit(0);
     }
     let live_link_wanted = !args.quit_after_first_frame && !args.timing && args.bench_slideshow.is_none() && !args.read_only && args.slide.is_none();
@@ -1144,11 +1273,13 @@ pub fn run_native() {
     open_with::register(live_link_wanted);
     timing::enable(args.timing);
     timing::mark("main");
+    // `--background`: this start and the files handed to it open behind (shell/front.rs).
+    shell::front::set_background(args.background);
     // The file named is read and parsed while the application starts.
     let early_read = args.path.clone().map(|path| {
         let (sender, receiver) = std::sync::mpsc::channel();
         let read_path = path.clone();
-        std::thread::spawn(move || sender.send(read_file(&read_path)).ok());
+        std::thread::spawn(move || sender.send(read_file_staged(&read_path)).ok());
         (path, receiver)
     });
     let slide = args.slide;
@@ -1208,13 +1339,16 @@ pub fn run_native() {
                             use futures::StreamExt;
                             while let Some(requests) = receiver.next().await {
                                 cx.update(|cx| {
+                                    // A second start says whether it is `--background` (each batch: the one that comes without the flag brings the app forward).
+                                    shell::front::set_background(requests.contains(&single_instance::Request::Background));
                                     for request in requests {
                                         match request {
+                                            single_instance::Request::Background => {}
                                             single_instance::Request::Open(path) => open_path_from_launch(path, cx),
-                                            single_instance::Request::NewWindow => open_window_with(cx, |_, _, _| {}),
+                                            single_instance::Request::NewWindow => open_editor(None, None, cx),
                                         }
                                     }
-                                    cx.activate(true);
+                                    shell::front::bring_to_front(cx, None);
                                 });
                             }
                         })
@@ -1237,7 +1371,7 @@ pub fn run_native() {
                 (None, Some((first, rest))) => {
                     let (sender, receiver) = std::sync::mpsc::channel();
                     let read_path = first.clone();
-                    std::thread::spawn(move || sender.send(read_file(&read_path)).ok());
+                    std::thread::spawn(move || sender.send(read_file_staged(&read_path)).ok());
                     (Some((first.clone(), receiver)), rest.to_vec())
                 }
                 (None, None) => (None, Vec::new()),
@@ -1253,7 +1387,7 @@ pub fn run_native() {
                         bench_slideshow::start(slides, out, frames, hz, window, cx);
                     }
                 }),
-                None => open_window_with(cx, move |editor, _, _| editor.read_only = read_only),
+                None => open_start_window_with(cx, move |editor, _, _| editor.read_only = read_only),
             }
             rest.into_iter().for_each(|p| open_path_from_launch(p, cx));
             timing::mark("window");
@@ -1444,6 +1578,9 @@ mod web {
     #[wasm_bindgen]
     pub fn test_set_setting(key: String, value: String) {
         crate::shell::settings::set(&key, &value);
+        // The quick access toolbar keeps the commands it read (`qat::commands`): read again, as the scenarios do after they change the settings (#205 T19).
+        crate::shell::qat::reload();
+        with_app(|cx| crate::shell::host_editor::with_editor(cx, |_, _, cx| cx.notify()));
     }
 
     /// For the browser tests only (the `web-test` feature; `scripts/build-web.sh --test-hooks`): runs the menu command `id` (a menu item's id, as `docs/rule/commandNamingRule.md`
@@ -1489,6 +1626,122 @@ mod web {
         )
     }
 
+    /// For the browser tests only (`web-test`; #401 H1 H2): the wasm's linear memory in bytes, the parts of the sheets' layouts kept, the lines kept shaped and the GPU objects
+    /// the renderer made and destroyed by label, and the heap's bytes held now and at most since the last call and its largest allocation since then, as JSON (`wasm`, `heapLive`, `heapPeak`, `heapBiggest`, `sheetParts`,
+    /// `shapedTexts`, `gpuObjects`). A distributed build has no such function.
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_kept_memory() -> String {
+        use wasm_bindgen::JsCast;
+        let wasm = wasm_bindgen::memory().dyn_into::<js_sys::WebAssembly::Memory>().map(|m| m.buffer().unchecked_into::<js_sys::ArrayBuffer>().byte_length()).unwrap_or(0);
+        let (parts, shaped) = crate::xlsx::sheet_view::kept_counts();
+        // The GPU objects the renderer made and destroyed, by label: {"label":[made, made bytes, destroyed, destroyed bytes]}.
+        let objects = gpui_kit::gpu_memory::objects().iter().map(|(l, c)| format!("\"{l}\":[{},{},{},{}]", c.made, c.made_bytes, c.destroyed, c.destroyed_bytes)).collect::<Vec<_>>().join(",");
+        use std::sync::atomic::Ordering::Relaxed;
+        let (live, peak, biggest) = (heap_count::LIVE.load(Relaxed), heap_count::PEAK.swap(0, Relaxed), heap_count::BIGGEST.swap(0, Relaxed));
+        let big_stack = heap_count::BIG_STACK.with(|s| s.borrow_mut().take()).unwrap_or_default();
+        format!("{{\"wasm\":{wasm},\"heapLive\":{live},\"heapPeak\":{peak},\"heapBiggest\":{biggest},\"bigStack\":{:?},\"sheetParts\":{parts},\"shapedTexts\":{shaped},\"gpuObjects\":{{{objects}}}}}", big_stack)
+    }
+
+    /// For the browser tests only (#401): the bytes the program holds now (`LIVE`) and the most since the last `test_kept_memory` (`PEAK`), which the wasm
+    /// memory's size cannot tell (it never shrinks: a peak and a leak look the same there).
+    #[cfg(feature = "web-test")]
+    mod heap_count {
+        use std::alloc::{GlobalAlloc, Layout, System};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        pub static LIVE: AtomicUsize = AtomicUsize::new(0);
+        pub static PEAK: AtomicUsize = AtomicUsize::new(0);
+        /// The largest single allocation since the last `test_kept_memory`.
+        pub static BIGGEST: AtomicUsize = AtomicUsize::new(0);
+        thread_local! {
+            /// The JavaScript stack of the last allocation of `BIG` bytes or more (where a peak comes from).
+            pub static BIG_STACK: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+            static IN_HOOK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+        }
+        const BIG: usize = 4 << 20;
+        fn note_big(size: usize) {
+            if size < BIG || IN_HOOK.with(|h| h.replace(true)) {
+                return;
+            }
+            let stack = js_sys::Reflect::get(&js_sys::Error::new(""), &"stack".into()).ok().and_then(|v| v.as_string()).unwrap_or_default();
+            BIG_STACK.with(|s| *s.borrow_mut() = Some(format!("{size} bytes at {stack}")));
+            IN_HOOK.with(|h| h.set(false));
+        }
+        struct Counting;
+        unsafe impl GlobalAlloc for Counting {
+            unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+                let p = unsafe { System.alloc(layout) };
+                if !p.is_null() {
+                    let now = LIVE.fetch_add(layout.size(), Ordering::Relaxed) + layout.size();
+                    PEAK.fetch_max(now, Ordering::Relaxed);
+                    BIGGEST.fetch_max(layout.size(), Ordering::Relaxed);
+                    note_big(layout.size());
+                }
+                p
+            }
+            unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+                unsafe { System.dealloc(ptr, layout) };
+                LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+            }
+            unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+                let p = unsafe { System.realloc(ptr, layout, new_size) };
+                if !p.is_null() {
+                    LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+                    let now = LIVE.fetch_add(new_size, Ordering::Relaxed) + new_size;
+                    PEAK.fetch_max(now, Ordering::Relaxed);
+                    BIGGEST.fetch_max(new_size, Ordering::Relaxed);
+                    note_big(new_size);
+                }
+                p
+            }
+        }
+        #[global_allocator]
+        static COUNTING: Counting = Counting;
+    }
+
+    /// For the browser tests only (`web-test`; GitHub #350 T36): a catalog tool on the documents of the windows, as `ibisOffice --mcp --running-app` and the AIアシスタント
+    /// call it (`args` is JSON; a window's `document_id` is `w` and a number, from `app_list_window_documents`). The result as JSON, or `{"error": ...}`. A distributed
+    /// build has no such function.
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_call_tool(name: String, args: String) -> String {
+        thread_local! {
+            static HOST: std::cell::RefCell<Option<ibis_doc_service::LiveHost>> = const { std::cell::RefCell::new(None) };
+        }
+        let args: serde_json::Value = serde_json::from_str(&args).unwrap_or_else(|_| serde_json::json!({}));
+        with_app(|cx| {
+            HOST.with(|host| {
+                let mut host = host.borrow_mut();
+                let host = host.get_or_insert_with(|| ibis_doc_service::LiveHost::new(env!("CARGO_PKG_VERSION"), None));
+                let policy = ibis_doc_service::LivePolicy { allow_dirs: Vec::new(), read_only: false, limits: ibis_doc_service::Limits::default() };
+                match host.call(&mut crate::live_windows::AppWindows(cx), policy, &name, &args) {
+                    Ok(result) => result.to_string(),
+                    Err(error) => serde_json::json!({ "error": error.to_string() }).to_string(),
+                }
+            })
+        })
+        .unwrap_or_else(|| serde_json::json!({ "error": "no app" }).to_string())
+    }
+
+    /// For the browser tests only (`web-test`; #323 T50): puts the pictures' limit of graphics memory at `bytes` (0 leaves it) and the making smaller of the pictures that do not fit
+    /// (`downscale`: `off`, `cpu`, anything else leaves it), and answers the limit there was before, in bytes. The windows draw again after it. A distributed build has no such function.
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_picture_limit(bytes: f64, downscale: String) -> f64 {
+        use ibis_office_base::picture_cache::{Downscale, limit, set_downscale, set_limit};
+        let before = limit();
+        if bytes > 0.0 {
+            set_limit(bytes as usize);
+        }
+        match downscale.as_str() {
+            "off" => set_downscale(Downscale::Off),
+            "cpu" => set_downscale(Downscale::Cpu),
+            _ => {}
+        }
+        with_app(|cx| cx.refresh_windows());
+        before as f64
+    }
+
     /// For the browser tests only (`web-test`): drives the AIアシスタント's panel (`op`: `open`, `send` with `arg`, `stop`, `apply`, `reject`, `state`) and answers the panel's state as JSON.
     #[cfg(feature = "web-test")]
     #[wasm_bindgen]
@@ -1511,11 +1764,17 @@ mod web {
     /// cannot be read) the editor shows the start view.
     #[wasm_bindgen]
     pub async fn run(asset_base: Option<String>, file_name: Option<String>, file: Option<Vec<u8>>) -> Result<(), JsValue> {
-        let mut initial_jtd = None;
+        // The digit the columns count in is read with the file (GitHub issue #364): the table of the typefaces Office ships first.
+        ibis_office_render::font_metrics::install_missing_face_metrics();
+        let mut initial_foreign = None;
         let document = file.and_then(|data| {
             let name = file_name.unwrap_or_default();
-            if name.rsplit_once('.').is_some_and(|(_, ext)| ibis_jtd::is_extension(ext)) || ibis_jtd::is_jtd(&data) {
-                initial_jtd = Some((name, data));
+            // A workbook is read a sheet at a time (#418) as a file opened in the page is (`open_web_bytes`), and so is another word
+            // processor's document: both by the window, after its first frame.
+            if crate::shell::foreign::ForeignFormat::detect(&name, &data).is_some()
+                || (crate::shell::fixed_layout::is_staged_workbook_name(&name) && ibis_formats::can_open_staged(&data))
+            {
+                initial_foreign = Some((name, data));
                 return None;
             }
             match ibis_odf::read(&data) {
@@ -1535,9 +1794,17 @@ mod web {
         // Japanese text (and emoji) the bundled font lacks is drawn by the
         // browser's Canvas 2D with the viewer's local fonts, so no multi-MB
         // CJK font has to ship in the wasm.
+        // Firefox draws with WebGL2 (GitHub issue #401, the user's decision d-401-firefox-webgpu): its WebGPU keeps every frame's canvas texture in the
+        // graphics memory (Firefox 161 on Windows: 30 GB in 2 minutes of a page that only clears the canvas, none given back), and a sheet scrolled froze it.
+        // This is the one place that chooses it: when Firefox's bug is fixed, `Auto` here again. Firefox's bug: (the Bugzilla URL, once it is filed).
+        let user_agent = js_sys::Reflect::get(&js_sys::global(), &"navigator".into())
+            .and_then(|navigator| js_sys::Reflect::get(&navigator, &"userAgent".into()))
+            .ok()
+            .and_then(|ua| ua.as_string());
+        let firefox = user_agent.is_some_and(|ua| ua.contains("Firefox/"));
         let platform = Rc::new(WebPlatform::new_with_backend_and_font_fallback(
             false,
-            WebBackendPreference::Auto,
+            if firefox { WebBackendPreference::WebGl } else { WebBackendPreference::Auto },
             CanvasFontFallback::EmojiAndCjk,
         ));
         // Dates typed without a year take this year, and TODAY and NOW the
@@ -1566,8 +1833,8 @@ mod web {
             Theme::global_mut(cx).font_family = "IBM Plex Sans".into();
             // The blocks of the fonts the page's manifest lists (GitHub issue #157, stage 2): the fonts are known before a document opens, the base block of each comes behind.
             crate::shell::web::load_subset_blocks(cx, Vec::new(), true);
-            let blank = (document.is_none() && initial_jtd.is_none()).then(crate::shell::web::new_kind_of_address).flatten();
-            if let Some((name, data)) = initial_jtd {
+            let blank = (document.is_none() && initial_foreign.is_none()).then(crate::shell::web::new_kind_of_address).flatten();
+            if let Some((name, data)) = initial_foreign {
                 super::open_window_with(cx, move |editor, window, cx| editor.open_web_bytes(name, data, true, window, cx));
             } else {
                 super::open_editor(document, None, cx);

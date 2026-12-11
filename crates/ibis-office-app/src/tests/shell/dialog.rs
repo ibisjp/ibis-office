@@ -169,7 +169,8 @@ fn move_resize_and_close() {
     let before = dialog_bounds(&mut s);
     let viewport = s.update(|_, window, _| window.viewport_size());
     assert_eq!(before.origin.x, (viewport.width - before.size.width) / 2.);
-    assert_eq!(before.origin.y, (viewport.height - before.size.height) / 2.);
+    // In the middle of the window's area under the toolbar (K0215 T34).
+    assert_eq!(before.origin.y, s.update(|e, _, _| e.dialog_top(before.size.height, viewport)));
     let scroll = s.with(|e, _| e.workspace_scroll.offset());
     let zoom = s.with(|e, _| e.current_zoom());
     let inside = (f32::from(before.origin.x) + 20., f32::from(before.origin.y) + 70.);
@@ -551,18 +552,21 @@ fn stable_top() {
     s.settle();
     let initial = dialog_bounds(&mut s);
     let viewport = s.update(|_,w,_|w.viewport_size());
-    assert!((initial.origin.y - (viewport.height-initial.size.height)/2.).abs() < px(1.), "initial measured content is centered");
+    // Centred in the window's area under the toolbar (K0215 T34).
+    let (area_top, area_bottom) = s.update(|e,_,_|e.dialog_area(viewport));
+    let middle = s.update(|e,_,_|e.dialog_top(initial.size.height, viewport));
+    assert!((initial.origin.y - middle).abs() < px(1.), "initial measured content is centered");
     for tab in [1,2,0,2,1,0] {
         s.update(|e,_,cx|{e.sheet_state_mut().unwrap().validation.as_mut().unwrap().tab=tab;cx.notify();});
         s.settle();
         assert_eq!(dialog_bounds(&mut s).origin.y, initial.origin.y, "tab {tab} keeps the top");
     }
-    // A user-moved dialog also recenters if its newly grown content would leave the viewport.
+    // A user-moved dialog stays where it was put when another tab is shown: the dialog is as high as its highest tab since it opened (K0215 T34), so a tab does not make it grow.
+    let _ = (area_top, area_bottom);
     s.update(|e,_,cx|{e.dialog.bounds.as_mut().unwrap().origin.y=viewport.height-px(10.);e.dialog.user_moved=true;e.sheet_state_mut().unwrap().validation.as_mut().unwrap().tab=1;cx.notify();});
     s.settle();
     let fitted = dialog_bounds(&mut s);
-    assert!(fitted.bottom() <= viewport.height);
-    assert!((fitted.origin.y-(viewport.height-fitted.size.height)/2.).abs() < px(1.));
+    assert_eq!(fitted.origin.y, viewport.height-px(10.), "where the user put it");
     s.update(|e,_,cx|{e.sheet_state_mut().unwrap().validation.as_mut().unwrap().tab=0;cx.notify();});
     s.settle();
     assert_eq!(dialog_bounds(&mut s).origin.y, fitted.origin.y, "shrinking retains the new top");
@@ -588,7 +592,8 @@ fn content_sizing() {
     close_via_cross(&mut s);
     let para=first_paragraph(&mut s);s.click_text(FlowPos::new(para,1));s.key("shift-right");
     s.update(|e,w,cx|e.open_ruby(w,cx));
-    assert_eq!(dialog_bounds(&mut s).size.width,gpui_kit::px(320.),"ruby reduction retains minimum width");
+    // K0211 R1: the ruby dialog keeps its 800 px width so its rows stay on one line.
+    assert_eq!(dialog_bounds(&mut s).size.width,gpui_kit::px(800.),"ruby dialog keeps its 800px width");
     s.type_text("ruby");
     s.screenshot("compact-ruby-dialog");
     close_via_cross(&mut s);
@@ -725,10 +730,12 @@ fn kinsoku_draft_field_height() {
     s.update(|e,w,cx|e.open_kinsoku_panel(w,cx));s.update(|e,w,cx|{if e.strict_kinsoku(){e.select_normal_kinsoku_panel(w,cx);}else{e.select_strict_kinsoku_panel(w,cx);}});
     assert!(s.document()==before,"preset only stages the lists");
     s.update(|e,w,cx|e.close_dialog(w,cx));assert!(s.document()==before,"cancel discards the preset");
-    s.update(|e,w,cx|{e.open_kinsoku_panel(w,cx);e.select_normal_kinsoku_panel(w,cx);e.apply_kinsoku_panel(cx);});
+    s.update(|e,w,cx|{e.open_kinsoku_panel(w,cx);e.select_normal_kinsoku_panel(w,cx);e.apply_kinsoku_panel(w, cx);});
     assert!(!s.with(|e,_|e.strict_kinsoku()));
-    s.update(|e,w,cx|e.open_field_panel(w,cx));let bounds=dialog_bounds(&mut s);let height=s.update(|_,w,_|w.viewport_size().height);
-    assert!((f32::from(bounds.size.height)-f32::from(height)+80.).abs()<2.,"field dialog uses the available height");
+    s.update(|e,w,cx|e.open_field_panel(w,cx));let bounds=dialog_bounds(&mut s);
+    // The window's area under the toolbar (K0215 T34).
+    let (top,bottom)=s.update(|e,w,_|e.dialog_area(w.viewport_size()));
+    assert!((f32::from(bounds.size.height)-f32::from(bottom-top)).abs()<2.,"field dialog uses the available height");
 }
 
 fn autocorrect_entry() {

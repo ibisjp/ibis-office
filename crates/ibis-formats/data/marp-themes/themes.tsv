@@ -1,0 +1,5 @@
+# The themes a Marp deck can be shown in (GitHub #404). One line per theme, tab-separated; lines starting with # are comments. See README.md.
+# name	label	dk1	lt1	dk2	lt2	accent1	accent2	accent3	accent4	accent5	accent6	hlink	folHlink	font_px	padding_px	h1_em	h2_em	small_px
+default	Default	1F2328	FFFFFF	224466	F6F8FA	0969DA	1A7F37	9A6700	CF222E	8250DF	BF3989	0969DA	8250DF	29	78.5	1.8	1.5	18
+gaia	Gaia	455A64	FFF8E1	455A64	FFECB3	0288D1	81D4FA	00796B	F57C00	7B1FA2	C2185B	0288D1	81D4FA	35	70	1.8	1.5	18
+uncover	Uncover	202228	FDFCFF	202228	EDEBF0	009DD5	00BFA5	FF9100	E53935	7E57C2	EC407A	009DD5	7E57C2	40	70	1.6	1.3	18

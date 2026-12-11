@@ -37,16 +37,16 @@ fn marks_covered() {
 }
 
 /// K0058 (iOS): the band above the safe area is the title row's colour and the band below is the colour of the last row: the toolbar's and the menu bar's (the app's), the status bar's (the theme's
-/// title bar), the worksheet's formula bar's (the window's background); under the keyboard it is not seen. The function is `shell::safe_area::edge_colors`, the last row is what
+/// title bar), the focus view's (the window's background); under the keyboard it is not seen. The function is `shell::safe_area::edge_colors`, the last row is what
 /// `BaseEditor::bottom_row_kind` says of the layout.
 fn edge_colors_of_the_rows() {
     use crate::shell::safe_area::{BottomRow, edge_colors};
     let (app, background, status) = (0xf8fafd, 0xffffff, 0xeeeeee);
     assert_eq!(edge_colors(true, BottomRow::Status, app, background, status), (app, status), "a document with a status bar last: the band is the status bar's");
     assert_eq!(edge_colors(true, BottomRow::Bars, app, background, status), (app, app), "a narrow window's bars last");
-    assert_eq!(edge_colors(true, BottomRow::Plain, app, background, status), (app, background), "the formula bar last");
+    assert_eq!(edge_colors(true, BottomRow::Plain, app, background, status), (app, background), "no row of its own (the focus view): the window's background");
     assert_eq!(edge_colors(false, BottomRow::Keyboard, app, background, status), (background, app), "no title row: the window's background above");
-    // The layout of a narrow touch window with a document: the bars are at the bottom, so they are last; with the keyboard up the keyboard is; the formula bar of a worksheet is after the bars.
+    // The layout of a narrow touch window with a document: the bars are at the bottom, so they are last; with the keyboard up the keyboard is.
     let mut s = crate::shell::scenario::Scenario::new_document(ibis_formats::Kind::Document);
     s.size(390., 844.);
     s.update(|e, _, cx| {
@@ -56,13 +56,12 @@ fn edge_colors_of_the_rows() {
     s.settle();
     let kinds = s.with(|e, _| {
         (
-            e.bottom_row_kind(true, true, false, false, false),
-            e.bottom_row_kind(true, true, false, false, true),
-            e.bottom_row_kind(true, false, true, false, true),
-            e.bottom_row_kind(false, true, false, false, false),
+            e.bottom_row_kind(true, true, false, false),
+            e.bottom_row_kind(true, false, true, false),
+            e.bottom_row_kind(false, true, false, false),
         )
     });
-    assert_eq!(kinds, (BottomRow::Bars, BottomRow::Plain, BottomRow::Keyboard, BottomRow::Status));
+    assert_eq!(kinds, (BottomRow::Bars, BottomRow::Keyboard, BottomRow::Status));
 }
 
 /// The same on Android (the marks were invisible there too): the fonts the app reads from `/system/fonts` include NotoSansSymbols-Regular-Subsetted.ttf, which holds ↵ ↓ → in

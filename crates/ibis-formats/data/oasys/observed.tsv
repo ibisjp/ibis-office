@@ -1,0 +1,9 @@
+form	code	char	seen
+oa2	FC9F	─	the top edge of the frame: line 1 of prty001.oa2 and prty002.oa2, between FCA3 and FCA4
+oa2	FCA0	─	the bottom edge: the last line of both, between FCA5 and FCA6
+oa2	FCA1	│	the left edge: the first code of every other line of both
+oa2	FCA2	│	the right edge: the last code before the padding of every other line of both
+oa2	FCA3	┌	the top left corner: the first code of line 1 of both
+oa2	FCA4	┐	the top right corner: the last code of line 1 of both
+oa2	FCA5	└	the bottom left corner: the first code of the last line of both
+oa2	FCA6	┘	the bottom right corner: the last code of the last line of both

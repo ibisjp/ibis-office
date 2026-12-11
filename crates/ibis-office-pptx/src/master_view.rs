@@ -8,7 +8,7 @@
 //! another or the view is closed; the file is then read again from what
 //! the program holds (not from the disk: what was not saved is kept), and the
 //! history of undoing starts over.
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Disableable as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -210,6 +210,7 @@ impl BaseEditor {
         let Some(source) = self.source.clone() else {
             return self.set_status(crate::shell::i18n::text("pptx.master-view.master-document-cannot-edited-yet").to_string(), cx);
         };
+        // save-bytes-ok: the master view's own page, inside the window (the file is saved when it is closed).
         let bytes = match source.save(self.presentation(), ibis_formats::SaveOptions::default()) {
             Ok(bytes) => bytes,
             Err(err) => return self.tell_save_failure(&err.to_string(), cx),
@@ -391,6 +392,7 @@ impl BaseEditor {
     /// The page shown, as edited, put into the file the view holds.
     fn merge_master_page(&mut self, view: &MasterView) -> Result<Vec<u8>, String> {
         let source = self.source.clone().ok_or_else(|| crate::shell::i18n::text("_pptx.can-t-save").to_string())?;
+        // save-bytes-ok: the master view's own page, inside the window (the file is saved when it is closed).
         let edited = source.save(self.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
         master_page::apply(&view.base, &edited, &view.pages[view.current].part).map_err(|e| e.to_string())
     }
@@ -695,8 +697,7 @@ impl BaseEditor {
         // 名前の変更・レイアウトの複製と削除: of the page shown.
         let is_layout = !view.pages[view.current].master;
         body = body
-            .child(div().mt_2().text_sm().font_weight(FontWeight::BOLD).child(t("_shell.name")))
-            .child(crate::shell::chrome::text_field(&view.name).full_width())
+            .child(div().mt_2().child(crate::shell::chrome::text_field_row(t("_shell.name"), crate::shell::chrome::text_field(&view.name).full_width())))
             .child(
                 h_flex().gap_1().flex_wrap()
                     .child(crate::shell::chrome::action_button("pptx-master-rename").small().label(t("pptx.master-view.rename")).on_click(cx.listener(|e, _, w, cx| e.rename_master_page(w, cx))))
@@ -730,8 +731,8 @@ impl BaseEditor {
         body = body
             .child(div().text_sm().child(t("pptx.master-view.level")))
             .child(levels)
-            .child(crate::shell::chrome::text_field(&style.size).full_width().unit("pt", px(20.)).spinner("pptx-master-style-size", crate::shell::chrome::SpinnerSpec::new(1.0, 6).steps(FONT_SIZE_STEPS).range(1.0, 4000.0), cx, |_, _, _, _| {}))
-            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pptx-master-style-bold").label(t("_shell.bold")).checked(bold).on_click(cx.listener(|e, on: &bool, _, cx| e.toggle_master_style_bold(*on, cx)))]))
+            .child(crate::shell::chrome::text_field_row(t("_shell.size"), crate::shell::chrome::text_field(&style.size).unit("pt", px(20.)).spinner("pptx-master-style-size", crate::shell::chrome::SpinnerSpec::new(1.0, 6).steps(FONT_SIZE_STEPS).range(1.0, 4000.0), cx, |_, _, _, _| {})))
+            .child(crate::shell::chrome::checkbox_row("", [checkbox_button("pptx-master-style-bold", t("_shell.bold"), bold, false, cx.listener(move |e, _, _, cx| e.toggle_master_style_bold(!bold, cx)))]))
             .child(crate::shell::chrome::panel_color_field("master-color",&style.color,cx))
             .child(crate::shell::chrome::panel_font_dropdown("panel-font-master",&style.font,cx))
             .child(crate::shell::chrome::primary_button("pptx-master-style-apply").small().label(t("pptx.master-view.apply-style")).on_click(cx.listener(|e, _, w, cx| e.apply_master_style(w, cx))));

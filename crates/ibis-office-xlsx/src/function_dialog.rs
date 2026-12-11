@@ -89,15 +89,18 @@ impl BaseEditor {
         self.commit_cell_edit(cx);
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(text("xlsx.function.search")));
         search.update(cx, |i, cx| i.focus(window, cx));
-        let sub = cx.subscribe_in(&search, window, |e, _, event: &InputEvent, w, cx| {
-            match event {
-                InputEvent::Change=>{if let Some(p)=e.wb_mut().panels.function.as_mut(){p.scroll.set_offset(Point::default());}cx.notify();}
-                InputEvent::PressEnter{..}=>{
-                    let first=e.wb().panels.function.as_ref().and_then(|p|matching(&p.search.read(cx).value()).first().map(|f|f.name));
-                    if let Some(name)=first{e.function_choose(name,w,cx);e.function_ok(w,cx);}
-                },_=>{}
-            }
-        });
+        let sub = Subscription::join(
+            cx.subscribe_in(&search, window, |e, _, event: &InputEvent, _, cx| {
+                if matches!(event, InputEvent::Change) {
+                    if let Some(p)=e.wb_mut().panels.function.as_mut(){p.scroll.set_offset(Point::default());}
+                    cx.notify();
+                }
+            }),
+            crate::shell::dialog::on_field_enter(&search, window, cx, |e, _, w, cx| {
+                let first=e.wb().panels.function.as_ref().and_then(|p|matching(&p.search.read(cx).value()).first().map(|f|f.name));
+                if let Some(name)=first{e.function_choose(name,w,cx);e.function_ok(w,cx);}
+            }),
+        );
         let panel = FunctionPanel { scroll:ScrollHandle::new(),search, chosen: None, args: Vec::new(), subscriptions: vec![sub], message: String::new(), ui: Default::default() };
         let s = self.wb_mut();
         s.custom_format = None;
@@ -140,11 +143,14 @@ impl BaseEditor {
 
     fn function_argument_box(&mut self, window: &mut Window, cx: &mut Context<Self>) -> (Entity<InputState>, Subscription) {
         let input = cx.new(|cx| InputState::new(window, cx));
-        let sub = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| match event {
-            InputEvent::Change => cx.notify(),
-            InputEvent::PressEnter { .. } => this.function_ok(window, cx),
-            _ => {}
-        });
+        let sub = Subscription::join(
+            cx.subscribe_in(&input, window, |_, _, event: &InputEvent, _, cx| {
+                if matches!(event, InputEvent::Change) {
+                    cx.notify();
+                }
+            }),
+            crate::shell::dialog::on_field_enter(&input, window, cx, |this, _, window, cx| this.function_ok(window, cx)),
+        );
         (input, sub)
     }
 
@@ -197,8 +203,8 @@ impl BaseEditor {
             edit.caret = edit.text.encode_utf16().count();
             edit.anchor = None;
             self.wb_mut().panels.function = None;
-            self.focus_handle.focus(window, cx);
-            return cx.notify();
+            self.close_dialog(window, cx);
+            return;
         }
         let Some((column, row)) = self.current_cell() else { return };
         let date1904 = self.presentation().workbook.as_ref().is_some_and(|w| w.date1904);
@@ -216,8 +222,7 @@ impl BaseEditor {
         }
         self.wb_mut().panels.function = None;
         // The keyboard back to the sheet (⌘Z undoes the cell, not a box of the panel).
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn function_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -271,14 +276,13 @@ impl BaseEditor {
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(div().text_sm().child(text("xlsx.function.pick")))
-            .child(mark("xlsx.function.search", crate::shell::chrome::text_field(&p.search).full_width().into_any_element()))
+            .p_0().child(crate::shell::chrome::control_row(text("xlsx.function.pick"), mark("xlsx.function.search", crate::shell::chrome::text_field(&p.search).full_width().into_any_element())))
             .child(mark("xlsx.function.list", list.into_any_element()));
         if let Some(info) = chosen {
             let count = match (info.min_args, info.max_args) {
-                (a, b) if a == b => format("_xlsx.n-arguments", &[("n", &a)]),
+                (a, b) if a == b => crate::shell::i18n::plural("_xlsx.n-arguments", Some(a as u64), &[]),
                 (a, 255) => format("_xlsx.min-or-more-arguments", &[("min", &a)]),
-                (a, b) => format("_xlsx.min-to-max-arguments", &[("min", &a), ("max", &b)]),
+                (a, b) => crate::shell::i18n::plural("_xlsx.min-to-max-arguments", Some(b as u64), &[("min", &a), ("max", &b)]),
             };
             body = body
                 .child(div().border_t_1().border_color(theme.border).pt_2().text_sm().font_weight(FontWeight::SEMIBOLD).child(format!("{}  ({count})", info.name)))
@@ -290,8 +294,7 @@ impl BaseEditor {
                     label.push_str(&text("xlsx.function.optional"));
                 }
                 body = body
-                    .child(div().text_sm().child(SharedString::from(label)))
-                    .child(mark(&format!("xlsx.function.arg-{}", i + 1), crate::shell::chrome::text_field(arg).full_width().into_any_element()));
+                    .child(crate::shell::chrome::control_row(SharedString::from(label), mark(&format!("xlsx.function.arg-{}", i + 1), crate::shell::chrome::text_field(arg).full_width().into_any_element())));
             }
             if p.args.len() < info.max_args as usize {
                 body = body.child(mark(
@@ -308,9 +311,9 @@ impl BaseEditor {
                 })
                 .action(mark_action("xlsx.function.close", crate::shell::chrome::ActionDefinition::new("function-close", "", crate::shell::chrome::ActionButtonKind::Normal)
                         .label(text("_shell.close"))
-                        .on_click(cx.listener(|this, _, _, cx| {
+                        .on_click(cx.listener(|this, _, window, cx| {
                             this.wb_mut().panels.function = None;
-                            cx.notify();
+                            this.close_dialog(window, cx);
                         }))));
         Some(SidebarPanel::with_footer(text("xlsx.function.title").to_string(), body.into_any_element(), panel_actions))
     }

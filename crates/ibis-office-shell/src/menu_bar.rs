@@ -796,9 +796,9 @@ impl BaseEditor {
         if !self.has_document {
             return self.start_menus().into_iter().map(|(id, _)| BarMenu::Static(id)).collect();
         }
-        let specs = crate::menu_layout::layout(self.kind());
+        let specs = crate::menu_layout::bar_specs(self.kind(), self.document_bar_slots());
         let mut menus = Vec::with_capacity(specs.len() + self.bar_contexts.len());
-        for spec in specs {
+        for (spec, _, _) in specs {
             menus.push(BarMenu::Static(spec.id));
         }
         for &context in &self.bar_contexts {

@@ -23,7 +23,7 @@ impl BaseEditor {
         // Rebuild the draft on both entry and cancellation; discarded edits never leak.
         self.reopen_theme_colors(w,cx);
         self.theme_colors_ui.editing=editing;
-        self.dialog=Default::default();
+        self.reset_dialog_state();
         cx.notify();
     }
     pub fn shared_theme_colors_panel(&mut self,cx:&mut Context<Self>)->Option<chrome::SidebarPanel> {

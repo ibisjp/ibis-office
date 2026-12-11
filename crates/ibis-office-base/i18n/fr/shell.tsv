@@ -686,6 +686,8 @@ file.print-failed	Impression impossible : {error}
 file.print-exit	Impossible d'imprimer avec Aperçu (code de sortie {status})
 file.pick-failed	Impossible de choisir un fichier : {error}
 file.opening	Ouverture de {name}…
+file.saving-progress	Enregistrement de {name}…
+file.exporting-progress	Exportation de {name}…
 file.open-failed	Impossible d'ouvrir {name} : {error}
 file.read-crashed	Le contenu de ce fichier n'a pas pu être lu (erreur interne)
 align.left	Aligner à gauche
@@ -820,6 +822,10 @@ autocorrect.auto-lists	Transformer en listes les paragraphes commençant par * o
 autocorrect.auto-borders	Transformer un paragraphe composé de --- ou === en ligne de bordure avec Entrée
 _shell.hide-notes-pane	Masquer les notes
 _shell.show-notes-pane	Afficher les notes
+_shell.hide-thumbnails-pane	Masquer les miniatures
+_shell.show-thumbnails-pane	Afficher les miniatures
+_shell.hide-navigation-pane	Masquer le volet de navigation
+_shell.show-navigation-pane	Afficher le volet de navigation
 shell.linux-desktop.ask	Ajouter ibisOffice à votre liste d'applications ?
 shell.linux-desktop.ask.detail	Vous pourrez ensuite le lancer depuis la liste des applications, et il apparaîtra sous « Ouvrir avec une autre application » pour les documents, classeurs et présentations (.docx, .xlsx, .pptx et autres). Sans cela, le dock peut ne pas afficher d'icône pour ibisOffice. Seul votre dossier personnel est modifié, et vous pourrez le faire plus tard depuis Aide > Ajouter à la liste des applications.
 shell.linux-desktop.yes	Ajouter
@@ -835,8 +841,10 @@ grammar.missing-space	Espace manquante
 grammar.multiple-spaces	Espaces multiples
 grammar.capitalization	Majuscules
 editor.csv.loading-first	Chargement du CSV... (100 000 lignes chargées)
-editor.csv.loaded	CSV chargé ({rows} lignes)
-editor.csv.loading	Chargement du CSV... ({rows} lignes chargées)
+editor.csv.loaded#one	CSV chargé ({rows} ligne)
+editor.csv.loaded#other	CSV chargé ({rows} lignes)
+editor.csv.loading#one	Chargement du CSV... ({rows} ligne chargée)
+editor.csv.loading#other	Chargement du CSV... ({rows} lignes chargées)
 shell.embed.download	Télécharger
 shell.embed.close	Fermer
 settings.view.scrollbars-always	Toujours afficher les barres de défilement
@@ -1171,6 +1179,9 @@ shell.infobar.cmyk.choose-short	Choisir
 shell.infobar.cmyk.source	Ouvrir la page de téléchargement
 shell.infobar.cmyk.later	Plus tard
 shell.infobar.cmyk.simple	Continuer avec la conversion simple
+shell.infobar.cjk-font.title	Polices
+shell.infobar.cjk-font.message	Ce PDF utilise des polices japonaises, chinoises ou coréennes non incorporées, et ce PC n’en possède aucune. Téléchargez une police pour afficher le texte.
+shell.infobar.cjk-font.download	Télécharger des polices
 shell.cmyk.profile.title	Profil CMJN
 shell.cmyk.profile.simple	Conversion simple (sans profil)
 shell.cmyk.profile.choose-file	Choisir un fichier…
@@ -1285,7 +1296,8 @@ shell.web-pdf.making	Création du PDF…
 shell.web-pdf.exported	Exporté en PDF
 shell.web-pdf.print-opened	Le PDF a été ouvert dans un nouvel onglet. Imprimez-le depuis le navigateur
 shell.web-pdf.pictures-skipped	Dans la version pour navigateur, les réglages d'impression des couleurs, du cadre, des documents pour le public, des notes et du plan ne s'appliquent pas au PDF. Les pages ont été créées telles quelles
-shell.web-pdf.missing-glyphs	Les données de police n'ont pas pu être obtenues ; {count} caractères manquent donc dans le PDF
+shell.web-pdf.missing-glyphs#one	Les données de police n'ont pas pu être obtenues ; {count} caractère manque donc dans le PDF
+shell.web-pdf.missing-glyphs#other	Les données de police n'ont pas pu être obtenues ; {count} caractères manquent donc dans le PDF
 shell.host.export-not-allowed	L'exportation dans ce format est désactivée.
 shell.host.local-save-refused	Le fichier n'a pas été enregistré sur cet ordinateur.
 shell.infobar.signature.title	Signature numérique
@@ -1352,9 +1364,11 @@ shell.signature.report.pdf-signer	  Signataire (nom indiqué dans le champ de si
 shell.signature.report.pdf-reason	  Motif : {reason}
 shell.signature.report.pdf-format	  Format de signature : {name}
 shell.signature.report.pdf-notice	Seule la structure a été comparée : si la plage d'octets couverte par la signature correspond au fichier et si le fichier a été complété après la signature. La valeur de la signature (celle du certificat), l'approbation et la révocation du certificat ainsi que les horodatages n'ont pas été vérifiés : il ne s'agit donc pas d'un jugement de validité de la signature.
-shell.signature.report.xps-count	Ce fichier contient {count} signature(s) numérique(s). Leurs valeurs et empreintes n'ont pas été comparées.
+shell.signature.report.xps-count#one	Ce fichier contient {count} signature numérique. Sa valeur et son empreinte n'ont pas été comparées.
+shell.signature.report.xps-count#other	Ce fichier contient {count} signatures numériques. Leurs valeurs et empreintes n'ont pas été comparées.
 shell.signature.result.pdf-whole	la plage signée couvre tout le fichier
-shell.signature.result.pdf-later	le fichier a été complété après sa signature (révision {revision}, {count} objet(s) modifié(s))
+shell.signature.result.pdf-later#one	le fichier a été complété après sa signature (révision {revision}, {count} objet modifié)
+shell.signature.result.pdf-later#other	le fichier a été complété après sa signature (révision {revision}, {count} objets modifiés)
 shell.signature.result.pdf-invalid	la plage signée est mal formée ou ne correspond pas au fichier
 shell.signature.report.ofd-algorithms	  Algorithmes : signature {sig}, empreinte {check}
 toolbar.scene.doc.none	Aucun
@@ -1407,7 +1421,8 @@ review.accessibility-check	Vérifier l'accessibilité…
 review.compatibility-check	Vérifier la compatibilité…
 review.pii-check	Rechercher les informations personnelles restantes…
 pii.clean	Aucune information personnelle restante (diapositives ou feuilles masquées, notes, commentaires, nombres ressemblant à un numéro individuel ou à un identifiant patient) n'a été trouvée.
-pii.found	{count} emplacements à vérifier.
+pii.found#one	{count} emplacement à vérifier.
+pii.found#other	{count} emplacements à vérifier.
 pii.more	{count} de plus
 insert.medical-image	Image médicale (DICOM)…
 dicom.insert.title	Anonymiser et insérer une image médicale (DICOM)
@@ -1416,10 +1431,7 @@ dicom.insert.no-image	Aucune image n'a pu être extraite de ce fichier DICOM.\n{
 dicom.insert.read-failed	Le fichier n'a pas pu être lu : {error}
 dicom.insert.burned-in	Cette image est marquée (BurnedInAnnotation) comme contenant le nom, l'identifiant ou les dates du patient incrustés dans ses pixels. Faites glisser sur ces parties de l'image à gauche pour les masquer en noir avant de l'insérer.
 dicom.insert.hint	Faites glisser sur l'image pour ajouter une zone à masquer en noir. Faites glisser une zone pour la déplacer.
-dicom.insert.ranges	Zones à masquer en noir
-dicom.insert.none	Aucune zone pour le moment.
-dicom.insert.range-label	Zone {no}   gauche {x}   haut {y}   {width} × {height}
-dicom.rect.delete	Supprimer
+dicom.insert.hint-select	{key}+clic ajoute une zone à la sélection ou l'en retire. Cliquez avec le bouton droit pour supprimer les zones sélectionnées.
 dicom.insert.strip-dates	Supprimer les dates (dates de l'examen, de la série, de l'acquisition et du contenu)
 dicom.insert.extra-tags	Balises supplémentaires à supprimer
 dicom.tags.open	Choisir les balises...
@@ -1438,7 +1450,8 @@ dicom.tags.category.institution	Établissement
 dicom.tags.category.date	Date
 dicom.tags.category.device	Appareil
 dicom.tags.category.other	Autre
-dicom.insert.size	Taille de l'image : {width} × {height} pixels
+dicom.insert.size#one	Taille de l'image : {width} × {height} pixel
+dicom.insert.size#other	Taille de l'image : {width} × {height} pixels
 dicom.insert.note	Pour les présentations en conférence, les comptes rendus de cas et le matériel de recherche. Pas pour le diagnostic. Les zones masquées sont retirées des pixels ; les pixels d'origine ne sont pas conservés dans le document.
 dicom.insert.apply	Insérer
 dicom.insert.inserted	Image médicale anonymisée insérée ({count} zones masquées).
@@ -1484,7 +1497,7 @@ app.hide	Masquer ibisOffice
 file.copy-download	Enregistrer une copie (téléchargement)
 shell.action.close	Fermer
 pii.remove	Supprimer…
-pii.remove.what	À supprimer : {slides} diapositives masquées, {sheets} feuilles masquées, {notes} notes, {comments} commentaires.
+pii.remove.what	À supprimer : {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Ils sont supprimés du document. Vous pouvez annuler l'opération. Continuer ?
 vsdx.read-only	Les dessins Visio sont en lecture seule.
 vsdx.preview	Aperçu Visio · Lecture seule
@@ -1631,9 +1644,11 @@ view.show-jtd-images	Afficher les images intégrées Ichitaro
 view.show-jtd-body	Revenir à l'aperçu du corps Ichitaro
 view.jtd-gallery-loading	Chargement des images intégrées…
 view.jtd-no-embedded-images	Aucune image intégrée affichable n'a été trouvée. L'aperçu du corps est inchangé.
-view.jtd-omitted-sheets	 {count} feuille(s) supplémentaire(s) ne sont ni affichées ni converties.
+view.jtd-omitted-sheets#one	 {count} feuille supplémentaire n'est ni affichée ni convertie.
+view.jtd-omitted-sheets#other	 {count} feuilles supplémentaires ne sont ni affichées ni converties.
 view.jtd-omitted-objects	 {count} stockage(s) d'objet(s) intégré(s) ne sont ni affichés ni convertis.
-view.jtd-omitted-frames	 La position de {count} cadre(s) n'est pas restaurée (leur texte suit le corps).
+view.jtd-omitted-frames#one	 La position de {count} cadre n'est pas restaurée (son texte suit le corps).
+view.jtd-omitted-frames#other	 La position de {count} cadres n'est pas restaurée (leur texte suit le corps).
 file.jtd-read-only	Les documents Ichitaro sont en lecture seule
 file.edit-as-docx	Convertir en document (DOCX) et modifier
 file.edit-as-docx-done	Converti en document (DOCX). La mise en forme non prise en charge, les images et certaines lignes de tableau sont omises. Enregistrez séparément du fichier Ichitaro d'origine.
@@ -1667,8 +1682,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Pour chaque format, choisissez si ibisOffice figure sous « Ouvrir avec » dans l'Explorateur, et si les miniatures et le volet d'aperçu affichent ce que dessine ibisOffice. Un changement prend effet immédiatement. L'application qui ouvre un fichier par double-clic (l'application par défaut) se choisit dans les paramètres de Windows.
 settings.assoc.col-format	Format
+settings.assoc.col-current	Application par défaut actuelle
+settings.assoc.col-actions	Opérations
 settings.assoc.col-open	Ouvrir avec
 settings.assoc.col-thumbnail	Miniature
 settings.assoc.col-preview	Aperçu
@@ -1686,6 +1708,8 @@ settings.assoc.mac-current	Par défaut :
 settings.assoc.mac-none	Par défaut : aucune
 settings.assoc.mac-set-default	Définir ibisOffice par défaut
 settings.assoc.mac-restore	Rétablir
+settings.assoc.mac-quicklook	Ouvrir les Réglages Système pour Quick Look
+settings.assoc.mac-quicklook-note	Les aperçus et miniatures Quick Look des fichiers ibisOffice s'activent dans Réglages Système > Général > Éléments de connexion et extensions (Quick Look). ibisOffice ouvre seulement cette page et ne modifie pas le réglage.
 settings.assoc.android-note	Sur Android, le système décide quelle application ouvre un format. Les formats dont ibisOffice est devenu l'application par défaut sont annulés sur cet écran (« Ouvrir par défaut »).
 settings.assoc.android-open	Ouvrir les réglages « Ouvrir par défaut »
 shell.ai.settings.connections	Connexions IA
@@ -1751,7 +1775,8 @@ shell.ai.test.title	Tester la connexion
 shell.ai.test.running	Vérification de la connexion...
 shell.ai.test.ok	Connecté ({model}, {millis} ms)
 shell.ai.test.ok-no-model	Connecté ({millis} ms)
-shell.ai.test.ok-models	Connecté ({count} modèles, {millis} ms)
+shell.ai.test.ok-models#one	Connecté ({count} modèle, {millis} ms)
+shell.ai.test.ok-models#other	Connecté ({count} modèles, {millis} ms)
 shell.ai.test.ok-unlisted	Connecté ({model}, {millis} ms). Le modèle ne figure pas dans la liste du service.
 shell.ai.save.question	Une erreur de connexion est survenue. Enregistrer quand même ?
 shell.ai.error.detail	Détails : {detail}
@@ -1799,7 +1824,8 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Réessayer
 shell.ai.panel.stop	Arrêter
 shell.ai.error.too-long	Envoi impossible. Il y a trop de contenu à envoyer. Réduisez la plage.
-shell.ai.error.too-long-detail	{characters} caractères (la limite est de {limit})
+shell.ai.error.too-long-detail#one	{characters} caractère (la limite est de {limit})
+shell.ai.error.too-long-detail#other	{characters} caractères (la limite est de {limit})
 shell.ai.error.service	Le service d'IA a renvoyé une erreur.
 shell.ai.note.applied	Appliqué : {tool}
 shell.ai.note.read	Lu : {what}
@@ -1809,8 +1835,21 @@ shell.ai.proposal.apply	Appliquer
 shell.ai.proposal.reject	Abandonner
 shell.ai.proposal.undo-note	Une fois appliquées, Annuler les retire.
 shell.ai.error.tool-limit	Arrêt : l'IA a atteint la limite de tours d'outils.
-shell.ai.error.tool-limit-detail	Jusqu'à {rounds} tours
+shell.ai.error.tool-limit-detail#one	Jusqu'à {rounds} tour
+shell.ai.error.tool-limit-detail#other	Jusqu'à {rounds} tours
 shell.ai.proposal.now	Maintenant : {value}
+shell.ai.file-access.title	Autoriser l'assistant IA à lire les fichiers du dossier {folder} ?
+shell.ai.file-access.note	La réponse est conservée jusqu'à la fermeture d'ibisOffice.
+shell.ai.file-access.allow	Autoriser
+shell.ai.file-access.deny	Ne pas autoriser
+shell.ai.web-search.label	Laisser l'IA utiliser la recherche Web
+shell.ai.web-search.note	La recherche Web peut être facturée par le service d'IA.
+shell.ai.send-limit.label	Nombre maximal de caractères par envoi
+shell.ai.send-limit.host-note	Le service hôte décide de cette limite.
+shell.ai.panel.shortened	L'envoi était trop long ; les anciens échanges ont été raccourcis.
+shell.ai.panel.attach	Joindre
+shell.ai.panel.new-session	Nouvelle session
+shell.ai.panel.models	Modèle
 shell.ai.web-unavailable	L'assistant IA n'est pas disponible dans la version pour navigateur.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Région
@@ -1867,6 +1906,8 @@ pdf.copy-not-allowed	Ce PDF n’autorise pas la copie (ouvrez-le avec le mot de 
 pdf.print-not-allowed	Ce PDF n’autorise pas l’impression (ouvrez-le avec le mot de passe du propriétaire pour imprimer).
 _shell.odf-protected-unsupported	Les fichiers OpenDocument protégés par mot de passe ne sont pas pris en charge.
 _shell.hwp-protected-unsupported	Les fichiers HWP 5.0 chiffrés, de distribution ou protégés par DRM ne sont pas pris en charge.
+_shell.epub-fixed-layout	Les livres EPUB à mise en page fixe ne peuvent pas être ouverts. Seuls les livres EPUB redimensionnables peuvent l’être.
+_shell.epub-encrypted	Ce livre EPUB est chiffré (DRM) et ne peut pas être ouvert.
 _shell.ppt-protected	Cette présentation PowerPoint 97-2003 (.ppt) est protégée par mot de passe.
 _shell.xls-protected	Ce classeur Excel 97-2003 (.xls) est protégé par mot de passe.
 _shell.encryption-unsupported	Le chiffrement de ce fichier ({what}) n’est pas pris en charge.
@@ -1926,6 +1967,7 @@ shell.ai.object.fill	remplissage
 shell.ai.object.sql_query	requête SQL
 shell.ai.did.other	Document modifié
 shell.ai.panel.to-bottom	Aller au dernier message
+shell.ai.panel.copy-selection	Copier
 shell.ai.doing.set	Modification : {object}
 shell.ai.doing.insert	Insertion : {object}
 shell.ai.doing.delete	Suppression : {object}
@@ -1940,3 +1982,72 @@ shell.ai.doing.apply	Application : {object}
 shell.ai.doing.read	Lecture : {object}
 shell.ai.doing.other	Traitement du document
 shell.ai.progress.n	Traitement {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Niveaux de gris
+theme-colors.blue_warm	Bleu chaud
+theme-colors.blue	Bleu
+theme-colors.blue_ii	Bleu II
+theme-colors.blue_green	Bleu-vert
+theme-colors.green	Vert
+theme-colors.green_yellow	Vert jaune
+theme-colors.yellow	Jaune
+theme-colors.yellow_orange	Jaune orangé
+theme-colors.orange	Orange
+theme-colors.orange_red	Rouge orangé
+theme-colors.red_orange	Rouge-orange
+theme-colors.red	Rouge
+theme-colors.red_violet	Violet rouge
+theme-colors.violet	Violet
+theme-colors.violet_ii	Violet II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Transparence
+shape.kind.shape	Forme
+shape.kind.picture	Image
+shell.open-original-unreadable	Le fichier d’origine n’a pas pu être lu. Il a peut-être été déplacé ou supprimé, ou l’autorisation de le lire a expiré. Rouvrez-le avec « Ouvrir ».
+shell.pick-image.title	Choisir une image depuis
+shell.pick-image.photos	Phothèque
+shell.pick-image.files	Fichiers
+view.oasys-read-only-notice	OASYS : aperçu en lecture seule du texte uniquement. La mise en forme, les images, la position des cadres et l'écriture verticale sont omises.
+view.oasys-read-only-notice-unsupported#one	OASYS : aperçu en lecture seule du texte uniquement. La mise en forme, les images, la position des cadres et l'écriture verticale sont omises. {count} caractère ne peut pas être affiché et apparaît comme �.
+view.oasys-read-only-notice-unsupported#other	OASYS : aperçu en lecture seule du texte uniquement. La mise en forme, les images, la position des cadres et l'écriture verticale sont omises. {count} caractères ne peuvent pas être affichés et apparaissent comme �.
+file.oasys-read-only	Les documents OASYS sont en lecture seule
+file.oasys-not-oasys	Ce n'est pas un document OASYS, ou c'est une version d'OASYS qui ne peut pas être ouverte (les fichiers OASYS en ligne et .oa2 d'OASYS/Win peuvent être ouverts)
+file.oasys-damaged	Le document OASYS est endommagé et ne peut pas être ouvert
+file.oasys-too-large	Le document OASYS est trop volumineux pour être ouvert
+sidebar.verifiable-credentials	Attestations vérifiables
+sidebar.marp-theme	Thème Marp
+sidebar.reason.marp	Disponible dans une présentation Marp .md
+sidebar.borders-shading	Bordure et trame
+count.rows#one	{n} ligne
+count.rows#other	{n} lignes
+count.columns#one	{n} colonne
+count.columns#other	{n} colonnes
+count.errors#one	{n} erreur
+count.errors#other	{n} erreurs
+count.warnings#one	{n} avertissement
+count.warnings#other	{n} avertissements
+count.hints#one	{n} conseil
+count.hints#other	{n} conseils
+count.records#one	{n} enregistrement
+count.records#other	{n} enregistrements
+count.fields#one	{n} champ
+count.fields#other	{n} champs
+count.hidden-slides#one	{n} diapositive masquée
+count.hidden-slides#other	{n} diapositives masquées
+count.hidden-sheets#one	{n} feuille masquée
+count.hidden-sheets#other	{n} feuilles masquées
+count.notes#one	{n} note
+count.notes#other	{n} notes
+count.comments#one	{n} commentaire
+count.comments#other	{n} commentaires
+count.copies#one	{n} copie
+count.copies#other	{n} copies
+dedupe.unique-left#one	{n} valeur unique restante.
+dedupe.unique-left#other	{n} valeurs uniques restantes.
+_shell.live-update	Mise à jour en direct

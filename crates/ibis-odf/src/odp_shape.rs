@@ -126,7 +126,8 @@ fn with_alpha(c: &str, alpha: Option<f64>) -> String {
 }
 
 /// A gradient fill from the gradient object `name`.
-fn gradient(cx: &Cx, name: &str, alpha: Option<f64>, shape_rotation: f64) -> Option<String> {
+// limit-ok: it does not call itself; lint-limits counts its braces past its end (the `{` in its raw strings) and takes `fill_of`'s call of it for one of its own
+fn gradient(cx: &Cx, name: &str, alpha: Option<f64>, ramp: Option<(f64, f64)>, shape_rotation: f64) -> Option<String> {
     let g = *cx.st.gradients.get(name)?;
     let style = attr(g, DRAW, "style").unwrap_or("linear");
     let start = attr(g, DRAW, "start-color").and_then(color)?;
@@ -177,7 +178,15 @@ fn gradient(cx: &Cx, name: &str, alpha: Option<f64>, shape_rotation: f64) -> Opt
             let (l, t) = ((cx_ * 100_000.0).round() as i64, (cy_ * 100_000.0).round() as i64);
             format!(r#"<a:gradFill rotWithShape="1"><a:gsLst>{}</a:gsLst><a:path path="{path}"><a:fillToRect l="{l}" t="{t}" r="{}" b="{}"/></a:path></a:gradFill>"#, gs(&from_centre), 100_000 - l, 100_000 - t)
         }
-        _ => format!(r#"<a:gradFill rotWithShape="1"><a:gsLst>{}</a:gsLst><a:lin ang="{ooxml_angle}" scaled="0"/></a:gradFill>"#, gs(&stops)),
+        _ => {
+            // A transparency gradient (`ramp`: the opacity at the start and at the end) gives each stop the opacity at its place (GitHub issue #365).
+            if let Some((from, to)) = ramp {
+                for (o, _, i) in &mut stops {
+                    *i *= from + (to - from) * *o;
+                }
+            }
+            format!(r#"<a:gradFill rotWithShape="1"><a:gsLst>{}</a:gsLst><a:lin ang="{ooxml_angle}" scaled="0"/></a:gradFill>"#, gs(&stops))
+        }
     })
 }
 
@@ -191,7 +200,11 @@ pub(crate) fn fill_of(cx: &mut Cx, chain: &[(&'static str, String)]) -> String {
             Some(c) => format!("<a:solidFill>{}</a:solidFill>", with_alpha(&c, alpha)),
             None => String::new(),
         },
-        Some("gradient") => get(DRAW, "fill-gradient-name").and_then(|n| gradient(cx, n, alpha, cx.shape_rotation)).unwrap_or_default(),
+        Some("gradient") => {
+            // `draw:opacity-name`: the transparency gradient (ODF 1.3 16.40.21), its start and end opacity.
+            let ramp = get(DRAW, "opacity-name").and_then(|n| cx.st.opacities.get(n)).map(|o| (attr(*o, DRAW, "start").and_then(percent).unwrap_or(1.0), attr(*o, DRAW, "end").and_then(percent).unwrap_or(1.0)));
+            get(DRAW, "fill-gradient-name").and_then(|n| gradient(cx, n, alpha, ramp, cx.shape_rotation)).unwrap_or_default()
+        }
         Some("bitmap") => {
             let Some(image) = get(DRAW, "fill-image-name").and_then(|n| cx.st.images.get(n).copied()) else { return String::new() };
             let Some(rid) = attr(image, XLINK, "href").and_then(|h| cx.image_rel(h)) else { return String::new() };
@@ -991,7 +1004,9 @@ fn picture(cx: &mut Cx, frame: Node, image: Node, g: Geom, chain: &[(&'static st
     sp_pr += &shadow_xml(cx, chain);
     let descr = children(frame, SVG, "desc").next().and_then(|d| d.text()).map(esc).unwrap_or_default();
     let descr = if descr.is_empty() { String::new() } else { format!(r#" descr="{descr}""#) };
-    let _ = write!(out, r#"<p:pic><p:nvPicPr><p:cNvPr id="{id}" name="{name}"{descr}/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="{rid}"/>{crop}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>{sp_pr}</p:spPr></p:pic>"#);
+    // `draw:image-opacity` (ODF 1.3 20.110): the picture's transparency, `a:alphaModFix` (GitHub issue #365).
+    let blip = crate::odp_style::blip(&rid, cx.st.prop_in(&names(chain), DRAW, "image-opacity").and_then(percent));
+    let _ = write!(out, r#"<p:pic><p:nvPicPr><p:cNvPr id="{id}" name="{name}"{descr}/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill>{blip}{crop}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>{sp_pr}</p:spPr></p:pic>"#);
 }
 
 /// A table's cell border from "0.05pt solid #000000".

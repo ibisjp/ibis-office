@@ -35,6 +35,9 @@ for f in www/index.html www/main.js www/boot.js www/host-loader.js www/chunked-f
   [[ -e $f ]] || { echo "$f is missing; build www/ first: scripts/build-web.sh --release" >&2; exit 1; }
 done
 
+# No path or name of the machine that built it (the wasm of 0.8.11 had one).
+scripts/check-symbol-paths.sh www/pkg
+
 OUT=target/dist
 NAME=ibisOffice-$VERSION-Web
 mkdir -p "$OUT"
@@ -56,6 +59,12 @@ for top in ("pkg", "assets", "i18n"):
                 continue
             files.append(os.path.join(root, n))
 rels = sorted(os.path.relpath(f, "www").replace(os.sep, "/") for f in files)
+
+# The npm package is this and a few small files, and jsDelivr serves a package only under 150 MB unpacked (scripts/check-release-sizes.py):
+# stop here, before the archive is made. The usual cause is a wasm that did not go through wasm-opt (scripts/build-web.sh).
+total = sum(os.path.getsize(f) for f in files)
+if total >= 149_000_000:
+    sys.exit("the files are %.1f MB together, over what npm's jsDelivr serves (150 MB); largest: %s" % (total / 1e6, max(files, key=os.path.getsize)))
 
 lines = []
 with zipfile.ZipFile(os.path.join(out, name + ".zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

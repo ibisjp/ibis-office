@@ -10,7 +10,7 @@
 //! the other crates use when the formats are cut out.
 
 pub mod chart_view;
-pub(crate) mod fallback_widths;
+pub mod fallback_widths;
 pub mod font_metrics;
 pub(crate) mod glyph_outline;
 pub mod glyph_text;
@@ -38,18 +38,24 @@ pub fn forget_pictures_for_test() {
 pub mod preload;
 #[cfg(target_family = "wasm")]
 pub(crate) mod browser_shrink;
-pub mod shrink_decode;
+/// The pictures read at the size they are shown at: the code is in `ibis-pixels` (the readers of XPS, OFD, DocuWorks, DICOM and the thumbnails call it too); this is the name the render crate always had.
+pub mod shrink_decode {
+    pub use ibis_pixels::*;
+}
 pub mod gradient;
 pub mod line_break;
 pub(crate) mod math_font;
+pub mod marp_fit;
 pub mod math_view;
 pub mod rich_text;
 pub(crate) mod rotated_text;
 pub mod shape_view;
 pub mod subset_fonts;
+pub mod symbol_glyph;
 #[cfg(all(test, not(target_family = "wasm")))]
 mod font_file_tests;
 pub mod table_view;
+pub mod text_reflection;
 pub mod web_image;
 
 pub use shape_view::ColorMode;

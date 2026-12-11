@@ -233,7 +233,19 @@ fn replacement_in_sheet(
 
 #[ibis_office_macros::editor_ext(Find)]
 impl BaseEditor {
+    /// 検索と置換 and Ctrl+F (⌘F): the panel on its find row.
     pub fn open_sheet_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_sheet_find_as(false, window, cx);
+    }
+
+    /// The panel on its find row (`replace` false) or its replace row (true: `OpenReplace`, Ctrl+H).
+    pub fn open_sheet_find_as(&mut self, replace: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_sheet_find_panel(window, cx);
+        if let Some(f) = self.sheet_state_mut().and_then(|s| s.find.as_mut()) { f.replace_mode = replace; }
+        cx.notify();
+    }
+
+    pub(crate) fn open_sheet_find_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // Already open: keep the options and the text, and put the keys in the field again.
         if let Some(query) = self.sheet_state().and_then(|s| s.find.as_ref()).map(|f| f.query.clone()) {
             query.update(cx, |q, cx| { q.focus(window, cx); q.select_all(window, cx); });
@@ -441,7 +453,7 @@ impl BaseEditor {
             self.status = Some(crate::shell::i18n::format("_xlsx.cannot-find-query", &[("query", &query)]).into());
         } else {
             let n = matches.len();
-            self.status = Some(crate::shell::i18n::format("_xlsx.find-matches-count", &[("n", &n)]).into());
+            self.status = Some(crate::shell::i18n::plural("_xlsx.find-matches-count", Some(n as u64), &[]).into());
             let first = &matches[0];
             self.jump_to_sheet_cell(first.slide, first.row, first.column, cx);
         }
@@ -537,7 +549,7 @@ impl BaseEditor {
         {
             log::warn!("replace all rejected: {err}");
         }
-        self.status = Some(crate::shell::i18n::format("_xlsx.replaced-n-occurrence-s", &[("n", &total_replaced)]).into());
+        self.status = Some(crate::shell::i18n::plural("_xlsx.replaced-n-occurrence-s", Some(total_replaced as u64), &[]).into());
         // Also refresh find all results if panel is open
         if let Some(p) = self.sheet_state_mut().and_then(|s| s.find.as_mut()) {
             p.results.clear();
@@ -709,6 +721,7 @@ impl BaseEditor {
         let body = body
             .key_context(FIND_PANEL_CONTEXT)
             .on_action(cx.listener(|this, _: &super::sheet_ui::OpenSheetFind, window, cx| this.open_sheet_find(window, cx)))
+            .on_action(cx.listener(|this, _: &crate::shell::find::OpenReplace, window, cx| this.open_sheet_find_as(true, window, cx)))
             .on_action(cx.listener(|this, _: &super::sheet_ui::SheetFindNext, window, cx| this.sheet_find_shortcut(true, window, cx)))
             .on_action(cx.listener(|this, _: &super::sheet_ui::SheetFindPrevious, window, cx| this.sheet_find_shortcut(false, window, cx)));
         Some(SidebarPanel { title: "_shell.find-and-replace".into(), body: body.into_any_element() })

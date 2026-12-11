@@ -274,9 +274,10 @@ impl BaseEditor {
             .child(div().text_sm().child(if issues.is_empty() {
                 tr("merge.review.no-issues").to_string()
             } else {
-                tf(
+                crate::shell::i18n::plural(
                     "merge.review.issue-count",
-                    &[("n", &issues.len().to_string())],
+                    Some(issues.len() as u64),
+                    &[],
                 )
             }))
             .children(issues.iter().enumerate().take(20).map(|(n, issue)| {
@@ -396,9 +397,10 @@ impl BaseEditor {
                     .p_3()
                     .rounded_md()
                     .bg(rgb(0xedf5fc))
-                    .child(tf(
+                    .child(crate::shell::i18n::plural(
                         "merge.review.actual-output",
-                        &[("n", &indices.len().to_string())],
+                        Some(indices.len() as u64),
+                        &[],
                     ))
                     .children(
                         indices
@@ -534,13 +536,15 @@ impl BaseEditor {
         let all = !eligible.is_empty() && checked == eligible.len();
         let mixed = checked > 0 && !all;
         let header_checkbox = || {
-            chrome::Checkbox::new("merge-header-all")
-                .shown(&if mixed { chrome::Shown::Mixed } else { chrome::Shown::One(all) })
-                .disabled(eligible.is_empty())
-                .accessibility_label(tr("merge.review.select-all-header"))
-                .on_click(
-                    cx.listener(|e, on: &bool, _, cx| e.set_visible_merge_recipients(*on, cx)),
-                )
+            let shown = if mixed { chrome::Shown::Mixed } else { chrome::Shown::One(all) };
+            let next = !all;
+            chrome::checkbox_button_a11y(
+                "merge-header-all",
+                tr("merge.review.select-all-header"),
+                &shown,
+                eligible.is_empty(),
+                cx.listener(move |e, _, _, cx| e.set_visible_merge_recipients(next, cx)),
+            )
         };
         let header_cells=(!compact).then(||vec![
             div().w(px(24.)).flex_none().child(chrome::cell_checkbox_row(header_checkbox())).into_any_element(),
@@ -964,9 +968,10 @@ impl BaseEditor {
                 d.child(div().text_sm().text_color(rgb(0xc5312b)).child(error))
             })
             .child(chrome::sheet_preview("merge-import-preview",&fields,&records,&self.resources))
-            .child(tf(
+            .child(crate::shell::i18n::plural(
                 "merge.flow.target-count",
-                &[("n", &records.len().to_string())],
+                Some(records.len() as u64),
+                &[],
             ));
         let footer = action_bar()
             .action(

@@ -105,7 +105,9 @@ fn http_the_handshake_the_tools_and_a_notification() {
     let list = tools["result"]["tools"].as_array().unwrap();
     assert!(list.iter().any(|t| t["name"] == "docx_replace_text" && t["inputSchema"]["type"] == "object"));
     assert!(list.iter().any(|t| t["name"] == "app_save_document"), "the writing tools are offered over HTTP too");
-    let discover = rpc(port, 3, "server/discover", json!({ "_meta": { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } }));
+    let (status, discover) = post(port, &format!("127.0.0.1:{port}"), "MCP-Protocol-Version: 2026-07-28\r\nMcp-Method: server/discover\r\n", &json!({ "jsonrpc": "2.0", "id": 3, "method": "server/discover", "params": { "_meta": { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } } }).to_string());
+    assert_eq!(status, 200, "{discover}");
+    let discover: Value = serde_json::from_str(&discover).unwrap();
     assert_eq!(discover["result"]["supportedVersions"], json!(["2026-07-28", "2025-11-25"]));
     // An older version at the handshake is an error (not answered with the server's own).
     let old = rpc(port, 4, "initialize", json!({ "protocolVersion": "2024-11-05" }));
@@ -213,6 +215,56 @@ fn http_the_program_listens_on_the_loopback_only() {
 }
 
 /// An address of this computer that is not 127.0.0.1, when there is one (a UDP socket's own address toward a public address; nothing is sent).
+/// GitHub issue #371, T13 and T18 (`tasks/doc/test-design/issue-371.md`): a 2026-07-28 request over HTTP carries `MCP-Protocol-Version`, `Mcp-Method` and, on
+/// `tools/call`, `Mcp-Name` (Streamable HTTP, "Request Metadata"); its results have what that version requires, a header that is missing or not the body's is
+/// `400` and `HeaderMismatch` (−32020), a version not spoken `400` and −32022, a method not there `404` and −32601; a 2025-11-25 POST is as before.
+#[test]
+fn http_2026_07_28_headers_are_checked_and_results_complete() {
+    if !fixtures_present() { return; }
+    let server = start(Service::new(&[], false, Limits::default()), HttpConfig::default());
+    let port = server.port;
+    let host = format!("127.0.0.1:{port}");
+    let modern = |id: u64, method: &str, mut params: Value, headers: &str| -> (u16, Value) {
+        params["_meta"] = json!({ "io.modelcontextprotocol/protocolVersion": "2026-07-28" });
+        let (status, body) = post(port, &host, headers, &json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }).to_string());
+        (status, serde_json::from_str(&body).unwrap_or(Value::Null))
+    };
+    let (status, list) = modern(1, "tools/list", json!({}), "MCP-Protocol-Version: 2026-07-28\r\nMcp-Method: tools/list\r\n");
+    assert_eq!(status, 200, "{list}");
+    assert_eq!(list["result"]["resultType"], "complete");
+    assert!(list["result"]["ttlMs"].is_u64() && list["result"]["cacheScope"].is_string());
+    let (status, called) = modern(2, "tools/call", json!({ "name": "app_get_version", "arguments": {} }), "mcp-protocol-version: 2026-07-28\r\nmcp-method: tools/call\r\nmcp-name: app_get_version\r\n");
+    assert_eq!((status, &called["result"]["resultType"]), (200, &json!("complete")), "{called}");
+    // The name in base64 (the sentinel form) is the same name.
+    let (status, called) = modern(3, "tools/call", json!({ "name": "app_get_version" }), "MCP-Protocol-Version: 2026-07-28\r\nMcp-Method: tools/call\r\nMcp-Name: =?base64?YXBwX2dldF92ZXJzaW9u?=\r\n");
+    assert_eq!(status, 200, "{called}");
+    for (headers, what) in [
+        ("Mcp-Method: tools/list\r\n", "no MCP-Protocol-Version"),
+        ("MCP-Protocol-Version: 2025-11-25\r\nMcp-Method: tools/list\r\n", "a version that is not the body's"),
+        ("MCP-Protocol-Version: 2026-07-28\r\n", "no Mcp-Method"),
+        ("MCP-Protocol-Version: 2026-07-28\r\nMcp-Method: tools/call\r\n", "a method that is not the body's"),
+    ] {
+        let (status, refused) = modern(4, "tools/list", json!({}), headers);
+        assert_eq!((status, &refused["error"]["code"]), (400, &json!(-32020)), "{what}: {refused}");
+    }
+    for (headers, what) in [("MCP-Protocol-Version: 2026-07-28\r\nMcp-Method: tools/call\r\n", "no Mcp-Name"), ("MCP-Protocol-Version: 2026-07-28\r\nMcp-Method: tools/call\r\nMcp-Name: docx_get_text\r\n", "another name")] {
+        let (status, refused) = modern(5, "tools/call", json!({ "name": "app_get_version" }), headers);
+        assert_eq!((status, &refused["error"]["code"]), (400, &json!(-32020)), "{what}: {refused}");
+    }
+    let (status, unknown) = modern(6, "nothing/here", json!({}), "MCP-Protocol-Version: 2026-07-28\r\nMcp-Method: nothing/here\r\n");
+    assert_eq!((status, &unknown["error"]["code"]), (404, &json!(-32601)));
+    let body = json!({ "jsonrpc": "2.0", "id": 7, "method": "tools/list", "params": { "_meta": { "io.modelcontextprotocol/protocolVersion": "1900-01-01" } } }).to_string();
+    let (status, old) = post(port, &host, "MCP-Protocol-Version: 1900-01-01\r\nMcp-Method: tools/list\r\n", &body);
+    let old: Value = serde_json::from_str(&old).unwrap();
+    assert_eq!((status, &old["error"]["code"], &old["error"]["data"]["requested"]), (400, &json!(-32022), &json!("1900-01-01")));
+    // 2025-11-25: a POST without the headers (and one with the version header 2025-06-18 and later send) is answered as before.
+    let legacy = rpc(port, 8, "tools/list", json!({}));
+    assert!(legacy["result"]["tools"].is_array() && legacy["result"].get("resultType").is_none());
+    let (status, legacy) = post(port, &host, "MCP-Protocol-Version: 2025-11-25\r\n", &json!({ "jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": { "name": "app_get_version" } }).to_string());
+    assert_eq!(status, 200);
+    assert!(serde_json::from_str::<Value>(&legacy).unwrap()["result"].get("resultType").is_none());
+}
+
 fn local_other_address() -> Option<String> {
     let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
     socket.connect("192.0.2.1:9").ok()?;

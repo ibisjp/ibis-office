@@ -105,6 +105,8 @@ pub struct ContextState {
     pub in_sparkline: bool,
     /// Ink (a stroke drawn with a pen) is selected.
     pub ink_selected: bool,
+    /// PPTX: the presentation is a Marp deck (GitHub #404).
+    pub marp_deck: bool,
 }
 
 impl ContextState {
@@ -122,6 +124,7 @@ impl ContextState {
             in_pivot: false,
             in_sparkline: false,
             ink_selected: false,
+            marp_deck: false,
         }
     }
 }

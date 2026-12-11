@@ -38,7 +38,7 @@ fn close_dialog(s: &mut Scenario, how: CloseDialog) {
     match how {
         CloseDialog::Escape => s.key("escape"),
         CloseDialog::Button => {
-            let b = buttons::bounds("settings-dialog-close").or_else(|| buttons::bounds("dialog-default-close")).unwrap_or_else(|| panic!("close button: {:?}", buttons::all()));
+            let b = buttons::bounds("panel-close").or_else(|| buttons::bounds("dialog-default-close")).unwrap_or_else(|| panic!("close button: {:?}", buttons::all()));
             s.click((f32::from(b.center().x), f32::from(b.center().y)));
         }
     }

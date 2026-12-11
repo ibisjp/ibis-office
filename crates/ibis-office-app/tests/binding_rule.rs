@@ -139,7 +139,7 @@ fn panels_with_mixed_values_are_covered_and_use_the_shared_controls() {
             failures.push(format!("{rel}: turns a field into a number with a bare parse; use `ShownNumber::resolve` (`Typed`)"));
         }
         // 4.
-        for (control, attribute) in [("chrome::slider(", ".shown("), ("SegmentControl::new(", ".shown("), ("Dropdown::", ".shown("), ("Checkbox::new(", ".shown("), ("radio_button(", "radio_button_shown(")] {
+        for (control, attribute) in [("chrome::slider(", ".shown("), ("SegmentControl::new(", ".shown("), ("Dropdown::", ".shown("), ("checkbox_button(", "checkbox_button_shown("), ("radio_button(", "radio_button_shown(")] {
             if production.contains(control) && !production.contains(attribute) {
                 failures.push(format!("{rel}: draws `{control}` but never passes the `Shown` (`{attribute}`)"));
             }
@@ -173,7 +173,6 @@ const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
     ("docx/print_panel.rs", 2, 5, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/quick_parts.rs", 6, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/repair.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
-    ("docx/ruby_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/source_manager.rs", 15, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/style_new.rs", 1, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/style_panel.rs", 1, 2, 1, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
@@ -190,7 +189,7 @@ const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
     ("shell/crop_panel.rs", 1, 3, 0, "3-A, not moved: the fields have a unit switch (cm, %, px) and show the first picture only (mixed values: ui-model-binding.md 2.6)"),
     ("shell/frame_panel.rs", 0, 1, 0, "the size and position panel: the length and angle fields are ShownNumber (2026-11-07); what is left is the scale (%) fields, a ratio of the size the panel was opened with, not a model value"),
     ("shell/glow_panel.rs", 0, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
-    ("shell/gradient_panel.rs", 3, 6, 1, "3-A, not moved: the fields show the angle with 8 digits and the stop position with 3 (`{:.8}`, `{:.3}`), which holds every model value (60 000ths, 1 000ths) exactly, so an unedited Apply does not change it; moving it to ShownNumber would change the shown text (trailing zeros), so it moves when the panel is redesigned"),
+    ("shell/gradient_panel.rs", 3, 5, 1, "3-A, not moved: the fields show the angle with 8 digits and the stop position with 3 (`{:.8}`, `{:.3}`), which holds every model value (60 000ths, 1 000ths) exactly, so an unedited Apply does not change it; moving it to ShownNumber would change the shown text (trailing zeros), so it moves when the panel is redesigned"),
     ("shell/host_file_dialog.rs", 0, 4, 0, "no field is read with these parses: they read the stored split ratio of the dialog (a setting) and the time text of a host's reply"),
     ("shell/toolbar_customize.rs", 1, 0, 0, "a search field of the dialog (text, no attribute of the objects)"),
     ("shell/header_footer.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
@@ -215,7 +214,7 @@ const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
     ("shell/autorecover.rs", 2, 2, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("shell/color_editor.rs", 1, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("shell/color_picker_dialog.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
-    ("shell/editor.rs", 5, 3, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
+    ("shell/editor.rs", 4, 3, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("shell/ink_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("shell/rename_file.rs", 1, 0, 0, "a text field (the file name of the rename dialog), not a number"),
     ("shell/math_editor.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
@@ -313,7 +312,7 @@ fn no_new_raw_field_reading_in_panels() {
     let mut seen = std::collections::BTreeSet::new();
     for file in files {
         let rel = relative(&src, &file);
-        if rel.starts_with("shell/chrome/") || rel == "shell/chrome.rs" || rel.starts_with("tests/") { continue; }
+        if rel.starts_with("shell/chrome/") || rel == "shell/chrome.rs" || rel.starts_with("tests/") || rel == "shell/scenario.rs" { continue; } // the scenario harness reads environment variables and a test's typed text, not a panel's field
         let counts = raw_field_counts(&std::fs::read_to_string(&file).expect("a source"));
         let allowed = RAW_FIELD_ALLOWED.iter().find(|row| row.0 == rel);
         if let Some(row) = allowed { seen.insert(row.0); }

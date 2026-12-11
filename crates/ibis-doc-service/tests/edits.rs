@@ -600,6 +600,21 @@ fn mcp_pptx_stage_b_line_order_and_properties_survive_saving() {
     assert_eq!(s["hidden"], json!(false), "one undo step takes all the properties back");
 }
 
+/// K0167 T9 (the MCP entry of D1, the recommended A): a table cannot be rotated or flipped (Office: `Shape.Rotation` throws "locked"); the error is `edit_rejected` and the table is unchanged.
+#[test]
+fn mcp_pptx_a_table_has_no_rotation() {
+    let mut t = T::new("pptx_unturnable", &["pptx-plan.pptx"]);
+    let p = t.open("pptx-plan.pptx");
+    let table = t.call("pptx_insert_table", json!({ "document_id": p, "slide": 1, "rows": 2, "columns": 2 }))["shape"].as_u64().unwrap();
+    assert_eq!(t.err("pptx_set_shape_properties", json!({ "document_id": p, "slide": 1, "shape": table, "rotation": 30 })), "edit_rejected");
+    assert_eq!(t.err("pptx_set_shape_properties", json!({ "document_id": p, "slide": 1, "shape": table, "flip": { "horizontal": true } })), "edit_rejected");
+    let s = t.call("pptx_get_slide", json!({ "document_id": p, "slide": 1 }))["shapes"].as_array().unwrap().iter().find(|s| s["shape_id"] == table).unwrap().clone();
+    assert_eq!(s["rotation"], json!(0.0), "{s}");
+    // A text box still turns.
+    let b = t.call("pptx_insert_shape", json!({ "document_id": p, "slide": 1, "kind": "text_box", "frame": { "x": 40, "y": 60, "width": 220, "height": 80 }, "text": "x" }))["shape"].as_u64().unwrap();
+    t.call("pptx_set_shape_properties", json!({ "document_id": p, "slide": 1, "shape": b, "rotation": 30 }));
+}
+
 #[test]
 fn mcp_pptx_stage_b_paragraph_and_text_frame_survive_saving() {
     let mut t = T::new("pptx_stage_b_text", &["pptx-plan.pptx"]);
@@ -1074,4 +1089,34 @@ fn k0129_mcp_exposes_text_direction() {
     assert_eq!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["format"]["right_to_left"], json!(true));
     t.call("app_undo_document", json!({ "document_id": d }));
     assert_eq!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["format"]["right_to_left"], json!(false));
+}
+
+/// A new presentation (it has no notes master) is given a note through the tool and saved: the notes master is added (the AI assistant's flow, T5 of the request of 2026-12-08).
+#[test]
+fn mcp_notes_on_a_new_presentation_are_saved() {
+    let mut t = T::new("notes_on_new", &[]);
+    std::fs::write(t.dir.join("new.pptx"), ibis_formats::new_presentation().unwrap()).unwrap();
+    let p = t.open("new.pptx");
+    t.call("pptx_set_notes", json!({ "document_id": p, "slide": 1, "text": "メモ" }));
+    let again = t.reopen(&p, "new.pptx");
+    assert_eq!(t.call("pptx_get_notes", json!({ "document_id": again, "slide": 1 }))["notes"], json!("メモ"));
+}
+
+/// K0197 E7 (D2 A): xlsx_set_format's number format of numbers makes numbers of the numbers held as text (as the app's buttons), except a leading zero; one undo takes both back.
+#[test]
+fn xlsx_set_format_number_format_on_text_numbers() {
+    let mut t = T::new("k0197_set_format", &["xlsx-sales.xlsx"]);
+    let x = t.open("xlsx-sales.xlsx");
+    let sheet = t.call("xlsx_list_sheets", json!({ "document_id": x }))["sheets"][0]["name"].as_str().unwrap().to_string();
+    t.call("xlsx_set_cells", json!({ "document_id": x, "sheet": sheet, "range": "Z1:Z3", "values": [["2000"], ["007"], ["1,500"]] }));
+    let get = |t: &mut T| t.call("xlsx_get_cells", json!({ "document_id": x, "sheet": sheet, "range": "Z1:Z3" }))["rows"].clone();
+    assert_eq!(get(&mut t), json!([["2000"], ["007"], ["1,500"]]), "text from the program");
+    t.call("xlsx_set_format", json!({ "document_id": x, "sheet": sheet, "range": "Z1:Z3", "number_format": "#,##0" }));
+    assert_eq!(get(&mut t), json!([[2000.0], ["007"], [1500.0]]), "numbers, the leading zero kept");
+    assert_eq!(t.call("xlsx_get_cells", json!({ "document_id": x, "sheet": sheet, "range": "Z1", "kind": "text" }))["rows"], json!([["2,000"]]));
+    t.call("app_undo_document", json!({ "document_id": x }));
+    assert_eq!(get(&mut t), json!([["2000"], ["007"], ["1,500"]]), "one undo");
+    // 文字列 (@) changes no value.
+    t.call("xlsx_set_format", json!({ "document_id": x, "sheet": sheet, "range": "Z1", "number_format": "@" }));
+    assert_eq!(get(&mut t)[0], json!(["2000"]));
 }

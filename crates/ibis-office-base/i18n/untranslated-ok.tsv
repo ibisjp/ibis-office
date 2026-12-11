@@ -71,9 +71,6 @@ dicom.tags.col.vr	*	the same in at least 12 of the 17 languages (a product name,
 docx.compress.hd-330-ppi	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 docx.design.effects.metro	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 docx.design.effects.office_2007_2010	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
-docx.design.theme-colors.office	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
-docx.design.theme-colors.office_2007_2010	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
-docx.design.theme-colors.office_2013_2022	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 docx.design.theme-fonts.arial	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 docx.design.theme-fonts.calibri	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 docx.design.theme-fonts.century-gothic	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
@@ -127,12 +124,12 @@ pptx.media.compress-720p	*	the same in at least 12 of the 17 languages (a produc
 pptx.theme.effects.apex	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 pptx.theme.effects.metro	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 pptx.theme.effects.office-2007-2010	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
-pptx.theme.palette.apex	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
-pptx.theme.palette.office_2013_2022	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 query.m-error.raised	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 settings.assoc.csv	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+settings.assoc.epub	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-08
 settings.assoc.markdown	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 settings.assoc.ofd	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+settings.assoc.oasys	*	a product name and its extensions, the same in every language (#375), 2026-12-08
 settings.assoc.pdf	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 settings.assoc.xdw	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 settings.assoc.xps	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
@@ -546,20 +543,6 @@ docx.design.style-set.minimalist	tr	the same in this language's Office UI (K0129
 docx.design.style-set.modern	id	the same in this language's Office UI (K0129 review), 2026-12-01
 docx.design.style-set.modern	nl	the same in this language's Office UI (K0129 review), 2026-12-01
 docx.design.style-set.modern	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.aspect	fr	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.aspect	he	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.aspect	nl	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.aspect	th	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.aspect	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.aspect	zh-Hans	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.aspect	zh-Hant	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.median	he	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.median	id	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.median	th	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.median	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.median	zh-Hans	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.median	zh-Hant	the same in this language's Office UI (K0129 review), 2026-12-01
-docx.design.theme-colors.violet	nl	the same in this language's Office UI (K0129 review), 2026-12-01
 docx.design.themes.facet	he	the same in this language's Office UI (K0129 review), 2026-12-01
 docx.design.themes.facet	id	the same in this language's Office UI (K0129 review), 2026-12-01
 docx.design.themes.facet	nl	the same in this language's Office UI (K0129 review), 2026-12-01
@@ -1595,42 +1578,6 @@ pptx.theme.effects.slate	tr	the same in this language's Office UI (K0129 review)
 pptx.theme.effects.slate	vi	the same in this language's Office UI (K0129 review), 2026-12-01
 pptx.theme.effects.slate	zh-Hans	the same in this language's Office UI (K0129 review), 2026-12-01
 pptx.theme.effects.slate	zh-Hant	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	fr	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	he	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	id	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	nl	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	th	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	vi	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	zh-Hans	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.aspect	zh-Hant	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.blue	he	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.blue	id	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.blue	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.blue	vi	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.median	he	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.median	id	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.median	th	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.median	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.median	vi	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.median	zh-Hans	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.median	zh-Hant	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	fr	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	he	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	id	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	pt	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	th	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	vi	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	zh-Hans	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.orient	zh-Hant	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.slate	he	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.slate	id	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.slate	th	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.slate	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.slate	vi	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.slate	zh-Hans	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.theme.palette.slate	zh-Hant	the same in this language's Office UI (K0129 review), 2026-12-01
 query.agg.max	nl	the same in this language's Office UI (K0129 review), 2026-12-01
 query.agg.median	id	the same in this language's Office UI (K0129 review), 2026-12-01
 query.agg.min	id	the same in this language's Office UI (K0129 review), 2026-12-01
@@ -2339,10 +2286,6 @@ docx.design.style-set.formal	de	the same in this language as in English (K0129 r
 docx.design.style-set.formal	es	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 docx.design.style-set.modern	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 docx.design.style-set.simple	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
-docx.design.theme-colors.median	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
-docx.design.theme-colors.orange	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
-docx.design.theme-colors.orange	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
-docx.design.theme-colors.violet	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 docx.design.themes.integral	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 docx.design.themes.integral	es	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 docx.field.date	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
@@ -2734,8 +2677,6 @@ pptx.text.warp.chevron	fr	the same in this language as in English (K0129 review:
 pptx.text.warp.triangle	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.theme.effects.median	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.theme.effects.office	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
-pptx.theme.palette.median	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
-pptx.theme.palette.office	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.thesaurus	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.trust-center	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.view.color	es	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
@@ -3060,3 +3001,68 @@ shell.ai.object.transition	fr	the same word as in English (a noun the language s
 shell.ai.object.notes	fr	the same word as in English (a noun the language shares), 2026-12-04
 shell.ai.object.hyperlink	nl	the same word as in English (a noun the language shares), 2026-12-04
 shell.ai.object.slide	pt	the same word as in English (a noun the language shares), 2026-12-04
+theme-colors.office	*	Office's name of the colour scheme is the same in every language (not in Office's Japanese resource MSOINTL.DLL; #290), 2026-12-05
+theme-colors.office_2013_2022	*	Office's name of the colour scheme is the same in every language (not in Office's Japanese resource MSOINTL.DLL; #290), 2026-12-05
+theme-colors.office_2007_2010	*	Office's name of the colour scheme is the same in every language (not in Office's Japanese resource MSOINTL.DLL; #290), 2026-12-05
+theme-colors.median	*	Office's name of the colour scheme is the same in every language (not in Office's Japanese resource MSOINTL.DLL; #290), 2026-12-05
+theme-colors.paper	*	Office's name of the colour scheme is the same in every language (not in Office's Japanese resource MSOINTL.DLL; #290), 2026-12-05
+theme-colors.marquee	*	Office's name of the colour scheme is the same in every language (not in Office's Japanese resource MSOINTL.DLL; #290), 2026-12-05
+theme-colors.slipstream	*	Office's name of the colour scheme is the same in every language (not in Office's Japanese resource MSOINTL.DLL; #290), 2026-12-05
+theme-colors.aspect	*	Office's name of the colour scheme is the same in every language (not in Office's Japanese resource MSOINTL.DLL; #290), 2026-12-05
+theme-colors.orange	de	the same in this language's Office UI (K0129 review), 2026-12-05
+theme-colors.orange	fr	the same in this language's Office UI (K0129 review), 2026-12-05
+theme-colors.violet	fr	the same in this language's Office UI (K0129 review), 2026-12-05
+theme-colors.violet_ii	fr	the same in this language's Office UI (K0129 review), 2026-12-05
+theme-colors.violet	nl	the same in this language's Office UI (K0129 review), 2026-12-05
+theme-colors.violet_ii	nl	the same in this language's Office UI (K0129 review), 2026-12-05
+settings.assoc.hangul	*	a product name (Hancom Hangul; 한글 in Korean), 2026-12-06
+settings.assoc.ichitaro	*	a product name (JustSystems Ichitaro; 一太郎 in Japanese and Chinese), 2026-12-06
+settings.assoc.visio	*	a product name (Microsoft Visio), 2026-12-06
+xlsx.verifiable-credential.expected-nonce	*	nonce is the protocol word (OpenID4VP), kept as it is (K0072), 2026-12-08
+xlsx.verifiable-credential.template.header-claim	de	the same word in the language as in English (K0072), 2026-12-08
+xlsx.verifiable-credential.template.header-claim	nl	the same word in the language as in English (K0072), 2026-12-08
+xlsx.verifiable-credential.template.header-element	de	the same word in the language as in English (K0072), 2026-12-08
+xlsx.verifiable-credential.template.header-element	nl	the same word in the language as in English (K0072), 2026-12-08
+xlsx.verifiable-credential.template.label	*	only placeholders: the word and the claim path (K0072), 2026-12-08
+xlsx.verifiable-credential.template.region	de	the same word in the language as in English (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	de	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	es	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	fr	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	id	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	it	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	nl	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	pt	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	tr	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-family-name	vi	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	de	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	es	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	fr	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	id	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	it	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	nl	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	pt	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	tr	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-given-name	vi	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	de	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	es	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	fr	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	id	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	it	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	nl	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	pt	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	tr	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-locality	vi	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-region	fr	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-region	id	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-region	it	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-region	tr	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.template.sample-region	vi	a Japanese sample name or place written in Latin letters (K0072), 2026-12-08
+xlsx.verifiable-credential.type	fr	the same word in the language as in English (K0072), 2026-12-08
+xlsx.verifiable-credential.type	nl	the same word in the language as in English (K0072), 2026-12-08
+shell.ai.panel.models	id	the word for a language model is spelled the same as in English, 2026-12-09
+shell.ai.panel.models	nl	the word for a language model is spelled the same as in English, 2026-12-09
+shell.ai.panel.models	tr	the word for a language model is spelled the same as in English, 2026-12-09
+xlsx.margin-value	*	a form of placeholders only (a side of the page and its length, "Top: 1.91 cm"), #406, 2026-12-09
+query.status	*	only the two counted pieces and a comma (the pieces are translated)
+count.notes	fr	French says "note" too
+count.records	nl	Dutch says "record" too

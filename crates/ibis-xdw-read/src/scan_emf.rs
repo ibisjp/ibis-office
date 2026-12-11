@@ -56,7 +56,7 @@ pub(crate) fn render(
     let mut picture = 300u32;
     let mut selected = false;
     let mut output = Vec::new();
-    let mut decoded_pixels = 16_777_216u64;
+    let mut unused_budget = 0u64;
     while !rest.is_empty() {
         let length = positive(rest, 4)?;
         if length < 8 || length % 4 != 0 {
@@ -101,7 +101,7 @@ pub(crate) fn render(
                             data,
                             rotation,
                             bounds,
-                            &mut decoded_pixels,
+                            &mut unused_budget,
                         )?);
                         selected = false;
                     }
@@ -121,7 +121,7 @@ pub(crate) fn picture_command(
     data: &[u8],
     rotation: i64,
     bounds: PdfRect,
-    budget: &mut u64,
+    _budget: &mut u64,
 ) -> Result<DisplayCmd> {
     if word(data, 28)? != 0 || word(data, 32)? != 0 || (word(data, 48)? as u32 >> 16) & 255 != 0xcc
     {
@@ -138,19 +138,13 @@ pub(crate) fn picture_command(
     {
         return Err(Error::UnsupportedDrawing);
     }
-    *budget = budget
-        .checked_sub((pw as u64) * (ph as u64))
-        .ok_or(Error::Limit)?;
+    // No budget on the pixels: the scan is read when it is drawn, at the size it is drawn at (a page of an A3 scan at 600 dpi opens), and its sides are inside the one limit.
     let command = decode_jpeg(raw.get(16..).ok_or(Error::Invalid)?, rotation, bounds)?;
-    let DisplayCmd::DrawImage { width, height, .. } = &command else {
+    // The picture is the file's own size (before it is turned), as the record says.
+    let DisplayCmd::DrawPicture { width, height, .. } = &command else {
         unreachable!()
     };
-    let actual = if matches!(rotation, 90 | 270) {
-        (*height, *width)
-    } else {
-        (*width, *height)
-    };
-    if actual != (pw as u32, ph as u32) {
+    if (*width, *height) != (pw as u32, ph as u32) {
         return Err(Error::Invalid);
     }
     Ok(command)

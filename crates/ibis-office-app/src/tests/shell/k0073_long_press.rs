@@ -17,7 +17,8 @@ use crate::docx::scenarios::DocSteps;
 use ibis_office_docx::ext::*;
 use ibis_office_xlsx::ext::*;
 
-pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
+/// The scenarios (registered as ignored with the design on 11-25 and run since the long press was made: all 13 pass, K0116's follow-up of 12-05).
+pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::k0073_p1_a_long_press_on_the_body_opens_the_menu_on_the_three_screens", p1_body),
         ("shell::k0073_p2_the_press_time_is_500_ms", p2_time),
@@ -33,6 +34,10 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
         ("shell::k0073_lx1_a_long_press_on_a_column_header_opens_its_menu", lx1_column_header),
         ("shell::k0073_lp1_a_long_press_on_a_thumbnail_opens_its_menu", lp1_thumbnail),
     ]
+}
+
+pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
+    Vec::new()
 }
 
 fn pt(x: f32, y: f32) -> Point<Pixels> {
@@ -88,6 +93,14 @@ fn text_screen_pos(s: &mut Scenario, pos: ibis_doc_model::FlowPos) -> (f32, f32)
 
 /// A screen of the kind (one at a time: the driver allows one open scenario) and a point on its body where a right click opens the menu.
 fn screen(kind: &str) -> (Scenario, (f32, f32)) {
+    let (mut s, at) = screen_at(kind);
+    // The application's clock follows the scenario's (`advance_ms`): a touch 600 ms after the last one is not the next touch of a double tap (the window's repeat interval), as it is not on a
+    // device; with the real clock the scenario's touches came microseconds apart and P9's second long press was taken for a double tap held (the page's word drag).
+    s.use_test_clock();
+    (s, at)
+}
+
+fn screen_at(kind: &str) -> (Scenario, (f32, f32)) {
     match kind {
         "docx" => {
             let mut d = Scenario::open("test/editing/docx-report.docx");
@@ -251,6 +264,9 @@ fn p9_both_devices() {
     for name in KINDS {
         let (mut s, at) = screen(name);
         for round in 0..2 {
+            // The hand goes from the screen to the mouse: a mouse's right click within half a second of a finger is taken for the finger's (a touch screen's promoted mouse events,
+            // `finger_press`), which selects the word (K0116) and puts its handles under the next long press.
+            wait_still(&mut s, 600);
             s.right_click(at);
             assert!(menu_open(&mut s), "{name}: right click opens it (round {round})");
             close_menu(&mut s);
@@ -259,6 +275,7 @@ fn p9_both_devices() {
             assert!(menu_open(&mut s), "{name}: the long press opens it after the mouse was used (round {round})");
             lift(&mut s, at);
             close_menu(&mut s);
+
         }
     }
 }

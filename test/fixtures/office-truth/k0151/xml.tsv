@@ -1,0 +1,847 @@
+doc	where	element	edge	attributes
+block-cell-all	table 1 cell 1,1	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 1,1	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 1,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 1,1	tcBorders	right	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 1,2	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 1,2	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 1,2	tcBorders	right	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 1,3	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,1	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,1	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,1	tcBorders	right	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,2	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,2	tcBorders	right	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 2,3	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 3,1	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-all	table 1 cell 3,2	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-all	table 2	tblStyle		val=aa
+block-cell-all	table 3 cell 1,1	gridSpan		val=2
+block-cell-all	table 3 cell 2,3	vMerge		val=restart
+block-cell-all	table 3 cell 3,3	vMerge		
+block-cell-box	table 1 cell 1,1	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 1,1	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 1,2	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 1,2	tcBorders	right	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 1,3	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 2,1	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 2,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 2,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 2,2	tcBorders	right	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 2,3	tcBorders	left	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 3,1	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-box	table 1 cell 3,2	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-box	table 2	tblStyle		val=aa
+block-cell-box	table 3 cell 1,1	gridSpan		val=2
+block-cell-box	table 3 cell 2,3	vMerge		val=restart
+block-cell-box	table 3 cell 3,3	vMerge		
+block-cell-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1 cell 1,1	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1 cell 1,1	tcBorders	left	val=nil
+block-cell-custom	table 1 cell 1,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1 cell 1,1	tcBorders	right	val=nil
+block-cell-custom	table 1 cell 1,2	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1 cell 1,2	tcBorders	left	val=nil
+block-cell-custom	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1 cell 1,2	tcBorders	right	val=nil
+block-cell-custom	table 1 cell 1,3	tcBorders	left	val=nil
+block-cell-custom	table 1 cell 2,1	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1 cell 2,1	tcBorders	left	val=nil
+block-cell-custom	table 1 cell 2,1	tcBorders	bottom	val=nil
+block-cell-custom	table 1 cell 2,1	tcBorders	right	val=nil
+block-cell-custom	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+block-cell-custom	table 1 cell 2,2	tcBorders	left	val=nil
+block-cell-custom	table 1 cell 2,2	tcBorders	bottom	val=nil
+block-cell-custom	table 1 cell 2,2	tcBorders	right	val=nil
+block-cell-custom	table 1 cell 2,3	tcBorders	left	val=nil
+block-cell-custom	table 1 cell 3,1	tcBorders	top	val=nil
+block-cell-custom	table 1 cell 3,2	tcBorders	top	val=nil
+block-cell-custom	table 2	tblStyle		val=aa
+block-cell-custom	table 3 cell 1,1	gridSpan		val=2
+block-cell-custom	table 3 cell 2,3	vMerge		val=restart
+block-cell-custom	table 3 cell 3,3	vMerge		
+block-cell-none	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+block-cell-none	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+block-cell-none	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+block-cell-none	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+block-cell-none	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+block-cell-none	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+block-cell-none	table 1 cell 1,1	tcBorders	top	val=nil
+block-cell-none	table 1 cell 1,1	tcBorders	left	val=nil
+block-cell-none	table 1 cell 1,1	tcBorders	bottom	val=nil
+block-cell-none	table 1 cell 1,1	tcBorders	right	val=nil
+block-cell-none	table 1 cell 1,2	tcBorders	top	val=nil
+block-cell-none	table 1 cell 1,2	tcBorders	left	val=nil
+block-cell-none	table 1 cell 1,2	tcBorders	bottom	val=nil
+block-cell-none	table 1 cell 1,2	tcBorders	right	val=nil
+block-cell-none	table 1 cell 1,3	tcBorders	left	val=nil
+block-cell-none	table 1 cell 2,1	tcBorders	top	val=nil
+block-cell-none	table 1 cell 2,1	tcBorders	left	val=nil
+block-cell-none	table 1 cell 2,1	tcBorders	bottom	val=nil
+block-cell-none	table 1 cell 2,1	tcBorders	right	val=nil
+block-cell-none	table 1 cell 2,2	tcBorders	top	val=nil
+block-cell-none	table 1 cell 2,2	tcBorders	left	val=nil
+block-cell-none	table 1 cell 2,2	tcBorders	bottom	val=nil
+block-cell-none	table 1 cell 2,2	tcBorders	right	val=nil
+block-cell-none	table 1 cell 2,3	tcBorders	left	val=nil
+block-cell-none	table 1 cell 3,1	tcBorders	top	val=nil
+block-cell-none	table 1 cell 3,2	tcBorders	top	val=nil
+block-cell-none	table 2	tblStyle		val=aa
+block-cell-none	table 3 cell 1,1	gridSpan		val=2
+block-cell-none	table 3 cell 2,3	vMerge		val=restart
+block-cell-none	table 3 cell 3,3	vMerge		
+block-paragraph-all	table 1 cell 1,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 1,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 1 cell 2,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+block-paragraph-all	table 2	tblStyle		val=aa
+block-paragraph-all	table 3 cell 1,1	gridSpan		val=2
+block-paragraph-all	table 3 cell 2,3	vMerge		val=restart
+block-paragraph-all	table 3 cell 3,3	vMerge		
+block-paragraph-box	table 1 cell 1,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-box	table 1 cell 1,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-box	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-box	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-box	table 2	tblStyle		val=aa
+block-paragraph-box	table 3 cell 1,1	gridSpan		val=2
+block-paragraph-box	table 3 cell 2,3	vMerge		val=restart
+block-paragraph-box	table 3 cell 3,3	vMerge		
+block-paragraph-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1 cell 1,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1 cell 1,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+block-paragraph-custom	table 2	tblStyle		val=aa
+block-paragraph-custom	table 3 cell 1,1	gridSpan		val=2
+block-paragraph-custom	table 3 cell 2,3	vMerge		val=restart
+block-paragraph-custom	table 3 cell 3,3	vMerge		
+block-paragraph-none	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+block-paragraph-none	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+block-paragraph-none	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+block-paragraph-none	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+block-paragraph-none	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+block-paragraph-none	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+block-paragraph-none	table 2	tblStyle		val=aa
+block-paragraph-none	table 3 cell 1,1	gridSpan		val=2
+block-paragraph-none	table 3 cell 2,3	vMerge		val=restart
+block-paragraph-none	table 3 cell 3,3	vMerge		
+block-table-all	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+block-table-all	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+block-table-all	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+block-table-all	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+block-table-all	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+block-table-all	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+block-table-all	table 2	tblStyle		val=aa
+block-table-all	table 3 cell 1,1	gridSpan		val=2
+block-table-all	table 3 cell 2,3	vMerge		val=restart
+block-table-all	table 3 cell 3,3	vMerge		
+block-table-box	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+block-table-box	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+block-table-box	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+block-table-box	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+block-table-box	table 2	tblStyle		val=aa
+block-table-box	table 3 cell 1,1	gridSpan		val=2
+block-table-box	table 3 cell 2,3	vMerge		val=restart
+block-table-box	table 3 cell 3,3	vMerge		
+block-table-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+block-table-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+block-table-custom	table 2	tblStyle		val=aa
+block-table-custom	table 3 cell 1,1	gridSpan		val=2
+block-table-custom	table 3 cell 2,3	vMerge		val=restart
+block-table-custom	table 3 cell 3,3	vMerge		
+block-table-none	table 2	tblStyle		val=aa
+block-table-none	table 3 cell 1,1	gridSpan		val=2
+block-table-none	table 3 cell 2,3	vMerge		val=restart
+block-table-none	table 3 cell 3,3	vMerge		
+cell-cell-all	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+cell-cell-all	table 1 cell 2,1	tcBorders	right	color=auto space=0 sz=4 val=single
+cell-cell-all	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+cell-cell-all	table 1 cell 2,2	tcBorders	left	color=auto space=0 sz=4 val=single
+cell-cell-all	table 1 cell 2,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+cell-cell-all	table 1 cell 2,2	tcBorders	right	color=auto space=0 sz=4 val=single
+cell-cell-all	table 1 cell 2,3	tcBorders	left	color=auto space=0 sz=4 val=single
+cell-cell-all	table 1 cell 3,2	tcBorders	top	color=auto space=0 sz=4 val=single
+cell-cell-all	table 2	tblStyle		val=aa
+cell-cell-all	table 3 cell 1,1	gridSpan		val=2
+cell-cell-all	table 3 cell 2,3	vMerge		val=restart
+cell-cell-all	table 3 cell 3,3	vMerge		
+cell-cell-box	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+cell-cell-box	table 1 cell 2,1	tcBorders	right	color=auto space=0 sz=4 val=single
+cell-cell-box	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+cell-cell-box	table 1 cell 2,2	tcBorders	left	color=auto space=0 sz=4 val=single
+cell-cell-box	table 1 cell 2,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+cell-cell-box	table 1 cell 2,2	tcBorders	right	color=auto space=0 sz=4 val=single
+cell-cell-box	table 1 cell 2,3	tcBorders	left	color=auto space=0 sz=4 val=single
+cell-cell-box	table 1 cell 3,2	tcBorders	top	color=auto space=0 sz=4 val=single
+cell-cell-box	table 2	tblStyle		val=aa
+cell-cell-box	table 3 cell 1,1	gridSpan		val=2
+cell-cell-box	table 3 cell 2,3	vMerge		val=restart
+cell-cell-box	table 3 cell 3,3	vMerge		
+cell-cell-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+cell-cell-custom	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+cell-cell-custom	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+cell-cell-custom	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+cell-cell-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+cell-cell-custom	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+cell-cell-custom	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+cell-cell-custom	table 1 cell 2,1	tcBorders	right	val=nil
+cell-cell-custom	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+cell-cell-custom	table 1 cell 2,2	tcBorders	left	val=nil
+cell-cell-custom	table 1 cell 2,2	tcBorders	bottom	val=nil
+cell-cell-custom	table 1 cell 2,2	tcBorders	right	val=nil
+cell-cell-custom	table 1 cell 2,3	tcBorders	left	val=nil
+cell-cell-custom	table 1 cell 3,2	tcBorders	top	val=nil
+cell-cell-custom	table 2	tblStyle		val=aa
+cell-cell-custom	table 3 cell 1,1	gridSpan		val=2
+cell-cell-custom	table 3 cell 2,3	vMerge		val=restart
+cell-cell-custom	table 3 cell 3,3	vMerge		
+cell-cell-none	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+cell-cell-none	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+cell-cell-none	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+cell-cell-none	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+cell-cell-none	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+cell-cell-none	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+cell-cell-none	table 1 cell 1,2	tcBorders	bottom	val=nil
+cell-cell-none	table 1 cell 2,1	tcBorders	right	val=nil
+cell-cell-none	table 1 cell 2,2	tcBorders	top	val=nil
+cell-cell-none	table 1 cell 2,2	tcBorders	left	val=nil
+cell-cell-none	table 1 cell 2,2	tcBorders	bottom	val=nil
+cell-cell-none	table 1 cell 2,2	tcBorders	right	val=nil
+cell-cell-none	table 1 cell 2,3	tcBorders	left	val=nil
+cell-cell-none	table 1 cell 3,2	tcBorders	top	val=nil
+cell-cell-none	table 2	tblStyle		val=aa
+cell-cell-none	table 3 cell 1,1	gridSpan		val=2
+cell-cell-none	table 3 cell 2,3	vMerge		val=restart
+cell-cell-none	table 3 cell 3,3	vMerge		
+cell-paragraph-all	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+cell-paragraph-all	table 1 cell 2,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+cell-paragraph-all	table 1 cell 2,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+cell-paragraph-all	table 1 cell 2,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+cell-paragraph-all	table 1 cell 2,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+cell-paragraph-all	table 2	tblStyle		val=aa
+cell-paragraph-all	table 3 cell 1,1	gridSpan		val=2
+cell-paragraph-all	table 3 cell 2,3	vMerge		val=restart
+cell-paragraph-all	table 3 cell 3,3	vMerge		
+cell-paragraph-box	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+cell-paragraph-box	table 1 cell 2,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+cell-paragraph-box	table 1 cell 2,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+cell-paragraph-box	table 1 cell 2,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+cell-paragraph-box	table 2	tblStyle		val=aa
+cell-paragraph-box	table 3 cell 1,1	gridSpan		val=2
+cell-paragraph-box	table 3 cell 2,3	vMerge		val=restart
+cell-paragraph-box	table 3 cell 3,3	vMerge		
+cell-paragraph-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+cell-paragraph-custom	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+cell-paragraph-custom	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+cell-paragraph-custom	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+cell-paragraph-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+cell-paragraph-custom	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+cell-paragraph-custom	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+cell-paragraph-custom	table 1 cell 2,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+cell-paragraph-custom	table 2	tblStyle		val=aa
+cell-paragraph-custom	table 3 cell 1,1	gridSpan		val=2
+cell-paragraph-custom	table 3 cell 2,3	vMerge		val=restart
+cell-paragraph-custom	table 3 cell 3,3	vMerge		
+cell-paragraph-none	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+cell-paragraph-none	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+cell-paragraph-none	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+cell-paragraph-none	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+cell-paragraph-none	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+cell-paragraph-none	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+cell-paragraph-none	table 2	tblStyle		val=aa
+cell-paragraph-none	table 3 cell 1,1	gridSpan		val=2
+cell-paragraph-none	table 3 cell 2,3	vMerge		val=restart
+cell-paragraph-none	table 3 cell 3,3	vMerge		
+cell-table-all	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+cell-table-all	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+cell-table-all	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+cell-table-all	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+cell-table-all	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+cell-table-all	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+cell-table-all	table 2	tblStyle		val=aa
+cell-table-all	table 3 cell 1,1	gridSpan		val=2
+cell-table-all	table 3 cell 2,3	vMerge		val=restart
+cell-table-all	table 3 cell 3,3	vMerge		
+cell-table-box	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+cell-table-box	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+cell-table-box	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+cell-table-box	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+cell-table-box	table 2	tblStyle		val=aa
+cell-table-box	table 3 cell 1,1	gridSpan		val=2
+cell-table-box	table 3 cell 2,3	vMerge		val=restart
+cell-table-box	table 3 cell 3,3	vMerge		
+cell-table-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+cell-table-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+cell-table-custom	table 2	tblStyle		val=aa
+cell-table-custom	table 3 cell 1,1	gridSpan		val=2
+cell-table-custom	table 3 cell 2,3	vMerge		val=restart
+cell-table-custom	table 3 cell 3,3	vMerge		
+cell-table-none	table 2	tblStyle		val=aa
+cell-table-none	table 3 cell 1,1	gridSpan		val=2
+cell-table-none	table 3 cell 2,3	vMerge		val=restart
+cell-table-none	table 3 cell 3,3	vMerge		
+color-3366cc	table 1 cell 1,2	tcBorders	bottom	color=3366CC space=0 sz=4 val=single
+color-3366cc	table 1 cell 2,2	tcBorders	top	color=3366CC space=0 sz=4 val=single
+color-3366cc	table 2	tblStyle		val=aa
+color-3366cc	table 3 cell 1,1	gridSpan		val=2
+color-3366cc	table 3 cell 2,3	vMerge		val=restart
+color-3366cc	table 3 cell 3,3	vMerge		
+color-accent1-25	table 1 cell 1,2	tcBorders	bottom	color=0F4761 space=0 sz=4 themeColor=accent1 themeShade=BF val=single
+color-accent1-25	table 1 cell 2,2	tcBorders	top	color=0F4761 space=0 sz=4 themeColor=accent1 themeShade=BF val=single
+color-accent1-25	table 2	tblStyle		val=aa
+color-accent1-25	table 3 cell 1,1	gridSpan		val=2
+color-accent1-25	table 3 cell 2,3	vMerge		val=restart
+color-accent1-25	table 3 cell 3,3	vMerge		
+color-auto	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+color-auto	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+color-auto	table 2	tblStyle		val=aa
+color-auto	table 3 cell 1,1	gridSpan		val=2
+color-auto	table 3 cell 2,3	vMerge		val=restart
+color-auto	table 3 cell 3,3	vMerge		
+color-red	table 1 cell 1,2	tcBorders	bottom	color=FF0000 space=0 sz=4 val=single
+color-red	table 1 cell 2,2	tcBorders	top	color=FF0000 space=0 sz=4 val=single
+color-red	table 2	tblStyle		val=aa
+color-red	table 3 cell 1,1	gridSpan		val=2
+color-red	table 3 cell 2,3	vMerge		val=restart
+color-red	table 3 cell 3,3	vMerge		
+diagonals	table 1 cell 2,2	tcBorders	tl2br	color=auto space=0 sz=4 val=single
+diagonals	table 1 cell 2,2	tcBorders	tr2bl	color=auto space=0 sz=4 val=single
+diagonals	table 2	tblStyle		val=aa
+diagonals	table 3 cell 1,1	gridSpan		val=2
+diagonals	table 3 cell 2,3	vMerge		val=restart
+diagonals	table 3 cell 3,3	vMerge		
+grid-block	table 1 cell 1,1	tcBorders	top	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 1,1	tcBorders	left	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 1,1	tcBorders	bottom	color=auto space=0 sz=6 val=single
+grid-block	table 1 cell 1,1	tcBorders	right	color=auto space=0 sz=6 val=single
+grid-block	table 1 cell 1,2	tcBorders	top	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 1,2	tcBorders	left	color=auto space=0 sz=6 val=single
+grid-block	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=6 val=single
+grid-block	table 1 cell 1,2	tcBorders	right	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 1,3	tcBorders	left	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 2,1	tcBorders	top	color=auto space=0 sz=6 val=single
+grid-block	table 1 cell 2,1	tcBorders	left	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 2,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 2,1	tcBorders	right	color=auto space=0 sz=6 val=single
+grid-block	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=6 val=single
+grid-block	table 1 cell 2,2	tcBorders	left	color=auto space=0 sz=6 val=single
+grid-block	table 1 cell 2,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 2,2	tcBorders	right	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 2,3	tcBorders	left	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 3,1	tcBorders	top	color=auto space=0 sz=4 val=single
+grid-block	table 1 cell 3,2	tcBorders	top	color=auto space=0 sz=4 val=single
+grid-block	table 2	tblStyle		val=aa
+grid-block	table 3 cell 1,1	gridSpan		val=2
+grid-block	table 3 cell 2,3	vMerge		val=restart
+grid-block	table 3 cell 3,3	vMerge		
+grid-table-wide	table 1	tblBorders	top	color=auto space=0 sz=18 val=single
+grid-table-wide	table 1	tblBorders	left	color=auto space=0 sz=18 val=single
+grid-table-wide	table 1	tblBorders	bottom	color=auto space=0 sz=18 val=single
+grid-table-wide	table 1	tblBorders	right	color=auto space=0 sz=18 val=single
+grid-table-wide	table 1	tblBorders	insideH	color=auto space=0 sz=6 val=single
+grid-table-wide	table 1	tblBorders	insideV	color=auto space=0 sz=6 val=single
+grid-table-wide	table 2	tblStyle		val=aa
+grid-table-wide	table 3 cell 1,1	gridSpan		val=2
+grid-table-wide	table 3 cell 2,3	vMerge		val=restart
+grid-table-wide	table 3 cell 3,3	vMerge		
+grid-table	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+grid-table	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+grid-table	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+grid-table	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+grid-table	table 1	tblBorders	insideH	color=auto space=0 sz=6 val=single
+grid-table	table 1	tblBorders	insideV	color=auto space=0 sz=6 val=single
+grid-table	table 2	tblStyle		val=aa
+grid-table	table 3 cell 1,1	gridSpan		val=2
+grid-table	table 3 cell 2,3	vMerge		val=restart
+grid-table	table 3 cell 3,3	vMerge		
+k0151-base	table 2	tblStyle		val=aa
+k0151-base	table 3 cell 1,1	gridSpan		val=2
+k0151-base	table 3 cell 2,3	vMerge		val=restart
+k0151-base	table 3 cell 3,3	vMerge		
+long-box	table 2	tblStyle		val=aa
+long-box	table 3 cell 1,1	gridSpan		val=2
+long-box	table 3 cell 2,3	vMerge		val=restart
+long-box	table 3 cell 3,3	vMerge		
+long-box	table 4	tblBorders	top	color=auto space=0 sz=4 val=single
+long-box	table 4	tblBorders	left	color=auto space=0 sz=4 val=single
+long-box	table 4	tblBorders	bottom	color=auto space=0 sz=4 val=single
+long-box	table 4	tblBorders	right	color=auto space=0 sz=4 val=single
+merged-box	table 2	tblStyle		val=aa
+merged-box	table 3 cell 1,1	tcBorders	top	color=auto space=0 sz=4 val=single
+merged-box	table 3 cell 1,1	tcBorders	left	color=auto space=0 sz=4 val=single
+merged-box	table 3 cell 1,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+merged-box	table 3 cell 1,1	tcBorders	right	color=auto space=0 sz=4 val=single
+merged-box	table 3 cell 1,1	gridSpan		val=2
+merged-box	table 3 cell 1,2	tcBorders	left	color=auto space=0 sz=4 val=single
+merged-box	table 3 cell 2,1	tcBorders	top	color=auto space=0 sz=4 val=single
+merged-box	table 3 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+merged-box	table 3 cell 2,3	vMerge		val=restart
+merged-box	table 3 cell 3,3	vMerge		
+nested-box	table 2	tblStyle		val=aa
+nested-box	table 3 cell 1,1	gridSpan		val=2
+nested-box	table 3 cell 2,3	vMerge		val=restart
+nested-box	table 3 cell 3,3	vMerge		
+nested-box	table 5 cell 1,1 table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+nested-box	table 5 cell 1,1 table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+nested-box	table 5 cell 1,1 table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+nested-box	table 5 cell 1,1 table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 1,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 1,3	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,1	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,1	tcBorders	left	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,1	tcBorders	right	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,2	tcBorders	left	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,2	tcBorders	right	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,3	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,3	tcBorders	left	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,3	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 2,3	tcBorders	right	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 3,1	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 3,2	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-all	table 1 cell 3,3	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-all	table 2	tblStyle		val=aa
+row-cell-all	table 3 cell 1,1	gridSpan		val=2
+row-cell-all	table 3 cell 2,3	vMerge		val=restart
+row-cell-all	table 3 cell 3,3	vMerge		
+row-cell-box	table 1 cell 1,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 1,3	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 2,1	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 2,1	tcBorders	left	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 2,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 2,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 2,3	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 2,3	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 2,3	tcBorders	right	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 3,1	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 3,2	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-box	table 1 cell 3,3	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-box	table 2	tblStyle		val=aa
+row-cell-box	table 3 cell 1,1	gridSpan		val=2
+row-cell-box	table 3 cell 2,3	vMerge		val=restart
+row-cell-box	table 3 cell 3,3	vMerge		
+row-cell-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1 cell 1,1	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1 cell 1,2	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1 cell 1,3	tcBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1 cell 2,1	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1 cell 2,1	tcBorders	left	val=nil
+row-cell-custom	table 1 cell 2,1	tcBorders	bottom	val=nil
+row-cell-custom	table 1 cell 2,1	tcBorders	right	val=nil
+row-cell-custom	table 1 cell 2,2	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1 cell 2,2	tcBorders	left	val=nil
+row-cell-custom	table 1 cell 2,2	tcBorders	bottom	val=nil
+row-cell-custom	table 1 cell 2,2	tcBorders	right	val=nil
+row-cell-custom	table 1 cell 2,3	tcBorders	top	color=auto space=0 sz=4 val=single
+row-cell-custom	table 1 cell 2,3	tcBorders	left	val=nil
+row-cell-custom	table 1 cell 2,3	tcBorders	bottom	val=nil
+row-cell-custom	table 1 cell 2,3	tcBorders	right	val=nil
+row-cell-custom	table 1 cell 3,1	tcBorders	top	val=nil
+row-cell-custom	table 1 cell 3,2	tcBorders	top	val=nil
+row-cell-custom	table 1 cell 3,3	tcBorders	top	val=nil
+row-cell-custom	table 2	tblStyle		val=aa
+row-cell-custom	table 3 cell 1,1	gridSpan		val=2
+row-cell-custom	table 3 cell 2,3	vMerge		val=restart
+row-cell-custom	table 3 cell 3,3	vMerge		
+row-cell-none	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+row-cell-none	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+row-cell-none	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+row-cell-none	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+row-cell-none	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+row-cell-none	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+row-cell-none	table 1 cell 1,1	tcBorders	bottom	val=nil
+row-cell-none	table 1 cell 1,2	tcBorders	bottom	val=nil
+row-cell-none	table 1 cell 1,3	tcBorders	bottom	val=nil
+row-cell-none	table 1 cell 2,1	tcBorders	top	val=nil
+row-cell-none	table 1 cell 2,1	tcBorders	left	val=nil
+row-cell-none	table 1 cell 2,1	tcBorders	bottom	val=nil
+row-cell-none	table 1 cell 2,1	tcBorders	right	val=nil
+row-cell-none	table 1 cell 2,2	tcBorders	top	val=nil
+row-cell-none	table 1 cell 2,2	tcBorders	left	val=nil
+row-cell-none	table 1 cell 2,2	tcBorders	bottom	val=nil
+row-cell-none	table 1 cell 2,2	tcBorders	right	val=nil
+row-cell-none	table 1 cell 2,3	tcBorders	top	val=nil
+row-cell-none	table 1 cell 2,3	tcBorders	left	val=nil
+row-cell-none	table 1 cell 2,3	tcBorders	bottom	val=nil
+row-cell-none	table 1 cell 2,3	tcBorders	right	val=nil
+row-cell-none	table 1 cell 3,1	tcBorders	top	val=nil
+row-cell-none	table 1 cell 3,2	tcBorders	top	val=nil
+row-cell-none	table 1 cell 3,3	tcBorders	top	val=nil
+row-cell-none	table 2	tblStyle		val=aa
+row-cell-none	table 3 cell 1,1	gridSpan		val=2
+row-cell-none	table 3 cell 2,3	vMerge		val=restart
+row-cell-none	table 3 cell 3,3	vMerge		
+row-paragraph-all	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,3 p1	pBdr	left	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,3 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,3 p1	pBdr	right	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 1 cell 2,3 p1	pBdr	between	color=auto space=0 sz=4 val=single
+row-paragraph-all	table 2	tblStyle		val=aa
+row-paragraph-all	table 3 cell 1,1	gridSpan		val=2
+row-paragraph-all	table 3 cell 2,3	vMerge		val=restart
+row-paragraph-all	table 3 cell 3,3	vMerge		
+row-paragraph-box	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,3 p1	pBdr	left	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,3 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 1 cell 2,3 p1	pBdr	right	color=auto space=0 sz=4 val=single
+row-paragraph-box	table 2	tblStyle		val=aa
+row-paragraph-box	table 3 cell 1,1	gridSpan		val=2
+row-paragraph-box	table 3 cell 2,3	vMerge		val=restart
+row-paragraph-box	table 3 cell 3,3	vMerge		
+row-paragraph-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1 cell 2,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1 cell 2,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1 cell 2,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 1 cell 2,3 p1	pBdr	between	color=auto space=0 sz=4 val=single
+row-paragraph-custom	table 2	tblStyle		val=aa
+row-paragraph-custom	table 3 cell 1,1	gridSpan		val=2
+row-paragraph-custom	table 3 cell 2,3	vMerge		val=restart
+row-paragraph-custom	table 3 cell 3,3	vMerge		
+row-paragraph-none	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+row-paragraph-none	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+row-paragraph-none	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+row-paragraph-none	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+row-paragraph-none	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+row-paragraph-none	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+row-paragraph-none	table 2	tblStyle		val=aa
+row-paragraph-none	table 3 cell 1,1	gridSpan		val=2
+row-paragraph-none	table 3 cell 2,3	vMerge		val=restart
+row-paragraph-none	table 3 cell 3,3	vMerge		
+row-table-all	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+row-table-all	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+row-table-all	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+row-table-all	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+row-table-all	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+row-table-all	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+row-table-all	table 2	tblStyle		val=aa
+row-table-all	table 3 cell 1,1	gridSpan		val=2
+row-table-all	table 3 cell 2,3	vMerge		val=restart
+row-table-all	table 3 cell 3,3	vMerge		
+row-table-box	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+row-table-box	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+row-table-box	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+row-table-box	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+row-table-box	table 2	tblStyle		val=aa
+row-table-box	table 3 cell 1,1	gridSpan		val=2
+row-table-box	table 3 cell 2,3	vMerge		val=restart
+row-table-box	table 3 cell 3,3	vMerge		
+row-table-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+row-table-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+row-table-custom	table 2	tblStyle		val=aa
+row-table-custom	table 3 cell 1,1	gridSpan		val=2
+row-table-custom	table 3 cell 2,3	vMerge		val=restart
+row-table-custom	table 3 cell 3,3	vMerge		
+row-table-none	table 2	tblStyle		val=aa
+row-table-none	table 3 cell 1,1	gridSpan		val=2
+row-table-none	table 3 cell 2,3	vMerge		val=restart
+row-table-none	table 3 cell 3,3	vMerge		
+shade-cell-removed	table 2	tblStyle		val=aa
+shade-cell-removed	table 3 cell 1,1	gridSpan		val=2
+shade-cell-removed	table 3 cell 2,3	vMerge		val=restart
+shade-cell-removed	table 3 cell 3,3	vMerge		
+shade-cell	table 1 cell 2,2	shd		color=auto fill=FFF2CC val=clear
+shade-cell	table 2	tblStyle		val=aa
+shade-cell	table 3 cell 1,1	gridSpan		val=2
+shade-cell	table 3 cell 2,3	vMerge		val=restart
+shade-cell	table 3 cell 3,3	vMerge		
+shade-paragraph	body p1	shd		color=auto fill=FFF2CC val=clear
+shade-paragraph	table 2	tblStyle		val=aa
+shade-paragraph	table 3 cell 1,1	gridSpan		val=2
+shade-paragraph	table 3 cell 2,3	vMerge		val=restart
+shade-paragraph	table 3 cell 3,3	vMerge		
+shade-table	table 1	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 1,1	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 1,2	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 1,3	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 2,1	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 2,2	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 2,3	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 3,1	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 3,2	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 1 cell 3,3	shd		color=auto fill=FFF2CC val=clear
+shade-table	table 2	tblStyle		val=aa
+shade-table	table 3 cell 1,1	gridSpan		val=2
+shade-table	table 3 cell 2,3	vMerge		val=restart
+shade-table	table 3 cell 3,3	vMerge		
+styled-box	table 2	tblBorders	insideH	color=auto space=0 sz=0 val=none
+styled-box	table 2	tblBorders	insideV	color=auto space=0 sz=0 val=none
+styled-box	table 2	tblStyle		val=aa
+styled-box	table 3 cell 1,1	gridSpan		val=2
+styled-box	table 3 cell 2,3	vMerge		val=restart
+styled-box	table 3 cell 3,3	vMerge		
+styled-none	table 2	tblBorders	top	color=auto space=0 sz=0 val=none
+styled-none	table 2	tblBorders	left	color=auto space=0 sz=0 val=none
+styled-none	table 2	tblBorders	bottom	color=auto space=0 sz=0 val=none
+styled-none	table 2	tblBorders	right	color=auto space=0 sz=0 val=none
+styled-none	table 2	tblBorders	insideH	color=auto space=0 sz=0 val=none
+styled-none	table 2	tblBorders	insideV	color=auto space=0 sz=0 val=none
+styled-none	table 2	tblStyle		val=aa
+styled-none	table 3 cell 1,1	gridSpan		val=2
+styled-none	table 3 cell 2,3	vMerge		val=restart
+styled-none	table 3 cell 3,3	vMerge		
+table-cell-all	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+table-cell-all	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+table-cell-all	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+table-cell-all	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+table-cell-all	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+table-cell-all	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+table-cell-all	table 2	tblStyle		val=aa
+table-cell-all	table 3 cell 1,1	gridSpan		val=2
+table-cell-all	table 3 cell 2,3	vMerge		val=restart
+table-cell-all	table 3 cell 3,3	vMerge		
+table-cell-box	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+table-cell-box	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+table-cell-box	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+table-cell-box	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+table-cell-box	table 2	tblStyle		val=aa
+table-cell-box	table 3 cell 1,1	gridSpan		val=2
+table-cell-box	table 3 cell 2,3	vMerge		val=restart
+table-cell-box	table 3 cell 3,3	vMerge		
+table-cell-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+table-cell-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+table-cell-custom	table 2	tblStyle		val=aa
+table-cell-custom	table 3 cell 1,1	gridSpan		val=2
+table-cell-custom	table 3 cell 2,3	vMerge		val=restart
+table-cell-custom	table 3 cell 3,3	vMerge		
+table-cell-none	table 2	tblStyle		val=aa
+table-cell-none	table 3 cell 1,1	gridSpan		val=2
+table-cell-none	table 3 cell 2,3	vMerge		val=restart
+table-cell-none	table 3 cell 3,3	vMerge		
+table-paragraph-all	table 1 cell 1,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,3 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,3 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,3 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 1,3 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,3 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,3 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,3 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 2,3 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,3 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,3 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,3 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 1 cell 3,3 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-all	table 2	tblStyle		val=aa
+table-paragraph-all	table 3 cell 1,1	gridSpan		val=2
+table-paragraph-all	table 3 cell 2,3	vMerge		val=restart
+table-paragraph-all	table 3 cell 3,3	vMerge		
+table-paragraph-box	table 1 cell 1,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,3 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,3 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 1,3 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,3 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,3 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 2,3 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,1 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,1 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,1 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,2 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,2 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,2 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,3 p1	pBdr	left	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,3 p1	pBdr	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 1 cell 3,3 p1	pBdr	right	color=auto space=0 sz=4 val=single
+table-paragraph-box	table 2	tblStyle		val=aa
+table-paragraph-box	table 3 cell 1,1	gridSpan		val=2
+table-paragraph-box	table 3 cell 2,3	vMerge		val=restart
+table-paragraph-box	table 3 cell 3,3	vMerge		
+table-paragraph-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 1,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 1,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 1,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 1,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 1,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 1,3 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 2,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 2,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 2,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 2,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 2,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 2,3 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 3,1 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 3,1 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 3,2 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 3,2 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 3,3 p1	pBdr	top	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 1 cell 3,3 p1	pBdr	between	color=auto space=0 sz=4 val=single
+table-paragraph-custom	table 2	tblStyle		val=aa
+table-paragraph-custom	table 3 cell 1,1	gridSpan		val=2
+table-paragraph-custom	table 3 cell 2,3	vMerge		val=restart
+table-paragraph-custom	table 3 cell 3,3	vMerge		
+table-paragraph-none	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+table-paragraph-none	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+table-paragraph-none	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+table-paragraph-none	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+table-paragraph-none	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+table-paragraph-none	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+table-paragraph-none	table 2	tblStyle		val=aa
+table-paragraph-none	table 3 cell 1,1	gridSpan		val=2
+table-paragraph-none	table 3 cell 2,3	vMerge		val=restart
+table-paragraph-none	table 3 cell 3,3	vMerge		
+table-table-all	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+table-table-all	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+table-table-all	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+table-table-all	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+table-table-all	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+table-table-all	table 1	tblBorders	insideV	color=auto space=0 sz=4 val=single
+table-table-all	table 2	tblStyle		val=aa
+table-table-all	table 3 cell 1,1	gridSpan		val=2
+table-table-all	table 3 cell 2,3	vMerge		val=restart
+table-table-all	table 3 cell 3,3	vMerge		
+table-table-box	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+table-table-box	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+table-table-box	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+table-table-box	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+table-table-box	table 2	tblStyle		val=aa
+table-table-box	table 3 cell 1,1	gridSpan		val=2
+table-table-box	table 3 cell 2,3	vMerge		val=restart
+table-table-box	table 3 cell 3,3	vMerge		
+table-table-custom	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+table-table-custom	table 1	tblBorders	insideH	color=auto space=0 sz=4 val=single
+table-table-custom	table 2	tblStyle		val=aa
+table-table-custom	table 3 cell 1,1	gridSpan		val=2
+table-table-custom	table 3 cell 2,3	vMerge		val=restart
+table-table-custom	table 3 cell 3,3	vMerge		
+table-table-none	table 2	tblStyle		val=aa
+table-table-none	table 3 cell 1,1	gridSpan		val=2
+table-table-none	table 3 cell 2,3	vMerge		val=restart
+table-table-none	table 3 cell 3,3	vMerge		
+tracked-box	table 1	tblBorders	top	color=auto space=0 sz=4 val=single
+tracked-box	table 1	tblBorders	left	color=auto space=0 sz=4 val=single
+tracked-box	table 1	tblBorders	bottom	color=auto space=0 sz=4 val=single
+tracked-box	table 1	tblBorders	right	color=auto space=0 sz=4 val=single
+tracked-box	table 1	tblPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=0
+tracked-box	table 1 cell 1,1	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=4
+tracked-box	table 1 cell 1,2	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=5
+tracked-box	table 1 cell 1,3	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=6
+tracked-box	table 1 cell 2,1	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=9
+tracked-box	table 1 cell 2,2	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=10
+tracked-box	table 1 cell 2,3	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=11
+tracked-box	table 1 cell 3,1	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=14
+tracked-box	table 1 cell 3,2	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=15
+tracked-box	table 1 cell 3,3	tcPrChange		{http://schemas.microsoft.com/office/word/2023/wordml/word16du}dateUtc=2026-12-09T11:05:00Z author=作成者 date=2026-12-09T20:05:00Z id=16
+tracked-box	table 2	tblStyle		val=aa
+tracked-box	table 3 cell 1,1	gridSpan		val=2
+tracked-box	table 3 cell 2,3	vMerge		val=restart
+tracked-box	table 3 cell 3,3	vMerge		

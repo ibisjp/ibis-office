@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -130,11 +130,12 @@ impl BaseEditor {
             s.close_settings();
             s.panels.pivot_options = Some(panel);
         }
+        self.sidebar_open = true;
         cx.notify();
     }
 
     /// Apply pivot table options to the active pivot table.
-    pub(crate) fn apply_pivot_options(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_pivot_options(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.pivot_options.as_ref()) else { return };
         let target = p.target;
         let new_name = p.name.read(cx).value().to_string();
@@ -201,7 +202,7 @@ impl BaseEditor {
         if let Some(s) = self.sheet_state_mut() {
             s.panels.pivot_options = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// The PivotTable Options panel for the sidebar.
@@ -243,10 +244,7 @@ impl BaseEditor {
 
         // 1. ピボットテーブル名
         body = body.child(
-            v_flex()
-                .gap_1()
-                .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.pivottable-name")))
-                .child(mark("xlsx.pivot-options.name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element())),
+            crate::shell::chrome::control_row(text("_xlsx.pivottable-name"), mark("xlsx.pivot-options.name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element())),
         );
 
         // 2. レイアウトと書式
@@ -256,12 +254,10 @@ impl BaseEditor {
                 .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.layout-format")))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.merge-item",
-                    Checkbox::new("pivot-opt-merge")
-                        .label(text("_xlsx.merge-and-center-cells"))
-                        .checked(merge_item)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("pivot-opt-merge", text("_xlsx.merge-and-center-cells"), merge_item, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                p.merge_item = *on;
+                                p.merge_item = !merge_item;
                             }
                             cx.notify();
                         }))
@@ -269,12 +265,10 @@ impl BaseEditor {
                 )]))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.autofit",
-                    Checkbox::new("pivot-opt-autofit")
-                        .label(text("_xlsx.autofit-column-widths-on-update"))
-                        .checked(auto_fit_columns)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("pivot-opt-autofit", text("_xlsx.autofit-column-widths-on-update"), auto_fit_columns, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                p.auto_fit_columns = *on;
+                                p.auto_fit_columns = !auto_fit_columns;
                             }
                             cx.notify();
                         }))
@@ -282,12 +276,10 @@ impl BaseEditor {
                 )]))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.preserve-format",
-                    Checkbox::new("pivot-opt-preserve")
-                        .label(text("_xlsx.preserve-cell-formatting-on-update"))
-                        .checked(preserve_formatting)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("pivot-opt-preserve", text("_xlsx.preserve-cell-formatting-on-update"), preserve_formatting, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                p.preserve_formatting = *on;
+                                p.preserve_formatting = !preserve_formatting;
                             }
                             cx.notify();
                         }))
@@ -295,12 +287,10 @@ impl BaseEditor {
                 )]))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.multiple-filters",
-                    Checkbox::new("pivot-opt-filters")
-                        .label(text("_xlsx.allow-multiple-filters-per-field"))
-                        .checked(multiple_field_filters)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("pivot-opt-filters", text("_xlsx.allow-multiple-filters-per-field"), multiple_field_filters, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                p.multiple_field_filters = *on;
+                                p.multiple_field_filters = !multiple_field_filters;
                             }
                             cx.notify();
                         }))
@@ -315,12 +305,10 @@ impl BaseEditor {
                 .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.grand-total")))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.row-grand",
-                    Checkbox::new("pivot-opt-row-grand")
-                        .label(text("_xlsx.show-row-grand-totals"))
-                        .checked(row_grand_totals)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("pivot-opt-row-grand", text("_xlsx.show-row-grand-totals"), row_grand_totals, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                p.row_grand_totals = *on;
+                                p.row_grand_totals = !row_grand_totals;
                             }
                             cx.notify();
                         }))
@@ -328,12 +316,10 @@ impl BaseEditor {
                 )]))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.col-grand",
-                    Checkbox::new("pivot-opt-col-grand")
-                        .label(text("_xlsx.show-grand-totals-for-columns"))
-                        .checked(col_grand_totals)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("pivot-opt-col-grand", text("_xlsx.show-grand-totals-for-columns"), col_grand_totals, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                p.col_grand_totals = *on;
+                                p.col_grand_totals = !col_grand_totals;
                             }
                             cx.notify();
                         }))
@@ -345,12 +331,10 @@ impl BaseEditor {
                         .items_center()
                         .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.grand-caption-enabled",
-                            Checkbox::new("pivot-opt-grand-cb")
-                                .label(text("_xlsx.grand-total-caption"))
-                                .checked(grand_total_enabled)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            checkbox_button("pivot-opt-grand-cb", text("_xlsx.grand-total-caption"), grand_total_enabled, false,
+                                cx.listener(move |this, _, _, cx| {
                                     if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                        p.grand_total_caption_enabled = *on;
+                                        p.grand_total_caption_enabled = !grand_total_enabled;
                                     }
                                     cx.notify();
                                 }))
@@ -371,12 +355,10 @@ impl BaseEditor {
                         .items_center()
                         .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.row-caption-enabled",
-                            Checkbox::new("pivot-opt-row-cb")
-                                .label(text("_xlsx.row-label-display-name"))
-                                .checked(row_header_enabled)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            checkbox_button("pivot-opt-row-cb", text("_xlsx.row-label-display-name"), row_header_enabled, false,
+                                cx.listener(move |this, _, _, cx| {
                                     if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                        p.row_header_caption_enabled = *on;
+                                        p.row_header_caption_enabled = !row_header_enabled;
                                     }
                                     cx.notify();
                                 }))
@@ -390,12 +372,10 @@ impl BaseEditor {
                         .items_center()
                         .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.col-caption-enabled",
-                            Checkbox::new("pivot-opt-col-cb")
-                                .label(text("_xlsx.column-labels-caption"))
-                                .checked(col_header_enabled)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            checkbox_button("pivot-opt-col-cb", text("_xlsx.column-labels-caption"), col_header_enabled, false,
+                                cx.listener(move |this, _, _, cx| {
                                     if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                        p.col_header_caption_enabled = *on;
+                                        p.col_header_caption_enabled = !col_header_enabled;
                                     }
                                     cx.notify();
                                 }))
@@ -409,12 +389,10 @@ impl BaseEditor {
                         .items_center()
                         .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.missing-enabled",
-                            Checkbox::new("pivot-opt-missing-cb")
-                                .label(text("_xlsx.for-empty-cells-show"))
-                                .checked(missing_enabled)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            checkbox_button("pivot-opt-missing-cb", text("_xlsx.for-empty-cells-show"), missing_enabled, false,
+                                cx.listener(move |this, _, _, cx| {
                                     if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                        p.missing_caption_enabled = *on;
+                                        p.missing_caption_enabled = !missing_enabled;
                                     }
                                     cx.notify();
                                 }))
@@ -428,12 +406,10 @@ impl BaseEditor {
                         .items_center()
                         .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.error-enabled",
-                            Checkbox::new("pivot-opt-error-cb")
-                                .label(text("_xlsx.for-error-values-show"))
-                                .checked(error_enabled)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            checkbox_button("pivot-opt-error-cb", text("_xlsx.for-error-values-show"), error_enabled, false,
+                                cx.listener(move |this, _, _, cx| {
                                     if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                        p.error_caption_enabled = *on;
+                                        p.error_caption_enabled = !error_enabled;
                                     }
                                     cx.notify();
                                 }))
@@ -450,12 +426,10 @@ impl BaseEditor {
                 .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("fix.pivot-options.data")))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.refresh-on-load",
-                    Checkbox::new("pivot-opt-refresh")
-                        .label(text("_xlsx.refresh-data-when-opening-the-file"))
-                        .checked(refresh_on_load)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("pivot-opt-refresh", text("_xlsx.refresh-data-when-opening-the-file"), refresh_on_load, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.sheet_state_mut().and_then(|s| s.panels.pivot_options.as_mut()) {
-                                p.refresh_on_load = *on;
+                                p.refresh_on_load = !refresh_on_load;
                             }
                             cx.notify();
                         }))
@@ -471,16 +445,16 @@ impl BaseEditor {
         let mut actions = crate::shell::chrome::action_bar();
         actions = actions.action(mark_action("xlsx.pivot-options.ok", crate::shell::chrome::ActionDefinition::new("pivot-opt-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                 .label(text("OK"))
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.apply_pivot_options(cx);
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.apply_pivot_options(window, cx);
                 }))));
         actions = actions.action(mark_action("xlsx.pivot-options.cancel", crate::shell::chrome::ActionDefinition::new("pivot-opt-cancel", "", crate::shell::chrome::ActionButtonKind::Normal)
                 .label(text("_shell.cancel"))
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(|this, _, window, cx| {
                     if let Some(s) = this.sheet_state_mut() {
                         s.panels.pivot_options = None;
                     }
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 }))));
 
 

@@ -19,6 +19,7 @@ medical.dicom.params-heading	成像和图像参数（非个人信息）
 medical.dicom.params-head	| 项目 | 值 |
 medical.dicom.warning.compressed	传输语法 `{ts_uid}` 为压缩格式，因此在 Wasm 或轻量模式下未解码图像，仅提取了元数据（请使用未压缩的图像，或在桌面版中转换）。
 medical.dicom.warning.size	图像大小超出支持范围，因此已跳过预览。
+medical.dicom.warning.pixels-short	图像数据少于声明的大小，因此跳过了预览。
 medical.dicom.warning.pixel-format	不支持该像素格式（samples={samples}，bits={bits}），因此仅提取了元数据。
 medical.dicom.warning.j2k-unreadable	无法读取 JPEG 2000 像素数据，因此仅提取了元数据。
 medical.dicom.warning.jls-unreadable	无法读取 JPEG-LS 像素数据，因此仅提取了元数据。
@@ -27,15 +28,15 @@ medical.dicom.warning.j2k-decode	JPEG 2000 解码失败，因此仅提取了元�
 medical.dicom.warning.jls-decode	JPEG-LS 解码失败，因此仅提取了元数据：{error}
 medical.dicom.warning.jxl-header	无法读取 JPEG-XL 头信息，因此仅提取了元数据：{error}
 medical.dicom.warning.jxl-frame	无法渲染 JPEG-XL 帧，因此仅提取了元数据：{error}
-medical.dicom.warning.j2k-channels	含 {count} 个通道的 JPEG 2000 图像无法转换为 PNG，因此仅提取了元数据。
-medical.dicom.warning.jls-channels	含 {count} 个分量的 JPEG-LS 图像无法转换为 PNG，因此仅提取了元数据。
-medical.dicom.warning.jxl-channels	含 {count} 个通道的 JPEG-XL 图像无法转换为 PNG，因此仅提取了元数据。
+medical.dicom.warning.j2k-channels#other	含 {count} 个通道的 JPEG 2000 图像无法转换为 PNG，因此仅提取了元数据。
+medical.dicom.warning.jls-channels#other	含 {count} 个分量的 JPEG-LS 图像无法转换为 PNG，因此仅提取了元数据。
+medical.dicom.warning.jxl-channels#other	含 {count} 个通道的 JPEG-XL 图像无法转换为 PNG，因此仅提取了元数据。
 medical.fhir.default-title	HL7 FHIR 文档
 medical.fhir.default-title-xml	HL7 FHIR XML 文档
 medical.cda.default-title	特定健康检查（HL7 CDA）文档
 medical.fhir.default-title-docx	转诊信
 medical.fhir.notice	此视图是对 HL7 FHIR 数据的忠实结构化转录，不支持诊断或治疗决策。
-medical.fhir.authenticity	**真实性（Provenance/Signature）**：{provenance} 个 Provenance，{signatures} 个签名元素（签名者：{signers}）
+medical.fhir.authenticity#other	**真实性（Provenance/Signature）**：{provenance} 个 Provenance，{signatures} 个签名元素（签名者：{signers}）
 medical.fhir.patient-heading	患者信息
 medical.fhir.patient-head	| 项目 | 内容 |
 medical.fhir.patient-id	患者 ID
@@ -126,7 +127,7 @@ medical.pii.location.document	文档
 medical.pii.location.paragraph	段落 {no}
 medical.pii.detail.hidden-slide	包含隐藏的幻灯片
 medical.pii.detail.notes	演讲者备注中含有文本
-medical.pii.detail.comments	包含 {count} 条批注
+medical.pii.detail.comments#other	包含 {count} 条批注
 medical.pii.detail.hidden-sheet	包含隐藏的工作表
 medical.pii.detail.personal-number	发现了形如个人编号（My Number）的 12 位数字串
 medical.pii.detail.patient-id	发现了含患者 ID 或被保险人编号的文本

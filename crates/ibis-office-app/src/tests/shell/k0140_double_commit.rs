@@ -92,10 +92,8 @@ fn d1g_google_order() {
     let (a, b) = slide_fields(&mut s);
     for text in [U, AI] {
         compose(&mut s, &a, text);
-        leave(&mut s, &a, &b);
-        s.update(|_, window, cx| a.update(cx, |input, cx| input.focus(window, cx)));
-        s.settle();
-        os_commit(&mut s, &a, text);
+        // (The order is the scenario's part `ime_blur_focus_late_commit`: blur, focus, blur, focus, the late `insertText:`.)
+        s.ime_blur_focus_late_commit(&a, &b, text);
         assert_eq!(value(&mut s, &a), text, "the commit that came while the input was focused again is not entered twice");
     }
 }
@@ -145,6 +143,10 @@ fn d4_entries() {
     leave(&mut s, &a, &b);
     os_commit(&mut s, &a, U);
     assert_eq!(value(&mut s, &a), U, "the sheet's shape pane");
+    // The same pane through the Google order (R8 of `realistic-input-parts.md`).
+    compose(&mut s, &a, AI);
+    s.ime_blur_focus_late_commit(&a, &b, AI);
+    assert_eq!(value(&mut s, &a), AI, "the sheet's shape pane, blur, focus, blur, focus and the late commit: once");
     // Every input of the screens is built from the one part (a source check of the rule K0140 T11 already holds for the commit).
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../forks/gpui-base/src/input/base/state.rs");
     if let Ok(text) = std::fs::read_to_string(root) {

@@ -7,7 +7,7 @@
 
 use gpui_kit::component::input::{InputState, InputEvent};
 use gpui_kit::component::slider::{SliderState, SliderEvent};
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
@@ -1235,25 +1235,19 @@ impl BaseEditor {
             .gap_3()
             .p_3()
             .p_0().child(crate::shell::chrome::checkbox_row("", [
-                Checkbox::new("pptx-trust-links")
-                    .label(text("pptx.trust-center.links-warning"))
-                    .checked(links_warn)
-                    .on_click(cx.listener(|_, on: &bool, _, cx| {
-                        crate::shell::settings::set(crate::shell::settings_dialog::LINKS_WARNING_KEY, if *on { "1" } else { "0" });
+                checkbox_button("pptx-trust-links", text("pptx.trust-center.links-warning"), links_warn, false,
+                    cx.listener(move |_, _, _, cx| {
+                        crate::shell::settings::set(crate::shell::settings_dialog::LINKS_WARNING_KEY, if !links_warn { "1" } else { "0" });
                         cx.notify();
                     })),
-                Checkbox::new("pptx-trust-media")
-                    .label(text("pptx.trust-center.media-warning"))
-                    .checked(media_warn)
-                    .on_click(cx.listener(|_, on: &bool, _, cx| {
-                        set_external_media_warning_enabled(*on);
+                checkbox_button("pptx-trust-media", text("pptx.trust-center.media-warning"), media_warn, false,
+                    cx.listener(move |_, _, _, cx| {
+                        set_external_media_warning_enabled(!media_warn);
                         cx.notify();
                     })),
-                Checkbox::new("pptx-trust-protected-view")
-                    .label(text("pptx.trust-center.protected-view"))
-                    .checked(prot_view)
-                    .on_click(cx.listener(|_, on: &bool, _, cx| {
-                        set_protected_view_enabled(*on);
+                checkbox_button("pptx-trust-protected-view", text("pptx.trust-center.protected-view"), prot_view, false,
+                    cx.listener(move |_, _, _, cx| {
+                        set_protected_view_enabled(!prot_view);
                         cx.notify();
                     })),
             ]))

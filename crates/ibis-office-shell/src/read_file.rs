@@ -12,11 +12,14 @@ pub struct Loaded {
     pub source: std::sync::Arc<ibis_formats::Source>,
     /// The password a protected file was opened with: saving protects it again.
     pub password: Option<String>,
-    pub jtd_original: Option<Vec<u8>>,
+    /// A document of another word processor (一太郎, OASYS): its format and its bytes. The window shows it read only.
+    pub foreign_original: Option<(crate::foreign::ForeignFormat, Vec<u8>)>,
     pub jtd_gallery: bool,
     pub(crate) csv_stream: Option<std::sync::mpsc::Receiver<ibis_formats::CsvProgressiveChunk>>,
     /// An XML file read as a list of its fields (#293): the window shows it as a new document, and saving asks where (the XML is left as it is).
     pub xml_view: bool,
+    /// The rest of a workbook read a sheet at a time (`read_file_staged`, GitHub issue #418): the window reads it (`BaseEditor::set_book_rest`).
+    pub rest: Option<ibis_formats::BookRest>,
 }
 
 /// What `read_file` says when the file is protected and needs its password.
@@ -37,6 +40,37 @@ pub fn protected_message(data: &[u8]) -> Option<String> {
 #[cfg(not(target_family = "wasm"))]
 pub fn read_file(path: &std::path::Path) -> Result<Loaded, String> {
     read_file_with(path, None)
+}
+
+/// As `read_file`, for a window: a workbook (.xlsx and its kin, read into memory, not protected) is read a sheet at a time (GitHub issue #418):
+/// the model has the sheet the file shows read and the others standing in, and `Loaded::rest` reads them, which the window takes
+/// (`BaseEditor::set_book_rest`). Any other file is read as `read_file` reads it.
+#[cfg(not(target_family = "wasm"))]
+pub fn read_file_staged(path: &std::path::Path) -> Result<Loaded, String> {
+    if !crate::fixed_layout::is_staged_workbook_name(&path.to_string_lossy()) || std::fs::metadata(path).map_or(true, |m| m.len() >= positioned_read_from()) {
+        return read_file(path);
+    }
+    catch_read_panic(path, || {
+        timing::mark_read_start();
+        let read_t0 = crate::clock::Instant::now();
+        let data = std::fs::read(path).map_err(|e| e.to_string())?;
+        if ibis_formats::is_encrypted(&data) || !ibis_formats::can_open_staged(&data) {
+            return read_file_unguarded(path, None);
+        }
+        timing::mark("read");
+        let (mut opened, rest) = ibis_calc::eval::convert::with_opening_file(Some(path.to_string_lossy().into_owned()), || ibis_formats::open_staged(data)).map_err(|e| {
+            note_open_failed(path);
+            e.to_string()
+        })?;
+        for (_, driver) in crate::format::drivers() {
+            driver.note_opened(path);
+        }
+        opened.presentation.opened_from_legacy = false;
+        timing::mark("parsed");
+        eprintln!("ibisOffice timing: read_file total: {:.1} ms (a sheet at a time: {})", read_t0.elapsed().as_secs_f64() * 1000.0, rest.is_some());
+        crate::render::preload::Preload::start_for_next(&opened.presentation);
+        Ok(Loaded { presentation: opened.presentation, source: std::sync::Arc::new(opened.source), password: None, csv_stream: None, foreign_original: None, jtd_gallery: false, xml_view: false, rest })
+    })
 }
 
 /// As `read_file`; `password` opens a protected file (パスワードを使用して暗号化).
@@ -97,7 +131,7 @@ fn read_big_package(path: &std::path::Path) -> Option<Loaded> {
     let total_ms = read_t0.elapsed().as_secs_f64() * 1000.0;
     eprintln!("ibisOffice timing: read_file total: {total_ms:.1} ms (opened by position, the file is not held in memory)");
     crate::render::preload::Preload::start_for_next(&opened.presentation);
-    Some(Loaded { presentation: opened.presentation, source: std::sync::Arc::new(opened.source), password: None, csv_stream: None, jtd_original: None, jtd_gallery: false, xml_view: false })
+    Some(Loaded { presentation: opened.presentation, source: std::sync::Arc::new(opened.source), password: None, csv_stream: None, foreign_original: None, jtd_gallery: false, xml_view: false, rest: None })
 }
 
 /// The most of a log shown (the end of it: the lines are in time order).
@@ -137,16 +171,16 @@ fn read_file_unguarded(path: &std::path::Path, password: Option<&str>) -> Result
     if is_log {
         data = log_text(&data).into_bytes();
     }
-    if path.extension().and_then(|e| e.to_str()).is_some_and(ibis_jtd::is_extension) || ibis_jtd::is_jtd(&data) {
-        let (presentation, jtd_gallery) = crate::jtd_preview::read(&data)?;
+    if let Some(format) = crate::foreign::ForeignFormat::detect(&path.to_string_lossy(), &data) {
+        let (presentation, jtd_gallery) = format.read(&data)?;
         let blank = ibis_formats::blank_file(ibis_formats::Kind::Document).map_err(|e| e.to_string())?;
         let source = ibis_formats::open(blank).map_err(|e| e.to_string())?.source;
         crate::render::preload::Preload::start_for_next(&presentation);
-        return Ok(Loaded { presentation, source: std::sync::Arc::new(source), password: None, csv_stream: None, jtd_original: Some(data), jtd_gallery, xml_view: false });
+        return Ok(Loaded { presentation, source: std::sync::Arc::new(source), password: None, csv_stream: None, foreign_original: Some((format, data)), jtd_gallery, xml_view: false, rest: None });
     }
     if crate::fixed_layout::is_fixed_layout(path.extension().and_then(|e| e.to_str()), &data) {
         let opened = crate::fixed_layout::open_fixed_layout(data.into(), password)?;
-        return Ok(Loaded { presentation: opened.presentation, source: std::sync::Arc::new(opened.source), password: None, csv_stream: None, jtd_original: None, jtd_gallery: false, xml_view: false });
+        return Ok(Loaded { presentation: opened.presentation, source: std::sync::Arc::new(opened.source), password: None, csv_stream: None, foreign_original: None, jtd_gallery: false, xml_view: false, rest: None });
     }
     let read_fs_ms = read_t0.elapsed().as_secs_f64() * 1000.0;
     timing::mark("read");
@@ -197,7 +231,8 @@ fn read_file_unguarded(path: &std::path::Path, password: Option<&str>) -> Result
         let definition = path.file_stem().zip(path.parent()).map(|(stem, dir)| dir.join(format!("{}.view.json", stem.to_string_lossy())));
         crate::xml_preview::open(&data, definition.as_deref()).map(|opened| (opened, None)).map_err(ibis_formats::Error::new)
     } else if external_document_format == Some(ibis_formats::docx_convert::DocxConvertFormat::Markdown) {
-        ibis_formats::markdown::open_markdown_with_base_dir(data, path.parent()).map(|opened| (opened, None))
+        // A Marp deck opens as a presentation, other Markdown as a document (the one function every way of opening uses: GitHub #404).
+        ibis_formats::markdown::open_markdown_file(data, path.parent()).map(|opened| (opened, None))
     } else if let Some(format) = ibis_formats::hwp::Format::detect(path.extension().and_then(|e| e.to_str()), &data) {
         // A Hancom document (HWP 5.0, HWPX): opened as a converted Word document (saved as a new .docx).
         format.open(&data).map(|opened| (opened, None))
@@ -229,7 +264,7 @@ fn read_file_unguarded(path: &std::path::Path, password: Option<&str>) -> Result
     let total_file_ms = read_t0.elapsed().as_secs_f64() * 1000.0;
     eprintln!("ibisOffice timing: read_file total: {total_file_ms:.1} ms (fs::read: {read_fs_ms:.1} ms, open: {open_ms:.1} ms)");
     crate::render::preload::Preload::start_for_next(&opened.presentation);
-    Ok(Loaded { presentation: opened.presentation, source: std::sync::Arc::new(opened.source), password: used, csv_stream, jtd_original: None, jtd_gallery: false, xml_view })
+    Ok(Loaded { presentation: opened.presentation, source: std::sync::Arc::new(opened.source), password: used, csv_stream, foreign_original: None, jtd_gallery: false, xml_view, rest: None })
 }
 
 /// Tell every format that the file at `path` could not be parsed (in the order of their registration, as they were told

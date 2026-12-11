@@ -34,7 +34,7 @@ pub(crate) fn tools() -> Vec<Tool> {
         Tool { name: "docx_list_tables", description: "The tables of the body: number, rows and columns.", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: list_tables },
         Tool {
             name: "docx_get_table",
-            description: "The text of the cells of a table, row by row (table number from docx_list_tables, 0-based).",
+            description: "The text of the cells of a table, row by row (table number from docx_list_tables, 0-based), and its format: alignment, column widths, style options, its borders, and each cell's span, vertical merge, fill and borders of its own (null: none of its own; style none: no line).",
             access: Access::Read,
             returns_content: true,
             schema: &|| object(&[document_id(), ("table", integer("The table's number (0-based)."))], &["document_id", "table"]),
@@ -299,7 +299,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
             description: "Give body paragraphs a paragraph style (an id or name from docx_list_styles; null: the document's default style).",
             access: Access::Edit,
             returns_content: false,
-            schema: &|| object(&[document_id(), ("paragraphs", json!({ "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 }, "description": "Paragraph numbers." })), ("style", json!({ "type": ["string", "null"], "description": "The style's id or name; null for the default." }))], &["document_id", "paragraphs", "style"]),
+            schema: &|| object(&[document_id(), ("paragraphs", json!({ "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 }, "description": "Paragraph numbers." })), ("style", json!({ "type": ["string", "null"], "description": "The style's id or name; null for the default." })), ("author", string("Who a tracked change is written by while changes are tracked (default Assistant)."))], &["document_id", "paragraphs", "style"]),
             run: set_paragraph_style,
         },
         Tool {
@@ -315,7 +315,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
             description: "Insert a table at a position (the position's paragraph is split there), optionally with the text of its cells (rows of strings).",
             access: Access::Edit,
             returns_content: false,
-            schema: &|| object(&[document_id(), ("at", position_schema()), ("rows", integer("Rows.")), ("columns", integer("Columns.")), ("cells", json!({ "type": "array", "description": "The text of the cells, row by row.", "items": { "type": "array", "items": { "type": "string" } } })), ("width", json!({ "type": "number", "description": "The table's width in points (default 432)." }))], &["document_id", "at", "rows", "columns"]),
+            schema: &|| object(&[document_id(), ("at", position_schema()), ("rows", integer("Rows.")), ("columns", integer("Columns.")), ("cells", json!({ "type": "array", "description": "The text of the cells, row by row.", "items": { "type": "array", "items": { "type": "string" } } })), ("width", json!({ "type": "number", "description": "The table's width in points (default: the page's text width, between the margins)." }))], &["document_id", "at", "rows", "columns"]),
             run: insert_table,
         },
         Tool {
@@ -343,7 +343,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
 }
 
 pub(crate) fn position_schema() -> Value {
-    json!({ "type": "object", "description": "A position: { \"paragraph\": the body paragraph number, \"offset\": characters from its start }.", "properties": { "paragraph": integer("Paragraph number."), "offset": integer("Characters from the start.") }, "required": ["paragraph", "offset"] })
+    json!({ "type": "object", "description": "A position: { \"paragraph\": the body paragraph number, \"offset\": characters from its start }. The base of a ruby (phonetic guide) counts a character for each of its characters, as the paragraph's text has them.", "properties": { "paragraph": integer("Paragraph number."), "offset": integer("Characters from the start (a ruby's base character by character).") }, "required": ["paragraph", "offset"] })
 }
 
 pub(crate) fn range_schema() -> Value {
@@ -387,12 +387,20 @@ fn flow_edit(service: &mut Service, id: &str, commands: Vec<FlowCommand>, extra:
 }
 
 /// Who and when a tracked change is written with while changes are tracked (`None` when they are not): the `author` argument (default Assistant) and now.
-fn tracking(flow: &FlowDocument, args: &Value) -> Result<Option<(String, String)>, ToolError> {
+pub(crate) fn tracking(flow: &FlowDocument, args: &Value) -> Result<Option<(String, String)>, ToolError> {
     if !flow.track_changes {
         return Ok(None);
     }
     let author = args.opt_str("author")?.filter(|a| !a.trim().is_empty()).unwrap_or("Assistant").to_string();
     Ok(Some((author, crate::clock::now_utc())))
+}
+
+/// With the changes recorded (`who`), the changes of paragraph and table formatting in `commands` keep the formatting before (#396 S3, S4).
+pub(crate) fn tracked_format_changes(flow: &FlowDocument, commands: Vec<FlowCommand>, who: &Option<(String, String)>) -> Vec<FlowCommand> {
+    match who {
+        Some((author, date)) => ibis_doc_model::flow_command::track_format_changes(flow, commands, author, date),
+        None => commands,
+    }
 }
 
 fn revision(kind: ibis_doc_model::RevisionKind, who: &(String, String)) -> ibis_doc_model::Revision {
@@ -599,9 +607,10 @@ fn insert_table(service: &mut Service, args: &Value) -> Result<Value, ToolError>
     if !(1..=500).contains(&rows) || !(1..=63).contains(&columns) {
         return Err(ToolError::new("out_of_range", "rows are 1 to 500 and columns 1 to 63"));
     }
+    // No width: the page's text width, as Word's Tables.Add and the screen's 挿入 > 表 (K0158 O4).
     let width = match args.get("width") {
-        None | Some(Value::Null) => 432.0,
-        Some(v) => v.as_f64().filter(|w| (10.0..=2000.0).contains(w)).ok_or_else(|| ToolError::invalid("width is points, 10 to 2000"))?,
+        None | Some(Value::Null) => None,
+        Some(v) => Some(v.as_f64().filter(|w| (10.0..=2000.0).contains(w)).ok_or_else(|| ToolError::invalid("width is points, 10 to 2000"))?),
     };
     let cells: Vec<Vec<String>> = match args.get("cells") {
         None | Some(Value::Null) => Vec::new(),
@@ -614,7 +623,8 @@ fn insert_table(service: &mut Service, args: &Value) -> Result<Value, ToolError>
     let flow = flow_of(open)?;
     let at = flow_pos(flow, args.get("at").unwrap_or(&Value::Null), "at")?;
     let before: std::collections::HashSet<u32> = flow.body.iter().filter_map(|b| if let Block::Table(t) = b { Some(t.id) } else { None }).collect();
-    execute(open, vec![Command::Flow(FlowCommand::InsertTable { at, rows, columns, width: (width * 12700.0) as i64 })])?;
+    let width = width.map_or_else(|| flow.new_table_width(), |w| (w * 12700.0) as i64);
+    execute(open, vec![Command::Flow(FlowCommand::InsertTable { at, rows, columns, width })])?;
     if !cells.is_empty() {
         // The cells' text goes in the same undo step as the table.
         let flow = flow_of(open)?;
@@ -682,6 +692,7 @@ fn set_paragraph_style(service: &mut Service, args: &Value) -> Result<Value, Too
         }
         _ => return Err(ToolError::invalid("style is a style's id or name, or null")),
     };
+    let who = tracking(flow, args)?;
     let paragraphs = body_paragraphs(flow);
     let mut commands = set_styles(added);
     for item in list {
@@ -690,6 +701,7 @@ fn set_paragraph_style(service: &mut Service, args: &Value) -> Result<Value, Too
         commands.push(FlowCommand::SetParagraphFormat { first: p.id, last: p.id, change: ParaChange::Style(style.clone()) });
     }
     let count = commands.len();
+    let commands = tracked_format_changes(flow_of(open)?, commands, &who);
     execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({ "paragraphs": count, "style": style }), Vec::new()))
 }

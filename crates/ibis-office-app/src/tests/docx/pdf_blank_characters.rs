@@ -35,7 +35,7 @@ fn pdf_text(file: &str) -> String {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     let bytes = std::fs::read(out_dir.join(format!("{name}.pdf"))).expect("the PDF");

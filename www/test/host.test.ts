@@ -664,3 +664,26 @@ test('K0130 T-13: the download button is the download event; the bridge does not
   assert.equal(asked, 0);
   assert.deepEqual(events.map((e) => e.type), ['download'], 'the event reaches the host as before');
 });
+
+test('K0212: readFile is a capability in both forms, its answer (the bytes) arrives as it is, and it waits 30 s', async () => {
+  assert.equal(callTimeoutMs('readFile', 0), 30000, "the design's 30 s (D4)");
+  const bytes = new TextEncoder().encode('The plan.').buffer;
+  const seen: unknown[] = [];
+  const host: IbisOfficeHost = { readFile: async (req) => (seen.push(req), { ok: true, bytes: bytes.slice(0) }) };
+  // The same-origin form: the loader takes the names from the interface's one list.
+  const { win } = fakeWindow();
+  const own = installHostLoader(win, '?host=1', { timeoutScale: 0.001 })!;
+  await win.IbisOffice!.connect({ host });
+  const same = await own.session;
+  assert.deepEqual(same.capabilities, ['readFile']);
+  const answer = (await same.call('readFile', { fileId: 'f1', maxBytes: 4194304, purpose: 'ai' })) as { ok: boolean; bytes: ArrayBuffer };
+  assert.equal(answer.ok, true);
+  assert.equal(new TextDecoder().decode(answer.bytes), 'The plan.');
+  assert.deepEqual(seen, [{ fileId: 'f1', maxBytes: 4194304, purpose: 'ai' }]);
+  // Another origin: through the port.
+  const { session, handle } = await connectOtherOrigin(host);
+  assert.deepEqual(session.capabilities, ['readFile']);
+  const far = (await session.call('readFile', { fileId: 'f2', maxBytes: 10, purpose: 'ai' })) as { ok: boolean; bytes: ArrayBuffer };
+  assert.equal(new TextDecoder().decode(far.bytes), 'The plan.');
+  handle.destroy();
+});

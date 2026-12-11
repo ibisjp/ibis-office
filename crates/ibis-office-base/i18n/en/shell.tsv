@@ -686,6 +686,8 @@ file.print-failed	Couldn't print: {error}
 file.print-exit	Couldn't print with Preview (exit code {status})
 file.pick-failed	Couldn't choose a file: {error}
 file.opening	Opening {name}…
+file.saving-progress	Saving {name}…
+file.exporting-progress	Exporting {name}…
 file.open-failed	Couldn't open {name}: {error}
 file.read-crashed	This file's contents could not be read (internal error)
 align.left	Align Left
@@ -820,6 +822,10 @@ autocorrect.auto-lists	Make paragraphs that start with * or 1. into lists
 autocorrect.auto-borders	Turn a paragraph of --- or === into a border line with Enter
 _shell.hide-notes-pane	Hide Notes
 _shell.show-notes-pane	Show Notes
+_shell.hide-thumbnails-pane	Hide Thumbnails
+_shell.show-thumbnails-pane	Show Thumbnails
+_shell.hide-navigation-pane	Hide Navigation Pane
+_shell.show-navigation-pane	Show Navigation Pane
 shell.linux-desktop.ask	Add ibisOffice to your list of apps?
 shell.linux-desktop.ask.detail	You can then start it from the list of apps, and it appears under "Open With Other Application" for documents, workbooks and presentations (.docx, .xlsx, .pptx and others). Without it, the dock may show no icon for ibisOffice. Only your home folder is changed, and you can do this later from Help > Add to List of Apps.
 shell.linux-desktop.yes	Add
@@ -835,8 +841,10 @@ grammar.missing-space	Missing space
 grammar.multiple-spaces	Multiple spaces
 grammar.capitalization	Capitalization
 editor.csv.loading-first	Loading CSV... (100,000 rows loaded)
-editor.csv.loaded	CSV loaded ({rows} rows)
-editor.csv.loading	Loading CSV... ({rows} rows loaded)
+editor.csv.loaded#one	CSV loaded ({rows} row)
+editor.csv.loaded#other	CSV loaded ({rows} rows)
+editor.csv.loading#one	Loading CSV... ({rows} row loaded)
+editor.csv.loading#other	Loading CSV... ({rows} rows loaded)
 shell.embed.download	Download
 shell.embed.close	Close
 settings.view.scrollbars-always	Always show scroll bars
@@ -1171,6 +1179,9 @@ shell.infobar.cmyk.choose-short	Choose
 shell.infobar.cmyk.source	Open Download Page
 shell.infobar.cmyk.later	Later
 shell.infobar.cmyk.simple	Continue with Simple Conversion
+shell.infobar.cjk-font.title	Fonts
+shell.infobar.cjk-font.message	This PDF uses Japanese, Chinese or Korean fonts it does not embed, and this PC has none of them. Download a font to show the text.
+shell.infobar.cjk-font.download	Download Fonts
 shell.cmyk.profile.title	CMYK Profile
 shell.cmyk.profile.simple	Simple conversion (no profile)
 shell.cmyk.profile.choose-file	Choose File…
@@ -1285,7 +1296,8 @@ shell.web-pdf.making	Making the PDF…
 shell.web-pdf.exported	Exported to PDF
 shell.web-pdf.print-opened	The PDF was opened in a new tab. Print it from the browser
 shell.web-pdf.pictures-skipped	In the browser version the print settings for colour, frame, handouts, notes and outline do not apply to the PDF. The pages were made as they are
-shell.web-pdf.missing-glyphs	Could not get the font data, so {count} characters are missing from the PDF
+shell.web-pdf.missing-glyphs#one	Could not get the font data, so {count} character is missing from the PDF
+shell.web-pdf.missing-glyphs#other	Could not get the font data, so {count} characters are missing from the PDF
 shell.host.export-not-allowed	Exporting in this format is turned off.
 shell.host.local-save-refused	The file was not saved to this computer.
 shell.infobar.signature.title	Digital Signature
@@ -1352,9 +1364,11 @@ shell.signature.report.pdf-signer	  Signer (name written in the signature field)
 shell.signature.report.pdf-reason	  Reason: {reason}
 shell.signature.report.pdf-format	  Signature format: {name}
 shell.signature.report.pdf-notice	Only the structure was compared: whether the byte range the signature covers fits the file and whether the file was added to after it was signed. The signature value (the certificate's signature), the certificate's trust and revocation, and time stamps were not checked, so this is not a judgment that the signature is valid.
-shell.signature.report.xps-count	This file has {count} digital signature(s). Their values and digests were not compared.
+shell.signature.report.xps-count#one	This file has {count} digital signature. Its value and digest were not compared.
+shell.signature.report.xps-count#other	This file has {count} digital signatures. Their values and digests were not compared.
 shell.signature.result.pdf-whole	the signed range covers the whole file
-shell.signature.result.pdf-later	the file was added to after it was signed (revision {revision}, {count} object(s) changed)
+shell.signature.result.pdf-later#one	the file was added to after it was signed (revision {revision}, {count} object changed)
+shell.signature.result.pdf-later#other	the file was added to after it was signed (revision {revision}, {count} objects changed)
 shell.signature.result.pdf-invalid	the signed range is malformed or does not fit the file
 shell.signature.report.ofd-algorithms	  Algorithms: signature {sig}, digest {check}
 toolbar.scene.doc.none	None
@@ -1407,7 +1421,8 @@ review.accessibility-check	Check Accessibility…
 review.compatibility-check	Check Compatibility…
 review.pii-check	Check for Leftover Personal Information…
 pii.clean	No leftover personal information (hidden slides or sheets, notes, comments, numbers that look like an Individual Number or a patient ID) was found.
-pii.found	{count} places need a look.
+pii.found#one	{count} place needs a look.
+pii.found#other	{count} places need a look.
 pii.more	{count} more
 insert.medical-image	Medical Image (DICOM)…
 dicom.insert.title	Anonymize and Insert Medical Image (DICOM)
@@ -1416,10 +1431,7 @@ dicom.insert.no-image	No picture could be taken out of this DICOM file.\n{reason
 dicom.insert.read-failed	The file could not be read: {error}
 dicom.insert.burned-in	This image is marked (BurnedInAnnotation) as having the patient's name, ID or dates burned into its pixels. Drag over those parts of the picture on the left to black them out before you insert it.
 dicom.insert.hint	Drag over the picture to add an area to black out. Drag an area to move it.
-dicom.insert.ranges	Areas to black out
-dicom.insert.none	There are no areas yet.
-dicom.insert.range-label	Area {no}   left {x}   top {y}   {width} × {height}
-dicom.rect.delete	Delete
+dicom.insert.hint-select	{key}+click adds an area to the selection or removes it. Right-click to delete the selected areas.
 dicom.insert.strip-dates	Remove dates (study, series, acquisition and content dates)
 dicom.insert.extra-tags	More tags to remove
 dicom.tags.open	Choose tags...
@@ -1438,7 +1450,8 @@ dicom.tags.category.institution	Institution
 dicom.tags.category.date	Date
 dicom.tags.category.device	Device
 dicom.tags.category.other	Other
-dicom.insert.size	Picture size: {width} × {height} pixels
+dicom.insert.size#one	Picture size: {width} × {height} pixel
+dicom.insert.size#other	Picture size: {width} × {height} pixels
 dicom.insert.note	For conference talks, case reports and research material. Not for diagnosis. Blacked-out areas are gone from the pixels; the original pixels are not kept in the document.
 dicom.insert.apply	Insert
 dicom.insert.inserted	Inserted the anonymized medical image ({count} blacked-out areas).
@@ -1484,7 +1497,7 @@ app.hide	Hide ibisOffice
 file.copy-download	Save a Copy (Download)
 shell.action.close	Close
 pii.remove	Remove…
-pii.remove.what	To be removed: {slides} hidden slides, {sheets} hidden sheets, {notes} notes, {comments} comments.
+pii.remove.what	To be removed: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	They are removed from the document. You can undo it. Continue?
 vsdx.read-only	Visio drawings are read-only.
 vsdx.preview	Visio preview · Read-only
@@ -1631,9 +1644,11 @@ view.show-jtd-images	Show Ichitaro embedded images
 view.show-jtd-body	Return to Ichitaro body preview
 view.jtd-gallery-loading	Loading embedded images…
 view.jtd-no-embedded-images	No displayable embedded images were found. The body preview is unchanged.
-view.jtd-omitted-sheets	 {count} additional sheet(s) are not displayed or converted.
+view.jtd-omitted-sheets#one	 {count} additional sheet is not displayed or converted.
+view.jtd-omitted-sheets#other	 {count} additional sheets are not displayed or converted.
 view.jtd-omitted-objects	 {count} embedded-object storage(s) are not displayed or converted.
-view.jtd-omitted-frames	 The positions of {count} frame(s) are not restored (their text follows the body).
+view.jtd-omitted-frames#one	 The position of {count} frame is not restored (its text follows the body).
+view.jtd-omitted-frames#other	 The positions of {count} frames are not restored (their text follows the body).
 file.jtd-read-only	Ichitaro documents are read-only
 file.edit-as-docx	Convert to a document (DOCX) and edit
 file.edit-as-docx-done	Converted to a document (DOCX). Unsupported formatting, images and some table lines are omitted. Save separately from the original Ichitaro file.
@@ -1668,8 +1683,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	For each format, choose whether ibisOffice is listed under "Open with" in Explorer, and whether the thumbnails and the preview pane show what ibisOffice draws. A change takes effect at once. The app that opens a file by double-click (the default app) is chosen in Windows' settings.
 settings.assoc.col-format	Format
+settings.assoc.col-current	Current default
+settings.assoc.col-actions	Actions
 settings.assoc.col-open	Open with
 settings.assoc.col-thumbnail	Thumbnail
 settings.assoc.col-preview	Preview
@@ -1687,6 +1709,8 @@ settings.assoc.mac-current	Default:
 settings.assoc.mac-none	Default: none
 settings.assoc.mac-set-default	Make ibisOffice the default
 settings.assoc.mac-restore	Put back
+settings.assoc.mac-quicklook	Open System Settings for Quick Look
+settings.assoc.mac-quicklook-note	Quick Look previews and thumbnails of ibisOffice files are turned on in System Settings > General > Login Items & Extensions (Quick Look). ibisOffice only opens that page; it does not change the setting.
 settings.assoc.android-note	On Android the system decides which app opens a format. Formats that ibisOffice has become the default of are undone on this screen ("Open by default").
 settings.assoc.android-open	Open "Open by default" settings
 shell.ai.settings.connections	AI connections
@@ -1752,7 +1776,8 @@ shell.ai.test.title	Test connection
 shell.ai.test.running	Checking the connection...
 shell.ai.test.ok	Connected ({model}, {millis} ms)
 shell.ai.test.ok-no-model	Connected ({millis} ms)
-shell.ai.test.ok-models	Connected ({count} models, {millis} ms)
+shell.ai.test.ok-models#one	Connected ({count} model, {millis} ms)
+shell.ai.test.ok-models#other	Connected ({count} models, {millis} ms)
 shell.ai.test.ok-unlisted	Connected ({model}, {millis} ms). The model is not in the service's list.
 shell.ai.save.question	There is a connection error. Save anyway?
 shell.ai.error.detail	Details: {detail}
@@ -1800,7 +1825,8 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Try again
 shell.ai.panel.stop	Stop
 shell.ai.error.too-long	Cannot send. There is too much to send. Narrow the range.
-shell.ai.error.too-long-detail	{characters} characters (the limit is {limit})
+shell.ai.error.too-long-detail#one	{characters} character (the limit is {limit})
+shell.ai.error.too-long-detail#other	{characters} characters (the limit is {limit})
 shell.ai.error.service	The AI service returned an error.
 shell.ai.note.applied	Applied: {tool}
 shell.ai.note.read	Read: {what}
@@ -1810,8 +1836,21 @@ shell.ai.proposal.apply	Apply
 shell.ai.proposal.reject	Discard
 shell.ai.proposal.undo-note	After applying, Undo takes them back.
 shell.ai.error.tool-limit	Stopped: the AI reached the limit of tool rounds.
-shell.ai.error.tool-limit-detail	Up to {rounds} rounds
+shell.ai.error.tool-limit-detail#one	Up to {rounds} round
+shell.ai.error.tool-limit-detail#other	Up to {rounds} rounds
 shell.ai.proposal.now	Now: {value}
+shell.ai.file-access.title	Allow the AI Assistant to read files in the folder {folder}?
+shell.ai.file-access.note	The answer is kept until you quit ibisOffice.
+shell.ai.file-access.allow	Allow
+shell.ai.file-access.deny	Don't allow
+shell.ai.web-search.label	Let the AI use web search
+shell.ai.web-search.note	Web search may be charged by the AI service.
+shell.ai.send-limit.label	Most characters of one send
+shell.ai.send-limit.host-note	The host service decides this limit.
+shell.ai.panel.shortened	The send was too long, so older turns were sent shorter.
+shell.ai.panel.attach	Attach
+shell.ai.panel.new-session	New session
+shell.ai.panel.models	Model
 shell.ai.web-unavailable	The AI Assistant is not available in the browser version.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Region
@@ -1867,6 +1906,8 @@ pdf.copy-not-allowed	This PDF does not allow copying (open it with the owner pas
 pdf.print-not-allowed	This PDF does not allow printing (open it with the owner password to print).
 _shell.odf-protected-unsupported	Password-protected OpenDocument files are not supported.
 _shell.hwp-protected-unsupported	Encrypted, distribution-only and DRM-protected HWP 5.0 files are not supported.
+_shell.epub-fixed-layout	Fixed-layout EPUB books cannot be opened. Only reflowable EPUB books can be opened.
+_shell.epub-encrypted	This EPUB book is encrypted (DRM) and cannot be opened.
 _shell.ppt-protected	This PowerPoint 97-2003 (.ppt) presentation is protected with a password.
 _shell.xls-protected	This Excel 97-2003 (.xls) workbook is protected with a password.
 _shell.encryption-unsupported	This file's encryption ({what}) is not supported.
@@ -1926,6 +1967,7 @@ shell.ai.object.fill	fill
 shell.ai.object.sql_query	SQL query
 shell.ai.did.other	Changed the document
 shell.ai.panel.to-bottom	Go to the latest message
+shell.ai.panel.copy-selection	Copy
 shell.ai.doing.set	Changing: {object}
 shell.ai.doing.insert	Inserting: {object}
 shell.ai.doing.delete	Deleting: {object}
@@ -1940,3 +1982,72 @@ shell.ai.doing.apply	Applying: {object}
 shell.ai.doing.read	Reading: {object}
 shell.ai.doing.other	Working on the document
 shell.ai.progress.n	Processing {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Grayscale
+theme-colors.blue_warm	Blue Warm
+theme-colors.blue	Blue
+theme-colors.blue_ii	Blue II
+theme-colors.blue_green	Blue Green
+theme-colors.green	Green
+theme-colors.green_yellow	Green Yellow
+theme-colors.yellow	Yellow
+theme-colors.yellow_orange	Yellow Orange
+theme-colors.orange	Orange
+theme-colors.orange_red	Orange Red
+theme-colors.red_orange	Red Orange
+theme-colors.red	Red
+theme-colors.red_violet	Red Violet
+theme-colors.violet	Violet
+theme-colors.violet_ii	Violet II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Transparency
+shape.kind.shape	Shape
+shape.kind.picture	Picture
+shell.open-original-unreadable	The original file could not be read. It may have been moved or deleted, or the permission to read it may have been lost. Open it again with Open.
+shell.pick-image.title	Choose a picture from
+shell.pick-image.photos	Photos
+shell.pick-image.files	Files
+view.oasys-read-only-notice	OASYS: read-only preview of the text only. Formatting, pictures, frame placement and vertical writing are omitted.
+view.oasys-read-only-notice-unsupported#one	OASYS: read-only preview of the text only. Formatting, pictures, frame placement and vertical writing are omitted. {count} character cannot be shown and appears as �.
+view.oasys-read-only-notice-unsupported#other	OASYS: read-only preview of the text only. Formatting, pictures, frame placement and vertical writing are omitted. {count} characters cannot be shown and appear as �.
+file.oasys-read-only	OASYS documents are read-only
+file.oasys-not-oasys	This is not an OASYS document, or it is a version of OASYS that cannot be opened (OASYS online files and OASYS/Win .oa2 files can be opened)
+file.oasys-damaged	The OASYS document is damaged and cannot be opened
+file.oasys-too-large	The OASYS document is too large to open
+sidebar.verifiable-credentials	Verifiable Credentials
+sidebar.marp-theme	Marp Theme
+sidebar.reason.marp	Available in a Marp .md deck
+sidebar.borders-shading	Borders and Shading
+count.rows#one	{n} row
+count.rows#other	{n} rows
+count.columns#one	{n} column
+count.columns#other	{n} columns
+count.errors#one	{n} error
+count.errors#other	{n} errors
+count.warnings#one	{n} warning
+count.warnings#other	{n} warnings
+count.hints#one	{n} hint
+count.hints#other	{n} hints
+count.records#one	{n} record
+count.records#other	{n} records
+count.fields#one	{n} field
+count.fields#other	{n} fields
+count.hidden-slides#one	{n} hidden slide
+count.hidden-slides#other	{n} hidden slides
+count.hidden-sheets#one	{n} hidden sheet
+count.hidden-sheets#other	{n} hidden sheets
+count.notes#one	{n} note
+count.notes#other	{n} notes
+count.comments#one	{n} comment
+count.comments#other	{n} comments
+count.copies#one	{n} copy
+count.copies#other	{n} copies
+dedupe.unique-left#one	{n} unique value remains.
+dedupe.unique-left#other	{n} unique values remain.
+_shell.live-update	Live Update

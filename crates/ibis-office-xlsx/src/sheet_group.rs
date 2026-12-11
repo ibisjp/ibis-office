@@ -213,6 +213,10 @@ impl BaseEditor {
         if group.len() < 2 {
             group.clear();
         }
+        // An edit of the group reaches every sheet of it: they are fitted first (#418).
+        for &id in &group {
+            self.confirm_rows(Some(id));
+        }
         if let Some(state) = self.sheet_state_mut() {
             state.group = group;
         }

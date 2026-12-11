@@ -28,33 +28,33 @@ Mục tiêu của chúng tôi rất đơn giản: một tài liệu được t�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Tải về cho Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip"><code>ibisOffice-0.8.11-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64-bit)</small><br>
       <small>ARM64: xem liên kết bên dưới</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Tải về cho Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip"><code>ibisOffice-0.8.11-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
       <small>macOS 11 trở lên (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Tải về cho Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage"><code>ibisOffice-0.8.11-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: tải và giải nén `ibisOffice-0.8.11-Windows.zip`, sau đó chạy `ibisOffice.exe` trong thư mục `ibisOffice`. Trên máy tính Windows on ARM (Snapdragon và các loại khác), hãy dùng tương tự với [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: tải và giải nén `ibisOffice-0.8.11-macOS.zip`, sau đó chuyển `ibisOffice.app` vào thư mục Applications.
-- **Linux**: tải `ibisOffice-0.8.11-Linux.AppImage`, cho phép chạy như một chương trình (`chmod +x`) rồi nhấp đúp. Chạy được trên các bản phân phối Linux máy tính phổ biến (glibc 2.31 trở lên: Ubuntu, Debian, Fedora, Arch Linux, v.v.). Không cần cài đặt hay FUSE.
+- **Windows**: tải và giải nén `ibisOffice-0.8.12-Windows.zip`, sau đó chạy `ibisOffice.exe` trong thư mục `ibisOffice`. Trên máy tính Windows on ARM (Snapdragon và các loại khác), hãy dùng tương tự với [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
+- **macOS**: tải và giải nén `ibisOffice-0.8.12-macOS.zip`, sau đó chuyển `ibisOffice.app` vào thư mục Applications.
+- **Linux**: tải `ibisOffice-0.8.12-Linux.AppImage`, cho phép chạy như một chương trình (`chmod +x`) rồi nhấp đúp. Chạy được trên các bản phân phối Linux máy tính phổ biến (glibc 2.31 trở lên: Ubuntu, Debian, Fedora, Arch Linux, v.v.). Không cần cài đặt hay FUSE.
   Trên NixOS, xem [ibisOffice on NixOS](nixos.md) (chỉ có tiếng Anh).
 - **Dùng thử phiên bản web**: mở [playground](https://ibisjp.github.io/ibis-office/) trong trình duyệt — không cần cài đặt (trình duyệt có hỗ trợ WebGPU). Mở các tài liệu mẫu Word, Excel và PowerPoint và dùng thử ngay.
 - **Nhật ký thay đổi**: xem [CHANGELOG.md](../CHANGELOG.md) để biết ghi chú phát hành và các cập nhật gần đây.
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 Gói [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) chứa trình soạn thảo và bộ nạp mà trang của bạn nhập vào. `npx ibis-office-copy public/ibisoffice` sao chép trình soạn thảo vào thư mục mà máy chủ của bạn phục vụ, và `npm update` lấy bản phát hành tiếp theo. Nếu không dùng npm, hãy dùng tệp nén bên dưới.
 
-Phiên bản trình duyệt là một tập hợp các tệp tĩnh. Tải [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) (phiên bản trình duyệt của [v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11)), kiểm tra bằng [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) và đặt lên máy chủ web của riêng bạn. Trang của bạn tải nó trong một `iframe` và cung cấp cho ibisOffice một vài hàm (liệt kê, mở và lưu tệp); hệ thống của bạn giữ tệp, đăng nhập và quyền truy cập, còn trình soạn thảo chạy trong trình duyệt của người truy cập.
+Phiên bản trình duyệt là một tập hợp các tệp tĩnh. Tải [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) (phiên bản trình duyệt của [v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12)), kiểm tra bằng [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) và đặt lên máy chủ web của riêng bạn. Trang của bạn tải nó trong một `iframe` và cung cấp cho ibisOffice một vài hàm (liệt kê, mở và lưu tệp); hệ thống của bạn giữ tệp, đăng nhập và quyền truy cập, còn trình soạn thảo chạy trong trình duyệt của người truy cập.
 
 [Nhúng phiên bản web](web-embedding.md) (chỉ có tiếng Anh) có phần tải về và kiểm tra, thiết lập tối thiểu (đặt tệp ở đâu, cấu hình máy chủ, trang nhỏ nhất mở được tài liệu) và mọi tùy chọn, hàm và sự kiện.
 

@@ -213,11 +213,11 @@ fn toolbar_buttons() {
         s.size(1400., 900.);
         s.settle();
         for def in crate::sidebars::of(kind).iter().filter(|d| d.listed()) {
-            if let Some(id) = def.toolbar.filter(|id| ["show-comments", "outline", "notes-pane", "sidebar"].contains(id)) {
+            if let Some(id) = def.toolbar.filter(|id| ["show-comments", "outline", "notes-pane", "thumbnails-pane", "sidebar"].contains(id)) {
                 // A button the screen does not have (the outline is the document's, the notes pane the slides') is not asked for.
                 let applies = match id {
                     "outline" => kind == Kind::Document,
-                    "notes-pane" => kind == Kind::Presentation,
+                    "notes-pane" | "thumbnails-pane" => kind == Kind::Presentation,
                     _ => true,
                 };
                 if applies {

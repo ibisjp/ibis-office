@@ -58,6 +58,7 @@ impl InputHandler for FormatInput {
 
     // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn replace_text_in_range(&mut self, replacement_range: Option<Range<usize>>, text: &str, window: &mut Window, cx: &mut App) {
+        crate::frame_stats::count("text_input");
         self.ed(cx, |e, cx| e.ime_replace_text(replacement_range, text, window, cx))
     }
 
@@ -74,6 +75,10 @@ impl InputHandler for FormatInput {
     // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn unmark_text(&mut self, window: &mut Window, cx: &mut App) {
         self.ed(cx, |e, cx| with_format!(e, unmark_text(e, window, cx)))
+    }
+
+    fn accepts_text_input(&mut self, window: &mut Window, cx: &mut App) -> bool {
+        self.ed(cx, |e, cx| e.accepts_text_now(window, cx))
     }
 
     fn text_input_configuration(&mut self, window: &mut Window, cx: &mut App) -> TextInputConfiguration {
@@ -113,7 +118,12 @@ pub(crate) fn input_region(cx: &Context<BaseEditor>) -> impl IntoElement {
                 e.reveal_dialog_caret(window, cx);
                 // (K0148 item 16: the soft keyboard is the number pad while a number field has the focus, the ordinary one otherwise.)
                 crate::keyboard_kind::tell_platform(crate::text_field_registry::focused_kind(window, cx));
-                (e.accepts_text_now(window, cx), e.focus_handle.clone())
+                // K0162 R3/R9: register `FormatInput` even when `keyboard_closed` is true so hardware keyboard typing reaches the body,
+                // while `FormatInput::accepts_text_input` (`accepts_text_now`) returns false to keep the soft keyboard hidden.
+                let register = !e.dialog_is_modal()
+                    && !e.interaction_layer().is_confirmation()
+                    && with_format!(e, wants_text_input(e, window, cx));
+                (register, e.focus_handle.clone())
             });
             if wants {
                 window.handle_input(&focus, FormatInput::new(editor.downgrade(), bounds), cx);
@@ -180,7 +190,10 @@ impl BaseEditor {
     /// (iOS `gpui-ios` `tick`, Android `platform.rs`: it shows the soft keyboard when this is true and hides it when not). For the scenarios of
     /// `tasks/doc/test-design/K-kbd-close.md` too.
     pub fn accepts_text_now(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        !self.keyboard_closed && !self.dialog_is_modal() && with_format!(self, wants_text_input(self, window, cx))
+        !self.keyboard_closed
+            && !self.dialog_is_modal()
+            && !self.interaction_layer().is_confirmation()
+            && with_format!(self, wants_text_input(self, window, cx))
     }
 }
 

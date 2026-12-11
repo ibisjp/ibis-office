@@ -741,7 +741,7 @@ fn draw_marks(layer: &mut dyn TextLayer, page: &mut dyn Canvas, marks: &HandoutM
     }
 }
 
-#[cfg(any(all(test, windows), all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios")))]
+#[cfg(any(all(test, windows), all(any(target_os = "macos", target_os = "linux"), feature = "scenarios")))]
 #[path = "tests/pptx/export_print_tests.rs"]
 pub(crate) mod export_print_tests;
 

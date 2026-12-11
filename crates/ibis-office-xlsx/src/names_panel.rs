@@ -302,7 +302,7 @@ impl BaseEditor {
         if let Some(p) = self.names_panel_mut() {
             p.selected = None;
         }
-        self.status = Some(format("xlsx.names.toast.deleted-errors", &[("n", &n.to_string())]).into());
+        self.status = Some(crate::shell::i18n::plural("xlsx.names.toast.deleted-errors", Some(n as u64), &[]).into());
         cx.notify();
     }
 
@@ -335,7 +335,7 @@ impl BaseEditor {
         let slide = self.current_slide;
         self.run_sheet(vec![Command::Sheet(SheetCommand::SetCells { sheet: slide, edits })], cx);
         let cell = ibis_doc_model::cell_name(column, row);
-        self.status = Some(format("xlsx.names.toast.pasted", &[("n", &rows_written.saturating_sub(1).to_string()), ("cell", &cell)]).into());
+        self.status = Some(crate::shell::i18n::plural("xlsx.names.toast.pasted", Some(rows_written.saturating_sub(1) as u64), &[("cell", &cell)]).into());
         cx.notify();
     }
 
@@ -346,7 +346,7 @@ impl BaseEditor {
         let table = paste_table(&shown, headings, &text("xlsx.names.scope.book"));
         let tsv = table.iter().map(|l| l.iter().map(|c| c.replace(['\t', '\n'], " ")).collect::<Vec<_>>().join("\t")).collect::<Vec<_>>().join("\n");
         cx.write_to_clipboard(ClipboardItem::new_string(tsv));
-        self.status = Some(format("xlsx.names.toast.copied", &[("n", &shown.len().to_string())]).into());
+        self.status = Some(crate::shell::i18n::plural("xlsx.names.toast.copied", Some(shown.len() as u64), &[]).into());
         cx.notify();
     }
 
@@ -464,16 +464,15 @@ impl BaseEditor {
 
     /// Close the dialog without changing anything.
     pub(crate) fn names_close_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(p) = self.names_panel_mut() {
+        let pane_focus = self.names_panel_mut().map(|p| {
             p.dialog = None;
-            p.focus.clone().focus(window, cx);
+            p.focus.clone()
+        });
+        let keep = self.sidebar_open;
+        self.finish_dialog_close(keep, window, cx);
+        if let Some(focus) = pane_focus {
+            focus.focus(window, cx);
         }
-        self.dialog.active = false;
-        self.dialog.key = None;
-        self.dialog.bounds = None;
-        self.dialog.overlay = None;
-        window.release_pointer();
-        cx.notify();
     }
 
     /// What is wrong with what the dialog holds, as the message to show; `None` when it can be confirmed.
@@ -590,14 +589,14 @@ impl BaseEditor {
 
         let mut body = v_flex()
             .gap_3()
-            .child(v_flex().gap_1().child(label("xlsx.names.dialog.name")).child(crate::shell::chrome::text_field(&name_input).full_width()).children(name_error.map(red)))
+            .child(v_flex().gap_1().child(crate::shell::chrome::text_field_row(text("xlsx.names.dialog.name"), crate::shell::chrome::text_field(&name_input).full_width())).children(name_error.map(red)))
             .child(scope_row)
             .child(
                 v_flex()
                     .gap_1()
                     .child(h_flex().justify_between().child(label("xlsx.names.dialog.ref")).child(div().text_sm().text_color(rgb(TEXT_SECONDARY)).child(kind_label)))
                     .child(super::range_field::local_range_field(&formula_input, "names-dialog-ref", false, cx))
-                    .when(length > 120, |d| d.child(div().text_xs().text_color(rgb(TEXT_SECONDARY)).child(format("xlsx.names.dialog.length", &[("n", &length.to_string())]))))
+                    .when(length > 120, |d| d.child(div().text_xs().text_color(rgb(TEXT_SECONDARY)).child(crate::shell::i18n::plural("xlsx.names.dialog.length", Some(length as u64), &[]))))
                     .children(ref_error.map(red))
                     .when(kind_error && !editing_blank(&formula_text), |d| d.child(red(text("xlsx.names.dialog.error-ref").to_string()))),
             );
@@ -696,7 +695,7 @@ impl BaseEditor {
         // The "more" menu.
         let cell = self.current_cell().map(|(c, r)| ibis_doc_model::cell_name(c, r)).unwrap_or_default();
         let more_items: Vec<DropdownItem> = vec![
-            DropdownItem::new(format("xlsx.names.menu.paste", &[("n", &shown.len().to_string()), ("cell", &cell)])).icon("content_paste").on_select(Rc::new(|e: &mut BaseEditor, _, cx| e.names_paste_list(cx))),
+            DropdownItem::new(crate::shell::i18n::plural("xlsx.names.menu.paste", Some(shown.len() as u64), &[("cell", &cell)])).icon("content_paste").on_select(Rc::new(|e: &mut BaseEditor, _, cx| e.names_paste_list(cx))),
             DropdownItem::new(text("xlsx.names.menu.copy")).icon("content_copy").on_select(Rc::new(|e: &mut BaseEditor, _, cx| e.names_copy_tsv(cx))),
             DropdownItem::new(text("xlsx.names.menu.create-from-selection")).icon("table_chart").on_select(Rc::new(|e: &mut BaseEditor, _, cx| {
                 e.create_names_from_selection(true, false, cx);
@@ -717,7 +716,7 @@ impl BaseEditor {
         let more_menu = Dropdown::with_button("names-more", more_button, more_items.into_iter().map(|i| i.menu().into()).collect(), false, 0, &owner).checkmarks(false).searchable(false);
 
         // The count and the tags of the filter.
-        let count = if shown.len() == all.len() { format("xlsx.names.count", &[("total", &all.len().to_string())]) } else { format("xlsx.names.count-filtered", &[("total", &all.len().to_string()), ("shown", &shown.len().to_string())]) };
+        let count = if shown.len() == all.len() { crate::shell::i18n::plural("xlsx.names.count", Some(all.len() as u64), &[("total", &all.len().to_string())]) } else { format("xlsx.names.count-filtered", &[("total", &all.len().to_string()), ("shown", &shown.len().to_string())]) };
         let top = crate::shell::chrome::control_action_row("", crate::shell::chrome::text_field(&search).full_width(), [filter_menu, more_menu]);
         let counts = h_flex()
             .w_full()

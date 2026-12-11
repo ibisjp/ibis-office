@@ -1135,20 +1135,236 @@ fn follow(frame: EmuRect, from: EmuRect, to: EmuRect) -> EmuRect {
     EmuRect::new(left, top, (x(frame.right()) - left).max(0), (y(frame.bottom()) - top).max(0))
 }
 
+/// The bytes the undo history of one document may take: the undo and the redo steps together, the steps an open gesture keeps included (GitHub issue #350; the user's decision of
+/// 2026-12-05: a fixed size of buffer, the same for every format, not a number of steps; over it the oldest steps go first). The only limit of the history: every step is pushed
+/// through [`Document::push_undo`] or [`Document::push_redo`], which hold it.
+pub const UNDO_HISTORY_BYTES: usize = 64 << 20;
+
+/// The budget the history is held to: [`UNDO_HISTORY_BYTES`], or a smaller one a test of this crate sets (the boundary of the budget with small steps).
+fn history_budget() -> usize {
+    #[cfg(test)]
+    if let Some(budget) = TEST_HISTORY_BUDGET.with(std::cell::Cell::get) {
+        return budget;
+    }
+    UNDO_HISTORY_BYTES
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static TEST_HISTORY_BUDGET: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+
+/// The bytes a step of the history is counted as: the step itself and each command's own size, and everything the commands hold, measured as the length of their `Debug` text,
+/// which writes out every value a command holds (each kind of command, and each kind it holds, has `Debug`, derived: a new kind is counted as soon as it compiles). The text is
+/// not kept, only counted. It is at least the bytes of the values it writes (a text as itself and its quotes, a number in its digits; a byte array, `DebugBytes`, by its length)
+/// and more for the names of the fields, so the history is not under-counted (#350: the decision counts a shared picture in full too). A sheet's cells, which every edit of a
+/// sheet keeps whole, count themselves by their heap instead (`Cells::history_bytes`, remembered per content).
+pub fn step_bytes(commands: &[Command]) -> usize {
+    std::mem::size_of::<Step>() + commands_bytes(commands)
+}
+
+/// A byte array (a picture, a font, a file) as `Debug` writes it: its bytes, as `[u8]` does; but while the history counts a step, its length is counted and only `[bytes]` is
+/// written (a byte written as text is one to three digits, a comma and, pretty, a line of its own: a picture of 20 MB would be counted as hundreds of MB, #350). Every byte
+/// array of the model is written through it (`tests/undo_limit_rule.rs`).
+pub struct DebugBytes<'a>(pub &'a [u8]);
+
+thread_local! {
+    /// The bytes of the byte arrays written while a step is counted (`None`: no step is being counted).
+    static COUNTED_BYTES: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+
+/// While a step is counted, adds `bytes()` to its count and is true (the value then writes only a mark of itself: a byte array, a sheet's cells); false otherwise.
+pub(crate) fn add_counted_bytes(bytes: impl FnOnce() -> usize) -> bool {
+    let Some(n) = COUNTED_BYTES.with(std::cell::Cell::get) else { return false };
+    let more = bytes();
+    COUNTED_BYTES.with(|counted| counted.set(Some(n + more)));
+    true
+}
+
+impl std::fmt::Debug for DebugBytes<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if add_counted_bytes(|| self.0.len()) { f.write_str("[bytes]") } else { std::fmt::Debug::fmt(self.0, f) }
+    }
+}
+
+/// Counts the length of what it is written (`commands_bytes`).
+struct Count(usize);
+
+impl std::fmt::Write for Count {
+    fn write_str(&mut self, s: &str) -> std::fmt::Result {
+        self.0 += s.len();
+        Ok(())
+    }
+}
+
+fn commands_bytes(commands: &[Command]) -> usize {
+    let mut count = Count(0);
+    let outer = COUNTED_BYTES.with(|counted| counted.replace(Some(0)));
+    for command in commands {
+        command_bytes(command, &mut count);
+    }
+    let bytes = COUNTED_BYTES.with(|counted| counted.replace(outer)).unwrap_or(0);
+    commands.len() * std::mem::size_of::<Command>() + count.0 + bytes
+}
+
+/// Counts `command` into `count` (`commands_bytes`): a step that keeps the whole document (`RestoreAll`) by its slides (`slide_bytes`), also inside a batch,
+/// whose commands are each counted so (an edit of a sheet keeps the document inside a batch too: written out whole, its sheets were 66 of the 134 s
+/// `paste_scenarios` spent counting, 12-07).
+fn command_bytes(command: &Command, count: &mut Count) {
+    match command {
+        Command::Sheet(crate::sheet_command::SheetCommand::RestoreAll { slides, workbook }) => {
+            let _ = std::fmt::Write::write_fmt(count, format_args!("{workbook:#?}"));
+            for slide in slides {
+                count.0 += slide_bytes(slide);
+            }
+        }
+        Command::Batch(commands) => {
+            count.0 += std::mem::size_of::<Vec<Command>>() + commands.len() * std::mem::size_of::<Command>();
+            for command in commands {
+                // limit-ok: the depth is that of a batch already built in memory (the commands an edit made), not a number a file declares
+                command_bytes(command, count);
+            }
+        }
+        _ => {
+            let _ = std::fmt::Write::write_fmt(count, format_args!("{command:#?}"));
+        }
+    }
+}
+
+/// A slide of a step that keeps the whole document as it was (`RestoreAll`, which every edit of a sheet keeps, 12-07): counted as `commands_bytes` counts, but its sheets
+/// are remembered (`sheet_bytes`). Written out on each edit, a workbook's sheets were seconds of every edit of a big sheet and of a workbook of many sheets
+/// (`paste_scenarios` 134 s to over an hour). The slide is written with its sheets left out (a blank sheet in their place, counted too).
+fn slide_bytes(slide: &Slide) -> usize {
+    let mut count = Count(0);
+    if !slide.shapes.iter().any(|s| matches!(s.kind, ShapeKind::Sheet(_))) {
+        let _ = std::fmt::Write::write_fmt(&mut count, format_args!("{slide:#?}"));
+        return count.0;
+    }
+    thread_local! {
+        static BLANK: std::sync::Arc<crate::sheet::Sheet> = std::sync::Arc::default();
+    }
+    let mut bare = slide.clone();
+    for shape in &mut bare.shapes {
+        if let ShapeKind::Sheet(sheet) = &mut shape.kind {
+            count.0 += sheet_bytes(slide.id, sheet);
+            *sheet = BLANK.with(std::sync::Arc::clone);
+        }
+    }
+    let _ = std::fmt::Write::write_fmt(&mut count, format_args!("{bare:#?}"));
+    count.0
+}
+
+/// `value`'s `Debug` text and what its parts count themselves (`add_counted_bytes`), while a step is counted.
+fn counted<T: std::fmt::Debug + ?Sized>(value: &T) -> usize {
+    let before = COUNTED_BYTES.with(std::cell::Cell::get).unwrap_or(0);
+    let mut count = Count(0);
+    let _ = std::fmt::Write::write_fmt(&mut count, format_args!("{value:#?}"));
+    // What the parts counted is taken out of the step's count here and given back with the text.
+    let parts = COUNTED_BYTES.with(|counted| counted.replace(Some(before))).unwrap_or(before) - before;
+    count.0 + parts
+}
+
+/// The bytes a sheet's workbook context is counted as (`counted`): its lists (the workbook's sheets' cells, its names), which every sheet's context
+/// shares, counted once while they are the same, remembered (each sheet's context written out was 15 of the 114 s `paste_scenarios` spent counting,
+/// 12-07); its own name and place each time.
+fn context_bytes(context: &crate::sheet::SheetBookContext) -> usize {
+    type Lists = (std::sync::Weak<[(String, crate::sheet::Cells)]>, std::sync::Weak<[crate::sheet::DefinedName]>, usize);
+    thread_local! {
+        static COUNTED: std::cell::RefCell<std::collections::VecDeque<Lists>> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
+    }
+    let same = |(sheets, names, _): &Lists| std::ptr::eq(sheets.as_ptr() as *const u8, std::sync::Arc::as_ptr(&context.sheets) as *const u8) && std::ptr::eq(names.as_ptr() as *const u8, std::sync::Arc::as_ptr(&context.defined_names) as *const u8) && sheets.strong_count() > 0 && names.strong_count() > 0;
+    let lists = COUNTED.with(|c| c.borrow().iter().find(|l| same(l)).map(|l| l.2)).unwrap_or_else(|| {
+        let bytes = counted(&*context.sheets) + counted(&*context.defined_names);
+        COUNTED.with(|c| {
+            let mut c = c.borrow_mut();
+            c.retain(|(sheets, names, _)| sheets.strong_count() > 0 && names.strong_count() > 0);
+            if c.len() >= 16 {
+                c.pop_front();
+            }
+            c.push_back((std::sync::Arc::downgrade(&context.sheets), std::sync::Arc::downgrade(&context.defined_names), bytes));
+        });
+        bytes
+    });
+    std::mem::size_of_val(context) + context.sheet_name.len() + lists
+}
+
+/// The bytes a sheet of `slide` is counted as (`counted`), remembered: its workbook context (`book_context`, which every edit of any sheet renews on every sheet) by `context_bytes`,
+/// the rest once for the sheet, while it is the same `Arc` (the remembering's `Weak` keeps it from being given to another sheet; a change of the sheet,
+/// `Arc::make_mut`, moves it away from the `Weak`), or equal (`Sheet`'s `==`, which leaves out the context and what the app works out, `Unsaved`) to the sheet of the same
+/// slide counted before, which the history still holds.
+fn sheet_bytes(slide: SlideId, sheet: &std::sync::Arc<crate::sheet::Sheet>) -> usize {
+    // The last sheets counted: an edit counts the workbook's sheets as they were before it, which the edit before it left.
+    const REMEMBERED: usize = 256;
+    type Remembered = std::collections::VecDeque<(SlideId, std::sync::Weak<crate::sheet::Sheet>, usize)>;
+    thread_local! {
+        static COUNTED: std::cell::RefCell<Remembered> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
+    }
+    let context = context_bytes(&sheet.book_context);
+    let same = |w: &std::sync::Weak<crate::sheet::Sheet>| w.strong_count() > 0 && std::ptr::eq(w.as_ptr(), std::sync::Arc::as_ptr(sheet));
+    let found = COUNTED.with(|c| {
+        let c = c.borrow();
+        c.iter().rev().find(|(_, w, _)| same(w)).map(|(_, _, bytes)| (*bytes, true)).or_else(|| {
+            c.iter().rev().find(|(s, _, _)| *s == slide).and_then(|(_, w, bytes)| w.upgrade().filter(|old| **old == **sheet).map(|_| (*bytes, false)))
+        })
+    });
+    let (rest, known) = found.unwrap_or_else(|| {
+        // The lists of numbers a sheet holds one of per row or column (a million on a full sheet) count by their length, not written out.
+        let (bare, lists) = sheet.without_number_lists();
+        (counted(&bare) + lists, false)
+    });
+    if !known {
+        COUNTED.with(|c| {
+            let mut c = c.borrow_mut();
+            c.retain(|(_, w, _)| w.strong_count() > 0);
+            if c.len() >= REMEMBERED {
+                c.pop_front();
+            }
+            c.push_back((slide, std::sync::Arc::downgrade(sheet), rest));
+        });
+    }
+    rest + context
+}
+
+/// One step of the history: the commands that take it back (or, on the redo list, do it again), and the bytes it is counted as.
+#[derive(Clone, Debug)]
+struct Step {
+    commands: Vec<Command>,
+    bytes: usize,
+}
+
+impl Step {
+    fn new(commands: Vec<Command>) -> Self {
+        let bytes = step_bytes(&commands);
+        Self { commands, bytes }
+    }
+}
+
 /// A presentation with undo and redo.
 ///
 /// Each [`Document::execute`] call is one undo step, however many commands it
 /// holds, so "insert a text box and type into it" can be undone at once.
+///
+/// The history is held to [`UNDO_HISTORY_BYTES`]: over it the oldest undo steps go. The steps are numbered from the document's start: [`Document::undo_len`] is the number of
+/// the step the document is at (the steps that went are still counted), so a number kept as a mark (the saved state, a gesture, the steps an AI answer made) means the same
+/// step after old steps went.
 #[derive(Clone, Debug)]
 pub struct Document {
     presentation: Presentation,
     read_only: bool,
-    undo: Vec<Vec<Command>>,
-    redo: Vec<Vec<Command>>,
+    /// The file is being written (K0200 D7): no command changes the document until it is (`set_locked`).
+    locked: bool,
+    undo: std::collections::VecDeque<Step>,
+    redo: Vec<Step>,
+    /// How many of the oldest undo steps went for the budget: the number of the first step kept is one more.
+    evicted: usize,
+    /// The bytes of `undo`, `redo` and the steps an open gesture keeps.
+    history_bytes: usize,
+    /// How many steps went for the budget since the document was made (a caller that compares it before and after an edit tells that old history went).
+    dropped: u64,
     /// Last successful worksheet edit, before undo inversion, for Repeat (F4).
     repeat_sheet: Vec<crate::sheet_command::SheetCommand>,
     repeat_sheet_group: bool,
-    /// The `undo.len()` at which the document was opened or last saved (`None` if that state is no
+    /// The step number ([`Document::undo_len`]) at which the document was opened or last saved (`None` if that state is no
     /// longer reachable on the undo/redo stack, or if mutated outside undo history).
     clean_undo_len: Option<usize>,
     /// A view setting that makes the file unsaved without an undo step was changed since the last save (`ViewChange::Unsaved`).
@@ -1168,16 +1384,22 @@ pub struct Document {
 #[derive(Clone, Debug)]
 struct GestureState {
     serial: u64,
-    /// The undo steps below this many existed before the gesture: they are not the gesture's.
+    /// The undo steps up to this step number existed before the gesture: they are not the gesture's.
     floor: usize,
     /// The undo steps the gesture took away from below `floor` (`retract_last`): each as the commands that put it
     /// back, the last retracted last.
-    retracted: Vec<Vec<Command>>,
+    retracted: Vec<Step>,
     /// The redo steps an edit of the gesture dropped (an edit clears the redo list), to put back.
-    saved_redo: Option<Vec<Vec<Command>>>,
+    saved_redo: Option<Vec<Step>>,
     clean_undo_len: Option<usize>,
     repeat_sheet: Vec<crate::sheet_command::SheetCommand>,
     repeat_sheet_group: bool,
+}
+
+impl GestureState {
+    fn bytes(&self) -> usize {
+        self.retracted.iter().chain(self.saved_redo.iter().flatten()).map(|s| s.bytes).sum()
+    }
 }
 
 /// A gesture opened by [`Document::begin_gesture`]; give it back to `commit_gesture` or `rollback_gesture`.
@@ -1195,7 +1417,24 @@ impl Default for Document {
 
 impl Document {
     pub fn new(presentation: Presentation) -> Self {
-        Self { presentation, read_only: false, undo: Vec::new(), redo: Vec::new(), repeat_sheet:Vec::new(), repeat_sheet_group:false, clean_undo_len: Some(0), view_unsaved: false, file: None, gesture: None, gesture_serial: 0, serial: 0 }
+        Self {
+            presentation,
+            read_only: false,
+            locked: false,
+            undo: std::collections::VecDeque::new(),
+            redo: Vec::new(),
+            evicted: 0,
+            history_bytes: 0,
+            dropped: 0,
+            repeat_sheet: Vec::new(),
+            repeat_sheet_group: false,
+            clean_undo_len: Some(0),
+            view_unsaved: false,
+            file: None,
+            gesture: None,
+            gesture_serial: 0,
+            serial: 0,
+        }
     }
 
     /// A number that changes whenever the document does (not when it is only read).
@@ -1206,9 +1445,15 @@ impl Document {
     /// Prevent document-changing commands for read-only import previews.
     pub fn set_read_only(&mut self, read_only: bool) { self.read_only = read_only; }
 
+    /// While the file is written (K0200 D7): `execute`, `amend_last`, `undo` and `redo` change nothing (an edit is refused as on a read-only document).
+    pub fn set_locked(&mut self, locked: bool) { self.locked = locked; }
+
+    /// Whether the document is locked while its file is written (`set_locked`).
+    pub fn is_locked(&self) -> bool { self.locked }
+
     /// Mark the current state of the document as saved (clean).
     pub fn mark_clean(&mut self) {
-        self.clean_undo_len = Some(self.undo.len());
+        self.clean_undo_len = Some(self.undo_len());
         self.view_unsaved = false;
     }
 
@@ -1217,6 +1462,8 @@ impl Document {
     pub fn reset_history(&mut self) {
         self.undo.clear();
         self.redo.clear();
+        self.evicted = 0;
+        self.history_bytes = 0;
         self.repeat_sheet.clear();
         self.repeat_sheet_group = false;
         self.clean_undo_len = Some(0);
@@ -1231,7 +1478,7 @@ impl Document {
 
     /// Whether the document has unsaved changes since it was opened or last saved.
     pub fn is_dirty(&self) -> bool {
-        self.clean_undo_len != Some(self.undo.len()) || self.view_unsaved
+        self.clean_undo_len != Some(self.undo_len()) || self.view_unsaved
     }
 
     /// Tell the document which file it is (`None`: not saved yet).
@@ -1258,13 +1505,91 @@ impl Document {
         !self.undo.is_empty()
     }
 
-    /// How many undo steps there are (a mark to tell whether the document was edited since).
+    /// The number of the undo step the document is at, counted from its start (or its last `reset_history`): a mark to tell whether the document was edited since. The steps the
+    /// budget let go are still counted, so a mark means the same step after they went (#350); the steps there are to undo are [`undo_steps`](Self::undo_steps).
     pub fn undo_len(&self) -> usize {
+        self.evicted + self.undo.len()
+    }
+
+    /// How many steps can be undone now.
+    pub fn undo_steps(&self) -> usize {
         self.undo.len()
+    }
+
+    /// The bytes the history is counted as now (undo and redo, and what an open gesture keeps): at most [`UNDO_HISTORY_BYTES`], but for a single step that is over it alone.
+    pub fn history_bytes(&self) -> usize {
+        self.history_bytes
+    }
+
+    /// How many steps the budget has let go since the document was made: compared before and after an edit, it tells that old history went (the MCP result says so).
+    pub fn history_dropped(&self) -> u64 {
+        self.dropped
     }
 
     pub fn can_redo(&self) -> bool {
         !self.redo.is_empty()
+    }
+
+    /// How many steps can be redone now.
+    pub fn redo_steps(&self) -> usize {
+        self.redo.len()
+    }
+
+    /// Push an undo step: the one way a step goes on the undo list (an edit, a redo, an amend, a merge, a gesture put back), which holds the history to the budget.
+    fn push_undo(&mut self, step: Step) {
+        self.history_bytes += step.bytes;
+        self.undo.push_back(step);
+        self.fit_budget();
+    }
+
+    /// Push a redo step (an undo): the one way a step goes on the redo list.
+    fn push_redo(&mut self, step: Step) {
+        self.history_bytes += step.bytes;
+        self.redo.push(step);
+        self.fit_budget();
+    }
+
+    fn pop_undo(&mut self) -> Option<Step> {
+        let step = self.undo.pop_back()?;
+        self.history_bytes -= step.bytes;
+        Some(step)
+    }
+
+    fn pop_redo(&mut self) -> Option<Step> {
+        let step = self.redo.pop()?;
+        self.history_bytes -= step.bytes;
+        Some(step)
+    }
+
+    fn clear_redo(&mut self) {
+        self.history_bytes -= self.redo.iter().map(|s| s.bytes).sum::<usize>();
+        self.redo.clear();
+    }
+
+    /// Let the oldest steps go while the history is over the budget: the oldest undo step first; when no undo step is left to let go, the redo step farthest from now (the
+    /// nearest is what the others are redone after). The newest step is always kept, alone when it is over the budget by itself (#350, the commander's decision: the last edit
+    /// can always be undone). Steps of an open gesture are not let go (it must be able to take itself back); the budget is held again when it ends.
+    fn fit_budget(&mut self) {
+        let budget = history_budget();
+        let floor = self.gesture.as_ref().map(|g| g.floor);
+        while self.history_bytes > budget && self.undo.len() + self.redo.len() > 1 {
+            let undo_may_go = !self.undo.is_empty() && floor.is_none_or(|floor| self.evicted < floor) && (self.undo.len() > 1 || !self.redo.is_empty());
+            if undo_may_go {
+                let Some(step) = self.undo.pop_front() else { break };
+                self.history_bytes -= step.bytes;
+                self.evicted += 1;
+            } else if self.redo.len() > 1 || (!self.redo.is_empty() && !self.undo.is_empty() && floor.is_none()) {
+                let step = self.redo.remove(0);
+                self.history_bytes -= step.bytes;
+            } else {
+                break;
+            }
+            self.dropped += 1;
+        }
+        // The saved state was before the first step kept: it cannot be reached again.
+        if self.clean_undo_len.is_some_and(|clean| clean < self.evicted) {
+            self.clean_undo_len = None;
+        }
     }
 
     /// Whether `command` only takes a document out of 閲覧 (viewing) mode with nothing else changing: no tracked changes are on (editing turns them off), so from viewing (or editing already) it changes nothing saved.
@@ -1285,6 +1610,9 @@ impl Document {
             self.view_unsaved |= unsaved;
             return Ok(());
         }
+        if self.locked {
+            return Err(EditError::ReadOnly);
+        }
         if self.read_only && commands.iter().any(|command| !command.is_view_only() && !self.leaves_viewing_mode(command)) {
             return Err(EditError::ReadOnly);
         }
@@ -1294,11 +1622,11 @@ impl Document {
         }).collect();
         let inverses = self.apply_all(commands)?;
         if !inverses.is_empty() {
-            if self.clean_undo_len.is_some_and(|clean| clean > self.undo.len()) {
+            if self.clean_undo_len.is_some_and(|clean| clean > self.undo_len()) {
                 self.clean_undo_len = None;
             }
-            self.undo.push(inverses);
             self.drop_redo();
+            self.push_undo(Step::new(inverses));
             let same_target = self.repeat_sheet_group && !repeat.is_empty() && !self.repeat_sheet.is_empty() && repeat.iter().chain(&self.repeat_sheet).all(|edit|match (repeat.first(),edit) {
                 (Some(crate::SheetCommand::SetFormat{sheet:a,ranges:x,..}),crate::SheetCommand::SetFormat{sheet:b,ranges:y,..}) => a==b && x==y,
                 _ => false,
@@ -1316,39 +1644,51 @@ impl Document {
     /// example inserting a text box and typing its first text undo together.
     /// Starts a new step when there is none.
     pub fn amend_last(&mut self, commands: Vec<Command>) -> Result<(), EditError> {
+        if self.locked {
+            return Err(EditError::ReadOnly);
+        }
         let mut inverses = self.apply_all(commands)?;
         if inverses.is_empty() {
             return Ok(());
         }
-        if self.clean_undo_len.is_some_and(|clean| clean >= self.undo.len()) {
+        if self.clean_undo_len.is_some_and(|clean| clean >= self.undo_len()) {
             self.clean_undo_len = None;
         }
         // A step from before an open gesture is not amended (the gesture could not take it back): a new step.
-        let amend = self.gesture.as_ref().is_none_or(|g| self.undo.len() > g.floor);
-        match self.undo.last_mut() {
-            Some(step) if amend => {
-                inverses.append(step);
-                *step = inverses;
-            }
-            _ => self.undo.push(inverses),
-        }
+        let amend = !self.undo.is_empty() && self.gesture.as_ref().is_none_or(|g| self.undo_len() > g.floor);
         self.drop_redo();
+        let step = match amend.then(|| self.pop_undo()).flatten() {
+            Some(last) => {
+                // Only what was added is counted again (a step amended at every key typed is not measured over and over).
+                let bytes = last.bytes + commands_bytes(&inverses);
+                let mut commands = last.commands;
+                inverses.append(&mut commands);
+                Step { commands: inverses, bytes }
+            }
+            None => Step::new(inverses),
+        };
+        self.push_undo(step);
         Ok(())
     }
 
-    /// Make the undo steps from the `from`-th on (a mark taken with [`undo_len`](Self::undo_len)) one step, so that one Undo takes back what several edits
-    /// did (the changes an AI answer made, #229). The later steps are put back first, as the separate Undos would have.
+    /// Make the undo steps after the step numbered `from` (a mark taken with [`undo_len`](Self::undo_len)) one step, so that one Undo takes back what several edits
+    /// did (the changes an AI answer made, #229). The later steps are put back first, as the separate Undos would have. Of steps that the budget let go meanwhile, those kept are
+    /// merged (never a step from before the mark).
     pub fn merge_undo_since(&mut self, from: usize) {
-        if self.undo.len() <= from + 1 {
+        let first = from.saturating_sub(self.evicted).min(self.undo.len());
+        if self.undo.len() <= first + 1 {
             return;
         }
-        let steps = self.undo.split_off(from);
+        let steps: Vec<Step> = self.undo.drain(first..).collect();
         let mut merged = Vec::new();
+        let mut bytes = 0;
         for step in steps.into_iter().rev() {
-            merged.extend(step);
+            bytes += step.bytes;
+            merged.extend(step.commands);
         }
-        self.undo.push(merged);
-        if self.clean_undo_len.is_some_and(|clean| clean > self.undo.len()) {
+        self.history_bytes -= bytes;
+        self.push_undo(Step { commands: merged, bytes });
+        if self.clean_undo_len.is_some_and(|clean| clean > self.undo_len()) {
             self.clean_undo_len = None;
         }
         self.serial = self.serial.wrapping_add(1);
@@ -1357,15 +1697,18 @@ impl Document {
     /// Undo the most recent step without making it redoable, for an edit the
     /// user abandoned (such as a new text box left empty).
     pub fn retract_last(&mut self) -> bool {
-        let Some(step) = self.undo.pop() else { return false };
-        if self.clean_undo_len.is_some_and(|clean| clean > self.undo.len()) {
+        let Some(step) = self.pop_undo() else { return false };
+        if self.clean_undo_len.is_some_and(|clean| clean > self.undo_len()) {
             self.clean_undo_len = None;
         }
-        match self.apply_all(step) {
+        match self.apply_all(step.commands) {
             Ok(back) => {
                 // A step of before an open gesture goes: the gesture keeps what puts it back.
-                if let Some(g) = self.gesture.as_mut().filter(|g| self.undo.len() < g.floor) {
-                    g.floor = self.undo.len();
+                let at = self.undo_len();
+                if let Some(g) = self.gesture.as_mut().filter(|g| at < g.floor) {
+                    g.floor = at;
+                    let back = Step::new(back);
+                    self.history_bytes += back.bytes;
                     g.retracted.push(back);
                 }
                 true
@@ -1375,12 +1718,15 @@ impl Document {
     }
 
     pub fn undo(&mut self) -> bool {
+        if self.locked {
+            return false;
+        }
         // The user's own Undo while a gesture is open: the history is theirs now, the gesture can no longer be taken back.
-        self.gesture = None;
-        let Some(step) = self.undo.pop() else { return false };
-        match self.apply_all(step) {
+        self.end_gesture_unkept();
+        let Some(step) = self.pop_undo() else { return false };
+        match self.apply_all(step.commands) {
             Ok(inverses) => {
-                self.redo.push(inverses);
+                self.push_redo(Step::new(inverses));
                 true
             }
             Err(_) => false,
@@ -1388,14 +1734,25 @@ impl Document {
     }
 
     pub fn redo(&mut self) -> bool {
-        self.gesture = None;
-        let Some(step) = self.redo.pop() else { return false };
-        match self.apply_all(step) {
+        if self.locked {
+            return false;
+        }
+        self.end_gesture_unkept();
+        let Some(step) = self.pop_redo() else { return false };
+        match self.apply_all(step.commands) {
             Ok(inverses) => {
-                self.undo.push(inverses);
+                self.push_undo(Step::new(inverses));
                 true
             }
             Err(_) => false,
+        }
+    }
+
+    /// The open gesture ends and what it kept to put back goes (the user's own Undo or Redo).
+    fn end_gesture_unkept(&mut self) {
+        if let Some(g) = self.gesture.take() {
+            self.history_bytes -= g.bytes();
+            self.fit_budget();
         }
     }
 
@@ -1405,8 +1762,9 @@ impl Document {
             return;
         }
         match self.gesture.as_mut() {
+            // (Still counted: the gesture keeps it.)
             Some(g) if g.saved_redo.is_none() => g.saved_redo = Some(std::mem::take(&mut self.redo)),
-            _ => self.redo.clear(),
+            _ => self.clear_redo(),
         }
     }
 
@@ -1422,7 +1780,7 @@ impl Document {
         let serial = self.gesture_serial;
         self.gesture = Some(GestureState {
             serial,
-            floor: self.undo.len(),
+            floor: self.undo_len(),
             retracted: Vec::new(),
             saved_redo: None,
             clean_undo_len: self.clean_undo_len,
@@ -1445,23 +1803,27 @@ impl Document {
             return false;
         }
         let Some(g) = self.gesture.take() else { return false };
+        self.history_bytes -= g.bytes();
         let mut ok = true;
-        while self.undo.len() > g.floor {
-            let Some(step) = self.undo.pop() else { break };
-            ok &= self.apply_all(step).is_ok();
+        while self.undo_len() > g.floor {
+            let Some(step) = self.pop_undo() else { break };
+            ok &= self.apply_all(step.commands).is_ok();
         }
         for back in g.retracted.into_iter().rev() {
-            match self.apply_all(back) {
-                Ok(inverses) => self.undo.push(inverses),
+            match self.apply_all(back.commands) {
+                Ok(inverses) => self.push_undo(Step::new(inverses)),
                 Err(_) => ok = false,
             }
         }
         if let Some(redo) = g.saved_redo {
+            self.clear_redo();
+            self.history_bytes += redo.iter().map(|s| s.bytes).sum::<usize>();
             self.redo = redo;
         }
         self.clean_undo_len = g.clean_undo_len;
         self.repeat_sheet = g.repeat_sheet;
         self.repeat_sheet_group = g.repeat_sheet_group;
+        self.fit_budget();
         ok
     }
 
@@ -1474,16 +1836,22 @@ impl Document {
 
     fn commit_open_gesture(&mut self) {
         let Some(g) = self.gesture.take() else { return };
-        let made = self.undo.len().saturating_sub(g.floor);
+        self.history_bytes -= g.bytes();
+        let made = self.undo_len().saturating_sub(g.floor);
         if made < 2 {
+            self.fit_budget();
             return;
         }
-        let old_len = self.undo.len();
+        let old_len = self.undo_len();
+        let first = g.floor.saturating_sub(self.evicted).min(self.undo.len());
         // The inverses of the later steps run first.
-        let merged: Vec<Command> = self.undo.drain(g.floor..).rev().flatten().collect();
-        self.undo.push(merged);
+        let steps: Vec<Step> = self.undo.drain(first..).collect();
+        let bytes: usize = steps.iter().map(|s| s.bytes).sum();
+        self.history_bytes -= bytes;
+        let merged: Vec<Command> = steps.into_iter().rev().flat_map(|s| s.commands).collect();
+        self.push_undo(Step { commands: merged, bytes });
         self.clean_undo_len = match self.clean_undo_len {
-            Some(clean) if clean == old_len => Some(self.undo.len()),
+            Some(clean) if clean == old_len => Some(self.undo_len()),
             Some(clean) if clean > g.floor => None,
             other => other,
         };
@@ -1871,3 +2239,7 @@ mod tests {
         assert!(!doc.rollback_gesture(mark));
     }
 }
+
+#[cfg(test)]
+#[path = "tests/undo_budget.rs"]
+mod undo_budget_tests;

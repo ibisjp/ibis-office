@@ -98,13 +98,13 @@ fn ql3_a_large_input_is_cut_not_read() {
 fn ql8_failure_gives_a_card_not_a_crash() {
     let missing = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("no-such-file.tsv");
     let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("ql8.pdf");
-    assert_eq!(render_first_page_pdf(&missing, &out, Limits::default()), Status::Failed);
+    assert_eq!(render_pdf(&missing, &out, Limits::default(), 1), Status::Failed);
     let garbage = scratch("ql8.xps", 100);
-    assert_eq!(render_first_page_pdf(&garbage, &out, Limits::default()), Status::Unsupported, "no renderer registered");
+    assert_eq!(render_pdf(&garbage, &out, Limits::default(), 1), Status::Unsupported, "no renderer registered");
     assert_eq!(guarded(|| panic!("the drawing went wrong")), Status::Panicked);
     assert_eq!(guarded(|| Status::Ok), Status::Ok);
     // The C interface answers the same without crashing on a null or bad path.
-    let status = unsafe { ibis_quicklook::ibis_ql_render_first_page_pdf(std::ptr::null(), std::ptr::null(), 0, 0) };
+    let status = unsafe { ibis_quicklook::ibis_ql_render_pdf(std::ptr::null(), std::ptr::null(), 0, 0, 1) };
     assert_eq!(status, Status::Failed as i32);
     assert_eq!(ibis_quicklook::ibis_ql_memory_ok(1 << 20), 1);
 }

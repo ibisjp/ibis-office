@@ -16,13 +16,13 @@ This page, in order:
 
 The quickest way is `npm install @ibisjp/ibis-office` (see [Install from npm](#install-from-npm)). The same files are also attached to every release as an archive.
 
-Every release carries the browser version as an archive. The browser version of [v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11) is these three files:
+Every release carries the browser version as an archive. The browser version of [v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12) is these three files:
 
 | File | What it is |
 |---|---|
-| [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) | The browser version |
-| [`ibisOffice-0.8.11-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) | SHA-256 of the archive |
-| [`ibisOffice-0.8.11-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.files.sha256) | SHA-256 of each file inside the archive, by path |
+| [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) | The browser version |
+| [`ibisOffice-0.8.12-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) | SHA-256 of the archive |
+| [`ibisOffice-0.8.12-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.files.sha256) | SHA-256 of each file inside the archive, by path |
 
 The files of a version are at `https://github.com/ibisjp/ibis-office/releases/download/v<version>/<file>`. A release's files do not change once it is published.
 
@@ -75,10 +75,10 @@ The archive is the folder to serve, starting at its top:
 Put the unzipped folder anywhere your web server serves static files, and **serve it as it is** (do not rename or move files inside it). A folder per version is the simplest layout:
 
 ```text
-/ibisoffice/0.8.11/index.html
-/ibisoffice/0.8.11/main.js
-/ibisoffice/0.8.11/ibisoffice-host.js
-/ibisoffice/0.8.11/pkg/ibis_office_app_bg.wasm
+/ibisoffice/0.8.12/index.html
+/ibisoffice/0.8.12/main.js
+/ibisoffice/0.8.12/ibisoffice-host.js
+/ibisoffice/0.8.12/pkg/ibis_office_app_bg.wasm
 ...
 ```
 
@@ -108,15 +108,15 @@ If a transition sound or a font cannot be fetched, the editor goes on without it
 
 ### The smallest page that opens a document
 
-Your page puts the editor in an `iframe`, connects with `attachIframe` and gives the document to `load`. Here the page's server keeps files under `/api/files/42` (an example; any storage works) and the editor is served under `/ibisoffice/0.8.11/`:
+Your page puts the editor in an `iframe`, connects with `attachIframe` and gives the document to `load`. Here the page's server keeps files under `/api/files/42` (an example; any storage works) and the editor is served under `/ibisoffice/0.8.12/`:
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<iframe id="office" src="/ibisoffice/0.8.11/index.html?host=1"
+<iframe id="office" src="/ibisoffice/0.8.12/index.html?host=1"
         style="width:100%; height:100vh; border:0"></iframe>
 <script type="module">
-  import { attachIframe } from '/ibisoffice/0.8.11/ibisoffice-host.js';
+  import { attachIframe } from '/ibisoffice/0.8.12/ibisoffice-host.js';
 
   const handle = await attachIframe(document.getElementById('office'), {
     options: { locale: 'en', user: { name: 'Taro Yamada' }, ui: { closeButton: true, startWindow: false } },
@@ -208,9 +208,10 @@ Each one is optional and returns a `Promise`. A failure is `{ ok: false, reason,
 
 | Function | When ibisOffice calls it | Receives | Returns on success |
 |---|---|---|---|
-| `listFolder` | The file window (Open, Save as, export) shows a folder. `folderId: null` is the list of top folders. | `{ folderId, purpose: 'open' \| 'saveAs' \| 'export', include: { folders, files }, extensions?, cursor?, limit }` (`limit` is 200) | `{ folder, folders, files, nextCursor?, deferredCursor? }`, one page |
+| `listFolder` | The file window (Open, Save as, export) shows a folder. `folderId: null` is the list of top folders. | `{ folderId, purpose: 'open' \| 'saveAs' \| 'export' \| 'ai', include: { folders, files }, extensions?, cursor?, limit }` (`limit` is 200) | `{ folder, folders, files, nextCursor?, deferredCursor? }`, one page |
 | `checkSaveTarget` | Before Save as or export: whether the folder is writable and the name exists. Without it, ibisOffice reads the folder's remaining pages and compares names. | `{ folderId, name, purpose }` | `{ ok: true, canWrite, existing? }` |
 | `openFile` | A file was chosen in the file window. You open it and call `load`. | `{ fileId }` | `{ ok: true }` |
+| `readFile` | The AI Assistant's folder tools (`app_list_folder_files`, `app_get_folder_file`) read a file of the folder of the open document (`load`'s `folderId`; listed with `listFolder` and `purpose: 'ai'`). Only read: do not replace the open document, move a lock or add it to the recent files. Refuse a file over `maxBytes` (4 MiB) with `tooLarge` without sending it; judge the user's read permission (`noPermission`). Waited for 30 s. What is read is not kept, and the AI is told only the paths from the document's folder and the text (no id, folder name or person). Without it (or `listFolder`, or `folderId`) the folder tools say the folder cannot be read. | `{ fileId, maxBytes, purpose: 'ai' }` | `{ ok: true, bytes: ArrayBuffer }` |
 | `saveFile` | Save (also auto: `trigger` is `'user'`, `'auto'` or `'close'`). | `{ bytes, baseVersion, trigger }` | `{ ok: true, version }` |
 | `saveFileAs` | Save as, export, make a copy. For `'saveAs'` the document is tied to the new file; for `'export'` and `'copy'` it is not. | `{ kind: 'saveAs' \| 'export' \| 'copy', folderId, name, bytes, overwriteFileId? }` | `{ ok: true, file: { id, name }, version }` |
 | `renameFile` | The file name's menu: rename (the extension does not change). | `{ name, baseVersion }` | `{ ok: true, name, version }` |
@@ -235,6 +236,9 @@ The shapes of folders and files in `listFolder` (`HostFolder`, `HostFileEntry`, 
 | `documentChanged` | The document was replaced. | `source` (`'local'`, `'host'` or `'new'`) |
 | `saved` | A save finished (your `saveFile` returned `ok`). | `trigger` (`'user'`, `'auto'` or `'close'`) |
 | `openFailed` | A document you gave could not be opened. | `name` (the name it was given), `error` (the reason) |
+| `rendered` | The document's first view is drawn (a workbook's first sheet). | `name`, `kind` |
+| `loadProgress` | Part of the document is read. | `name`, `done`, `total`, `unit` (`'sheet'`) |
+| `loadCompleted` | All of the document is read. | `name` |
 | `closeRequested` | The Close button was pressed (after the question about unsaved changes). Close your view. | |
 | `download` | The Download button was pressed. | `name`, `bytes` (the document as it is now, in its own format) |
 | `error` | The editor could not start or load. | `message` |
@@ -296,7 +300,18 @@ window.addEventListener('ibisoffice:download', (e) => {
 window.addEventListener('ibisoffice:open-failed', (e) => {
   const { name, error } = e.detail; // the document you gave `run()` could not be opened: its name and the reason
 });
+window.addEventListener('ibisoffice:rendered', (e) => {
+  const { name, kind } = e.detail; // the document's first view is drawn (a workbook's first sheet)
+});
+window.addEventListener('ibisoffice:load-progress', (e) => {
+  const { name, done, total, unit } = e.detail; // `done` of `total` parts are read (unit: 'sheet')
+});
+window.addEventListener('ibisoffice:load-completed', (e) => {
+  const { name } = e.detail; // all of the document is read
+});
 ```
+
+`rendered` and `load-completed` are sent once for each document that opens (in this order; `load-progress` comes between them), whether `run()` was given it or the user opened it. A large workbook may be drawn before all of it is read.
 
 `open-failed` is sent once for each document that could not be read (listen before the page starts to catch the first one). It needs no `unsafe-eval` in the Content-Security-Policy: the page uses only `'wasm-unsafe-eval'`.
 
@@ -314,6 +329,9 @@ window.addEventListener('message', (e) => {
   if (m.type === 'close') { /* … */ }
   if (m.type === 'download') { /* m.name: string, m.bytes: ArrayBuffer */ }
   if (m.type === 'open-failed') { /* m.name: string, m.error: string */ }
+  if (m.type === 'rendered') { /* m.name, m.kind */ }
+  if (m.type === 'load-progress') { /* m.name, m.done, m.total, m.unit */ }
+  if (m.type === 'load-completed') { /* m.name */ }
 });
 ```
 

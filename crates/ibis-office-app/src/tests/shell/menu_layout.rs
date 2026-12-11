@@ -43,6 +43,11 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
+/// Not fixed yet: 1105 commands the screens push in a menu are on no line of the bar (2026-12-06; where each goes is for the commander and the user).
+pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
+    vec![("shell::menu_layout_pushed_items_are_in_the_bar", pushed_items_are_in_the_bar as fn())]
+}
+
 const FILES: [(&str, &str); 3] = [
     ("docx", "test/editing/docx-report.docx"),
     ("xlsx", "test/editing/xlsx-compatibility-v1.xlsx"),
@@ -138,6 +143,22 @@ fn no_empty_submenu() {
         });
         assert!(found.is_empty(), "{name}: empty submenus in the bar: {found:?}");
     }
+}
+
+/// What a screen pushes in a menu (`toolbar.rs`'s `menus.items_mut(MenuId::Format).push(..)` and the like) is on a line of the menu bar: the layout of a
+/// static menu, of a context menu, of the Draw button or a sidebar (the document's 表示 and 書式 lost what was pushed: the commander, 2026-12-04, the user,
+/// 12-06). Only the Home toolbar's commands are hidden on purpose.
+fn pushed_items_are_in_the_bar() {
+    let mut lost = Vec::new();
+    for (name, file) in FILES {
+        let mut s = Scenario::open(file);
+        let missing = s.with(|e, _| e.pushed_commands_not_in_the_bar());
+        lost.extend(missing.into_iter().map(|(menu, id)| format!("{name} {menu:?}: {id}")));
+        drop(s);
+    }
+    assert!(lost.is_empty(), "{} commands pushed in a menu are on no line of the menu bar:
+{}", lost.len(), lost.join("
+"));
 }
 
 /// Every command of the open document is in the bar or `menu_hidden`; the hidden ones that can run are found by the menu search.

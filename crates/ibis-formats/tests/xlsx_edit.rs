@@ -10398,7 +10398,7 @@ fn test_sheet_shape_fill_line_shadow_roundtrip() {
     let mut changed = auto.clone();
     changed.fill = Fill::Solid(Color::opaque(Rgb(0xFF0000)));
     changed.stroke = Some(Stroke::solid(Color::opaque(Rgb(0x00B050)), 25_400).with_dash(LineDash::Dash));
-    changed.shadow = Some(Shadow::simple(Color { rgb: Rgb(0), alpha: 102, theme: None }, 50_800, 38_100, 2_700_000));
+    changed.shadow = Some(Shadow::simple(Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None }, 50_800, 38_100, 2_700_000));
     d.execute(vec![Command::SetShapeKind { slide: s0, shape: id, kind: Box::new(ShapeKind::Auto(changed.clone())) }]).unwrap();
     let saved = opened.source.save(d.presentation(), ibis_formats::SaveOptions::default()).unwrap();
 

@@ -371,11 +371,11 @@ impl BaseEditor {
     }
 
     /// 資料文献の管理パネルを閉じる
-    pub(crate) fn close_source_manager_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_source_manager_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.source_manager = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// マスターから現在の文書へコピー (<- コピー)
@@ -774,10 +774,7 @@ impl BaseEditor {
 
             // タグ
             form = form.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.source-manager.form.tag").to_string()))
-                    .child(crate::shell::chrome::text_field(&tag_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.source-manager.form.tag"), crate::shell::chrome::text_field(&tag_in).full_width()),
             );
 
             // 文献の種類切替ボタン
@@ -801,50 +798,32 @@ impl BaseEditor {
 
             // 著者
             form = form.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.source-manager.form.author").to_string()))
-                    .child(crate::shell::chrome::text_field(&auth_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.source-manager.form.author"), crate::shell::chrome::text_field(&auth_in).full_width()),
             );
 
             // タイトル
             form = form.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.source-manager.form.title").to_string()))
-                    .child(crate::shell::chrome::text_field(&title_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.source-manager.form.title"), crate::shell::chrome::text_field(&title_in).full_width()),
             );
 
             // 年
             form = form.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.source-manager.form.year").to_string()))
-                    .child(crate::shell::chrome::text_field(&yr_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.source-manager.form.year"), crate::shell::chrome::text_field(&yr_in).full_width()),
             );
 
             // 発行元
             form = form.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.source-manager.form.publisher").to_string()))
-                    .child(crate::shell::chrome::text_field(&pub_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.source-manager.form.publisher"), crate::shell::chrome::text_field(&pub_in).full_width()),
             );
 
             // 都市
             form = form.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.source-manager.form.city").to_string()))
-                    .child(crate::shell::chrome::text_field(&city_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.source-manager.form.city"), crate::shell::chrome::text_field(&city_in).full_width()),
             );
 
             // URL
             form = form.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.source-manager.form.url").to_string()))
-                    .child(crate::shell::chrome::text_field(&url_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.source-manager.form.url"), crate::shell::chrome::text_field(&url_in).full_width()),
             );
 
             // フォームアクション

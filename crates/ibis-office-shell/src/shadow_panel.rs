@@ -94,11 +94,11 @@ impl BaseEditor {
     }
 
     pub fn close_shadow_panel(&mut self, window:&mut Window,cx:&mut Context<Self>) {
-        if self.uses_shape_edit() {self.shape_edit.shadow_panel=None;}self.focus_handle.focus(window,cx);cx.notify();
+        if self.uses_shape_edit() {self.shape_edit.shadow_panel=None;}self.close_dialog(window,cx);
     }
 
     pub fn shadow_panel(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
-        let p=self.shape_edit.shadow_panel.as_ref()?;let fields=p.fields.clone();let error=p.error.clone();let title=crate::i18n::format("_pptx.outer-shadow-count-shapes", &[("count", &p.targets.len())]);
+        let p=self.shape_edit.shadow_panel.as_ref()?;let fields=p.fields.clone();let error=p.error.clone();let title=crate::i18n::plural("_pptx.outer-shadow-count-shapes", Some(p.targets.len() as u64), &[("count", &p.targets.len())]);
         let mut body=v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         use crate::glow_panel::{effect_field,pt_spec};
         let t=crate::i18n::text;let alpha=p.alpha.clone();

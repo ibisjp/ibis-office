@@ -393,7 +393,7 @@ impl BaseEditor {
     }
 
     /// ソルバーの解を保持 (`keep`) or 元の値に戻す; the model is saved either way.
-    pub(crate) fn solver_finish(&mut self, keep: bool, cx: &mut Context<Self>) {
+    pub(crate) fn solver_finish(&mut self, keep: bool, window: &mut Window, cx: &mut Context<Self>) {
         if self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return;
         }
@@ -430,7 +430,7 @@ impl BaseEditor {
         }
         self.wb_mut().panels.solver = None;
         self.sync_shape_formulas(cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// The text beside and above a cell, as Excel names it in a report.
@@ -743,7 +743,8 @@ impl BaseEditor {
             crate::shell::chrome::radio_group_row("", vec![(radio("goal-max", p.goal == GoalKind::Max, "xlsx.solver.goal-max", GoalKind::Max)).into_any_element(), (radio("goal-min", p.goal == GoalKind::Min, "xlsx.solver.goal-min", GoalKind::Min)).into_any_element(), (radio("goal-value", p.goal == GoalKind::Value, "xlsx.solver.goal-value", GoalKind::Value)).into_any_element()]),
         );
         if p.goal == GoalKind::Value {
-            body = body.child(mark("goal-number", crate::shell::chrome::text_field(&p.goal_value).full_width().into_any_element()));
+            // The radio above (指定値) is its label: a row with no label of its own.
+            body = body.child(crate::shell::chrome::control_row(SharedString::default(), mark("goal-number", crate::shell::chrome::text_field(&p.goal_value).full_width().into_any_element())));
         }
         body = body
             .child(
@@ -823,7 +824,7 @@ impl BaseEditor {
                 Some(spec) => field.spinner(format!("solver-{id}"), spec, cx, |_, _, _, _| {}),
                 None => field,
             };
-            body = body.child(caption(caption_id)).child(mark(id, field.into_any_element()));
+            body = body.child(crate::shell::chrome::control_row(text(caption_id), mark(id, field.into_any_element())));
         }
         if !p.message.is_empty() {
             body = body.children(crate::shell::chrome::panel_message(&p.message));
@@ -875,8 +876,8 @@ impl BaseEditor {
                 .into_any_element(),
             ));
             panel_fixed_actions = panel_fixed_actions.actions((crate::shell::chrome::action_bar()
-                    .action(mark_action("keep", crate::shell::chrome::ActionDefinition::new("solver-keep", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("xlsx.solver.keep")).on_click(cx.listener(|this, _, _, cx| this.solver_finish(true, cx)))))
-                    .action(mark_action("restore", crate::shell::chrome::ActionDefinition::new("solver-restore", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("xlsx.solver.restore")).on_click(cx.listener(|this, _, _, cx| this.solver_finish(false, cx)))))).into_definitions());
+                    .action(mark_action("keep", crate::shell::chrome::ActionDefinition::new("solver-keep", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("xlsx.solver.keep")).on_click(cx.listener(|this, _, window, cx| this.solver_finish(true, window, cx)))))
+                    .action(mark_action("restore", crate::shell::chrome::ActionDefinition::new("solver-restore", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("xlsx.solver.restore")).on_click(cx.listener(|this, _, window, cx| this.solver_finish(false, window, cx)))))).into_definitions());
         } else {
             panel_fixed_actions = panel_fixed_actions.actions((crate::shell::chrome::action_bar()
                     .action(mark_action("solve", crate::shell::chrome::ActionDefinition::new("solver-solve", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("xlsx.solver.solve")).on_click(cx.listener(|this, _, _, cx| this.solver_solve(cx)))))

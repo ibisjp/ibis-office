@@ -89,6 +89,7 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
     let FlowDocument {
         // Compared: what the file holds.
         page,
+        page_revision,
         header,
         footer,
         body,
@@ -162,6 +163,7 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
         theme_fonts: _,
     } = a;
     *page == b.page
+        && *page_revision == b.page_revision
         && *header == b.header
         && *footer == b.footer
         && *body == b.body
@@ -224,14 +226,16 @@ struct SectView {
     format: Option<String>,
     chapter: Option<(u32, String)>,
     title_page: bool,
+    /// The page setup changed as a tracked change (`w:sectPrChange`, #396 S6).
+    revision: Option<ibis_doc_model::PageRevision>,
 }
 
 fn last_view(d: &FlowDocument) -> SectView {
-    SectView { page: d.page, restart: d.restart_numbering, format: d.page_number_format.clone(), chapter: d.page_chapter.clone(), title_page: d.title_page }
+    SectView { page: d.page, restart: d.restart_numbering, format: d.page_number_format.clone(), chapter: d.page_chapter.clone(), title_page: d.title_page, revision: d.page_revision.clone() }
 }
 
 fn section_view(s: &ibis_doc_model::SectionSetup) -> SectView {
-    SectView { page: s.page, restart: s.restart_numbering, format: s.page_number_format.clone(), chapter: s.page_chapter.clone(), title_page: s.title_page }
+    SectView { page: s.page, restart: s.restart_numbering, format: s.page_number_format.clone(), chapter: s.page_chapter.clone(), title_page: s.title_page, revision: s.page_revision.clone() }
 }
 
 /// The headers and footers sections have of their own: by the paragraph
@@ -259,6 +263,21 @@ fn own_parts(doc: &FlowDocument) -> Vec<((u32, PartKind), &[Block])> {
 }
 
 /// The prefixes of DrawingML as a new shape's XML writes them (`a:`).
+/// Takes `blip`'s effect `name` (the local name of one the writer writes) out and puts `colour`'s element of that name (if it has the effect) in, before the blip's `a:extLst`: the element as
+/// the one writer of the effects writes it (`blip_effects`).
+fn set_blip_effect(doc: &mut XmlDocument, blip: NodeId, name: &str, colour: &crate::save::blip_effects::PictureColour) {
+    if let Some(e) = doc.child(blip, name) {
+        doc.detach(e);
+    }
+    let Some(xml) = crate::save::blip_effects::element(&drawing_prefixes(), colour, name) else { return };
+    let wrapped = format!(r#"<x xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">{xml}</x>"#);
+    let Ok(parsed) = XmlDocument::parse(wrapped.as_bytes()) else { return };
+    let Some(element) = parsed.root_element().and_then(|r| parsed.children(r).iter().copied().find(|&n| parsed.is_element(n))) else { return };
+    let node = doc.import(&parsed, element);
+    let at = doc.children(blip).iter().position(|&n| doc.is_element(n) && doc.local_name(n) == "extLst").unwrap_or_else(|| doc.children(blip).len());
+    doc.insert(blip, at, node);
+}
+
 fn drawing_prefixes() -> crate::save::pptx_new::Prefixes {
     let dummy = XmlDocument::parse(br#"<a:x xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"/>"#).expect("a dummy element");
     let root = dummy.root_element().expect("the root");
@@ -288,7 +307,7 @@ fn text_effects_look(style: &ibis_doc_model::RunStyle) -> TextEffectsLook {
 fn w14_effects_xml(fx: &TextEffectsLook) -> String {
     let ns = format!(r#"xmlns:w14="{W14_NS}""#);
     let colour = |c: &ibis_doc_model::Color| {
-        let alpha = if c.alpha < 255 { format!(r#"<w14:alpha w14:val="{}"/>"#, c.alpha as i64 * 100_000 / 255) } else { String::new() };
+        let alpha = if !c.alpha.is_opaque() { format!(r#"<w14:alpha w14:val="{}"/>"#, c.alpha.ooxml()) } else { String::new() };
         format!(r#"<w14:srgbClr w14:val="{:06X}">{alpha}</w14:srgbClr>"#, c.rgb.0 & 0xffffff)
     };
     let mut out = String::new();
@@ -485,7 +504,7 @@ enum AtomKey {
     FileName(String, bool),
     PageRef(String, String, bool),
     Field(String, String, bool),
-    Ruby(String, String, u32, u32, ibis_doc_model::RubyAlign),
+    Ruby(String, String, u32, u32, ibis_doc_model::RubyAlign, Option<ibis_doc_model::RubyFonts>),
     NoteRef(bool, u32),
     NoteMark,
     CommentStart(u32),
@@ -537,7 +556,7 @@ fn atoms(p: &FlowParagraph) -> Vec<Atom<'_>> {
             FlowRunKind::PageRef { bookmark, shown } => out.push((AtomKey::PageRef(bookmark.clone(), shown.clone(), run.field_locked), f.0, f.1, f.2, f.3)),
             FlowRunKind::NoteRef { endnote, id } => out.push((AtomKey::NoteRef(*endnote, *id), f.0, f.1, f.2, f.3)),
             FlowRunKind::NoteMark => out.push((AtomKey::NoteMark, f.0, f.1, f.2, f.3)),
-            FlowRunKind::Ruby { base, text, size, raise, align } => out.push((AtomKey::Ruby(base.clone(), text.clone(), *size, *raise, *align), f.0, f.1, f.2, f.3)),
+            FlowRunKind::Ruby { base, text, size, raise, align, font } => out.push((AtomKey::Ruby(base.clone(), text.clone(), *size, *raise, *align, font.clone()), f.0, f.1, f.2, f.3)),
             FlowRunKind::CommentStart(id) => out.push((AtomKey::CommentStart(*id), f.0, f.1, f.2, f.3)),
             FlowRunKind::CommentEnd(id) => out.push((AtomKey::CommentEnd(*id), f.0, f.1, f.2, f.3)),
             FlowRunKind::CommentRef(id) => out.push((AtomKey::CommentRef(*id), f.0, f.1, f.2, f.3)),
@@ -836,6 +855,16 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         let mut chart_rels: HashMap<u64, String> = HashMap::new();
         for (id, after) in new_chart_shapes.iter().filter(|(id, _)| !old_charts.iter().any(|(o, _)| o == id)) {
             let entry = new_charts.get(id).ok_or_else(|| unsupported("グラフの複製・貼り付け"))?;
+            if let Some(foreign) = &entry.foreign {
+                // A chart of another file (GitHub issue #367): its part copied from there, with the changes made to the copy since.
+                let chart_part = super::pptx_foreign::foreign_chart_part(package, foreign, "word")?;
+                if foreign.chart != **after {
+                    super::pptx_shapes::write_chart_changes(package, &chart_part, &foreign.chart, after, None)?;
+                }
+                let rel = package.add_relationship(&part, super::pptx_new_chart::REL_CHART, &super::pptx::relative(&part, &chart_part), false)?;
+                chart_rels.insert(id.0, rel);
+                continue;
+            }
             let (rel, chart_part) = super::pptx_new_chart::add_chart_part_at(package, &part, entry.kind, "word/charts/chart1.xml", "word/embeddings/Microsoft_Excel_Worksheet1.xlsx")?;
             if let Some(template) = &entry.template {
                 super::pptx_shapes::write_chart_changes(package, &chart_part, template, after, super::pptx_chart_data::matching(chart_data, *id, after))?;
@@ -853,7 +882,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         let pristine = package.xml(&part)?;
         let doc = package.xml_mut(&part)?;
         let root = doc.root_element();
-        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: if fresh { root } else { None }, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), old_shape_groups: &base.shape_groups, new_shape_groups: &cur.shape_groups, ids: ParaIds::default() };
+        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: if fresh { root } else { None }, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), old_shape_groups: &base.shape_groups, new_shape_groups: &cur.shape_groups, ids: ParaIds::default() };
         writer.resolve_nodes();
         writer.list(old, new)?;
         if body {
@@ -1023,7 +1052,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         let doc = package.xml_mut(&part)?;
         let root = doc.root_element().ok_or_else(|| unsupported("空の脚注のパーツ"))?;
         let element = if endnote { "endnote" } else { "footnote" };
-        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_notes, new_blocks: &new_notes, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_notes, new_blocks: &new_notes, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
         writer.resolve_nodes();
         let find = |w: &Writer, id: u32| {
             w.doc.elements(root).find(|&e| {
@@ -1105,7 +1134,7 @@ fn write_comments(package: &mut Package, map: &SourceMap, old: &[ibis_doc_model:
             doc.set_attr(root, "xmlns:w14", W14_NS);
         }
         let w14 = doc.lookup_prefix(root, W14_NS).unwrap_or_else(|| "w14".into());
-        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
         writer.resolve_nodes();
         let find = |w: &Writer, id: u32| w.doc.elements(root).find(|&e| w.doc.local_name(e) == "comment" && w.doc.attr_local(e, "id") == Some(id.to_string().as_str()));
         for c in old {
@@ -1263,9 +1292,8 @@ fn new_part(package: &mut Package, map: &SourceMap, footer: bool) -> Result<Stri
 
 /// The file's CMYK mode (ibisOffice's own) in `settings.xml`: `ibis:cmyk`, ignorable for Word (`save/pptx_cmyk.rs`).
 fn write_cmyk_setting(package: &mut Package, map: &SourceMap, mode: &ibis_doc_model::CmykMode) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     super::pptx_cmyk::write_cmyk_in_settings(doc, root, mode);
@@ -1274,9 +1302,8 @@ fn write_cmyk_setting(package: &mut Package, map: &SourceMap, mode: &ibis_doc_mo
 
 /// Set an on/off setting of `settings.xml` (`w:evenAndOddHeaders`).
 fn write_setting(package: &mut Package, map: &SourceMap, name: &str, on: bool) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     // In CT_Settings, evenAndOddHeaders comes after these.
@@ -1309,9 +1336,8 @@ fn write_setting(package: &mut Package, map: &SourceMap, name: &str, on: bool) -
 
 /// Set the zoom of `settings.xml`: `w:zoom` with `w:percent` (the element is among the first of the settings, after `w:view`).
 fn write_zoom(package: &mut Package, map: &SourceMap, percent: Option<u16>) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let Some(part) = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)) else { return Ok(()) };
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     let existing = doc.elements(root).find(|&c| doc.local_name(c) == "zoom");
@@ -1347,9 +1373,8 @@ fn write_zoom(package: &mut Package, map: &SourceMap, percent: Option<u16>) -> R
 
 /// Set a decimal number setting of `settings.xml` (`w:bookFoldPrintingSheets`).
 fn write_setting_decimal(package: &mut Package, map: &SourceMap, name: &str, val: Option<u32>) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     const BEFORE: &[&str] = &[
@@ -1416,9 +1441,8 @@ fn write_note_separator(package: &mut Package, map: &SourceMap, endnote: bool, k
 /// Set (`Some`) or take away (`None`) the kind of the mail merge's main document in `settings.xml`
 /// (`w:mailMerge/w:mainDocumentType`, ECMA-376 Part 1 §17.15.1.51, §17.15.1.52). The merge's other settings stay as they are.
 fn write_mail_merge_type(package: &mut Package, map: &SourceMap, kind: Option<&str>) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     // What comes before `mailMerge` in CT_Settings.
@@ -1465,9 +1489,8 @@ fn write_mail_merge_type(package: &mut Package, map: &SourceMap, kind: Option<&s
 /// Write or remove external data source field mappings in `settings.xml`
 /// (`w:mailMerge/w:odso/w:fieldMapData`, ECMA-376 Part 1 §17.14.15).
 fn write_mail_merge_field_map(package: &mut Package, map: &SourceMap, field_map: &[ibis_doc_model::merge::FieldMapData]) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     const BEFORE: &[&str] = &["writeProtection", "readOnlyRecommended", "view", "zoom", "removePersonalInformation", "removeDateAndTime", "doNotDisplayPageBoundaries", "displayBackgroundShape", "printPostScriptOverText", "printFractionalCharacterWidth", "printFormsData", "embedTrueTypeFonts", "embedSystemFonts", "saveSubsetFonts", "saveFormsData", "mirrorMargins", "alignBordersAndEdges", "bordersDoNotSurroundHeader", "bordersDoNotSurroundFooter", "gutterAtTop", "hideSpellingErrors", "hideGrammaticalErrors", "activeWritingStyle", "proofState", "formsDesign", "attachedTemplate", "linkStyles", "stylePaneFormatFilter", "stylePaneSortMethod", "documentType"];
@@ -1524,9 +1547,8 @@ fn write_mail_merge_field_map(package: &mut Package, map: &SourceMap, field_map:
 /// Set (`Some`) or take away (`None`) the Japanese list of characters a line may not start (`noLineBreaksBefore`) or end
 /// (`noLineBreaksAfter`) with in `settings.xml` (ECMA-376 Part 1 §17.15.1.58, §17.15.1.57).
 fn write_kinsoku_setting(package: &mut Package, map: &SourceMap, name: &str, list: Option<&str>) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     // What comes before them in CT_Settings.
@@ -1555,9 +1577,8 @@ fn write_kinsoku_setting(package: &mut Package, map: &SourceMap, name: &str, lis
 
 /// Write or remove `w:themeFontLang` in `settings.xml` (ECMA-376 Part 1 §17.15.1.88, DOCX-JA-019).
 fn write_theme_font_lang(package: &mut Package, map: &SourceMap, theme_lang: &Option<ibis_doc_model::ThemeFontLang>) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     const BEFORE: &[&str] = &[
@@ -1609,9 +1630,8 @@ fn write_theme_font_lang(package: &mut Package, map: &SourceMap, theme_lang: &Op
 
 /// Set the document view mode (`w:view`) in `settings.xml` (ECMA-376 Part 1 §17.15.1.92).
 fn write_view_setting(package: &mut Package, map: &SourceMap, mode: ibis_doc_model::DocumentViewMode) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     const BEFORE: &[&str] = &["writeProtection", "readOnlyRecommended"];
@@ -1641,9 +1661,8 @@ fn write_document_protection(
     protection: ibis_doc_model::DocumentProtection,
     formatting_protection: bool,
 ) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     const BEFORE: &[&str] = &["writeProtection", "readOnlyRecommended", "view", "zoom", "removePersonalInformation", "removeDateAndTime", "doNotDisplayPageBoundaries", "displayBackgroundShape", "printPostScriptOverText", "printFractionalCharacterWidth", "printFormsData", "embedTrueTypeFonts", "embedSystemFonts", "saveSubsetFonts", "saveFormsData", "mirrorMargins", "alignBordersAndEdges", "bordersDoNotSurroundHeader", "bordersDoNotSurroundFooter", "gutterAtTop", "hideSpellingErrors", "hideGrammaticalErrors", "activeWritingStyle", "proofState", "formsDesign", "attachedTemplate", "linkStyles", "stylePaneFormatFilter", "stylePaneSortMethod", "documentType", "mailMerge", "revisionView", "trackRevisions", "doNotTrackMoves", "doNotTrackFormatting"];
@@ -1684,13 +1703,29 @@ fn write_document_protection(
     Ok(())
 }
 
+/// The settings part of the document whose main part is `main` (`word/settings.xml`), made when the file has none, so that a setting written to it is kept
+/// (K0211: a `w:docVar`, the zoom... written to a file Word did not write, such as #54's, were dropped or refused). It is made empty: a `w:settings` with no
+/// child means what no part means, every setting's default being its absence (ECMA-376 Part 1 §17.15.1). Its relationship from the main part and its content
+/// type are added with it. Every writer of a setting takes the part here.
+fn settings_part(package: &mut Package, main: &str) -> Result<String, Error> {
+    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
+    if let Some(part) = package.relationships(main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(main)) {
+        return Ok(part);
+    }
+    let dir = main.rsplit_once('/').map_or("", |(dir, _)| dir);
+    let name = (1..).map(|n| if n == 1 { "settings.xml".to_string() } else { format!("settings{n}.xml") }).find(|name| !package.contains(&if dir.is_empty() { name.clone() } else { format!("{dir}/{name}") })).expect("an unused name");
+    let part = if dir.is_empty() { name.clone() } else { format!("{dir}/{name}") };
+    package.set_bytes(&part, br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>"#.to_vec());
+    package.set_override(&part, "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml")?;
+    package.add_relationship(main, SETTINGS_REL, &name, false)?;
+    Ok(part)
+}
+
 /// Write document variables (`w:docVars` / `w:docVar`) to `settings.xml` (ECMA-376 Part 1 §17.15.1.30-31).
 fn write_doc_variables(package: &mut Package, map: &SourceMap, vars: &std::collections::BTreeMap<String, String>) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let Some(part) = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)) else {
-        return Ok(());
-    };
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let Some(root) = doc.root_element() else {
         return Ok(());
@@ -1772,9 +1807,8 @@ fn write_image_quality_settings(
     default_dpi: Option<u32>,
     discard_crop: bool,
 ) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
 
@@ -1812,9 +1846,8 @@ fn write_image_quality_settings(
 
 /// Write auto-recover save frequency (`w:saveFrequency`) to `settings.xml` (DOCX-OPTIONS-012, ECMA-376 Part 1 §17.15.1.72).
 fn write_save_frequency(package: &mut Package, map: &SourceMap, frequency: Option<u32>) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
 
@@ -1845,11 +1878,10 @@ fn write_save_frequency(package: &mut Package, map: &SourceMap, frequency: Optio
 
 /// Write attached template (`w:attachedTemplate`) to `settings.xml` and its relationship in `settings.xml.rels` (ECMA-376 Part 1 §17.15.1.13, DOCX-STYLE-017, DOCX-FILE-009).
 fn write_attached_template(package: &mut Package, map: &SourceMap, attached_template: Option<&str>) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     const ATTACHED_TEMPLATE_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/attachedTemplate";
     const R_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
 
     // 1. settings.xml から既存の attachedTemplate の有無と r:id を調べる
     let existing_rid = {
@@ -1932,9 +1964,8 @@ fn write_compatibility(
     use_fe_layout: bool,
     do_not_expand_shift_return: bool,
 ) -> Result<(), Error> {
-    const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("settings.xml の無い文書の設定の変更"))?;
+    let part = settings_part(package, &main)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
     const BEFORE: &[&str] = &[
@@ -2040,6 +2071,9 @@ struct Writer<'a> {
     shape_nodes: HashMap<u64, NodeId>,
     /// The old shapes of those, by shape id (to see what was changed).
     shape_olds: HashMap<u64, Box<Shape>>,
+    /// The paragraph's pictures changed in place (made bigger, turned…): the old element of each, by the new atom's index. Its own element is written
+    /// again (a `w:object` stays an OLE object, #402), not the first picture of the file with the same media.
+    picture_twins: HashMap<usize, NodeId>,
     /// The group hierarchies (`wpg:wgp`) in the baseline and current documents.
     old_shape_groups: &'a [ibis_doc_model::ShapeGroup],
     new_shape_groups: &'a [ibis_doc_model::ShapeGroup],
@@ -2193,6 +2227,13 @@ const RPR_ORDER: &[&str] = &[
 ];
 
 /// CT_PPr's children in order.
+/// Copies of a table's properties as they were read, for its formatting change (`table_format_sources`, #396 S4).
+struct TableSources {
+    table: Option<NodeId>,
+    grid: Option<NodeId>,
+    rows: Vec<(Option<NodeId>, Vec<Option<NodeId>>)>,
+}
+
 const TC_PR_ORDER: &[&str] = &["cnfStyle", "tcW", "gridSpan", "hMerge", "vMerge", "tcBorders", "shd", "noWrap", "tcMar", "textDirection", "tcFitText", "vAlign", "hideMark", "headers", "cellIns", "cellDel", "cellMerge", "tcPrChange"];
 
 const PPR_ORDER: &[&str] = &[
@@ -2834,8 +2875,11 @@ impl Writer<'_> {
     /// Write what differs between two settings of a section into its
     /// `w:sectPr`: the paper, the margins, the page numbers and the first
     /// page's own header.
+    // limit-ok: it calls itself once, for the setup before a tracked change, whose own change is the same as the old one's (not written)
     fn write_sect(&mut self, sect: NodeId, old: &SectView, new: &SectView) -> Result<(), Error> {
         const SECT_ORDER: &[&str] = &["headerReference", "footerReference", "footnotePr", "endnotePr", "type", "pgSz", "pgMar", "paperSrc", "pgBorders", "lnNumType", "pgNumType", "cols", "formProt", "vAlign", "noEndnote", "titlePg", "textDirection", "bidi", "rtlGutter", "docGrid", "printerSettings", "sectPrChange"];
+        // The section as it was, for the page setup before a tracked change (#396 S6).
+        let was = (old.revision != new.revision && new.revision.is_some()).then(|| self.doc.deep_clone(sect));
         let (a, b) = (&old.page, &new.page);
         // (見開きページ and とじしろの位置 are the settings', written apart.)
         let same_rest = ibis_doc_model::PageSetup { size: a.size, top: a.top, right: a.right, bottom: a.bottom, left: a.left, header: a.header, footer: a.footer, first_page: a.first_page, gutter: a.gutter, v_align: a.v_align, mirror_margins: a.mirror_margins, gutter_at_top: a.gutter_at_top, multiple_pages: a.multiple_pages, book_fold_sheets: a.book_fold_sheets, footnotes: a.footnotes, endnotes: a.endnotes, direction: a.direction, line_numbers: a.line_numbers, columns: a.columns, borders: a.borders, borders_from_text: a.borders_from_text, line_pitch: a.line_pitch, char_space: a.char_space, doc_grid_type: a.doc_grid_type, drawing_grid: a.drawing_grid, ..*b } == *a;
@@ -3119,6 +3163,28 @@ impl Writer<'_> {
                 }
             }
         }
+        if old.revision != new.revision {
+            self.remove_child(sect, "sectPrChange");
+            if let (Some(r), Some(inner)) = (&new.revision, was) {
+                // The setup before written over the section as it was, its own change and headers left out.
+                for name in ["headerReference", "footerReference", "sectPrChange"] {
+                    self.remove_child(inner, name);
+                }
+                let before = SectView { page: r.before, revision: old.revision.clone(), ..old.clone() };
+                self.write_sect(inner, old, &before)?;
+                // The orientation before said outright, as Word writes it: a `w:pgSz` without it keeps the landscape when Word rejects the
+                // change (Word 16.0.20625: the size went back, the orientation stayed).
+                let orient = if r.before.size.width > r.before.size.height { "landscape" } else { "portrait" };
+                let size = self.ensure(inner, "pgSz", SECT_ORDER);
+                self.doc.set_attr(size, "w:orient", orient);
+                let change = self.ensure(sect, "sectPrChange", SECT_ORDER);
+                let id = self.next_revision_id();
+                self.doc.set_attr(change, "w:id", &id.to_string());
+                self.doc.set_attr(change, "w:author", &r.author);
+                self.doc.set_attr(change, "w:date", &r.date);
+                self.doc.insert(change, 0, inner);
+            }
+        }
         Ok(())
     }
 
@@ -3148,9 +3214,141 @@ impl Writer<'_> {
     /// of their neighbours') and removed, the grid, the cells' properties,
     /// and their contents.
     fn table(&mut self, node: NodeId, was: &FlowTable, t: &FlowTable) -> Result<(), Error> {
+        // The table's borders (K0151's 線種と網かけ, 表): the edges that changed are written in its own `w:tblBorders` (Word writes
+        // the table's, over its style's: `val="nil"` or `none` for no line).
+        // (The formatting before, for a recorded change, is read first: the borders written now are the change.)
+        let sources = (was.format_revision != t.format_revision && t.format_revision.is_some()).then(|| self.table_format_sources(node));
         if was.borders != t.borders {
-            return Err(unsupported("表全体の書式の変更"));
+            self.table_borders(node, was, t);
         }
+        self.table_props(node, was, t);
+        let source = self.map.tables.get(&t.id).ok_or_else(|| unsupported("元の場所が分からない表の変更"))?;
+        let pristine_tbl = self.pristine.by_path(&source.path).ok_or_else(|| unsupported("表の変更"))?;
+        let pristine_rows = Self::rows_of(self.pristine, pristine_tbl);
+        let rows = Self::rows_of(self.doc, node);
+        if rows.len() != was.rows.len() || rows.iter().zip(&was.rows).any(|((_, c), r)| c.len() != r.cells.len()) {
+            return Err(unsupported("読み込みと形の合わない表の変更"));
+        }
+        if was.columns != t.columns {
+            self.grid(node, &t.columns);
+            // A column added (Word's Columns.Add): the table's width is its columns' (K0158 D6).
+            if let Some(ibis_doc_model::PreferredWidth::Fixed(_)) = t.autofit.as_ref().map(|f| f.width)
+                && was.autofit.as_ref().map(|f| f.width) != t.autofit.as_ref().map(|f| f.width)
+                && let Some(pr) = self.doc.child(node, "tblPr")
+            {
+                const TBL_PR_ORDER: &[&str] = &["tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize", "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd", "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption", "tblDescription", "tblPrChange"];
+                let width = self.ensure(pr, "tblW", TBL_PR_ORDER);
+                Self::set_table_width(&mut self.doc, width, t);
+            }
+            // A fixed table's width in twips (`w:tblW`) stretches or shrinks the columns when the file is read (#178): the columns' new
+            // total is its width, or the columns read back at the old one.
+            if t.autofit.is_none()
+                && let Some(width) = self.doc.child(node, "tblPr").and_then(|pr| self.doc.child(pr, "tblW"))
+                && matches!(self.doc.attr(width, "w:type"), None | Some("dxa"))
+                && self.doc.attr(width, "w:w").and_then(|v| v.parse::<i64>().ok()).is_some_and(|w| w > 0)
+            {
+                let total: i64 = t.columns.iter().sum();
+                self.doc.set_attr(width, "w:w", &(total / 635).to_string());
+            }
+        }
+        let old_rows: HashMap<u32, usize> = was.rows.iter().enumerate().map(|(i, r)| (r.id, i)).collect();
+        let new_rows: HashSet<u32> = t.rows.iter().map(|r| r.id).collect();
+        for (i, r) in was.rows.iter().enumerate() {
+            if !new_rows.contains(&r.id) {
+                self.doc.detach(rows[i].0);
+            }
+        }
+        let kept: Vec<usize> = t.rows.iter().filter_map(|r| old_rows.get(&r.id).copied()).collect();
+        if kept.windows(2).any(|w| w[0] >= w[1]) {
+            return Err(unsupported("表の行の並べ替え"));
+        }
+        let mut previous: Option<NodeId> = None;
+        for (i, row) in t.rows.iter().enumerate() {
+            let tr = match old_rows.get(&row.id) {
+                Some(&r) => {
+                    self.row_cells(rows[r].0, &was.rows[r], row, was, t, &rows[r].1, &pristine_rows[r].1)?;
+                    self.row_props(rows[r].0, &was.rows[r], row);
+                    rows[r].0
+                }
+                None => {
+                    // A copy of the nearest old row, its cells written over.
+                    let template = t.rows[..i].iter().rev().chain(t.rows[i + 1..].iter()).find_map(|r| old_rows.get(&r.id).copied());
+                    let Some(template) = template else { return Err(unsupported("行をすべて置き換える表の変更")) };
+                    let tr = self.doc.import(self.pristine, pristine_rows[template].0);
+                    self.renew_para_ids(tr);
+                    for attr in ["w14:paraId", "w14:textId"] {
+                        self.doc.remove_attr(tr, attr);
+                    }
+                    match previous {
+                        Some(prev) => self.doc.insert_after(prev, tr),
+                        None => {
+                            let first = rows.iter().find(|(n, _)| self.doc.parent(*n).is_some()).map(|(n, _)| *n).ok_or_else(|| unsupported("表の行の追加"))?;
+                            self.doc.insert_before(first, tr);
+                        }
+                    }
+                    let clone_cells = Self::rows_of(self.doc, node).into_iter().find(|(n, _)| *n == tr).map(|(_, c)| c).unwrap_or_default();
+                    let template_row = &was.rows[template];
+                    for (j, cell) in row.cells.iter().enumerate() {
+                        let k = j.min(template_row.cells.len() - 1);
+                        let tc = match clone_cells.get(j) {
+                            Some(&tc) => tc,
+                            None => {
+                                let last = *clone_cells.last().ok_or_else(|| unsupported("表の行の追加"))?;
+                                let tc = self.doc.deep_clone(last);
+                                self.renew_para_ids(tc);
+                                self.doc.insert_after(last, tc);
+                                tc
+                            }
+                        };
+                        self.new_cell(tc, &template_row.cells[k], was, cell, t, &pristine_rows[template].1[k])?;
+                    }
+                    for &extra in clone_cells.iter().skip(row.cells.len()) {
+                        self.doc.detach(extra);
+                    }
+                    self.row_props(tr, template_row, row);
+                    tr
+                }
+            };
+            previous = Some(tr);
+        }
+        if was.format_revision != t.format_revision {
+            self.table_format_change(node, was, t, sources)?;
+        }
+        Ok(())
+    }
+
+    /// The table's own properties (`w:tblPr`) from `was`'s: its alignment, indent, style and its options, cell spacing, floating.
+    /// The edges of `t.borders` that differ from `was`'s, in the table's own `w:tblBorders` (model order: top, right, bottom, left,
+    /// inside horizontal, inside vertical).
+    fn table_borders(&mut self, node: NodeId, was: &FlowTable, t: &FlowTable) {
+        const TBL_PR_ORDER: &[&str] = &["tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize", "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd", "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption", "tblDescription", "tblPrChange"];
+        const EDGES: &[&str] = &["top", "start", "left", "bottom", "end", "right", "insideH", "insideV"];
+        let pr = match self.doc.child(node, "tblPr") {
+            Some(p) => p,
+            None => self.doc.insert_element(node, 0, &self.w("tblPr")),
+        };
+        let borders = self.ensure(pr, "tblBorders", TBL_PR_ORDER);
+        for (i, name) in ["top", "right", "bottom", "left", "insideH", "insideV"].into_iter().enumerate() {
+            if was.borders[i] != t.borders[i] {
+                // (A file may name the sides start and end: the edge is written once, under its left-to-right name.)
+                if let Some(other) = ["", "end", "", "start", "", ""].get(i).filter(|n| !n.is_empty()) {
+                    self.remove_child(borders, other);
+                }
+                // No line where nothing (neither the table nor its style) gave one: nothing is written, as Word writes it (its COM reads a
+                // `w:val="nil"` there as an undefined edge of each cell, K0151 T23).
+                if was.borders[i].is_none() && t.borders[i] == Some(None) {
+                    self.remove_child(borders, name);
+                    continue;
+                }
+                self.border_property(borders, name, t.borders[i], EDGES);
+            }
+        }
+        if self.doc.elements(borders).next().is_none() {
+            self.remove_child(pr, "tblBorders");
+        }
+    }
+
+    fn table_props(&mut self, node: NodeId, was: &FlowTable, t: &FlowTable) {
         const TBL_PR_ORDER: &[&str] = &["tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize", "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd", "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption", "tblDescription", "tblPrChange"];
         if was.align != t.align {
             let pr = match self.doc.child(node, "tblPr") {
@@ -3180,26 +3378,6 @@ impl Writer<'_> {
                 self.doc.detach(e);
             }
         }
-        let source = self.map.tables.get(&t.id).ok_or_else(|| unsupported("元の場所が分からない表の変更"))?;
-        let pristine_tbl = self.pristine.by_path(&source.path).ok_or_else(|| unsupported("表の変更"))?;
-        let pristine_rows = Self::rows_of(self.pristine, pristine_tbl);
-        let rows = Self::rows_of(self.doc, node);
-        if rows.len() != was.rows.len() || rows.iter().zip(&was.rows).any(|((_, c), r)| c.len() != r.cells.len()) {
-            return Err(unsupported("読み込みと形の合わない表の変更"));
-        }
-        if was.columns != t.columns {
-            self.grid(node, &t.columns);
-            // A fixed table's width in twips (`w:tblW`) stretches or shrinks the columns when the file is read (#178): the columns' new
-            // total is its width, or the columns read back at the old one.
-            if t.autofit.is_none()
-                && let Some(width) = self.doc.child(node, "tblPr").and_then(|pr| self.doc.child(pr, "tblW"))
-                && matches!(self.doc.attr(width, "w:type"), None | Some("dxa"))
-                && self.doc.attr(width, "w:w").and_then(|v| v.parse::<i64>().ok()).is_some_and(|w| w > 0)
-            {
-                let total: i64 = t.columns.iter().sum();
-                self.doc.set_attr(width, "w:w", &(total / 635).to_string());
-            }
-        }
         // 表スタイル (w:tblStyle)
         let was_style_id = was.style.as_ref().map(|s| s.id.as_str());
         let new_style_id = t.style.as_ref().map(|s| s.id.as_str());
@@ -3217,9 +3395,9 @@ impl Writer<'_> {
         }
         // 表スタイルのオプション (w:tblLook): its attributes and the bits
         // of w:val (Word 2007's).
-        let was_look = was.style.as_ref().map(|s| s.look);
-        let new_look = t.style.as_ref().map(|s| s.look);
-        if was_look != new_look && let Some(l) = new_look {
+        // A table without a style has them too (Word writes them there, K0151).
+        if was.look != t.look {
+            let l = t.look;
             let pr = match self.doc.child(node, "tblPr") {
                 Some(p) => p,
                 None => {
@@ -3308,65 +3486,150 @@ impl Writer<'_> {
                 }
             }
         }
-        let old_rows: HashMap<u32, usize> = was.rows.iter().enumerate().map(|(i, r)| (r.id, i)).collect();
-        let new_rows: HashSet<u32> = t.rows.iter().map(|r| r.id).collect();
-        for (i, r) in was.rows.iter().enumerate() {
-            if !new_rows.contains(&r.id) {
-                self.doc.detach(rows[i].0);
+    }
+
+    /// The properties of the table, its rows and cells as they are before the table is written, for its formatting change (#396 S4): copies
+    /// of `w:tblPr`, `w:tblGrid`, and each row's `w:trPr` and each cell's `w:tcPr` (by the row's and the cell's place).
+    fn table_format_sources(&mut self, node: NodeId) -> TableSources {
+        let copy = |this: &mut Self, parent: NodeId, name: &str| this.doc.child(parent, name).map(|e| this.doc.deep_clone(e));
+        let table = copy(self, node, "tblPr");
+        let grid = copy(self, node, "tblGrid");
+        let rows = Self::rows_of(self.doc, node).into_iter().map(|(tr, cells)| (copy(self, tr, "trPr"), cells.into_iter().map(|tc| copy(self, tc, "tcPr")).collect())).collect();
+        TableSources { table, grid, rows }
+    }
+
+    /// The table's formatting change (#396 S4): `w:tblPrChange`, `w:tblGridChange`, `w:trPrChange` and `w:tcPrChange` written with the
+    /// formatting before, where it differs from the formatting now; none when the change is gone. `sources` are the elements as they were
+    /// read (`was`'s), the formatting before written over them.
+    fn table_format_change(&mut self, node: NodeId, was: &FlowTable, t: &FlowTable, sources: Option<TableSources>) -> Result<(), Error> {
+        const TR_ORDER: &[&str] = &["tblPrEx", "trPr", "tc", "customXml", "sdt", "bookmarkStart"];
+        const TR_PR_ORDER: &[&str] = &["cnfStyle", "divId", "gridBefore", "gridAfter", "wBefore", "wAfter", "cantSplit", "trHeight", "tblHeader", "tblCellSpacing", "jc", "hidden", "ins", "del", "trPrChange"];
+        const TBL_PR_ORDER: &[&str] = &["tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize", "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd", "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption", "tblDescription", "tblPrChange"];
+        let rows = Self::rows_of(self.doc, node);
+        if let Some(pr) = self.doc.child(node, "tblPr") {
+            self.remove_child(pr, "tblPrChange");
+        }
+        if let Some(grid) = self.doc.child(node, "tblGrid") {
+            self.remove_child(grid, "tblGridChange");
+        }
+        for (tr, cells) in &rows {
+            if let Some(pr) = self.doc.child(*tr, "trPr") {
+                self.remove_child(pr, "trPrChange");
+            }
+            for &tc in cells {
+                if let Some(pr) = self.doc.child(tc, "tcPr") {
+                    self.remove_child(pr, "tcPrChange");
+                }
             }
         }
-        let kept: Vec<usize> = t.rows.iter().filter_map(|r| old_rows.get(&r.id).copied()).collect();
-        if kept.windows(2).any(|w| w[0] >= w[1]) {
-            return Err(unsupported("表の行の並べ替え"));
-        }
-        let mut previous: Option<NodeId> = None;
-        for (i, row) in t.rows.iter().enumerate() {
-            let tr = match old_rows.get(&row.id) {
-                Some(&r) => {
-                    self.row_cells(rows[r].0, &was.rows[r], row, was, t, &rows[r].1, &pristine_rows[r].1)?;
-                    self.row_props(rows[r].0, &was.rows[r], row);
-                    rows[r].0
-                }
-                None => {
-                    // A copy of the nearest old row, its cells written over.
-                    let template = t.rows[..i].iter().rev().chain(t.rows[i + 1..].iter()).find_map(|r| old_rows.get(&r.id).copied());
-                    let Some(template) = template else { return Err(unsupported("行をすべて置き換える表の変更")) };
-                    let tr = self.doc.import(self.pristine, pristine_rows[template].0);
-                    self.renew_para_ids(tr);
-                    for attr in ["w14:paraId", "w14:textId"] {
-                        self.doc.remove_attr(tr, attr);
-                    }
-                    match previous {
-                        Some(prev) => self.doc.insert_after(prev, tr),
-                        None => {
-                            let first = rows.iter().find(|(n, _)| self.doc.parent(*n).is_some()).map(|(n, _)| *n).ok_or_else(|| unsupported("表の行の追加"))?;
-                            self.doc.insert_before(first, tr);
-                        }
-                    }
-                    let clone_cells = Self::rows_of(self.doc, node).into_iter().find(|(n, _)| *n == tr).map(|(_, c)| c).unwrap_or_default();
-                    let template_row = &was.rows[template];
-                    for (j, cell) in row.cells.iter().enumerate() {
-                        let k = j.min(template_row.cells.len() - 1);
-                        let tc = match clone_cells.get(j) {
-                            Some(&tc) => tc,
-                            None => {
-                                let last = *clone_cells.last().ok_or_else(|| unsupported("表の行の追加"))?;
-                                let tc = self.doc.deep_clone(last);
-                                self.renew_para_ids(tc);
-                                self.doc.insert_after(last, tc);
-                                tc
-                            }
-                        };
-                        self.new_cell(tc, &template_row.cells[k], was, cell, t, &pristine_rows[template].1[k])?;
-                    }
-                    for &extra in clone_cells.iter().skip(row.cells.len()) {
-                        self.doc.detach(extra);
-                    }
-                    self.row_props(tr, template_row, row);
-                    tr
-                }
+        let (Some(r), Some(sources)) = (&t.format_revision, sources) else { return Ok(()) };
+        let before = &*r.before;
+        // A temporary element the properties before are written in, taken out again.
+        let temp = |this: &mut Self, name: &str, pr: Option<NodeId>| {
+            let qualified = this.w(name);
+            let e = this.doc.append_element(node, &qualified);
+            this.doc.detach(e);
+            if let Some(pr) = pr {
+                this.doc.insert(e, 0, pr);
+            }
+            e
+        };
+        let marked = |this: &mut Self, change: NodeId, with_author: bool| {
+            let id = this.next_revision_id();
+            this.doc.set_attr(change, "w:id", &id.to_string());
+            if with_author {
+                this.doc.set_attr(change, "w:author", &r.author);
+                this.doc.set_attr(change, "w:date", &r.date);
+            }
+        };
+        let table_only = |x: &FlowTable| FlowTable { id: 0, rows: Vec::new(), columns: Vec::new(), format_revision: None, ..x.clone() };
+        if table_only(before) != table_only(t) {
+            let e = temp(self, "tbl", sources.table);
+            self.table_props(e, was, before);
+            let inner = match self.doc.child(e, "tblPr") {
+                Some(p) => p,
+                None => self.doc.append_element(e, &self.w("tblPr")),
             };
-            previous = Some(tr);
+            self.remove_child(inner, "tblPrChange");
+            self.doc.detach(inner);
+            let pr = match self.doc.child(node, "tblPr") {
+                Some(p) => p,
+                None => self.doc.insert_element(node, 0, &self.w("tblPr")),
+            };
+            let change = self.ensure(pr, "tblPrChange", TBL_PR_ORDER);
+            marked(self, change, true);
+            self.doc.insert(change, 0, inner);
+        }
+        if before.columns != t.columns && let Some(grid) = self.doc.child(node, "tblGrid") {
+            let e = temp(self, "tbl", sources.grid);
+            self.grid(e, &before.columns);
+            if let Some(inner) = self.doc.child(e, "tblGrid") {
+                self.remove_child(inner, "tblGridChange");
+                self.doc.detach(inner);
+                let change = self.doc.append_element(grid, &self.w("tblGridChange"));
+                marked(self, change, false);
+                self.doc.insert(change, 0, inner);
+            }
+        }
+        let mut sources_rows = sources.rows.into_iter();
+        let mut by_was: HashMap<u32, (Option<NodeId>, Vec<Option<NodeId>>)> = HashMap::new();
+        for row in &was.rows {
+            if let Some(source) = sources_rows.next() {
+                by_was.insert(row.id, source);
+            }
+        }
+        for (row, (tr, cells)) in t.rows.iter().zip(&rows) {
+            let (Some(b), Some(w)) = (before.rows.iter().find(|r| r.id == row.id), was.rows.iter().find(|r| r.id == row.id)) else { continue };
+            let Some((row_pr, cell_prs)) = by_was.remove(&row.id) else { continue };
+            if (b.height, b.header, b.cant_split) != (row.height, row.header, row.cant_split) {
+                let e = temp(self, "tr", row_pr);
+                let as_before = FlowRow { revision: w.revision.clone(), ..b.clone() };
+                self.row_props(e, w, &as_before);
+                let inner = match self.doc.child(e, "trPr") {
+                    Some(p) => p,
+                    None => self.doc.append_element(e, &self.w("trPr")),
+                };
+                for name in ["ins", "del", "trPrChange"] {
+                    self.remove_child(inner, name);
+                }
+                self.doc.detach(inner);
+                let pr = self.ensure(*tr, "trPr", TR_ORDER);
+                let change = self.ensure(pr, "trPrChange", TR_PR_ORDER);
+                marked(self, change, true);
+                self.doc.insert(change, 0, inner);
+            }
+            let mut cell_prs = cell_prs.into_iter();
+            let cell_sources: HashMap<u32, Option<NodeId>> = w.cells.iter().map(|c| (c.id, cell_prs.next().flatten())).collect();
+            for (cell, &tc) in row.cells.iter().zip(cells) {
+                let (Some(bc), Some(wc)) = (b.cells.iter().find(|c| c.id == cell.id), w.cells.iter().find(|c| c.id == cell.id)) else { continue };
+                let format = |c: &FlowCell| FlowCell { id: 0, blocks: Vec::new(), ..c.clone() };
+                // A cell's width is its grid columns' (a column's width changed: every cell of it changed, as Word records it).
+                let width = |table: &FlowTable, row: &FlowRow, cell: &FlowCell| {
+                    let at: usize = row.cells.iter().take_while(|c| c.id != cell.id).map(|c| c.span.max(1) as usize).sum();
+                    table.columns.iter().skip(at).take(cell.span.max(1) as usize).sum::<i64>()
+                };
+                if format(bc) == format(cell) && width(before, b, bc) == width(t, row, cell) {
+                    continue;
+                }
+                let e = temp(self, "tc", cell_sources.get(&cell.id).copied().flatten());
+                let as_before = FlowCell { span: wc.span, merge: wc.merge, ..bc.clone() };
+                self.cell_props(e, wc, was, &as_before, before);
+                let inner = match self.doc.child(e, "tcPr") {
+                    Some(p) => p,
+                    None => self.doc.append_element(e, &self.w("tcPr")),
+                };
+                for name in ["tcPrChange", "cellIns", "cellDel", "cellMerge"] {
+                    self.remove_child(inner, name);
+                }
+                self.doc.detach(inner);
+                let pr = match self.doc.child(tc, "tcPr") {
+                    Some(p) => p,
+                    None => self.doc.insert_element(tc, 0, &self.w("tcPr")),
+                };
+                let change = self.ensure(pr, "tcPrChange", TC_PR_ORDER);
+                marked(self, change, true);
+                self.doc.insert(change, 0, inner);
+            }
         }
         Ok(())
     }
@@ -3444,7 +3707,7 @@ impl Writer<'_> {
     /// The row's repeating as a header and its splitting (`w:trPr`), from
     /// `was`'s (the row's element is `was`'s or a copy of it).
     fn row_props(&mut self, tr: NodeId, was: &FlowRow, row: &FlowRow) {
-        if was.header == row.header && was.cant_split == row.cant_split && was.height == row.height {
+        if was.header == row.header && was.cant_split == row.cant_split && was.height == row.height && was.revision == row.revision {
             return;
         }
         const TR_ORDER: &[&str] = &["tblPrEx", "trPr", "tc", "customXml", "sdt", "bookmarkStart"];
@@ -3465,6 +3728,20 @@ impl Writer<'_> {
         }
         if was.header != row.header {
             self.toggle(pr, &["tblHeader"], row.header.then_some(true), TR_PR_ORDER);
+        }
+        // The row inserted or deleted as a tracked change (`w:ins`, `w:del`, #393): the element the row had stays as it was (its id) while the
+        // revision is the same; otherwise it goes, and a new one is written with a fresh id.
+        if was.revision != row.revision {
+            self.remove_child(pr, "ins");
+            self.remove_child(pr, "del");
+            if let Some(r) = &row.revision {
+                let name = if r.kind.is_delete() { "del" } else { "ins" };
+                let e = self.ensure(pr, name, TR_PR_ORDER);
+                let id = self.next_revision_id();
+                self.doc.set_attr(e, "w:id", &id.to_string());
+                self.doc.set_attr(e, "w:author", &r.author);
+                self.doc.set_attr(e, "w:date", &r.date);
+            }
         }
         if !self.doc.elements(pr).any(|_| true) && self.doc.attributes(pr).is_empty() {
             self.doc.detach(pr);
@@ -3531,11 +3808,26 @@ impl Writer<'_> {
         if let Some(b)=border {
             self.doc.set_attr(e,"w:val",paragraph_border_name(b.style));
             self.doc.set_attr(e,"w:sz",&((b.width*8+6350)/12700).to_string());
-            self.doc.set_attr(e,"w:color",&format!("{:06X}",b.color.0));
+            self.border_color(e,&b);
             self.doc.set_attr(e,"w:space",&((b.space+6350)/12700).to_string());
         } else {
             self.doc.set_attr(e,"w:val","nil");
             for attr in ["w:sz","w:color","w:space"] {self.doc.remove_attr(e,attr);}
+        }
+    }
+
+    /// A border's colour as Word writes it (K0151 T14): `auto`, or the RGB it works out to with the theme colour it refers to.
+    fn border_color(&mut self,e:NodeId,b:&ibis_doc_model::FlowBorder) {
+        for attr in ["w:themeColor","w:themeTint","w:themeShade"] {self.doc.remove_attr(e,attr);}
+        if b.auto && b.theme.is_none() {
+            self.doc.set_attr(e,"w:color","auto");
+            return;
+        }
+        self.doc.set_attr(e,"w:color",&format!("{:06X}",b.color.0));
+        if let Some((name,tint,shade))=b.theme.and_then(|t|t.word_attrs()) {
+            self.doc.set_attr(e,"w:themeColor",name);
+            if let Some(t)=tint {self.doc.set_attr(e,"w:themeTint",&t);}
+            if let Some(s)=shade {self.doc.set_attr(e,"w:themeShade",&s);}
         }
     }
 
@@ -3647,6 +3939,21 @@ impl Writer<'_> {
         }
     }
 
+    /// `w:tblW` from the table's preferred width: twips for a width of its own (a column added as Word's Columns.Add does, K0158 D6), else
+    /// `auto` (a new table, Word's Tables.Add).
+    fn set_table_width(doc: &mut XmlDocument, width: NodeId, t: &FlowTable) {
+        match t.autofit.as_ref().map(|f| f.width) {
+            Some(ibis_doc_model::PreferredWidth::Fixed(emu)) => {
+                doc.set_attr(width, "w:w", &(emu / 635).to_string());
+                doc.set_attr(width, "w:type", "dxa");
+            }
+            _ => {
+                doc.set_attr(width, "w:w", "0");
+                doc.set_attr(width, "w:type", "auto");
+            }
+        }
+    }
+
     /// A cell's width: the grid columns it covers in its row.
     fn cell_width(&self, t: &FlowTable, cell: &FlowCell) -> Option<i64> {
         let row = t.rows.iter().find(|r| r.cells.iter().any(|c| c.id == cell.id))?;
@@ -3686,8 +3993,7 @@ impl Writer<'_> {
             Self::apply_table_float(&mut self.doc, tblp, f);
         }
         let width = self.doc.append_element(pr, &w("tblW"));
-        self.doc.set_attr(width, "w:w", "0");
-        self.doc.set_attr(width, "w:type", "auto");
+        Self::set_table_width(&mut self.doc, width, t);
         if t.align != ibis_doc_model::FlowAlign::Left {
             let val = match t.align {
                 ibis_doc_model::FlowAlign::Center => "center",
@@ -3736,17 +4042,14 @@ impl Writer<'_> {
             }
         }
         // The last child of tblPr (the schema's order): the look of the table style.
+        // With a style or without (Word writes them on a table without a style too, K0151).
         let look = self.doc.append_element(pr, &w("tblLook"));
-        if let Some(ref st) = t.style {
-            let l = st.look;
-            let bits = [(l.first_row, 0x20, "w:firstRow"), (l.last_row, 0x40, "w:lastRow"), (l.first_column, 0x80, "w:firstColumn"), (l.last_column, 0x100, "w:lastColumn"), (l.no_hband, 0x200, "w:noHBand"), (l.no_vband, 0x400, "w:noVBand")];
-            let val: u32 = bits.iter().filter(|b| b.0).map(|b| b.1).sum();
-            self.doc.set_attr(look, "w:val", &format!("{val:04X}"));
-            for (on, _, name) in bits {
-                self.doc.set_attr(look, name, if on { "1" } else { "0" });
-            }
-        } else {
-            self.doc.set_attr(look, "w:val", "04A0");
+        let l = t.look;
+        let bits = [(l.first_row, 0x20, "w:firstRow"), (l.last_row, 0x40, "w:lastRow"), (l.first_column, 0x80, "w:firstColumn"), (l.last_column, 0x100, "w:lastColumn"), (l.no_hband, 0x200, "w:noHBand"), (l.no_vband, 0x400, "w:noVBand")];
+        let val: u32 = bits.iter().filter(|b| b.0).map(|b| b.1).sum();
+        self.doc.set_attr(look, "w:val", &format!("{val:04X}"));
+        for (on, _, name) in bits {
+            self.doc.set_attr(look, name, if on { "1" } else { "0" });
         }
         self.grid(tbl, &t.columns);
         for row in &t.rows {
@@ -3766,11 +4069,17 @@ impl Writer<'_> {
                 // A newly constructed table may have per-cell rules even
                 // when its table-level grid is absent (for example, an
                 // imported document with different borders on each row).
-                if cell.own_borders.iter().any(Option::is_some) {
+                // And its diagonals (K0157: docx_set_table_borders on a table made in this session).
+                if cell.own_borders.iter().any(Option::is_some) || cell.diagonals.iter().any(Option::is_some) {
                     let borders = self.doc.append_element(tc_pr, &w("tcBorders"));
                     const EDGES: &[&str] = &["top", "start", "left", "bottom", "end", "right", "insideH", "insideV", "tl2br", "tr2bl"];
                     for (i, name) in ["top", "right", "bottom", "left"].into_iter().enumerate() {
                         self.border_property(borders, name, cell.own_borders[i], EDGES);
+                    }
+                    for (i, name) in ["tl2br", "tr2bl"].into_iter().enumerate() {
+                        if cell.diagonals[i].is_some() {
+                            self.border_property(borders, name, Some(cell.diagonals[i]), EDGES);
+                        }
                     }
                 }
                 if cell.direction != ibis_doc_model::CellDirection::LrTb {
@@ -3878,12 +4187,20 @@ impl Writer<'_> {
     /// A picture's size set in its drawing (`wp:extent`, and the picture's
     /// `a:ext`), when it is not that already.
     fn set_picture_size(&mut self, drawing: NodeId, cx: i64, cy: i64) {
+        let emu = (cx, cy);
         let (cx, cy) = (cx.to_string(), cy.to_string());
         for n in self.doc.descendants(drawing) {
             if !self.doc.is_element(n) {
                 continue;
             }
             let local = self.doc.local_name(n).to_string();
+            // A VML picture (`w:pict`) or an embedded object's preview (`w:object`, #402): the shape's `style` width and height, in points, where they changed.
+            if local == "shape"
+                && let Some(style) = self.doc.attr(n, "style").map(str::to_string)
+                && let Some(new) = vml_style_with_size(&style, emu.0, emu.1)
+            {
+                self.doc.set_attr(n, "style", &new);
+            }
             let is_ext = local == "extent" || (local == "ext" && self.doc.parent(n).is_some_and(|p| self.doc.local_name(p) == "xfrm"));
             if is_ext && (self.doc.attr(n, "cx") != Some(cx.as_str()) || self.doc.attr(n, "cy") != Some(cy.as_str())) {
                 self.doc.set_attr(n, "cx", &cx);
@@ -4007,27 +4324,17 @@ impl Writer<'_> {
                 }
             }
         }
-        // 明るさ・コントラスト (a:lum) and 色 (a:duotone) in the blip, before its extension list.
+        // 明るさ・コントラスト (a:lum) and 色 (a:duotone) in the blip, before its extension list. Each effect that changed is taken out and written again by the one writer of
+        // them (`blip_effects`, `set_blip_effect`); the others are left as they are (a duotone in theme colours stays one).
         if let Some(blip) = self.doc.child(pic, "blipFill").and_then(|f| self.doc.child(f, "blip")) {
+            let colour = crate::save::blip_effects::PictureColour { effects: look.effects, clear: look.clear, duotone: look.duotone, luminance: look.luminance };
             let read_lum = |doc: &XmlDocument, e: NodeId| {
                 let v = |n: &str| doc.attr(e, n).and_then(|v| v.parse::<i32>().ok()).unwrap_or(0);
                 (v("bright"), v("contrast"))
             };
             let old_lum = self.doc.child(blip, "lum").map(|e| read_lum(self.doc, e)).filter(|l| *l != (0, 0));
             if old_lum != look.luminance {
-                if let Some(e) = self.doc.child(blip, "lum") {
-                    self.doc.detach(e);
-                }
-                if let Some((bright, contrast)) = look.luminance {
-                    let at = self.doc.children(blip).iter().position(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "extLst").unwrap_or_else(|| self.doc.children(blip).len());
-                    let e = self.doc.insert_element(blip, at, "a:lum");
-                    if bright != 0 {
-                        self.doc.set_attr(e, "bright", &bright.to_string());
-                    }
-                    if contrast != 0 {
-                        self.doc.set_attr(e, "contrast", &contrast.to_string());
-                    }
-                }
+                set_blip_effect(self.doc, blip, "lum", &colour);
             }
             let srgb_pair = |doc: &XmlDocument, e: NodeId| -> Option<(ibis_doc_model::Rgb, ibis_doc_model::Rgb)> {
                 let colors: Vec<ibis_doc_model::Rgb> = doc.children(e).iter().filter(|&&c| doc.is_element(c) && doc.local_name(c) == "srgbClr").filter_map(|&c| doc.attr(c, "val").and_then(|v| u32::from_str_radix(v, 16).ok()).map(ibis_doc_model::Rgb)).collect();
@@ -4038,68 +4345,58 @@ impl Writer<'_> {
             // picture's changed to another.
             let old_duotone = existing.and_then(|e| srgb_pair(self.doc, e)).or(existing.map(|_| look.duotone).flatten());
             if existing.is_some() != look.duotone.is_some() || old_duotone != look.duotone {
-                if let Some(e) = existing {
-                    self.doc.detach(e);
-                }
-                if let Some((dark, light)) = look.duotone {
-                    let at = self.doc.children(blip).iter().position(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "extLst").unwrap_or_else(|| self.doc.children(blip).len());
-                    let e = self.doc.insert_element(blip, at, "a:duotone");
-                    for c in [dark, light] {
-                        let child = self.doc.append_element(e, "a:srgbClr");
-                        self.doc.set_attr(child, "val", &format!("{:06X}", c.0 & 0xffffff));
-                    }
-                }
+                set_blip_effect(self.doc, blip, "duotone", &colour);
+            }
+            // 透明色・色の変更 (a:clrChange): the colour made clear (to the same colour with no alpha), else a colour changed into another, written as the new picture's writer
+            // (`picture_look_xml`) writes it (#365 T25: a picture given a clear colour and changed in place lost it). One in other colours than sRGB ones is left as it is.
+            let wanted_change = match (look.clear, look.effects.change) {
+                (Some(rgb), _) => Some((rgb, None)),
+                (None, Some((from, to))) => Some((from, Some(to))),
+                (None, None) => None,
+            };
+            let existing_change = self.doc.child(blip, "clrChange");
+            let srgb_of = |doc: &XmlDocument, e: NodeId, side: &str| -> Option<(ibis_doc_model::Rgb, bool)> {
+                let c = doc.child(doc.child(e, side)?, "srgbClr")?;
+                let rgb = ibis_doc_model::Rgb(u32::from_str_radix(doc.attr(c, "val")?, 16).ok()?);
+                Some((rgb, doc.child(c, "alpha").and_then(|a| doc.attr(a, "val")) == Some("0")))
+            };
+            let old_change = existing_change.and_then(|e| {
+                let (from, _) = srgb_of(self.doc, e, "clrFrom")?;
+                let (to, clear) = srgb_of(self.doc, e, "clrTo")?;
+                Some((from, (!(clear && to == from)).then_some(to)))
+            });
+            if old_change != wanted_change && (existing_change.is_none() || old_change.is_some() || wanted_change.is_some()) {
+                set_blip_effect(self.doc, blip, "clrChange", &colour);
+            }
+            // 1 色で塗る (a:clrRepl; #365 T25c: a picture put in and given it lost it). One in other colours than sRGB ones is left as it is.
+            let existing_repl = self.doc.child(blip, "clrRepl");
+            let old_repl = existing_repl.and_then(|e| self.doc.child(e, "srgbClr")).and_then(|c| self.doc.attr(c, "val")).and_then(|v| u32::from_str_radix(v, 16).ok()).map(ibis_doc_model::Rgb);
+            if old_repl != look.effects.replace && (existing_repl.is_none() || old_repl.is_some() || look.effects.replace.is_some()) {
+                set_blip_effect(self.doc, blip, "clrRepl", &colour);
             }
             // 透明度 (a:alphaModFix)
             let existing_alpha = self.doc.child(blip, "alphaModFix");
             let old_alpha = existing_alpha.and_then(|e| self.doc.attr(e, "amt")).and_then(|v| v.parse::<i32>().ok());
             if old_alpha != look.effects.opacity {
-                if let Some(e) = existing_alpha {
-                    self.doc.detach(e);
-                }
-                if let Some(amt) = look.effects.opacity {
-                    let at = self.doc.children(blip).iter().position(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "extLst").unwrap_or_else(|| self.doc.children(blip).len());
-                    let e = self.doc.insert_element(blip, at, "a:alphaModFix");
-                    self.doc.set_attr(e, "amt", &amt.to_string());
-                }
+                set_blip_effect(self.doc, blip, "alphaModFix", &colour);
             }
             // 彩度 (a:satMod)
             let existing_sat = self.doc.child(blip, "satMod");
             let old_sat = existing_sat.and_then(|e| self.doc.attr(e, "amt")).and_then(|v| v.parse::<i32>().ok());
             if old_sat != look.effects.saturation {
-                if let Some(e) = existing_sat {
-                    self.doc.detach(e);
-                }
-                if let Some(amt) = look.effects.saturation {
-                    let at = self.doc.children(blip).iter().position(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "extLst").unwrap_or_else(|| self.doc.children(blip).len());
-                    let e = self.doc.insert_element(blip, at, "a:satMod");
-                    self.doc.set_attr(e, "amt", &amt.to_string());
-                }
+                set_blip_effect(self.doc, blip, "satMod", &colour);
             }
             // 白黒 (a:biLevel)
             let existing_bilevel = self.doc.child(blip, "biLevel");
             let old_bilevel = existing_bilevel.and_then(|e| self.doc.attr(e, "thresh")).and_then(|v| v.parse::<i32>().ok());
             if old_bilevel != look.effects.bilevel {
-                if let Some(e) = existing_bilevel {
-                    self.doc.detach(e);
-                }
-                if let Some(thresh) = look.effects.bilevel {
-                    let at = self.doc.children(blip).iter().position(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "extLst").unwrap_or_else(|| self.doc.children(blip).len());
-                    let e = self.doc.insert_element(blip, at, "a:biLevel");
-                    self.doc.set_attr(e, "thresh", &thresh.to_string());
-                }
+                set_blip_effect(self.doc, blip, "biLevel", &colour);
             }
             // グレースケール (a:grayscl)
             let existing_grayscl = self.doc.child(blip, "grayscl");
             let old_grayscl = existing_grayscl.is_some();
             if old_grayscl != look.effects.grayscale {
-                if let Some(e) = existing_grayscl {
-                    self.doc.detach(e);
-                }
-                if look.effects.grayscale {
-                    let at = self.doc.children(blip).iter().position(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "extLst").unwrap_or_else(|| self.doc.children(blip).len());
-                    self.doc.insert_element(blip, at, "a:grayscl");
-                }
+                set_blip_effect(self.doc, blip, "grayscl", &colour);
             }
         }
         if let Some(sp_pr) = self.doc.child(pic, "spPr") {
@@ -4308,7 +4605,7 @@ impl Writer<'_> {
                 (true, false, false, true) => "Ink",
                 (true, false, false, false) => "Shape",
             },
-            csp = if text.is_some() { r#"<wps:cNvSpPr txBox="1"/>"# } else if is_line { connector_pr.as_str() } else { r#"<wps:cNvSpPr/>"# },
+            csp = if matches!(&shape.kind, ShapeKind::Auto(a) if a.text_box) || matches!(shape.kind, ShapeKind::TextBox(_)) { r#"<wps:cNvSpPr txBox="1"/>"# } else if is_line { connector_pr.as_str() } else { r#"<wps:cNvSpPr/>"# },
             txbx = if text.is_some() { format!("<wps:txbx><w:txbxContent>{paragraphs}</w:txbxContent></wps:txbx>") } else { String::new() },
         );
         let parsed = XmlDocument::parse(xml.as_bytes()).expect("the shape's XML");
@@ -4396,7 +4693,8 @@ impl Writer<'_> {
         } else {
             String::new()
         };
-        let csp = if text.is_some() { r#"<wps:cNvSpPr txBox="1"/>"# } else if is_line { connector_pr.as_str() } else { r#"<wps:cNvSpPr/>"# };
+        // A text box made as one (GitHub issue #366: `AutoShape::text_box`); a shape with text typed into it is a shape.
+        let csp = if matches!(&shape.kind, ShapeKind::Auto(a) if a.text_box) || matches!(shape.kind, ShapeKind::TextBox(_)) { r#"<wps:cNvSpPr txBox="1"/>"# } else if is_line { connector_pr.as_str() } else { r#"<wps:cNvSpPr/>"# };
         let txbx = if text.is_some() { format!("<wps:txbx><w:txbxContent>{paragraphs}</w:txbxContent></wps:txbx>") } else { String::new() };
         format!(
             concat!(
@@ -4418,13 +4716,15 @@ impl Writer<'_> {
         let (cx, cy) = (shape.frame.width, shape.frame.height);
         let (rot, fh, fv) = (shape.rotation, u8::from(shape.flip_h), u8::from(shape.flip_v));
         let name = crate::picture_name(id);
+        // The picture's colour effects (the one writer of them, `blip_effects`): a picture in a group kept none.
+        let effects = crate::save::blip_effects::xml(&drawing_prefixes(), &crate::save::blip_effects::PictureColour { effects: pic.effects, clear: pic.clear, duotone: pic.duotone, luminance: pic.luminance });
         Some(format!(concat!(
             r#"<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">"#,
             r#"<pic:nvPicPr><pic:cNvPr id="{id}" name="{name}"/><pic:cNvPicPr/></pic:nvPicPr>"#,
-            r#"<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>"#,
+            r#"<pic:blipFill><a:blip r:embed="{rid}">{effects}</a:blip><a:stretch><a:fillRect/></a:stretch></pic:blipFill>"#,
             r#"<pic:spPr><a:xfrm rot="{rot}" flipH="{fh}" flipV="{fv}"><a:off x="{x}" y="{y}"/>"#,
             r#"<a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>"#
-        ), id=id, name=name, rid=rid, rot=rot, fh=fh, fv=fv, x=x, y=y, cx=cx, cy=cy))
+        ), id=id, name=name, rid=rid, effects=effects, rot=rot, fh=fh, fv=fv, x=x, y=y, cx=cx, cy=cy))
     }
 
     fn new_group_shape(&mut self, group: &ibis_doc_model::ShapeGroup, shapes: &[&Shape]) -> NodeId {
@@ -4775,6 +5075,7 @@ impl Writer<'_> {
             return;
         }
         let Some(sp_pr) = self.doc.descendants(node).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "spPr" && self.doc.parent(n).is_some_and(|p| matches!(self.doc.local_name(p), "wsp" | "sp"))) else { return };
+        self.drop_stale_fallback(sp_pr);
         let fragment = |w: &mut Self, xml: String| -> NodeId {
             let xml = format!(r#"<w:holder xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">{xml}</w:holder>"#);
             let parsed = XmlDocument::parse(xml.as_bytes()).expect("the fill's XML");
@@ -4836,6 +5137,27 @@ impl Writer<'_> {
                 let at = position(self, &["xfrm", "custGeom", "prstGeom", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill", "ln"]);
                 self.doc.insert(sp_pr, at, element);
             }
+        }
+    }
+
+    /// #365 T18: a shape whose look changed in the `mc:Choice` of an `mc:AlternateContent` loses the `mc:Fallback` (Word's VML
+    /// copy, with its own `fillcolor`, `o:opacity` and an `o:gfxdata` copy of the old DrawingML). A reader that takes the
+    /// fallback would show the old fill or transparency; the fallback is optional (ECMA-376 Part 3, 10.2.1), and Word reads
+    /// the choice.
+    fn drop_stale_fallback(&mut self, inside: NodeId) {
+        let mut at = Some(inside);
+        while let Some(n) = at {
+            if self.doc.is_element(n) && self.doc.local_name(n) == "Choice"
+                && let Some(alternate) = self.doc.parent(n).filter(|&p| self.doc.local_name(p) == "AlternateContent")
+            {
+                for c in self.doc.children(alternate).to_vec() {
+                    if self.doc.is_element(c) && self.doc.local_name(c) == "Fallback" {
+                        self.doc.detach(c);
+                    }
+                }
+                return;
+            }
+            at = self.doc.parent(n);
         }
     }
 
@@ -5310,6 +5632,25 @@ impl Writer<'_> {
             }
         }
         let old_kept: HashSet<usize> = kept.iter().flatten().copied().collect();
+        // A picture not kept as it was, with an old one of the same media not kept either: in order, each is the other changed.
+        self.picture_twins.clear();
+        let picture_media = |key: &AtomKey| match key {
+            AtomKey::Picture(media, ..) => Some(*media),
+            _ => None,
+        };
+        let mut twin_taken: HashSet<usize> = HashSet::new();
+        for (j, (key, ..)) in new_atoms.iter().enumerate() {
+            let Some(media) = picture_media(key).filter(|_| kept[j].is_none()) else { continue };
+            let twin = old_atoms.iter().enumerate().position(|(i, (old, ..))| {
+                !old_kept.contains(&i) && !twin_taken.contains(&i) && picture_media(old) == Some(media) && node_of[i].is_some()
+            });
+            if let Some(i) = twin
+                && let Some(node) = node_of[i]
+            {
+                twin_taken.insert(i);
+                self.picture_twins.insert(j, node);
+            }
+        }
         // Fields (their elements found before any is taken out, as paths
         // move then).
         let field_elements: Vec<Vec<NodeId>> = sources.iter().map(|s| match s {
@@ -5834,7 +6175,7 @@ impl Writer<'_> {
         [ &*self.doc, self.pristine ].into_iter()
             .flat_map(|doc| {
                 doc.descendants(doc.root_element().unwrap_or(XmlDocument::ROOT)).into_iter()
-                    .filter(|&n| doc.is_element(n) && doc.namespace(n) == Some(W_NS) && matches!(doc.local_name(n), "ins" | "del" | "rPrChange" | "pPrChange" | "moveFrom" | "moveTo" | "sectPrChange" | "tblPrChange" | "trPrChange" | "tcPrChange" | "numberingChange"))
+                    .filter(|&n| doc.is_element(n) && doc.namespace(n) == Some(W_NS) && matches!(doc.local_name(n), "ins" | "del" | "rPrChange" | "pPrChange" | "moveFrom" | "moveTo" | "sectPrChange" | "tblPrChange" | "tblGridChange" | "tblPrExChange" | "trPrChange" | "tcPrChange" | "cellIns" | "cellDel" | "cellMerge" | "numberingChange"))
                     .filter_map(|n| word_attr_name(doc, n, "id").and_then(|name| doc.attr(n, name)).and_then(|v| v.parse::<u64>().ok()))
                     .collect::<Vec<_>>()
             })
@@ -5958,7 +6299,7 @@ impl Writer<'_> {
                         }
                     }
                 }
-                AtomKey::Ruby(base, ruby, size, raise, align) => {
+                AtomKey::Ruby(base, ruby, size, raise, align, font) => {
                     flush(self, run, &mut text);
                     let node = match original.filter(|&n| self.doc.local_name(n) == "ruby") {
                         Some(n) => self.doc.deep_clone(n),
@@ -5992,6 +6333,17 @@ impl Writer<'_> {
                                     };
                                     let o = RPR_ORDER;
                                     self.val(props, "sz", Some(&half(*size)), o);
+                                    // The ruby's own typefaces (GitHub issue #380), as Word writes the font of its ルビ dialog (`RubyFonts`).
+                                    if let Some(font) = font {
+                                        let fonts = self.ensure(props, "rFonts", o);
+                                        for (name, attrs) in [(&font.latin, ["w:ascii", "w:hAnsi"].as_slice()), (&font.east_asian, ["w:eastAsia"].as_slice())] {
+                                            let Some(name) = name else { continue };
+                                            for attr in attrs {
+                                                self.doc.set_attr(fonts, attr, name);
+                                                self.doc.remove_attr(fonts, &format!("{attr}Theme"));
+                                            }
+                                        }
+                                    }
                                 }
                                 let t = self.doc.append_element(r, &self.w("t"));
                                 self.doc.set_text(t, content);
@@ -5999,7 +6351,21 @@ impl Writer<'_> {
                             e
                         }
                     };
-                    extra.push(node);
+                    // A ruby is in a run of its own with the base's formatting, as Word writes it (GitHub issue #380 T58: Word reads `w:hpsBaseText` again
+                    // from that run's size when it saves; a `w:ruby` straight in the paragraph is not one OOXML has).
+                    let holder = self.doc.deep_clone(first_run);
+                    for child in self.doc.children(holder).to_vec() {
+                        if !(self.doc.is_element(child) && self.doc.local_name(child) == "rPr") {
+                            self.doc.detach(child);
+                        }
+                    }
+                    if let Some(base) = self.doc.child(node, "rubyPr").and_then(|pr| self.doc.child(pr, "hpsBaseText")).and_then(|e| self.doc.attr_local(e, "val")).map(str::to_string) {
+                        let props = self.ensure(holder, "rPr", &[]);
+                        self.val(props, "sz", Some(&base), RPR_ORDER);
+                    }
+                    let end = self.doc.children(holder).len();
+                    self.doc.insert(holder, end, node);
+                    extra.push(holder);
                     let next = self.doc.deep_clone(first_run);
                     for child in self.doc.children(next).to_vec() {
                         if !(self.doc.is_element(child) && self.doc.local_name(child) == "rPr") {
@@ -6745,7 +7111,7 @@ impl Writer<'_> {
                 }
                 AtomKey::Picture(media, cx, cy, look) => {
                     flush(self, run, &mut text);
-                    let node = match original {
+                    let node = match original.or_else(|| self.picture_twins.get(&j).copied()) {
                         Some(n) => self.doc.deep_clone(n),
                         None if self.added.contains_key(media) => self.new_picture(&self.added[media].clone(), *cx, *cy, self.svg_media.contains(media)),
                         None => {
@@ -7257,9 +7623,9 @@ impl Writer<'_> {
         let colour = |w: &mut Self, parent: NodeId, c: ibis_doc_model::Color| {
             let e = w.doc.append_element(parent, &format!("{w14}:srgbClr"));
             w.doc.set_attr(e, &format!("{w14}:val"), &format!("{:06X}", c.rgb.0 & 0xffffff));
-            if c.alpha < 255 {
+            if !c.alpha.is_opaque() {
                 let a = w.doc.append_element(e, &format!("{w14}:alpha"));
-                w.doc.set_attr(a, &format!("{w14}:val"), &(c.alpha as i64 * 100_000 / 255).to_string());
+                w.doc.set_attr(a, &format!("{w14}:val"), &c.alpha.ooxml().to_string());
             }
         };
         let mut made: Vec<(&str, NodeId)> = Vec::new();
@@ -7697,7 +8063,7 @@ impl Writer<'_> {
                 }
             }
         }
-        if old.style == new.style && old.direct == new.direct && old.mark_format == new.mark_format && old.mark_revision == new.mark_revision && old.section_break == new.section_break {
+        if old.style == new.style && old.direct == new.direct && old.mark_format == new.mark_format && old.mark_revision == new.mark_revision && old.section_break == new.section_break && old.format_revision == new.format_revision {
             return Ok(());
         }
         let o = PPR_ORDER;
@@ -7724,12 +8090,14 @@ impl Writer<'_> {
                 }
             }
         }
-        if a.borders != b.borders {
+        // The four sides and the line between paragraphs of the same borders (K0151: Word's 線種と網かけ writes `w:between` for 段落's すべて).
+        if a.borders != b.borders || a.border_between != b.border_between {
             let group=self.ensure(ppr,"pBdr",o);
             const EDGES:&[&str]=&["top","left","bottom","right","between","bar"];
-            for (i,name) in ["top","right","bottom","left"].into_iter().enumerate() {
-                if a.borders[i]==b.borders[i] {continue;}
-                match b.borders[i] {
+            let (was,now)=([a.borders[0],a.borders[1],a.borders[2],a.borders[3],a.border_between],[b.borders[0],b.borders[1],b.borders[2],b.borders[3],b.border_between]);
+            for (i,name) in ["top","right","bottom","left","between"].into_iter().enumerate() {
+                if was[i]==now[i] {continue;}
+                match now[i] {
                     None=>self.remove_child(group,name),
                     Some(border)=>{
                         let e=self.ensure(group,name,EDGES);
@@ -7737,7 +8105,7 @@ impl Writer<'_> {
                         if let Some(border)=border {
                             self.doc.set_attr(e,"w:val",paragraph_border_name(border.style));
                             self.doc.set_attr(e,"w:sz",&((border.width*8+6350)/12700).to_string());
-                            self.doc.set_attr(e,"w:color",&format!("{:06X}",border.color.0));
+                            self.border_color(e,&border);
                             self.doc.set_attr(e,"w:space",&((border.space+6350)/12700).to_string());
                         } else {
                             self.doc.set_attr(e,"w:val","nil");
@@ -7954,12 +8322,20 @@ impl Writer<'_> {
         if old.mark_format != new.mark_format {
             self.run_props(ppr, &old.mark_format, &None, &new.mark_format, &None, true);
         }
-        // A deleted paragraph mark (`w:pPr/w:rPr/w:del`, the first child of the mark's properties).
+        // A paragraph mark deleted, inserted or moved (`w:pPr/w:rPr/w:del`, `w:ins`, `w:moveFrom`, `w:moveTo`: the first child of the mark's
+        // properties; #123, #396 S2).
         if old.mark_revision != new.mark_revision {
             let rpr = self.ensure(ppr, "rPr", PPR_ORDER);
-            self.remove_child(rpr, "del");
+            for name in ["ins", "del", "moveFrom", "moveTo"] {
+                self.remove_child(rpr, name);
+            }
             if let Some(r) = &new.mark_revision {
-                let name = self.w("del");
+                let name = self.w(match r.kind {
+                    RevisionKind::Insert => "ins",
+                    RevisionKind::MoveFrom => "moveFrom",
+                    RevisionKind::MoveTo => "moveTo",
+                    _ => "del",
+                });
                 let del = self.doc.insert_element(rpr, 0, &name);
                 let id = self.next_revision_id();
                 self.doc.set_attr(del, "w:id", &id.to_string());
@@ -8011,9 +8387,41 @@ impl Writer<'_> {
                 }
             }
         }
+        if old.format_revision != new.format_revision {
+            self.remove_child(ppr, "pPrChange");
+            if let Some(r) = &new.format_revision {
+                self.paragraph_format_change(ppr, r)?;
+            }
+        }
         if !self.doc.elements(ppr).any(|_| true) && self.doc.attributes(ppr).is_empty() {
             self.doc.detach(ppr);
         }
+        Ok(())
+    }
+
+    /// A paragraph's formatting change (`w:pPrChange`, last in `ppr`): the style and formatting before, written as a paragraph's
+    /// would be (#396 S3).
+    fn paragraph_format_change(&mut self, ppr: NodeId, r: &ibis_doc_model::ParaRevision) -> Result<(), Error> {
+        let change = self.ensure(ppr, "pPrChange", PPR_ORDER);
+        let id = self.next_revision_id();
+        self.doc.set_attr(change, "w:id", &id.to_string());
+        self.doc.set_attr(change, "w:author", &r.author);
+        self.doc.set_attr(change, "w:date", &r.date);
+        let temp_name = self.w("p");
+        let temp = self.doc.append_element(change, &temp_name);
+        let before = FlowParagraph { style: r.style.clone(), direct: r.direct.clone(), ..FlowParagraph::default() };
+        self.paragraph_props(temp, &FlowParagraph::default(), &before)?;
+        let inner = match self.doc.child(temp, "pPr") {
+            Some(e) => e,
+            None => {
+                let name = self.w("pPr");
+                self.doc.append_element(temp, &name)
+            }
+        };
+        self.doc.detach(inner);
+        self.doc.detach(temp);
+        let end = self.doc.children(change).len();
+        self.doc.insert(change, end, inner);
         Ok(())
     }
 }
@@ -8100,7 +8508,7 @@ fn write_styles(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Fl
     let none_added = HashMap::new();
     let none_svg = HashSet::new();
     let none_links = HashMap::new();
-    let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &none_blocks, new_blocks: &none_blocks, pictures: &none_pictures, nodes: HashMap::new(), added: &none_added, svg_media: &none_svg, empty_parent: None, link_rels: &none_links, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+    let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &none_blocks, new_blocks: &none_blocks, pictures: &none_pictures, nodes: HashMap::new(), added: &none_added, svg_media: &none_svg, empty_parent: None, link_rels: &none_links, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
     if old_defaults_run != new.defaults_run {
         let defaults = writer.ensure(root, "docDefaults", &["docDefaults", "latentStyles", "style"]);
         let run_default = writer.ensure(defaults, "rPrDefault", &["rPrDefault", "pPrDefault"]);
@@ -8637,15 +9045,7 @@ fn links_in(blocks: &[Block], out: &mut HashSet<String>) {
 }
 
 fn paragraph_border_name(style: ibis_doc_model::BorderStyle) -> &'static str {
-    use ibis_doc_model::BorderStyle::*;
-    match style {
-        Single=>"single",Thick=>"thick",Double=>"double",Triple=>"triple",Dotted=>"dotted",Dashed=>"dashed",
-        DotDash=>"dotDash",DotDotDash=>"dotDotDash",DashSmallGap=>"dashSmallGap",DashDotStroked=>"dashDotStroked",
-        ThinThickSmallGap=>"thinThickSmallGap",ThickThinSmallGap=>"thickThinSmallGap",ThinThickThinSmallGap=>"thinThickThinSmallGap",
-        ThinThickMediumGap=>"thinThickMediumGap",ThickThinMediumGap=>"thickThinMediumGap",ThinThickThinMediumGap=>"thinThickThinMediumGap",
-        ThinThickLargeGap=>"thinThickLargeGap",ThickThinLargeGap=>"thickThinLargeGap",ThinThickThinLargeGap=>"thinThickThinLargeGap",
-        Wave=>"wave",DoubleWave=>"doubleWave",ThreeDEmboss=>"threeDEmboss",ThreeDEngrave=>"threeDEngrave",Outset=>"outset",Inset=>"inset",
-    }
+    style.ooxml()
 }
 
 fn xml_escape(s: &str) -> String {
@@ -8693,8 +9093,8 @@ fn write_genko(package: &mut Package, part: &str, genko: Option<&ibis_doc_model:
     Ok(())
 }
 
-/// The run of a 原稿用紙 (see [`write_genko`]); `id` is the first of the numbers the drawing and its parts use.
-fn genko_xml(g: &ibis_doc_model::GenkoPaper, page: &ibis_doc_model::PageSetup, id: u64) -> String {
+/// The run of a 原稿用紙 (see [`write_genko`]); `id` is the first of the numbers the drawing and its parts use. The .odt reader writes the same run into the headers of the .docx it makes (K0135 T22).
+pub fn genko_xml(g: &ibis_doc_model::GenkoPaper, page: &ibis_doc_model::PageSetup, id: u64) -> String {
     use ibis_doc_model::GenkoPart;
     let vertical = page.direction == ibis_doc_model::CellDirection::TbRl;
     let left = page.left + if page.gutter_at_top { 0 } else { page.gutter };
@@ -8766,23 +9166,29 @@ fn write_watermark(package: &mut Package, part: &str, watermark: Option<&ibis_do
             doc.append_element(root, &format!("{prefix}:p"))
         }
     };
-    let (width, height) = w.size_in(area.0, area.1);
-    let color = format!("#{:06x}", w.color.0 & 0xFF_FF_FF);
-    let rotation = if w.rotation.rem_euclid(360) != 0 { format!("rotation:{};", w.rotation.rem_euclid(360)) } else { String::new() };
-    let fill = if w.semitransparent { r#"<v:fill opacity=".5"/>"# } else { "" };
-    let xml = format!(
-        r##"<w:r xmlns:w="{W_NS}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w10="urn:schemas-microsoft-com:office:word"><w:rPr><w:noProof/></w:rPr><w:pict><v:shape id="PowerPlusWaterMarkObject{id}" o:spid="_x0000_s{spid}" type="#_x0000_t136" style="position:absolute;margin-left:0;margin-top:0;width:{width:.2}pt;height:{height:.2}pt;{rotation}z-index:-251657216;mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-position-vertical:center;mso-position-vertical-relative:margin" o:allowincell="f" fillcolor="{color}" stroked="f">{fill}<v:path textpathok="t"/><v:textpath on="t" fitshape="t" style="font-family:&quot;{font}&quot;;font-size:1pt" string="{text}"/><w10:wrap anchorx="margin" anchory="margin"/></v:shape></w:pict></w:r>"##,
-        id = 357_831 + index,
-        spid = 2_049 + index,
-        font = xml_escape(&w.font),
-        text = xml_escape(&w.text),
-    );
+    let xml = watermark_xml(w, area, index);
     let fragment = XmlDocument::parse(xml.as_bytes()).map_err(|_| unsupported("透かしの XML"))?;
     let run = fragment.root_element().ok_or_else(|| unsupported("透かしの XML"))?;
     let node = doc.import(&fragment, run);
     let at = doc.children(para).len();
     doc.insert(para, at, node);
     Ok(())
+}
+
+/// The run of a watermark (see [`write_watermark`]) for a text area of `area` points; `index` numbers the shape among the headers. The .odt reader writes the same run into the
+/// headers of the .docx it makes (K0135 T21).
+pub fn watermark_xml(w: &ibis_doc_model::Watermark, area: (f32, f32), index: usize) -> String {
+    let (width, height) = w.size_in(area.0, area.1);
+    let color = format!("#{:06x}", w.color.0 & 0xFF_FF_FF);
+    let rotation = if w.rotation.rem_euclid(360) != 0 { format!("rotation:{};", w.rotation.rem_euclid(360)) } else { String::new() };
+    let fill = if w.semitransparent { r#"<v:fill opacity=".5"/>"# } else { "" };
+    format!(
+        r##"<w:r xmlns:w="{W_NS}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w10="urn:schemas-microsoft-com:office:word"><w:rPr><w:noProof/></w:rPr><w:pict><v:shape id="PowerPlusWaterMarkObject{id}" o:spid="_x0000_s{spid}" type="#_x0000_t136" style="position:absolute;margin-left:0;margin-top:0;width:{width:.2}pt;height:{height:.2}pt;{rotation}z-index:-251657216;mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-position-vertical:center;mso-position-vertical-relative:margin" o:allowincell="f" fillcolor="{color}" stroked="f">{fill}<v:path textpathok="t"/><v:textpath on="t" fitshape="t" style="font-family:&quot;{font}&quot;;font-size:1pt" string="{text}"/><w10:wrap anchorx="margin" anchory="margin"/></v:shape></w:pict></w:r>"##,
+        id = 357_831 + index,
+        spid = 2_049 + index,
+        font = xml_escape(&w.font),
+        text = xml_escape(&w.text),
+    )
 }
 
 pub(crate) fn write_core_properties(package: &mut Package, props: &ibis_doc_model::DocProperties) -> Result<(), Error> {
@@ -8965,4 +9371,77 @@ mod space_tests {
         assert!(!needs_space_preserve("a b"));
         assert!(!needs_space_preserve("abc"));
     }
+}
+
+/// A picture's look as the DrawingML of a `pic:pic` (`a:` prefixed): what `a:xfrm` says of the turn and the flips, the crop (`a:srcRect`), the `a:blip`'s colour effects
+/// (brightness and contrast, recolouring, the colour made clear, greys, black and white, one colour for all, the saturation; the opacity is the caller's), and what `pic:spPr`
+/// has after its `a:xfrm` (the geometry, the outline and the effects: shadow, reflection, soft edge). The `.odt` keeps it so (K0135 E2), and the reader of a `.docx` reads it back.
+pub struct PictureLookXml {
+    pub xfrm_attrs: String,
+    pub src_rect: String,
+    pub blip: String,
+    pub sp_pr: String,
+}
+
+pub fn picture_look_xml(look: &ibis_doc_model::PictureLook) -> Result<PictureLookXml, Error> {
+    use crate::save::pptx_new::{geometry_xml, line_xml};
+    use std::fmt::Write as _;
+    let x = drawing_prefixes();
+    let a = x.a.clone();
+    let mut xfrm_attrs = String::new();
+    if look.rotation != 0 {
+        let _ = write!(xfrm_attrs, r#" rot="{}""#, look.rotation);
+    }
+    if look.flip_h {
+        xfrm_attrs.push_str(r#" flipH="1""#);
+    }
+    if look.flip_v {
+        xfrm_attrs.push_str(r#" flipV="1""#);
+    }
+    let c = look.crop;
+    let src_rect = if c == ibis_doc_model::Crop::default() {
+        String::new()
+    } else {
+        format!(r#"<{a}srcRect l="{}" t="{}" r="{}" b="{}"/>"#, c.left, c.top, c.right, c.bottom)
+    };
+    // The colour effects (the one writer of them, `blip_effects`); the opacity is the caller's.
+    let blip = crate::save::blip_effects::xml(&x, &crate::save::blip_effects::PictureColour { effects: ibis_doc_model::BlipEffects { opacity: None, ..look.effects }, clear: look.clear, duotone: look.duotone, luminance: look.luminance });
+    let mut sp_pr = match &look.geometry {
+        Some(g) => geometry_xml(&x, g)?,
+        None => format!(r#"<{a}prstGeom prst="rect"><{a}avLst/></{a}prstGeom>"#),
+    };
+    if let Some(s) = &look.stroke {
+        sp_pr.push_str(&line_xml(&x, Some(s)));
+    }
+    let mut picture = ibis_doc_model::Picture::new(ibis_doc_model::MediaId(0));
+    (picture.shadow, picture.reflection, picture.soft_edge) = (look.shadow, look.reflection.clone(), look.soft_edge);
+    sp_pr.push_str(&crate::save::pptx_new::picture_effects_xml(&x, &picture)?);
+    Ok(PictureLookXml { xfrm_attrs, src_rect, blip, sp_pr })
+}
+
+/// A VML `style` with its `width` and `height` set to `cx` x `cy` EMU (in points, as Word writes them), or None when they are already that size (the style is
+/// kept as it was, byte for byte) or the style has no size of its own.
+fn vml_style_with_size(style: &str, cx: i64, cy: i64) -> Option<String> {
+    let parts: Vec<&str> = style.split(';').collect();
+    let value = |key: &str| parts.iter().find_map(|p| p.split_once(':').filter(|(k, _)| k.trim() == key).map(|(_, v)| v.trim()));
+    let (width, height) = (value("width")?, value("height")?);
+    if crate::docx::vml_length(width) == Some(cx) && crate::docx::vml_length(height) == Some(cy) {
+        return None;
+    }
+    let pt = |emu: i64| {
+        let v = format!("{:.2}", emu as f64 / 12_700.0);
+        let v = v.trim_end_matches('0').trim_end_matches('.').to_string();
+        format!("{v}pt")
+    };
+    Some(
+        parts
+            .iter()
+            .map(|p| match p.split_once(':') {
+                Some((k, _)) if k.trim() == "width" => format!("{}:{}", k, pt(cx)),
+                Some((k, _)) if k.trim() == "height" => format!("{}:{}", k, pt(cy)),
+                _ => p.to_string(),
+            })
+            .collect::<Vec<_>>()
+            .join(";"),
+    )
 }

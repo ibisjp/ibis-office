@@ -1619,7 +1619,7 @@ mod tests {
         let reach = |m: (f64, f64), sign: f32| {
             airplane(m, 0.3, 640.0, 360.0)[1..].iter().flat_map(|c| c.mesh.as_ref().unwrap().vertices.iter()).map(|v| v.position[0] * sign).fold(f32::MIN, f32::max)
         };
-        assert!(reach((-1.0, 0.0), -1.0) > 320.0 + 40.0 && reach((1.0, 0.0), 1.0) > 320.0 + 40.0);
+        assert!(reach((-1.0, 0.0), -1.0) > 320.0 + 40.0 && reach((1.0, 0.0), 1.0) > 320.0 + 40.0); // touch-size-ok: 3D geometry, not a finger
         // The plane is tilted (no longer flat), and its tilted faces are darker.
         let mid = airplane((-1.0, 0.0), 0.6, 640.0, 360.0);
         assert!(mid[1..].iter().any(|c| c.shade < 0.95));

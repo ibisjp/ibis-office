@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use gpui_kit::component::button::{ButtonVariants as _};
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
@@ -106,10 +106,8 @@ impl BaseEditor {
             state
         });
 
-        let subscription = cx.subscribe_in(&pos_field, window, |this, _, event: &InputEvent, window, cx| {
-            if let InputEvent::PressEnter { .. } = event {
-                if this.doc_state().and_then(|s|s.tab_edit.as_ref()).is_some_and(|p|p.editor.is_some()){this.finish_tab_row_editor(window,cx);}else{this.set_tab_stop(window,cx);}
-            }
+        let subscription = crate::shell::dialog::on_field_enter(&pos_field, window, cx, |this, _, window, cx| {
+            if this.doc_state().and_then(|s|s.tab_edit.as_ref()).is_some_and(|p|p.editor.is_some()){this.finish_tab_row_editor(window,cx);}else{this.set_tab_stop(window,cx);}
         });
 
         if let Some(state) = self.doc_state_mut() {
@@ -341,17 +339,15 @@ impl BaseEditor {
 
     pub(crate) fn tab_row_dialog(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
         let p=self.doc_state()?.tab_edit.as_ref()?;let mode=p.editor?;let align=p.align;let leader=p.leader;let input=p.pos_field.clone();
-        let mut group=crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic);
+        let mut group=crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("_shell.arrange"));
         for (i,a,k) in [(0,TabAlign::Left,"docx.tab-panel.left"),(1,TabAlign::Center,"_shell.center"),(2,TabAlign::Right,"docx.tab-panel.right"),(3,TabAlign::Decimal,"_docx.decimal")] {
             let label=match i {0=>align_name(TabAlign::Left),2=>align_name(TabAlign::Right),_=>crate::shell::i18n::text(k)};
             group=group.child(crate::shell::chrome::segment_control::SegmentItem::label(("tab-align",i as usize),label,align==a).on_click(cx.listener(move |e,_,_,cx|e.choose_tab_align(a,cx))));
         }
         let body=v_flex().gap_2().p_3()
-            .p_0().child(div().text_sm().child(crate::shell::i18n::text("_docx.tab-stop-position-pt")))
-            .child(crate::shell::chrome::text_field(&input).spinner("tab-position",crate::shell::chrome::SpinnerSpec::new(6., 6).range(0.05,1584.),cx,|_,_,_,_|{}).unit("pt",px(24.)))
-            .child(div().text_sm().child(crate::shell::i18n::text("_shell.arrange"))).child(group)
-            .child(div().text_sm().child(crate::shell::i18n::text("_docx.leader")))
-            .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).child(crate::shell::chrome::segment_control::SegmentItem::label("tab-none",crate::shell::i18n::text("_shell.none"),leader==TabLeader::None).on_click(cx.listener(|e,_,_,cx|e.choose_tab_leader(TabLeader::None,cx))))
+            .p_0().child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("_docx.tab-stop-position-pt"), crate::shell::chrome::text_field(&input).spinner("tab-position",crate::shell::chrome::SpinnerSpec::new(6., 6).range(0.05,1584.),cx,|_,_,_,_|{}).unit("pt",px(24.))))
+            .child(group)
+            .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("_docx.leader")).child(crate::shell::chrome::segment_control::SegmentItem::label("tab-none",crate::shell::i18n::text("_shell.none"),leader==TabLeader::None).on_click(cx.listener(|e,_,_,cx|e.choose_tab_leader(TabLeader::None,cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("tab-dot",crate::shell::i18n::text("_docx.dotted"),leader==TabLeader::Dot).on_click(cx.listener(|e,_,_,cx|e.choose_tab_leader(TabLeader::Dot,cx)))))
             .children(p.error.clone().map(|s|div().text_sm().text_color(rgb(0xd93025)).child(s)));
         let footer=crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("tab-ok", "OK", crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,w,cx|e.finish_tab_row_editor(w,cx))))

@@ -228,6 +228,7 @@ pptx.normal-view	Normal Görünüm
 pptx.grid-view	Izgara Görünümü
 pptx.reading-view	Okuma Görünümü
 pptx.reading.slide-count	Slayt {current} / {total}
+pptx.thumbnails-pane	Küçük Resimler
 pptx.notes	Konuşmacı Notlarını Göster
 pptx.new-slide	Yeni Slayt
 pptx.duplicate-slide	Slaytı Çoğalt
@@ -862,7 +863,8 @@ fill.path.rect	Ortadan Mavi'den Beyaza, Dikdörtgen
 fill.path.shape	Ortadan Mavi'den Beyaza, Şekil
 pptx.chrome.clear-all-formatting	Tüm Biçimlendirmeyi Temizle (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} sn
-pptx.chrome.count-shapes-selected	{count} şekil seçili
+pptx.chrome.count-shapes-selected#one	{count} şekil seçili
+pptx.chrome.count-shapes-selected#other	{count} şekil seçili
 pptx.chrome.pattern-preset	Desen ({preset})
 pptx.chrome.slide-index	Slayt {index}
 pptx.grid-view.slide-n	Slayt {n}
@@ -1012,14 +1014,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Şekiller yeni boyuta sığacak şeki
 pptx.theme-colors	Tema Renkleri ve Yazı Tipleri…
 pptx.theme.palette	Tema Renk Paleti
 pptx.theme.palette-selected	Tema renklerini seçili slaytlara uygula
-pptx.theme.palette.office	Office (Standart)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	Geçerli Temayı Kaydet...
 pptx.theme.effects	Tema Efektleri
 pptx.theme.effects.office	Office (Standart)
@@ -1144,7 +1138,8 @@ pptx.replace-fonts	Yazı Tiplerini Değiştir…
 pptx.replace-fonts.with	Şunu
 pptx.replace-fonts.replace	Şununla değiştir
 pptx.replace-fonts.fonts-used-presentation	Sunumda kullanılan yazı tipleri
-pptx.replace-fonts.replaced-fonts-n-location-s	{n} konumdaki yazı tipleri değiştirildi
+pptx.replace-fonts.replaced-fonts-n-location-s#one	{n} konumdaki yazı tipleri değiştirildi
+pptx.replace-fonts.replaced-fonts-n-location-s#other	{n} konumdaki yazı tipleri değiştirildi
 pptx.replace-fonts.font-replace-was-not-found	Değiştirilecek yazı tipi bulunamadı
 pptx.table-style-options	Tablo Stili Seçenekleri
 pptx.table-style	Tablo Stili
@@ -1246,7 +1241,8 @@ pptx.misc.clear-all-ink-slide	Slayttaki Tüm Mürekkebi Temizle
 pptx.slideshow.see-all-slides	Tüm Slaytları Gör
 pptx.misc.see-all-slides	Tüm Slaytları Gör
 pptx.grid-view.slide-sorter	Slayt Sıralayıcı
-pptx.grid-view.n-slides	{n} slayt
+pptx.grid-view.n-slides#one	{n} slayt
+pptx.grid-view.n-slides#other	{n} slayt
 pptx.gridlines	Kılavuz Çizgiler
 pptx.guides	Kılavuzlar
 pptx.snap-to-grid	Izgaraya Yasla
@@ -1594,7 +1590,8 @@ pptx.print-panel.current-slide	Geçerli Slayt
 pptx.print-panel.custom-range	Özel Aralık
 pptx.print-panel.slides-placeholder	örn. 1,3,5-8
 pptx.print-panel.full-page-slides	Tam Sayfa Slaytlar
-pptx.print-panel.handouts-n-slides-per-page	Dağıtım Notları (Sayfa Başına {n} Slayt)
+pptx.print-panel.handouts-n-slides-per-page#one	Dağıtım Notları (Sayfa Başına {n} Slayt)
+pptx.print-panel.handouts-n-slides-per-page#other	Dağıtım Notları (Sayfa Başına {n} Slayt)
 pptx.print-panel.color	Renkli
 pptx.print-panel.grayscale	Gri Tonlama
 pptx.print-panel.pure-black-white	Yalnızca Siyah ve Beyaz
@@ -1620,7 +1617,8 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	E-posta (96 ppi)
 pptx.compress.compress-pictures	Resimleri Sıkıştır
 pptx.compress.no-pictures-can-made-smaller	Hiçbir resim küçültülemez
-pptx.compress.compressed-n-picture-s-before	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
+pptx.compress.compressed-n-picture-s-before#one	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
+pptx.compress.compressed-n-picture-s-before#other	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
 transition.morph	Morf
 transition.dir.by-object	Nesneler
 transition.dir.by-word	Sözcükler
@@ -1751,15 +1749,20 @@ _pptx.company-value	Şirket: {value}
 _pptx.last-modified-by-value	Son Değiştiren: {value}
 _pptx.custom-properties-count	Özel Özellikler ({count})
 _pptx.found-details	Bulunan: {details}
-_pptx.count-comments-found	{count} açıklama bulundu
-_pptx.speaker-notes-found-on-count-slides	{count} slaytta konuşmacı notu bulundu
-_pptx.count-hidden-slides-found	{count} gizli slayt bulundu
+_pptx.count-comments-found#one	{count} açıklama bulundu
+_pptx.count-comments-found#other	{count} açıklama bulundu
+_pptx.speaker-notes-found-on-count-slides#one	{count} slaytta konuşmacı notu bulundu
+_pptx.speaker-notes-found-on-count-slides#other	{count} slaytta konuşmacı notu bulundu
+_pptx.count-hidden-slides-found#one	{count} gizli slayt bulundu
+_pptx.count-hidden-slides-found#other	{count} gizli slayt bulundu
 _pptx.count-off-slide-objects-found	{count} slayt dışı nesne bulundu
 _pptx.series-number	Seri {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} slayt)
+_pptx.count-slides#one	({count} slayt)
+_pptx.count-slides#other	({count} slayt)
 _pptx.shape-n	Şekil {n}
-_pptx.n-times	🔁{n} kez
+_pptx.n-times#one	🔁{n} kez
+_pptx.n-times#other	🔁{n} kez
 _pptx.start-s-end-s	{start}sn–{end}sn
 _pptx.value-s	{value}sn
 _pptx.on-click-name	⚡️ Tıklandığında: {name}
@@ -1774,7 +1777,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slayt {slide_num}: Metin 
 _pptx.the-contrast-between-the-text-color-text-and-the	Metin rengi (#{text}) ile arka plan rengi (#{background}) arasındaki kontrast düşük ({ratio}:1; önerilen {recommended}:1 veya üzeri), bu yüzden metin okunması zor olabilir. Metin veya arka plan rengini değiştirin.
 _pptx.slide-slide-num-check-the-reading-order	Slayt {slide_num}: Okuma sırasını denetleyin
 _pptx.slide-slide-num-duplicate-slide-title-title	Slayt {slide_num}: Yinelenen slayt başlığı ({title})
-_pptx.checked-again-count-issues	Yeniden denetlendi: {count} sorun
+_pptx.checked-again-count-issues#one	Yeniden denetlendi: {count} sorun
+_pptx.checked-again-count-issues#other	Yeniden denetlendi: {count} sorun
 _pptx.slide-slide-num-shape-name	Slayt {slide_num} - {shape_name}
 _pptx.group-n	Grup {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1853,12 @@ _pptx.poster-image	Afiş Resmi
 _pptx.kind-background	{kind} Arka Planı
 _pptx.slide-n-of-total	Slayt {n} / {total}
 _pptx.left-indent-pt	Sol girinti
-_pptx.outer-shadow-count-shapes	Dış Gölge ({count} şekil)
+_pptx.outer-shadow-count-shapes#one	Dış Gölge ({count} şekil)
+_pptx.outer-shadow-count-shapes#other	Dış Gölge ({count} şekil)
 _pptx.100	%100
 _pptx.items	öğe
-_pptx.kind-count-shapes	{kind} ({count} şekil)
+_pptx.kind-count-shapes#one	{kind} ({count} şekil)
+_pptx.kind-count-shapes#other	{kind} ({count} şekil)
 _pptx.return-to-normal-view	Normal Görünüme Dön
 _pptx.first-line-indent-pt	İlk satır girintisi
 _pptx.custom-show	Özel Gösteri
@@ -1861,7 +1867,8 @@ _pptx.n-of-total	{n} / {total}
 _pptx.speaker-notes	Konuşmacı Notları
 _pptx.paragraph-line-spacing-spacing-indentation	Paragraf (Satır Aralığı, Aralık, Girinti)
 _pptx.this-file-is-not-a-picture	Bu dosya bir resim değil.
-_pptx.glow-count-shapes	Parıltı ({count} şekil)
+_pptx.glow-count-shapes#one	Parıltı ({count} şekil)
+_pptx.glow-count-shapes#other	Parıltı ({count} şekil)
 _pptx.can-t-save	Kaydedilemiyor.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Satır aralığı, paragraf aralığı veya girinti için puan cinsinden geçerli değerler girin.
 _pptx.replace-fonts	Yazı Tiplerini Değiştir
@@ -2035,7 +2042,8 @@ pptx.audio.insert-to-slide	Slayda Ekle
 pptx.audio.recorded-inserted	"{name}" sesi eklendi
 pptx.audio-record	Ses Kaydet…
 pptx.media.section-title	Medyayı Sıkıştır ve Uyumluluk
-pptx.media.media-count	{count} medya dosyası
+pptx.media.media-count#one	{count} medya dosyası
+pptx.media.media-count#other	{count} medya dosyası
 pptx.media.compress	Medyayı Sıkıştır
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2147,8 @@ pptx.compare.kind.line	Çizgi
 pptx.compare.kind.shape	Şekil
 pptx.compare.kind.table	Tablo
 pptx.compare.kind.object	Nesne
-pptx.compare.title-count	{title} ({n} değişiklik)
+pptx.compare.title-count#one	{title} ({n} değişiklik)
+pptx.compare.title-count#other	{title} ({n} değişiklik)
 pptx.compare.slide-added	➕ [Slayt eklendi] Slayt {n}: {title}
 pptx.compare.slide-deleted	➖ [Slayt silindi] Slayt {n}: {title}
 pptx.compare.slide-modified	📝 Slayt {n}: {title}
@@ -2714,3 +2723,7 @@ pptx.grid-guides-panel.show-guides	Çizim kılavuzlarını ekranda göster
 pptx.grid-guides-panel.smart-guides	Şekiller hizalandığında akıllı kılavuzları göster
 pptx.grid-guides-panel.spacing-error	Izgara aralığını 0,03 cm ile 14,2 cm arasında bir sayı olarak girin
 pptx.links.enter-address	Bağlantının adresini girin veya bu belgede bir yer seçin.
+pptx.marp-theme	Marp teması…
+pptx.marp-theme.title	Marp teması
+pptx.marp-theme.theme	Tema
+pptx.marp-theme.custom	(Özel renkler)

@@ -81,15 +81,15 @@ impl BaseEditor {
     }
 
     /// Close the "Define New List Style" panel.
-    pub(crate) fn close_list_style_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_list_style_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(state) = self.doc_state_mut() {
             state.list_style = None;
-            cx.notify();
         }
+        self.close_dialog(window, cx);
     }
 
     /// Apply the list style from the panel to the document and close or keep.
-    pub(crate) fn apply_list_style_panel(&mut self, close: bool, cx: &mut Context<Self>) {
+    pub(crate) fn apply_list_style_panel(&mut self, close: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.doc_state() else { return };
         let Some(ls) = &state.list_style else { return };
 
@@ -152,7 +152,7 @@ impl BaseEditor {
         self.define_list_style(&name, Some(levels), cx);
 
         if close {
-            self.close_list_style_panel(cx);
+            self.close_list_style_panel(window, cx);
         }
     }
 
@@ -160,21 +160,16 @@ impl BaseEditor {
     /// Start number and indents (pt) are applied by OK only, so their ▲▼ only change the number.
     pub fn list_style_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let state = self.doc_state()?;
-        let _ = state.list_style.as_ref()?;
+        let ls = state.list_style.as_ref()?;
+        let fields = (ls.name.clone(), ls.prefix.clone(), ls.suffix_text.clone(), ls.start.clone(), ls.indent_left.clone(), ls.indent_hanging.clone());
+        let (name_in, prefix_in, suffix_in, start_in, left_in, hanging_in) = fields;
 
         let body = v_flex()
             .gap_3()
             .p_4()
             .text_sm()
             .p_0().child(
-                v_flex()
-                    .gap_1()
-                    .child(div().font_weight(FontWeight::BOLD).child(text("docx.list.define-style.name").to_string()))
-                    .child({
-                        let state = self.doc_state().unwrap();
-                        let ls = state.list_style.as_ref().unwrap();
-                        crate::shell::chrome::text_field(&ls.name).full_width()
-                    }),
+                crate::shell::chrome::text_field_row(text("docx.list.define-style.name"), crate::shell::chrome::text_field(&name_in).full_width()),
             )
             .child(
                 v_flex()
@@ -203,40 +198,16 @@ impl BaseEditor {
                 crate::shell::chrome::dropdown_row(text("docx.list.define-style.format").to_string(), crate::shell::chrome::Dropdown::from_entries("list-style-format",labels.get(current).cloned().unwrap_or_default(),entries,true,0,&cx.weak_entity()))
             })
             .child(
-                h_flex()
+                v_flex()
                     .gap_2()
                     .child(
-                        v_flex()
-                            .flex_1()
-                            .gap_1()
-                            .child(div().text_sm().child(text("docx.list.define-style.prefix").to_string()))
-                            .child({
-                                let state = self.doc_state().unwrap();
-                                let ls = state.list_style.as_ref().unwrap();
-                                crate::shell::chrome::text_field(&ls.prefix).width(crate::shell::chrome::FIELD_WIDTH * 0.6)
-                            })
+                        crate::shell::chrome::text_field_row(text("docx.list.define-style.prefix"), crate::shell::chrome::text_field(&prefix_in))
                     )
                     .child(
-                        v_flex()
-                            .flex_1()
-                            .gap_1()
-                            .child(div().text_sm().child(text("docx.list.define-style.suffix-text").to_string()))
-                            .child({
-                                let state = self.doc_state().unwrap();
-                                let ls = state.list_style.as_ref().unwrap();
-                                crate::shell::chrome::text_field(&ls.suffix_text).width(crate::shell::chrome::FIELD_WIDTH * 0.6)
-                            })
+                        crate::shell::chrome::text_field_row(text("docx.list.define-style.suffix-text"), crate::shell::chrome::text_field(&suffix_in))
                     )
             .child(
-                        v_flex()
-                            .flex_1()
-                            .gap_1()
-                            .child(div().text_sm().child(text("docx.list.define-style.start-at").to_string()))
-                            .child({
-                                let state = self.doc_state().unwrap();
-                                let ls = state.list_style.as_ref().unwrap();
-                                crate::shell::chrome::text_field(&ls.start).full_width().spinner("list-style-start", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 32767.0).integer_only(), cx, |_, _, _, _| {})
-                            })
+                        crate::shell::chrome::text_field_row(text("docx.list.define-style.start-at"), crate::shell::chrome::text_field(&start_in).full_width().spinner("list-style-start", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 32767.0).integer_only(), cx, |_, _, _, _| {}))
                     )
             )
             .child(div().text_sm().child(text("docx.list.define-style.text-example")))
@@ -247,9 +218,8 @@ impl BaseEditor {
                         v_flex()
                             .flex_1()
                             .gap_1()
-                            .child(div().text_sm().child(text("docx.list.define-style.align").to_string()))
                             .child(
-                                crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
+                                crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(text("docx.list.define-style.align"))
                                     .child(
                                         crate::shell::chrome::segment_control::SegmentItem::label("align-left",text("docx.align.left").to_string(),self.doc_state().unwrap().list_style.as_ref().unwrap().align == FlowAlign::Left)
                                             .on_click(cx.listener(|this, _, _window, cx| {
@@ -289,9 +259,8 @@ impl BaseEditor {
             .child(
                 v_flex()
                     .gap_1()
-                    .child(div().text_sm().child(text("docx.list.define-style.follow-number").to_string()))
                     .child(
-                        crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
+                        crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(text("docx.list.define-style.follow-number"))
                             .child(
                                 crate::shell::chrome::segment_control::SegmentItem::label("suff-tab",text("docx.list.suffix-tab").to_string(),self.doc_state().unwrap().list_style.as_ref().unwrap().suffix == ListSuffix::Tab)
                                     .on_click(cx.listener(|this, _, _window, cx| {
@@ -328,29 +297,13 @@ impl BaseEditor {
                     )
             )
             .child(
-                h_flex()
+                v_flex()
                     .gap_2()
                     .child(
-                        v_flex()
-                            .flex_1()
-                            .gap_1()
-                            .child(div().text_sm().child(text("docx.list.define-style.indent-left").to_string()))
-                            .child({
-                                let state = self.doc_state().unwrap();
-                                let ls = state.list_style.as_ref().unwrap();
-                                crate::shell::chrome::text_field(&ls.indent_left).spinner("list-style-indent-left", crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0, 1584.0), cx, |_, _, _, _| {}).unit("pt", px(24.))
-                            })
+                        crate::shell::chrome::text_field_row(text("docx.list.define-style.indent-left"), crate::shell::chrome::text_field(&left_in).spinner("list-style-indent-left", crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0, 1584.0), cx, |_, _, _, _| {}).unit("pt", px(24.)))
                     )
                     .child(
-                        v_flex()
-                            .flex_1()
-                            .gap_1()
-                            .child(div().text_sm().child(text("docx.list.define-style.indent-hanging").to_string()))
-                            .child({
-                                let state = self.doc_state().unwrap();
-                                let ls = state.list_style.as_ref().unwrap();
-                                crate::shell::chrome::text_field(&ls.indent_hanging).spinner("list-style-indent-hanging", crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0, 1584.0), cx, |_, _, _, _| {}).unit("pt", px(24.))
-                            })
+                        crate::shell::chrome::text_field_row(text("docx.list.define-style.indent-hanging"), crate::shell::chrome::text_field(&hanging_in).spinner("list-style-indent-hanging", crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0, 1584.0), cx, |_, _, _, _| {}).unit("pt", px(24.)))
                     )
             )
             ;
@@ -358,14 +311,14 @@ impl BaseEditor {
         let panel_terminal_actions = crate::shell::chrome::action_bar()
                     .action(
                         crate::shell::chrome::ActionDefinition::new("apply-list-style", text("docx.list.define-style.add").to_string(), crate::shell::chrome::ActionButtonKind::Primary)
-                            .on_click(cx.listener(|this, _, _window, cx| {
-                                this.apply_list_style_panel(true, cx);
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.apply_list_style_panel(true, window, cx);
                             }))
                     )
                     .action(
                         crate::shell::chrome::ActionDefinition::new("cancel-list-style", text("docx.list.define-style.cancel").to_string(), crate::shell::chrome::ActionButtonKind::Normal)
-                            .on_click(cx.listener(|this, _, _window, cx| {
-                                this.close_list_style_panel(cx);
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.close_list_style_panel(window, cx);
                             }))
                     );
         Some(SidebarPanel::with_footer(text("docx.list.define-style.title"), body.into_any_element(), panel_terminal_actions))

@@ -62,7 +62,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "docx_insert_shape",
-            description: "Insert a shape at a position (it floats): kind rectangle, rounded_rectangle or ellipse, width and height in points, fill (\"#RRGGBB\"; default none) and line ({ color, width }; default none). Read it with docx_list_shapes.",
+            description: "Insert a shape at a position (it floats): kind rectangle, rounded_rectangle or ellipse, width and height in points, fill (\"#RRGGBB\", or null for none; default the document's theme: accent 1, as Word inserts a shape) and line ({ color, width }, or null for none; default accent 1 darker, 1 pt). Read it with docx_list_shapes.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -180,16 +180,20 @@ fn insert_shape(service: &mut Service, args: &Value) -> Result<Value, ToolError>
         "ellipse" => Geometry::Ellipse,
         other => return Err(ToolError::invalid(format!("kind {other} is not rectangle, rounded_rectangle or ellipse"))),
     };
+    // What is not given is Word's 挿入 > 図形: accent 1 and its darker line of the document's theme, which follow the theme (`new_shape_colors`, GitHub issue #389); `null` is none.
+    let id = args.str_arg("document_id")?;
+    let ten = ibis_formats::document_theme_colors(&service.open_document(id)?.document.presentation().theme_colors);
+    let (theme_fill, theme_line) = ibis_doc_model::new_shape_colors(&ten);
     let fill = match args.get("fill") {
-        None => None,
-        Some(v) => rgb_arg("fill", v)?,
+        None => Some(theme_fill),
+        Some(v) => rgb_arg("fill", v)?.map(ibis_doc_model::Color::opaque),
     };
     let line = match args.get("line") {
-        None => None,
-        Some(v) => line_arg("line", v)?,
+        None => Some((theme_line, emu(1.0))),
+        Some(v) => line_arg("line", v)?.map(|(c, w)| (ibis_doc_model::Color::opaque(c), w)),
     };
     let at = at_of(service, args)?;
-    run_one(service, args.str_arg("document_id")?, vec![FlowCommand::InsertShape { at, size: EmuSize { width: emu(w), height: emu(h) }, geometry, fill, line }])
+    run_one(service, id, vec![FlowCommand::InsertShape { at, size: EmuSize { width: emu(w), height: emu(h) }, geometry, fill, line }])
 }
 
 fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
@@ -223,16 +227,11 @@ fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, To
     let fill = args.get("fill").map(|v| rgb_arg("fill", v)).transpose()?;
     let line = args.get("line").map(|v| line_arg("line", v)).transpose()?;
     // The transparency (0 opaque to 1 clear): the arithmetic of the panes (`ibis_doc_model::transparency`); after the colour, which starts the fill and the outline opaque again.
-    let unit = |name: &str| -> Result<Option<u8>, ToolError> {
-        match args.get(name) {
-            None | Some(Value::Null) => Ok(None),
-            Some(v) => Ok(Some(ibis_doc_model::transparency::alpha_of_percent(v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid(format!("{name} is 0 to 1")))? * 100.0).expect("a finite number"))),
-        }
-    };
+    let unit = |name: &str| -> Result<Option<ibis_doc_model::Alpha>, ToolError> { Ok(crate::tools_transparency::transparency_arg(args, name)?.map(|p| ibis_doc_model::transparency::alpha_of_percent(p).expect("a finite number"))) };
     let (fill_alpha, line_alpha) = (unit("fill_transparency")?, unit("line_transparency")?);
     let new_style = (fill.is_some() || line.is_some()).then(|| (fill, line));
     if let Some((fill, line)) = &new_style {
-        commands.push(FlowCommand::SetShapeStyle { at, fill: *fill, line: *line });
+        commands.push(FlowCommand::SetShapeStyle { at, fill: fill.map(|f| f.map(ibis_doc_model::Color::opaque)), line: line.map(|l| l.map(|(c, w)| (ibis_doc_model::Color::opaque(c), w))) });
     }
     if let Some(alpha) = fill_alpha {
         let ibis_doc_model::ShapeKind::Auto(auto) = &kind else { return Err(ToolError::new("unsupported_operation", "the shape has no fill to make transparent")) };
@@ -313,9 +312,8 @@ fn set_picture_properties(service: &mut Service, args: &Value) -> Result<Value, 
         look.decorative = parse_bool("decorative", v)?;
         look_changed = true;
     }
-    if let Some(v) = args.get("transparency").filter(|v| !v.is_null()) {
-        let t = v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid("transparency is 0 to 1"))?;
-        look.effects.opacity = ibis_doc_model::transparency::opacity_of_percent(t * 100.0).expect("a finite number");
+    if let Some(percent) = crate::tools_transparency::transparency_arg(args, "transparency")? {
+        look.effects.opacity = ibis_doc_model::transparency::opacity_of_percent(percent).expect("a finite number");
         look_changed = true;
     }
     if look_changed {

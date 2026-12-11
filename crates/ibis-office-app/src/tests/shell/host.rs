@@ -955,7 +955,7 @@ fn export_missing_glyphs() {
         assert!(host.calls().contains(&"saveFileAs".to_string()), "the PDF was written");
         let said = s.status_texts().join(" / ");
         if missing > 0 {
-            assert!(said.contains(&crate::shell::i18n::format("shell.web-pdf.missing-glyphs", &[("count", &missing)])), "the lack is told: {said}");
+            assert!(said.contains(&crate::shell::i18n::plural("shell.web-pdf.missing-glyphs", Some(missing as u64), &[("count", &missing)])), "the lack is told: {said}");
         } else {
             assert!(said.contains(crate::shell::i18n::text("shell.host.exported").as_ref()), "{said}");
         }

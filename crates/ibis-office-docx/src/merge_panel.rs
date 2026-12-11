@@ -653,6 +653,7 @@ impl BaseEditor {
         let (merged,count)=self.merged_document_for_range(range)?;
         let source=self.source.clone().ok_or_else(||crate::shell::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string())?;
         let mut presentation=self.presentation().clone();presentation.flow=Some(Arc::new(merged));
+        // save-bytes-ok: the documents a mail merge makes (each is a new document of its own, not this one saved).
         let bytes=source.save(&presentation,ibis_formats::SaveOptions::default()).map_err(|e|e.to_string())?;
         crate::shell::save::write_replacing(path,&bytes).map_err(|e|e.to_string())?;
         Ok(count)
@@ -740,7 +741,7 @@ impl BaseEditor {
             self.status = Some(msg.into());
         } else if !empty_record_indices.is_empty() {
             let count_str = empty_record_indices.len().to_string();
-            let msg = crate::shell::i18n::format("docx.merge-panel.error-check.empty-records", &[("count", &count_str)]);
+            let msg = crate::shell::i18n::plural("docx.merge-panel.error-check.empty-records", Some(empty_record_indices.len() as u64), &[("count", &count_str)]);
             self.status = Some(msg.into());
         } else if fields_used.is_empty() {
             let msg = crate::shell::i18n::text("docx.merge-panel.error-check.no-fields");
@@ -750,7 +751,7 @@ impl BaseEditor {
             let fcount_str = fields_used.len().to_string();
             let msg = crate::shell::i18n::format(
                 "docx.merge-panel.error-check.passed",
-                &[("count", &count_str), ("field_count", &fcount_str)],
+                &[("count", &crate::shell::i18n::plural("count.records", Some(recipient_count as u64), &[("n", &count_str)])), ("field_count", &crate::shell::i18n::plural("count.fields", Some(fields_used.len() as u64), &[("n", &fcount_str)]))],
             );
             self.status = Some(msg.into());
         }
@@ -792,6 +793,7 @@ impl BaseEditor {
             let merged = ibis_doc_model::merge::merged_letters(&doc, &fields, std::slice::from_ref(record));
             let mut presentation = self.presentation().clone();
             presentation.flow = Some(Arc::new(merged));
+            // save-bytes-ok: the documents a mail merge makes (each is a new document of its own, not this one saved).
             let bytes = source.save(&presentation, ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
             crate::shell::save::write_replacing(&directory.join(format!("{stem} {count}.docx")), &bytes).map_err(|e| e.to_string())?;
         }
@@ -809,7 +811,7 @@ impl BaseEditor {
                 this.update(cx, |this, cx| {
                     let stem = this.file_name.as_ref().map(|n| n.trim_end_matches(".docx").to_string()).unwrap_or_else(|| crate::shell::i18n::text("_docx.merged-result-stem").to_string());
                     this.status = Some(match this.write_merged_separately_range(&directory, &stem,this.current_merge_print_range(cx)) {
-                        Ok(n) => crate::shell::i18n::format("merge.done", &[("n", &n.to_string())]).into(),
+                        Ok(n) => crate::shell::i18n::plural("merge.done", Some(n as u64), &[]).into(),
                         Err(e) => e.into(),
                     });
                     cx.notify();
@@ -836,7 +838,7 @@ impl BaseEditor {
                 this.update(cx, |this, cx| {
                     match this.write_merged_documents_range(&path,this.current_merge_print_range(cx)) {
                         Ok(n) => {
-                            this.status = Some(crate::shell::i18n::format("merge.done", &[("n", &n)]).into());
+                            this.status = Some(crate::shell::i18n::plural("merge.done", Some(n as u64), &[]).into());
                             cx.notify();
                         }
                         Err(e) => this.tell_save_failure(&e, cx),
@@ -905,6 +907,7 @@ impl BaseEditor {
 
         let mut presentation = self.presentation().clone();
         presentation.flow = Some(Arc::new(merged));
+        // save-bytes-ok: the documents a mail merge makes (each is a new document of its own, not this one saved).
         let docx_bytes = source.save(&presentation, ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
 
         let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-merge-pdf-{}", std::process::id()));
@@ -952,7 +955,7 @@ impl BaseEditor {
                     }
                     #[cfg(not(target_os = "macos"))]
                     let _ = crate::shell::file_actions::open_pdf_in_default_app(&temp_pdf, cx);
-                    self.status = Some(crate::shell::i18n::format("docx.merge.printed-count", &[("n", &count.to_string())]).into());
+                    self.status = Some(crate::shell::i18n::plural("docx.merge.printed-count", Some(count as u64), &[]).into());
                     cx.notify();
                 }
                 Err(e) => {
@@ -981,7 +984,7 @@ impl BaseEditor {
                     let result = this.write_merged_pdf(&path, range);
                     match result {
                         Ok(n) => {
-                            this.status = Some(crate::shell::i18n::format("docx.merge.exported-pdf-count", &[("n", &n.to_string())]).into());
+                            this.status = Some(crate::shell::i18n::plural("docx.merge.exported-pdf-count", Some(n as u64), &[]).into());
                             cx.notify();
                         }
                         Err(e) => this.tell_save_failure(&e, cx),
@@ -1033,7 +1036,7 @@ impl BaseEditor {
     }
     pub fn merge_row_dialog(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
         let m=self.merge_state()?;let mode=m.row_editor?;
-        let body=v_flex().p_3().gap_2().p_0().children(m.fields.iter().zip(m.row_inputs.iter()).map(|(label,input)|h_flex().gap_2().items_center().child(div().w(px(100.)).text_sm().child(label.clone())).child(crate::shell::chrome::text_field(input).full_width())));
+        let body=v_flex().p_3().gap_2().p_0().children(m.fields.iter().zip(m.row_inputs.iter()).map(|(label,input)|crate::shell::chrome::text_field_row(label.clone(), crate::shell::chrome::text_field(input).full_width())));
         let footer=crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("merge-row-ok", "OK", crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,w,cx|e.save_merge_row(w,cx))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx))
             .when_some(mode,|d,i|d.action(crate::shell::chrome::ActionDefinition::new("merge-row-delete", crate::shell::i18n::text("_shell.delete"), crate::shell::chrome::ActionButtonKind::Destructive).on_click(cx.listener(move |e,_,w,cx|{e.delete_merge_record(i,w,cx);if let Some(m)=e.doc_state_mut().and_then(|s|s.merge.as_mut()){m.row_editor=None;}cx.notify();}))));

@@ -969,6 +969,12 @@ impl BaseEditor {
             log::warn!("paste rejected: {err}");
             self.status = Some(crate::shell::i18n::text("_xlsx.can-t-paste-here").into());
         } else {
+            // Text from another program (no copied cells): its rows fit to it as the cells' do, wrapped or turned (in the paste's undo step, K0145 H8).
+            if pasted.is_none()
+                && let Some(range) = landed
+            {
+                self.fit_wrapped_rows(range, cx);
+            }
             if let Some(range) = landed {
                 self.grow_table_for_paste(range, cx);
             }

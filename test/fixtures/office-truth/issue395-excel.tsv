@@ -1,0 +1,43 @@
+# Microsoft Excel 16.0 for Windows (COM, build 20625). A1:A3 = 1, 2, 3; each input set with Range.Formula2 into column C from C4; saved with SaveAs 51. Columns: the cell, the input, ok or the refusal, Formula2, Text, the <f> attributes, the <f> text and the <v> of the saved file. Made by scripts/corpus/excel_at_call_395_win.ps1 (GitHub #395).
+cell	input	ok	formula2	text	f_attrs	f_text	v
+C4	=(@SUM)(1,2)	ok	=(@SUM)(1,2)	3	t=array ref=C4	(_xlfn.SINGLE(_xleta.SUM))(1,2)	3
+C5	=(@sum)(1,2)	ok	=(@SUM)(1,2)	3	t=array ref=C5	(_xlfn.SINGLE(_xleta.SUM))(1,2)	3
+C6	=(@MAX)(1,5,3)	ok	=(@MAX)(1,5,3)	5	t=array ref=C6	(_xlfn.SINGLE(_xleta.MAX))(1,5,3)	5
+C7	=(@SUM)(A1:A3)	ok	=(@SUM)(A1:A3)	6	t=array ref=C7	(_xlfn.SINGLE(_xleta.SUM))(A1:A3)	6
+C8	=(@(SUM))(1,2)	ok	=(@(SUM))(1,2)	3	t=array ref=C8	(_xlfn.SINGLE((_xleta.SUM)))(1,2)	3
+C9	=((@SUM))(1,2)	ok	=((@SUM))(1,2)	3	t=array ref=C9	((_xlfn.SINGLE(_xleta.SUM)))(1,2)	3
+C10	=(@SUM)(1,2)+10	ok	=(@SUM)(1,2)+10	13	t=array ref=C10	(_xlfn.SINGLE(_xleta.SUM))(1,2)+10	13
+C11	=(@SUM)(1,2)*(@MAX)(3,4)	ok	=(@SUM)(1,2)*(@MAX)(3,4)	12	t=array ref=C11	(_xlfn.SINGLE(_xleta.SUM))(1,2)*(_xlfn.SINGLE(_xleta.MAX))(3,4)	12
+C12	=(@IF)(TRUE,1,2)	ok	=(@IF)(TRUE,1,2)	1	t=array ref=C12	(_xlfn.SINGLE(_xleta.IF))(TRUE,1,2)	1
+C13	=(@NOW)()	ok	=(@NOW)()	46364.03	t=array aca=1 ref=C13 ca=1	(_xlfn.SINGLE(_xleta.NOW))()	46364.030152777777
+C14	=(@LAMBDA(x,x+1))(2)	ok	=(@LAMBDA(x,x+1))(2)	3	t=array ref=C14	(_xlfn.SINGLE(_xlfn.LAMBDA(_xlpm.x,_xlpm.x+1)))(2)	3
+C15	=(LAMBDA(x,x+1))(2)	ok	=(LAMBDA(x,x+1))(2)	3	t=array ref=C15	(_xlfn.LAMBDA(_xlpm.x,_xlpm.x+1))(2)	3
+C16	=@SUM(1,2)	ok	=@SUM(1,2)	3		_xlfn.SINGLE(SUM(1,2))	3
+C17	=(@SUM)()	ok	=(@SUM)()	#CALC!	t=array aca=1 ref=C17 ca=1	(_xlfn.SINGLE(_xleta.SUM))()	#VALUE!
+C18	=@SUM	ok	=@SUM	#CALC!		_xlfn.SINGLE(_xleta.SUM)	#VALUE!
+C19	=SUM	ok	=SUM	#CALC!		_xleta.SUM	#VALUE!
+C20	=(@NOSUCHFN)(1,2)	ok	=(@NOSUCHFN)(1,2)	#NAME?	t=array aca=1 ref=C20 ca=1	(_xlfn.SINGLE(NOSUCHFN))(1,2)	#NAME?
+C21	=(@A1)(1,2)	ok	=(@A1)(1,2)	#REF!	t=array aca=1 ref=C21 ca=1	(_xlfn.SINGLE(A1))(1,2)	#REF!
+C22	=(SUM)(1,2)	refused: HRESULT からの例外:0x800A03EC					
+C23	=@(SUM)(1,2)	refused: HRESULT からの例外:0x800A03EC					
+C24	=(A1)(1,2)	ok	=(A1)(1,2)	#REF!	t=array aca=1 ref=C24 ca=1	(A1)(1,2)	#REF!
+C25	=LET(f,LAMBDA(x,x+1),(f)(2))	ok	=LET(f,LAMBDA(x,x+1),(f)(2))	3	t=array ref=C25	_xlfn.LET(_xlpm.f,_xlfn.LAMBDA(_xlpm.x,_xlpm.x+1),(_xlpm.f)(2))	3
+C26	=(@IF)(TRUE)	ok	=(@IF)(TRUE)	#VALUE!	t=array ref=C26	(_xlfn.SINGLE(_xleta.IF))(TRUE)	#VALUE!
+C27	=(@LEN)(1,2)	ok	=(@LEN)(1,2)	#CALC!	t=array aca=1 ref=C27 ca=1	(_xlfn.SINGLE(_xleta.LEN))(1,2)	#VALUE!
+C28	=(@SUM)(1,2)(3)	ok	=(@SUM)(1,2)(3)	#VALUE!	t=array aca=1 ref=C28 ca=1	(_xlfn.SINGLE(_xleta.SUM))(1,2)(3)	#VALUE!
+C29	=(@A1:A3)(1,2)	ok	=(@A1:A3)(1,2)	#VALUE!	t=array aca=1 ref=C29 ca=1	(_xlfn.SINGLE(A1:A3))(1,2)	#VALUE!
+C30	=(@"SUM")(1,2)	ok	=(@"SUM")(1,2)	#VALUE!	t=array ref=C30	(_xlfn.SINGLE("SUM"))(1,2)	#VALUE!
+C31	=(@{1,2})(1)	ok	=(@{1,2})(1)	#VALUE!	t=array aca=1 ref=C31 ca=1	(_xlfn.SINGLE({1,2}))(1)	#VALUE!
+C32	=IF(TRUE)	refused: HRESULT からの例外:0x800A03EC					
+C33	=(@IF)(TRUE,1,2,3)	ok	=(@IF)(TRUE,1,2,3)	#CALC!	t=array aca=1 ref=C33 ca=1	(_xlfn.SINGLE(_xleta.IF))(TRUE,1,2,3)	#VALUE!
+C34	=(@IF)()	ok	=(@IF)()	#CALC!	t=array aca=1 ref=C34 ca=1	(_xlfn.SINGLE(_xleta.IF))()	#VALUE!
+C35	=(@NOW)(1)	ok	=(@NOW)(1)	#CALC!	t=array aca=1 ref=C35 ca=1	(_xlfn.SINGLE(_xleta.NOW))(1)	#VALUE!
+C36	=(@ABS)()	ok	=(@ABS)()	#CALC!	t=array aca=1 ref=C36 ca=1	(_xlfn.SINGLE(_xleta.ABS))()	#VALUE!
+C37	=(@ABS)(1,2)	ok	=(@ABS)(1,2)	#CALC!	t=array aca=1 ref=C37 ca=1	(_xlfn.SINGLE(_xleta.ABS))(1,2)	#VALUE!
+C38	=(NOSUCHFN)(1,2)	ok	=(NOSUCHFN)(1,2)	#NAME?	t=array aca=1 ref=C38 ca=1	(NOSUCHFN)(1,2)	#NAME?
+C39	=(1)(2)	refused: HRESULT からの例外:0x800A03EC					
+file:C4	(SUM)(1,2)	opened	=(SUM)(1,2)	#NAME?	before calculation: 3
+file:C4	(_xleta.SUM)(1,2)	failed to open (read only, no repair): Workbooks クラスの Open プロパティを取得できません。
+name:Price	Names.Add Price =5	ok	=Price	5
+name:SUM	Names.Add SUM =5	ok	=SUM	5
+name:Rate	Names.Add Rate =5	ok	=Rate	5

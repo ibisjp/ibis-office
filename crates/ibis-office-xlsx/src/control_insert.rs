@@ -194,7 +194,7 @@ impl BaseEditor {
     }
 
     /// プロパティ パネルの入力内容を反映.
-    pub(crate) fn apply_control_properties_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_control_properties_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.control_properties.as_ref()) else { return };
         let shape = p.shape;
         let _kind = p.kind;
@@ -240,7 +240,7 @@ impl BaseEditor {
         let edit = SheetCommand::EditControl { sheet: slide, shape, control: next };
         self.run_sheet(vec![Command::Sheet(edit)], cx);
         self.wb_mut().panels.control_properties = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn control_properties_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -285,10 +285,8 @@ impl BaseEditor {
                 | ControlKind::Label
         ) {
             body = body
-                .child(div().text_sm().child(text("xlsx.control-properties.text")))
-                .child(mark("text", crate::shell::chrome::text_field(&p.text).full_width().into_any_element()))
-                .child(div().text_sm().child(text("xlsx.control-properties.font")))
-                .child(mark("font", crate::shell::chrome::panel_font_dropdown("panel-font-xlsx-control-insert-1",&p.font,cx).into_any_element()))
+                .child(crate::shell::chrome::control_row(text("xlsx.control-properties.text"), mark("text", crate::shell::chrome::text_field(&p.text).full_width().into_any_element())))
+                .child(crate::shell::chrome::control_row(text("xlsx.control-properties.font"), mark("font", crate::shell::chrome::panel_font_dropdown("panel-font-xlsx-control-insert-1",&p.font,cx).into_any_element())))
                 .child(mark("font_size", crate::shell::chrome::text_field_row(text("xlsx.control-properties.font-size"),
                     crate::shell::chrome::text_field(&p.font_size).unit("pt", px(20.)).spinner("control-prop-font-size", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 409.0), cx, |_, _, _, _| {})).into_any_element()))
                 .child(crate::shell::chrome::color_row(text("xlsx.control-properties.text-color"),
@@ -318,30 +316,24 @@ impl BaseEditor {
                 | ControlKind::List
         ) {
             body = body
-                .child(div().text_sm().child(text("xlsx.control-properties.link")))
-                .child(mark("link", super::range_field::local_range_field(&p.link,"control_insert-p-link",true,cx).into_any_element()));
+                .child(crate::shell::chrome::control_row(text("xlsx.control-properties.link"), mark("link", super::range_field::local_range_field(&p.link,"control_insert-p-link",true,cx).into_any_element())));
         }
 
         // 入力範囲 (Drop, List)
         if matches!(kind, ControlKind::Drop | ControlKind::List) {
             body = body
-                .child(div().text_sm().child(text("xlsx.control-properties.range")))
-                .child(mark("range", super::range_field::local_range_field(&p.range,"control_insert-p-range",false,cx).into_any_element()));
+                .child(crate::shell::chrome::control_row(text("xlsx.control-properties.range"), mark("range", super::range_field::local_range_field(&p.range,"control_insert-p-range",false,cx).into_any_element())));
         }
 
         // 最小値・最大値・増分・ページ変化量 (Scroll, Spin)
         if matches!(kind, ControlKind::Scroll | ControlKind::Spin) {
             body = body
-                .child(div().text_sm().child(text("xlsx.control-properties.min")))
-                .child(mark("min", control_spin(&p.min, "control-prop-min", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 30000.0).integer_only(), cx).into_any_element()))
-                .child(div().text_sm().child(text("xlsx.control-properties.max")))
-                .child(mark("max", control_spin(&p.max, "control-prop-max", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 30000.0).integer_only(), cx).into_any_element()))
-                .child(div().text_sm().child(text("xlsx.control-properties.step")))
-                .child(mark("step", control_spin(&p.step, "control-prop-step", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 30000.0).integer_only(), cx).into_any_element()));
+                .child(crate::shell::chrome::control_row(text("xlsx.control-properties.min"), mark("min", control_spin(&p.min, "control-prop-min", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 30000.0).integer_only(), cx).into_any_element())))
+                .child(crate::shell::chrome::control_row(text("xlsx.control-properties.max"), mark("max", control_spin(&p.max, "control-prop-max", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 30000.0).integer_only(), cx).into_any_element())))
+                .child(crate::shell::chrome::control_row(text("xlsx.control-properties.step"), mark("step", control_spin(&p.step, "control-prop-step", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 30000.0).integer_only(), cx).into_any_element())));
             if kind == ControlKind::Scroll {
                 body = body
-                    .child(div().text_sm().child(text("xlsx.control-properties.page")))
-                    .child(mark("page", control_spin(&p.page, "control-prop-page", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 30000.0).integer_only(), cx).into_any_element()));
+                    .child(crate::shell::chrome::control_row(text("xlsx.control-properties.page"), mark("page", control_spin(&p.page, "control-prop-page", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 30000.0).integer_only(), cx).into_any_element())));
             }
         }
 
@@ -376,7 +368,7 @@ impl BaseEditor {
         }
         let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("control-properties-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                 .label(text("OK"))
-                .on_click(cx.listener(|this, _, _, cx| this.apply_control_properties_panel(cx)))))
+                .on_click(cx.listener(|this, _, window, cx| this.apply_control_properties_panel(window, cx)))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("xlsx.control-properties.title"), body.into_any_element(), panel_terminal_actions))
     }

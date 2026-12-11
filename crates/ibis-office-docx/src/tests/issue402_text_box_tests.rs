@@ -1,0 +1,232 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) ibis inc.
+// Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! GitHub issue #402, A ① (board d-402-textbox-blocks, choice A; T13's text box of `tasks/doc/test-design/issue-402-ole-object-preview.md`): a Word text box's
+//! content is read, laid out and drawn as the body's blocks are, so its tables, pictures and objects are there as in the body. The document is made here
+//! (synthetic): a text box with a white fill holding a paragraph, a table of 2 x 2 cells with borders and a paragraph with a red picture of 40 x 20 pt.
+use crate::ext::*;
+use crate::flow_layout::Item;
+use crate::scenarios::DocSteps;
+use crate::shell::scenario::Scenario;
+use ibis_doc_model::{Block, FlowRunKind, ShapeId};
+use ibis_formats::ibis_ooxml::zip::{EntryMeta, Writer};
+
+pub(crate) fn all() -> Vec<(&'static str, fn())> {
+    vec![
+        ("docx::issue402_text_box_blocks_are_read", blocks_are_read),
+        ("docx::issue402_text_box_laid_out_as_the_body", laid_out_as_the_body),
+        ("docx::issue402_text_box_picture_drawn_on_screen", picture_drawn_on_screen),
+        ("docx::issue402_text_box_edited_keeps_its_text", edited_keeps_its_text),
+        ("docx::issue402_text_box_one_layout_rule", one_layout_rule),
+    ]
+}
+
+/// The box's place on the page and its size (points), its insets 0.
+const BOX: (f32, f32, f32, f32) = (72.0, 144.0, 300.0, 200.0);
+/// The picture in it (points).
+const PICTURE: (f32, f32) = (40.0, 20.0);
+const BOX_ID: u64 = 7;
+
+fn red_png() -> Vec<u8> {
+    let image = image::RgbaImage::from_pixel(40, 20, image::Rgba([220, 20, 20, 255]));
+    let mut out = std::io::Cursor::new(Vec::new());
+    image.write_to(&mut out, image::ImageFormat::Png).expect("a PNG");
+    out.into_inner()
+}
+
+fn emu(points: f32) -> i64 {
+    (points * 12_700.0).round() as i64
+}
+
+fn cell(text: &str) -> String {
+    format!("<w:tc><w:tcPr><w:tcW w:w=\"2000\" w:type=\"dxa\"/></w:tcPr><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:tc>")
+}
+
+fn file() -> String {
+    let (x, y, w, h) = BOX;
+    let (pw, ph) = PICTURE;
+    let border = "w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"000000\"";
+    let table = format!(
+        "<w:tbl><w:tblPr><w:tblW w:w=\"4000\" w:type=\"dxa\"/><w:tblBorders><w:top {border}/><w:left {border}/><w:bottom {border}/><w:right {border}/><w:insideH {border}/><w:insideV {border}/></w:tblBorders></w:tblPr>\
+         <w:tblGrid><w:gridCol w:w=\"2000\"/><w:gridCol w:w=\"2000\"/></w:tblGrid><w:tr>{}{}</w:tr><w:tr>{}{}</w:tr></w:tbl>",
+        cell("A1"),
+        cell("B1"),
+        cell("A2"),
+        cell("B2")
+    );
+    let picture = format!(
+        "<w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"{pcx}\" cy=\"{pcy}\"/><wp:docPr id=\"9\" name=\"red\"/>\
+         <a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><pic:pic><pic:nvPicPr><pic:cNvPr id=\"9\" name=\"red\"/><pic:cNvPicPr/></pic:nvPicPr>\
+         <pic:blipFill><a:blip r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{pcx}\" cy=\"{pcy}\"/></a:xfrm>\
+         <a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>",
+        pcx = emu(pw),
+        pcy = emu(ph)
+    );
+    let text_box = format!(
+        "<w:r><w:drawing><wp:anchor distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\" simplePos=\"0\" relativeHeight=\"1\" behindDoc=\"0\" locked=\"0\" layoutInCell=\"1\" allowOverlap=\"1\">\
+         <wp:simplePos x=\"0\" y=\"0\"/><wp:positionH relativeFrom=\"page\"><wp:posOffset>{bx}</wp:posOffset></wp:positionH><wp:positionV relativeFrom=\"page\"><wp:posOffset>{by}</wp:posOffset></wp:positionV>\
+         <wp:extent cx=\"{bw}\" cy=\"{bh}\"/><wp:wrapNone/><wp:docPr id=\"{BOX_ID}\" name=\"box\"/><a:graphic><a:graphicData uri=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\">\
+         <wps:wsp><wps:cNvSpPr txBox=\"1\"/><wps:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{bw}\" cy=\"{bh}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>\
+         <a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></wps:spPr><wps:txbx><w:txbxContent>\
+         <w:p><w:r><w:t>上の段落</w:t></w:r></w:p>{table}<w:p>{picture}</w:p></w:txbxContent></wps:txbx>\
+         <wps:bodyPr rot=\"0\" vert=\"horz\" wrap=\"square\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\" anchor=\"t\" anchorCtr=\"0\"><a:noAutofit/></wps:bodyPr></wps:wsp>\
+         </a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>",
+        bx = emu(x),
+        by = emu(y),
+        bw = emu(w),
+        bh = emu(h)
+    );
+    let doc = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" \
+         xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" \
+         xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" \
+         xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\"><w:body>\
+         <w:p><w:r><w:t>本文</w:t></w:r>{text_box}</w:p><w:p><w:r><w:t>二つ目</w:t></w:r></w:p>\
+         <w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1440\" w:right=\"1440\" w:bottom=\"1440\" w:left=\"1440\" w:header=\"720\" w:footer=\"720\" w:gutter=\"0\"/></w:sectPr>\
+         </w:body></w:document>"
+    );
+    let rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\
+        <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"media/image1.png\"/></Relationships>";
+    let types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\
+        <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/>\
+        <Default Extension=\"png\" ContentType=\"image/png\"/>\
+        <Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/></Types>";
+    let root = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\
+        <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/></Relationships>";
+    let png = red_png();
+    let mut z = Writer::new();
+    for (name, bytes) in [
+        ("[Content_Types].xml", types.as_bytes()),
+        ("_rels/.rels", root.as_bytes()),
+        ("word/document.xml", doc.as_bytes()),
+        ("word/_rels/document.xml.rels", rels.as_bytes()),
+        ("word/media/image1.png", png.as_slice()),
+    ] {
+        z.add(name, EntryMeta::default(), bytes).expect("a part");
+    }
+    let dir = crate::shell::scenario::repo_root().join("target/scenario/issue402-src");
+    std::fs::create_dir_all(&dir).expect("the folder");
+    std::fs::write(dir.join("text-box-blocks.docx"), z.finish().expect("the zip")).expect("the file");
+    "target/scenario/issue402-src/text-box-blocks.docx".into()
+}
+
+/// The text box's shape (a run of the first paragraph).
+fn the_box(doc: &ibis_doc_model::FlowDocument) -> ibis_doc_model::Shape {
+    let Some(Block::Paragraph(p)) = doc.body.first() else { panic!("a paragraph first") };
+    p.runs
+        .iter()
+        .find_map(|r| if let FlowRunKind::Shape(s) = &r.kind { Some((**s).clone()) } else { None })
+        .expect("the text box")
+}
+
+/// The box's place on its page (points) and its text's items as laid out (`Page::shape_texts`), from the top left of its text rectangle.
+fn laid_out(s: &mut Scenario) -> (usize, (f32, f32, f32, f32), Vec<Item>) {
+    s.with(|e, _| {
+        let pages = crate::flow_layout::pages(e.flow().expect("a document"), &e.resources);
+        for (n, page) in pages.pages.iter().enumerate() {
+            for item in &page.items {
+                if let Item::Shape { shape, x, y, w, h } = item
+                    && shape.id == ShapeId(BOX_ID)
+                {
+                    let items = page.shape_texts.get(&shape.id).map(|i| i.to_vec()).expect("the box's text is laid out as the body's");
+                    return (n, (*x, *y, *w, *h), items);
+                }
+            }
+        }
+        panic!("the box is on no page")
+    })
+}
+
+/// A ① reading: the box's content is the body's blocks, a paragraph, the table of 2 x 2 cells and a paragraph with the picture; the paragraphs the box
+/// is saved from are as they were (the text of each, the table's rows on a line each).
+fn blocks_are_read() {
+    let mut s = Scenario::open(&file());
+    let shape = the_box(&s.document());
+    let body = shape.text_body().expect("its text");
+    let blocks = body.flow_blocks().expect("read as blocks");
+    assert_eq!(blocks.len(), 3, "a paragraph, a table, a paragraph: {blocks:?}");
+    let Block::Table(t) = &blocks[1] else { panic!("the table second") };
+    assert_eq!((t.rows.len(), t.rows[0].cells.len()), (2, 2), "2 x 2 cells");
+    let Block::Paragraph(p) = &blocks[2] else { panic!("a paragraph last") };
+    assert!(p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::Picture { .. })), "the picture is a picture of the box's last paragraph");
+    let texts: Vec<String> = body.paragraphs.iter().map(|p| p.runs.iter().map(|r| r.text.as_str()).collect()).collect();
+    assert_eq!(texts[0], "上の段落", "the paragraphs it is saved from: {texts:?}");
+}
+
+/// A ① layout: the box's text is laid out as the body's, in the box: its first line, the table's 4 cells (as a table's cells are, `Item::Cell`) under it and
+/// the picture under the table, all within the box's width; the picture is 40 x 20 pt.
+fn laid_out_as_the_body() {
+    let mut s = Scenario::open(&file());
+    let (_, (_, _, w, h), items) = laid_out(&mut s);
+    assert!((w - BOX.2).abs() < 0.1 && (h - BOX.3).abs() < 0.1, "the box is as the file says: {w} x {h}");
+    let cells: Vec<(f32, f32, f32, f32)> = items.iter().filter_map(|i| if let Item::Cell { x, y, w, h, .. } = i { Some((*x, *y, *w, *h)) } else { None }).collect();
+    assert_eq!(cells.len(), 4, "the table's cells: {cells:?}");
+    let first_line = items.iter().find_map(|i| if let Item::Line { y, h, .. } = i { Some(y + h) } else { None }).expect("the first line");
+    let table_top = cells.iter().map(|c| c.1).fold(f32::MAX, f32::min);
+    let table_bottom = cells.iter().map(|c| c.1 + c.3).fold(0.0, f32::max);
+    assert!(table_top >= first_line - 0.5, "the table under the first line: {table_top} against {first_line}");
+    let (px, py, pw, ph) = items.iter().find_map(|i| if let Item::Picture { x, y, w, h, .. } = i { Some((*x, *y, *w, *h)) } else { None }).expect("the picture is laid out");
+    assert!((pw - PICTURE.0).abs() < 0.1 && (ph - PICTURE.1).abs() < 0.1, "the picture's size: {pw} x {ph}");
+    assert!(py >= table_bottom - 0.5, "the picture under the table: {py} against {table_bottom}");
+    for (x, _, cw, _) in &cells {
+        assert!(*x >= -0.5 && x + cw <= BOX.2 + 0.5, "a cell within the box's width: {x} + {cw}");
+    }
+    assert!(px >= -0.5 && px + pw <= BOX.2 + 0.5, "the picture within the box: {px}");
+}
+
+/// A ① drawing: the picture of the box is drawn on the screen, over the box's white fill, where the layout put it.
+fn picture_drawn_on_screen() {
+    let mut s = Scenario::open(&file());
+    s.settle();
+    let (page, (bx, by, _, _), items) = laid_out(&mut s);
+    let (x, y, w, h) = items.iter().find_map(|i| if let Item::Picture { x, y, w, h, .. } = i { Some((bx + x, by + y, *w, *h)) } else { None }).expect("the picture");
+    let (origin, k) = s.with(|e, _| e.page_origin(page)).expect("the page is placed");
+    let frame = s.first_frame();
+    let scale = frame.width() as f32 / s.update(|_, window, _| f32::from(window.viewport_size().width));
+    let (x0, y0) = ((f32::from(origin.x) + x * k) * scale, (f32::from(origin.y) + y * k) * scale);
+    let (x1, y1) = (x0 + w * k * scale, y0 + h * k * scale);
+    let (mut red, mut all) = (0u32, 0u32);
+    for py in (y0 + 2.0) as u32..(y1 - 2.0).max(y0 + 3.0) as u32 {
+        for px in (x0 + 2.0) as u32..(x1 - 2.0).max(x0 + 3.0) as u32 {
+            if px < frame.width() && py < frame.height() {
+                let p = frame.get_pixel(px, py).0;
+                all += 1;
+                if p[0] > 180 && p[1] < 80 && p[2] < 80 {
+                    red += 1;
+                }
+            }
+        }
+    }
+    s.screenshot("issue402-text-box-blocks");
+    assert!(all > 0 && red as f32 / all as f32 > 0.9, "the picture in the text box is drawn: {red} of {all} red");
+}
+
+/// Until the editing moves to the blocks (A ②): a text box whose text is edited is drawn from its edited paragraphs (the blocks are of the text as read),
+/// so what is typed shows.
+fn edited_keeps_its_text() {
+    let mut s = Scenario::open(&file());
+    let mut shape = the_box(&s.document());
+    let read = shape.text_body().expect("its text").clone();
+    assert!(read.flow_blocks().is_some(), "read as blocks");
+    if let ibis_doc_model::ShapeKind::TextBox(body) | ibis_doc_model::ShapeKind::Auto(ibis_doc_model::AutoShape { text: Some(body), .. }) = &mut shape.kind {
+        body.paragraphs[0].runs[0].text.push('X');
+        assert!(body.flow_blocks().is_none(), "the edited text is not the blocks' any more");
+    } else {
+        panic!("a text box");
+    }
+}
+
+/// The one entry (implimentationRule.md 2): a text box's blocks are laid out by what lays out a cell's (`stack_blocks`) and painted by what paints a page's
+/// (`paint_items`); whether a body is laid out so is said in one place (`flow_blocks_of`, over `TextBody::flow_blocks`).
+fn one_layout_rule() {
+    let layout = include_str!("../flow_layout.rs");
+    let view = include_str!("../page_view.rs");
+    let code = |source: &str| source.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
+    let layout = code(layout);
+    let view = code(view);
+    assert_eq!(layout.matches(".flow_blocks()").count(), 1, "TextBody::flow_blocks is asked in flow_blocks_of only");
+    assert_eq!(layout.matches("self.stack_blocks(").count(), 2, "blocks are stacked for a cell and a text box by the one stack_blocks");
+    assert!(layout.contains("fn text_box_flow") && layout.split("fn text_box_flow").nth(1).is_some_and(|rest| rest.split("\n    fn ").next().is_some_and(|f| f.contains("self.stack_blocks("))), "a text box's blocks go through stack_blocks");
+    assert_eq!(view.matches("paint_items(window").count(), 3, "a page's items and a text box's are painted by the one paint_items (its definition and two calls)");
+    assert_eq!(view.matches("item_elements(").count(), 3, "a page's pictures and shapes and a text box's are made by the one item_elements (its definition and two calls)");
+}

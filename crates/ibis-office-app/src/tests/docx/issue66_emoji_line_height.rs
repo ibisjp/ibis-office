@@ -145,6 +145,147 @@ fn issue66_t4_t5_reporter_rows_in_other_typefaces_sizes_grids_and_spacings() {
 "));
 }
 
+/// The 600 dpi pixel row (0.12 pt) of a baseline of Word's PDF of an A4 page, `pt` from the page's top: Word's PDF writer puts the row `t` at `t H / (N - 1)` pt
+/// (`scripts/corpus/baseline_pixel_grid.py`), so the row is `pt (N - 1) / (0.12 N)`, N = 16838 twips in pixels.
+fn word_pixel_row(pt: f32) -> i64 {
+    let n = 16838.0 / 1440.0 * 600.0;
+    (pt as f64 / (0.12 * n / (n - 1.0))).round() as i64
+}
+
+/// The lines whose baseline is still a pixel from Word's (T11): a tall line of emoji and 游明朝 / 游ゴシック text on the 24 and 48 pt grids, its baseline under the rounded
+/// bottom of the text's own box rather than the grid line's (not found yet: `tasks/doc/handoff-docx.md`, 2026-12-07).
+const PIXEL_DIFFERENCES: &[(&str, usize)] = &[
+    ("variants/yumincho-s24-lines-auto", 13), ("variants/yumincho-s24-lines-auto", 56), ("variants/yumincho-s48-lines-auto", 13), ("variants/yumincho-s48-lines-auto", 56),
+    ("variants/yugothic-s48-lines-auto", 13), ("variants/yugothic-s48-lines-auto", 56),
+];
+
+/// T11: every baseline of the reporter's text in all the documents of T2 to T5 (2171 lines: five typefaces, 10.5 to 24 pt, with and without a line grid, single, multiple, exact
+/// and at-least lines) is on Word's pixel: the printed baselines are put on whole 600 dpi pixels as Word's (`snap_baselines_to_pixels` of `flow_layout.rs`: `round(top) +
+/// round(base)`, and for a multiple off a grid `round(top) + round(height) - round(below)`, `below` from the typeface's whole-pixel ascent and descent).
+#[test]
+fn issue66_t11_every_baseline_on_words_pixel() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    let mut names: Vec<String> = variants().into_iter().map(|n| format!("variants/{n}")).collect();
+    names.extend(["reporter".to_string(), "clusters".to_string()]);
+    let (mut checked, mut bad) = (0, Vec::new());
+    for name in &names {
+        let (ours, word) = (ibis_lines(&format!("{name}.docx")), word_baselines(&format!("{name}-word-baselines.tsv")));
+        assert_eq!(ours.len(), word.len(), "{name}: a line to a paragraph");
+        for (k, (o, w)) in ours.iter().zip(&word).enumerate() {
+            checked += 1;
+            let (mine, theirs) = ((o.2 / 0.12).round() as i64, word_pixel_row(w.1));
+            if mine != theirs && !PIXEL_DIFFERENCES.contains(&(name.as_str(), k)) {
+                bad.push(format!("{name} paragraph {}: ibisOffice row {mine}, Word {theirs}", k + 1));
+            }
+        }
+    }
+    assert!(checked >= 2100, "{checked} baselines");
+    assert!(bad.is_empty(), "{} of {checked} baselines are not on Word's pixel:\n{}", bad.len(), bad.join("\n"));
+}
+
+/// The multiples of T12 whose baseline is still a pixel from Word's: 24 pt 游明朝 at 2.3 and 2.85 lines, where Word's single line (334.49 px from its PDF) is 0.08 px shorter
+/// than ibisOffice's (334.568), so that the line's bottom rounds to the other pixel (not found yet: `tasks/doc/handoff-docx.md`, 2026-12-07).
+const MULTIPLE_DIFFERENCES: &[&str] = &["yum-48-552", "yum-48-684"];
+
+/// T12: a single line at multiples of 1 to 3.05 lines (steps of 0.05) of 游明朝, Calibri and Segoe UI Emoji at 10.5, 12 and 24 pt off a grid (378 documents of
+/// `test/editing/issue66/multiples/`, `scripts/corpus/gen_line_multiple_baselines.py`): the baseline is on Word's pixel, which is one lower or not as the multiple's line rounds
+/// (10.5 pt 游明朝 104 or 105 pixels under the line's top, by turns from 1.05 lines on). The part under the baseline is Word's single line's, `D = descent + floor(line - ascent
+/// - descent) / 2` of the typeface's ascent and descent rounded to pixels at the whole pixel size (`word_pixel_below`).
+#[test]
+fn issue66_t12_multiples_baselines_on_words_pixel() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    let table = ibis_doc_model::test_fixture::require("editing/issue66").join("multiples/multiples-word-baselines.tsv");
+    let rows: Vec<(String, f32)> = std::fs::read_to_string(table).expect("the table").lines().filter(|l| !l.starts_with('#') && !l.starts_with("document")).map(|l| {
+        let (name, pt) = l.split_once('\t').expect("two columns");
+        (name.to_string(), pt.parse().expect("a number"))
+    }).collect();
+    assert!(rows.len() >= 378, "{} documents", rows.len());
+    let mut bad = Vec::new();
+    for (name, pt) in &rows {
+        let ours = ibis_lines(&format!("multiples/{name}.docx"))[0].2;
+        let (mine, theirs) = ((ours / 0.12).round() as i64, (pt / 0.12).round() as i64);
+        if mine != theirs && !MULTIPLE_DIFFERENCES.contains(&name.as_str()) {
+            bad.push(format!("{name}: ibisOffice row {mine} ({ours:.3} pt), Word {theirs}"));
+        }
+    }
+    assert!(bad.is_empty(), "{} of {} first baselines are not on Word's pixel:\n{}", bad.len(), rows.len(), bad.join("\n"));
+}
+
+/// Every baseline of the first page of `docx` (of `test/editing/issue66`), in 600 dpi pixel rows from the page's top, rounded: the lines in their order, each once.
+fn ibis_page_rows(docx: &str) -> Vec<i64> {
+    let path = ibis_doc_model::test_fixture::require("editing/issue66").join(docx);
+    let mut presentation = ibis_formats::read(&std::fs::read(path).expect("the file")).expect("a document");
+    let (_platform, mut cx) = crate::export::headless_app();
+    cx.allow_parking();
+    let resources = cx.update(|app| {
+        let mut resources = crate::render::shape_view::Resources::new(&presentation, app);
+        resources.print = true;
+        resources.exact = true;
+        resources.preload.wait_all();
+        resources
+    });
+    crate::docx::flow_layout::update_fields_on_open(&mut presentation, &resources);
+    let pages = crate::docx::flow_layout::pages(presentation.flow.as_ref().expect("a flowing document"), &resources);
+    let mut rows = Vec::new();
+    for item in &pages.pages[0].items {
+        if let Item::Line { y, base, vertical: false, .. } = item {
+            let row = ((*y + *base) / 0.12).round() as i64;
+            if !rows.contains(&row) {
+                rows.push(row);
+            }
+        }
+    }
+    rows
+}
+
+/// Batang's are not checked: Batang is an Office cloud typeface the PC may not have, and ibisOffice then draws another; #297's documents of Batang and of Arial (whose
+/// Hangul Word draws with Batang) neither.
+const BATANG: &[&str] = &["repro-bat", "repro-ari"];
+
+/// The multiples of T13 not yet on Word's pixels (see `BATANG` for Batang's): 10.5 pt Arial at 2.3 lines, a pixel lower than Word's. Word puts a multiple's baseline by
+/// the line's rounded bottom less the part below the baseline (Arial's: its descent at the size in pixels, rounded); its 2.3 lines of 10.5 pt Arial fit that only with a
+/// single line 0.04 pixel taller than (winAscent + winDescent + lineGap) S, which the rows of Word's page allow (100.609 to 100.683 pixels) but nothing found yet makes
+/// (`tasks/doc/reports/2026-12-08-297-arial-multiples.md`). Arial's other 15 and Malgun Gothic's 16 are checked.
+const SINGLE_NOT_YET: &[&str] = &["probe-ari-21-552"];
+
+/// The lines of T13's pages a pixel from Word's: far down pages of 8, 10 and 20 pt 游明朝, where the lines' tops, added up line by line, are a little off Word's.
+const SINGLE_LINE_DIFFERENCES: &[(&str, usize)] = &[("page-yum-16", 42), ("page-yum-20", 26), ("page-yum-40", 12)];
+
+/// T13: every baseline of pages of single lines (and of a few multiples) is on Word's pixel where the lines' tops are not on whole pixels (GitHub issues #66 and #297;
+/// `test/editing/issue66/single`, `scripts/corpus/gen_single_line_baselines.py`): Malgun Gothic and 游明朝 at 8 to 24 pt, a page full each (a line whose height rounds
+/// down is put by its rounded top, one that rounds up by its rounded bottom, `word_pixel_below`), Malgun Gothic, Batang and Arial at 10.5 to 24 pt at 1, 1.15, 1.5 and
+/// 2.3 lines, and the shape of #297's document in each of the three. Batang is an Office cloud typeface on Windows; where the PC lacks Malgun Gothic (not Windows) the lines
+/// are another typeface's.
+#[cfg_attr(windows, test)]
+fn issue66_t13_single_lines_baselines_on_words_pixel() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    let table = ibis_doc_model::test_fixture::require("editing/issue66").join("single/single-word-baselines.tsv");
+    let rows: Vec<(String, Vec<i64>)> = std::fs::read_to_string(table).expect("the table").lines().filter(|l| !l.starts_with('#') && !l.starts_with("document")).map(|l| {
+        let (name, rows) = l.split_once('\t').expect("two columns");
+        (name.to_string(), rows.split(',').map(|r| r.parse().expect("a row")).collect())
+    }).collect();
+    assert!(rows.len() >= 89, "{} documents", rows.len());
+    assert!(rows.iter().all(|(_, r)| !r.is_empty()), "a document without lines");
+    let (mut checked, mut bad) = (0, Vec::new());
+    for (name, theirs) in &rows {
+        if SINGLE_NOT_YET.contains(&name.as_str()) || BATANG.contains(&name.as_str()) || name.starts_with("probe-bat-") {
+            continue;
+        }
+        let mine = ibis_page_rows(&format!("single/{name}.docx"));
+        if mine.len() != theirs.len() {
+            bad.push(format!("{name}: {} lines, Word {}", mine.len(), theirs.len()));
+            continue;
+        }
+        for (k, (m, t)) in mine.iter().zip(theirs).enumerate() {
+            checked += 1;
+            if m != t && !SINGLE_LINE_DIFFERENCES.contains(&(name.as_str(), k)) {
+                bad.push(format!("{name} line {k}: ibisOffice row {m}, Word {t}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} of {checked} baselines are not on Word's pixel:\n{}", bad.len(), bad.join("\n"));
+}
+
 /// The data lines of a file of `test/unicode-emoji-16.0/` (Unicode 16.0, Unicode-3.0 licence; not in the repository: `None` where the folder is not there): the fields before the `#`, split at `;`.
 fn unicode_lines(file: &str) -> Option<Vec<Vec<String>>> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/unicode-emoji-16.0").join(file);

@@ -19,6 +19,7 @@ medical.dicom.params-heading	Imaging and image parameters (not personal informat
 medical.dicom.params-head	| Item | Value |
 medical.dicom.warning.compressed	The transfer syntax `{ts_uid}` is compressed, so the image was not decoded in the Wasm or light mode and only the metadata was extracted (use an uncompressed image or convert on the desktop version).
 medical.dicom.warning.size	The image size is out of the supported range, so the preview was skipped.
+medical.dicom.warning.pixels-short	The image data is shorter than the size it declares, so the preview was skipped.
 medical.dicom.warning.pixel-format	The pixel format (samples={samples}, bits={bits}) is not supported, so only the metadata was extracted.
 medical.dicom.warning.j2k-unreadable	The JPEG 2000 pixel data could not be read, so only the metadata was extracted.
 medical.dicom.warning.jls-unreadable	The JPEG-LS pixel data could not be read, so only the metadata was extracted.
@@ -27,15 +28,19 @@ medical.dicom.warning.j2k-decode	JPEG 2000 decoding failed, so only the metadata
 medical.dicom.warning.jls-decode	JPEG-LS decoding failed, so only the metadata was extracted: {error}
 medical.dicom.warning.jxl-header	The JPEG-XL header could not be read, so only the metadata was extracted: {error}
 medical.dicom.warning.jxl-frame	A JPEG-XL frame could not be rendered, so only the metadata was extracted: {error}
-medical.dicom.warning.j2k-channels	A JPEG 2000 image with {count} channels cannot be converted to PNG, so only the metadata was extracted.
-medical.dicom.warning.jls-channels	A JPEG-LS image with {count} components cannot be converted to PNG, so only the metadata was extracted.
-medical.dicom.warning.jxl-channels	A JPEG-XL image with {count} channels cannot be converted to PNG, so only the metadata was extracted.
+medical.dicom.warning.j2k-channels#one	A JPEG 2000 image with {count} channel cannot be converted to PNG, so only the metadata was extracted.
+medical.dicom.warning.j2k-channels#other	A JPEG 2000 image with {count} channels cannot be converted to PNG, so only the metadata was extracted.
+medical.dicom.warning.jls-channels#one	A JPEG-LS image with {count} component cannot be converted to PNG, so only the metadata was extracted.
+medical.dicom.warning.jls-channels#other	A JPEG-LS image with {count} components cannot be converted to PNG, so only the metadata was extracted.
+medical.dicom.warning.jxl-channels#one	A JPEG-XL image with {count} channel cannot be converted to PNG, so only the metadata was extracted.
+medical.dicom.warning.jxl-channels#other	A JPEG-XL image with {count} channels cannot be converted to PNG, so only the metadata was extracted.
 medical.fhir.default-title	HL7 FHIR document
 medical.fhir.default-title-xml	HL7 FHIR XML document
 medical.cda.default-title	Specific health checkup (HL7 CDA) document
 medical.fhir.default-title-docx	Referral letter
 medical.fhir.notice	This view is a faithful structured transcription of HL7 FHIR data and does not support decisions on diagnosis or treatment.
-medical.fhir.authenticity	**Authenticity (Provenance/Signature)**: {provenance} Provenance, {signatures} signature elements (signed by: {signers})
+medical.fhir.authenticity#one	**Authenticity (Provenance/Signature)**: {provenance} Provenance, {signatures} signature element (signed by: {signers})
+medical.fhir.authenticity#other	**Authenticity (Provenance/Signature)**: {provenance} Provenance, {signatures} signature elements (signed by: {signers})
 medical.fhir.patient-heading	Patient information
 medical.fhir.patient-head	| Item | Content |
 medical.fhir.patient-id	Patient ID
@@ -126,7 +131,8 @@ medical.pii.location.document	Document
 medical.pii.location.paragraph	Paragraph {no}
 medical.pii.detail.hidden-slide	Contains a hidden slide
 medical.pii.detail.notes	The speaker notes contain text
-medical.pii.detail.comments	Contains {count} comments
+medical.pii.detail.comments#one	Contains {count} comment
+medical.pii.detail.comments#other	Contains {count} comments
 medical.pii.detail.hidden-sheet	Contains a hidden worksheet
 medical.pii.detail.personal-number	Found a 12-digit string in the form of an Individual Number (My Number)
 medical.pii.detail.patient-id	Found text with a patient ID or an insured person number

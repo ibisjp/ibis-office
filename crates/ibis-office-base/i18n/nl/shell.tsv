@@ -686,6 +686,8 @@ file.print-failed	Afdrukken mislukt: {error}
 file.print-exit	Afdrukken met Voorvertoning mislukt (afsluitcode {status})
 file.pick-failed	Bestand kon niet worden gekozen: {error}
 file.opening	{name} wordt geopend…
+file.saving-progress	{name} wordt opgeslagen…
+file.exporting-progress	{name} wordt geëxporteerd…
 file.open-failed	{name} kon niet worden geopend: {error}
 file.read-crashed	De inhoud van dit bestand kon niet worden gelezen (interne fout)
 align.left	Links uitlijnen
@@ -820,6 +822,10 @@ autocorrect.auto-lists	Alinea's die beginnen met * of 1. omzetten in lijsten
 autocorrect.auto-borders	Een alinea van --- of === met Enter omzetten in een randlijn
 _shell.hide-notes-pane	Notities verbergen
 _shell.show-notes-pane	Notities tonen
+_shell.hide-thumbnails-pane	Miniaturen verbergen
+_shell.show-thumbnails-pane	Miniaturen tonen
+_shell.hide-navigation-pane	Navigatiedeelvenster verbergen
+_shell.show-navigation-pane	Navigatiedeelvenster tonen
 shell.linux-desktop.ask	ibisOffice toevoegen aan de lijst met apps?
 shell.linux-desktop.ask.detail	Daarna kunt u het starten vanuit de lijst met apps; voor documenten, werkmappen en presentaties (.docx, .xlsx, .pptx en andere) verschijnt het onder "Openen met andere toepassing". Zonder dit kan het dock mogelijk geen pictogram voor ibisOffice tonen. Alleen uw thuismap wordt gewijzigd; u kunt dit later doen via Help > Toevoegen aan lijst met apps.
 shell.linux-desktop.yes	Toevoegen
@@ -835,8 +841,10 @@ grammar.missing-space	Ontbrekende spatie
 grammar.multiple-spaces	Meerdere spaties
 grammar.capitalization	Hoofdletters
 editor.csv.loading-first	CSV laden… (100.000 rijen geladen)
-editor.csv.loaded	CSV geladen ({rows} rijen)
-editor.csv.loading	CSV laden… ({rows} rijen geladen)
+editor.csv.loaded#one	CSV geladen ({rows} rij)
+editor.csv.loaded#other	CSV geladen ({rows} rijen)
+editor.csv.loading#one	CSV laden… ({rows} rij geladen)
+editor.csv.loading#other	CSV laden… ({rows} rijen geladen)
 shell.embed.download	Downloaden
 shell.embed.close	Sluiten
 settings.view.scrollbars-always	Schuifbalken altijd tonen
@@ -1171,6 +1179,9 @@ shell.infobar.cmyk.choose-short	Kiezen
 shell.infobar.cmyk.source	Downloadpagina openen
 shell.infobar.cmyk.later	Later
 shell.infobar.cmyk.simple	Doorgaan met eenvoudige conversie
+shell.infobar.cjk-font.title	Lettertypen
+shell.infobar.cjk-font.message	Deze PDF gebruikt Japanse, Chinese of Koreaanse lettertypen die niet zijn ingesloten, en deze pc heeft er geen. Download een lettertype om de tekst te tonen.
+shell.infobar.cjk-font.download	Lettertypen downloaden
 shell.cmyk.profile.title	CMYK-profiel
 shell.cmyk.profile.simple	Eenvoudige conversie (geen profiel)
 shell.cmyk.profile.choose-file	Bestand kiezen…
@@ -1285,7 +1296,8 @@ shell.web-pdf.making	PDF maken…
 shell.web-pdf.exported	Geëxporteerd naar PDF
 shell.web-pdf.print-opened	De PDF is in een nieuw tabblad geopend. Druk hem af vanuit de browser.
 shell.web-pdf.pictures-skipped	In de browserversie gelden de afdrukinstellingen voor kleur, kader, handouts, notities en overzicht niet voor de PDF. De pagina's zijn gemaakt zoals ze zijn.
-shell.web-pdf.missing-glyphs	De lettertypegegevens konden niet worden opgehaald, dus {count} tekens ontbreken in de PDF
+shell.web-pdf.missing-glyphs#one	De lettertypegegevens konden niet worden opgehaald, dus {count} teken ontbreekt in de PDF
+shell.web-pdf.missing-glyphs#other	De lettertypegegevens konden niet worden opgehaald, dus {count} tekens ontbreken in de PDF
 shell.host.export-not-allowed	Exporteren in dit formaat is uitgeschakeld.
 shell.host.local-save-refused	Het bestand is niet op deze computer opgeslagen.
 shell.infobar.signature.title	Digitale handtekening
@@ -1352,9 +1364,11 @@ shell.signature.report.pdf-signer	  Ondertekenaar (naam in het handtekeningveld)
 shell.signature.report.pdf-reason	  Reden: {reason}
 shell.signature.report.pdf-format	  Handtekeningformaat: {name}
 shell.signature.report.pdf-notice	Alleen de structuur is vergeleken: of het door de handtekening gedekte bytebereik bij het bestand past en of er na het ondertekenen iets aan het bestand is toegevoegd. De handtekeningwaarde (de handtekening van het certificaat), het vertrouwen in en de intrekking van het certificaat, en tijdstempels zijn niet gecontroleerd; dit is dus geen oordeel dat de handtekening geldig is.
-shell.signature.report.xps-count	Dit bestand heeft {count} digitale handtekening(en). Hun waarden en digests zijn niet vergeleken.
+shell.signature.report.xps-count#one	Dit bestand heeft {count} digitale handtekening. De waarde en digest ervan zijn niet vergeleken.
+shell.signature.report.xps-count#other	Dit bestand heeft {count} digitale handtekeningen. Hun waarden en digests zijn niet vergeleken.
 shell.signature.result.pdf-whole	het ondertekende bereik omvat het hele bestand
-shell.signature.result.pdf-later	er is na het ondertekenen iets aan het bestand toegevoegd (revisie {revision}, {count} object(en) gewijzigd)
+shell.signature.result.pdf-later#one	er is na het ondertekenen iets aan het bestand toegevoegd (revisie {revision}, {count} object gewijzigd)
+shell.signature.result.pdf-later#other	er is na het ondertekenen iets aan het bestand toegevoegd (revisie {revision}, {count} objecten gewijzigd)
 shell.signature.result.pdf-invalid	het ondertekende bereik is onjuist of past niet bij het bestand
 shell.signature.report.ofd-algorithms	  Algoritmen: handtekening {sig}, digest {check}
 toolbar.scene.doc.none	Geen
@@ -1407,7 +1421,8 @@ review.accessibility-check	Toegankelijkheid controleren…
 review.compatibility-check	Compatibiliteit controleren…
 review.pii-check	Resterende persoonsgegevens controleren…
 pii.clean	Er zijn geen resterende persoonsgegevens gevonden (verborgen dia's of bladen, notities, opmerkingen, getallen die op een individueel nummer of een patiënt-ID lijken).
-pii.found	{count} plaatsen moeten worden bekeken.
+pii.found#one	{count} plaats moet worden bekeken.
+pii.found#other	{count} plaatsen moeten worden bekeken.
 pii.more	{count} meer
 insert.medical-image	Medische afbeelding (DICOM)…
 dicom.insert.title	Medische afbeelding (DICOM) anonimiseren en invoegen
@@ -1416,10 +1431,7 @@ dicom.insert.no-image	Uit dit DICOM-bestand kon geen afbeelding worden gehaald.\
 dicom.insert.read-failed	Het bestand kon niet worden gelezen: {error}
 dicom.insert.burned-in	Deze afbeelding is (BurnedInAnnotation) gemarkeerd als afbeelding waarin de naam, het ID of de datums van de patiënt in de pixels zijn ingebrand. Sleep over die delen van de afbeelding links om ze zwart te maken voordat u invoegt.
 dicom.insert.hint	Sleep over de afbeelding om een gebied toe te voegen dat zwart wordt gemaakt. Sleep een gebied om het te verplaatsen.
-dicom.insert.ranges	Gebieden om zwart te maken
-dicom.insert.none	Er zijn nog geen gebieden.
-dicom.insert.range-label	Gebied {no}   links {x}   boven {y}   {width} × {height}
-dicom.rect.delete	Verwijderen
+dicom.insert.hint-select	{key}+klik voegt een gebied toe aan de selectie of verwijdert het. Klik met de rechtermuisknop om de geselecteerde gebieden te verwijderen.
 dicom.insert.strip-dates	Datums verwijderen (onderzoeks-, serie-, opname- en inhoudsdatum)
 dicom.insert.extra-tags	Meer te verwijderen tags
 dicom.tags.open	Tags kiezen...
@@ -1438,7 +1450,8 @@ dicom.tags.category.institution	Instelling
 dicom.tags.category.date	Datum
 dicom.tags.category.device	Apparaat
 dicom.tags.category.other	Overig
-dicom.insert.size	Afbeeldingsgrootte: {width} × {height} pixels
+dicom.insert.size#one	Afbeeldingsgrootte: {width} × {height} pixel
+dicom.insert.size#other	Afbeeldingsgrootte: {width} × {height} pixels
 dicom.insert.note	Voor congresvoordrachten, casusbeschrijvingen en onderzoeksmateriaal. Niet voor diagnose. Zwart gemaakte gebieden zijn uit de pixels verwijderd; de oorspronkelijke pixels worden niet in het document bewaard.
 dicom.insert.apply	Invoegen
 dicom.insert.inserted	Het geanonimiseerde medische beeld is ingevoegd ({count} zwart gemaakte gebieden).
@@ -1484,7 +1497,7 @@ app.hide	ibisOffice verbergen
 file.copy-download	Kopie opslaan (downloaden)
 shell.action.close	Sluiten
 pii.remove	Verwijderen…
-pii.remove.what	Te verwijderen: {slides} verborgen dia's, {sheets} verborgen bladen, {notes} notities, {comments} opmerkingen.
+pii.remove.what	Te verwijderen: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Ze worden uit het document verwijderd. U kunt dit ongedaan maken. Doorgaan?
 vsdx.read-only	Visio-tekeningen zijn alleen-lezen.
 vsdx.preview	Visio-voorbeeld · Alleen-lezen
@@ -1631,9 +1644,11 @@ view.show-jtd-images	Ingesloten Ichitaro-afbeeldingen tonen
 view.show-jtd-body	Terug naar de Ichitaro-hoofdtekstweergave
 view.jtd-gallery-loading	Ingesloten afbeeldingen worden geladen…
 view.jtd-no-embedded-images	Er zijn geen weergeefbare ingesloten afbeeldingen gevonden. De hoofdtekstweergave blijft ongewijzigd.
-view.jtd-omitted-sheets	 {count} extra blad/bladen worden niet getoond of omgezet.
+view.jtd-omitted-sheets#one	 {count} extra blad wordt niet getoond of omgezet.
+view.jtd-omitted-sheets#other	 {count} extra bladen worden niet getoond of omgezet.
 view.jtd-omitted-objects	 {count} opslag(en) voor ingesloten objecten worden niet getoond of omgezet.
-view.jtd-omitted-frames	 De posities van {count} kader(s) worden niet hersteld (hun tekst volgt de hoofdtekst).
+view.jtd-omitted-frames#one	 De positie van {count} kader wordt niet hersteld (de tekst ervan volgt de hoofdtekst).
+view.jtd-omitted-frames#other	 De posities van {count} kaders worden niet hersteld (hun tekst volgt de hoofdtekst).
 file.jtd-read-only	Ichitaro-documenten zijn alleen-lezen
 file.edit-as-docx	Omzetten naar een document (DOCX) en bewerken
 file.edit-as-docx-done	Omgezet naar een document (DOCX). Niet-ondersteunde opmaak, afbeeldingen en sommige tabelregels ontbreken. Sla op apart van het oorspronkelijke Ichitaro-bestand.
@@ -1667,8 +1682,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Kies per indeling of ibisOffice onder "Openen met" in Verkenner staat, en of de miniaturen en het voorbeeldvenster tonen wat ibisOffice tekent. Een wijziging werkt meteen. De app die een bestand met dubbelklikken opent (de standaard-app), kiest u in de Windows-instellingen.
 settings.assoc.col-format	Indeling
+settings.assoc.col-current	Huidige standaard
+settings.assoc.col-actions	Acties
 settings.assoc.col-open	Openen met
 settings.assoc.col-thumbnail	Miniatuur
 settings.assoc.col-preview	Voorbeeld
@@ -1686,6 +1708,8 @@ settings.assoc.mac-current	Standaard:
 settings.assoc.mac-none	Standaard: geen
 settings.assoc.mac-set-default	ibisOffice als standaard instellen
 settings.assoc.mac-restore	Terugzetten
+settings.assoc.mac-quicklook	Systeeminstellingen openen voor Quick Look
+settings.assoc.mac-quicklook-note	Quick Look-voorvertoningen en -miniaturen van ibisOffice-bestanden zet je aan in Systeeminstellingen > Algemeen > Inlogonderdelen en extensies (Quick Look). ibisOffice opent alleen die pagina en wijzigt de instelling niet.
 settings.assoc.android-note	Op Android bepaalt het systeem welke app een indeling opent. Indelingen waarvan ibisOffice de standaard is geworden, worden op dit scherm ongedaan gemaakt ("Standaard openen").
 settings.assoc.android-open	Instellingen voor "Standaard openen" openen
 shell.ai.settings.connections	AI-verbindingen
@@ -1751,7 +1775,8 @@ shell.ai.test.title	Verbinding testen
 shell.ai.test.running	Verbinding wordt gecontroleerd...
 shell.ai.test.ok	Verbonden ({model}, {millis} ms)
 shell.ai.test.ok-no-model	Verbonden ({millis} ms)
-shell.ai.test.ok-models	Verbonden ({count} modellen, {millis} ms)
+shell.ai.test.ok-models#one	Verbonden ({count} model, {millis} ms)
+shell.ai.test.ok-models#other	Verbonden ({count} modellen, {millis} ms)
 shell.ai.test.ok-unlisted	Verbonden ({model}, {millis} ms). Het model staat niet in de lijst van de dienst.
 shell.ai.save.question	Er is een verbindingsfout. Toch opslaan?
 shell.ai.error.detail	Details: {detail}
@@ -1799,7 +1824,8 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Opnieuw proberen
 shell.ai.panel.stop	Stoppen
 shell.ai.error.too-long	Verzenden mislukt. Er is te veel om te verzenden. Verklein het bereik.
-shell.ai.error.too-long-detail	{characters} tekens (de limiet is {limit})
+shell.ai.error.too-long-detail#one	{characters} teken (de limiet is {limit})
+shell.ai.error.too-long-detail#other	{characters} tekens (de limiet is {limit})
 shell.ai.error.service	De AI-service heeft een fout gemeld.
 shell.ai.note.applied	Toegepast: {tool}
 shell.ai.note.read	Gelezen: {what}
@@ -1809,8 +1835,21 @@ shell.ai.proposal.apply	Toepassen
 shell.ai.proposal.reject	Verwerpen
 shell.ai.proposal.undo-note	Na het toepassen worden ze met Ongedaan maken teruggedraaid.
 shell.ai.error.tool-limit	Gestopt: de AI heeft de limiet van gereedschapsrondes bereikt.
-shell.ai.error.tool-limit-detail	Tot {rounds} rondes
+shell.ai.error.tool-limit-detail#one	Tot {rounds} ronde
+shell.ai.error.tool-limit-detail#other	Tot {rounds} rondes
 shell.ai.proposal.now	Nu: {value}
+shell.ai.file-access.title	De AI-assistent toestemming geven om bestanden in de map {folder} te lezen?
+shell.ai.file-access.note	Het antwoord wordt onthouden tot u ibisOffice afsluit.
+shell.ai.file-access.allow	Toestaan
+shell.ai.file-access.deny	Niet toestaan
+shell.ai.web-search.label	De AI het zoeken op het web laten gebruiken
+shell.ai.web-search.note	Zoeken op het web kan kosten met zich meebrengen bij de AI-dienst.
+shell.ai.send-limit.label	Maximaal aantal tekens per verzending
+shell.ai.send-limit.host-note	De hostdienst bepaalt deze limiet.
+shell.ai.panel.shortened	De verzending was te lang; oudere berichten zijn ingekort verzonden.
+shell.ai.panel.attach	Bijvoegen
+shell.ai.panel.new-session	Nieuwe sessie
+shell.ai.panel.models	Model
 shell.ai.web-unavailable	De AI-assistent is niet beschikbaar in de browserversie.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Regio
@@ -1867,6 +1906,8 @@ pdf.copy-not-allowed	Deze pdf staat kopiëren niet toe (open hem met het eigenaa
 pdf.print-not-allowed	Deze pdf staat afdrukken niet toe (open hem met het eigenaarswachtwoord om af te drukken).
 _shell.odf-protected-unsupported	Met een wachtwoord beveiligde OpenDocument-bestanden worden niet ondersteund.
 _shell.hwp-protected-unsupported	Versleutelde, alleen voor distributie bestemde en met DRM beveiligde HWP 5.0-bestanden worden niet ondersteund.
+_shell.epub-fixed-layout	EPUB-boeken met een vaste opmaak kunnen niet worden geopend. Alleen herschikbare EPUB-boeken kunnen worden geopend.
+_shell.epub-encrypted	Dit EPUB-boek is versleuteld (DRM) en kan niet worden geopend.
 _shell.ppt-protected	Deze PowerPoint 97-2003-presentatie (.ppt) is met een wachtwoord beveiligd.
 _shell.xls-protected	Deze Excel 97-2003-werkmap (.xls) is met een wachtwoord beveiligd.
 _shell.encryption-unsupported	De versleuteling van dit bestand ({what}) wordt niet ondersteund.
@@ -1926,6 +1967,7 @@ shell.ai.object.fill	opvulling
 shell.ai.object.sql_query	SQL-query
 shell.ai.did.other	Document gewijzigd
 shell.ai.panel.to-bottom	Naar het nieuwste bericht
+shell.ai.panel.copy-selection	Kopiëren
 shell.ai.doing.set	Wijzigen: {object}
 shell.ai.doing.insert	Invoegen: {object}
 shell.ai.doing.delete	Verwijderen: {object}
@@ -1940,3 +1982,72 @@ shell.ai.doing.apply	Toepassen: {object}
 shell.ai.doing.read	Lezen: {object}
 shell.ai.doing.other	Document verwerken
 shell.ai.progress.n	Verwerken {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Grijstinten
+theme-colors.blue_warm	Warm blauw
+theme-colors.blue	Blauw
+theme-colors.blue_ii	Blauw II
+theme-colors.blue_green	Blauwgroen
+theme-colors.green	Groen
+theme-colors.green_yellow	Groengeel
+theme-colors.yellow	Geel
+theme-colors.yellow_orange	Geeloranje
+theme-colors.orange	Oranje
+theme-colors.orange_red	Oranjerood
+theme-colors.red_orange	Rood-oranje
+theme-colors.red	Rood
+theme-colors.red_violet	Roodpaars
+theme-colors.violet	Violet
+theme-colors.violet_ii	Violet II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Transparantie
+shape.kind.shape	Vorm
+shape.kind.picture	Afbeelding
+shell.open-original-unreadable	Het originele bestand kon niet worden gelezen. Het is mogelijk verplaatst of verwijderd, of de leesmachtiging is verlopen. Open het opnieuw via Openen.
+shell.pick-image.title	Afbeelding kiezen uit
+shell.pick-image.photos	Foto's
+shell.pick-image.files	Bestanden
+view.oasys-read-only-notice	OASYS: alleen-lezen voorbeeld van alleen de tekst. Opmaak, afbeeldingen, plaatsing van kaders en verticaal schrift zijn weggelaten.
+view.oasys-read-only-notice-unsupported#one	OASYS: alleen-lezen voorbeeld van alleen de tekst. Opmaak, afbeeldingen, plaatsing van kaders en verticaal schrift zijn weggelaten. {count} teken kan niet worden getoond en verschijnt als �.
+view.oasys-read-only-notice-unsupported#other	OASYS: alleen-lezen voorbeeld van alleen de tekst. Opmaak, afbeeldingen, plaatsing van kaders en verticaal schrift zijn weggelaten. {count} tekens kunnen niet worden getoond en verschijnen als �.
+file.oasys-read-only	OASYS-documenten zijn alleen-lezen
+file.oasys-not-oasys	Dit is geen OASYS-document, of het is een versie van OASYS die niet kan worden geopend (OASYS-online-bestanden en .oa2-bestanden van OASYS/Win kunnen worden geopend)
+file.oasys-damaged	Het OASYS-document is beschadigd en kan niet worden geopend
+file.oasys-too-large	Het OASYS-document is te groot om te openen
+sidebar.verifiable-credentials	Verifieerbare referenties
+sidebar.marp-theme	Marp-thema
+sidebar.reason.marp	Beschikbaar in een Marp-.md-presentatie
+sidebar.borders-shading	Randen en arcering
+count.rows#one	{n} rij
+count.rows#other	{n} rijen
+count.columns#one	{n} kolom
+count.columns#other	{n} kolommen
+count.errors#one	{n} fout
+count.errors#other	{n} fouten
+count.warnings#one	{n} waarschuwing
+count.warnings#other	{n} waarschuwingen
+count.hints#one	{n} tip
+count.hints#other	{n} tips
+count.records#one	{n} record
+count.records#other	{n} records
+count.fields#one	{n} veld
+count.fields#other	{n} velden
+count.hidden-slides#one	{n} verborgen dia
+count.hidden-slides#other	{n} verborgen dia's
+count.hidden-sheets#one	{n} verborgen blad
+count.hidden-sheets#other	{n} verborgen bladen
+count.notes#one	{n} notitie
+count.notes#other	{n} notities
+count.comments#one	{n} opmerking
+count.comments#other	{n} opmerkingen
+count.copies#one	{n} exemplaar
+count.copies#other	{n} exemplaren
+dedupe.unique-left#one	{n} unieke waarde blijft over.
+dedupe.unique-left#other	{n} unieke waarden blijven over.
+_shell.live-update	Live bijwerken

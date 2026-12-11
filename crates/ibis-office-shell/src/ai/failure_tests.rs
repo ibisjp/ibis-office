@@ -21,7 +21,7 @@ fn test_target(service: Service, url: &str, model: &str, key: &str, id: Option<&
 }
 
 fn send_target(service: Service, url: &str, model: &str, key: &str, id: Option<&str>) -> Target {
-    Target { service, base_url: url.to_string(), model: model.to_string(), key: key.to_string(), tools: Vec::new(), region: String::new(), openai: OpenAiOptions { connection_id: id.map(str::to_string), ..Default::default() }, host: None }
+    Target { service, base_url: url.to_string(), model: model.to_string(), key: key.to_string(), tools: Vec::new(), guide: String::new(), web_search: false, region: String::new(), openai: OpenAiOptions { connection_id: id.map(str::to_string), ..Default::default() }, host: None }
 }
 
 /// A send: what text came and the error, if any.
@@ -209,6 +209,7 @@ fn cases(service: Service) -> Vec<Case> {
 /// service is taken out. (A 429's `retry-after` header is not shown: the answer's headers are not read. Told in the report.)
 #[test]
 fn am5_am6_am11_every_services_refusals_say_what_they_are() {
+    let _env = crate::test_env::settings_folder();
     for service in HTTP {
         for (status, body, on_test, on_send, word) in cases(service) {
             let list = list_json(service, &["m-a"]);
@@ -237,6 +238,7 @@ fn am5_am6_am11_every_services_refusals_say_what_they_are() {
 /// (AM8) A compatible service (an address that is typed: Ollama, LM Studio, OpenRouter): no list is not a failure; a chat address that is not there is told as such, with the model; an HTML error page (not JSON) is read to its end.
 #[test]
 fn am8_a_compatible_service_with_no_list_and_a_page_that_is_not_json() {
+    let _env = crate::test_env::settings_folder();
     let fake = FakeAi::start(Arc::new(|r: &Recorded| if r.method == "GET" { (404, "404 page not found".to_string(), vec![]) } else { (200, r#"{"choices":[{"message":{"content":"OK"}}]}"#.to_string(), vec![]) }));
     assert!(test_connection(&test_target(Service::Compat, &format!("{}/v1", fake.url()), "m", "", None)).is_ok(), "no list: the question decides");
     let none = FakeAi::start(Arc::new(|_: &Recorded| (404, "404 page not found".to_string(), vec![])));
@@ -258,6 +260,7 @@ fn am8_a_compatible_service_with_no_list_and_a_page_that_is_not_json() {
 /// it whole (the scenario `an_alert_scrolls_and_copies_a_long_service_error_whole`).
 #[test]
 fn am9_the_detail_is_whole_and_has_no_key() {
+    let _env = crate::test_env::settings_folder();
     let key = "sk-test-AM9-KEY-0123456789";
     let body: String = (0..60).map(|n| format!("\u{884c}{n}: \u{30b5}\u{30fc}\u{30d3}\u{30b9} line {n} Authorization: Bearer {key} ?key={key}\n")).collect::<String>() + "the very last line";
     assert!(body.chars().count() > 5000, "{}", body.chars().count());
@@ -278,6 +281,7 @@ fn am9_the_detail_is_whole_and_has_no_key() {
 /// (R3) Every way to open the editor of a connection is one function (`ai_edit_open`): the sources have it called by the add button (the table's and the empty page's), the row and Enter, and by nothing else.
 #[test]
 fn r3_every_entry_opens_the_same_editor() {
+    let _env = crate::test_env::settings_folder();
     fn walk(dir: &std::path::Path, count: &mut usize) {
         for entry in std::fs::read_dir(dir).unwrap().flatten() {
             let path = entry.path();
@@ -298,18 +302,20 @@ fn r3_every_entry_opens_the_same_editor() {
 /// (R6) The detail of a failure is made in one function: `http_failure` writes "HTTP <status>" and the service's words, `naming_model` puts the model first. No other source writes them.
 #[test]
 fn r6_one_function_formats_the_error() {
+    let _env = crate::test_env::settings_folder();
     for (name, text) in [("chat.rs", include_str!("chat.rs")), ("chat_ui.rs", include_str!("chat_ui.rs")), ("panel.rs", include_str!("panel.rs")), ("models.rs", include_str!("models.rs")), ("settings_page.rs", include_str!("settings_page.rs"))] {
         let production = text.split("#[cfg(test)]").next().unwrap();
         assert!(!production.contains("\"HTTP ") && !production.contains("format!(\"HTTP"), "{name} writes an HTTP status itself");
     }
     let chat = include_str!("chat.rs").split("#[cfg(test)]").next().unwrap();
     assert_eq!(chat.matches("naming_model(").count(), 1, "a send names the model through the one function");
-    assert!(include_str!("client.rs").split("#[cfg(test)]").next().unwrap().matches("naming_model(").count() >= 3, "the test connection and Bedrock's do too");
+    assert!(include_str!("client.rs").split("#[cfg(test)]\nmod tests").next().unwrap().matches("naming_model(").count() >= 3, "the test connection and Bedrock's do too");
 }
 
 /// (R7) The tests above walk every service: one added to `Service::ALL` is either asked over HTTP (and in `HTTP`) or is Bedrock, else this fails and says to add it.
 #[test]
 fn r7_the_tests_walk_every_service() {
+    let _env = crate::test_env::settings_folder();
     for service in Service::ALL {
         assert!(HTTP.contains(&service) || service == Service::Bedrock, "{service:?} is in no test's list: add it to `HTTP` in failure_tests.rs (and a row to `cases`)");
         assert!(service == Service::Bedrock || !cases(service).is_empty(), "{service:?} has no refusals in `cases`");

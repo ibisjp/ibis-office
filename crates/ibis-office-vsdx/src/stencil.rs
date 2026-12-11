@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc. and masanork (contributed under the ibisOffice CLA, https://github.com/ibisjp/ibis-office/issues/292)
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! The stencils of the diagram window: the six basic flowchart shapes (what they are, their size and colour, the words and the icon), the quick fill colours, where a placed shape goes
+//! The stencils of the diagram window: the six basic flowchart shapes (what they are, their size and colour, the words; the palette's preview of each is the outline of the shape it places, `editor::preview`), the quick fill colours, where a placed shape goes
 //! (beside the selected shape and joined to it, or in the first free place of the page) and the two starter templates. The table, the sizes, the colours, the placement beside the
 //! selection (to its right, or below when it does not fit) and the templates are from masanork's prototype of the diagram creation (`visio_stencil.rs`, #292); here they are on the
 //! diagram model, in points, without the window: the placement takes the first free place (not the count of the shapes), so that shapes taken away or moved are not placed over, and the
@@ -22,8 +22,6 @@ pub struct StencilItem {
     /// The i18n key of its name, and of the label a new shape has.
     pub label_key: &'static str,
     pub default_text_key: &'static str,
-    /// The Material icon of its button.
-    pub icon: &'static str,
     pub color: u32,
     /// Points.
     pub width: f64,
@@ -32,13 +30,17 @@ pub struct StencilItem {
 
 /// The basic flowchart shapes of the palette, in its order (two to a row).
 pub const STENCILS: [StencilItem; 6] = [
-    StencilItem { id: "vsdx-stencil-process", kind: DiagramShapeKind::Rectangle, label_key: "vsdx.stencil.process", default_text_key: "vsdx.stencil.default.process", icon: "rectangle", color: 0x4472c4, width: pt(1_800_000), height: pt(900_000) },
-    StencilItem { id: "vsdx-stencil-decision", kind: DiagramShapeKind::Diamond, label_key: "vsdx.stencil.decision", default_text_key: "vsdx.stencil.default.decision", icon: "diamond", color: 0xed7d31, width: pt(1_800_000), height: pt(1_100_000) },
-    StencilItem { id: "vsdx-stencil-terminator", kind: DiagramShapeKind::Ellipse, label_key: "vsdx.stencil.terminator", default_text_key: "vsdx.stencil.default.start", icon: "circle", color: 0x70ad47, width: pt(1_650_000), height: pt(820_000) },
-    StencilItem { id: "vsdx-stencil-rounded", kind: DiagramShapeKind::RoundedRectangle, label_key: "vsdx.stencil.rounded", default_text_key: "vsdx.stencil.default.rounded", icon: "rounded_corner", color: 0x2e8b8b, width: pt(1_800_000), height: pt(900_000) },
-    StencilItem { id: "vsdx-stencil-data", kind: DiagramShapeKind::Parallelogram, label_key: "vsdx.stencil.data", default_text_key: "vsdx.stencil.default.data", icon: "input", color: 0x7030a0, width: pt(1_850_000), height: pt(900_000) },
-    StencilItem { id: "vsdx-stencil-box", kind: DiagramShapeKind::Rectangle, label_key: "vsdx.stencil.box", default_text_key: "vsdx.stencil.default.box", icon: "crop_square", color: 0x5b9bd5, width: pt(1_800_000), height: pt(900_000) },
+    StencilItem { id: "vsdx-stencil-process", kind: DiagramShapeKind::Rectangle, label_key: "vsdx.stencil.process", default_text_key: "vsdx.stencil.default.process", color: 0x4472c4, width: pt(1_800_000), height: pt(900_000) },
+    StencilItem { id: "vsdx-stencil-decision", kind: DiagramShapeKind::Diamond, label_key: "vsdx.stencil.decision", default_text_key: "vsdx.stencil.default.decision", color: 0xed7d31, width: pt(1_800_000), height: pt(1_100_000) },
+    StencilItem { id: "vsdx-stencil-terminator", kind: DiagramShapeKind::Ellipse, label_key: "vsdx.stencil.terminator", default_text_key: "vsdx.stencil.default.start", color: 0x70ad47, width: pt(1_650_000), height: pt(820_000) },
+    StencilItem { id: "vsdx-stencil-rounded", kind: DiagramShapeKind::RoundedRectangle, label_key: "vsdx.stencil.rounded", default_text_key: "vsdx.stencil.default.rounded", color: 0x2e8b8b, width: pt(1_800_000), height: pt(900_000) },
+    StencilItem { id: "vsdx-stencil-data", kind: DiagramShapeKind::Parallelogram, label_key: "vsdx.stencil.data", default_text_key: "vsdx.stencil.default.data", color: 0x7030a0, width: pt(1_850_000), height: pt(900_000) },
+    StencilItem { id: "vsdx-stencil-box", kind: DiagramShapeKind::Rectangle, label_key: "vsdx.stencil.box", default_text_key: "vsdx.stencil.default.box", color: 0x5b9bd5, width: pt(1_800_000), height: pt(900_000) },
 ];
+
+/// The colour of the label of a shape placed from the palette or a template: white, on the stencils' own fills (the drawing itself has no colour of its own: a shape's label is in its Character Color,
+/// which is black unless it was given another, so the stencil gives the shape the white here).
+pub const STENCIL_TEXT_COLOR: u32 = 0xffffff;
 
 /// The quick fill colours (element id, colour), in the palette's order.
 pub const QUICK_COLORS: [(&str, u32); 6] = [
@@ -123,6 +125,7 @@ pub fn place(diagram: &mut Diagram, stencil: &StencilItem, anchor: Option<Diagra
         }
     };
     let id = diagram.place(stencil.kind, x, y.max(0.0), stencil.width, stencil.height, colour, label)?;
+    diagram.set_text_color(id, rgb(STENCIL_TEXT_COLOR))?;
     let joined = match (&anchor_shape, sides) {
         (Some(prev), Some((from, to))) if auto_connect => {
             diagram.connect((prev.id, from), (id, to), (false, true))?;
@@ -189,7 +192,9 @@ pub fn insert_template(diagram: &mut Diagram, template: Template, text: &dyn Fn(
     let origin_y = if empty { (page.1 / 4.0).max(margin_y) } else { diagram.shapes.iter().map(|s| s.bottom()).fold(0.0, f64::max) + GAP_Y };
     let mut ids = Vec::new();
     for (kind, x, y, w, h, colour, key) in &parts {
-        ids.push(diagram.place(*kind, origin_x + x, origin_y + y, *w, *h, rgb(*colour), &text(key))?);
+        let id = diagram.place(*kind, origin_x + x, origin_y + y, *w, *h, rgb(*colour), &text(key))?;
+        diagram.set_text_color(id, rgb(STENCIL_TEXT_COLOR))?;
+        ids.push(id);
     }
     for (from, from_side, to, to_side) in joins {
         diagram.connect((ids[from], from_side), (ids[to], to_side), (false, true))?;

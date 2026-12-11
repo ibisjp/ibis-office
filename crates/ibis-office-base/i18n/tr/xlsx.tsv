@@ -975,7 +975,8 @@ xlsx.chart-3d-depth	Derinlik
 xlsx.chart-3d-reset-defaults	Varsayılanlara Sıfırla
 _xlsx.radar-style	Radar Stili
 xlsx.import-text	Metinden/CSV'den…
-import-text.done	{rows} satır içe aktarıldı.
+import-text.done#one	{rows} satır içe aktarıldı.
+import-text.done#other	{rows} satır içe aktarıldı.
 import-text.file	Dosya: {file}
 import-text.encoding	Dosya kaynağı: {encoding}
 import-text.delimiter	Ayırıcı: {delimiter}
@@ -1062,7 +1063,8 @@ _xlsx.hidden-hide-the-formula	Gizli (formülü gizle)
 xlsx.cf-icons-reverse-menu	Ters Simge Kümeleri
 _xlsx.unnamed	(Adsız)
 _xlsx.name-seconds-s	{name}, {seconds} sn
-_xlsx.count-shapes-selected	{count} şekil seçildi
+_xlsx.count-shapes-selected#one	{count} şekil seçildi
+_xlsx.count-shapes-selected#other	{count} şekil seçildi
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, Kesikli
 _xlsx.general	Genel
@@ -1087,7 +1089,8 @@ _xlsx.fill-fill-desc	Dolgu ({fill_desc})
 _xlsx.protection-protect-desc	Koruma ({protect_desc})
 _xlsx.name-custom	{name} (Özel)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Hücre aralığı eski sürüm sınırını aşıyor (65.536 satır / 256 sütun) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Bu sayfada Excel 97-2003 en büyük boyutunun (65.536 satır, 256 sütun) dışında {count} hücre var. Eski bir sürümde açıldığında bu aralığın dışındaki veriler kaybolur (ilk hücre: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	Bu sayfada Excel 97-2003 en büyük boyutunun (65.536 satır, 256 sütun) dışında {count} hücre var. Eski bir sürümde açıldığında bu aralığın dışındaki veriler kaybolur (ilk hücre: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Bu sayfada Excel 97-2003 en büyük boyutunun (65.536 satır, 256 sütun) dışında {count} hücre var. Eski bir sürümde açıldığında bu aralığın dışındaki veriler kaybolur (ilk hücre: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Desteklenmeyen “{func}” işlevini içeriyor
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	“{func}” işlevi Excel 97-2003'te desteklenmiyor ve eski bir sürümde açıldığında #AD? hatasına neden olur.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Dört veya daha fazla koşullu biçimlendirme kuralı ayarlı
@@ -1097,7 +1100,8 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: “{tbl_name}” tablosu normal bir aralığa dönüştürülecek
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline'lar eski sürümlerde görüntülenmez ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Degrade dolgular düz renklere dönüştürülecek ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Bu sayfada degrade dolgulu {count} hücre var. Excel 97-2003 bunları yaklaşık bir düz renkle değiştirir (ilk hücre: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	Bu sayfada degrade dolgulu {count} hücre var. Excel 97-2003 bunları yaklaşık bir düz renkle değiştirir (ilk hücre: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Bu sayfada degrade dolgulu {count} hücre var. Excel 97-2003 bunları yaklaşık bir düz renkle değiştirir (ilk hücre: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	“{name}” adı: Desteklenmeyen “{func}” işlevini içeriyor
 _xlsx.the-function-func-in-this-defined-name-s-formula	Bu tanımlı adın formülündeki “{func}” işlevi Excel 97-2003'te desteklenmiyor.
 _xlsx.formula-n	Formül{n}
@@ -1152,7 +1156,8 @@ _xlsx.mark-left-column	{mark} Sol Sütun
 _xlsx.mark-create-links-to-source-data	{mark} Kaynak Verilere Bağlantılar Oluştur
 _xlsx.this-name-cannot-be-used-name	Bu ad kullanılamaz: {name}
 _xlsx.cannot-find-query	“{query}” bulunamadı
-_xlsx.replaced-n-occurrence-s	{n} yer değiştirildi
+_xlsx.replaced-n-occurrence-s#one	{n} yer değiştirildi
+_xlsx.replaced-n-occurrence-s#other	{n} yer değiştirildi
 _xlsx.rotate-90-clockwise	Saat Yönünde 90° Döndür
 _xlsx.rotate-90-counterclockwise	Saat Yönünün Tersine 90° Döndür
 _xlsx.2-2-table	2 × 2 Tablo
@@ -1359,7 +1364,8 @@ _xlsx.unhide-workbook	Çalışma kitabının gizliliğini kaldır
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Çalışma kitabını yeniden göstermek için Pencerenin Gizlenmesini Kaldır'ı seçin.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Liste aralığını doğru girin (örneğin A1:C10).
 _xlsx.advanced	Gelişmiş
-_xlsx.min-to-max-arguments	{min} ile {max} arasında bağımsız değişken
+_xlsx.min-to-max-arguments#one	{min} ile {max} arasında bağımsız değişken
+_xlsx.min-to-max-arguments#other	{min} ile {max} arasında bağımsız değişken
 _xlsx.style-name	Stil Adı
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Öğe aralığı için 0 ile 500 arasında bir tam sayı girin.
 _xlsx.apply-template	Şablonu Uygula…
@@ -1439,7 +1445,8 @@ _xlsx.clear-validation-circles	Doğrulama Dairelerini Temizle
 _xlsx.unhide-window	Pencerenin Gizlenmesini Kaldır
 _xlsx.enter-a-valid-extract-range-for-example-h1	Geçerli bir ayıklama aralığı girin (örneğin H1).
 _xlsx.criteria-range	Ölçüt aralığı
-_xlsx.n-arguments	{n} bağımsız değişken
+_xlsx.n-arguments#one	{n} bağımsız değişken
+_xlsx.n-arguments#other	{n} bağımsız değişken
 _xlsx.enter-a-style-name	Bir stil adı girin.
 _xlsx.new-cell-style	Yeni Hücre Stili
 _xlsx.marker	İşaret
@@ -1897,12 +1904,15 @@ xlsx.slicer-settings.height	Düğme yüksekliği
 xlsx.slicer-settings.connections	Rapor bağlantıları: dilimleyicinin süzdüğü PivotTable'lar
 xlsx.slicer-settings.bad-number	Sütunlar: 1 ile 20 arasında bir tam sayı; yükseklik: 5 ile 200 pt arasında.
 xlsx.slicer-settings.connect-one	En az bir PivotTable bağlayın.
-xlsx.links-banner.text	Güvenlik uyarısı: Bu çalışma kitabı {count} başka çalışma kitabına bağlı. Değerler en son kaydedilenlerdir.
+xlsx.links-banner.text#one	Güvenlik uyarısı: Bu çalışma kitabı {count} başka çalışma kitabına bağlı. Değerler en son kaydedilenlerdir.
+xlsx.links-banner.text#other	Güvenlik uyarısı: Bu çalışma kitabı {count} başka çalışma kitabına bağlı. Değerler en son kaydedilenlerdir.
 xlsx.links-banner.update	Değerleri Güncelle
 xlsx.links-banner.edit	Bağlantıları Düzenle...
 xlsx.links-banner.close	Kapat
-xlsx.links-banner.updated	{count} bağlantının değerleri güncellendi.
-xlsx.links-banner.partly	{count} bağlantı güncellendi. Bulunamayan dosyalar: {missing}
+xlsx.links-banner.updated#one	{count} bağlantının değerleri güncellendi.
+xlsx.links-banner.updated#other	{count} bağlantının değerleri güncellendi.
+xlsx.links-banner.partly#one	{count} bağlantı güncellendi. Bulunamayan dosyalar: {missing}
+xlsx.links-banner.partly#other	{count} bağlantı güncellendi. Bulunamayan dosyalar: {missing}
 xlsx.query-from-table	Tablo/Aralıktan…
 xlsx.query-from-sqlite	SQLite Dosyasından
 query.sqlite-tables	Bir SQLite Tablosu seçin
@@ -1925,7 +1935,8 @@ query.refresh	Yenile
 query.delete	Sil
 query.deleted	{name} sorgusu silindi. Yüklendiği sayfa kaldı.
 query.refresh-failed	{name} yenilenemiyor: {error}
-query.refreshed	{name} yenilendi ({rows} satır).
+query.refreshed#one	{name} yenilendi ({rows} satır).
+query.refreshed#other	{name} yenilendi ({rows} satır).
 query.queries-title	Sorgular ve Bağlantılar
 query.editor-title	Sorgu Düzenleyici
 query.close-and-load	Kapat ve Yükle
@@ -1950,7 +1961,7 @@ query.source	Kaynak
 query.source-blank	Boş Sorgu
 query.ok	Tamam
 query.hint	Yukarıdan bir işlem seçin. Sütunları kullanmak için önce başlıklarına göre seçin.
-query.status	{columns} sütun, {rows} satır
+query.status	{columns}, {rows}
 query.tab.home	Giriş
 query.tab.transform	Dönüştür
 query.tab.add	Sütun Ekle
@@ -2155,10 +2166,14 @@ import-text.to-this-sheet	Yükle: bu sayfa
 import-text.to-new-sheet	Yükle: yeni sayfa
 xlsx.export-xls	Excel 97-2003 Çalışma Kitabı (.xls, Tüm Çalışma Kitabı)
 xls.left-out	Kaydedildi. Eski biçim (.xls) bunları tutamadığı için şunlar dışarıda bırakıldı: {items}
-xls.item.drawings	{n} resim, grafik veya şekil
-xls.item.other	{n} not, koşullu biçim, doğrulama veya tablo
-xls.item.formulas	Değerleri olarak kaydedilen {n} formül
-xls.item.cells	Satır ve sütun sınırlarının dışındaki {n} hücre
+xls.item.drawings#one	{n} resim, grafik veya şekil
+xls.item.drawings#other	{n} resim, grafik veya şekil
+xls.item.other#one	{n} not, koşullu biçim, doğrulama veya tablo
+xls.item.other#other	{n} not, koşullu biçim, doğrulama veya tablo
+xls.item.formulas#one	Değerleri olarak kaydedilen {n} formül
+xls.item.formulas#other	Değerleri olarak kaydedilen {n} formül
+xls.item.cells#one	Satır ve sütun sınırlarının dışındaki {n} hücre
+xls.item.cells#other	Satır ve sütun sınırlarının dışındaki {n} hücre
 xls.separator	; 
 xlsx.timeline.all-periods	Tüm Dönemler
 xlsx.timeline.level.years	Yıllar
@@ -2453,7 +2468,8 @@ _xlsx.pivot-style-applied	“{style}” PivotTable stili uygulandı
 _xlsx.cannot-use-on-multiple-selections	Bu komut birden çok seçimde kullanılamaz
 xlsx.match-entire-cell	Tüm hücre içeriğiyle eşleştir
 xlsx.find-all	Tümünü Bul
-_xlsx.find-matches-count	{n} hücre bulundu
+_xlsx.find-matches-count#one	{n} hücre bulundu
+_xlsx.find-matches-count#other	{n} hücre bulundu
 xlsx.find-results	Arama Sonuçları
 xlsx.comment-new	Yeni Açıklama
 xlsx.comment-reply	Açıklamayı Yanıtla…
@@ -2589,7 +2605,8 @@ xlsx.solver.reset-all	Tümünü Sıfırla
 xlsx.pivot.sum-of	{name} toplamı
 xlsx.pivot.count-of	{name} sayısı
 xlsx.size.preset-default-row	18,75 pt (Varsayılan)
-xlsx.size.preset-chars	{n} karakter
+xlsx.size.preset-chars#one	{n} karakter
+xlsx.size.preset-chars#other	{n} karakter
 xlsx.size.preset-default-column	8,43 karakter (Varsayılan)
 _xlsx.data-validation	Veri Doğrulama
 _xlsx.clear-all	Tümünü Temizle
@@ -2750,7 +2767,6 @@ xlsx.sort-level.edit	Sıralama koşulunu düzenle
 
 xlsx.sort.has-header	İlk satırı üstbilgi olarak kullan
 
-xlsx.sort-realtime	Gerçek zamanlı güncelle
 
 text-columns.quote-label	Metin niteleyicisi
 text-columns.column-label	{n}. sütun
@@ -2798,7 +2814,8 @@ xlsx.names.filter.kind-lambda	Tür: LAMBDA
 xlsx.names.filter.errors-only	Yalnızca hatalı adlar
 xlsx.names.filter.hide-helpers	Yardımcı adları gizle (_ veya ¥ ile başlayan)
 xlsx.names.filter.clear	Filtreleri temizle
-xlsx.names.count	{total} ad
+xlsx.names.count#one	{total} ad
+xlsx.names.count#other	{total} ad
 xlsx.names.count-filtered	{total} adın {shown} tanesi gösteriliyor
 xlsx.names.col.name	Ad
 xlsx.names.col.value	Değer
@@ -2819,7 +2836,8 @@ xlsx.names.dialog.current-value	Geçerli değer
 xlsx.names.dialog.lambda-args	Parametreler
 xlsx.names.dialog.arg-required	Gerekli
 xlsx.names.dialog.arg-optional	İsteğe bağlı
-xlsx.names.dialog.length	{n} karakter
+xlsx.names.dialog.length#one	{n} karakter
+xlsx.names.dialog.length#other	{n} karakter
 xlsx.names.dialog.error-ref	Başvurulan sayfa veya hücre silindi. Yeni bir başvuru seçin.
 xlsx.names.action.add	Ekle
 xlsx.names.action.update	Güncelle
@@ -2827,7 +2845,8 @@ xlsx.names.action.cancel	İptal
 xlsx.names.action.edit-row	Düzenle: {name}
 xlsx.names.action.delete-row	Sil: {name}
 xlsx.names.action.more	Diğer işlemler
-xlsx.names.menu.paste	Listeyi sayfaya yapıştır (gösterilen {n} ad, {cell} hücresinde)
+xlsx.names.menu.paste#one	Listeyi sayfaya yapıştır (gösterilen {n} ad, {cell} hücresinde)
+xlsx.names.menu.paste#other	Listeyi sayfaya yapıştır (gösterilen {n} ad, {cell} hücresinde)
 xlsx.names.menu.copy	Gösterilen adları TSV olarak kopyala
 xlsx.names.menu.create-from-selection	Seçimden oluştur (üst satır)
 xlsx.names.menu.create-left	Seçimden oluştur (sol sütun)
@@ -2844,9 +2863,12 @@ xlsx.names.status.invalid-name	“{name}” ad olarak kullanılamaz
 xlsx.names.toast.added	“{name}” adı eklendi
 xlsx.names.toast.updated	“{name}” adı güncellendi
 xlsx.names.toast.deleted	“{name}” adı silindi (Geri Al ile geri yüklenir)
-xlsx.names.toast.pasted	{n} ad {cell} hücresine yapıştırıldı (Geri Al ile geri yüklenir)
-xlsx.names.toast.deleted-errors	Hatalı {n} ad silindi (Geri Al ile geri yüklenir)
-xlsx.names.toast.copied	{n} ad kopyalandı
+xlsx.names.toast.pasted#one	{n} ad {cell} hücresine yapıştırıldı (Geri Al ile geri yüklenir)
+xlsx.names.toast.pasted#other	{n} ad {cell} hücresine yapıştırıldı (Geri Al ile geri yüklenir)
+xlsx.names.toast.deleted-errors#one	Hatalı {n} ad silindi (Geri Al ile geri yüklenir)
+xlsx.names.toast.deleted-errors#other	Hatalı {n} ad silindi (Geri Al ile geri yüklenir)
+xlsx.names.toast.copied#one	{n} ad kopyalandı
+xlsx.names.toast.copied#other	{n} ad kopyalandı
 xlsx.cf.fill-color	Dolgu rengi
 xlsx.cf.text-color	Metin rengi
 xlsx.cf.stop-if-true	Doğruysa dur
@@ -2857,8 +2879,10 @@ xlsx.format-pane.tab-protection	Koruma
 xlsx.table-design.tab-design	Tasarım
 xlsx.table-design.tab-commands	Komutlar
 xlsx.pivot-fields.search-placeholder	Alanlarda ara
-xlsx.pivot-fields.count-all	{n} alan
-xlsx.pivot-fields.count-found	{total} alandan {n} tanesi
+xlsx.pivot-fields.count-all#one	{n} alan
+xlsx.pivot-fields.count-all#other	{n} alan
+xlsx.pivot-fields.count-found#one	{total} alandan {n} tanesi
+xlsx.pivot-fields.count-found#other	{total} alandan {n} tanesi
 xlsx.pivot-fields.hint	Yerleştirmek için bir alanı sürükleyin veya işaretleyin
 xlsx.pivot-fields.column-field	Alan
 xlsx.pivot-fields.column-area	Yerleştirildiği yer
@@ -2911,7 +2935,6 @@ xlsx.pivot.name-exists	PivotTable alan adı zaten var.
 xlsx.pivot.name-null	PivotTable raporunda öğe veya alan adı olarak boş değer girilemez.
 xlsx.pivot.name-formula	PivotTable raporunda öğe veya alan adı için formül girilemez.
 xlsx.pivot.not-an-item	“{item}” bu alanda bir öğe değil.
-xlsx.format-pane.live-update	Canlı Güncelleme
 xlsx.format-pane.rotation-numeric	Sayısal
 xlsx.format-pane.underline	Altı çizili
 xlsx.format-pane.stop-color	Durak Rengi
@@ -2941,13 +2964,12 @@ xlsx.grid.plus-column	Sütun ekle (sağ tık: birkaç)
 xlsx.grid.plus-row	Satır ekle (sağ tık: birkaç)
 xlsx.grid.at-limit-columns	Tablo, sahip olabileceği en fazla sütun sayısına sahip.
 xlsx.grid.at-limit-rows	Tablo, sahip olabileceği en fazla satır sayısına sahip.
-xlsx.grid.paste-trimmed	Yapıştırılan veri en büyük tablodan daha büyük ({columns} sütun, {rows} satır): dışında kalan kısım eklenmedi.
+xlsx.grid.paste-trimmed	Yapıştırılan veri en büyük tablodan daha büyük ({columns}, {rows}): dışında kalan kısım eklenmedi.
 xlsx.machine-readability-check	Dijital Ajans: Makine Okunabilirliğini Denetle…
 xlsx.machine.title	Makine okunabilirliği
 xlsx.machine.desc	Dijital Ajans'ın “{rule}” kuralına uygunluğunu denetler. {tool} ver.{version} ile eşdeğerdir.
 xlsx.machine.rule-link	İdari Verilerde Makine Okunabilirliği Kuralları
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Gerçek zamanlı denetim
 xlsx.machine.passed	Makine okunabilirliği sorunu bulunamadı.
 xlsx.machine.passed-sub	Birleştirilmiş hücre, gizli satır veya sütun, formül veya nesne bulunamadı.
 xlsx.machine.scope-note	Yalnızca sayfanın içeriğinden değerlendirilebilen öğeler denetlenir. Kod tabloları, bölge kodları, birimler ve benzeri öğeler denetlenmez.
@@ -3071,10 +3093,11 @@ query.sql-alias-twice	“{alias}” giriş adı iki kez kullanılmış
 query.sql-bad-max	Sınırı bir tam sayı olarak girin
 query.sql-unknown-file	“{name}” okunabilen bir dosya türü değil
 query.sql-web-csv-only	Tarayıcı sürümü SQL için yalnızca CSV ve TSV dosyalarını okuyabilir (diğer türler masaüstü sürümünü gerektirir)
-query.sql-too-many	En fazla {max} giriş
+query.sql-too-many#one	En fazla {max} giriş
+query.sql-too-many#other	En fazla {max} giriş
 query.sql-file-missing	“{alias}” için “{name}” dosyası seçilmedi
 query.sql-check-over	“{name}” denetimi sınırını aşıyor: {value} (sınır {max}). Hiçbir şey yüklenmedi.
-query.refreshed-change	{name} yenilendi ({before} satır -> {rows} satır).
+query.refreshed-change	{name} yenilendi ({before} -> {rows}).
 xlsx.refresh-sql-queries	Tüm SQL Sorgularını Yenile…
 query.sql-none	Bu çalışma kitabında SQL sorgusu yok
 query.sql-refreshed-all	SQL sorguları yenildi: {done}; yenilenemedi: {failed}.
@@ -3127,3 +3150,129 @@ xlsx.cell-style.currency0	Para Birimi [0]
 xlsx.cell-style.percent	Yüzde
 docname.sheet	Sayfa{n}
 docname.series	Seri{n}
+xlsx.show-verifiable-credentials	Doğrulanabilir Kimlik Bilgileri…
+xlsx.verifiable-credential.title	Doğrulanabilir Kimlik Bilgileri
+xlsx.verifiable-credential.tab-present	Sun
+xlsx.verifiable-credential.tab-issue	Düzenle
+xlsx.verifiable-credential.tab-verify	Doğrula
+xlsx.verifiable-credential.template	Şablon
+xlsx.verifiable-credential.template-pid	PID (kimlik)
+xlsx.verifiable-credential.template-mdl	mDL (ehliyet)
+xlsx.verifiable-credential.template-applied	Şablon sayfaya yerleştirildi.
+xlsx.verifiable-credential.claim-name	Talep adı
+xlsx.verifiable-credential.bind-selective	Seçimi seçmeli olarak açıkla
+xlsx.verifiable-credential.bind-always	Seçimi her zaman açıkla
+xlsx.verifiable-credential.bound	{name} olarak adlandırıldı.
+xlsx.verifiable-credential.bind-error	Seçim bir talep yapılamaz. Bir talep adı yazın (harf, rakam ve . _ -) ya da soldaki hücreye bir ad yazın.
+xlsx.verifiable-credential.issuer	Düzenleyen (iss)
+xlsx.verifiable-credential.type	Tür (vct)
+xlsx.verifiable-credential.include-holder-key	Sahibin anahtarına bağla (cnf)
+xlsx.verifiable-credential.issuer-key	Düzenleyenin anahtarı
+xlsx.verifiable-credential.holder-key	Sahibin anahtarı
+xlsx.verifiable-credential.no-key	Yok
+xlsx.verifiable-credential.create-key	Oluştur
+xlsx.verifiable-credential.import-key	İçe aktar…
+xlsx.verifiable-credential.copy-public-key	Ortak anahtarı kopyala
+xlsx.verifiable-credential.delete-key	Sil
+xlsx.verifiable-credential.key-created	Anahtar oluşturuldu.
+xlsx.verifiable-credential.key-imported	Anahtar içe aktarıldı.
+xlsx.verifiable-credential.key-deleted	Anahtar silindi.
+xlsx.verifiable-credential.error.not-a-private-key	Bu bir EC P-256 özel anahtarı (d içeren JWK) değil.
+xlsx.verifiable-credential.error.key-seal-lost	Anahtar açılamıyor (mührü değişti veya kayboldu). Anahtarı yeniden oluşturun veya içe aktarın.
+xlsx.verifiable-credential.error.key-unavailable	Anahtar saklanamıyor (ayarlar klasörüne yazılamıyor).
+xlsx.verifiable-credential.file-unreadable	Dosya okunamıyor.
+xlsx.verifiable-credential.no-issuer-key-guide	Düzenleyen anahtarı yok. Bir tane oluşturun veya bir JWK dosyası içe aktarın.
+xlsx.verifiable-credential.no-holder-key-guide	Sahip anahtarı yok. Bir tane oluşturun veya bir JWK dosyası içe aktarın.
+xlsx.verifiable-credential.no-claims	Sayfada talep yok. Bir şablon kullanın veya bir aralığı talep yapın.
+xlsx.verifiable-credential.issue-credential	Düzenle
+xlsx.verifiable-credential.issued#one	Düzenlendi ({count} talep, {selective} tanesi seçmeli açıklanır).
+xlsx.verifiable-credential.issued#other	Düzenlendi ({count} talep, {selective} tanesi seçmeli açıklanır).
+xlsx.verifiable-credential.copy-sd-jwt	SD-JWT'yi kopyala
+xlsx.verifiable-credential.copy-mdoc	mdoc'u kopyala
+xlsx.verifiable-credential.copied	Kopyalandı.
+xlsx.verifiable-credential.request	OpenID4VP isteği
+xlsx.verifiable-credential.read-request	İsteği oku
+xlsx.verifiable-credential.request-invalid	Bu bir OpenID4VP isteği olarak okunamıyor.
+xlsx.verifiable-credential.request-read#one	{verifier} isteği okundu ({count} talep istendi).
+xlsx.verifiable-credential.request-read#other	{verifier} isteği okundu ({count} talep istendi).
+xlsx.verifiable-credential.refusal.no-audience	İstek bir doğrulayıcı (client_id) belirtmiyor, bu yüzden sunum oluşturulmaz.
+xlsx.verifiable-credential.refusal.no-nonce	İstekte nonce yok, bu yüzden sunum oluşturulmaz (yeniden kullanılabilirdi).
+xlsx.verifiable-credential.claims	Açıklanacak talepler
+xlsx.verifiable-credential.create-presentation	Sunum oluştur
+xlsx.verifiable-credential.presented#one	Sunum oluşturuldu ({count} talep açıklandı).
+xlsx.verifiable-credential.presented#other	Sunum oluşturuldu ({count} talep açıklandı).
+xlsx.verifiable-credential.copy-vp-token	vp_token'ı kopyala
+xlsx.verifiable-credential.send	Doğrulayıcıya gönder
+xlsx.verifiable-credential.sending	Gönderiliyor…
+xlsx.verifiable-credential.sent	Gönderildi (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Gönderildi (HTTP {status}). Doğrulayıcı şurada devam ediyor: {uri}
+xlsx.verifiable-credential.send-refused	Doğrulayıcı kabul etmedi (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	İstekte response_uri yok. vp_token'ı kopyalayıp iletin.
+xlsx.verifiable-credential.uri.empty	response_uri boş.
+xlsx.verifiable-credential.uri.too-long	response_uri çok uzun.
+xlsx.verifiable-credential.uri.bad-character	response_uri izin verilmeyen bir karakter içeriyor.
+xlsx.verifiable-credential.uri.bad-host	response_uri ana bilgisayarı geçersiz.
+xlsx.verifiable-credential.uri.not-encrypted	Şifrelenmemiş bir response_uri (http://) yalnızca bu bilgisayarda kullanılır.
+xlsx.verifiable-credential.uri.not-http	response_uri https:// olmalıdır.
+xlsx.verifiable-credential.net.unreachable	Doğrulayıcıya ulaşılamıyor.
+xlsx.verifiable-credential.net.timeout	Doğrulayıcı zamanında yanıt vermedi.
+xlsx.verifiable-credential.net.tls	Doğrulayıcıyla şifreli bağlantıya güvenilemiyor.
+xlsx.verifiable-credential.net.failed	Gönderilemedi.
+xlsx.verifiable-credential.too-long	Çok uzun (en fazla 512 KB).
+xlsx.verifiable-credential.credential	Kimlik bilgisi (SD-JWT veya mdoc)
+xlsx.verifiable-credential.issuer-public-key	Düzenleyenin ortak anahtarı (JWK)
+xlsx.verifiable-credential.expected-audience	Alıcı (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Doğrula
+xlsx.verifiable-credential.verified	Doğrulandı.
+xlsx.verifiable-credential.not-verified	Doğrulanamadı.
+xlsx.verifiable-credential.read-failed	Bu SD-JWT veya mdoc olarak okunamıyor.
+xlsx.verifiable-credential.import	Sayfaya içe aktar
+xlsx.verifiable-credential.import-unverified	Doğrulanmasa da içe aktar
+xlsx.verifiable-credential.imported	Sayfaya içe aktarıldı.
+xlsx.verifiable-credential.failure.no-issuer-key	Düzenleyenin ortak anahtarı yok, bu yüzden imza denetlenmedi.
+xlsx.verifiable-credential.failure.issuer-signature	Düzenleyenin imzası eşleşmiyor.
+xlsx.verifiable-credential.failure.hash-algorithm	Karma algoritması (_sd_alg) desteklenmiyor.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	İmzalı içerikte başvurulmayan bir açıklama var.
+xlsx.verifiable-credential.failure.repeated-disclosure	Bir açıklama iki kez geçiyor.
+xlsx.verifiable-credential.failure.expired	Süresi dolmuş (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Henüz geçerli değil (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Sahibin imzası (Key Binding JWT) eksik.
+xlsx.verifiable-credential.failure.key-binding-form	Sahibin imzası (Key Binding JWT) hatalı biçimde.
+xlsx.verifiable-credential.failure.key-binding-signature	Sahibin imzası (Key Binding JWT) cnf'deki anahtarla eşleşmiyor.
+xlsx.verifiable-credential.failure.key-binding-hash	Sahibin imzası bu kimlik bilgisine ait değil (sd_hash).
+xlsx.verifiable-credential.failure.audience	Alıcı (aud) farklı.
+xlsx.verifiable-credential.failure.nonce	Nonce farklı.
+xlsx.verifiable-credential.failure.digests	mdoc öğelerinin karmaları eşleşmiyor.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Talep (PID)
+xlsx.verifiable-credential.template.header-element	Öğe (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Değer
+xlsx.verifiable-credential.template.header-disclose	Açıkla
+xlsx.verifiable-credential.template.always	Her zaman
+xlsx.verifiable-credential.template.vct	Kimlik bilgisi türü
+xlsx.verifiable-credential.template.iss	Düzenleyen
+xlsx.verifiable-credential.template.family-name	Soyadı
+xlsx.verifiable-credential.template.given-name	Adı
+xlsx.verifiable-credential.template.birth-date	Doğum tarihi
+xlsx.verifiable-credential.template.country	Ülke kodu
+xlsx.verifiable-credential.template.region	Bölge
+xlsx.verifiable-credential.template.locality	Yerleşim yeri
+xlsx.verifiable-credential.template.postal-code	Posta kodu
+xlsx.verifiable-credential.template.age-over-20	20 yaş ve üstü
+xlsx.verifiable-credential.template.age-over-18	18 yaş ve üstü
+xlsx.verifiable-credential.template.nationalities	Uyruklar
+xlsx.verifiable-credential.template.issuing-country	Düzenleyen ülke
+xlsx.verifiable-credential.template.issuing-authority	Düzenleyen makam
+xlsx.verifiable-credential.template.document-number	Ehliyet numarası
+xlsx.verifiable-credential.template.issue-date	Düzenleme tarihi
+xlsx.verifiable-credential.template.expiry-date	Son geçerlilik tarihi
+xlsx.verifiable-credential.template.driving-privileges	Ehliyet sınıfları
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokyo
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Tokyo Kamu Güvenliği Komisyonu
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Kenar boşlukları için 0 veya daha büyük bir sayı girin.
+xlsx.cell.calculating	Hesaplanıyor…

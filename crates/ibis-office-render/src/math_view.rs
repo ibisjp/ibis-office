@@ -24,6 +24,10 @@ pub enum Piece {
     Rule { x: f32, y: f32, w: f32, h: f32, color: Option<ibis_doc_model::drawing::Rgb> },
     /// A straight line of a thickness.
     Line { x0: f32, y0: f32, x1: f32, y1: f32, t: f32, color: Option<ibis_doc_model::drawing::Rgb> },
+    /// A glyph of the maths font by its number (a grown accent's variant or a part of its assembly, which no character names: #398), its
+    /// origin at (`x`, `y`). `family` and `count` name the face it is a glyph of (its family and its number of glyphs): a renderer whose face
+    /// of that family is another draws `fallback` there instead.
+    Glyph { x: f32, y: f32, glyph: u16, size: f32, family: String, count: u16, fallback: String, color: Option<ibis_doc_model::drawing::Rgb> },
 }
 
 /// A typeset formula.
@@ -45,7 +49,7 @@ impl MathBox {
                     *x += dx;
                     *y += dy;
                 }
-                Piece::Rule { x, y, .. } => {
+                Piece::Rule { x, y, .. } | Piece::Glyph { x, y, .. } => {
                     *x += dx;
                     *y += dy;
                 }
@@ -113,8 +117,8 @@ fn is_accent_char(c: char) -> bool {
     matches!(c as u32, 0x300..=0x36F | 0x20D0..=0x20FF | 0x2DC | 0x2C6 | 0x2C7 | 0x2D9 | 0xA8 | 0xB4 | 0x60 | 0xAF | 0x2192 | 0x2190 | 0x2194) || "⏜⏝⏞⏟⎴⎵".contains(c)
 }
 
-/// Names of functions: upright, with a thin space before their argument.
-const FUNCTIONS: &[&str] = &["sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "coth", "log", "ln", "lg", "exp", "lim", "liminf", "limsup", "max", "min", "sup", "inf", "det", "gcd", "dim", "ker", "deg", "arg", "mod", "Pr", "hom"];
+// Names of functions: upright, with a thin space before their argument.
+// The names are `ibis_doc_model::latex::FUNCTION_NAMES` (#399: one list for the reader and the drawing).
 
 fn is_operator(c: char) -> bool {
     matches!(c, '+' | '−' | '-' | '±' | '∓' | '×' | '÷' | '·' | '=' | '≠' | '≈' | '≤' | '≥' | '<' | '>' | '→' | '←' | '↔' | '⇒' | '⇔' | '∈' | '∉' | '⊂' | '⊆' | '∪' | '∩' | '∝' | '≡')
@@ -174,7 +178,7 @@ fn colored(mut boxed: MathBox, color: ibis_doc_model::drawing::Rgb) -> MathBox {
     for piece in &mut boxed.pieces {
         // Only what has no colour of its own (a run inside keeps its own).
         match piece {
-            Piece::Text { color: c, .. } | Piece::Rule { color: c, .. } | Piece::Line { color: c, .. } if c.is_none() => *c = Some(color),
+            Piece::Text { color: c, .. } | Piece::Rule { color: c, .. } | Piece::Line { color: c, .. } | Piece::Glyph { color: c, .. } if c.is_none() => *c = Some(color),
             _ => {}
         }
     }
@@ -183,7 +187,7 @@ fn colored(mut boxed: MathBox, color: ibis_doc_model::drawing::Rgb) -> MathBox {
 
 fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
     match math {
-        Math::Text(t) => lay_text(t, size, upright || FUNCTIONS.contains(&t.as_str()), m, false),
+        Math::Text(t) => lay_text(t, size, upright || ibis_doc_model::latex::is_function_name(t), m, false),
         Math::Colored { color, body } => colored(lay(body, size, upright, m), *color),
         Math::Row(items) => {
             // A leading + − ± of a text is a sign unless something comes before it (then it is a binary operator).
@@ -427,17 +431,39 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
         }
         Math::Mark { base, mark, over } => {
             let b = lay(base, size, upright, m);
+            let base_attach = single_letter(base, upright).and_then(|c| mx().top_accent_x(c)).map(|x| x * size);
             let _small = size * 0.8;
             let w = b.width;
             let mut out = MathBox::default();
             let (ba, bd) = (b.ascent, b.descent);
             out.put(b, 0.0, 0.0);
-            let overline = matches!(mark.as_str(), "\u{305}" | "\u{332}" | "‾" | "¯" | "_");
+            // An overbar or an underbar (`m:bar`; U+0305 is an accent, `m:acc`, as Word holds `\bar`: #398): the rule at the font's gap from the
+            // base's ink (the box of a text is its ink), its thickness, and the space the font keeps beyond it.
+            let overline = matches!(mark.as_str(), "\u{332}" | "‾" | "¯" | "_");
+            let grown = (*over && mark.chars().count() == 1).then(|| mark.chars().next()).flatten().filter(|c| matches!(*c as u32, 0x300..=0x36F | 0x20D0..=0x20FF));
             if overline {
-                let y = if *over { -(ba + size * 0.08) } else { bd + size * 0.08 };
-                out.put(MathBox { width: w, pieces: vec![Piece::Rule { x: 0.0, y: 0.0, w, h: size * mx().rule, color: None }], ..Default::default() }, 0.0, y);
-                out.ascent = out.ascent.max(-y + size * mx().rule);
-                out.descent = out.descent.max(y + size * mx().rule);
+                let mx = mx();
+                let (y, rule) = if *over { (-(ba + size * (mx.overbar_gap + mx.overbar_rule)), mx.overbar_rule) } else { (bd + size * mx.underbar_gap, mx.underbar_rule) };
+                out.put(MathBox { width: w, pieces: vec![Piece::Rule { x: 0.0, y: 0.0, w, h: size * rule, color: None }], ..Default::default() }, 0.0, y);
+                if *over {
+                    out.ascent = out.ascent.max(-y + size * mx.overbar_extra);
+                } else {
+                    out.descent = out.descent.max(y + size * (mx.underbar_rule + mx.underbar_extra));
+                }
+            } else if let Some((c, family, count, glyphs)) = grown.and_then(|c| {
+                // A combining accent over its base, the font's own glyph of it: over a base of more than one character, grown with the
+                // font's horizontal variants and assembly to the base's width (OpenType MATH, MathVariants: "stretching accents like tilde
+                // when they are put over several characters"). Over one character it is not grown: how Word chooses a variant there is
+                // not written anywhere, and the rule its measurements suggest fails at script size and is untried with other fonts (#398).
+                let target = if single_letter(base, upright).is_some() { 0.0 } else { w / size };
+                Some((c, mx().family()?.to_string(), mx().glyph_count()?, mx().horizontal_accent(c, target)?))
+            }) {
+                let lift = (ba - size * mx().accent_base_height).max(0.0);
+                let x = base_attach.unwrap_or(w / 2.0) - glyphs.attach * size;
+                let pieces = glyphs.parts.iter().map(|(glyph, at)| Piece::Glyph { x: at * size, y: 0.0, glyph: *glyph, size, family: family.clone(), count, fallback: c.to_string(), color: None }).collect();
+                out.put(MathBox { width: 0.0, ascent: glyphs.above * size, descent: 0.0, pieces }, x, -lift);
+                out.ascent = out.ascent.max(lift + glyphs.above * size);
+                out.width = out.width.max(w);
             } else if mark.chars().count() == 1 && mark.chars().next().is_some_and(is_accent_char) {
                 // An accent: the maths font's own glyph (a combining mark: it stands over its origin), centred on the base and
                 // lifted when the base is higher than the font's accent base height.
@@ -457,7 +483,9 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
                 if let (Some((below, above)), Some((x0, x1))) = (mx().ink(c), mx().ink_x(c)) {
                     let lift = if *over { (ba - size * mx().accent_base_height).max(0.0) } else { 0.0 };
                     let g = text_box_as(&c.to_string(), "", size, false, m);
-                    let x = w / 2.0 - (x0 + x1) / 2.0 * size;
+                    // The accent's attachment point (its own, or the middle of its ink) over the base's (the glyph's, when the base is one letter; else the middle of its width): #398.
+                    let hold = mx().top_accent_x(c).unwrap_or((x0 + x1) / 2.0) * size;
+                    let x = base_attach.unwrap_or(w / 2.0) - hold;
                     if *over {
                         out.put(MathBox { width: 0.0, ascent: above * size, descent: 0.0, pieces: g.pieces }, x, -lift);
                         out.ascent = out.ascent.max(lift + above * size);
@@ -543,6 +571,24 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
             }
             out.width = widths.iter().sum::<f32>() + col_gap * columns.saturating_sub(1) as f32;
             out
+        }
+    }
+}
+
+/// The glyph a base of one letter is drawn with (the Unicode math italic of a letter that is italic), for the accent over it to take its attachment point from.
+fn single_letter(base: &Math, upright: bool) -> Option<char> {
+    // A loop, not a recursion: it goes down a row of one item or a colour to what is inside.
+    let mut base = base;
+    loop {
+        match base {
+            Math::Text(t) => {
+                let mut chars = t.chars();
+                let c = chars.next().filter(|_| chars.next().is_none())?;
+                return Some(if !upright && (c.is_ascii_alphabetic() || matches!(c, 'α'..='ω')) { math_italic(c) } else { c });
+            }
+            Math::Row(items) if items.len() == 1 => base = &items[0],
+            Math::Colored { body, .. } => base = body,
+            _ => return None,
         }
     }
 }
@@ -716,8 +762,30 @@ pub fn paint(boxed: &MathBox, origin: Point<Pixels>, color: Hsla, font: &Font, w
                 path.line_to(p(x0 + nx, y0 + ny));
                 window.paint_path(path, color);
             }
+            Piece::Glyph { x, y, glyph, size, family, count, fallback, color: own } => {
+                let color = own.map_or(color, |c| crate::shape_view::hsla(ibis_doc_model::Color::opaque(c)));
+                let at = (f32::from(origin.x) + x, f32::from(origin.y) + y);
+                match glyph_face(family, *count, window) {
+                    Some(id) => crate::rich_text::paint_glyph_at(window, at, 0.0, id, gpui_kit::GlyphId(u32::from(*glyph)), *size, color, None),
+                    None => {
+                        let run = TextRun { len: fallback.len(), font: font.clone(), color, background_color: None, underline: None, strikethrough: None };
+                        let shaped = window.text_system().shape_line(fallback.clone().into(), px(*size), &[run], None);
+                        let _ = shaped.paint(point(px(at.0), px(at.1) - shaped.ascent), px(*size * 1.2), gpui_kit::TextAlign::Left, None, window, cx);
+                    }
+                }
+            }
         }
     }
+}
+
+/// The font of the text system that is the face `family` with `count` glyphs (a glyph piece's: #398); `None` when its face of that family
+/// is another one (or none).
+pub fn glyph_face(family: &str, count: u16, window: &Window) -> Option<gpui_kit::FontId> {
+    let system = window.text_system();
+    let id = system.resolve_font(&gpui_kit::font(family.to_string()));
+    let (data, index) = system.font_data(id)?;
+    let face = ttf_parser::Face::parse(&data, index).ok()?;
+    (face.number_of_glyphs() == count).then_some(id)
 }
 
 /// A measure that uses a text system with `font`.
@@ -842,5 +910,116 @@ mod tests {
         // The no-break space is as wide as the size; the letter before it, now the end of its own italic run, leans over it (its italic correction).
         let lean_a = 36.0 * mx().italic_correction(math_italic('a'));
         assert!((gap - (36.0 + lean_a)).abs() < 0.01, "{gap}");
+    }
+
+    /// The ink of what a formula draws other than its text (em of `size`; down is positive): left, right, top, bottom; `None`: nothing.
+    fn mark_ink(b: &MathBox, size: f32) -> Option<(f32, f32, f32, f32)> {
+        let mut ink: Option<(f32, f32, f32, f32)> = None;
+        let mut add = |x0: f32, x1: f32, y0: f32, y1: f32| {
+            ink = Some(ink.map_or((x0, x1, y0, y1), |(a, b, c, d)| (a.min(x0), b.max(x1), c.min(y0), d.max(y1))));
+        };
+        for p in &b.pieces {
+            match p {
+                Piece::Glyph { x, y, glyph, .. } => {
+                    let (l, r, below, above) = mx().glyph_ink(*glyph)?;
+                    add(x + l * size, x + r * size, y - above * size, y + below * size);
+                }
+                Piece::Rule { x, y, w, h, .. } => add(*x, x + w, *y, y + h),
+                _ => {}
+            }
+        }
+        ink.map(|(a, b, c, d)| (a / size, b / size, c / size, d / size))
+    }
+
+    /// The ink of the formula's text (em of `size`; down is positive): left, right, top, bottom.
+    fn text_ink(b: &MathBox, size: f32) -> Option<(f32, f32, f32, f32)> {
+        let mut ink: Option<(f32, f32, f32, f32)> = None;
+        for p in &b.pieces {
+            if let Piece::Text { x, y, text, .. } = p {
+                let mut at = *x;
+                for c in text.chars() {
+                    let (l, r) = mx().ink_x(c)?;
+                    let (below, above) = mx().ink(c)?;
+                    let i = (at + l * size, at + r * size, y - above * size, y + below * size);
+                    ink = Some(ink.map_or(i, |(a, b, c, d)| (a.min(i.0), b.max(i.1), c.min(i.2), d.max(i.3))));
+                    at += mx().advance(c)? * size;
+                }
+            }
+        }
+        ink.map(|(a, b, c, d)| (a / size, b / size, c / size, d / size))
+    }
+
+    /// #398 T6, T7, T9 (in the formula, with Cambria Math, the font Word draws them with; another font: nothing to compare): the accent's
+    /// gap over its base G, its height over the base's ink bottom H, its middle from the base's middle X, and its width W and height h, all
+    /// in em, as Word's (measured on its PDF of the same formulas made with its LaTeX input at 1200 dpi: test/github-issue/398/truth). The
+    /// difference allowed (D2): 0.03 em for G, H and X, 0.05 em for W and h. The letters are a text of one character each; `AB` two.
+    #[test]
+    fn issue398_accents_stand_as_words() {
+        if mx().family() != Some("Cambria Math") {
+            return;
+        }
+        let ob = ibis_doc_model::latex::OVERBAR;
+        // (base, mark, over, Word's G, H, X, W, h)
+        let cases: &[(&str, &str, bool, [f32; 5])] = &[
+            ("a", "\u{20D7}", true, [0.0818, 0.5564, 0.0518, 0.3709, 0.2400]),
+            ("V", "\u{20D7}", true, [0.0709, 0.7418, 0.0164, 0.5455, 0.2400]),
+            ("v", "\u{20D7}", true, [0.0764, 0.5618, 0.0764, 0.3709, 0.2400]),
+            ("x", "\u{20D7}", true, [0.0818, 0.5564, 0.0818, 0.3709, 0.2400]),
+            ("A", "\u{20D7}", true, [0.0764, 0.7473, 0.1827, 0.3709, 0.2400]),
+            ("b", "\u{20D7}", true, [0.0764, 0.7745, 0.0382, 0.4800, 0.2400]),
+            ("f", "\u{20D7}", true, [0.0818, 0.9982, 0.1664, 0.3709, 0.2400]),
+            ("1", "\u{20D7}", true, [0.0764, 0.7473, -0.0055, 0.5564, 0.2400]),
+            ("AB", "\u{20D7}", true, [0.0764, 0.7473, 0.0273, 1.2873, 0.2400]),
+            ("a", "\u{302}", true, [0.0545, 0.5291, 0.0355, 0.4036, 0.1855]),
+            ("V", "\u{302}", true, [0.0436, 0.7145, 0.0218, 0.4036, 0.1527]),
+            ("f", "\u{302}", true, [0.0545, 0.9709, 0.1500, 0.2945, 0.1527]),
+            ("a", "\u{305}", true, [0.1200, 0.5945, 0.0273, 0.4309, 0.0491]),
+            ("V", "\u{305}", true, [0.1091, 0.7800, 0.0136, 0.4309, 0.0491]),
+            ("f", "\u{305}", true, [0.1200, 1.0364, 0.1800, 0.3655, 0.0491]),
+            ("a", ob, true, [0.1745, 0.6491, -0.0027, 0.5782, 0.0655]),
+            ("V", ob, true, [0.1636, 0.8345, 0.0055, 0.6655, 0.0655]),
+            ("f", ob, true, [0.1745, 1.0909, 0.0300, 0.5891, 0.0655]),
+            ("a", "\u{307}", true, [0.0982, 0.5727, 0.0300, 0.1091, 0.1145]),
+            ("V", "\u{307}", true, [0.0873, 0.7582, 0.0164, 0.1091, 0.1145]),
+            ("f", "\u{307}", true, [0.0982, 1.0145, 0.1445, 0.1091, 0.1145]),
+            ("a", "\u{308}", true, [0.0982, 0.5727, 0.0300, 0.3164, 0.1145]),
+            ("V", "\u{308}", true, [0.0873, 0.7582, 0.0164, 0.3164, 0.1145]),
+            ("f", "\u{308}", true, [0.0982, 1.0145, 0.1445, 0.3164, 0.1145]),
+            ("a", "\u{303}", true, [0.0818, 0.5564, 0.0300, 0.3927, 0.1200]),
+            ("V", "\u{303}", true, [0.0764, 0.7473, 0.0164, 0.3927, 0.1091]),
+            ("f", "\u{303}", true, [0.0873, 1.0036, 0.1418, 0.3218, 0.1036]),
+            ("a", "\u{332}", false, [0.1691, 0.2291, -0.0027, 0.5782, 0.0655]),
+            ("V", "\u{332}", false, [0.1800, 0.2400, 0.0055, 0.6655, 0.0655]),
+            ("f", "\u{332}", false, [0.1745, 0.2345, 0.0300, 0.5891, 0.0655]),
+        ];
+        // The text measured by the maths font's own advances and ink (what the font gives a renderer).
+        let mut font_measure = |text: &str, size: f32, _italic: bool| -> (f32, f32, f32) {
+            let w: f32 = text.chars().map(|c| mx().advance(c).unwrap_or(0.5)).sum();
+            let (below, above) = text.chars().filter_map(|c| mx().ink(c)).fold((0.0f32, 0.0f32), |(b, a), (cb, ca)| (b.max(cb), a.max(ca)));
+            (w * size, above * size, below * size)
+        };
+        // Over these single letters Word draws a wider variant of the accent (or its assembly) than the glyph itself; how it chooses
+        // one is not known (#398, the rest): their width, and the middle of U+0305 that follows it, are not compared yet.
+        let unknown_width: &[(&str, &str)] = &[("V", "\u{20D7}"), ("b", "\u{20D7}"), ("1", "\u{20D7}"), ("a", "\u{302}"), ("V", "\u{302}"), ("a", "\u{305}"), ("V", "\u{305}"), ("a", "\u{303}"), ("V", "\u{303}")];
+        let size = 40.0;
+        let mut wrong = Vec::new();
+        for (base, mark, over, word) in cases {
+            let b = typeset(&Math::Mark { base: t(base), mark: (*mark).into(), over: *over }, size, &mut font_measure);
+            let (Some(a), Some(l)) = (mark_ink(&b, size), text_ink(&b, size)) else {
+                wrong.push(format!("{base} {mark:?}: no ink"));
+                continue;
+            };
+            let (g, h) = if *over { (l.2 - a.3, l.3 - a.3) } else { (a.2 - l.3, a.3 - l.3) };
+            let ours = [g, h, (a.0 + a.1) / 2.0 - (l.0 + l.1) / 2.0, a.1 - a.0, a.3 - a.2];
+            for (i, (name, allowed)) in [("G", 0.03), ("H", 0.03), ("X", 0.03), ("W", 0.05), ("h", 0.05)].iter().enumerate() {
+                if matches!(*name, "W" | "X") && unknown_width.contains(&(*base, *mark)) {
+                    continue;
+                }
+                if (ours[i] - word[i]).abs() > *allowed {
+                    wrong.push(format!("{base} {mark:?} {name}: {:.4}, Word {:.4}", ours[i], word[i]));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
     }
 }

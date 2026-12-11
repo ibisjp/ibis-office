@@ -323,6 +323,28 @@ impl BaseEditor {
         }
     }
 
+    /// A press on `cell` of a window used with fingers (a finger has no hover to show a card; a mouse keeps its one second of hovering): a note's card is shown and stays until another press; a press on a cell with no note takes a shown card away at once.
+    pub(crate) fn press_note_card(&mut self, cell: (u32, u32), cx: &mut Context<Self>) {
+        if !self.is_touch_device() {
+            return;
+        }
+        let has_note = self.note_of(cell.0, cell.1).is_some();
+        let Some(state) = self.sheet_state() else { return };
+        let shown = state.note_card.shown;
+        if has_note {
+            self.show_note_card(cell, cx);
+            let card = &mut self.wb_mut().note_card;
+            card.over = Some(cell);
+            card.grace_timer = None;
+        } else if shown.is_some() {
+            if let Some(s) = self.sheet_state_mut() {
+                let bounds = s.note_card.bounds.clone();
+                s.note_card = NoteCard { bounds, ..Default::default() };
+            }
+            cx.notify();
+        }
+    }
+
     /// The card goes after the grace time, unless the pointer comes back to the cell or onto the card (which cancel it).
     fn start_note_grace(&mut self, cx: &mut Context<Self>) {
         if self.wb().note_card.grace_timer.is_some() {
@@ -481,7 +503,7 @@ impl BaseEditor {
             .border_color(rgb(BORDER))
             // Typed into, the text and the caret go on past the box (its background ends); shown, the box cuts the text.
             .when(!is_editing, |d| d.overflow_hidden())
-            .cursor_text()
+            .cursor(crate::shell::cursor_place::CursorPlace::Text.cursor())
             .on_mouse_down(MouseButton::Left, box_down)
             .child(
                 canvas(
@@ -557,7 +579,7 @@ impl BaseEditor {
                         .top(y)
                         .w(sw)
                         .h(sh)
-                        .cursor(CursorStyle::OpenHand)
+                        .cursor(crate::shell::cursor_place::CursorPlace::Move.cursor())
                         .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, _, cx| {
                             cx.stop_propagation();
                             this.start_note_drag(None, e.position, cx);

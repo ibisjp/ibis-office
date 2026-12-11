@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use super::chat::{ChatMsg, Item, Role, SYSTEM_PROMPT, Stream, ToolCall, sent_characters, send_limit};
+use super::chat::{ChatMsg, Item, Role, Stream, ToolCall, send_limit};
 use super::client::TestError;
 use super::tools::ToolDef;
 
@@ -153,23 +153,29 @@ impl HostSink {
 
 /// The limit of a send: the host's `maxChars`, else the user's `app.ai.send-limit`.
 pub fn check_limit(max_chars: Option<usize>, messages: &[ChatMsg]) -> Result<(), TestError> {
-    let characters = sent_characters(messages);
-    let limit = max_chars.unwrap_or_else(send_limit);
-    if characters > limit {
-        return Err(TestError { models: Vec::new(), summary: "shell.ai.error.too-long", detail: crate::i18n::format("shell.ai.error.too-long-detail", &[("characters", &characters), ("limit", &limit)]) });
-    }
-    Ok(())
+    check_limit_with(max_chars, messages, "")
+}
+
+/// `check_limit` of a send whose system words carry `guide`.
+pub fn check_limit_with(max_chars: Option<usize>, messages: &[ChatMsg], guide: &str) -> Result<(), TestError> {
+    super::chat::fit_to_limit(messages, guide, max_chars.unwrap_or_else(send_limit)).map(|_| ())
 }
 
 /// Send the conversation through the host. A send over the limit (`max_chars` from the host's `aiGetStatus`, else the user's `app.ai.send-limit`) is an `Err`
 /// and nothing is handed to the host.
 pub fn start(host: &dyn HostChat, max_chars: Option<usize>, messages: &[ChatMsg], tools: &[ToolDef]) -> Result<Stream, TestError> {
-    check_limit(max_chars, messages)?;
+    start_with(host, max_chars, messages, tools, "")
+}
+
+/// `start` with the guide to the screen's tools in the system words.
+pub fn start_with(host: &dyn HostChat, max_chars: Option<usize>, messages: &[ChatMsg], tools: &[ToolDef], guide: &str) -> Result<Stream, TestError> {
+    // K0206: a conversation over the limit is handed to the host shorter.
+    let fitted = super::chat::fit_to_limit(messages, guide, max_chars.unwrap_or_else(send_limit))?;
     let (tx, rx) = channel();
     let cancel = Arc::new(AtomicBool::new(false));
     let sink = HostSink { tx, cancel: cancel.clone(), calls: Vec::new(), finished: false };
-    let abort = host.start(HostRequest { system: SYSTEM_PROMPT.to_string(), messages: messages.to_vec(), tools: tools.to_vec() }, sink);
-    Ok(Stream::hosted(rx, cancel, abort))
+    let abort = host.start(HostRequest { system: super::chat::system_prompt(guide), messages: fitted.messages, tools: tools.to_vec() }, sink);
+    Ok(Stream::hosted(rx, cancel, abort, (fitted.shortened, fitted.characters)))
 }
 
 #[cfg(test)]
@@ -229,6 +235,7 @@ mod tests {
     /// K0110: the request is the design's type; text pieces come out in order; the pieces of a tool call are put together by `index`; the history with a tool's result goes back in.
     #[test]
     fn k0110_request_events_and_tool_round_trip() {
+        let _env = crate::test_env::settings_folder();
         let host = scripted(|request| {
             if request.messages.last().is_some_and(|m| m.role == Role::Tool) {
                 vec![HostEvent::Text("読みました".into()), HostEvent::Done]
@@ -260,6 +267,7 @@ mod tests {
     /// The host's refusals become the error card's summaries; nothing is taken after the error.
     #[test]
     fn k0110_host_errors_are_told_and_end_the_answer() {
+        let _env = crate::test_env::settings_folder();
         for (code, summary) in [("disabled", "shell.ai.error.host-disabled"), ("limit", "shell.ai.error.too-long"), ("unauthorized", "shell.ai.error.host-unauthorized"), ("unavailable", "shell.ai.error.server"), ("other", "shell.ai.error.service"), ("strange", "shell.ai.error.service")] {
             let host = scripted(move |_| vec![HostEvent::Error { code: code.into(), message: "m".into() }, HostEvent::Text("after".into()), HostEvent::Done]);
             let stream = start(&host, None, &[ChatMsg::user("x")], &[]).unwrap();
@@ -273,6 +281,7 @@ mod tests {
     /// A send over the host's `maxChars` is not handed to the host; stop calls the host's abort and nothing more is given.
     #[test]
     fn k0110_limit_and_stop() {
+        let _env = crate::test_env::settings_folder();
         let host = scripted(|_| vec![HostEvent::Done]);
         let error = start(&host, Some(5), &[ChatMsg::user("0123456789")], &[]).err().expect("over the limit");
         assert_eq!(error.summary, "shell.ai.error.too-long");
@@ -286,6 +295,7 @@ mod tests {
 
     #[test]
     fn k0110_events_from_the_hosts_json() {
+        let _env = crate::test_env::settings_folder();
         assert_eq!(HostEvent::from_json(&json!({"type": "text", "text": "a"})), Some(HostEvent::Text("a".into())));
         assert_eq!(HostEvent::from_json(&json!({"type": "tool_call", "index": 2, "id": "i", "name": "n", "args": "{}"})), Some(HostEvent::ToolCall { index: 2, id: Some("i".into()), name: Some("n".into()), args: "{}".into() }));
         assert_eq!(HostEvent::from_json(&json!({"type": "done"})), Some(HostEvent::Done));

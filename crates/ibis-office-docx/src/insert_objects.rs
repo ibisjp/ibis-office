@@ -166,7 +166,7 @@ impl BaseEditor {
         ];
         if let Some((dir, dist, blur)) = preset.shadow {
             let shadow = Shadow {
-                color: Color { rgb: Rgb(0), alpha: 102, theme: None },
+                color: Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None },
                 blur,
                 distance: dist,
                 direction: dir,

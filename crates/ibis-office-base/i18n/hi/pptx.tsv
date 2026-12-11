@@ -228,6 +228,7 @@ pptx.normal-view	सामान्य दृश्य
 pptx.grid-view	ग्रिड दृश्य
 pptx.reading-view	पठन दृश्य
 pptx.reading.slide-count	स्लाइड {current} / {total}
+pptx.thumbnails-pane	थंबनेल
 pptx.notes	स्पीकर नोट्स दिखाएँ
 pptx.new-slide	नई स्लाइड
 pptx.duplicate-slide	स्लाइड की प्रतिलिपि बनाएँ
@@ -862,7 +863,8 @@ fill.path.rect	केंद्र में नीले से सफ़ेद,
 fill.path.shape	केंद्र में नीले से सफ़ेद, आकार
 pptx.chrome.clear-all-formatting	सारा फ़ॉर्मैटिंग साफ़ करें (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} सेकंड
-pptx.chrome.count-shapes-selected	{count} आकार चुने गए
+pptx.chrome.count-shapes-selected#one	{count} आकार चुना गया
+pptx.chrome.count-shapes-selected#other	{count} आकार चुने गए
 pptx.chrome.pattern-preset	पैटर्न ({preset})
 pptx.chrome.slide-index	स्लाइड {index}
 pptx.grid-view.slide-n	स्लाइड {n}
@@ -1012,14 +1014,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	नए आकार में फ़�
 pptx.theme-colors	थीम रंग और फ़ॉन्ट…
 pptx.theme.palette	थीम रंग पैलेट
 pptx.theme.palette-selected	चयनित स्लाइड पर थीम रंग लागू करें
-pptx.theme.palette.office	Office (मानक)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	एस्पेक्ट
-pptx.theme.palette.apex	एपेक्स
-pptx.theme.palette.slate	स्लेट
-pptx.theme.palette.median	मीडियन
-pptx.theme.palette.orient	ओरिएंट
-pptx.theme.palette.blue	नीला II
 pptx.theme.save-theme	वर्तमान थीम सहेजें...
 pptx.theme.effects	थीम प्रभाव
 pptx.theme.effects.office	Office (मानक)
@@ -1144,7 +1138,8 @@ pptx.replace-fonts	फ़ॉन्ट बदलें…
 pptx.replace-fonts.with	के साथ
 pptx.replace-fonts.replace	इससे बदलें
 pptx.replace-fonts.fonts-used-presentation	प्रस्तुति में उपयोग किए गए फ़ॉन्ट
-pptx.replace-fonts.replaced-fonts-n-location-s	{n} स्थानों पर फ़ॉन्ट बदले गए
+pptx.replace-fonts.replaced-fonts-n-location-s#one	{n} स्थान पर फ़ॉन्ट बदले गए
+pptx.replace-fonts.replaced-fonts-n-location-s#other	{n} स्थानों पर फ़ॉन्ट बदले गए
 pptx.replace-fonts.font-replace-was-not-found	बदलने वाला फ़ॉन्ट नहीं मिला
 pptx.table-style-options	तालिका शैली विकल्प
 pptx.table-style	तालिका शैली
@@ -1246,7 +1241,8 @@ pptx.misc.clear-all-ink-slide	स्लाइड की सारी इंक �
 pptx.slideshow.see-all-slides	सभी स्लाइड देखें
 pptx.misc.see-all-slides	सभी स्लाइड देखें
 pptx.grid-view.slide-sorter	स्लाइड सॉर्टर
-pptx.grid-view.n-slides	{n} स्लाइड
+pptx.grid-view.n-slides#one	{n} स्लाइड
+pptx.grid-view.n-slides#other	{n} स्लाइड
 pptx.gridlines	ग्रिडलाइन
 pptx.guides	गाइड
 pptx.snap-to-grid	ग्रिड पर स्नैप करें
@@ -1594,7 +1590,8 @@ pptx.print-panel.current-slide	वर्तमान स्लाइड
 pptx.print-panel.custom-range	कस्टम सीमा
 pptx.print-panel.slides-placeholder	जैसे 1,3,5-8
 pptx.print-panel.full-page-slides	पूरे पृष्ठ पर स्लाइड
-pptx.print-panel.handouts-n-slides-per-page	हैंडआउट (प्रति पृष्ठ {n} स्लाइड)
+pptx.print-panel.handouts-n-slides-per-page#one	हैंडआउट (प्रति पृष्ठ {n} स्लाइड)
+pptx.print-panel.handouts-n-slides-per-page#other	हैंडआउट (प्रति पृष्ठ {n} स्लाइड)
 pptx.print-panel.color	रंग
 pptx.print-panel.grayscale	ग्रेस्केल
 pptx.print-panel.pure-black-white	शुद्ध काला और सफ़ेद
@@ -1620,7 +1617,8 @@ pptx.compress.web-150-ppi	वेब (150 ppi)
 pptx.compress.e-mail-96-ppi	ई-मेल (96 ppi)
 pptx.compress.compress-pictures	चित्र संपीड़ित करें
 pptx.compress.no-pictures-can-made-smaller	कोई चित्र छोटा नहीं किया जा सकता
-pptx.compress.compressed-n-picture-s-before	{n} चित्र संपीड़ित किए गए ({before} KB से {after} KB)
+pptx.compress.compressed-n-picture-s-before#one	{n} चित्र संपीड़ित किया गया ({before} KB से {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	{n} चित्र संपीड़ित किए गए ({before} KB से {after} KB)
 transition.morph	मॉर्फ़
 transition.dir.by-object	ऑब्जेक्ट
 transition.dir.by-word	शब्द
@@ -1751,15 +1749,20 @@ _pptx.company-value	कंपनी: {value}
 _pptx.last-modified-by-value	अंतिम बार संशोधित करने वाला: {value}
 _pptx.custom-properties-count	कस्टम गुण ({count})
 _pptx.found-details	मिला: {details}
-_pptx.count-comments-found	{count} टिप्पणियाँ मिलीं
-_pptx.speaker-notes-found-on-count-slides	{count} स्लाइड पर स्पीकर नोट्स मिले
-_pptx.count-hidden-slides-found	{count} छिपी स्लाइड मिलीं
+_pptx.count-comments-found#one	{count} टिप्पणी मिली
+_pptx.count-comments-found#other	{count} टिप्पणियाँ मिलीं
+_pptx.speaker-notes-found-on-count-slides#one	{count} स्लाइड पर स्पीकर नोट्स मिले
+_pptx.speaker-notes-found-on-count-slides#other	{count} स्लाइड पर स्पीकर नोट्स मिले
+_pptx.count-hidden-slides-found#one	{count} छिपी स्लाइड मिली
+_pptx.count-hidden-slides-found#other	{count} छिपी स्लाइड मिलीं
 _pptx.count-off-slide-objects-found	{count} स्लाइड से बाहर के ऑब्जेक्ट मिले
 _pptx.series-number	श्रृंखला {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} स्लाइड)
+_pptx.count-slides#one	({count} स्लाइड)
+_pptx.count-slides#other	({count} स्लाइड)
 _pptx.shape-n	आकार {n}
-_pptx.n-times	🔁{n} बार
+_pptx.n-times#one	🔁{n} बार
+_pptx.n-times#other	🔁{n} बार
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ क्लिक पर: {name}
@@ -1774,7 +1777,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	स्लाइड {slide
 _pptx.the-contrast-between-the-text-color-text-and-the	टेक्स्ट रंग (#{text}) और पृष्ठभूमि रंग (#{background}) के बीच कंट्रास्ट कम है ({ratio}:1; अनुशंसित {recommended}:1 या अधिक), इसलिए टेक्स्ट पढ़ने में कठिन हो सकता है। टेक्स्ट या पृष्ठभूमि रंग समायोजित करें।
 _pptx.slide-slide-num-check-the-reading-order	स्लाइड {slide_num}: पढ़ने का क्रम जाँचें
 _pptx.slide-slide-num-duplicate-slide-title-title	स्लाइड {slide_num}: दोहराया गया स्लाइड शीर्षक ({title})
-_pptx.checked-again-count-issues	फिर से जाँचा: {count} समस्याएँ
+_pptx.checked-again-count-issues#one	फिर से जाँचा: {count} समस्या
+_pptx.checked-again-count-issues#other	फिर से जाँचा: {count} समस्याएँ
 _pptx.slide-slide-num-shape-name	स्लाइड {slide_num} - {shape_name}
 _pptx.group-n	समूह {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1853,12 @@ _pptx.poster-image	पोस्टर चित्र
 _pptx.kind-background	{kind} पृष्ठभूमि
 _pptx.slide-n-of-total	स्लाइड {n} / {total}
 _pptx.left-indent-pt	बायाँ इंडेंट
-_pptx.outer-shadow-count-shapes	बाहरी छाया ({count} आकार)
+_pptx.outer-shadow-count-shapes#one	बाहरी छाया ({count} आकार)
+_pptx.outer-shadow-count-shapes#other	बाहरी छाया ({count} आकार)
 _pptx.100	100%
 _pptx.items	आइटम
-_pptx.kind-count-shapes	{kind} ({count} आकार)
+_pptx.kind-count-shapes#one	{kind} ({count} आकार)
+_pptx.kind-count-shapes#other	{kind} ({count} आकार)
 _pptx.return-to-normal-view	सामान्य दृश्य पर लौटें
 _pptx.first-line-indent-pt	पहली पंक्ति का इंडेंट
 _pptx.custom-show	कस्टम शो
@@ -1861,7 +1867,8 @@ _pptx.n-of-total	{total} में से {n}
 _pptx.speaker-notes	स्पीकर नोट्स
 _pptx.paragraph-line-spacing-spacing-indentation	अनुच्छेद (पंक्ति अंतराल, अंतराल, इंडेंट)
 _pptx.this-file-is-not-a-picture	यह फ़ाइल चित्र नहीं है।
-_pptx.glow-count-shapes	चमक ({count} आकार)
+_pptx.glow-count-shapes#one	चमक ({count} आकार)
+_pptx.glow-count-shapes#other	चमक ({count} आकार)
 _pptx.can-t-save	सहेजा नहीं जा सका।
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	पंक्ति अंतराल, अनुच्छेद अंतराल या इंडेंट के लिए pt में मान्य मान लिखें।
 _pptx.replace-fonts	फ़ॉन्ट बदलें
@@ -2035,7 +2042,8 @@ pptx.audio.insert-to-slide	स्लाइड में सम्मिलित
 pptx.audio.recorded-inserted	ऑडियो "{name}" सम्मिलित किया गया
 pptx.audio-record	ऑडियो रिकॉर्ड करें…
 pptx.media.section-title	मीडिया संपीड़न & संगतता
-pptx.media.media-count	{count} मीडिया फ़ाइलें
+pptx.media.media-count#one	{count} मीडिया फ़ाइल
+pptx.media.media-count#other	{count} मीडिया फ़ाइलें
 pptx.media.compress	मीडिया संपीड़ित करें
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2147,8 @@ pptx.compare.kind.line	रेखा
 pptx.compare.kind.shape	आकार
 pptx.compare.kind.table	तालिका
 pptx.compare.kind.object	ऑब्जेक्ट
-pptx.compare.title-count	{title} ({n} परिवर्तन)
+pptx.compare.title-count#one	{title} ({n} परिवर्तन)
+pptx.compare.title-count#other	{title} ({n} परिवर्तन)
 pptx.compare.slide-added	➕ [स्लाइड जोड़ी गई] स्लाइड {n}: {title}
 pptx.compare.slide-deleted	➖ [स्लाइड हटाई गई] स्लाइड {n}: {title}
 pptx.compare.slide-modified	📝 स्लाइड {n}: {title}
@@ -2714,3 +2723,7 @@ pptx.grid-guides-panel.show-guides	स्क्रीन पर ड्रॉइ�
 pptx.grid-guides-panel.smart-guides	आकार संरेखित होने पर स्मार्ट गाइड दिखाएँ
 pptx.grid-guides-panel.spacing-error	ग्रिड अंतराल 0.03 cm से 14.2 cm के बीच संख्या में लिखें
 pptx.links.enter-address	लिंक का पता लिखें, या इस दस्तावेज़ में कोई स्थान चुनें।
+pptx.marp-theme	Marp थीम…
+pptx.marp-theme.title	Marp थीम
+pptx.marp-theme.theme	थीम
+pptx.marp-theme.custom	(कस्टम रंग)

@@ -28,33 +28,33 @@ ibisOffice Word, Excel और PowerPoint दस्तावेज़ों क�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Windows के लिए डाउनलोड" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip"><code>ibisOffice-0.8.11-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64-बिट)</small><br>
       <small>ARM64: नीचे दिया गया लिंक देखें</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Mac के लिए डाउनलोड" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip"><code>ibisOffice-0.8.11-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
       <small>macOS 11 या उसके बाद (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Linux के लिए डाउनलोड" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage"><code>ibisOffice-0.8.11-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: `ibisOffice-0.8.11-Windows.zip` डाउनलोड करके अनज़िप करें, फिर `ibisOffice` फ़ोल्डर में `ibisOffice.exe` चलाएँ। Windows on ARM वाले PC (Snapdragon और अन्य) पर उसी तरीके से [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) का उपयोग करें।
-- **macOS**: `ibisOffice-0.8.11-macOS.zip` डाउनलोड करके अनज़िप करें, फिर `ibisOffice.app` को अपने Applications फ़ोल्डर में ले जाएँ।
-- **Linux**: `ibisOffice-0.8.11-Linux.AppImage` डाउनलोड करें, उसे प्रोग्राम के रूप में चलने की अनुमति दें (`chmod +x`), और डबल-क्लिक करें। प्रमुख डेस्कटॉप Linux वितरणों पर चलता है (glibc 2.31 या बाद का: Ubuntu, Debian, Fedora, Arch Linux आदि)। किसी इंस्टॉलेशन या FUSE की ज़रूरत नहीं है।
+- **Windows**: `ibisOffice-0.8.12-Windows.zip` डाउनलोड करके अनज़िप करें, फिर `ibisOffice` फ़ोल्डर में `ibisOffice.exe` चलाएँ। Windows on ARM वाले PC (Snapdragon और अन्य) पर उसी तरीके से [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) का उपयोग करें।
+- **macOS**: `ibisOffice-0.8.12-macOS.zip` डाउनलोड करके अनज़िप करें, फिर `ibisOffice.app` को अपने Applications फ़ोल्डर में ले जाएँ।
+- **Linux**: `ibisOffice-0.8.12-Linux.AppImage` डाउनलोड करें, उसे प्रोग्राम के रूप में चलने की अनुमति दें (`chmod +x`), और डबल-क्लिक करें। प्रमुख डेस्कटॉप Linux वितरणों पर चलता है (glibc 2.31 या बाद का: Ubuntu, Debian, Fedora, Arch Linux आदि)। किसी इंस्टॉलेशन या FUSE की ज़रूरत नहीं है।
   NixOS पर, [ibisOffice on NixOS](nixos.md) देखें (केवल अंग्रेज़ी में)।
 - **वेब संस्करण आज़माएँ**: ब्राउज़र में [playground](https://ibisjp.github.io/ibis-office/) खोलें — कोई इंस्टॉलेशन नहीं (WebGPU वाला ब्राउज़र चाहिए)। नमूना Word, Excel और PowerPoint दस्तावेज़ खोलें और तुरंत आज़माएँ।
 - **Changelog**: रिलीज़ नोट्स और हाल के अपडेट के लिए [CHANGELOG.md](../CHANGELOG.md) देखें।
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 पैकेज [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) में एडिटर और वह लोडर है जिसे आपका पेज इम्पोर्ट करता है। `npx ibis-office-copy public/ibisoffice` एडिटर को उस फ़ोल्डर में कॉपी करता है जिसे आपका सर्वर सर्व करता है, और `npm update` अगला रिलीज़ लाता है। npm के बिना, नीचे दिया आर्काइव इस्तेमाल करें।
 
-ब्राउज़र संस्करण स्टैटिक फ़ाइलों का समूह है। [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) डाउनलोड करें ([v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11) का ब्राउज़र संस्करण), उसे [उसके SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) से जाँचें, और अपने वेब सर्वर पर रखें। आपका पेज उसे `iframe` में लोड करता है और ibisOffice को कुछ फ़ंक्शन देता है (फ़ाइलों की सूची, खोलना और सहेजना); फ़ाइलें, साइन-इन और अनुमतियाँ आपके सिस्टम के पास रहती हैं, और एडिटर विज़िटर के ब्राउज़र में चलता है।
+ब्राउज़र संस्करण स्टैटिक फ़ाइलों का समूह है। [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) डाउनलोड करें ([v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12) का ब्राउज़र संस्करण), उसे [उसके SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) से जाँचें, और अपने वेब सर्वर पर रखें। आपका पेज उसे `iframe` में लोड करता है और ibisOffice को कुछ फ़ंक्शन देता है (फ़ाइलों की सूची, खोलना और सहेजना); फ़ाइलें, साइन-इन और अनुमतियाँ आपके सिस्टम के पास रहती हैं, और एडिटर विज़िटर के ब्राउज़र में चलता है।
 
 [Embedding the browser version](web-embedding.md) में डाउनलोड और जाँच, न्यूनतम सेटअप (फ़ाइलें कहाँ रखें, सर्वर सेटिंग, वह सबसे छोटा पेज जो दस्तावेज़ खोलता है) और हर विकल्प, फ़ंक्शन और इवेंट दिए गए हैं (केवल अंग्रेज़ी में)।
 

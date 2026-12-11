@@ -70,7 +70,7 @@ pub(crate) fn users_keys() -> String {
     for e in &extensions {
         paths.push(format!("HKCU\\Software\\Classes\\{e}"));
     }
-    for id in ["ibisOffice.Document", "ibisOffice.Spreadsheet", "ibisOffice.Presentation"] {
+    for id in ["ibisOffice.Document", "ibisOffice.Spreadsheet", "ibisOffice.Presentation", "ibisOffice.Viewer"] {
         paths.push(format!("HKCU\\Software\\Classes\\{id}"));
     }
     paths.push("HKCU\\Software\\Classes\\Applications\\ibisOffice.exe".to_string());

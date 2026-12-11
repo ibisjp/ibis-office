@@ -44,16 +44,20 @@ fix.help-panels.start	Inizia da
 fix.dedupe-edit.select-all	Seleziona tutto
 fix.validation.clear-all	Cancella tutto
 fix.pivot.settings	Impostazioni
-dedupe.done	Trovati e rimossi {gone} valori duplicati; restano {left} valori univoci.
+dedupe.done#one	Trovato e rimosso {gone} valore duplicato; {left}
+dedupe.done#other	Trovati e rimossi {gone} valori duplicati; {left}
 dedupe.column-heading	Colonna {column} ({heading})
 dedupe.column	Colonna {column}
-text-columns.done	Divise {rows} righe.
+text-columns.done#one	Divisa {rows} riga.
+text-columns.done#other	Divise {rows} righe.
 text-columns.source	Celle da dividere: {cells}
 text-columns.quote	Delimitatore di testo: {quote}
 text-columns.format	Formato dati della colonna: {format}
-goto-special.done	{count} celle selezionate.
+goto-special.done#one	{count} cella selezionata.
+goto-special.done#other	{count} celle selezionate.
 edit.refused	Operazione non possibile ({error}).
-flash-fill.done	Riempimento lampo: riempite {count} celle.
+flash-fill.done#one	Riempimento lampo: riempita {count} cella.
+flash-fill.done#other	Riempimento lampo: riempite {count} celle.
 fix.misc.flash-fill-couldn-t-recognize	Riempimento lampo non ha riconosciuto uno schema. Digita un esempio nella colonna e riprova.
 fix.validation.any-value	Qualsiasi valore
 fix.validation.whole-number	Numero intero
@@ -548,7 +552,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Questa cartella contiene {count} file che non fanno parte di ibisOffice. L'aggiornamento non li eliminerà. Per sicurezza, ti consigliamo di spostarli in un'altra cartella.
+fix.update.user-files#one	Questa cartella contiene {count} file che non fa parte di ibisOffice. L'aggiornamento non lo eliminerà. Per sicurezza, ti consigliamo di spostarlo in un'altra cartella.
+fix.update.user-files#other	Questa cartella contiene {count} file che non fanno parte di ibisOffice. L'aggiornamento non li eliminerà. Per sicurezza, ti consigliamo di spostarli in un'altra cartella.
 fix.update.manual	È disponibile una nuova versione {version}.
 fix.update.flatpak.detail	Dalla pagina di download, scarica il .flatpak per il tuo sistema (x86_64 o aarch64) e reinstallalo con questo comando: {command}
 fix.update.source.detail	Aggiorna il sorgente e ricompilalo. Pagina di download: {url}
@@ -575,7 +580,8 @@ docx.form-fill.export-csv	Scrivi come CSV
 docx.form-fill.export-json	Scrivi come JSON
 docx.form-fill.exported	Scritto
 docx.form-fill.load-csv	Leggi un CSV
-docx.form-fill.csv-loaded	Lette {count} righe del CSV; la prima compila il modulo.
+docx.form-fill.csv-loaded#one	Letta {count} riga del CSV; la prima compila il modulo.
+docx.form-fill.csv-loaded#other	Lette {count} righe del CSV; la prima compila il modulo.
 docx.form-fill.csv-empty	Il CSV non contiene righe.
 docx.form-fill.csv-native-only	La lettura di un CSV non è ancora disponibile nel browser.
 docx.form-fill.prev	Riga precedente
@@ -584,11 +590,14 @@ docx.form-fill.write-documents	Scrivi documenti compilati
 docx.form-fill.write-needs-file	Salva prima il modulo: il suo file è il modello dei documenti.
 docx.form-fill.write-needs-csv	Leggi prima un CSV; ogni riga produce un documento.
 docx.form-fill.write-definition	Scegli la definizione del modulo (JSON o YAML)
-docx.form-fill.write-done	Scritti {count} documenti (record-1.docx ...) nella cartella.
+docx.form-fill.write-done#one	Scritto {count} documento (record-1.docx ...) nella cartella.
+docx.form-fill.write-done#other	Scritti {count} documenti (record-1.docx ...) nella cartella.
 docx.form-fill.load-definition	Leggi una definizione di modulo
 docx.form-fill.make-definition	Crea una definizione di modulo (ogni campo come testo)
-docx.form-fill.definition-loaded	Letta la definizione di {count} campi (tipo, maxChars, formato).
-docx.form-fill.too-long	{chars} caratteri; il limite è {max}.
+docx.form-fill.definition-loaded#one	Letta la definizione di {count} campo (tipo, maxChars, formato).
+docx.form-fill.definition-loaded#other	Letta la definizione di {count} campi (tipo, maxChars, formato).
+docx.form-fill.too-long#one	{chars} carattere; il limite è {max}.
+docx.form-fill.too-long#other	{chars} caratteri; il limite è {max}.
 docx.form-fill.not-number	Inserisci un numero (cifre e punto decimale, senza virgole o unità).
 docx.form-fill.export-refused	Non scritto: correggi prima questi campi: {fields}
 fix.update.log-none	Non c'è ancora nessun registro degli aggiornamenti.

@@ -44,16 +44,20 @@ fix.help-panels.start	इससे शुरू करें
 fix.dedupe-edit.select-all	सभी चुनें
 fix.validation.clear-all	सभी साफ़ करें
 fix.pivot.settings	सेटिंग
-dedupe.done	{gone} डुप्लिकेट मान मिले और हटाए गए; {left} अनोखे मान बचे हैं।
+dedupe.done#one	{gone} डुप्लिकेट मान मिला और हटाया गया; {left}
+dedupe.done#other	{gone} डुप्लिकेट मान मिले और हटाए गए; {left}
 dedupe.column-heading	कॉलम {column} ({heading})
 dedupe.column	कॉलम {column}
-text-columns.done	{rows} पंक्तियाँ विभाजित की गईं।
+text-columns.done#one	{rows} पंक्ति विभाजित की गई।
+text-columns.done#other	{rows} पंक्तियाँ विभाजित की गईं।
 text-columns.source	विभाजित किए जाने वाले सेल: {cells}
 text-columns.quote	टेक्स्ट क्वालिफ़ायर: {quote}
 text-columns.format	कॉलम डेटा फ़ॉर्मैट: {format}
-goto-special.done	{count} सेल चुने गए।
+goto-special.done#one	{count} सेल चुना गया।
+goto-special.done#other	{count} सेल चुने गए।
 edit.refused	यह नहीं किया जा सकता ({error})।
-flash-fill.done	फ़्लैश फ़िल: {count} सेल भरे गए।
+flash-fill.done#one	फ़्लैश फ़िल: {count} सेल भरा गया।
+flash-fill.done#other	फ़्लैश फ़िल: {count} सेल भरे गए।
 fix.misc.flash-fill-couldn-t-recognize	फ़्लैश फ़िल कोई पैटर्न नहीं पहचान सका। कॉलम में एक उदाहरण लिखें और फिर कोशिश करें।
 fix.validation.any-value	कोई भी मान
 fix.validation.whole-number	पूर्ण संख्या
@@ -548,7 +552,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	इस फ़ोल्डर में {count} फ़ाइल(एँ) हैं जो ibisOffice का हिस्सा नहीं हैं। अपडेट इन्हें नहीं हटाएगा। सुरक्षा के लिए इन्हें किसी दूसरे फ़ोल्डर में ले जाने की सलाह दी जाती है।
+fix.update.user-files#one	इस फ़ोल्डर में {count} फ़ाइल है जो ibisOffice का हिस्सा नहीं है। अपडेट इसे नहीं हटाएगा। सुरक्षा के लिए इसे किसी दूसरे फ़ोल्डर में ले जाने की सलाह दी जाती है।
+fix.update.user-files#other	इस फ़ोल्डर में {count} फ़ाइलें हैं जो ibisOffice का हिस्सा नहीं हैं। अपडेट इन्हें नहीं हटाएगा। सुरक्षा के लिए इन्हें किसी दूसरे फ़ोल्डर में ले जाने की सलाह दी जाती है।
 fix.update.manual	नया संस्करण {version} उपलब्ध है।
 fix.update.flatpak.detail	डाउनलोड पेज से अपने सिस्टम (x86_64 या aarch64) के लिए .flatpak लें और इस कमांड से फिर से इंस्टॉल करें: {command}
 fix.update.source.detail	सोर्स अपडेट करके फिर से बिल्ड करें। डाउनलोड पेज: {url}
@@ -575,7 +580,8 @@ docx.form-fill.export-csv	CSV के रूप में लिखें
 docx.form-fill.export-json	JSON के रूप में लिखें
 docx.form-fill.exported	लिखा गया
 docx.form-fill.load-csv	CSV पढ़ें
-docx.form-fill.csv-loaded	CSV की {count} पंक्तियाँ पढ़ी गईं; पहली पंक्ति फ़ॉर्म भरती है।
+docx.form-fill.csv-loaded#one	CSV की {count} पंक्ति पढ़ी गई; पहली पंक्ति फ़ॉर्म भरती है।
+docx.form-fill.csv-loaded#other	CSV की {count} पंक्तियाँ पढ़ी गईं; पहली पंक्ति फ़ॉर्म भरती है।
 docx.form-fill.csv-empty	CSV में कोई पंक्ति नहीं है।
 docx.form-fill.csv-native-only	ब्राउज़र में अभी CSV पढ़ना उपलब्ध नहीं है।
 docx.form-fill.prev	पिछली पंक्ति
@@ -584,11 +590,14 @@ docx.form-fill.write-documents	भरे दस्तावेज़ लिख�
 docx.form-fill.write-needs-file	पहले फ़ॉर्म सहेजें; उसकी फ़ाइल दस्तावेज़ों का टेम्पलेट है।
 docx.form-fill.write-needs-csv	पहले CSV पढ़ें; हर पंक्ति से एक दस्तावेज़ बनता है।
 docx.form-fill.write-definition	फ़ॉर्म परिभाषा चुनें (JSON या YAML)
-docx.form-fill.write-done	फ़ोल्डर में {count} दस्तावेज़ (record-1.docx ...) लिखे गए।
+docx.form-fill.write-done#one	फ़ोल्डर में {count} दस्तावेज़ (record-1.docx ...) लिखा गया।
+docx.form-fill.write-done#other	फ़ोल्डर में {count} दस्तावेज़ (record-1.docx ...) लिखे गए।
 docx.form-fill.load-definition	फ़ॉर्म परिभाषा पढ़ें
 docx.form-fill.make-definition	फ़ॉर्म परिभाषा बनाएँ (हर फ़ील्ड टेक्स्ट के रूप में)
-docx.form-fill.definition-loaded	{count} फ़ील्ड की परिभाषा पढ़ी गई (type, maxChars, format)।
-docx.form-fill.too-long	{chars} वर्ण; सीमा {max} है।
+docx.form-fill.definition-loaded#one	{count} फ़ील्ड की परिभाषा पढ़ी गई (type, maxChars, format)।
+docx.form-fill.definition-loaded#other	{count} फ़ील्ड की परिभाषा पढ़ी गई (type, maxChars, format)।
+docx.form-fill.too-long#one	{chars} वर्ण; सीमा {max} है।
+docx.form-fill.too-long#other	{chars} वर्ण; सीमा {max} है।
 docx.form-fill.not-number	संख्या लिखें (अंक और दशमलव बिंदु, कॉमा या इकाइयाँ नहीं)।
 docx.form-fill.export-refused	नहीं लिखा गया: पहले ये फ़ील्ड सुधारें: {fields}
 fix.update.log-none	अभी तक कोई अपडेट लॉग नहीं है।

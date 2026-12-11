@@ -975,7 +975,7 @@ xlsx.chart-3d-depth	Độ sâu
 xlsx.chart-3d-reset-defaults	Đặt lại Mặc định
 _xlsx.radar-style	Kiểu Radar
 xlsx.import-text	Từ Văn bản/CSV…
-import-text.done	Đã nhập {rows} hàng.
+import-text.done#other	Đã nhập {rows} hàng.
 import-text.file	Tệp: {file}
 import-text.encoding	Nguồn tệp: {encoding}
 import-text.delimiter	Dấu phân cách: {delimiter}
@@ -1062,7 +1062,7 @@ _xlsx.hidden-hide-the-formula	Ẩn (ẩn công thức)
 xlsx.cf-icons-reverse-menu	Bộ Biểu tượng Đảo ngược
 _xlsx.unnamed	(Chưa đặt tên)
 _xlsx.name-seconds-s	{name}, {seconds} giây
-_xlsx.count-shapes-selected	Đã chọn {count} Hình dạng
+_xlsx.count-shapes-selected#other	Đã chọn {count} Hình dạng
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, Nét đứt
 _xlsx.general	Chung
@@ -1087,7 +1087,7 @@ _xlsx.fill-fill-desc	Tô ({fill_desc})
 _xlsx.protection-protect-desc	Bảo vệ ({protect_desc})
 _xlsx.name-custom	{name} (Tùy chỉnh)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Vùng ô vượt giới hạn phiên bản cũ (65.536 hàng / 256 cột) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Trang tính này có {count} ô vượt kích thước tối đa của Excel 97-2003 (65.536 hàng, 256 cột). Khi mở bằng phiên bản cũ, dữ liệu ngoài vùng sẽ bị mất (ô đầu tiên: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Trang tính này có {count} ô vượt kích thước tối đa của Excel 97-2003 (65.536 hàng, 256 cột). Khi mở bằng phiên bản cũ, dữ liệu ngoài vùng sẽ bị mất (ô đầu tiên: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Chứa hàm không được hỗ trợ “{func}”
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Hàm “{func}” không được hỗ trợ trong Excel 97-2003 và gây lỗi #NAME? khi mở bằng phiên bản cũ.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Có từ bốn quy tắc định dạng có điều kiện trở lên
@@ -1097,7 +1097,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Bảng “{tbl_name}” sẽ được chuyển thành vùng thông thường
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline không hiển thị ở phiên bản cũ ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Tô chuyển màu sẽ được chuyển thành màu đặc ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Trang tính này có {count} ô tô chuyển màu. Excel 97-2003 thay bằng màu đặc gần đúng (ô đầu tiên: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Trang tính này có {count} ô tô chuyển màu. Excel 97-2003 thay bằng màu đặc gần đúng (ô đầu tiên: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Tên “{name}”: chứa hàm không được hỗ trợ “{func}”
 _xlsx.the-function-func-in-this-defined-name-s-formula	Hàm “{func}” trong công thức của tên đã xác định này không được hỗ trợ trong Excel 97-2003.
 _xlsx.formula-n	Công thức{n}
@@ -1152,7 +1152,7 @@ _xlsx.mark-left-column	{mark} Cột Bên trái
 _xlsx.mark-create-links-to-source-data	{mark} Tạo Liên kết đến Dữ liệu Nguồn
 _xlsx.this-name-cannot-be-used-name	Không thể dùng tên này: {name}
 _xlsx.cannot-find-query	Không tìm thấy "{query}"
-_xlsx.replaced-n-occurrence-s	Đã thay thế {n} lần xuất hiện
+_xlsx.replaced-n-occurrence-s#other	Đã thay thế {n} lần xuất hiện
 _xlsx.rotate-90-clockwise	Xoay 90° Theo chiều Kim đồng hồ
 _xlsx.rotate-90-counterclockwise	Xoay 90° Ngược chiều Kim đồng hồ
 _xlsx.2-2-table	Bảng 2 × 2
@@ -1359,7 +1359,7 @@ _xlsx.unhide-workbook	Hiện sổ làm việc
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Để hiện lại sổ làm việc, chọn Hiện Cửa sổ.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Nhập đúng vùng danh sách (ví dụ A1:C10).
 _xlsx.advanced	Nâng cao
-_xlsx.min-to-max-arguments	{min} đến {max} đối số
+_xlsx.min-to-max-arguments#other	{min} đến {max} đối số
 _xlsx.style-name	Tên Kiểu
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Nhập số nguyên từ 0 đến 500 cho khoảng cách phần tử.
 _xlsx.apply-template	Áp dụng Mẫu…
@@ -1439,7 +1439,7 @@ _xlsx.clear-validation-circles	Xóa Vòng tròn Xác thực
 _xlsx.unhide-window	Hiện Cửa sổ
 _xlsx.enter-a-valid-extract-range-for-example-h1	Nhập vùng trích xuất hợp lệ (ví dụ H1).
 _xlsx.criteria-range	Vùng điều kiện
-_xlsx.n-arguments	{n} đối số
+_xlsx.n-arguments#other	{n} đối số
 _xlsx.enter-a-style-name	Nhập tên kiểu.
 _xlsx.new-cell-style	Kiểu Ô Mới
 _xlsx.marker	Điểm đánh dấu
@@ -1897,12 +1897,12 @@ xlsx.slicer-settings.height	Chiều cao nút
 xlsx.slicer-settings.connections	Kết nối báo cáo: các PivotTable được bộ lọc lát cắt lọc
 xlsx.slicer-settings.bad-number	Cột: số nguyên từ 1 đến 20; chiều cao: 5 đến 200 pt.
 xlsx.slicer-settings.connect-one	Kết nối ít nhất một PivotTable.
-xlsx.links-banner.text	Cảnh báo bảo mật: sổ làm việc này liên kết đến {count} sổ làm việc khác. Các giá trị là giá trị được lưu lần cuối.
+xlsx.links-banner.text#other	Cảnh báo bảo mật: sổ làm việc này liên kết đến {count} sổ làm việc khác. Các giá trị là giá trị được lưu lần cuối.
 xlsx.links-banner.update	Cập nhật Giá trị
 xlsx.links-banner.edit	Chỉnh sửa Liên kết...
 xlsx.links-banner.close	Bỏ qua
-xlsx.links-banner.updated	Đã cập nhật giá trị của {count} liên kết.
-xlsx.links-banner.partly	Đã cập nhật {count} liên kết. Không tìm thấy tệp: {missing}
+xlsx.links-banner.updated#other	Đã cập nhật giá trị của {count} liên kết.
+xlsx.links-banner.partly#other	Đã cập nhật {count} liên kết. Không tìm thấy tệp: {missing}
 xlsx.query-from-table	Từ Bảng/Vùng…
 xlsx.query-from-sqlite	Từ Tệp SQLite
 query.sqlite-tables	Chọn Bảng SQLite
@@ -1925,7 +1925,7 @@ query.refresh	Làm mới
 query.delete	Xóa
 query.deleted	Đã xóa truy vấn {name}. Trang tính đã tải dữ liệu vẫn được giữ lại.
 query.refresh-failed	Không thể làm mới {name}: {error}
-query.refreshed	Đã làm mới {name} ({rows} hàng).
+query.refreshed#other	Đã làm mới {name} ({rows} hàng).
 query.queries-title	Truy vấn & Kết nối
 query.editor-title	Trình chỉnh sửa Truy vấn
 query.close-and-load	Đóng & Tải
@@ -1950,7 +1950,7 @@ query.source	Nguồn
 query.source-blank	Truy vấn Trống
 query.ok	OK
 query.hint	Chọn một thao tác ở trên. Chọn cột theo tiêu đề trước để dùng chúng.
-query.status	{columns} cột, {rows} hàng
+query.status	{columns}, {rows}
 query.tab.home	Trang đầu
 query.tab.transform	Biến đổi
 query.tab.add	Thêm Cột
@@ -2155,10 +2155,10 @@ import-text.to-this-sheet	Tải vào: trang tính này
 import-text.to-new-sheet	Tải vào: trang tính mới
 xlsx.export-xls	Sổ làm việc Excel 97-2003 (.xls, Toàn bộ Sổ làm việc)
 xls.left-out	Đã lưu. Định dạng cũ (.xls) không thể chứa các mục này nên đã bỏ qua: {items}
-xls.item.drawings	{n} hình ảnh, biểu đồ hoặc hình dạng
-xls.item.other	{n} ghi chú, định dạng có điều kiện, xác thực hoặc bảng
-xls.item.formulas	{n} công thức được lưu dưới dạng giá trị
-xls.item.cells	{n} ô vượt giới hạn hàng và cột
+xls.item.drawings#other	{n} hình ảnh, biểu đồ hoặc hình dạng
+xls.item.other#other	{n} ghi chú, định dạng có điều kiện, xác thực hoặc bảng
+xls.item.formulas#other	{n} công thức được lưu dưới dạng giá trị
+xls.item.cells#other	{n} ô vượt giới hạn hàng và cột
 xls.separator	;
 xlsx.timeline.all-periods	Tất cả Kỳ
 xlsx.timeline.level.years	Năm
@@ -2453,7 +2453,7 @@ _xlsx.pivot-style-applied	Đã áp dụng kiểu PivotTable "{style}"
 _xlsx.cannot-use-on-multiple-selections	Lệnh này không thể dùng trên nhiều vùng chọn
 xlsx.match-entire-cell	Khớp toàn bộ nội dung ô
 xlsx.find-all	Tìm Tất cả
-_xlsx.find-matches-count	Tìm thấy {n} ô
+_xlsx.find-matches-count#other	Tìm thấy {n} ô
 xlsx.find-results	Kết quả Tìm kiếm
 xlsx.comment-new	Nhận xét Mới
 xlsx.comment-reply	Trả lời Nhận xét…
@@ -2589,7 +2589,7 @@ xlsx.solver.reset-all	Đặt lại Tất cả
 xlsx.pivot.sum-of	Tổng của {name}
 xlsx.pivot.count-of	Đếm của {name}
 xlsx.size.preset-default-row	18.75 pt (Mặc định)
-xlsx.size.preset-chars	{n} ký tự
+xlsx.size.preset-chars#other	{n} ký tự
 xlsx.size.preset-default-column	8.43 ký tự (Mặc định)
 _xlsx.data-validation	Xác thực Dữ liệu
 _xlsx.clear-all	Xóa Tất cả
@@ -2750,7 +2750,6 @@ xlsx.sort-level.edit	Chỉnh sửa điều kiện sắp xếp
 
 xlsx.sort.has-header	Dùng hàng đầu tiên làm tiêu đề
 
-xlsx.sort-realtime	Cập nhật theo thời gian thực
 
 text-columns.quote-label	Ký tự bao văn bản
 text-columns.column-label	Cột {n}
@@ -2798,7 +2797,7 @@ xlsx.names.filter.kind-lambda	Kiểu: LAMBDA
 xlsx.names.filter.errors-only	Chỉ tên có lỗi
 xlsx.names.filter.hide-helpers	Ẩn tên phụ (bắt đầu bằng _ hoặc ¥)
 xlsx.names.filter.clear	Xóa bộ lọc
-xlsx.names.count	{total} tên
+xlsx.names.count#other	{total} tên
 xlsx.names.count-filtered	Hiển thị {shown} trên {total}
 xlsx.names.col.name	Tên
 xlsx.names.col.value	Giá trị
@@ -2819,7 +2818,7 @@ xlsx.names.dialog.current-value	Giá trị hiện tại
 xlsx.names.dialog.lambda-args	Tham số
 xlsx.names.dialog.arg-required	Bắt buộc
 xlsx.names.dialog.arg-optional	Tùy chọn
-xlsx.names.dialog.length	{n} ký tự
+xlsx.names.dialog.length#other	{n} ký tự
 xlsx.names.dialog.error-ref	Trang tính hoặc ô được tham chiếu đã bị xóa. Hãy chọn tham chiếu mới.
 xlsx.names.action.add	Thêm
 xlsx.names.action.update	Cập nhật
@@ -2827,7 +2826,7 @@ xlsx.names.action.cancel	Hủy
 xlsx.names.action.edit-row	Sửa: {name}
 xlsx.names.action.delete-row	Xóa: {name}
 xlsx.names.action.more	Thao tác khác
-xlsx.names.menu.paste	Dán danh sách vào trang tính ({n} tên hiển thị tại {cell})
+xlsx.names.menu.paste#other	Dán danh sách vào trang tính ({n} tên hiển thị tại {cell})
 xlsx.names.menu.copy	Sao chép tên hiển thị dưới dạng TSV
 xlsx.names.menu.create-from-selection	Tạo từ vùng chọn (hàng trên cùng)
 xlsx.names.menu.create-left	Tạo từ vùng chọn (cột bên trái)
@@ -2844,9 +2843,9 @@ xlsx.names.status.invalid-name	"{name}" không thể dùng làm tên
 xlsx.names.toast.added	Đã thêm tên "{name}"
 xlsx.names.toast.updated	Đã cập nhật tên "{name}"
 xlsx.names.toast.deleted	Đã xóa tên "{name}" (Hoàn tác để khôi phục)
-xlsx.names.toast.pasted	Đã dán {n} tên tại {cell} (Hoàn tác để khôi phục)
-xlsx.names.toast.deleted-errors	Đã xóa {n} tên có lỗi (Hoàn tác để khôi phục)
-xlsx.names.toast.copied	Đã sao chép {n} tên
+xlsx.names.toast.pasted#other	Đã dán {n} tên tại {cell} (Hoàn tác để khôi phục)
+xlsx.names.toast.deleted-errors#other	Đã xóa {n} tên có lỗi (Hoàn tác để khôi phục)
+xlsx.names.toast.copied#other	Đã sao chép {n} tên
 xlsx.cf.fill-color	Màu tô
 xlsx.cf.text-color	Màu chữ
 xlsx.cf.stop-if-true	Dừng nếu đúng
@@ -2857,8 +2856,8 @@ xlsx.format-pane.tab-protection	Bảo vệ
 xlsx.table-design.tab-design	Thiết kế
 xlsx.table-design.tab-commands	Lệnh
 xlsx.pivot-fields.search-placeholder	Tìm trường
-xlsx.pivot-fields.count-all	{n} trường
-xlsx.pivot-fields.count-found	{n} trên {total} trường
+xlsx.pivot-fields.count-all#other	{n} trường
+xlsx.pivot-fields.count-found#other	{n} trên {total} trường
 xlsx.pivot-fields.hint	Kéo trường, hoặc đánh dấu để đặt
 xlsx.pivot-fields.column-field	Trường
 xlsx.pivot-fields.column-area	Đặt trong
@@ -2911,7 +2910,6 @@ xlsx.pivot.name-exists	Tên trường PivotTable đã tồn tại.
 xlsx.pivot.name-null	Không thể nhập giá trị null làm tên mục hoặc trường trong báo cáo PivotTable.
 xlsx.pivot.name-formula	Không thể nhập công thức làm tên mục hoặc trường trong báo cáo PivotTable.
 xlsx.pivot.not-an-item	'{item}' không phải là mục trong trường này.
-xlsx.format-pane.live-update	Cập nhật Trực tiếp
 xlsx.format-pane.rotation-numeric	Số
 xlsx.format-pane.underline	Gạch chân
 xlsx.format-pane.stop-color	Màu Điểm dừng
@@ -2941,13 +2939,12 @@ xlsx.grid.plus-column	Thêm một cột (nhấp chuột phải: nhiều cột)
 xlsx.grid.plus-row	Thêm một hàng (nhấp chuột phải: nhiều hàng)
 xlsx.grid.at-limit-columns	Lưới đã có số cột tối đa có thể.
 xlsx.grid.at-limit-rows	Lưới đã có số hàng tối đa có thể.
-xlsx.grid.paste-trimmed	Nội dung dán lớn hơn lưới lớn nhất ({columns} cột x {rows} hàng): phần nằm ngoài đã bị bỏ.
+xlsx.grid.paste-trimmed	Nội dung dán lớn hơn lưới lớn nhất ({columns} x {rows}): phần nằm ngoài đã bị bỏ.
 xlsx.machine-readability-check	Digital Agency: Kiểm tra Khả năng Đọc bằng Máy…
 xlsx.machine.title	Khả năng đọc bằng máy
 xlsx.machine.desc	Kiểm tra sự phù hợp với “{rule}” của Digital Agency. Tương đương {tool} ver.{version}.
 xlsx.machine.rule-link	Quy tắc về Khả năng đọc bằng máy trong Dữ liệu Hành chính
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Kiểm tra theo thời gian thực
 xlsx.machine.passed	Không tìm thấy vấn đề về khả năng đọc bằng máy.
 xlsx.machine.passed-sub	Không tìm thấy ô gộp, hàng hoặc cột ẩn, công thức hoặc đối tượng nào.
 xlsx.machine.scope-note	Chỉ kiểm tra các mục có thể đánh giá từ nội dung trang tính. Không kiểm tra bảng mã, mã vùng, đơn vị và tương tự.
@@ -3071,10 +3068,10 @@ query.sql-alias-twice	Tên đầu vào "{alias}" được dùng hai lần
 query.sql-bad-max	Nhập giới hạn là số nguyên
 query.sql-unknown-file	"{name}" không phải loại tệp có thể đọc
 query.sql-web-csv-only	Phiên bản trình duyệt chỉ đọc được tệp CSV và TSV cho SQL (các loại khác cần phiên bản máy tính)
-query.sql-too-many	Tối đa {max} đầu vào
+query.sql-too-many#other	Tối đa {max} đầu vào
 query.sql-file-missing	Chưa chọn tệp "{name}" cho "{alias}"
 query.sql-check-over	Kiểm tra "{name}" vượt giới hạn: {value} (giới hạn {max}). Không tải gì cả.
-query.refreshed-change	Đã làm mới {name} ({before} hàng -> {rows} hàng).
+query.refreshed-change	Đã làm mới {name} ({before} -> {rows}).
 xlsx.refresh-sql-queries	Làm mới Tất cả Truy vấn SQL…
 query.sql-none	Sổ làm việc này không có truy vấn SQL nào
 query.sql-refreshed-all	Đã làm mới truy vấn SQL: {done}; chưa làm mới: {failed}.
@@ -3127,3 +3124,126 @@ xlsx.cell-style.currency0	Tiền tệ [0]
 xlsx.cell-style.percent	Phần trăm
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	Thông tin xác thực có thể kiểm chứng…
+xlsx.verifiable-credential.title	Thông tin xác thực có thể kiểm chứng
+xlsx.verifiable-credential.tab-present	Trình bày
+xlsx.verifiable-credential.tab-issue	Phát hành
+xlsx.verifiable-credential.tab-verify	Xác minh
+xlsx.verifiable-credential.template	Mẫu
+xlsx.verifiable-credential.template-pid	PID (danh tính)
+xlsx.verifiable-credential.template-mdl	mDL (giấy phép lái xe)
+xlsx.verifiable-credential.template-applied	Đã đặt mẫu vào trang tính.
+xlsx.verifiable-credential.claim-name	Tên tuyên bố
+xlsx.verifiable-credential.bind-selective	Tiết lộ có chọn lọc vùng chọn
+xlsx.verifiable-credential.bind-always	Luôn tiết lộ vùng chọn
+xlsx.verifiable-credential.bound	Đã đặt tên {name}.
+xlsx.verifiable-credential.bind-error	Không thể biến vùng chọn thành tuyên bố. Hãy nhập tên (chữ, số và . _ -) hoặc viết tên vào ô bên trái.
+xlsx.verifiable-credential.issuer	Bên phát hành (iss)
+xlsx.verifiable-credential.type	Loại (vct)
+xlsx.verifiable-credential.include-holder-key	Gắn với khóa của người nắm giữ (cnf)
+xlsx.verifiable-credential.issuer-key	Khóa của bên phát hành
+xlsx.verifiable-credential.holder-key	Khóa của người nắm giữ
+xlsx.verifiable-credential.no-key	Không có
+xlsx.verifiable-credential.create-key	Tạo
+xlsx.verifiable-credential.import-key	Nhập…
+xlsx.verifiable-credential.copy-public-key	Sao chép khóa công khai
+xlsx.verifiable-credential.delete-key	Xóa
+xlsx.verifiable-credential.key-created	Đã tạo khóa.
+xlsx.verifiable-credential.key-imported	Đã nhập khóa.
+xlsx.verifiable-credential.key-deleted	Đã xóa khóa.
+xlsx.verifiable-credential.error.not-a-private-key	Đây không phải khóa riêng EC P-256 (JWK có d).
+xlsx.verifiable-credential.error.key-seal-lost	Không mở được khóa (niêm phong đã thay đổi hoặc bị mất). Hãy tạo hoặc nhập lại khóa.
+xlsx.verifiable-credential.error.key-unavailable	Không thể lưu khóa (không ghi được vào thư mục cài đặt).
+xlsx.verifiable-credential.file-unreadable	Không đọc được tệp.
+xlsx.verifiable-credential.no-issuer-key-guide	Chưa có khóa của bên phát hành. Hãy tạo khóa hoặc nhập tệp JWK.
+xlsx.verifiable-credential.no-holder-key-guide	Chưa có khóa của người nắm giữ. Hãy tạo khóa hoặc nhập tệp JWK.
+xlsx.verifiable-credential.no-claims	Trang tính chưa có tuyên bố. Hãy dùng mẫu hoặc biến một vùng thành tuyên bố.
+xlsx.verifiable-credential.issue-credential	Phát hành
+xlsx.verifiable-credential.issued#other	Đã phát hành ({count} tuyên bố, {selective} tiết lộ có chọn lọc).
+xlsx.verifiable-credential.copy-sd-jwt	Sao chép SD-JWT
+xlsx.verifiable-credential.copy-mdoc	Sao chép mdoc
+xlsx.verifiable-credential.copied	Đã sao chép.
+xlsx.verifiable-credential.request	Yêu cầu OpenID4VP
+xlsx.verifiable-credential.read-request	Đọc yêu cầu
+xlsx.verifiable-credential.request-invalid	Không đọc được đây là yêu cầu OpenID4VP.
+xlsx.verifiable-credential.request-read#other	Đã đọc yêu cầu của {verifier} ({count} tuyên bố được yêu cầu).
+xlsx.verifiable-credential.refusal.no-audience	Yêu cầu không có bên xác minh (client_id) nên không tạo bản trình bày.
+xlsx.verifiable-credential.refusal.no-nonce	Yêu cầu không có nonce nên không tạo bản trình bày (có thể bị phát lại).
+xlsx.verifiable-credential.claims	Tuyên bố sẽ tiết lộ
+xlsx.verifiable-credential.create-presentation	Tạo bản trình bày
+xlsx.verifiable-credential.presented#other	Đã tạo bản trình bày ({count} tuyên bố được tiết lộ).
+xlsx.verifiable-credential.copy-vp-token	Sao chép vp_token
+xlsx.verifiable-credential.send	Gửi cho bên xác minh
+xlsx.verifiable-credential.sending	Đang gửi…
+xlsx.verifiable-credential.sent	Đã gửi (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Đã gửi (HTTP {status}). Bên xác minh tiếp tục tại: {uri}
+xlsx.verifiable-credential.send-refused	Bên xác minh không chấp nhận (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	Yêu cầu không có response_uri. Hãy sao chép vp_token và chuyển đi.
+xlsx.verifiable-credential.uri.empty	response_uri trống.
+xlsx.verifiable-credential.uri.too-long	response_uri quá dài.
+xlsx.verifiable-credential.uri.bad-character	response_uri có ký tự không được phép.
+xlsx.verifiable-credential.uri.bad-host	Máy chủ của response_uri không hợp lệ.
+xlsx.verifiable-credential.uri.not-encrypted	response_uri không mã hóa (http://) chỉ dùng trên máy tính này.
+xlsx.verifiable-credential.uri.not-http	response_uri phải là https://.
+xlsx.verifiable-credential.net.unreachable	Không kết nối được bên xác minh.
+xlsx.verifiable-credential.net.timeout	Bên xác minh không trả lời kịp thời.
+xlsx.verifiable-credential.net.tls	Không thể tin cậy kết nối mã hóa tới bên xác minh.
+xlsx.verifiable-credential.net.failed	Không gửi được.
+xlsx.verifiable-credential.too-long	Quá dài (tối đa 512 KB).
+xlsx.verifiable-credential.credential	Thông tin xác thực (SD-JWT hoặc mdoc)
+xlsx.verifiable-credential.issuer-public-key	Khóa công khai của bên phát hành (JWK)
+xlsx.verifiable-credential.expected-audience	Đối tượng (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Xác minh
+xlsx.verifiable-credential.verified	Đã xác minh.
+xlsx.verifiable-credential.not-verified	Không xác minh được.
+xlsx.verifiable-credential.read-failed	Không đọc được dưới dạng SD-JWT hay mdoc.
+xlsx.verifiable-credential.import	Nhập vào trang tính
+xlsx.verifiable-credential.import-unverified	Nhập cả khi chưa xác minh
+xlsx.verifiable-credential.imported	Đã nhập vào trang tính.
+xlsx.verifiable-credential.failure.no-issuer-key	Không có khóa công khai của bên phát hành nên chưa kiểm tra chữ ký.
+xlsx.verifiable-credential.failure.issuer-signature	Chữ ký của bên phát hành không khớp.
+xlsx.verifiable-credential.failure.hash-algorithm	Không hỗ trợ thuật toán băm (_sd_alg).
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Có phần tiết lộ không được tham chiếu trong nội dung đã ký.
+xlsx.verifiable-credential.failure.repeated-disclosure	Một phần tiết lộ xuất hiện hai lần.
+xlsx.verifiable-credential.failure.expired	Đã hết hạn (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Chưa có hiệu lực (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Thiếu chữ ký của người nắm giữ (Key Binding JWT).
+xlsx.verifiable-credential.failure.key-binding-form	Chữ ký của người nắm giữ (Key Binding JWT) sai định dạng.
+xlsx.verifiable-credential.failure.key-binding-signature	Chữ ký của người nắm giữ (Key Binding JWT) không khớp với khóa trong cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	Chữ ký của người nắm giữ không thuộc thông tin xác thực này (sd_hash).
+xlsx.verifiable-credential.failure.audience	Đối tượng (aud) không khớp.
+xlsx.verifiable-credential.failure.nonce	Nonce không khớp.
+xlsx.verifiable-credential.failure.digests	Mã băm các mục của mdoc không khớp.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Tuyên bố (PID)
+xlsx.verifiable-credential.template.header-element	Phần tử (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Giá trị
+xlsx.verifiable-credential.template.header-disclose	Tiết lộ
+xlsx.verifiable-credential.template.always	Luôn luôn
+xlsx.verifiable-credential.template.vct	Loại thông tin xác thực
+xlsx.verifiable-credential.template.iss	Bên phát hành
+xlsx.verifiable-credential.template.family-name	Họ
+xlsx.verifiable-credential.template.given-name	Tên
+xlsx.verifiable-credential.template.birth-date	Ngày sinh
+xlsx.verifiable-credential.template.country	Mã quốc gia
+xlsx.verifiable-credential.template.region	Vùng
+xlsx.verifiable-credential.template.locality	Địa phương
+xlsx.verifiable-credential.template.postal-code	Mã bưu chính
+xlsx.verifiable-credential.template.age-over-20	Từ 20 tuổi trở lên
+xlsx.verifiable-credential.template.age-over-18	Từ 18 tuổi trở lên
+xlsx.verifiable-credential.template.nationalities	Quốc tịch
+xlsx.verifiable-credential.template.issuing-country	Quốc gia cấp
+xlsx.verifiable-credential.template.issuing-authority	Cơ quan cấp
+xlsx.verifiable-credential.template.document-number	Số giấy phép
+xlsx.verifiable-credential.template.issue-date	Ngày cấp
+xlsx.verifiable-credential.template.expiry-date	Ngày hết hạn
+xlsx.verifiable-credential.template.driving-privileges	Hạng giấy phép
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokyo
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Ủy ban An ninh Công cộng Tokyo
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Nhập số từ 0 trở lên cho lề.
+xlsx.cell.calculating	Đang tính…

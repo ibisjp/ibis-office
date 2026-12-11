@@ -710,7 +710,14 @@ impl Parser<'_> {
     fn run(mut self) -> Result<Document, ParseError> {
         let mut stack: Vec<NodeId> = vec![Document::ROOT];
         let mut seen_root = false;
+        // Where the host bounds the memory (a Quick Look extension): a tree that would take more than what is left is not made (the growth is looked at every few thousand steps).
+        let watch = crate::memory_guard::ParseWatch::new(self.input.len());
+        let mut steps = 0u32;
         while self.pos < self.input.len() {
+            steps = steps.wrapping_add(1);
+            if steps % 4096 == 0 && watch.over(self.pos) {
+                return Err(ParseError { offset: self.pos, message: crate::memory_guard::LOW_MEMORY.into() });
+            }
             let parent = *stack.last().expect("the document node");
             let rest = self.rest();
             if rest.starts_with("<?") {

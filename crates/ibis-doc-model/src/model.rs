@@ -312,23 +312,42 @@ impl MediaFormat {
 }
 
 /// A picture file stored in the presentation, shared by the shapes using it.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Media {
     pub id: MediaId,
     pub format: MediaFormat,
     pub data: Arc<[u8]>,
 }
 
+// `Debug` by hand: the bytes through `DebugBytes`, which the undo history counts by their length (#350).
+impl std::fmt::Debug for Media {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Media").field("id", &self.id).field("format", &self.format).field("data", &crate::command::DebugBytes(&self.data)).finish()
+    }
+}
+
 /// A font file embedded in the presentation, as stored (for PowerPoint, an
 /// Embedded OpenType file). It may only be used to show and edit this
 /// presentation, as its embedding permission allows.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct EmbeddedFont {
     /// The typeface name text refers to, such as "Poppins SemiBold".
     pub typeface: String,
     pub bold: bool,
     pub italic: bool,
     pub data: Arc<[u8]>,
+}
+
+// `Debug` by hand: the bytes through `DebugBytes` (#350).
+impl std::fmt::Debug for EmbeddedFont {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmbeddedFont")
+            .field("typeface", &self.typeface)
+            .field("bold", &self.bold)
+            .field("italic", &self.italic)
+            .field("data", &crate::command::DebugBytes(&self.data))
+            .finish()
+    }
 }
 
 /// The part of a picture that is shown, as fractions cut from each side in
@@ -361,18 +380,21 @@ pub struct AutoShape {
     pub reflection: Option<crate::Reflection>,
     /// A 3D bevel effect on the shape (`a:sp3d/a:bevelT`).
     pub bevel: Option<crate::drawing::Bevel>,
+    /// Made as a text box (`cNvSpPr/@txBox` in DrawingML, a VML shape of type 202, 挿入 > テキスト ボックス), not as a shape with text
+    /// typed into it: a click anywhere in it edits its text (GitHub issue #366, `shell::shape_click`).
+    pub text_box: bool,
 }
 
 impl AutoShape {
     /// A rectangle holding `text`, with `fill` and no outline: a text box
     /// as a presentation stores it.
     pub fn text_box(fill: Fill, text: TextBody) -> Self {
-        Self { geometry: Geometry::Rect, fill, stroke: None, text: Some(text), tilt: None, shadow: None, glow: None, inner_shadow: None, soft_edge: None, reflection: None, bevel: None }
+        Self { geometry: Geometry::Rect, fill, stroke: None, text: Some(text), tilt: None, shadow: None, glow: None, inner_shadow: None, soft_edge: None, reflection: None, bevel: None, text_box: true }
     }
 
     /// A shape of `geometry` with `fill` and `stroke`, and no text.
     pub fn new(geometry: Geometry, fill: Fill, stroke: Option<Stroke>) -> Self {
-        Self { geometry, fill, stroke, text: None, tilt: None, shadow: None, glow: None, inner_shadow: None, soft_edge: None, reflection: None, bevel: None }
+        Self { geometry, fill, stroke, text: None, tilt: None, shadow: None, glow: None, inner_shadow: None, soft_edge: None, reflection: None, bevel: None, text_box: false }
     }
 }
 
@@ -974,6 +996,19 @@ pub enum ShapeKind {
     /// A timeline (タイムライン) over pivot tables' date field.
     Timeline(std::sync::Arc<crate::timeline::Timeline>),
     Placeholder(Placeholder),
+}
+
+impl ShapeKind {
+    /// Whether Office does not turn a shape of this kind at all (a rotation handle, the rotate menu and `Shape.Rotation` all refuse it; a group that holds one does not turn either). Measured on
+    /// Windows, Microsoft 365 16.0 build 20625, 2026-12-09 (`tasks/doc/test-design/K0167-no-rotation-handle-for-charts.md` section 7): a chart (the treemap and the other new kinds too), a slide's
+    /// table, a SmartArt graphic, a slicer, a timeline and a form control. A picture, a video, an audio clip, a text box, a shape, WordArt and an icon turn; a line and a connector have no handle
+    /// but the menu turns them. The one judgment of the handle, the menus, the panel field and the MCP tools.
+    pub fn is_unturnable(&self) -> bool {
+        matches!(
+            self,
+            ShapeKind::Chart(_) | ShapeKind::Table(_) | ShapeKind::Slicer(_) | ShapeKind::Timeline(_) | ShapeKind::Control(_) | ShapeKind::Placeholder(Placeholder::Chart | Placeholder::Table | Placeholder::Diagram)
+        )
+    }
 }
 
 /// What a connector is attached to (`a:stCxn` / `a:endCxn`): at each end the id of a shape and the number of its connection
@@ -1735,7 +1770,7 @@ pub struct TypefaceTraits {
 }
 
 /// What a PDF opened with its password keeps (GitHub issue #352): the encrypted file, and what the password lets a reader do (the owner password allows everything).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct PdfProtection {
     /// The file as it was read: encrypted. A copy of the file is these bytes.
     pub original: std::sync::Arc<[u8]>,
@@ -1747,6 +1782,20 @@ pub struct PdfProtection {
     /// Copy text and pictures out (copy, the text and Markdown conversions, the pictures of the pages).
     pub copy: bool,
     pub annotate: bool,
+}
+
+// `Debug` by hand: the bytes through `DebugBytes` (#350).
+impl std::fmt::Debug for PdfProtection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PdfProtection")
+            .field("original", &crate::command::DebugBytes(&self.original))
+            .field("password", &self.password)
+            .field("print", &self.print)
+            .field("modify", &self.modify)
+            .field("copy", &self.copy)
+            .field("annotate", &self.annotate)
+            .finish()
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1809,6 +1858,10 @@ pub struct Presentation {
     pub notes_pane: NotesPaneOpening,
     /// What the user did to the notes pane (moved its border, hid or showed it), written to `normalViewPr`; None: not touched, the file keeps its own.
     pub notes_pane_save: Option<NotesPaneSave>,
+    /// How the slide list stands when the file is opened (`normalViewPr` of `viewProps.xml`, #356).
+    pub slide_list: SlideListView,
+    /// What the user did to the slide list (hid, showed or widened it), written to `normalViewPr`; None: not touched, the file keeps its own.
+    pub slide_list_save: Option<SlideListView>,
     /// スライド ショーの設定 (`p:showPr`).
     pub show_properties: ShowProperties,
     /// 目的別スライド ショーのリスト (`p:custShowLst`).
@@ -1840,6 +1893,9 @@ pub struct Presentation {
     pub pdf_protection: Option<PdfProtection>,
     /// The diagram when opened or made as a drawing (`Kind::Diagram`, #292): the one page of shapes and connectors (`crate::diagram`).
     pub diagram: Option<std::sync::Arc<crate::diagram::Diagram>>,
+    /// A presentation opened from a Marp Markdown file (GitHub #404): the file's text and where each slide came from, so that saving it as Markdown
+    /// writes the slides that were not changed as they were. Not a part of a .pptx.
+    pub marp: Option<std::sync::Arc<crate::marp::MarpOrigin>>,
     next_id: u64,
 }
 
@@ -1873,6 +1929,15 @@ pub enum NotesPaneSave {
     Maximized(Option<u32>),
     /// The notes pane was shown again without moving the border: no `horzBarState`, `restoredTop` as it was.
     Shown,
+}
+
+/// The slide list (the thumbnails or the outline, left of the slide) in `p:normalViewPr` of `viewProps.xml` (#356), as PowerPoint 365 keeps it: hidden is
+/// `vertBarState="minimized"`; the width the user gave it is `restoredLeft@sz`, its share of the window in 1/1000 %, with `autoAdjust="0"` (a width
+/// PowerPoint sets itself, without `autoAdjust="0"`, is not read: the screen's own width stays).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SlideListView {
+    pub hidden: bool,
+    pub width_share: Option<u32>,
 }
 
 impl NotesPaneOpening {
@@ -1917,6 +1982,7 @@ impl Presentation {
             layout_scale,
             guides,
             notes_pane_save,
+            slide_list_save,
             show_properties,
             custom_shows,
             mark_as_final,
@@ -1935,6 +2001,8 @@ impl Presentation {
             pdf_bytes: _,
             pdf_protection: _,
             diagram: _,
+            // Not written to a .pptx: where a Marp deck came from (its Markdown is written by its own writer).
+            marp: _,
             // Not written: what the file says about its typefaces; where the file was read from; the media are the slides' (compared through them); the notes master's size and frames; a counter.
             media: _,
             typeface_traits: _,
@@ -1944,6 +2012,7 @@ impl Presentation {
             opened_from_legacy: _,
             // Not written: how the notes pane stood when the file was opened (the saving leaves `viewProps.xml`'s `normalViewPr` as it is).
             notes_pane: _,
+            slide_list: _,
             // Not compared: the window's zoom is not an edit (the saving compares it with what was read).
             view_zoom: _,
             view_fit: _,
@@ -1963,6 +2032,7 @@ impl Presentation {
             && *layout_scale == other.layout_scale
             && *guides == other.guides
             && *notes_pane_save == other.notes_pane_save
+            && *slide_list_save == other.slide_list_save
             && *show_properties == other.show_properties
             && *custom_shows == other.custom_shows
             && *mark_as_final == other.mark_as_final
@@ -2409,7 +2479,7 @@ impl Presentation {
     /// A presentation with no slides yet, for a reader to fill. It must end up
     /// with at least one slide.
     pub fn empty(slide_size: EmuSize) -> Self {
-        Self { slide_size, slides: Vec::new(), sections: Vec::new(), media: Vec::new(), fonts: Vec::new(), font_substitutions: std::collections::BTreeMap::new(), typeface_traits: std::collections::BTreeMap::new(), flow: None, workbook: None, notes_size: EmuSize::new(6_858_000, 9_144_000), notes_marks: NotesMarks::default(), notes_frames: Vec::new(), masters: Vec::new(), layouts: Vec::new(), theme_fonts: None, theme_colors: Vec::new(), theme_effects: None, first_slide_number: 1, header_footer: HeaderFooterMarks::default(), layout_scale: LayoutScale::default(), guides: Vec::new(), view_grid: ViewGrid::default(), notes_pane: NotesPaneOpening::default(), view_zoom: None, view_fit: false, pdf_bytes: None, pdf_protection: None, diagram: None, notes_pane_save: None, show_properties: ShowProperties::default(), custom_shows: Vec::new(), mark_as_final: false, read_only_recommended: false, opened_from_legacy: false, ibis_extensions: false, cmyk: Default::default(), modify_verifier: None, properties: crate::flow::DocProperties::default(), object_defaults: ObjectDefaults::default(), photo_album: None, next_id: 1 }
+        Self { slide_size, slides: Vec::new(), sections: Vec::new(), media: Vec::new(), fonts: Vec::new(), font_substitutions: std::collections::BTreeMap::new(), typeface_traits: std::collections::BTreeMap::new(), flow: None, workbook: None, notes_size: EmuSize::new(6_858_000, 9_144_000), notes_marks: NotesMarks::default(), notes_frames: Vec::new(), masters: Vec::new(), layouts: Vec::new(), theme_fonts: None, theme_colors: Vec::new(), theme_effects: None, first_slide_number: 1, header_footer: HeaderFooterMarks::default(), layout_scale: LayoutScale::default(), guides: Vec::new(), view_grid: ViewGrid::default(), notes_pane: NotesPaneOpening::default(), view_zoom: None, view_fit: false, pdf_bytes: None, pdf_protection: None, diagram: None, notes_pane_save: None, slide_list: SlideListView::default(), slide_list_save: None, show_properties: ShowProperties::default(), custom_shows: Vec::new(), mark_as_final: false, read_only_recommended: false, opened_from_legacy: false, ibis_extensions: false, cmyk: Default::default(), modify_verifier: None, properties: crate::flow::DocProperties::default(), object_defaults: ObjectDefaults::default(), photo_album: None, marp: None, next_id: 1 }
     }
 
     /// Look up a custom show by its numeric identifier.
@@ -2437,6 +2507,17 @@ impl Presentation {
     /// example a client id in the high bits); this counter is the local part.
     pub fn new_slide_id(&mut self) -> SlideId {
         SlideId(self.next_id())
+    }
+
+    /// The next id this model gives (`new_shape_id`...): what a model read alongside it (a workbook's sheets read later, #418) brings is
+    /// numbered from there on, and `take_ids_to` keeps this one past it.
+    pub fn next_free_id(&self) -> u64 {
+        self.next_id
+    }
+
+    /// The ids up to `next` (not included) are taken (by what a model read alongside this one brings in, #418): the next id given is past them.
+    pub fn take_ids_to(&mut self, next: u64) {
+        self.next_id = self.next_id.max(next);
     }
 
     pub fn new_shape_id(&mut self) -> ShapeId {

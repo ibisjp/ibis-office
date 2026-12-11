@@ -150,13 +150,12 @@ impl BaseEditor {
                 );
 
                 self.wb_mut().panels.move_chart = None;
-                self.sidebar_open = true;
+                self.close_dialog(window, cx);
                 if self.presentation().slide(new_slide_id).is_some() {
                     self.select_slide(new_slide_id, window, cx);
                     self.selection = Some(chart_shape);
                     self.open_sheet_chart_panel(window,cx);
                 }else{self.wb_mut().chart_edit=None;}
-                self.focus_handle.focus(window, cx);
                 cx.notify();
             }
             MoveChartMode::ExistingSheet => {
@@ -171,8 +170,7 @@ impl BaseEditor {
                 if dest_slide == current_slide {
                     // Moving within the same sheet is a no-op
                     self.wb_mut().panels.move_chart = None;
-                    self.sidebar_open = true;
-                    cx.notify();
+                    self.close_dialog(window, cx);
                     return;
                 }
 
@@ -186,13 +184,12 @@ impl BaseEditor {
                 );
 
                 self.wb_mut().panels.move_chart = None;
-                self.sidebar_open = true;
+                self.close_dialog(window, cx);
                 if self.presentation().slide(dest_slide).is_some() {
                     self.select_slide(dest_slide, window, cx);
                     self.selection = Some(chart_shape);
                     self.open_sheet_chart_panel(window,cx);
                 }else{self.wb_mut().chart_edit=None;}
-                self.focus_handle.focus(window, cx);
                 cx.notify();
             }
         }
@@ -268,7 +265,8 @@ impl BaseEditor {
 
         if new_sheet_active {
             let new_sheet_input = crate::shell::chrome::text_field(&p.new_sheet_name).full_width().disabled(is_locked);
-            body = body.child(mark("move-chart-new-name-input", new_sheet_input.into_any_element()));
+            // The radio above (新しいシート) is its label: a row with no label of its own.
+            body = body.child(crate::shell::chrome::control_row(SharedString::default(), mark("move-chart-new-name-input", new_sheet_input.into_any_element())));
         } else {
             let choices=self.presentation().workbook.as_deref().map(|wb|wb.sheets.iter().filter_map(|sheet|sheet.slide.map(|slide|(slide,sheet.name.clone()))).collect::<Vec<_>>()).unwrap_or_default();
             let current=choices.iter().find(|(id,_)|Some(*id)==target_slide).map(|(_,name)|name.clone()).unwrap_or_default();
@@ -286,10 +284,9 @@ impl BaseEditor {
 
         let cancel_btn = crate::shell::chrome::ActionDefinition::new("move-chart-cancel-btn", "", crate::shell::chrome::ActionButtonKind::Normal)
             .label(text("_shell.cancel"))
-            .on_click(cx.listener(|this, _, _, cx| {
+            .on_click(cx.listener(|this, _, window, cx| {
                 this.wb_mut().panels.move_chart = None;
-                this.sidebar_open = true;
-                cx.notify();
+                this.close_dialog(window, cx);
             }));
 
         let buttons_row = crate::shell::chrome::action_bar()

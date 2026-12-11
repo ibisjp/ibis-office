@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! ノートと配布資料のヘッダーとフッター (挿入 > ノートのヘッダーとフッター…):
 //! the header, date, footer and page number the notes pages carry.
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -53,8 +53,7 @@ impl BaseEditor {
         if let Some(s) = self.pptx_mut() {
             s.notes_marks_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn toggle_notes_marks(&mut self, which: &str, on: bool, cx: &mut Context<Self>) {
@@ -178,7 +177,7 @@ impl BaseEditor {
         let p = self.pptx()?.notes_marks_panel.as_ref()?;
         let t = crate::shell::i18n::text;
         let check = |id: &'static str, label: &'static str, on: bool, which: &'static str| {
-            Checkbox::new(id).label(t(label)).checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| this.toggle_notes_marks(which, *on, cx)))
+            checkbox_button(id, t(label), on, false, cx.listener(move |this, _, _, cx| this.toggle_notes_marks(which, !on, cx)))
         };
         let body = v_flex()
             .id("pptx-notes-marks-panel")
@@ -190,13 +189,14 @@ impl BaseEditor {
                 this.open_notes_marks_context_menu(event.position, window, cx);
             }))
             .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-header", "_shell.header", p.header, "header")]))
-            .child(crate::shell::chrome::text_field(&p.header_text).full_width())
+            // Each field belongs to the check box above it (its label): rows with no label of their own.
+            .child(crate::shell::chrome::text_field_row(SharedString::default(), crate::shell::chrome::text_field(&p.header_text).full_width()))
             .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-date", "_shell.date-time", p.date, "date")]))
             .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-auto", "pptx.notes-marks-panel.update-automatically", p.auto_date, "auto")]))
-            .child(crate::shell::chrome::text_field(&p.date_text).full_width().disabled(p.auto_date))
+            .child(crate::shell::chrome::text_field_row(SharedString::default(), crate::shell::chrome::text_field(&p.date_text).full_width().disabled(p.auto_date)))
             .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-number", "_xlsx.page-number", p.number, "number")]))
             .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-footer", "_shell.footer", p.footer, "footer")]))
-            .child(crate::shell::chrome::text_field(&p.footer_text).full_width())
+            .child(crate::shell::chrome::text_field_row(SharedString::default(), crate::shell::chrome::text_field(&p.footer_text).full_width()))
             ;
         let panel_actions = crate::shell::chrome::action_bar()
                     .action(crate::shell::chrome::ActionDefinition::new("pptx-nm-all", t("pptx.notes-marks-panel.apply-all"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_notes_marks(w, cx))))

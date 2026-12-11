@@ -16,15 +16,16 @@ impl BaseEditor {
     pub(crate) fn docx_close_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.dialog.key.is_some_and(|key|key.starts_with("merge_")) {
             self.cancel_merge_workflow_dialog(window,cx);
-            self.dialog.active=false;self.dialog.overlay=None;self.dialog.key=None;
-            window.release_pointer();self.focus_handle.focus(window,cx);cx.notify();return true;
+            let keep = self.sidebar_open;
+            self.finish_dialog_close(keep, window, cx);
+            return true;
         }
         if self.dialog.key==Some("tab_stop_editor") {
             if let Some(p)=self.doc_state_mut().and_then(|s|s.tab_edit.as_mut()){p.editor=None;}
             // A child of the tabs dialog: the tabs dialog is the open dialog again.
-            if self.close_child_dialog() {cx.notify();return true;}
-            self.dialog.active=false;self.dialog.overlay=None;self.dialog.key=None;
-            window.release_pointer();self.focus_handle.focus(window,cx);cx.notify();return true;
+            let keep = self.sidebar_open;
+            self.finish_child_or_dialog_close(keep, window, cx);
+            return true;
         }
         false
     }

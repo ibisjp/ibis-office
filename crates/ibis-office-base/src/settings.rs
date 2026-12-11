@@ -28,22 +28,53 @@ mod store {
         Some((meta.modified().ok()?, meta.len()))
     }
 
+    /// The settings folder of `system` from the environment `var`: the real place of the user's own settings, and where the seal of the AI keys lies beside them (K0127 E2, K0146 Z1). Pure: the tests
+    /// give it any environment and any system. macOS `~/Library/Application Support/ibisOffice`, Windows `%APPDATA%\ibisOffice`, the others `$XDG_CONFIG_HOME` or `~/.config` (iOS and Android: the app's own home).
+    pub(super) fn folder_for(system: ibis_doc_model::app_temp::System, var: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
+        use ibis_doc_model::app_temp::System;
+        let get = |name: &str| var(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+        // K0182: iOS and Android keep it in the app's own folder, with no `ibisOffice` folder (`app_data::sandboxed_files_dir_for`).
+        if let Some(dir) = crate::app_data::sandboxed_files_dir_for(system, &var) {
+            return Some(dir);
+        }
+        let base = match system {
+            System::Macos => get("HOME").map(|home| home.join("Library/Application Support")),
+            System::Windows => get("APPDATA"),
+            System::Linux | System::Ios | System::Android => get("XDG_CONFIG_HOME").or_else(|| get("HOME").map(|home| home.join(".config"))),
+        };
+        Some(base?.join("ibisOffice"))
+    }
+
+    /// The user's real settings folder, from the real environment.
+    pub(super) fn real_folder() -> Option<PathBuf> {
+        folder_for(ibis_doc_model::app_temp::System::current(), |name| std::env::var_os(name))
+    }
+
+    /// A test run: the unit tests, the builds with `test-user-data` or `scenarios`, and whatever `scripts/guard-user-data.sh` wraps (`IBIS_UNDER_TEST`).
+    fn under_test() -> bool {
+        cfg!(test) || cfg!(feature = "test-user-data") || cfg!(feature = "scenarios") || std::env::var_os("IBIS_UNDER_TEST").is_some_and(|v| !v.is_empty())
+    }
+
+    /// K0146 Z2: a test run that is about to use the user's real settings folder stops (a panic), however it came there (`IBIS_SETTINGS_DIR` set to it, a forgotten variable).
+    pub(super) fn checked(path: PathBuf, real: Option<PathBuf>, under_test: bool) -> PathBuf {
+        if under_test && let Some(real) = real && path.starts_with(&real) {
+            panic!("a test must not use the user's own settings folder ({}): set IBIS_SETTINGS_DIR to a temporary folder", real.display());
+        }
+        path
+    }
+
     fn path() -> Option<PathBuf> {
         let env = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
-        if let Some(dir) = env("IBIS_SETTINGS_DIR") {
-            return Some(dir.join("settings.txt"));
-        }
-        // The scenarios keep the settings apart from the user's own.
-        if let Some(dir) = crate::app_data::scenario_dir() {
-            return Some(dir.join("settings.txt"));
-        }
-        #[cfg(target_os = "macos")]
-        let base = env("HOME").map(|home| home.join("Library/Application Support"));
-        #[cfg(target_os = "windows")]
-        let base = env("APPDATA");
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-        let base = env("XDG_CONFIG_HOME").or_else(|| env("HOME").map(|home| home.join(".config")));
-        Some(base?.join("ibisOffice").join("settings.txt"))
+        let path = if let Some(dir) = env("IBIS_SETTINGS_DIR") {
+            dir.join("settings.txt")
+        } else if let Some(dir) = crate::app_data::scenario_dir() {
+            // The scenarios keep the settings apart from the user's own.
+            dir.join("settings.txt")
+        } else {
+            real_folder()?.join("settings.txt")
+        };
+        let under_test = under_test();
+        Some(checked(path, if under_test { real_folder() } else { None }, under_test))
     }
 
     /// The folder of the settings file (the other files that are the app's own, such as the seal of the AI keys, are put beside it).
@@ -383,6 +414,69 @@ pub fn remove(key: &str) {
 fn tests_env_lock() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[cfg(all(test, not(target_family = "wasm")))]
+mod user_data_guard_tests {
+    use super::store::{checked, folder_for, real_folder};
+    use ibis_doc_model::app_temp::System;
+    use std::ffi::OsString;
+    use std::path::PathBuf;
+
+    fn env<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<OsString> + 'a {
+        move |name| pairs.iter().find(|(k, _)| *k == name).map(|(_, v)| OsString::from(*v))
+    }
+
+    /// K0127 E2: the settings folder of each system, from the environment (pure: no real folder is looked at).
+    #[test]
+    fn e2_the_settings_folder_of_each_system() {
+        let f = |system, pairs: &[(&str, &str)]| folder_for(system, env(pairs));
+        assert_eq!(f(System::Macos, &[("HOME", "/Users/a")]), Some(PathBuf::from("/Users/a/Library/Application Support/ibisOffice")));
+        assert_eq!(f(System::Windows, &[("APPDATA", "C:\\Users\\a\\AppData\\Roaming")]), Some(PathBuf::from("C:\\Users\\a\\AppData\\Roaming").join("ibisOffice")));
+        assert_eq!(f(System::Linux, &[("HOME", "/home/a")]), Some(PathBuf::from("/home/a/.config/ibisOffice")));
+        assert_eq!(f(System::Linux, &[("HOME", "/home/a"), ("XDG_CONFIG_HOME", "/x")]), Some(PathBuf::from("/x/ibisOffice")));
+        // K0182 P01/P02: iOS and Android keep it in the app's own folder, with no `ibisOffice` folder.
+        assert_eq!(f(System::Android, &[("HOME", "/data/user/0/jp.ne.ibis.ibisOffice/files"), ("XDG_CONFIG_HOME", "/data/user/0/jp.ne.ibis.ibisOffice/files/config")]), Some(PathBuf::from("/data/user/0/jp.ne.ibis.ibisOffice/files/config")));
+        assert_eq!(f(System::Ios, &[("HOME", "/var/mobile/Containers/Data/Application/X")]), Some(PathBuf::from("/var/mobile/Containers/Data/Application/X/Library/Application Support")));
+        // An empty or missing variable gives no folder (and never the current directory).
+        assert_eq!(f(System::Macos, &[("HOME", "")]), None);
+        assert_eq!(f(System::Windows, &[]), None);
+    }
+
+    /// K0146 Z2: under test, the real folder is refused; elsewhere it is not.
+    #[test]
+    fn z2_a_test_run_is_stopped_at_the_real_folder() {
+        let real = PathBuf::from("/Users/a/Library/Application Support/ibisOffice");
+        let inside = real.join("settings.txt");
+        let stopped = std::panic::catch_unwind(|| checked(inside.clone(), Some(real.clone()), true));
+        assert!(stopped.is_err(), "the real folder is refused under test");
+        assert_eq!(checked(inside.clone(), Some(real.clone()), false), inside, "the app itself uses it");
+        let temp = std::env::temp_dir().join("ibis-z2/settings.txt"); // temp-ok: a path only, nothing is made
+        assert_eq!(checked(temp.clone(), Some(real), true), temp);
+    }
+
+    /// K0146 Z1: whatever the settings variable is (not set, empty, set), a test run's settings path is not the real folder.
+    #[test]
+    fn z1_the_settings_path_of_a_test_run_is_not_the_real_folder() {
+        let _env = super::tests_env_lock();
+        let real = real_folder();
+        let saved = std::env::var_os("IBIS_SETTINGS_DIR");
+        let temp = std::env::temp_dir().join(format!("ibis-z1-{}", std::process::id())); // temp-ok: a path only
+        for value in [None, Some(OsString::new()), Some(temp.clone().into_os_string())] {
+            match &value {
+                Some(v) => unsafe { std::env::set_var("IBIS_SETTINGS_DIR", v) },
+                None => unsafe { std::env::remove_var("IBIS_SETTINGS_DIR") },
+            }
+            let dir = super::directory().expect("a folder");
+            if let Some(real) = &real {
+                assert!(!dir.starts_with(real), "{value:?}: {} is the user's own folder", dir.display());
+            }
+        }
+        match saved {
+            Some(v) => unsafe { std::env::set_var("IBIS_SETTINGS_DIR", v) },
+            None => unsafe { std::env::remove_var("IBIS_SETTINGS_DIR") },
+        }
+    }
 }
 
 #[cfg(test)]

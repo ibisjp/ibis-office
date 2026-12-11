@@ -138,6 +138,12 @@ pub struct FixedLayoutCache {
     loads: usize,
     gray_last_frame: usize,
     gray_total: usize,
+    /// A writing out (`unlimit_cache`): the scene of a page is made once and painted, so its images become pictures when the scene is kept and the scene lets go of the pixels
+    /// (`release_pixels`), instead of holding them next to the pictures made of them (the same pixels twice in the heap).
+    release_pixels: bool,
+    /// The size (pixels) each picture made from a `DrawPicture` was read at, by page and command: it is read again when it is shown at a size it does not cover (zoomed in) or at
+    /// much less than it holds (zoomed back), and the cache never holds two sizes of one picture.
+    picture_sizes: HashMap<(usize, usize), (u32, u32)>,
 }
 
 /// By how much (a power of two) an image of `width` x `height` pixels is made smaller to be a texture the graphics card takes (`max_texture` along a side): 1
@@ -172,7 +178,14 @@ impl FixedLayoutCache {
             loads: 0,
             gray_last_frame: 0,
             gray_total: 0,
+            release_pixels: false,
+            picture_sizes: HashMap::new(),
         }
+    }
+
+    /// The scenes of the pages kept from now on let go of the pixels of their images once the pictures are made (a writing out: see the field).
+    pub fn set_release_pixels(&mut self, on: bool) {
+        self.release_pixels = on;
     }
 
     /// The limit now (a change takes effect at once: what is over it and not in use is dropped; the limit is never under `MIN_LIMIT`).
@@ -287,11 +300,40 @@ impl FixedLayoutCache {
         })
     }
 
-    /// Keeps the scene of `page` (made now, so it is used now).
-    pub fn insert_scene(&mut self, page: usize, scene: Arc<PageScene>) {
+    /// Keeps the scene of `page` (made now, so it is used now); gives it back (the scene as it is kept: with no pixels in its images when a writing out lets go of them, see
+    /// `release_pixels`).
+    pub fn insert_scene(&mut self, page: usize, scene: Arc<PageScene>) -> Arc<PageScene> {
         self.remove_scene(page);
         self.scenes.insert(page, SceneEntry { scene, used: self.frame });
+        if self.release_pixels {
+            self.make_pictures_and_release_pixels(page);
+        }
+        let kept = self.scenes.get(&page).map(|e| e.scene.clone()).expect("the scene was just kept");
         self.trim_scenes();
+        kept
+    }
+
+    /// Makes the picture of each image of the scene of `page` as the first painting would (`image`), one at a time, and empties the image's pixels as soon as its picture is
+    /// kept, so the pixels are never in the heap twice at once (one image's, at the most, besides the pictures). An image whose picture is not made (grey: no room) keeps its pixels.
+    /// The painting finds the picture in the cache; an image with no pixels and no picture is broken (a writing out has no limit and keeps every picture between its frames).
+    fn make_pictures_and_release_pixels(&mut self, page: usize) {
+        let Some(mut entry) = self.scenes.remove(&page) else { return };
+        if let Some(scene) = Arc::get_mut(&mut entry.scene) {
+            for (cmd, command) in scene.display_list.iter_mut().enumerate() {
+                if let ibis_pdf::scene::DisplayCmd::DrawImage { width, height, rgba, .. } = command {
+                    if rgba.is_empty() {
+                        continue;
+                    }
+                    let (w, h) = (*width, *height);
+                    let pixels: &[u8] = rgba;
+                    let slot = self.image(page, cmd, w, h, |reduction| ibis_office_base::body_picture::picture_from_rgba(w, h, pixels, reduction));
+                    if !matches!(slot, ImageSlot::Gray) {
+                        *rgba = Vec::new();
+                    }
+                }
+            }
+        }
+        self.scenes.insert(page, entry);
     }
 
     /// Forgets the scene of `page` and the pictures made of it (its text was found out, or its source changed).
@@ -306,6 +348,28 @@ impl FixedLayoutCache {
         self.images.clear();
     }
 
+    /// The picture of the file-held picture `cmd` of page `page` (`DrawPicture`), `natural` pixels as it was made, to be shown at `shown` device pixels (`None`: at its own size). It is
+    /// read at the size to be shown (`ibis_pixels::cover_target`: never over its own size), by `make(target, reduction)` (`target` `None`: its own size). The one picture kept is used again
+    /// while it covers the size asked and holds at most 4 times its area; otherwise it is dropped and read again (so zoomed in, it is read again from the file, never
+    /// stretched from a smaller one). A writing out (`release_pixels`) asks for the own size and keeps what it made.
+    pub fn picture(&mut self, page: usize, cmd: usize, natural: (u32, u32), shown: Option<(u32, u32)>, make: impl FnOnce(Option<(u32, u32)>, u32) -> Option<Arc<RenderImage>>) -> ImageSlot {
+        let shown = if self.release_pixels { None } else { shown };
+        let target = shown.and_then(|shown| ibis_pixels::cover_target(natural, shown));
+        let need = target.unwrap_or(natural);
+        let key = (page, cmd);
+        if let (Some(&held), true) = (self.picture_sizes.get(&key), self.images.contains_key(&key)) {
+            let area = |size: (u32, u32)| u64::from(size.0) * u64::from(size.1);
+            let covers = held.0 >= need.0 && held.1 >= need.1;
+            if covers && (self.release_pixels || area(held) <= area(need).saturating_mul(4)) {
+                return self.image(page, cmd, held.0, held.1, |_| None);
+            }
+            self.images.remove(&key);
+            self.picture_sizes.remove(&key);
+        }
+        self.picture_sizes.insert(key, need);
+        self.image(page, cmd, need.0, need.1, |reduction| make(target, reduction))
+    }
+
     /// The picture of the image `cmd` of page `page` (`width` x `height` pixels): the one kept, or made by `make(reduction)` when it fits (`reduction` is 1 unless
     /// the image is over the biggest texture).
     pub fn image(&mut self, page: usize, cmd: usize, width: u32, height: u32, make: impl FnOnce(u32) -> Option<Arc<RenderImage>>) -> ImageSlot {
@@ -315,9 +379,13 @@ impl FixedLayoutCache {
                 None => ImageSlot::Broken,
             };
         }
-        let reduction = texture_reduction(width, height, self.max_texture.unwrap_or_else(default_max_texture));
+        let mut reduction = texture_reduction(width, height, self.max_texture.unwrap_or_else(default_max_texture));
+        // A picture within the biggest side is shown, never grey for its size: over the limit it is made smaller by a power of two until it fits (the user's decision, "within 16384 per side is shown").
+        while gpu_bytes(width, height, reduction) > self.limit && width.max(height) / reduction > 1 {
+            reduction *= 2;
+        }
         let need = gpu_bytes(width, height, reduction);
-        // (A picture of the biggest texture would not fit this limit by itself, or the rest of the application holds what leaves no room: grey.)
+        // (Grey only when even one pixel does not fit, or the rest of the application holds what leaves no room.)
         if need > self.limit || !self.make_room(need) {
             self.gray_last_frame += 1;
             self.gray_total += 1;
@@ -342,7 +410,7 @@ mod tests {
     // The frame, the total and what was dropped are the application's (the shared picture cache), so the tests take turns.
     static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-    fn turn() -> std::sync::MutexGuard<'static, ()> {
+    pub(super) fn turn() -> std::sync::MutexGuard<'static, ()> {
         let guard = TURN.lock().unwrap_or_else(|e| e.into_inner());
         ibis_office_base::picture_cache::take_dropped();
         guard
@@ -404,6 +472,104 @@ mod tests {
         assert!(is_ready(&cache.image(0, 0, 200, 100, |r| { made_for = r; picture(50) })));
         assert_eq!(made_for, 4);
         assert_eq!(cache.stats().bytes, 50 * 50 * 4, "the bytes are those of the picture made (the test's picture is square)");
+    }
+
+    /// L07 (image limit): a picture of 16000 x 16000 shown at its own size or over it is read whole (no target: nothing to shrink to, no CPU budget) and made the size the graphics card takes:
+    /// whole when the card takes 16384, half when it takes 8192 (`texture_reduction`); and when even that does not fit the cache's limit it is the grey box, never made.
+    #[test]
+    fn l07_a_picture_shown_over_its_own_size_is_read_whole_and_made_to_the_biggest_texture() {
+        let _turn = turn();
+        for (max_texture, reduction) in [(8192u32, 2u32), (16384, 1)] {
+            let mut cache = small_cache(gpu_bytes(16000, 16000, reduction));
+            cache.set_max_texture(max_texture);
+            cache.begin_frame();
+            let mut made = None;
+            // Shown at 20000 x 20000 device pixels (zoomed in): over its own size.
+            let slot = cache.picture(0, 0, (16000, 16000), Some((20_000, 20_000)), |target, reduction| {
+                made = Some((target, reduction));
+                picture(8)
+            });
+            assert!(is_ready(&slot), "{max_texture}");
+            assert_eq!(made, Some((None, reduction)), "no target (read at its own size), the reduction the card needs: {max_texture}");
+            assert_eq!(gpu_bytes(16000, 16000, reduction), (16000 / reduction as usize) * (16000 / reduction as usize) * 4);
+            cache.end_frame();
+        }
+        // The whole texture one byte over the cache's limit: not grey (a side within 16384 is shown): made half the size.
+        let mut cache = small_cache(gpu_bytes(16000, 16000, 1) - 1);
+        cache.set_max_texture(16384);
+        cache.begin_frame();
+        let mut got = 0;
+        let slot = cache.picture(0, 0, (16000, 16000), Some((16000, 16000)), |_, reduction| {
+            got = reduction;
+            picture(8)
+        });
+        assert!(is_ready(&slot));
+        assert_eq!(got, 2);
+        // At 8192 the half of it (a quarter of the bytes) fits the same limit.
+        let mut cache = small_cache(gpu_bytes(16000, 16000, 1) - 1);
+        cache.set_max_texture(8192);
+        cache.begin_frame();
+        assert!(is_ready(&cache.picture(0, 0, (16000, 16000), Some((16000, 16000)), |_, reduction| {
+            assert_eq!(reduction, 2);
+            picture(8)
+        })));
+    }
+
+    /// L07: what the limit is for such a picture, from the definitions (`limit_for`, `limit_from_budget`): the one picture of 16000 x 16000 whole is `gpu_bytes(.., 1)`; whether a kind of
+    /// machine takes it in a cache of its own is what its limit says (a desktop with the graphics memory a Mac of 16 GB offers does; a phone or a browser does not: grey there).
+    #[test]
+    fn l07_every_machine_shows_a_whole_16000_square_picture_smaller_where_its_limit_says() {
+        let _turn = turn();
+        use ibis_office_base::picture_cache::{Machine, limit_for};
+        let whole = gpu_bytes(16000, 16000, 1);
+        let half = gpu_bytes(16000, 16000, 2);
+        // A desktop with an integrated GPU (a Mac: Metal's recommended working set of a Mac of 16 GB is about 12 GB).
+        let mac = limit_for(Machine::Desktop, Some(12_124 << 20), true);
+        let no_budget = limit_for(Machine::Desktop, None, false);
+        let phone = limit_for(Machine::Phone, Some(3 << 30), true);
+        let web = limit_for(Machine::Web, None, false);
+        println!("whole {whole}, half {half}; limits: Mac of 16 GB {mac}, desktop with no budget {no_budget}, phone {phone}, web {web}");
+        // Every machine shows it (a side within 16384 is never grey); how much smaller is the machine's own (its limit).
+        let mut reductions = Vec::new();
+        for (name, limit) in [("mac", mac), ("no budget", no_budget), ("phone", phone), ("web", web)] {
+            let mut cache = small_cache(limit);
+            cache.set_max_texture(16384);
+            cache.begin_frame();
+            let mut got = 0;
+            let slot = cache.picture(0, 0, (16000, 16000), Some((16000, 16000)), |_, reduction| {
+                got = reduction;
+                picture(8)
+            });
+            assert!(is_ready(&slot), "{name}");
+            assert!(gpu_bytes(16000, 16000, got) <= limit.max(MIN_LIMIT), "{name}: {got}");
+            assert!(got == 1 || gpu_bytes(16000, 16000, got / 2) > limit, "{name}: not smaller than it has to be ({got})");
+            reductions.push((name, got));
+        }
+        println!("reductions {reductions:?}");
+        assert_eq!(reductions[0].1, 1, "a Mac of 16 GB shows it whole");
+        assert!(reductions[2].1 > 1 && reductions[3].1 > 1, "a phone and a browser show it smaller");
+    }
+
+    /// L07: a side of 16385 is over the app's one limit: the picture is not read (an error, so the slot is a broken picture and no pixels are made); 16384 is read.
+    #[test]
+    fn l07_a_side_of_16385_is_refused_and_not_read() {
+        use image::ImageEncoder as _;
+        let _turn = turn();
+        let png_of = |width: u32| {
+            let mut out = Vec::new();
+            image::codecs::png::PngEncoder::new(&mut out).write_image(&vec![200u8; width as usize], width, 1, image::ExtendedColorType::L8).unwrap();
+            out
+        };
+        let (over, at) = (png_of(16385), png_of(16384));
+        assert_eq!(ibis_pixels::read_at(&over, None), Err(ibis_pixels::Error::TooLarge));
+        assert_eq!(ibis_pixels::read_at(&at, None).map(|image| image.dimensions()), Ok((16384, 1)));
+        let mut cache = small_cache(100_000_000);
+        cache.begin_frame();
+        let slot = cache.picture(0, 0, (16385, 1), None, |target, _| {
+            ibis_pixels::read_at(&over, target).ok()?;
+            picture(8)
+        });
+        assert!(matches!(slot, ImageSlot::Broken), "a refused picture is not a grey box that is asked for again and again");
     }
 
     /// #323 A03: over the limit, what no frame uses is dropped, the least recently used first, and handed back to be taken out of the atlas.
@@ -476,7 +642,13 @@ mod tests {
         let _turn = turn();
         let mut cache = small_cache(100);
         cache.begin_frame();
-        assert!(matches!(cache.image(0, 0, 100, 100, |_| panic!("not made")), ImageSlot::Gray));
+        // An image over the limit by itself is shown made smaller (a power of two, until it fits), not grey.
+        let mut shown = 0;
+        assert!(is_ready(&cache.image(0, 0, 100, 100, |reduction| {
+            shown = reduction;
+            picture(1)
+        })));
+        assert!(shown > 1 && gpu_bytes(100, 100, shown) <= 100 && gpu_bytes(100, 100, shown / 2) > 100, "{shown}");
         cache.end_frame();
         let mut none = small_cache(0);
         none.begin_frame();
@@ -583,5 +755,83 @@ mod tests {
         let stats = cache.stats();
         assert_eq!((stats.scenes, stats.images, stats.bytes), (0, 0, 0));
         assert_eq!(cache.take_dropped().len(), 1);
+    }
+
+    /// A writing out (K0068: the DocuWorks scans of 125 to 144 MB): the scene kept lets go of the pixels of its images once their pictures are made, so the pixels are not twice in the
+    /// heap; the painting finds the pictures, which are the pixels (in the order of a picture: BGRA). A cache that is not writing out keeps the pixels as before.
+    #[test]
+    fn a_writing_out_lets_go_of_the_pixels_once_the_pictures_are_made() {
+        let _turn = turn();
+        let image_scene = || {
+            let rect = PdfRect { x0: 0.0, y0: 0.0, x1: 4.0, y1: 4.0 };
+            let rgba: Vec<u8> = (0..4 * 4 * 4).map(|i| i as u8).collect();
+            let info = PageInfo { index: 0, object_id: ibis_pdf::ObjectId::new(1, 0), media_box: rect, crop_box: rect, rotate: 0 };
+            Arc::new(PageScene { info, display_list: vec![DisplayCmd::DrawImage { bounds: rect, width: 4, height: 4, rgba }], text_index: Default::default() })
+        };
+        let pixels_left = |scene: &PageScene| match &scene.display_list[0] {
+            DisplayCmd::DrawImage { rgba, .. } => rgba.len(),
+            _ => unreachable!(),
+        };
+        let mut keeping = small_cache(10_000_000);
+        keeping.begin_frame();
+        let scene = keeping.insert_scene(0, image_scene());
+        assert_eq!(pixels_left(&scene), 64, "a cache that is not writing out keeps the pixels");
+        keeping.end_frame();
+
+        let mut writing = small_cache(10_000_000);
+        writing.set_release_pixels(true);
+        writing.begin_frame();
+        let scene = writing.insert_scene(0, image_scene());
+        assert_eq!(pixels_left(&scene), 0, "the pixels went to the picture");
+        let made = writing.stats().loads;
+        // The painting asks for the picture: the one kept (made again would be a load, and the pixels are gone).
+        assert!(is_ready(&writing.image(0, 0, 4, 4, |_| panic!("not made again"))));
+        assert_eq!(writing.stats().loads, made);
+        writing.end_frame();
+    }
+}
+
+#[cfg(test)]
+mod picture_tests {
+    use super::*;
+
+    fn fake(side: u32) -> Option<Arc<RenderImage>> {
+        let pixels = vec![255u8; (side * side * 4) as usize];
+        ibis_office_base::body_picture::picture_from_rgba(side, side, &pixels, 1)
+    }
+
+    #[test]
+    fn a_picture_is_read_again_at_the_size_it_is_shown_and_never_kept_in_two_sizes() {
+        let _turn = super::tests::turn();
+        let mut cache = FixedLayoutCache::new(1 << 30);
+        let natural = (4000, 4000);
+        let mut asked = Vec::new();
+        // Small first: read at the size shown, not its own.
+        cache.picture(0, 0, natural, Some((500, 500)), |t, _| { asked.push(t); fake(8) });
+        assert_eq!(asked, vec![Some((500, 500))]);
+        // The same size again: kept.
+        cache.picture(0, 0, natural, Some((500, 500)), |t, _| { asked.push(t); fake(8) });
+        assert_eq!(asked.len(), 1);
+        // Zoomed in: read again from the file at the bigger size, one picture held.
+        cache.picture(0, 0, natural, Some((2000, 2000)), |t, _| { asked.push(t); fake(8) });
+        assert_eq!(asked.last(), Some(&Some((2000, 2000))));
+        assert_eq!(cache.stats().images, 1);
+        // Zoomed back to far less than it holds: read again smaller, still one picture.
+        cache.picture(0, 0, natural, Some((500, 500)), |t, _| { asked.push(t); fake(8) });
+        assert_eq!(asked.last(), Some(&Some((500, 500))));
+        assert_eq!(cache.stats().images, 1);
+        // Shown bigger than its own size: its own size (None), never upscaled.
+        cache.picture(0, 1, natural, Some((9000, 9000)), |t, _| { asked.push(t); fake(8) });
+        assert_eq!(asked.last(), Some(&None));
+    }
+
+    #[test]
+    fn a_writing_out_reads_the_picture_at_its_own_size() {
+        let _turn = super::tests::turn();
+        let mut cache = FixedLayoutCache::new(1 << 30);
+        cache.set_release_pixels(true);
+        let mut asked = Vec::new();
+        cache.picture(0, 0, (4000, 4000), Some((100, 100)), |t, _| { asked.push(t); fake(8) });
+        assert_eq!(asked, vec![None]);
     }
 }

@@ -18,6 +18,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::dicom_dialog_pointer_adds_moves_and_drops_rectangles", pointer_rects),
         ("shell::dicom_dialog_real_pointer_maps_screen_to_picture_pixels", real_pointer),
         ("shell::dicom_dialog_warns_of_burned_in_annotation_and_refuses_other_files", warning_and_refusal),
+        ("shell::issue369_t13_a_dicom_that_says_a_huge_size_is_told_on_every_screen", issue369_huge_on_every_screen),
         ("shell::k0103_handles_resize_and_keys_delete", handles_and_keys),
         ("shell::k0103_zoom_pan_and_no_side_fields", zoom_pan),
         ("shell::k0103_medical_image_on_the_sheet_screen", sheet_insert),
@@ -28,7 +29,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 
 const W: u32 = 64;
 const H: u32 = 48;
-const GRAY: u8 = 200;
+pub(crate) const GRAY: u8 = 200;
 
 fn element(out: &mut Vec<u8>, group: u16, element: u16, vr: &[u8; 2], value: &[u8]) {
     let mut value = value.to_vec();
@@ -52,7 +53,7 @@ fn dicom(burned_in: bool) -> Vec<u8> {
     dicom_sized(W, H, burned_in)
 }
 
-fn dicom_sized(w: u32, h: u32, burned_in: bool) -> Vec<u8> {
+pub(crate) fn dicom_sized(w: u32, h: u32, burned_in: bool) -> Vec<u8> {
     let mut meta = Vec::new();
     element(&mut meta, 2, 2, b"UI", b"1.2.840.10008.5.1.4.1.1.7");
     element(&mut meta, 2, 3, b"UI", b"1.2.3.4.5.6.7.8.9");
@@ -110,7 +111,7 @@ fn fill_in_the_dialog(s: &mut Scenario) {
     assert!(s.with(|e, _| e.dicom_dialog.as_ref().unwrap().burned_in), "BurnedInAnnotation = YES is seen");
     // A rectangle of 16 x 16 pixels at (8, 8), placed by dragging over the picture.
     s.update(|e, w, cx| {
-        e.dicom_press_px(8., 8., w, cx);
+        e.dicom_press_px(8., 8., false, w, cx);
         e.dicom_drag_px(24., 24., w, cx);
         e.dicom_release(w, cx);
     });
@@ -170,7 +171,7 @@ fn pointer_rects() {
     s.menu("insert.medical-image");
     assert!(!s.with(|e, _| e.dicom_dialog.as_ref().unwrap().burned_in), "no warning for a file without the mark");
     s.update(|e, w, cx| {
-        e.dicom_press_px(20., 30., w, cx);
+        e.dicom_press_px(20., 30., false, w, cx);
         e.dicom_drag_px(40., 40., w, cx);
         e.dicom_release(w, cx);
     });
@@ -179,19 +180,19 @@ fn pointer_rects() {
     assert_eq!((rects[0].x, rects[0].y, rects[0].width, rects[0].height), (20, 30, 20, 10));
     // A bare click is no rectangle.
     s.update(|e, w, cx| {
-        e.dicom_press_px(2., 2., w, cx);
+        e.dicom_press_px(2., 2., false, w, cx);
         e.dicom_release(w, cx);
     });
     assert_eq!(s.with(|e, _| e.dicom_dialog.as_ref().unwrap().rects.len()), 1);
     // Dragging inside the rectangle carries it (kept in the picture).
     s.update(|e, w, cx| {
-        e.dicom_press_px(25., 35., w, cx);
+        e.dicom_press_px(25., 35., false, w, cx);
         e.dicom_drag_px(100., 100., w, cx);
         e.dicom_release(w, cx);
     });
     let r = s.with(|e, _| e.dicom_dialog.as_ref().unwrap().rects[0]);
     assert_eq!((r.x + r.width, r.y + r.height), (W, H), "carried to the corner and no further");
-    s.update(|e, w, cx| e.dicom_delete_rect(w, cx));
+    s.update(|e, _, cx| e.dicom_delete_rect(cx));
     assert!(s.with(|e, _| e.dicom_dialog.as_ref().unwrap().rects.is_empty()));
     s.update(|e, w, cx| e.close_dialog(w, cx));
     assert!(s.with(|e, _| e.dicom_dialog.is_none()), "cancel drops the dialog's state");
@@ -217,7 +218,7 @@ fn real_pointer() {
             }
             s.update(|e, win, cx| {
                 while e.dicom_dialog.as_ref().is_some_and(|d| !d.rects.is_empty()) {
-                    e.dicom_delete_rect(win, cx);
+                    e.dicom_delete_rect(cx);
                     // delete works on the chosen one; choose the next
                     e.dicom_select_rect(0, win, cx);
                 }
@@ -252,7 +253,7 @@ fn handles_and_keys() {
     scenario_file(false);
     s.menu("insert.medical-image");
     s.update(|e, w, cx| {
-        e.dicom_press_px(10., 10., w, cx);
+        e.dicom_press_px(10., 10., false, w, cx);
         e.dicom_drag_px(30., 30., w, cx);
         e.dicom_release(w, cx);
     });
@@ -264,21 +265,21 @@ fn handles_and_keys() {
     let _ = handles;
     // A drag of the bottom-right handle makes the rectangle bigger; of the top-left one, smaller from the other side.
     s.update(|e, w, cx| {
-        e.dicom_press_handle(ibis_doc_model::ResizeHandle::BottomRight, w, cx);
+        e.dicom_press_handle(ibis_doc_model::ResizeHandle::BottomRight, 0, w, cx);
         e.dicom_drag_px(40., 35., w, cx);
         e.dicom_release(w, cx);
     });
     let r = rect(&mut s);
     assert_eq!((r.x, r.y, r.width, r.height), (10, 10, 30, 25), "bottom right");
     s.update(|e, w, cx| {
-        e.dicom_press_handle(ibis_doc_model::ResizeHandle::TopLeft, w, cx);
+        e.dicom_press_handle(ibis_doc_model::ResizeHandle::TopLeft, 0, w, cx);
         e.dicom_drag_px(14., 12., w, cx);
         e.dicom_release(w, cx);
     });
     let r = rect(&mut s);
     assert_eq!((r.x, r.y, r.width, r.height), (14, 12, 26, 23), "top left");
     s.update(|e, w, cx| {
-        e.dicom_press_handle(ibis_doc_model::ResizeHandle::Right, w, cx);
+        e.dicom_press_handle(ibis_doc_model::ResizeHandle::Right, 0, w, cx);
         e.dicom_drag_px(1000., 5., w, cx);
         e.dicom_release(w, cx);
     });
@@ -286,14 +287,14 @@ fn handles_and_keys() {
     assert_eq!((r.x + r.width, r.y, r.height), (W, 12, 23), "a side handle moves one edge only, and stays in the picture");
     // The context menu has 削除 (T4).
     let entries = s.with(|e, _| e.dicom_context_menu_entries());
-    assert!(entries.iter().any(|m| matches!(m, MenuEntry::Item(i) if i.id == "dicom.rect.delete")), "the right-click menu has 削除");
+    assert!(entries.iter().any(|m| matches!(m, MenuEntry::Item(i) if i.id == "edit.delete")), "the right-click menu has 削除");
     // Delete and Backspace.
     s.update(|e, w, cx| e.dicom_select_rect(0, w, cx));
     s.settle();
     s.key("delete");
     assert!(s.with(|e, _| e.dicom_dialog.as_ref().unwrap().rects.is_empty()), "Delete takes the chosen rectangle away");
     s.update(|e, w, cx| {
-        e.dicom_press_px(10., 10., w, cx);
+        e.dicom_press_px(10., 10., false, w, cx);
         e.dicom_drag_px(30., 30., w, cx);
         e.dicom_release(w, cx);
     });
@@ -314,7 +315,7 @@ fn zoom_pan() {
     let keys = crate::shell::scenario::button_probe::all();
     assert!(!keys.iter().any(|k| k == "dicom-add" || k == "dicom-delete"), "the add and delete buttons are gone: {keys:?}");
     s.update(|e, w, cx| {
-        e.dicom_press_px(20., 20., w, cx);
+        e.dicom_press_px(20., 20., false, w, cx);
         e.dicom_drag_px(60., 50., w, cx);
         e.dicom_release(w, cx);
     });
@@ -324,7 +325,7 @@ fn zoom_pan() {
     let pixel_at = |s: &mut Scenario, p: gpui_kit::Point<gpui_kit::Pixels>| s.with(|e, _| e.dicom_image_point_for_scenario(p));
     let under = pixel_at(&mut s, at).unwrap();
     // Zoom in about the pointer: the pixel under it stays.
-    s.update(|e, _, cx| e.dicom_wheel(at, point(px(0.), px(60.)), true, cx));
+    s.update(|e, _, cx| e.dicom_wheel(at, point(px(0.), px(60.)), cx));
     s.settle();
     let zoom = s.with(|e, _| e.dicom_dialog.as_ref().unwrap().zoom);
     assert!(zoom > 1.2, "Ctrl + the wheel zooms in ({zoom})");
@@ -333,19 +334,19 @@ fn zoom_pan() {
     assert_eq!(s.with(|e, _| e.dicom_dialog.as_ref().unwrap().rects[0]), before, "the rectangle stays where it was in the picture's pixels");
     // The wheel stops at the limits.
     for _ in 0..12 {
-        s.update(|e, _, cx| e.dicom_wheel(at, point(px(0.), px(60.)), true, cx));
+        s.update(|e, _, cx| e.dicom_wheel(at, point(px(0.), px(60.)), cx));
     }
     assert!((s.with(|e, _| e.dicom_dialog.as_ref().unwrap().zoom) - 8.).abs() < 0.01, "800 % at most");
     for _ in 0..14 {
-        s.update(|e, _, cx| e.dicom_wheel(at, point(px(0.), px(-60.)), true, cx));
+        s.update(|e, _, cx| e.dicom_wheel(at, point(px(0.), px(-60.)), cx));
     }
     assert!((s.with(|e, _| e.dicom_dialog.as_ref().unwrap().zoom) - 0.25).abs() < 0.01, "25 % at least");
     // Zoomed in, Shift + drag pans (and the picture's scroll bar shows).
-    s.update(|e, _, cx| e.dicom_wheel(at, point(px(0.), px(400.)), true, cx));
+    s.update(|e, _, cx| e.dicom_wheel(at, point(px(0.), px(400.)), cx));
     s.settle();
     let pan0 = s.with(|e, _| e.dicom_dialog.as_ref().unwrap().pan());
     s.update(|e, w, cx| {
-        e.dicom_press(at, true, w, cx);
+        e.dicom_press(at, gpui_kit::Modifiers { shift: true, ..Default::default() }, w, cx);
         e.dicom_drag(point(at.x - px(30.), at.y - px(20.)), w, cx);
         e.dicom_release(w, cx);
     });
@@ -367,7 +368,7 @@ fn sheet_insert() {
     s.menu("insert.medical-image");
     assert!(s.with(|e, _| e.dicom_dialog.is_some()), "the line opens the dialog");
     s.update(|e, w, cx| {
-        e.dicom_press_px(8., 8., w, cx);
+        e.dicom_press_px(8., 8., false, w, cx);
         e.dicom_drag_px(24., 24., w, cx);
         e.dicom_release(w, cx);
     });
@@ -464,7 +465,7 @@ fn real_events() {
     s.menu("insert.medical-image");
     s.settle();
     s.update(|e, w, cx| {
-        e.dicom_press_px(40., 40., w, cx);
+        e.dicom_press_px(40., 40., false, w, cx);
         e.dicom_drag_px(100., 90., w, cx);
         e.dicom_release(w, cx);
     });
@@ -493,7 +494,7 @@ fn real_events() {
     s.right_click(centre);
     assert!(s.with(|e, _| e.shape_edit.popup.is_some()), "the right-click opens a menu");
     let entries = s.with(|e, _| e.dicom_context_menu_entries());
-    let f = entries.iter().find_map(|m| match m { MenuEntry::Item(i) if i.id == "dicom.rect.delete" => i.handler.clone(), _ => None }).expect("削除");
+    let f = entries.iter().find_map(|m| match m { MenuEntry::Item(i) if i.id == "edit.delete" => i.handler.clone(), _ => None }).expect("削除");
     s.update(|e, w, cx| {
         e.shape_edit.popup = None;
         f(e, w, cx);
@@ -516,4 +517,57 @@ fn real_events() {
 
 fn gpui_kit_resize_index(handle: ibis_doc_model::ResizeHandle) -> usize {
     handle as usize
+}
+
+/// A DICOM file (JPEG 2000, explicit little endian) whose pixel data is one fragment: a code stream whose SIZ says `w` x `h` (nothing after it: it is refused before it is decoded).
+fn dicom_j2k_declaring(w: u32, h: u32) -> Vec<u8> {
+    let mut meta = Vec::new();
+    element(&mut meta, 2, 2, b"UI", b"1.2.840.10008.5.1.4.1.1.7");
+    element(&mut meta, 2, 3, b"UI", b"1.2.3.4.5.6.7.8.369");
+    element(&mut meta, 2, 0x10, b"UI", b"1.2.840.10008.1.2.4.90");
+    let mut out = vec![0u8; 128];
+    out.extend_from_slice(b"DICM");
+    element(&mut out, 2, 0, b"UL", &(meta.len() as u32).to_le_bytes());
+    out.extend_from_slice(&meta);
+    element(&mut out, 8, 0x60, b"CS", b"OT");
+    element(&mut out, 0x28, 2, b"US", &1u16.to_le_bytes());
+    element(&mut out, 0x28, 4, b"CS", b"MONOCHROME2");
+    element(&mut out, 0x28, 0x10, b"US", &1u16.to_le_bytes());
+    element(&mut out, 0x28, 0x11, b"US", &1u16.to_le_bytes());
+    element(&mut out, 0x28, 0x100, b"US", &8u16.to_le_bytes());
+    // SOC, SIZ (Lsiz 41, Rsiz 0, Xsiz, Ysiz, XOsiz 0, YOsiz 0, XTsiz, YTsiz, XTOsiz 0, YTOsiz 0, Csiz 1, one component of 8 bits, 1 x 1).
+    let mut cs = vec![0xFF, 0x4F, 0xFF, 0x51, 0, 41, 0, 0];
+    for v in [w, h, 0, 0, w, h, 0, 0] {
+        cs.extend_from_slice(&v.to_be_bytes());
+    }
+    cs.extend_from_slice(&[0, 1, 7, 1, 1, 0xFF, 0xD9]);
+    // (7FE0,0010) OB of undefined length: the empty offset table, the fragment, the sequence's end.
+    out.extend_from_slice(&[0xE0, 0x7F, 0x10, 0x00, b'O', b'B', 0, 0, 0xFF, 0xFF, 0xFF, 0xFF]);
+    out.extend_from_slice(&[0xFE, 0xFF, 0x00, 0xE0, 0, 0, 0, 0]);
+    if cs.len() % 2 == 1 {
+        cs.push(0);
+    }
+    out.extend_from_slice(&[0xFE, 0xFF, 0x00, 0xE0]);
+    out.extend_from_slice(&(cs.len() as u32).to_le_bytes());
+    out.extend_from_slice(&cs);
+    out.extend_from_slice(&[0xFE, 0xFF, 0xDD, 0xE0, 0, 0, 0, 0]);
+    out
+}
+
+/// #369 T13 (the entry 医療画像の挿入, I3): a DICOM file whose JPEG 2000 says 20000 x 20000 is told in a message box at once (the reason: the size), and no dialog is opened, on the
+/// document, presentation and sheet screens that have the entry; the window goes on (a menu opens after it).
+fn issue369_huge_on_every_screen() {
+    let size_reason = crate::shell::i18n::text("medical.dicom.warning.size").to_string();
+    for file in ["test/editing/docx-report.docx", "test/editing/pptx-plan.pptx", "test/editing/xlsx-cell-images-excel.xlsx"] {
+        let mut s = Scenario::open(file);
+        if s.menu_state("insert.medical-image").is_none() {
+            continue;
+        }
+        crate::shell::dicom_dialog::scenario_file::set("huge.dcm", dicom_j2k_declaring(20000, 20000));
+        s.menu("insert.medical-image");
+        let alert = s.with(|e, _| e.alert.as_ref().map(|(_, m)| m.to_string()));
+        assert!(s.with(|e, _| e.dicom_dialog.is_none()), "{file}: no dialog");
+        let alert = alert.unwrap_or_else(|| panic!("{file}: a message box"));
+        assert!(alert.contains(&size_reason), "{file}: the message box gives the size as the reason: {alert}");
+    }
 }

@@ -513,9 +513,18 @@ fn pictures_of(presentation: &Presentation, refs: ChartRefs, slide: &ibis_doc_mo
         let (r1, y1) = locate(&sheet.rows, sheet.default_row, f.y + f.height, 1_048_576);
         let end = format!("{}.{}{}", sheet_part(name), column_letters(c1), r1 + 1);
         let title = if picture.name.is_empty() { format!("Picture {}", n + 1) } else { picture.name.clone() };
+        // A translucent picture has a style of its own with its `draw:image-opacity` (GitHub issue #365); the others share `gr1`.
+        let opacity = crate::odp_style::image_opacity_attr(picture.effects.opacity);
+        let style = if opacity.is_empty() {
+            "gr1".to_string()
+        } else {
+            let style = format!("gi{}", shape_styles.len());
+            shape_styles.push_str(&format!("<style:style style:name=\"{style}\" style:family=\"graphic\"><style:graphic-properties draw:stroke=\"none\" draw:fill=\"none\"{opacity}/></style:style>"));
+            style
+        };
         let descr = if picture.alt_text.description.is_empty() { String::new() } else { format!("<svg:desc>{}</svg:desc>", esc(&picture.alt_text.description)) };
         out.entry((r0, c0)).or_default().push(format!(
-            "<draw:frame draw:z-index=\"{n}\" draw:name=\"{}\" draw:style-name=\"gr1\" svg:width=\"{}\" svg:height=\"{}\" svg:x=\"{}\" svg:y=\"{}\" table:end-cell-address=\"{end}\" table:end-x=\"{}\" table:end-y=\"{}\"><draw:image xlink:href=\"{path}\" xlink:type=\"simple\" xlink:show=\"embed\" xlink:actuate=\"onLoad\"/>{descr}</draw:frame>",
+            "<draw:frame draw:z-index=\"{n}\" draw:name=\"{}\" draw:style-name=\"{style}\" svg:width=\"{}\" svg:height=\"{}\" svg:x=\"{}\" svg:y=\"{}\" table:end-cell-address=\"{end}\" table:end-x=\"{}\" table:end-y=\"{}\"><draw:image xlink:href=\"{path}\" xlink:type=\"simple\" xlink:show=\"embed\" xlink:actuate=\"onLoad\"/>{descr}</draw:frame>",
             esc(&title),
             cm(f.width),
             cm(f.height),

@@ -9,7 +9,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use crate::shell::palette::rgb;
 use ibis_doc_model::{FlowPos,FlowRunKind,FlowCommand,EmuSize,MediaId,PictureLook,Crop,Stroke,Color,Rgb,LineDash};
 use crate::shell::crop_units::{CropUnit,cropped_size};
-use crate::shell::{chrome::SidebarPanel,editor::BaseEditor,icons::Material};
+use crate::shell::{chrome::{ShownNumber,SidebarPanel,SpinnerSpec,Typed},editor::BaseEditor,icons::Material};
 use crate::ext::*;
 
 pub(crate) const PICTURE_BORDER_WIDTHS: [(&str, i64); 7] = [
@@ -89,6 +89,8 @@ pub(crate) struct FloatingPictureInfo {
 pub(crate) struct PictureEditState {
     /// The picture's transparency in percent (the shared row of `shape_format_pane`; GitHub issue #365).
     pub(crate) transparency: Entity<InputState>,
+    /// The transparency of the picture's outline in percent (the shared row; shown only when the picture has an outline, as the other two screens' panes).
+    pub(crate) line_transparency: Entity<InputState>,
     pub(crate) name_field: Entity<InputState>,
     pub(crate) initial_name: String,
     pub(crate) fields:[Entity<InputState>;2],
@@ -97,7 +99,7 @@ pub(crate) struct PictureEditState {
     /// The unit the crop fields are typed and shown in (the same as the other screens' crop panel).
     pub(crate) crop_unit:CropUnit,
     /// The natural size of the picture in pixels (width, height): what an amount in a length unit is a fraction of.
-    crop_source:(f64,f64),
+    pub(crate) crop_source:(f64,f64),
     pub(crate) keep_ratio:bool,
     pub(crate) alt_title: Entity<InputState>,
     pub(crate) alt_desc: Entity<InputState>,
@@ -107,12 +109,47 @@ pub(crate) struct PictureEditState {
     target:(FlowPos,MediaId,EmuSize),
     ratio_size:EmuSize,
     initial:[String;2],
+    /// What the picture had at the last sync of the fields (size, opacity, outline alpha, crop): a change since then (Undo, Redo, the link) wins over a draft in a
+    /// field with the focus (`picture_pane_sync`).
+    synced:Option<(EmuSize,Option<i32>,Option<ibis_doc_model::Alpha>,Crop)>,
+    /// The 図形 tab's size when shapes are selected with the picture (K0180 T9): what the selection shares, blank where it differs; a size put there goes to them all.
+    pub(crate) frame:Option<FrameFields>,
     error:Option<String>,
     _subscriptions:Vec<Subscription>,
 }
+/// The 図形 tab's width and height of a selection of the picture and shapes (K0180 T9).
+pub(crate) struct FrameFields {
+    pub(crate) fields:[Entity<InputState>;2],
+    /// The width and the height the objects share (blank when they differ), as shown when the pane opened or after the last change: a field typed
+    /// differently is applied (`ShownNumber::resolve`).
+    numbers:[ShownNumber;2],
+    /// Every selected object (the picture first).
+    targets:Vec<FlowPos>,
+}
+/// A size field's text (points) as the picture's size in EMU: what 適用 writes and what the pane compares with the picture (K0180 R8), read in one place.
+/// `None` for a text that is not a size Word accepts (0.01 to 1584 pt).
+fn picture_size_of_text(text: &str) -> Option<i64> {
+    crate::shell::chrome::half_width_number(text).parse::<f64>().ok().filter(|v| v.is_finite() && *v >= 0.01 && *v <= 1584.).map(|v| (v * 12700.).round() as i64)
+}
+
+/// A size of a picture in EMU, if Word takes it (0.01 to 1584 pt).
+fn picture_size_in_range(emu: i64) -> Option<i64> {
+    (127..=1584 * 12_700).contains(&emu).then_some(emu)
+}
+
+/// The width (`side` 0) or the height of `size`, for the 図形 tab's fields of a selection (K0180 T9).
+fn frame_side(side: usize, size: &EmuSize) -> i64 {
+    if side == 0 { size.width } else { size.height }
+}
+
+/// The 図形 tab's size of a selection: the objects' width or height in points (`side` 0 the width), blank when they differ.
+fn frame_number(side: usize, sizes: &[EmuSize]) -> ShownNumber {
+    ShownNumber::of(sizes, |s| frame_side(side, s), 12_700., SpinnerSpec::new(1.0, 6).decimals(2))
+}
+
 #[ibis_office_macros::editor_ext(PicturePanel)]
 impl BaseEditor {
-    pub(crate) fn picture_at_caret(&self)->Option<(FlowPos,MediaId,EmuSize)> {
+    pub fn picture_at_caret(&self)->Option<(FlowPos,MediaId,EmuSize)> {
         let (start,_) = self.ordered_selection()?;
         let p=self.paragraph_of(start.para)?;
         let mut offset=0;
@@ -145,10 +182,19 @@ impl BaseEditor {
         let fields=initial.clone().map(|value|cx.new(|cx|{
             let mut field=InputState::new(window,cx);field.set_value(value,window,cx);field
         }));
-        let mut subscriptions: Vec<Subscription> = fields.iter().map(|field|cx.subscribe_in(field,window,|this,input,event:&InputEvent,window,cx|{
-            if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) {
-                let raw=input.read(cx).value().to_string();this.apply_picture_edit(window,cx);
-                input.update(cx,|i,cx|{i.set_value(raw,window,cx);i.focus(window,cx);});
+        let mut subscriptions: Vec<Subscription> = fields.iter().enumerate().map(|(side, field)| cx.subscribe_in(field, window, move |this, _, event: &InputEvent, window, cx| {
+            match event {
+                InputEvent::Change => {
+                    let at = this.picture_at_caret().map(|(at, ..)| at);
+                    this.typed_step(&format!("picture-size-{side}|{at:?}"), |e| e.apply_picture_edit_live(Some(side), window, cx));
+                }
+                InputEvent::PressEnter { .. } => {
+                    let at = this.picture_at_caret().map(|(at, ..)| at);
+                    this.typed_step(&format!("picture-size-{side}|{at:?}"), |e| e.apply_picture_edit_live(Some(side), window, cx));
+                    this.end_typed();
+                }
+                InputEvent::Blur => this.end_typed(),
+                _ => {}
             }
         })).collect();
         let look_now = self.picture_look_at_caret().unwrap_or_default();
@@ -162,11 +208,23 @@ impl BaseEditor {
             field
         });
         subscriptions.push(cx.subscribe_in(&name_field, window, |this, _, event: &InputEvent, _window, cx| {
-            if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) { this.apply_picture_name(cx); }
+            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) {
+                let at = this.picture_at_caret().map(|(at, ..)| at);
+                this.typed_step(&format!("picture-name|{at:?}"), |e| e.apply_picture_name(cx));
+            }
+            if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
+                this.end_typed();
+            }
         }));
         let transparency = crate::shell::chrome::ShownText::name_input(ibis_doc_model::transparency::percent_of_opacity(look_now.effects.opacity).to_string(), window, cx);
         subscriptions.push(cx.subscribe_in(&transparency, window, |this, _, event: &InputEvent, _window, cx| {
             if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) { this.apply_picture_transparency(cx); }
+            if matches!(event,InputEvent::PressEnter{..}|InputEvent::Blur) { this.end_typed(); }
+        }));
+        let line_transparency = crate::shell::chrome::ShownText::name_input(look_now.stroke.as_ref().map(|s| ibis_doc_model::transparency::text_of_alpha(s.color.alpha)).unwrap_or_else(|| "0".into()), window, cx);
+        subscriptions.push(cx.subscribe_in(&line_transparency, window, |this, _, event: &InputEvent, _window, cx| {
+            if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) { this.apply_picture_line_transparency(cx); }
+            if matches!(event,InputEvent::PressEnter{..}|InputEvent::Blur) { this.end_typed(); }
         }));
         let crop_unit=CropUnit::default();
         let crop_source=self.picture_source_pixels(target.1,target.2);
@@ -174,7 +232,15 @@ impl BaseEditor {
         let crop=crop_texts.map(|text|cx.new(|cx|{
             let mut field=InputState::new(window,cx);field.set_value(text,window,cx);field
         }));
-        subscriptions.extend(crop.iter().map(|f|cx.subscribe_in(f,window,|e,_,event:&InputEvent,_,cx|{if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}){e.apply_picture_crop(cx);}})));
+        subscriptions.extend(crop.iter().enumerate().map(|(side, f)| cx.subscribe_in(f, window, move |e, _, event: &InputEvent, _, cx| {
+            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) {
+                let at = e.picture_at_caret().map(|(at, ..)| at);
+                e.typed_step(&format!("picture-crop-{side}|{at:?}"), |e| e.apply_picture_crop(cx));
+            }
+            if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
+                e.end_typed();
+            }
+        })));
         let alt_title = cx.new(|cx| {
             let mut field = InputState::new(window, cx);
             field.set_value(initial_alt.title.clone(), window, cx);
@@ -186,16 +252,92 @@ impl BaseEditor {
             field
         });
         subscriptions.push(cx.subscribe_in(&alt_title, window, |this, _, event: &InputEvent, _window, cx| {
-            if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) { this.apply_picture_alt_text(cx); }
+            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) {
+                let at = this.picture_at_caret().map(|(at, ..)| at);
+                this.typed_step(&format!("picture-alt-title|{at:?}"), |e| e.apply_picture_alt_text(cx));
+            }
+            if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
+                this.end_typed();
+            }
         }));
         subscriptions.push(cx.subscribe_in(&alt_desc, window, |this, _, event: &InputEvent, _window, cx| {
-            if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) { this.apply_picture_alt_text(cx); }
+            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) {
+                let at = this.picture_at_caret().map(|(at, ..)| at);
+                this.typed_step(&format!("picture-alt-desc|{at:?}"), |e| e.apply_picture_alt_text(cx));
+            }
+            if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
+                this.end_typed();
+            }
         }));
+        let frame=self.picture_frame_fields(target.0,window,cx,&mut subscriptions);
         if let Some(state)=self.doc_state_mut() {
-            state.picture_edit=Some(PictureEditState {transparency,name_field,initial_name,fields,crop,crop_unit,crop_source,keep_ratio:true,alt_title,alt_desc,initial_alt,decorative,initial_decorative:decorative,target,ratio_size:target.2,initial,error:None,_subscriptions:subscriptions});
+            state.picture_edit=Some(PictureEditState {transparency,line_transparency,name_field,initial_name,fields,crop,crop_unit,crop_source,keep_ratio:true,alt_title,alt_desc,initial_alt,decorative,initial_decorative:decorative,target,ratio_size:target.2,initial,synced:None,frame,error:None,_subscriptions:subscriptions});
             state.table_size=None;state.font_edit=None; state.color_edit=None; state.paragraph_edit=None;state.style_edit=None;state.link=None;state.find=None;state.comments=None;
         }
         self.sidebar_open=true;cx.notify();
+    }
+    /// The 図形 tab's size fields when other shapes are selected with the picture at `picture` (K0180 T9; `None` for the picture alone): each shows the value
+    /// the selected objects share, or blank.
+    fn picture_frame_fields(&mut self,picture:FlowPos,window:&mut Window,cx:&mut Context<Self>,subscriptions:&mut Vec<Subscription>)->Option<FrameFields> {
+        let mut targets=vec![picture];
+        targets.extend(self.selected_flow_shapes().into_iter().filter(|&at|at!=picture));
+        if targets.len()<2 {return None;}
+        let sizes:Vec<EmuSize>=targets.iter().filter_map(|&at|self.object_size_at(at)).collect();
+        let numbers=[0,1].map(|side|frame_number(side,&sizes));
+        let fields=numbers.each_ref().map(|number|number.input(window,cx));
+        subscriptions.extend(fields.iter().enumerate().map(|(side, field)| cx.subscribe_in(field, window, move |this, _, event: &InputEvent, window, cx| {
+            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) {
+                this.typed_step(&format!("picture-frame-size-{side}"), |e| e.apply_picture_frame_edit(window, cx));
+            }
+            if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
+                this.end_typed();
+            }
+        })));
+        Some(FrameFields {fields,numbers,targets})
+    }
+    /// The size of the picture or shape at `at`.
+    pub fn object_size_at(&self,at:FlowPos)->Option<EmuSize> {
+        let p=self.paragraph_of(at.para)?;
+        let mut offset=0;
+        for run in &p.runs {
+            if offset==at.offset {
+                return match &run.kind {
+                    FlowRunKind::Picture {size,..} | FlowRunKind::PictureControl {size,..} => Some(*size),
+                    FlowRunKind::Shape(shape) => Some(EmuSize::new(shape.frame.width,shape.frame.height)),
+                    _ => None,
+                };
+            }
+            offset+=run.len();
+        }
+        None
+    }
+    /// The 図形 tab's size of a selection of the picture and shapes (K0180 T9): a width or height typed there goes to every selected object, in one step.
+    pub(crate) fn apply_picture_frame_edit(&mut self,window:&mut Window,cx:&mut Context<Self>) {
+        let Some(frame)=self.doc_state().and_then(|s|s.picture_edit.as_ref()).and_then(|e|e.frame.as_ref()) else{return};
+        let values=frame.fields.clone().map(|f|f.read(cx).value().trim().to_string());
+        let typed:[Option<i64>;2]=std::array::from_fn(|i|match frame.numbers[i].resolve(&values[i]) {
+            Typed::Value(emu) if values[i]!=frame.numbers[i].text() => picture_size_in_range(emu as i64),
+            _ => None,
+        });
+        if typed.iter().all(Option::is_none) {return;}
+        let targets=frame.targets.clone();
+        let commands:Vec<FlowCommand>=targets.iter().filter_map(|&at|{
+            let now=self.object_size_at(at)?;
+            Some(FlowCommand::SetPictureSize {at,size:EmuSize::new(typed[0].unwrap_or(now.width),typed[1].unwrap_or(now.height))})
+        }).collect();
+        let keep=self.text_selection();
+        let keep_multi=self.selected_flow_shapes();
+        if crate::document_values::RESIZE_PICTURE.run(self,commands,cx) {
+            if let (Some((a,c)),Some(state))=(keep,self.doc_state_mut()) {state.anchor=Some(a);state.caret=Some(c);}
+            self.select_flow_shapes(&keep_multi);
+            if let Some(frame)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()).and_then(|e|e.frame.as_mut()) {
+                for (i,v) in typed.iter().enumerate() {
+                    if let Some(v)=v {frame.numbers[i]=frame_number(i,&[EmuSize::new(*v,*v)]);}
+                }
+            }
+            self.picture_pane_sync(window,cx);
+        }
+        cx.notify();
     }
     /// How the picture at the caret is turned, flipped and cut.
     pub fn picture_look_at_caret(&self)->Option<PictureLook> {
@@ -565,17 +707,19 @@ impl BaseEditor {
         crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
 
-    /// Collect all relative_height values of floating shapes in the document.
-    pub(crate) fn document_floating_relative_heights(&self) -> Vec<u32> {
-        let mut heights = Vec::new();
-        let Some(flow) = self.flow() else { return heights };
+    /// The floating shapes of the document's body (its paragraphs and its tables' cells), back to front: their place and their anchor.
+    pub(crate) fn floating_stack(&self) -> Vec<(FlowPos, ibis_doc_model::FloatingAnchor)> {
+        let mut out = Vec::new();
+        let Some(flow) = self.flow() else { return out };
         let mut scan_paragraph = |p: &ibis_doc_model::FlowParagraph| {
+            let mut offset = 0;
             for r in &p.runs {
-                if let FlowRunKind::Shape(ref s) = r.kind {
-                    if let Some(ref fl) = s.floating {
-                        heights.push(fl.relative_height);
-                    }
+                if let FlowRunKind::Shape(ref s) = r.kind
+                    && let Some(ref fl) = s.floating
+                {
+                    out.push((FlowPos::new(p.id, offset), fl.clone()));
                 }
+                offset += r.len();
             }
         };
         for b in &flow.body {
@@ -594,35 +738,49 @@ impl BaseEditor {
                 }
             }
         }
-        heights
+        // (A stable sort: shapes of one height keep the document's order, which is Word's.)
+        out.sort_by_key(|(_, a)| a.relative_height);
+        out
     }
 
-    /// Reorder the floating picture at the caret (front, forward, backward, back).
+    /// The floating shapes selected (white handles): what 前面へ and the other three act on (K0142).
+    pub(crate) fn selected_floating_shapes(&self) -> Vec<FlowPos> {
+        if self.doc_state().is_some_and(|s| s.box_edit.is_some()) {
+            return Vec::new();
+        }
+        self.selected_flow_shapes().into_iter().filter(|&at| self.shape_at(at).is_some_and(|s| s.floating.is_some())).collect()
+    }
+
+    /// 前面へ・背面へ・1 つ前へ・1 つ後ろへ of the shapes selected (any kind, as on the sheet and the slide; it was the floating picture at the caret only: K0142). The stack is the
+    /// shapes' `relativeHeight`s, reordered by the shell's one rule (`shape_items::reorder`); a shape keeps its height when its place in the stack is the same.
     pub(crate) fn reorder_picture_zorder(&mut self, action: ZOrderAction, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
-        let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
-        let cur = anchor.relative_height;
-        let heights = self.document_floating_relative_heights();
-        let new_height = match action {
-            ZOrderAction::BringToFront => {
-                let max = heights.iter().copied().max().unwrap_or(cur);
-                max.saturating_add(1).max(cur + 1)
-            }
-            ZOrderAction::BringForward => {
-                let next = heights.iter().copied().filter(|&h| h > cur).min();
-                next.map_or(cur.saturating_add(1), |h| h.saturating_add(1))
-            }
-            ZOrderAction::SendBackward => {
-                let prev = heights.iter().copied().filter(|&h| h < cur).max();
-                prev.map_or(cur.saturating_sub(1), |h| h.saturating_sub(1))
-            }
-            ZOrderAction::SendToBack => {
-                let min = heights.iter().copied().min().unwrap_or(cur);
-                min.saturating_sub(1)
-            }
+        let selected = self.selected_floating_shapes();
+        if selected.is_empty() {
+            return;
+        }
+        let order = match action {
+            ZOrderAction::BringToFront => crate::shell::shape_items::Order::Front,
+            ZOrderAction::BringForward => crate::shell::shape_items::Order::Forward,
+            ZOrderAction::SendBackward => crate::shell::shape_items::Order::Backward,
+            ZOrderAction::SendToBack => crate::shell::shape_items::Order::Back,
         };
-        anchor.relative_height = new_height;
-        crate::document_values::FLOAT_PICTURES.run(self, vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        let stack = self.floating_stack();
+        let reordered = crate::shell::shape_items::reorder(stack, |(at, _)| selected.contains(at), order);
+        let picked: Vec<bool> = reordered.iter().map(|(at, _)| selected.contains(at)).collect();
+        let old: Vec<u32> = reordered.iter().map(|(_, a)| a.relative_height).collect();
+        let heights = restacked_heights(&old, &picked);
+        let commands: Vec<FlowCommand> = reordered
+            .into_iter()
+            .zip(heights)
+            .filter(|((_, anchor), h)| anchor.relative_height != *h)
+            .map(|((at, mut anchor), h)| {
+                anchor.relative_height = h;
+                FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }
+            })
+            .collect();
+        if !commands.is_empty() {
+            crate::document_values::FLOAT_PICTURES.run(self, commands, cx);
+        }
     }
 
     /// Collect all floating pictures in the document with their position, size and anchor.
@@ -811,11 +969,11 @@ impl BaseEditor {
         }, cx);
     }
     /// Outline (border) of the picture at the caret, if any.
-    pub(crate) fn picture_stroke_at_caret(&self)->Option<Stroke> {
+    pub fn picture_stroke_at_caret(&self)->Option<Stroke> {
         self.picture_look_at_caret().and_then(|l| l.stroke)
     }
     /// 明るさ・コントラスト: the picture's brightness (`bright`) or contrast changed by `delta` percent (±100).
-    pub(crate) fn adjust_picture_luminance(&mut self, bright: bool, delta: i32, cx: &mut Context<Self>) {
+    pub fn adjust_picture_luminance(&mut self, bright: bool, delta: i32, cx: &mut Context<Self>) {
         self.change_picture_look(|l| {
             let (b, c) = l.luminance.unwrap_or((0, 0));
             let step = delta * 1000;
@@ -886,12 +1044,36 @@ impl BaseEditor {
     pub(crate) fn apply_picture_transparency(&mut self, cx: &mut Context<Self>) {
         let Some(text) = self.doc_state().and_then(|s| s.picture_edit.as_ref()).map(|e| e.transparency.read(cx).value().to_string()) else { return };
         let Some(opacity) = ibis_doc_model::transparency::percent_of_text(&text).and_then(ibis_doc_model::transparency::opacity_of_percent) else { return };
-        self.set_picture_opacity(opacity, cx);
+        let normalized = opacity.filter(|&a| a < 100_000);
+        if self.picture_opacity_at_caret() == normalized {
+            return;
+        }
+        let at = self.picture_at_caret().map(|(at, ..)| at);
+        self.typed_step(&format!("picture-transparency|{at:?}"), |e| e.set_picture_opacity(normalized, cx));
     }
     /// `set_picture_opacity` from a preset (the Format menu's 6 steps): the picture panel's transparency field shows the new value (the panel is not left with the old one).
     pub fn set_picture_opacity_shown(&mut self, opacity: Option<i32>, window: &mut Window, cx: &mut Context<Self>) {
         self.set_picture_opacity(opacity, cx);
         self.show_picture_transparency(window, cx);
+    }
+    /// The transparency typed in the outline's row (percent): the outline colour's alpha from `ibis_doc_model::transparency`, as the other two screens' (GitHub issue #365 T5).
+    pub(crate) fn apply_picture_line_transparency(&mut self, cx: &mut Context<Self>) {
+        let Some(text) = self.doc_state().and_then(|s| s.picture_edit.as_ref()).map(|e| e.line_transparency.read(cx).value().to_string()) else { return };
+        let Some(alpha) = ibis_doc_model::transparency::alpha_of_text(&text) else { return };
+        if self.picture_stroke_at_caret().is_none_or(|s| s.color.alpha == alpha) {
+            return;
+        }
+        let at = self.picture_at_caret().map(|(at, ..)| at);
+        self.typed_step(&format!("picture-line-transparency|{at:?}"), |e| e.change_picture_look(|l| {
+            if let Some(s) = l.stroke.as_mut() {
+                s.color = s.color.with_alpha(alpha);
+            }
+        }, cx));
+    }
+    /// The picture panel's outline transparency input, when the picture has an outline (for the scenarios).
+    pub fn picture_line_transparency_input(&self) -> Option<Entity<InputState>> {
+        self.picture_stroke_at_caret()?;
+        self.doc_state().and_then(|s| s.picture_edit.as_ref()).map(|e| e.line_transparency.clone())
     }
     /// The picture panel's transparency input (for the scenarios).
     pub fn picture_transparency_input(&self) -> Option<Entity<InputState>> {
@@ -935,7 +1117,7 @@ impl BaseEditor {
         self.picture_look_at_caret().and_then(|l| l.soft_edge)
     }
     /// Set or change the border width (EMU) of the picture at the caret.
-    pub(crate) fn set_picture_border_width(&mut self, width: i64, cx: &mut Context<Self>) {
+    pub fn set_picture_border_width(&mut self, width: i64, cx: &mut Context<Self>) {
         self.change_picture_look(|l| {
             if let Some(s) = l.stroke.as_mut() {
                 s.width = width;
@@ -945,10 +1127,11 @@ impl BaseEditor {
         }, cx);
     }
     /// Set or change the border color of the picture at the caret.
-    pub(crate) fn set_picture_border_color(&mut self, color: Color, cx: &mut Context<Self>) {
+    pub fn set_picture_border_color(&mut self, color: Color, cx: &mut Context<Self>) {
         self.change_picture_look(|l| {
             if let Some(s) = l.stroke.as_mut() {
-                s.color = color;
+                // The colour is chosen, the transparency kept (as the other two screens' colour fields).
+                s.color = color.with_alpha(s.color.alpha);
             } else {
                 l.stroke = Some(Stroke::solid(color, Stroke::DEFAULT_WIDTH));
             }
@@ -966,7 +1149,7 @@ impl BaseEditor {
         }, cx);
     }
     /// Remove the border around the picture at the caret.
-    pub(crate) fn clear_picture_border(&mut self, cx: &mut Context<Self>) {
+    pub fn clear_picture_border(&mut self, cx: &mut Context<Self>) {
         self.change_picture_look(|l| l.stroke = None, cx);
     }
     /// Turn the picture a quarter (`turns` 1 clockwise, -1 anticlockwise).
@@ -1022,7 +1205,7 @@ impl BaseEditor {
     /// whole a side).
     pub(crate) fn apply_picture_crop(&mut self,cx:&mut Context<Self>) {
         let Some((fields,unit,source))=self.doc_state().and_then(|s|s.picture_edit.as_ref()).map(|e|(e.crop.clone(),e.crop_unit,e.crop_source)) else{return};
-        let value=|f:&Entity<InputState>,side:f64|f.read(cx).value().trim().parse::<f64>().ok().map(|v|unit.fraction(v,side)).filter(|v|v.is_finite()&&*v>=0.&&*v<1.).map(|v|(v*100_000.).round() as i32);
+        let value=|f:&Entity<InputState>,side:f64|crate::shell::chrome::half_width_number(f.read(cx).value().as_str()).parse::<f64>().ok().map(|v|unit.fraction(v,side)).filter(|v|v.is_finite()&&*v>=0.&&*v<1.).map(|v|(v*100_000.).round() as i32);
         let values=[value(&fields[0],source.1),value(&fields[1],source.1),value(&fields[2],source.0),value(&fields[3],source.0)];
         let [Some(top),Some(bottom),Some(left),Some(right)]=values else {
             if let Some(edit)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()) {edit.error=Some(crate::shell::i18n::text("fix.picture-panel.enter-crop-number-0-up").into());}
@@ -1033,28 +1216,38 @@ impl BaseEditor {
             cx.notify();return;
         }
         if let Some(edit)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()) {edit.error=None;}
-        self.change_picture_look(|l|l.crop=Crop {left,top,right,bottom},cx);
+        let next_crop = Crop {left,top,right,bottom};
+        if self.picture_look_at_caret().is_some_and(|l| l.crop == next_crop) {
+            return;
+        }
+        self.change_picture_look(|l|l.crop=next_crop,cx);
     }
-    pub(crate) fn toggle_picture_ratio(&mut self,cx:&mut Context<Self>) {
+    pub fn toggle_picture_ratio(&mut self,cx:&mut Context<Self>) {
         if let Some(edit)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()) {edit.keep_ratio=!edit.keep_ratio;if edit.keep_ratio{edit.ratio_size=edit.target.2;}}
         cx.notify();
     }
     pub(crate) fn apply_picture_edit(&mut self,window:&mut Window,cx:&mut Context<Self>) {
+        self.apply_picture_edit_live(None, window, cx);
+    }
+    fn apply_picture_edit_live(&mut self, edited: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
         let Some(edit)=self.doc_state().and_then(|s|s.picture_edit.as_ref()) else{return};
         let values=edit.fields.clone().map(|f|f.read(cx).value().trim().to_string());
         let target=edit.target;
         let ratio=edit.ratio_size;
         let changed=[values[0]!=edit.initial[0],values[1]!=edit.initial[1]];
-        let parsed=values.clone().map(|v|v.parse::<f64>().ok().filter(|v|v.is_finite() && *v>=0.01 && *v<=1584.));
-        let mut size=match parsed { [Some(w),Some(h)]=>Some(EmuSize::new((w*12700.).round() as i64,(h*12700.).round() as i64)),_=>None };
+        let mut size=match values.clone().map(|v|picture_size_of_text(&v)) { [Some(w),Some(h)]=>Some(EmuSize::new(w,h)),_=>None };
         if edit.keep_ratio && changed.iter().any(|v|*v) {
             size=size.and_then(|mut size|{
                 if ratio.width<=0 || ratio.height<=0 {return None;}
-                match changed {
-                    [true,false]=>size.height=(size.width as f64*ratio.height as f64/ratio.width as f64).round() as i64,
-                    [false,true]=>size.width=(size.height as f64*ratio.width as f64/ratio.height as f64).round() as i64,
-                    [true,true]=>if (size.width as f64/size.height as f64-ratio.width as f64/ratio.height as f64).abs()>0.0001 {return None;},
-                    _=>{}
+                match edited {
+                    Some(0) => size.height=(size.width as f64*ratio.height as f64/ratio.width as f64).round() as i64,
+                    Some(1) => size.width=(size.height as f64*ratio.width as f64/ratio.height as f64).round() as i64,
+                    _ => match changed {
+                        [true,false]=>size.height=(size.width as f64*ratio.height as f64/ratio.width as f64).round() as i64,
+                        [false,true]=>size.width=(size.height as f64*ratio.width as f64/ratio.height as f64).round() as i64,
+                        [true,true]=>if (size.width as f64/size.height as f64-ratio.width as f64/ratio.height as f64).abs()>0.0001 {return None;},
+                        _=>{}
+                    },
                 }
                 Some(size)
             });
@@ -1065,21 +1258,29 @@ impl BaseEditor {
             cx.notify();return;
         }
         let size=size.unwrap();
-        if !changed.iter().any(|v|*v) {
-            self.apply_picture_alt_text(cx);
-            self.focus_handle.focus(window,cx);
+        if !changed.iter().any(|v|*v) || size == target.2 {
+            if edited.is_none() {
+                self.apply_picture_alt_text(cx);
+                self.focus_handle.focus(window,cx);
+            }
             return;
         }
         if crate::document_values::RESIZE_PICTURE.run(self, vec![FlowCommand::SetPictureSize {at:target.0,size}],cx) {
-            let values=[format!("{:.2}",size.width as f64/12700.),format!("{:.2}",size.height as f64/12700.)];
+            let formatted=[format!("{:.2}",size.width as f64/12700.),format!("{:.2}",size.height as f64/12700.)];
             if let Some(edit)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()) {
-                edit.target=(target.0,target.1,size);edit.initial=values.clone();edit.error=None;
+                edit.target=(target.0,target.1,size);edit.initial=formatted.clone();edit.error=None;
                 let fields=edit.fields.clone();
-                for (field,value) in fields.into_iter().zip(values) {field.update(cx,|i,cx|i.set_value(value,window,cx));}
+                for (i,(field,value)) in fields.into_iter().zip(formatted).enumerate() {
+                    if edited != Some(i) {
+                        field.update(cx,|f,cx|f.set_value(value,window,cx));
+                    }
+                }
             }
-            self.apply_picture_alt_text(cx);
-            self.apply_picture_name(cx);
-            self.focus_handle.focus(window,cx);
+            if edited.is_none() {
+                self.apply_picture_alt_text(cx);
+                self.apply_picture_name(cx);
+                self.focus_handle.focus(window,cx);
+            }
         }
         cx.notify();
     }
@@ -1099,9 +1300,138 @@ impl BaseEditor {
             }
         }
     }
-    pub(crate) fn open_picture_alt_text(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
+    /// The picture's pane follows the document (implimentationRule, the panel's fields and the document): after Undo, Redo or a change made
+    /// elsewhere (the link's MCP tools), a field that does not have the focus shows the picture's value again (K0180 R8). Run at every
+    /// drawing of the sidebar.
+    pub(crate) fn picture_pane_sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(edit) = self.doc_state().and_then(|s| s.picture_edit.as_ref()) else { return };
+        let Some((at, _, size)) = self.picture_at_caret() else { return };
+        if at != edit.target.0 {
+            return;
+        }
+        self.picture_frame_sync(at, window, cx);
+        let Some(edit) = self.doc_state().and_then(|s| s.picture_edit.as_ref()) else { return };
+        let look = self.picture_look_at_caret().unwrap_or_default();
+        let now = (size, look.effects.opacity, look.stroke.as_ref().map(|s| s.color.alpha), look.crop);
+        let moved = edit.synced != Some(now);
+        let focused = |input: &Entity<InputState>, window: &Window, cx: &App| !moved && input.read(cx).focus_handle(cx).is_focused(window);
+        let (fields, crop, crop_unit, crop_source, transparency, line_transparency) = (edit.fields.clone(), edit.crop.clone(), edit.crop_unit, edit.crop_source, edit.transparency.clone(), edit.line_transparency.clone());
+        let mut changes: Vec<(Entity<InputState>, String)> = Vec::new();
+        let percent = ibis_doc_model::transparency::percent_of_opacity(look.effects.opacity);
+        if ibis_doc_model::transparency::percent_of_text(transparency.read(cx).value().trim()).map(|p| p.round() as i64) != Some(percent as i64) {
+            changes.push((transparency.clone(), percent.to_string()));
+        }
+        if let Some(stroke) = &look.stroke {
+            let text = ibis_doc_model::transparency::text_of_alpha(stroke.color.alpha);
+            if ibis_doc_model::transparency::alpha_of_text(line_transparency.read(cx).value().trim()) != Some(stroke.color.alpha) {
+                changes.push((line_transparency.clone(), text));
+            }
+        }
+        let mut sizes = [None, None];
+        for (i, emu) in [size.width, size.height].into_iter().enumerate() {
+            let typed = picture_size_of_text(fields[i].read(cx).value().trim());
+            if typed != Some(emu) {
+                let text = format!("{:.2}", emu as f64 / 12_700.);
+                changes.push((fields[i].clone(), text.clone()));
+                sizes[i] = Some(text);
+            }
+        }
+        let crop_texts = Self::crop_field_texts(crop_unit, crop_source, look.crop);
+        for (i, field) in crop.iter().enumerate() {
+            let cur = field.read(cx).value().to_string();
+            if cur != crop_texts[i] && !crate::shell::chrome::same_numeric_text(&cur, &crop_texts[i]) {
+                changes.push((field.clone(), crop_texts[i].clone()));
+            }
+        }
+        let changes: Vec<_> = changes.into_iter().filter(|(input, _)| !focused(input, window, cx)).collect();
+        if let Some(edit) = self.doc_state_mut().and_then(|s| s.picture_edit.as_mut()) {
+            edit.synced = Some(now);
+        }
+        if changes.is_empty() {
+            return;
+        }
+        for (input, text) in &changes {
+            input.update(cx, |i, cx| i.set_value(text.clone(), window, cx));
+        }
+        if let Some(edit) = self.doc_state_mut().and_then(|s| s.picture_edit.as_mut()) {
+            for (i, text) in sizes.into_iter().enumerate() {
+                if let Some(text) = text {
+                    edit.initial[i] = text;
+                }
+            }
+            edit.target.2 = size;
+        }
+    }
+    /// The 図形 tab's size of a selection of the picture and shapes follows the selection and the document (K0180 T9, T10): shapes added to or taken
+    /// from the selection make the fields again; after Undo or a change elsewhere a field without the focus shows the shared value again.
+    fn picture_frame_sync(&mut self, picture: FlowPos, window: &mut Window, cx: &mut Context<Self>) {
+        let mut targets = vec![picture];
+        targets.extend(self.selected_flow_shapes().into_iter().filter(|&at| at != picture));
+        let Some(edit) = self.doc_state().and_then(|s| s.picture_edit.as_ref()) else { return };
+        let current = edit.frame.as_ref().map(|f| f.targets.clone());
+        if targets.len() < 2 || current.as_ref() != Some(&targets) {
+            let mut subscriptions = Vec::new();
+            let frame = if targets.len() < 2 { None } else { self.picture_frame_fields(picture, window, cx, &mut subscriptions) };
+            if let Some(edit) = self.doc_state_mut().and_then(|s| s.picture_edit.as_mut()) {
+                if edit.frame.is_some() || frame.is_some() {
+                    edit.frame = frame;
+                    edit._subscriptions.extend(subscriptions);
+                }
+            }
+            return;
+        }
+        let Some(frame) = edit.frame.as_ref() else { return };
+        let sizes: Vec<EmuSize> = targets.iter().filter_map(|&at| self.object_size_at(at)).collect();
+        let mut changes = Vec::new();
+        for (i, field) in frame.fields.iter().enumerate() {
+            let now = frame_number(i, &sizes);
+            let typed = field.read(cx).value().trim().to_string();
+            // The field still means what the objects have (its own text, or the same number typed): nothing to show again.
+            let same = match (frame.numbers[i].resolve(&typed), now.resolve(now.text())) {
+                (Typed::Value(a), Typed::Value(b)) => a == b,
+                (Typed::Untouched, Typed::Untouched) => true,
+                _ => false,
+            };
+            if !same && !field.read(cx).focus_handle(cx).is_focused(window) {
+                changes.push((i, field.clone(), now));
+            }
+        }
+        for (i, field, now) in changes {
+            field.update(cx, |f, cx| f.set_value(now.text().to_string(), window, cx));
+            if let Some(frame) = self.doc_state_mut().and_then(|s| s.picture_edit.as_mut()).and_then(|e| e.frame.as_mut()) {
+                frame.numbers[i] = now;
+            }
+        }
+    }
+    /// The picture's pane is open (its inputs are kept).
+    pub fn picture_pane_open(&self) -> bool {
+        self.doc_state().is_some_and(|d| d.picture_edit.is_some())
+    }
+    /// An input of the picture's pane by name (`width`, `height`, `transparency`, `line-transparency`, and the 図形 tab's `frame-width`, `frame-height` of a selection of the picture and shapes), for the scenarios and the sync with changes made elsewhere.
+    pub fn picture_pane_input(&self, name: &str) -> Option<Entity<InputState>> {
+        let edit = self.doc_state()?.picture_edit.as_ref()?;
+        Some(match name {
+            "width" => edit.fields[0].clone(),
+            "height" => edit.fields[1].clone(),
+            "transparency" => edit.transparency.clone(),
+            "line-transparency" => edit.line_transparency.clone(),
+            "crop-top" => edit.crop[0].clone(),
+            "crop-bottom" => edit.crop[1].clone(),
+            "crop-left" => edit.crop[2].clone(),
+            "crop-right" => edit.crop[3].clone(),
+            "frame-width" => edit.frame.as_ref()?.fields[0].clone(),
+            "frame-height" => edit.frame.as_ref()?.fields[1].clone(),
+            _ => return None,
+        })
+    }
+    /// 画像のサイズ… (the Format menu and the toolbar's button): the shared pane on its 画像 tab (K0180).
+    pub fn open_picture_size(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.shape_pane_picture_tab = true;
         self.open_picture_edit(window, cx);
+    }
+    pub fn open_picture_alt_text(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
+        self.open_picture_size(window, cx);
         if let Some(state) = self.doc_state().and_then(|s| s.picture_edit.as_ref()) {
             state.alt_desc.update(cx, |f, cx| f.focus(window, cx));
         }
@@ -1156,11 +1486,74 @@ impl BaseEditor {
 
     #[inline(never)]
     fn render_picture_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
-        let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
+        use crate::shell::shape_format_pane as pane;
+        // K0180: the shared 図形の書式 pane with the 図形／画像 tabs. 画像 has every input of the picture; 図形 the frame (size, outline).
+        let mut body = v_flex().gap_2();
         body = self.picture_panel_size_section(body, cx)?;
         body = self.picture_panel_color_section(body, cx);
         body = self.picture_panel_effects_section(body, cx)?;
-        Some(SidebarPanel { title: crate::shell::i18n::text("docx.picture-panel.picture-size"), body: body.into_any_element() })
+        let frame = self.picture_panel_frame_rows(cx)?;
+        let edit = self.doc_state()?.picture_edit.as_ref()?;
+        // K0180 T9: with shapes selected too, 図形 has the size they share (`FrameFields`); 画像 keeps the picture's own.
+        let size = edit.frame.as_ref().map_or_else(|| edit.fields.clone(), |f| f.fields.clone());
+        let multi = edit.frame.is_some();
+        let fields = pane::ShapeFormatFields {
+            unit: pane::SizeUnit::Point,
+            width: size[0].clone(),
+            height: size[1].clone(),
+            rotation: None,
+            rotation_enabled: true,
+            left: None,
+            top: None,
+            fill: None,
+            line: None,
+            line_width: None,
+            font_size: None,
+            text_color: None,
+            fill_transparency: None,
+            line_transparency: None,
+            picture_transparency: None,
+        };
+        let hooks = if multi {
+            pane::ShapeFormatHooks { set_tab: |_, _| {}, dash_ui: |_| None, apply: |e, w, cx| e.apply_picture_frame_edit(w, cx) }
+        } else {
+            pane::ShapeFormatHooks { set_tab: |_, _| {}, dash_ui: |_| None, apply: |e, w, cx| e.apply_picture_edit(w, cx) }
+        };
+        let spec = pane::ShapeFormatSpec {
+            id: "docx",
+            plain_title_key: "shape.effects.panel-title",
+            tab: 0,
+            fields,
+            hooks,
+            dash: None,
+            effects: None,
+            lead: Vec::new(),
+            after_place: Vec::new(),
+            after_line: Vec::new(),
+            tail: frame,
+            picture: Some(pane::PictureTab { shown: self.shape_pane_picture_tab, body: body.into_any_element() }),
+        };
+        Some(pane::shape_format_panel(spec, cx))
+    }
+
+    /// The picture's frame on the 図形 tab (K0180): its outline (none or a width) and the outline's transparency.
+    #[inline(never)]
+    fn picture_panel_frame_rows(&mut self, cx: &mut Context<Self>) -> Option<Vec<AnyElement>> {
+        let line_transparency_input = self.doc_state()?.picture_edit.as_ref()?.line_transparency.clone();
+        let stroke_now = self.picture_stroke_at_caret();
+        let mut rows = vec![
+            crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("docx.picture.border.label"))
+                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-none",crate::shell::i18n::text("pptx.chrome.no-border"),stroke_now.is_none()).on_click(cx.listener(|this, _, _, cx| this.clear_picture_border(cx))))
+                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w1","1 pt",stroke_now.as_ref().is_some_and(|s| s.width == 12_700)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(12_700, cx))))
+                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w2","1.5 pt",stroke_now.as_ref().is_some_and(|s| s.width == 19_050)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(19_050, cx))))
+                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w3","3 pt",stroke_now.as_ref().is_some_and(|s| s.width == 38_100)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(38_100, cx))))
+                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w6","6 pt",stroke_now.as_ref().is_some_and(|s| s.width == 76_200)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(76_200, cx))))
+                .into_any_element(),
+        ];
+        if stroke_now.is_some() {
+            rows.push(crate::shell::shape_format_pane::transparency_row("shape.line-transparency", &line_transparency_input, "docx-picture-line-transparency".into(), |e, _, cx| e.apply_picture_line_transparency(cx), cx).into_any_element());
+        }
+        Some(rows)
     }
 
     #[inline(never)]
@@ -1175,9 +1568,7 @@ impl BaseEditor {
         let geom_preset = self.picture_geometry_preset_at_caret();
         let field_cx = &*cx;
         type Step = fn(&mut BaseEditor, f32, &mut Window, &mut Context<BaseEditor>);
-        let spin_row = |label: &'static str, field: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec, on_step: Step| h_flex().gap_2()
-            .child(div().w(px(80.)).text_sm().child(crate::shell::i18n::text(label)))
-            .child(crate::shell::chrome::text_field(field).full_width().unit(if id.starts_with("picture-crop"){crop_unit.abbreviation()}else{"pt"},px(if id.starts_with("picture-crop"){32.}else{22.})).spinner(id, spec, field_cx, on_step));
+        let spin_row = |label: &'static str, field: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec, on_step: Step| crate::shell::chrome::text_field_row(crate::shell::i18n::text(label), crate::shell::chrome::text_field(field).full_width().unit(if id.starts_with("picture-crop"){crop_unit.abbreviation()}else{"pt"},px(if id.starts_with("picture-crop"){32.}else{22.})).spinner(id, spec, field_cx, on_step));
         // Size (pt): Enter applies it, so does ▲▼. Crop (%): applied by its button only, ▲▼ only change the number.
         let size_spec = crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(1.0, 1584.0);
         let crop_spec = crate::shell::chrome::SpinnerSpec::new(crop_unit.step() as f32, 6).min(0.0);
@@ -1236,8 +1627,7 @@ impl BaseEditor {
                 .child(crate::shell::chrome::action_button("pic-contrast-up").small().label(crate::shell::i18n::text("docx.picture-panel.contrast-plus-10-percent")).on_click(cx.listener(|this, _, _, cx| this.adjust_picture_luminance(false, 10, cx)))))
             .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture-panel.color-recolor")))
             .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pic-recolor-none",duotone_now.is_none() && bilevel_now.is_none() && lum_now != Some((70_000, -70_000)),false,crate::shell::i18n::text("docx.picture-panel.no-recolor"),cx.listener(|this, _, _, cx| this.recolor_picture(None, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-gray",duotone_now == Some((Rgb(0x000000), Rgb(0xFFFFFF))),false,crate::shell::i18n::text("pptx.print-panel.grayscale"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Grayscale), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-sepia",duotone_now == Some((Rgb(0x3F2300), Rgb(0xFFF3D6))),false,crate::shell::i18n::text("docx.picture-panel.sepia"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Sepia), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-washout",lum_now == Some((70_000, -70_000)),false,crate::shell::i18n::text("docx.picture-panel.washout"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Washout), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-bw50",bilevel_now == Some(50_000),false,crate::shell::i18n::text("docx.picture-panel.black-and-white"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::BlackAndWhite50), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-blue",duotone_now == Some((Rgb(0x002060), Rgb(0xD9E1F2))),false,crate::shell::i18n::text("_docx.blue"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Blue), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-green",duotone_now == Some((Rgb(0x004010), Rgb(0xE2EFDA))),false,crate::shell::i18n::text("_docx.green"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Green), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-red",duotone_now == Some((Rgb(0x600000), Rgb(0xFCE4D6))),false,crate::shell::i18n::text("_docx.red"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Red), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-orange",duotone_now == Some((Rgb(0x803000), Rgb(0xFFE6CC))),false,crate::shell::i18n::text("_docx.orange"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Orange), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-purple",duotone_now == Some((Rgb(0x400060), Rgb(0xF2E6FF))),false,crate::shell::i18n::text("docx.picture-panel.purple"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Purple), cx)))).into_any_element()]))
-            .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture-panel.saturation")))
-            .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
+            .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("docx.picture-panel.saturation"))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-sat-0","0%",saturation_now == Some(0)).on_click(cx.listener(|this, _, _, cx| this.set_picture_saturation(Some(0), cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-sat-50","50%",saturation_now == Some(50_000)).on_click(cx.listener(|this, _, _, cx| this.set_picture_saturation(Some(50_000), cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-sat-100","100%",saturation_now.is_none() || saturation_now == Some(100_000)).on_click(cx.listener(|this, _, _, cx| this.set_picture_saturation(None, cx))))
@@ -1252,25 +1642,16 @@ impl BaseEditor {
         let alt_desc = edit.alt_desc.clone();
         let decorative = edit.decorative;
         let transparency_input = edit.transparency.clone();
-        let stroke_now = self.picture_stroke_at_caret();
         let soft_edge_now = self.picture_soft_edge_at_caret();
-        let row = |label: &'static str, field: &Entity<InputState>| h_flex().gap_2().child(div().w(px(80.)).text_sm().child(crate::shell::i18n::text(label))).child(crate::shell::chrome::text_field(field).full_width());
+        let row = |label: &'static str, field: &Entity<InputState>| crate::shell::chrome::text_field_row(crate::shell::i18n::text(label), crate::shell::chrome::text_field(field).full_width());
         let mut body = body
             .child(crate::shell::shape_format_pane::transparency_row("shape.picture-transparency", &transparency_input, "docx-picture-transparency".into(), |e, _, cx| e.apply_picture_transparency(cx), cx))
-            .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture-panel.soft-edge")))
-            .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
+            .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("docx.picture-panel.soft-edge"))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-0",crate::shell::i18n::text("pptx.chrome.no-border"),soft_edge_now.is_none()).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(None, cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-1","1 pt",soft_edge_now == Some(12_700)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(12_700), cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-2","2.5 pt",soft_edge_now == Some(31_750)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(31_750), cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-5","5 pt",soft_edge_now == Some(63_500)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(63_500), cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-10","10 pt",soft_edge_now == Some(127_000)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(127_000), cx)))))
-            .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture.border.label")))
-            .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
-                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-none",crate::shell::i18n::text("pptx.chrome.no-border"),stroke_now.is_none()).on_click(cx.listener(|this, _, _, cx| this.clear_picture_border(cx))))
-                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w1","1 pt",stroke_now.as_ref().is_some_and(|s| s.width == 12_700)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(12_700, cx))))
-                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w2","1.5 pt",stroke_now.as_ref().is_some_and(|s| s.width == 19_050)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(19_050, cx))))
-                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w3","3 pt",stroke_now.as_ref().is_some_and(|s| s.width == 38_100)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(38_100, cx))))
-                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w6","6 pt",stroke_now.as_ref().is_some_and(|s| s.width == 76_200)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(76_200, cx)))))
             .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture.alt-text")))
             .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("picture-decorative",crate::shell::i18n::text("docx.picture.decorative"),decorative,false,cx.listener(|this, _, _, cx| this.toggle_picture_decorative(cx)))]));
         if decorative {
@@ -1537,4 +1918,67 @@ pub(crate) struct SelectionObjectInfo {
     pub(crate) name: String,
     pub(crate) icon: &'static str,
     pub(crate) anchor: Option<ibis_doc_model::FloatingAnchor>,
+}
+
+/// The `relativeHeight`s of a stack put in a new order (back to front), `old` each shape's height and `picked` whether it moved (the selected ones): the others keep theirs and the
+/// moved ones take heights between their new neighbours, so only they change, as Word changes only the shape it restacks; when there is no room between two heights, the whole stack
+/// is numbered again from its lowest height.
+pub(crate) fn restacked_heights(old: &[u32], picked: &[bool]) -> Vec<u32> {
+    let mut out: Vec<u32> = old.to_vec();
+    let mut i = 0;
+    let mut fits = true;
+    while i < old.len() {
+        if !picked[i] {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < old.len() && picked[i] {
+            i += 1;
+        }
+        let k = (i - start) as u64;
+        let lo = (start > 0).then(|| old[start - 1] as u64);
+        let hi = (i < old.len()).then(|| old[i] as u64);
+        let first = match (lo, hi) {
+            (None, None) => old[start] as u64,
+            (Some(lo), None) => lo + 1,
+            (None, Some(hi)) if hi >= k => hi - k,
+            (Some(lo), Some(hi)) if hi > lo + k => lo + 1,
+            _ => {
+                fits = false;
+                break;
+            }
+        };
+        if first + k > u32::MAX as u64 {
+            fits = false;
+            break;
+        }
+        for (n, j) in (start..i).enumerate() {
+            out[j] = (first + n as u64) as u32;
+        }
+    }
+    if fits {
+        return out;
+    }
+    let base = old.iter().copied().min().unwrap_or(0);
+    (0..old.len()).map(|n| base.saturating_add(n as u32)).collect()
+}
+
+#[cfg(test)]
+mod restack_tests {
+    use super::restacked_heights;
+
+    #[test]
+    fn only_the_moved_shapes_change() {
+        // Front: A (2) over B (5) and C (5).
+        assert_eq!(restacked_heights(&[5, 5, 2], &[false, false, true]), vec![5, 5, 6]);
+        // Back: C (9) under A (3) and B (4).
+        assert_eq!(restacked_heights(&[9, 3, 4], &[true, false, false]), vec![2, 3, 4]);
+        // Forward: A (1) between B (3) and C (8).
+        assert_eq!(restacked_heights(&[3, 1, 8], &[false, true, false]), vec![3, 4, 8]);
+        // No room between 3 and 4: the stack is numbered again.
+        assert_eq!(restacked_heights(&[3, 1, 4], &[false, true, false]), vec![1, 2, 3]);
+        // Back with 0 below: numbered again.
+        assert_eq!(restacked_heights(&[7, 0, 1], &[true, false, false]), vec![0, 1, 2]);
+    }
 }

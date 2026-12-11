@@ -29,7 +29,9 @@ const ALLOWED: &[(&str, &[&str])] = &[
     ("ibis-office-xlsx", &["ibis-office-base", "ibis-office-render", "ibis-office-shell", "ibis-office-macros"]),
     // The PDF viewer's screen (#235): on the shell, and it reuses the document screen's menus and toolbar (`viewer_menu_items`, `viewer_toolbar_*`
     // of ibis-office-docx), so it is the one format that names another (a sideways dependency; the menus would move to the shell to remove it).
-    ("ibis-office-pdf", &["ibis-office-base", "ibis-office-shell", "ibis-office-docx"]),
+    // `ibis-office-render` (#362: the glyphs of a stand-in font are drawn with a part of the render crate; `cjk_fallback.rs`, `editor.rs`): a dependency downwards, as the docx, pptx and xlsx
+    // crates have it too (the user allowed it on 2026-12-11).
+    ("ibis-office-pdf", &["ibis-office-base", "ibis-office-render", "ibis-office-shell", "ibis-office-docx"]),
     ("ibis-office-app", &["ibis-office-base", "ibis-office-render", "ibis-office-shell", "ibis-office-docx", "ibis-office-pptx", "ibis-office-xlsx", "ibis-office-pdf", "ibis-office-vsdx", "ibis-office-updater", "ibis-office-macros"]),
     // The attribute macro `#[editor_ext]`: built for the compiler, it depends on no crate of ibisOffice.
     ("ibis-office-macros", &[]),

@@ -64,6 +64,9 @@ pub struct AnchoredDropdown {
     pub rows: Vec<AnyElement>,
     pub scroll: ScrollHandle,
     pub measured: Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
+    /// Called for a press outside the list, anywhere in the window (the menu bar, the toolbar, the status bar too: GitHub issue #284, Excel closes the list there).
+    /// The press is not stopped: it goes on to what is under it.
+    pub on_outside: Option<Rc<dyn Fn(&MouseDownEvent, &mut Window, &mut App)>>,
 }
 impl RenderOnce for AnchoredDropdown {
     fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
@@ -99,6 +102,10 @@ impl RenderOnce for AnchoredDropdown {
                 .child(list("validation-choices-list", &scroll).children(self.rows))
                 .child(always_visible_scrollbar_overlay("validation-choices-scrollbar", scroll, None)))
             .child(canvas(|_,_,_|(),move |b,_,_,_|self.measured.set(Some(b))).absolute().inset_0());
+        let content = match self.on_outside {
+            Some(outside) => content.on_mouse_down_out(move |event, window, cx| outside(event, window, cx)),
+            None => content,
+        };
         // Explicitly choose the edge of the whole trigger rectangle; switching a point anchor
         // would align an upward popup to the trigger's bottom instead of its top.
         deferred(anchored().position(position).snap_to_window().child(content)).with_priority(2)

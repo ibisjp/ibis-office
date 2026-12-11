@@ -686,6 +686,8 @@ file.print-failed	Tidak dapat mencetak: {error}
 file.print-exit	Tidak dapat mencetak dengan Pratinjau (kode keluar {status})
 file.pick-failed	Tidak dapat memilih berkas: {error}
 file.opening	Membuka {name}…
+file.saving-progress	Menyimpan {name}…
+file.exporting-progress	Mengekspor {name}…
 file.open-failed	Tidak dapat membuka {name}: {error}
 file.read-crashed	Isi berkas ini tidak dapat dibaca (galat internal)
 align.left	Rata Kiri
@@ -820,6 +822,10 @@ autocorrect.auto-lists	Ubah paragraf yang diawali * atau 1. menjadi daftar
 autocorrect.auto-borders	Ubah paragraf berisi --- atau === menjadi garis batas dengan Enter
 _shell.hide-notes-pane	Sembunyikan Catatan
 _shell.show-notes-pane	Tampilkan Catatan
+_shell.hide-thumbnails-pane	Sembunyikan Gambar Mini
+_shell.show-thumbnails-pane	Tampilkan Gambar Mini
+_shell.hide-navigation-pane	Sembunyikan Panel Navigasi
+_shell.show-navigation-pane	Tampilkan Panel Navigasi
 shell.linux-desktop.ask	Tambahkan ibisOffice ke daftar aplikasi Anda?
 shell.linux-desktop.ask.detail	Setelah itu Anda dapat memulainya dari daftar aplikasi, dan muncul di "Buka dengan Aplikasi Lain" untuk dokumen, buku kerja, dan presentasi (.docx, .xlsx, .pptx dan lainnya). Tanpa ini, dok mungkin tidak menampilkan ikon untuk ibisOffice. Hanya folder beranda Anda yang diubah, dan Anda dapat melakukannya nanti dari Bantuan > Tambahkan ke Daftar Aplikasi.
 shell.linux-desktop.yes	Tambahkan
@@ -835,8 +841,8 @@ grammar.missing-space	Spasi hilang
 grammar.multiple-spaces	Spasi ganda
 grammar.capitalization	Huruf kapital
 editor.csv.loading-first	Memuat CSV... (100.000 baris dimuat)
-editor.csv.loaded	CSV dimuat ({rows} baris)
-editor.csv.loading	Memuat CSV... ({rows} baris dimuat)
+editor.csv.loaded#other	CSV dimuat ({rows} baris)
+editor.csv.loading#other	Memuat CSV... ({rows} baris dimuat)
 shell.embed.download	Unduh
 shell.embed.close	Tutup
 settings.view.scrollbars-always	Selalu tampilkan bilah gulir
@@ -1171,6 +1177,9 @@ shell.infobar.cmyk.choose-short	Pilih
 shell.infobar.cmyk.source	Buka Halaman Unduhan
 shell.infobar.cmyk.later	Nanti
 shell.infobar.cmyk.simple	Lanjutkan dengan Konversi Sederhana
+shell.infobar.cjk-font.title	Font
+shell.infobar.cjk-font.message	PDF ini menggunakan font Jepang, Tiongkok, atau Korea yang tidak disematkan, dan PC ini tidak memiliki satu pun. Unduh font untuk menampilkan teks.
+shell.infobar.cjk-font.download	Unduh Font
 shell.cmyk.profile.title	Profil CMYK
 shell.cmyk.profile.simple	Konversi sederhana (tanpa profil)
 shell.cmyk.profile.choose-file	Pilih Berkas…
@@ -1285,7 +1294,7 @@ shell.web-pdf.making	Membuat PDF…
 shell.web-pdf.exported	Diekspor ke PDF
 shell.web-pdf.print-opened	PDF dibuka di tab baru. Cetaklah dari browser
 shell.web-pdf.pictures-skipped	Di versi browser, pengaturan cetak untuk warna, bingkai, selebaran, catatan, dan garis besar tidak berlaku pada PDF. Halaman dibuat apa adanya
-shell.web-pdf.missing-glyphs	Data font tidak dapat diambil, sehingga {count} karakter tidak ada di PDF
+shell.web-pdf.missing-glyphs#other	Data font tidak dapat diambil, sehingga {count} karakter tidak ada di PDF
 shell.host.export-not-allowed	Ekspor dalam format ini dimatikan.
 shell.host.local-save-refused	File tidak disimpan di komputer ini.
 shell.infobar.signature.title	Tanda Tangan Digital
@@ -1352,9 +1361,9 @@ shell.signature.report.pdf-signer	  Penandatangan (nama yang tertulis di kolom t
 shell.signature.report.pdf-reason	  Alasan: {reason}
 shell.signature.report.pdf-format	  Format tanda tangan: {name}
 shell.signature.report.pdf-notice	Hanya struktur yang dibandingkan: apakah rentang byte yang dicakup tanda tangan sesuai dengan berkas dan apakah berkas ditambahi setelah ditandatangani. Nilai tanda tangan (tanda tangan sertifikat), kepercayaan dan pencabutan sertifikat, serta stempel waktu tidak diperiksa, jadi ini bukan penilaian bahwa tanda tangan itu sah.
-shell.signature.report.xps-count	Berkas ini memiliki {count} tanda tangan digital. Nilai dan digest-nya tidak dibandingkan.
+shell.signature.report.xps-count#other	Berkas ini memiliki {count} tanda tangan digital. Nilai dan digest-nya tidak dibandingkan.
 shell.signature.result.pdf-whole	rentang yang ditandatangani mencakup seluruh berkas
-shell.signature.result.pdf-later	berkas ditambahi setelah ditandatangani (revisi {revision}, {count} objek berubah)
+shell.signature.result.pdf-later#other	berkas ditambahi setelah ditandatangani (revisi {revision}, {count} objek berubah)
 shell.signature.result.pdf-invalid	rentang yang ditandatangani rusak atau tidak sesuai dengan berkas
 shell.signature.report.ofd-algorithms	  Algoritme: tanda tangan {sig}, digest {check}
 toolbar.scene.doc.none	Tidak ada
@@ -1407,7 +1416,7 @@ review.accessibility-check	Periksa Aksesibilitas…
 review.compatibility-check	Periksa Kompatibilitas…
 review.pii-check	Periksa Informasi Pribadi yang Tertinggal…
 pii.clean	Tidak ditemukan informasi pribadi yang tertinggal (slide atau lembar tersembunyi, catatan, komentar, angka yang mirip Nomor Individu atau ID pasien).
-pii.found	{count} tempat perlu diperiksa.
+pii.found#other	{count} tempat perlu diperiksa.
 pii.more	{count} lainnya
 insert.medical-image	Gambar Medis (DICOM)…
 dicom.insert.title	Anonimkan dan Sisipkan Gambar Medis (DICOM)
@@ -1416,10 +1425,7 @@ dicom.insert.no-image	Tidak ada gambar yang dapat diambil dari berkas DICOM ini.
 dicom.insert.read-failed	Berkas tidak dapat dibaca: {error}
 dicom.insert.burned-in	Gambar ini ditandai (BurnedInAnnotation) memiliki nama, ID, atau tanggal pasien yang tertanam di pikselnya. Seret di atas bagian gambar di sebelah kiri untuk menghitamkannya sebelum disisipkan.
 dicom.insert.hint	Seret di atas gambar untuk menambahkan area yang akan dihitamkan. Seret area untuk memindahkannya.
-dicom.insert.ranges	Area yang akan dihitamkan
-dicom.insert.none	Belum ada area.
-dicom.insert.range-label	Area {no}   kiri {x}   atas {y}   {width} × {height}
-dicom.rect.delete	Hapus
+dicom.insert.hint-select	{key}+klik menambahkan area ke pilihan atau menghapusnya dari pilihan. Klik kanan untuk menghapus area yang dipilih.
 dicom.insert.strip-dates	Hapus tanggal (tanggal studi, seri, akuisisi, dan konten)
 dicom.insert.extra-tags	Tag tambahan untuk dihapus
 dicom.tags.open	Pilih tag...
@@ -1438,7 +1444,7 @@ dicom.tags.category.institution	Institusi
 dicom.tags.category.date	Tanggal
 dicom.tags.category.device	Perangkat
 dicom.tags.category.other	Lainnya
-dicom.insert.size	Ukuran gambar: {width} × {height} piksel
+dicom.insert.size#other	Ukuran gambar: {width} × {height} piksel
 dicom.insert.note	Untuk presentasi konferensi, laporan kasus, dan materi penelitian. Tidak untuk diagnosis. Area yang dihitamkan hilang dari piksel; piksel asli tidak disimpan dalam dokumen.
 dicom.insert.apply	Sisipkan
 dicom.insert.inserted	Gambar medis yang dianonimkan disisipkan ({count} area dihitamkan).
@@ -1484,7 +1490,7 @@ app.hide	Sembunyikan ibisOffice
 file.copy-download	Simpan Salinan (Unduh)
 shell.action.close	Tutup
 pii.remove	Hapus…
-pii.remove.what	Yang akan dihapus: {slides} slide tersembunyi, {sheets} lembar tersembunyi, {notes} catatan, {comments} komentar.
+pii.remove.what	Yang akan dihapus: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Semuanya dihapus dari dokumen. Anda dapat membatalkannya. Lanjutkan?
 vsdx.read-only	Gambar Visio hanya baca.
 vsdx.preview	Pratinjau Visio · Hanya baca
@@ -1631,9 +1637,9 @@ view.show-jtd-images	Tampilkan gambar tertanam Ichitaro
 view.show-jtd-body	Kembali ke pratinjau isi Ichitaro
 view.jtd-gallery-loading	Memuat gambar tertanam…
 view.jtd-no-embedded-images	Tidak ditemukan gambar tertanam yang dapat ditampilkan. Pratinjau isi tidak berubah.
-view.jtd-omitted-sheets	 {count} lembar tambahan tidak ditampilkan atau dikonversi.
+view.jtd-omitted-sheets#other	 {count} lembar tambahan tidak ditampilkan atau dikonversi.
 view.jtd-omitted-objects	 {count} penyimpanan objek tertanam tidak ditampilkan atau dikonversi.
-view.jtd-omitted-frames	 Posisi {count} bingkai tidak dipulihkan (teksnya mengikuti isi).
+view.jtd-omitted-frames#other	 Posisi {count} bingkai tidak dipulihkan (teksnya mengikuti isi).
 file.jtd-read-only	Dokumen Ichitaro hanya baca
 file.edit-as-docx	Ubah menjadi dokumen (DOCX) dan edit
 file.edit-as-docx-done	Diubah menjadi dokumen (DOCX). Format, gambar, dan sebagian garis tabel yang tidak didukung dihilangkan. Simpan secara terpisah dari berkas Ichitaro asli.
@@ -1667,8 +1673,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Untuk setiap format, pilih apakah ibisOffice tercantum di "Buka dengan" pada Explorer, dan apakah miniatur serta panel pratinjau menampilkan hasil gambar ibisOffice. Perubahan langsung berlaku. Aplikasi yang membuka berkas dengan klik ganda (aplikasi default) dipilih di pengaturan Windows.
 settings.assoc.col-format	Format
+settings.assoc.col-current	Default saat ini
+settings.assoc.col-actions	Tindakan
 settings.assoc.col-open	Buka dengan
 settings.assoc.col-thumbnail	Miniatur
 settings.assoc.col-preview	Pratinjau
@@ -1686,6 +1699,8 @@ settings.assoc.mac-current	Default:
 settings.assoc.mac-none	Default: tidak ada
 settings.assoc.mac-set-default	Jadikan ibisOffice sebagai default
 settings.assoc.mac-restore	Kembalikan
+settings.assoc.mac-quicklook	Buka Pengaturan Sistem untuk Quick Look
+settings.assoc.mac-quicklook-note	Pratinjau dan gambar mini Quick Look untuk file ibisOffice diaktifkan di Pengaturan Sistem > Umum > Item Login & Ekstensi (Quick Look). ibisOffice hanya membuka halaman itu dan tidak mengubah pengaturan.
 settings.assoc.android-note	Di Android, sistem memutuskan aplikasi yang membuka suatu format. Format yang ibisOffice jadikan default dibatalkan di layar ini ("Buka secara default").
 settings.assoc.android-open	Buka pengaturan "Buka secara default"
 shell.ai.settings.connections	Koneksi AI
@@ -1751,7 +1766,7 @@ shell.ai.test.title	Uji koneksi
 shell.ai.test.running	Memeriksa koneksi...
 shell.ai.test.ok	Terhubung ({model}, {millis} md)
 shell.ai.test.ok-no-model	Terhubung ({millis} md)
-shell.ai.test.ok-models	Terhubung ({count} model, {millis} md)
+shell.ai.test.ok-models#other	Terhubung ({count} model, {millis} md)
 shell.ai.test.ok-unlisted	Terhubung ({model}, {millis} md). Model tidak ada dalam daftar layanan.
 shell.ai.save.question	Ada galat koneksi. Tetap simpan?
 shell.ai.error.detail	Rincian: {detail}
@@ -1799,7 +1814,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Coba lagi
 shell.ai.panel.stop	Berhenti
 shell.ai.error.too-long	Tidak dapat mengirim. Data yang dikirim terlalu banyak. Persempit rentang.
-shell.ai.error.too-long-detail	{characters} karakter (batasnya {limit})
+shell.ai.error.too-long-detail#other	{characters} karakter (batasnya {limit})
 shell.ai.error.service	Layanan AI mengembalikan galat.
 shell.ai.note.applied	Diterapkan: {tool}
 shell.ai.note.read	Dibaca: {what}
@@ -1809,8 +1824,20 @@ shell.ai.proposal.apply	Terapkan
 shell.ai.proposal.reject	Buang
 shell.ai.proposal.undo-note	Setelah diterapkan, Batalkan akan mengembalikannya.
 shell.ai.error.tool-limit	Dihentikan: AI mencapai batas putaran alat.
-shell.ai.error.tool-limit-detail	Hingga {rounds} putaran
+shell.ai.error.tool-limit-detail#other	Hingga {rounds} putaran
 shell.ai.proposal.now	Sekarang: {value}
+shell.ai.file-access.title	Izinkan asisten AI membaca berkas di folder {folder}?
+shell.ai.file-access.note	Jawaban diingat sampai Anda keluar dari ibisOffice.
+shell.ai.file-access.allow	Izinkan
+shell.ai.file-access.deny	Jangan izinkan
+shell.ai.web-search.label	Izinkan AI memakai pencarian web
+shell.ai.web-search.note	Pencarian web dapat dikenai biaya oleh layanan AI.
+shell.ai.send-limit.label	Jumlah karakter maksimum per pengiriman
+shell.ai.send-limit.host-note	Batas ini ditentukan oleh layanan host.
+shell.ai.panel.shortened	Pengiriman terlalu panjang, sehingga percakapan lama dikirim lebih singkat.
+shell.ai.panel.attach	Lampirkan
+shell.ai.panel.new-session	Sesi baru
+shell.ai.panel.models	Model
 shell.ai.web-unavailable	Asisten AI tidak tersedia di versi browser.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Wilayah
@@ -1867,6 +1894,8 @@ pdf.copy-not-allowed	PDF ini tidak mengizinkan penyalinan (buka dengan kata sand
 pdf.print-not-allowed	PDF ini tidak mengizinkan pencetakan (buka dengan kata sandi pemilik untuk mencetak).
 _shell.odf-protected-unsupported	Berkas OpenDocument yang dilindungi kata sandi tidak didukung.
 _shell.hwp-protected-unsupported	Berkas HWP 5.0 terenkripsi, khusus distribusi, atau berpelindung DRM tidak didukung.
+_shell.epub-fixed-layout	Buku EPUB tata letak tetap tidak dapat dibuka. Hanya buku EPUB yang dapat mengalir ulang yang dapat dibuka.
+_shell.epub-encrypted	Buku EPUB ini terenkripsi (DRM) dan tidak dapat dibuka.
 _shell.ppt-protected	Presentasi PowerPoint 97-2003 (.ppt) ini dilindungi kata sandi.
 _shell.xls-protected	Buku kerja Excel 97-2003 (.xls) ini dilindungi kata sandi.
 _shell.encryption-unsupported	Enkripsi berkas ini ({what}) tidak didukung.
@@ -1926,6 +1955,7 @@ shell.ai.object.fill	isian
 shell.ai.object.sql_query	kueri SQL
 shell.ai.did.other	Dokumen diubah
 shell.ai.panel.to-bottom	Ke pesan terbaru
+shell.ai.panel.copy-selection	Salin
 shell.ai.doing.set	Mengubah: {object}
 shell.ai.doing.insert	Menyisipkan: {object}
 shell.ai.doing.delete	Menghapus: {object}
@@ -1940,3 +1970,58 @@ shell.ai.doing.apply	Menerapkan: {object}
 shell.ai.doing.read	Membaca: {object}
 shell.ai.doing.other	Memproses dokumen
 shell.ai.progress.n	Memproses {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Skala Abu-abu
+theme-colors.blue_warm	Biru Hangat
+theme-colors.blue	Biru
+theme-colors.blue_ii	Biru II
+theme-colors.blue_green	Biru Hijau
+theme-colors.green	Hijau
+theme-colors.green_yellow	Hijau Kuning
+theme-colors.yellow	Kuning
+theme-colors.yellow_orange	Kuning Oranye
+theme-colors.orange	Oranye
+theme-colors.orange_red	Oranye Merah
+theme-colors.red_orange	Merah Oranye
+theme-colors.red	Merah
+theme-colors.red_violet	Merah Violet
+theme-colors.violet	Ungu
+theme-colors.violet_ii	Ungu II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Transparansi
+shape.kind.shape	Bentuk
+shape.kind.picture	Gambar
+shell.open-original-unreadable	File asli tidak dapat dibaca. File mungkin dipindahkan atau dihapus, atau izin membacanya telah hilang. Buka kembali melalui Buka.
+shell.pick-image.title	Pilih gambar dari
+shell.pick-image.photos	Foto
+shell.pick-image.files	File
+view.oasys-read-only-notice	OASYS: pratinjau hanya-baca untuk teks saja. Format, gambar, penempatan bingkai, dan tulisan vertikal dihilangkan.
+view.oasys-read-only-notice-unsupported#other	OASYS: pratinjau hanya-baca untuk teks saja. Format, gambar, penempatan bingkai, dan tulisan vertikal dihilangkan. {count} karakter tidak dapat ditampilkan dan muncul sebagai �.
+file.oasys-read-only	Dokumen OASYS hanya-baca
+file.oasys-not-oasys	Ini bukan dokumen OASYS, atau versi OASYS yang tidak dapat dibuka (berkas OASYS online dan berkas .oa2 OASYS/Win dapat dibuka)
+file.oasys-damaged	Dokumen OASYS rusak dan tidak dapat dibuka
+file.oasys-too-large	Dokumen OASYS terlalu besar untuk dibuka
+sidebar.verifiable-credentials	Kredensial yang Dapat Diverifikasi
+sidebar.marp-theme	Tema Marp
+sidebar.reason.marp	Tersedia di presentasi .md Marp
+sidebar.borders-shading	Batas dan Bayangan
+count.rows#other	{n} baris
+count.columns#other	{n} kolom
+count.errors#other	{n} kesalahan
+count.warnings#other	{n} peringatan
+count.hints#other	{n} petunjuk
+count.records#other	{n} rekaman
+count.fields#other	{n} kolom
+count.hidden-slides#other	{n} slide tersembunyi
+count.hidden-sheets#other	{n} lembar tersembunyi
+count.notes#other	{n} catatan
+count.comments#other	{n} komentar
+count.copies#other	{n} salinan
+dedupe.unique-left#other	{n} nilai unik tersisa.
+_shell.live-update	Pembaruan Langsung

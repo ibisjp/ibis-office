@@ -37,7 +37,7 @@ pub(crate) fn tools() -> Vec<Tool> {
         Tool { name: "pptx_list_comments", description: "The comments of a slide: author, text, time, position (points) and whether it is resolved.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1."))], &["document_id", "slide"]), run: list_comments },
         Tool { name: "pptx_get_transition", description: "The slide transition of a slide: effect, direction, duration (seconds), advance on click and advance after (seconds); null when it has none.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1."))], &["document_id", "slide"]), run: get_transition },
         Tool { name: "pptx_list_animations", description: "The animations of a slide in order: shape, class (entrance, emphasis, exit, path, media), look, start (on_click, with_previous, after_previous), delay and duration (seconds), and PowerPoint's preset id and subtype.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1."))], &["document_id", "slide"]), run: list_animations },
-        Tool { name: "pptx_get_table", description: "The cells of a table shape: its column widths and row heights (points) and the text, fill and span of each cell.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1.")), ("shape", integer("The table's shape_id."))], &["document_id", "slide", "shape"]), run: get_table },
+        Tool { name: "pptx_get_table", description: "The cells of a table shape: its column widths and row heights (points) and the text, fill, span and borders (null: no line) of each cell.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1.")), ("shape", integer("The table's shape_id."))], &["document_id", "slide", "shape"]), run: get_table },
         Tool { name: "pptx_get_notes", description: "The speaker notes of a slide.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1."))], &["document_id", "slide"]), run: get_notes },
     ]
 }
@@ -101,7 +101,11 @@ fn get_slide(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let shapes: Vec<Value> = slide
         .shapes
         .iter()
-        .map(|s| json!({ "shape_id": s.id.0, "kind": kind_label(s), "x": points(s.frame.x), "y": points(s.frame.y), "width": points(s.frame.width), "height": points(s.frame.height), "text": shape_text(s), "fill": fill_json(s), "line": line_of(s), "name": slide.shape_names.get(&s.id), "hidden": slide.hidden_shapes.contains(&s.id), "rotation": f64::from(s.rotation) / 60_000.0 }))
+        .map(|s| {
+            let mut v = json!({ "shape_id": s.id.0, "kind": kind_label(s), "x": points(s.frame.x), "y": points(s.frame.y), "width": points(s.frame.width), "height": points(s.frame.height), "text": shape_text(s), "fill": fill_json(s), "line": line_of(s), "name": slide.shape_names.get(&s.id), "hidden": slide.hidden_shapes.contains(&s.id), "rotation": f64::from(s.rotation) / 60_000.0 });
+            crate::tools_transparency::transparency_fields(&s.kind, &mut v);
+            v
+        })
         .collect();
     fn group_json(g: &ibis_doc_model::ShapeGroup) -> Value {
         let children: Vec<Value> = g.children.iter().map(|c| match c {
@@ -239,13 +243,36 @@ fn get_table(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
                         ibis_doc_model::Fill::Solid(color) => colour_json(color.rgb, color.theme_ref()),
                         _ => Value::Null,
                     };
-                    json!({ "text": body_text(&c.text), "fill": fill, "column_span": c.column_span, "row_span": c.row_span, "merged": c.merged })
+                    let b = &c.borders;
+                    let borders = json!({ "top": cell_line_json(b.top.as_ref()), "right": cell_line_json(b.right.as_ref()), "bottom": cell_line_json(b.bottom.as_ref()), "left": cell_line_json(b.left.as_ref()), "diagonal_down": cell_line_json(b.tl_to_br.as_ref()), "diagonal_up": cell_line_json(b.bl_to_tr.as_ref()) });
+                    json!({ "text": body_text(&c.text), "fill": fill, "column_span": c.column_span, "row_span": c.row_span, "merged": c.merged, "borders": borders })
                 })
                 .collect();
             json!({ "height": points(row.height), "cells": cells })
         })
         .collect();
     Ok(json!({ "slide": number, "shape_id": id, "columns": table.columns.iter().map(|w| points(*w)).collect::<Vec<_>>(), "rows": rows }))
+}
+
+/// A cell's border as `pptx_get_table` gives it: null for none (no line), else its style (the names `pptx_set_table_borders` takes; `other` for a line they do not name), width
+/// (points) and colour.
+fn cell_line_json(line: Option<&Stroke>) -> Value {
+    use ibis_doc_model::drawing::{LineCompound, LineDash};
+    let Some(line) = line else { return Value::Null };
+    if matches!(line.fill, Some(ibis_doc_model::Fill::None)) {
+        return Value::Null;
+    }
+    let style = match (line.compound, line.dash) {
+        (LineCompound::Double, LineDash::Solid) => "double",
+        (LineCompound::Triple, LineDash::Solid) => "triple",
+        (LineCompound::Single, LineDash::Solid) => "single",
+        (LineCompound::Single, LineDash::Dot | LineDash::SysDot) => "dotted",
+        (LineCompound::Single, LineDash::Dash | LineDash::SysDash | LineDash::LgDash) => "dashed",
+        (LineCompound::Single, LineDash::DashDot | LineDash::SysDashDot | LineDash::LgDashDot) => "dash_dot",
+        (LineCompound::Single, LineDash::SysDashDotDot | LineDash::LgDashDotDot) => "dash_dot_dot",
+        _ => "other",
+    };
+    json!({ "style": style, "width": points(line.width), "color": colour_json(line.color.rgb, line.color.theme_ref()) })
 }
 
 fn get_notes(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
@@ -293,7 +320,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         document_id(),
                         slide_arg(),
                         ("shape", integer("The shape's shape_id.")),
-                        ("range", json!({ "type": "object", "description": "{ paragraph, from, to }: characters of one paragraph (the end is not included). Omit for all the text.", "properties": { "paragraph": integer("Paragraph (0-based)."), "from": integer("First character."), "to": integer("After the last character.") }, "required": ["paragraph", "from", "to"] })),
+                        ("range", text_range_schema()),
                         ("bold", boolean("Bold.")),
                         ("italic", boolean("Italic.")),
                         ("underline", boolean("Underline.")),
@@ -380,6 +407,34 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
             schema: &|| object(&[document_id(), slide_arg(), ("shapes", json!({ "type": "array", "minItems": 1, "items": { "type": "integer" }, "description": "shape_id of each." })), ("color", color_schema()), ("gradient", json!({ "type": "object", "properties": { "angle": { "type": "number" }, "colors": { "type": "array", "items": color_schema() } }, "required": ["colors"] })), ("transparency", json!({ "type": "number", "description": "0 (opaque) to 1." }))], &["document_id", "slide", "shapes"]),
             run: set_fill,
         },
+        Tool {
+            name: "pptx_set_hyperlink",
+            description: "Make a shape, or characters of its text (range), a link to a web address (url) or to a slide of the presentation (target_slide), or take the link away (url and target_slide null or not given). Read the links with pptx_list_hyperlinks.",
+            access: Access::Edit,
+            returns_content: false,
+            schema: &|| {
+                object(
+                    &[
+                        document_id(),
+                        slide_arg(),
+                        ("shape", integer("The shape's shape_id.")),
+                        ("range", text_range_schema()),
+                        ("url", json!({ "type": ["string", "null"], "description": "A web address, or null to take the link away." })),
+                        ("target_slide", json!({ "type": ["integer", "null"], "minimum": 1, "description": "A slide of the presentation (from 1) to link to, in place of url." })),
+                    ],
+                    &["document_id", "slide", "shape"],
+                )
+            },
+            run: set_hyperlink,
+        },
+        Tool {
+            name: "pptx_list_hyperlinks",
+            description: "The links: the shapes that are links (slide, shape, url or target for a link inside the presentation, the shape's text and the ScreenTip), then the characters of a text that are (slide, shape, range { paragraph, from, to }, url or target, their text). Without slide: every slide.",
+            access: Access::Read,
+            returns_content: true,
+            schema: &|| object(&[document_id(), slide_arg()], &["document_id"]),
+            run: list_hyperlinks,
+        },
         Tool { name: "pptx_list_layouts", description: "The layouts a new slide can follow: number and name.", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: list_layouts },
     ]
 }
@@ -463,17 +518,12 @@ fn replace_text(service: &mut Service, args: &Value) -> Result<Value, ToolError>
     pptx_edit(service, id, commands, json!({ "replaced": count }))
 }
 
-fn set_run_format(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "slide", "shape", "range", "bold", "italic", "underline", "size", "color", "font"])?;
-    let id = args.str_arg("document_id")?;
-    let open = service.open_document(id)?;
-    let (number, shape_n) = (args.usize_arg("slide")?, args.usize_arg("shape")? as u64);
-    let (slide, shape) = shape_id(open, number, shape_n)?;
-    let body = slide_at(presentation_of(open)?, number)?.shapes.iter().find(|s| s.id == shape).and_then(|s| s.text_body()).ok_or_else(|| ToolError::new("unsupported_operation", format!("shape {shape_n} has no text")))?;
-    // Characters count over the paragraphs joined by one line break each.
+/// The characters `range` (`{ paragraph, from, to }`; `None`: all the text) names in `body`, counted over the paragraphs joined by one line break each: `pptx_set_run_format`'s and
+/// `pptx_set_hyperlink`'s.
+fn text_span(body: &TextBody, range: Option<&Value>) -> Result<(usize, usize), ToolError> {
     let lengths: Vec<usize> = body.paragraphs.iter().map(|p| p.runs.iter().map(|r| r.text.chars().count()).sum()).collect();
-    let (start, end) = match args.get("range") {
-        None | Some(Value::Null) => (0, lengths.iter().sum::<usize>() + lengths.len().saturating_sub(1)),
+    match range {
+        None | Some(Value::Null) => Ok((0, lengths.iter().sum::<usize>() + lengths.len().saturating_sub(1))),
         Some(range) => {
             let get = |k: &str| range.get(k).and_then(Value::as_u64).map(|n| n as usize).ok_or_else(|| ToolError::invalid(format!("range.{k} is a number")));
             let (p, from, to) = (get("paragraph")?, get("from")?, get("to")?);
@@ -482,9 +532,23 @@ fn set_run_format(service: &mut Service, args: &Value) -> Result<Value, ToolErro
                 return Err(ToolError::new("out_of_range", format!("range {from}..{to}; paragraph {p} has {length} characters")));
             }
             let base: usize = lengths[..p].iter().map(|l| l + 1).sum();
-            (base + from, base + to)
+            Ok((base + from, base + to))
         }
-    };
+    }
+}
+
+fn text_range_schema() -> Value {
+    json!({ "type": "object", "description": "{ paragraph, from, to }: characters of one paragraph (the end is not included). Omit for all the text.", "properties": { "paragraph": integer("Paragraph (0-based)."), "from": integer("First character."), "to": integer("After the last character.") }, "required": ["paragraph", "from", "to"] })
+}
+
+fn set_run_format(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    only_known(args, &["document_id", "slide", "shape", "range", "bold", "italic", "underline", "size", "color", "font"])?;
+    let id = args.str_arg("document_id")?;
+    let open = service.open_document(id)?;
+    let (number, shape_n) = (args.usize_arg("slide")?, args.usize_arg("shape")? as u64);
+    let (slide, shape) = shape_id(open, number, shape_n)?;
+    let body = slide_at(presentation_of(open)?, number)?.shapes.iter().find(|s| s.id == shape).and_then(|s| s.text_body()).ok_or_else(|| ToolError::new("unsupported_operation", format!("shape {shape_n} has no text")))?;
+    let (start, end) = text_span(body, args.get("range"))?;
     let mut format = CharacterFormat::default();
     let mut warnings = Vec::new();
     let mut any = false;
@@ -590,8 +654,8 @@ pub(crate) fn colour_json(rgb: ibis_doc_model::Rgb, theme: Option<&ibis_doc_mode
     if let Some(b) = t.brightness() {
         out["brightness"] = json!((f64::from(b) * 1000.0).round() / 1000.0);
     }
-    if t.resolved_alpha < 255 {
-        out["transparency"] = json!(((1.0 - f64::from(t.resolved_alpha) / 255.0) * 100.0).round() / 100.0);
+    if !t.resolved_alpha.is_opaque() {
+        out["transparency"] = json!(f64::from(ibis_doc_model::transparency::percent_of_alpha(t.resolved_alpha)) / 100.0);
     }
     out
 }
@@ -702,23 +766,17 @@ fn delete_shape(service: &mut Service, args: &Value) -> Result<Value, ToolError>
     pptx_edit(service, id, vec![Command::DeleteShape { slide, shapes, with_attached: true }], json!({}))
 }
 
-fn insert_shape(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    let id = args.str_arg("document_id")?;
-    let number = args.usize_arg("slide")?;
-    let kind = args.str_arg("kind")?.to_string();
-    let frame = args.get("frame").ok_or_else(|| ToolError::invalid("frame is { x, y, width, height } in points"))?;
+/// A new drawn shape for `kind` (text_box, a preset shape's name, or line) at `frame` (`{ x, y, width, height }` in points) with `text`: what `pptx_insert_shape` and `xlsx_insert_shape` both make.
+pub(crate) fn drawn_shape(open: &Open, shape_n: ShapeId, kind: &str, frame: Option<&Value>, text: &str) -> Result<Shape, ToolError> {
+    let frame = frame.ok_or_else(|| ToolError::invalid("frame is { x, y, width, height } in points"))?;
     let num = |k: &str| frame.get(k).and_then(Value::as_f64).filter(|v| v.is_finite()).ok_or_else(|| ToolError::invalid(format!("frame.{k} is a number of points")));
     let (x, y, w, h) = (num("x")?, num("y")?, num("width")?, num("height")?);
     if w <= 0.0 || h <= 0.0 {
         return Err(ToolError::invalid("frame.width and frame.height are above 0"));
     }
-    let text = args.opt_str("text")?.unwrap_or("");
-    let open = service.open_document(id)?;
-    let slide = slide_id(open, number)?;
-    let shape_n = open.document.ids().new_shape_id();
     let emu = |pt: f64| (pt * EMU_PER_POINT).round() as i64;
     let frame = EmuRect::new(emu(x), emu(y), emu(w), emu(h));
-    let shape = if kind == "text_box" {
+    Ok(if kind == "text_box" {
         Shape::text_box(shape_n, frame, text)
     } else {
         // A preset shape or a line takes the theme's accent 1 (the fill) and its darker outline, as PowerPoint's default shape.
@@ -728,7 +786,7 @@ fn insert_shape(service: &mut Service, args: &Value) -> Result<Value, ToolError>
         if kind == "line" {
             Shape::new(shape_n, frame, ShapeKind::Line(stroke))
         } else {
-            let geometry = ibis_formats::geometry::preset(&kind).ok_or_else(|| ToolError::invalid(format!("kind is text_box, line or a preset shape's name; {kind} is none")))?;
+            let geometry = ibis_formats::geometry::preset(kind).ok_or_else(|| ToolError::invalid(format!("kind is text_box, line or a preset shape's name; {kind} is none")))?;
             let mut auto = ibis_doc_model::AutoShape::new(geometry, Fill::Solid(accent), Some(stroke));
             let style = ibis_doc_model::text::TextStyle { color: ibis_doc_model::Rgb::WHITE, align: ibis_doc_model::text::TextAlign::Center, ..Default::default() };
             let mut body = TextBody::plain(text, style);
@@ -736,9 +794,109 @@ fn insert_shape(service: &mut Service, args: &Value) -> Result<Value, ToolError>
             auto.text = Some(body);
             Shape::new(shape_n, frame, ShapeKind::Auto(auto))
         }
-    };
+    })
+}
+
+fn insert_shape(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    let id = args.str_arg("document_id")?;
+    let number = args.usize_arg("slide")?;
+    let kind = args.str_arg("kind")?.to_string();
+    let text = args.opt_str("text")?.unwrap_or("");
+    let open = service.open_document(id)?;
+    let slide = slide_id(open, number)?;
+    let shape_n = open.document.ids().new_shape_id();
+    let shape = drawn_shape(open, shape_n, &kind, args.get("frame"), text)?;
     let index = slide_at(presentation_of(open)?, number)?.shapes.len();
     pptx_edit(service, id, vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }], json!({ "shape": shape_n.0 }))
+}
+
+/// `pptx_set_hyperlink`: a web address on a shape, or none (`url: null`) to take the link away.
+fn set_hyperlink(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    only_known(args, &["document_id", "slide", "shape", "range", "url", "target_slide"])?;
+    let id = args.str_arg("document_id")?;
+    let url = match args.get("url") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(u)) if !u.trim().is_empty() => Some(u.clone()),
+        Some(_) => return Err(ToolError::invalid("url is a web address, or null to take the link away")),
+    };
+    let open = service.open_document(id)?;
+    let number = args.usize_arg("slide")?;
+    let (slide, shape) = shape_id(open, number, args.usize_arg("shape")? as u64)?;
+    let link = match (url, args.opt_usize("target_slide")?) {
+        (Some(_), Some(_)) => return Err(ToolError::invalid("give url or target_slide, not both")),
+        (Some(u), None) => Some(ibis_doc_model::text::SlideLink::Url(u)),
+        (None, Some(n)) => Some(ibis_doc_model::text::SlideLink::Slide(slide_id(open, n)?)),
+        (None, None) => None,
+    };
+    let command = match args.get("range").filter(|r| !r.is_null()) {
+        // Characters of the text: their runs' link (`a:hlinkClick` of `a:rPr`), as PowerPoint links a part of a text.
+        Some(range) => {
+            let body = slide_at(presentation_of(open)?, number)?.shape(shape).and_then(|s| s.text_body()).ok_or_else(|| ToolError::new("unsupported_operation", "the shape has no text"))?;
+            let (start, end) = text_span(body, Some(range))?;
+            if start == end {
+                return Err(ToolError::invalid("range is empty"));
+            }
+            Command::SetCharacterFormat { slide, shape, start, end, format: CharacterFormat { link: Some(link), ..CharacterFormat::default() } }
+        }
+        None => Command::SetShapeLink { slide, shape, link },
+    };
+    execute(open, vec![command])?;
+    Ok(edited(id, open, json!({}), Vec::new()))
+}
+
+/// What a link points to, as `pptx_list_hyperlinks` says it: a web address, or a target (`{ slide }` for a slide of the presentation).
+fn link_target(presentation: Option<&Presentation>, link: &ibis_doc_model::text::SlideLink) -> (Option<String>, Option<Value>) {
+    match link {
+        ibis_doc_model::text::SlideLink::Url(u) => (Some(u.clone()), None),
+        ibis_doc_model::text::SlideLink::Slide(s) => (None, presentation.and_then(|p| p.slides.iter().position(|x| x.id == *s)).map(|n| json!({ "slide": n + 1 }))),
+        other => (None, Some(json!(format!("{other:?}")))),
+    }
+}
+
+/// `pptx_list_hyperlinks`: the shapes that are links (slide, shape, what it points to, its text).
+fn list_hyperlinks(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    only_known(args, &["document_id", "slide"])?;
+    let open = service.open_document(args.str_arg("document_id")?)?;
+    let only = args.get("slide").and_then(Value::as_u64).map(|n| n as usize);
+    let mut links = Vec::new();
+    for (i, slide) in presentation_of(open)?.slides.iter().enumerate() {
+        if only.is_some_and(|n| n != i + 1) {
+            continue;
+        }
+        for shape in &slide.shapes {
+            let Some(link) = slide.shape_links.get(&shape.id) else { continue };
+            let (url, target) = link_target(presentation_of(open).ok(), link);
+            links.push(json!({ "slide": i + 1, "shape": shape.id.0, "url": url, "target": target, "text": shape_text(shape), "tooltip": slide.shape_link_tooltips.get(&shape.id) }));
+        }
+        // The links of characters of a text: each paragraph's runs of one link, with where they are.
+        for shape in &slide.shapes {
+            let Some(body) = shape.text_body() else { continue };
+            for (p, paragraph) in body.paragraphs.iter().enumerate() {
+                let mut at = 0;
+                let mut open_link: Option<(usize, &ibis_doc_model::text::SlideLink, String)> = None;
+                let close = |open_link: &mut Option<(usize, &ibis_doc_model::text::SlideLink, String)>, end: usize, links: &mut Vec<Value>| {
+                    if let Some((from, link, text)) = open_link.take() {
+                        let (url, target) = link_target(presentation_of(open).ok(), link);
+                        links.push(json!({ "slide": i + 1, "shape": shape.id.0, "range": { "paragraph": p, "from": from, "to": end }, "url": url, "target": target, "text": text }));
+                    }
+                };
+                for run in &paragraph.runs {
+                    let len = run.text.chars().count();
+                    match (&mut open_link, &run.style.link) {
+                        (Some((_, l, text)), Some(link)) if *l == link => text.push_str(&run.text),
+                        (_, Some(link)) => {
+                            close(&mut open_link, at, &mut links);
+                            open_link = Some((at, link, run.text.clone()));
+                        }
+                        (_, None) => close(&mut open_link, at, &mut links),
+                    }
+                    at += len;
+                }
+                close(&mut open_link, at, &mut links);
+            }
+        }
+    }
+    Ok(json!({ "hyperlinks": links }))
 }
 
 fn set_fill(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
@@ -749,11 +907,8 @@ fn set_fill(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     if args.get("picture").is_some() {
         return Err(ToolError::new("unsupported_operation", "a picture fill is not supported by this tool yet"));
     }
-    let alpha = match args.get("transparency") {
-        None | Some(Value::Null) => 255u8,
-        // The arithmetic of the panes (`ibis_doc_model::transparency`: 0 opaque to 1 clear here, percent there).
-        Some(v) => ibis_doc_model::transparency::alpha_of_percent(v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid("transparency is 0 to 1"))? * 100.0).expect("a finite number"),
-    };
+    // The arithmetic of the panes (`ibis_doc_model::transparency`: 0 opaque to 1 clear here, percent there).
+    let alpha = crate::tools_transparency::transparency_arg(args, "transparency")?.map_or(ibis_doc_model::Alpha::OPAQUE, |p| ibis_doc_model::transparency::alpha_of_percent(p).expect("a finite number"));
     let open = service.open_document(id)?;
     let slide = slide_id(open, number)?;
     let warnings: Vec<Value> = Vec::new();

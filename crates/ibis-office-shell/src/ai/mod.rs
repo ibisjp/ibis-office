@@ -17,10 +17,12 @@ pub fn available() -> bool {
 pub mod aws;
 pub mod chat;
 pub mod chat_ui;
+pub mod select;
 pub mod host_ai;
 pub mod host_chat;
 #[cfg(not(target_family = "wasm"))]
 pub mod folder;
+pub mod host_folder;
 #[cfg(not(target_family = "wasm"))]
 pub mod link;
 /// The browser build has no link to an outside program (no `ibisOffice --mcp --running-app`): the events and states of a run go nowhere.

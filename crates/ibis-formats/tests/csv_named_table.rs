@@ -44,17 +44,18 @@ fn read(path: &str) -> String {
 /// The lists outside the code that opens files (the macOS Info.plist, the Linux `.desktop`, the Windows "Open with" and Explorer registrations) name the text tables of the one list above.
 #[test]
 fn the_registrations_of_the_os_name_the_same_tables() {
-    let mac = read("scripts/bundle-macos.sh");
+    // The macOS Info.plist's document types are made from `document_types` at each bundle (K0185), not typed in the script.
+    let mac = ibis_formats::document_types::macos_fragment();
     for extension in ibis_formats::TEXT_TABLE_EXTENSIONS {
         assert!(mac.contains(&format!("<string>{extension}</string>")), "Info.plist: {extension}");
     }
     assert!(mac.contains("public.comma-separated-values-text") && mac.contains("public.tab-separated-values-text"));
     let linux = read("scripts/bundle-linux.sh");
     assert!(linux.contains("text/csv") && linux.contains("text/tab-separated-values"));
-    let windows = read("crates/ibis-office-app/src/open_with.rs");
-    let shell_extension = read("crates/ibis-office-shellext/src/register.rs");
-    for extension in ["csv", "tsv"] {
-        assert!(windows.contains(&format!("\".{extension}\"")), "open_with: {extension}");
-        assert!(shell_extension.contains(&format!("\"{extension}\"")), "shellext: {extension}");
+    // Windows' "Open with" (the app's start, `open_with.rs`) and the settings page's table (`ibis_office_shellext::register`) both write the kinds of `document_types` (K0185).
+    let windows: Vec<String> = ibis_formats::document_types::windows_kinds().into_iter().flat_map(|(_, extensions)| extensions).collect();
+    for extension in ibis_formats::TEXT_TABLE_EXTENSIONS {
+        assert!(windows.contains(&format!(".{extension}")), "Windows: {extension}");
+        assert_eq!(ibis_formats::document_types::windows_kind(extension).map(|k| k.progid), Some("ibisOffice.Spreadsheet"), "Windows kind: {extension}");
     }
 }

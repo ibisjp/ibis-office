@@ -208,6 +208,15 @@ pub fn read_markdown(data: &[u8]) -> Result<Presentation, Error> {
     Ok(open_markdown(data.to_vec())?.presentation)
 }
 
+/// Open a Markdown file as every way of opening one does: a Marp deck (`marp::is_marp`, GitHub #404) as a presentation, any other as a document
+/// ([`open_markdown_with_base_dir`]). Its pictures are read from `base_dir`.
+pub fn open_markdown_file(data: Vec<u8>, base_dir: Option<&std::path::Path>) -> Result<Opened, Error> {
+    if crate::marp::is_marp(&data) {
+        return crate::marp::open(&data, base_dir);
+    }
+    open_markdown_with_base_dir(data, base_dir)
+}
+
 /// Open a Markdown document with a `.docx`-backed [`crate::Source`] so it can be edited and saved
 /// either back to `.md` or directly to `.docx` (preserving native charts, math, tables, footnotes, comments, and page setup).
 pub fn open_markdown(data: Vec<u8>) -> Result<Opened, Error> {
@@ -219,7 +228,7 @@ pub fn open_markdown_with_base_dir(data: Vec<u8>, base_dir: Option<&std::path::P
     let text = std::str::from_utf8(&data).map_err(|_| Error::new("Markdown ファイルが UTF-8 ではありません"))?;
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
 
-    let mut opened = crate::save::open(crate::blank::blank_file(crate::Kind::Document)?)?;
+    let mut opened = crate::save::open(crate::blank::blank_markdown_file()?)?;
     let baseline_pres = opened.presentation.clone();
     let mut doc = (**opened
         .presentation
@@ -332,7 +341,9 @@ pub fn export_presentation_to_markdown(presentation: &Presentation) -> Result<St
 // Parser implementation
 // ============================================================================
 
+mod anchors;
 mod guard;
+mod hidden;
 
 /// The HTML of a Markdown text with whitespace outside `<pre>` made one space: what the CommonMark guard and the CommonMark test compare.
 #[doc(hidden)]
@@ -441,7 +452,7 @@ impl<'a> ParseContext<'a> {
 
     /// The paragraph style of a block kept as Markdown source (see `guard`): the id of the style, made when it is first needed.
     fn ensure_source_style(&mut self) -> String {
-        const ID: &str = "MarkdownSource";
+        const ID: &str = SOURCE_STYLE_ID;
         if !self.styles.styles.contains_key(ID) {
             let style = FlowStyle {
                 name: SOURCE_STYLE_NAME.to_string(),
@@ -632,10 +643,15 @@ fn parse_markdown_into(
             if let Some(index) = guard::marker_index(&p.text()) {
                 if let Some(source) = guarded.sources.get(index) {
                     *p = source_paragraph(source, &style, p.id);
+                    if hidden::is_hidden_block(source) {
+                        hide_paragraph(p);
+                    }
                 }
             }
         }
     }
+
+    anchors::assign(&mut blocks);
 
     let first_existing_para_id = doc.body.iter().find_map(|b| match b {
         Block::Paragraph(p) => Some(p.id),
@@ -785,6 +801,7 @@ fn is_loose_paragraph(styles: &FlowStyles, p: &FlowParagraph) -> bool {
 
 /// The name of the paragraph style of a block kept as source.
 const SOURCE_STYLE_NAME: &str = "Markdown Source";
+const SOURCE_STYLE_ID: &str = "MarkdownSource";
 
 /// A paragraph that holds Markdown source as it was written (lines as line breaks), shown in the source style and written back verbatim.
 fn source_paragraph(source: &str, style: &str, id: u32) -> FlowParagraph {
@@ -799,6 +816,14 @@ fn source_paragraph(source: &str, style: &str, id: u32) -> FlowParagraph {
         }
     }
     p
+}
+
+/// Make the paragraph not drawn (`w:vanish` on its text and its mark; Word's hidden text): a comment or a style element kept as written (K0188).
+fn hide_paragraph(p: &mut FlowParagraph) {
+    for run in &mut p.runs {
+        run.format.hidden = Some(true);
+    }
+    p.mark_format.hidden = Some(true);
 }
 
 /// Whether a top-level block of a CommonMark text comes out of the reader and the writer as the same HTML (the guard's test).
@@ -866,7 +891,7 @@ fn populate_toc_blocks(doc: &mut FlowDocument) {
                 .and_then(|s| s.strip_prefix("Heading").or_else(|| s.strip_prefix("heading ")))
                 .and_then(|n| n.trim().parse::<u8>().ok());
             if let Some(lvl) = level.filter(|&l| (1..=3).contains(&l)) {
-                let text = p.text().trim().to_string();
+                let text = anchors::visible_text(p).trim().to_string();
                 if !text.is_empty() {
                     let bm = if let Some(existing) = p.bookmarks.first() {
                         existing.clone()
@@ -1501,7 +1526,7 @@ fn parse_blocks(
                 color: Rgb(0xBFBFBF),
                 style: BorderStyle::Single,
                 space: 12_700,
-                art: None,
+                art: None, auto: false, theme: None
             };
             let mut p = FlowParagraph {
                 id: ctx.fresh_id(),
@@ -2100,7 +2125,7 @@ fn build_code_block(code: &str, ctx: &mut ParseContext<'_>) -> Block {
         color: Rgb(0xD9D9D9),
         style: BorderStyle::Single,
         space: 4 * EMU_PER_PT,
-        art: None,
+        art: None, auto: false, theme: None
     };
     let mono_format = RunFormat {
         font: Some(CODE_FONT.to_string()),
@@ -2211,7 +2236,7 @@ fn build_blockquote_blocks(lines: &[&str], ctx: &mut ParseContext<'_>) -> Vec<Bl
         color: accent_color,
         style: BorderStyle::Single,
         space: 8 * EMU_PER_PT,
-        art: None,
+        art: None, auto: false, theme: None
     };
     let para_direct = ParaFormat {
         left: Some(14 * EMU_PER_PT),
@@ -2502,7 +2527,7 @@ fn build_table_block(
         color: if layout.is_some() { Rgb::BLACK } else { Rgb(0xBFBFBF) },
         style: BorderStyle::Single,
         space: 0,
-        art: None,
+        art: None, auto: false, theme: None
     };
 
     // A cell that spans columns (`<!-- colspan:N -->` and N - 1 empty cells after it) and one that continues the cell above (`<!-- vmerge:start -->` /
@@ -2634,19 +2659,8 @@ fn build_table_block(
         align: layout.as_ref().map_or(FlowAlign::Left, |layout| layout.align),
         cell_spacing: None,
         borders: [Some(Some(line)); 6],
-        style: Some(TableStyleRef {
-            id: "TableGrid".to_string(),
-            look: TableLook {
-                first_row: true,
-                last_row: false,
-                first_column: false,
-                last_column: false,
-                no_hband: false,
-                no_vband: true,
-            },
-            row_band: 1,
-            col_band: 1,
-        }),
+        style: Some(TableStyleRef { id: "TableGrid".to_string(), row_band: 1, col_band: 1 }),
+        look: TableLook { first_row: true, last_row: false, first_column: false, last_column: false, no_hband: false, no_vband: true },
         autofit: None,
         floating: None,
         ..FlowTable::default()
@@ -3045,10 +3059,54 @@ fn parse_yaml_series_item(s: &str) -> Option<(String, Vec<Option<Number>>)> {
 // Inline parsing
 // ============================================================================
 
+/// A run that is not drawn (`w:vanish`) and holds a piece of the text as it was written: a comment, a style element, an anchor tag (K0188). A save writes it back as it was.
+fn hidden_raw_run(raw: &str, base: &RunFormat) -> FlowRun {
+    FlowRun {
+        kind: FlowRunKind::Text(raw.to_string()),
+        style: FlowRunStyle::default(),
+        format: RunFormat { hidden: Some(true), ..base.clone() },
+        char_style: None,
+        link: None,
+        revision: None,
+        show_field_code: false,
+        field_locked: false,
+        control: None,
+    }
+}
+
+/// Where the inline math that opens just before `after` (the text after its `$`) closes: the byte index of the closing `$` in `after`. The one place that reads inline math (.md files,
+/// pasted Markdown and the Markdown view all go through `parse_inlines`), #397:
+/// - `$$` is not inline math, and a body of nothing but spaces or tabs is not a formula (`$ $`);
+/// - spaces and tabs just inside either `$` are allowed (`$ \alpha $`), as MathJax reads it;
+/// - a `\$` inside is the character, not the closing `$` (LaTeX's `\$`);
+/// - a `$` followed by a digit does not close (`$20,000 and $30,000` and `$x$1` stay text, as in Pandoc and GitHub).
+fn inline_math_end(after: &str) -> Option<usize> {
+    if after.starts_with('$') {
+        return None;
+    }
+    let mut chars = after.char_indices();
+    while let Some((at, c)) = chars.next() {
+        match c {
+            '\\' => {
+                chars.next();
+            }
+            '$' => {
+                if after[at + 1..].starts_with(|d: char| d.is_ascii_digit()) {
+                    continue;
+                }
+                return if after[..at].trim_matches([' ', '\t']).is_empty() { None } else { Some(at) };
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
 // limit-ok: the text nests at most as the tests of limits_nesting.rs show (quotes, lists, emphasis nested 20,000 deep are read in 2 MiB)
 fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -> Vec<FlowRun> {
     let mut out = Vec::new();
     let mut plain = String::new();
+    let mut open_anchors = 0usize;
     let mut i = 0;
     let bytes = text.as_bytes();
 
@@ -3070,6 +3128,44 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -
 
     while i < text.len() {
         let rest = &text[i..];
+
+        // An anchor `<a name="x">` / `<a id="x">` and its `</a>`: kept as written in hidden runs, not drawn; the text between them is drawn (K0188 A3).
+        if bytes[i] == b'<' {
+            let len = match hidden::anchor_tag(rest) {
+                Some((len, _)) => {
+                    open_anchors += 1;
+                    len
+                }
+                None if open_anchors > 0 => {
+                    let closing = hidden::closing_anchor_len(rest);
+                    if closing > 0 {
+                        open_anchors -= 1;
+                    }
+                    closing
+                }
+                None => 0,
+            };
+            if len > 0 {
+                flush_plain(&mut plain, &mut out, base_fmt);
+                out.push(hidden_raw_run(&rest[..len], base_fmt));
+                i += len;
+                continue;
+            }
+        }
+
+        // A comment or a style element inside a line: kept as written in a hidden run, not drawn (K0188). A space that follows one that comes after a space goes with it.
+        if bytes[i] == b'<' {
+            let mut len = hidden::span_len(rest);
+            if len > 0 {
+                if plain.ends_with(' ') && rest[len..].starts_with(' ') {
+                    len += 1;
+                }
+                flush_plain(&mut plain, &mut out, base_fmt);
+                out.push(hidden_raw_run(&rest[..len], base_fmt));
+                i += len;
+                continue;
+            }
+        }
 
         // Escape sequence `\*`, `\[`, etc.
         if bytes[i] == b'\\' && i + 1 < text.len() {
@@ -3268,6 +3364,7 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -
                             align: RubyAlign::DistributeSpace,
                             size: 1000,
                             raise: 0,
+                            font: None,
                         },
                         style: FlowRunStyle::default(),
                         format: base_fmt.clone(),
@@ -3300,6 +3397,7 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -
                                     align: RubyAlign::DistributeSpace,
                                     size: 1000,
                                     raise: 0,
+                                    font: None,
                                 },
                                 style: FlowRunStyle::default(),
                                 format: base_fmt.clone(),
@@ -3456,7 +3554,7 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -
                         let target = paren_after[..close_paren].trim();
                         flush_plain(&mut plain, &mut out, base_fmt);
                         let link = if let Some(anchor) = target.strip_prefix('#') {
-                            Link::Anchor(anchor.to_string())
+                            Link::Anchor(anchors::link_target(anchor))
                         } else {
                             Link::Url(target.to_string())
                         };
@@ -3506,32 +3604,24 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -
             }
         }
 
-        // Inline math: `$math$`
+        // Inline math: `$math$` (#397: spaces just inside the dollars are allowed, as in MathJax; see `inline_math_end`).
         if let Some(after) = rest.strip_prefix('$') {
-            if !after.starts_with('$') {
-                if let Some(end) = after.find('$') {
-                    let latex = &after[..end];
-                    if !latex.is_empty() && !latex.starts_with(' ') && !latex.ends_with(' ') {
-                        flush_plain(&mut plain, &mut out, base_fmt);
-                        let math = parse_latex(latex);
-                        out.push(FlowRun {
-                            kind: FlowRunKind::Math {
-                                math,
-                                display: false,
-                            },
-                            style: FlowRunStyle::default(),
-                            format: base_fmt.clone(),
-                            char_style: None,
-                            link: None,
-                            revision: None,
-                            show_field_code: false,
-                            field_locked: false,
-                            control: None,
-                        });
-                        i += 1 + end + 1;
-                        continue;
-                    }
-                }
+            if let Some(end) = inline_math_end(after) {
+                flush_plain(&mut plain, &mut out, base_fmt);
+                let math = parse_latex(after[..end].trim_matches([' ', '\t']));
+                out.push(FlowRun {
+                    kind: FlowRunKind::Math { math, display: false },
+                    style: FlowRunStyle::default(),
+                    format: base_fmt.clone(),
+                    char_style: None,
+                    link: None,
+                    revision: None,
+                    show_field_code: false,
+                    field_locked: false,
+                    control: None,
+                });
+                i += 1 + end + 1;
+                continue;
             }
         }
 
@@ -3717,6 +3807,11 @@ fn decode_data_uri_image(uri: &str) -> Option<(MediaFormat, Vec<u8>)> {
     Some((format, bytes))
 }
 
+/// A picture the Markdown names (`load_local_image`): the Marp deck reads its pictures as the document does (GitHub #404).
+pub(crate) fn load_image_file(url: &str, base_dir: Option<&std::path::Path>) -> Option<(MediaFormat, Vec<u8>)> {
+    load_local_image(url, base_dir)
+}
+
 /// Load a relative local image path against `base_dir` (non-WASM only, confined within `base_dir`).
 #[cfg(not(target_family = "wasm"))]
 fn load_local_image(url: &str, base_dir: Option<&std::path::Path>) -> Option<(MediaFormat, Vec<u8>)> {
@@ -3777,7 +3872,7 @@ fn detect_image_format(bytes: &[u8], path: &std::path::Path) -> Option<MediaForm
     }
 }
 
-fn infer_image_dimensions_px(data: &[u8], format: MediaFormat) -> Option<(u32, u32)> {
+pub(crate) fn infer_image_dimensions_px(data: &[u8], format: MediaFormat) -> Option<(u32, u32)> {
     match format {
         MediaFormat::Png if data.len() >= 24 && data.starts_with(b"\x89PNG\r\n\x1a\n") => {
             let w = u32::from_be_bytes(data[16..20].try_into().ok()?);
@@ -4554,7 +4649,8 @@ fn serialize_paragraph(
 
 fn format_block_attrs(p: &FlowParagraph, form_layout: bool) -> String {
     let mut parts = Vec::new();
-    if let Some(bm) = p.bookmarks.first().filter(|b| !b.starts_with("_Toc")) {
+    let by_tag = anchors::tag_names(p);
+    if let Some(bm) = p.bookmarks.first().filter(|b| !b.starts_with("_Toc") && !by_tag.contains(b) && !(anchors::is_heading(p) && anchors::is_automatic(b, anchors::visible_text(p).trim()))) {
         parts.push(format!("#{bm}"));
     }
     if let Some(align) = p.direct.align {

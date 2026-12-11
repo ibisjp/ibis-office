@@ -102,9 +102,7 @@ impl BaseEditor {
         if let Some(s) = self.sheet_state_mut() {
             s.panels.theme = None;
         }
-        self.sidebar_open = false;
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn apply_xlsx_theme_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {

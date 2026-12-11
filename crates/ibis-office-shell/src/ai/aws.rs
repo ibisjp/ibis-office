@@ -360,6 +360,7 @@ mod tests {
     /// K10: the signature is the one AWS publishes for its test suite ("get-vanilla"): the same keys, date, region, service and request.
     #[test]
     fn ai229_sigv4_known_vector() {
+        let _env = crate::test_env::settings_folder();
         let credentials = AwsCredentials { access_key: "AKIDEXAMPLE".into(), secret_key: "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY".into(), session_token: None };
         let headers = sign_v4("GET", "example.amazonaws.com", "/", "", &[], b"", "us-east-1", "service", &credentials, "20150830T123600Z");
         let auth = headers.iter().find(|(k, _)| k == "Authorization").map(|(_, v)| v.as_str()).unwrap();
@@ -393,6 +394,7 @@ mod tests {
     /// K10: nothing is read until the credentials are asked for; then the environment's keys, else the profile's, are used; the secrets are not in the debug text.
     #[test]
     fn ai229_bedrock_reads_aws_files_only_on_connect() {
+        let _env = crate::test_env::settings_folder();
         let source = Counting { vars: vec![("AWS_PROFILE", "work")], file: Some("[default]\naws_access_key_id = AKD\naws_secret_access_key = SD\n\n[work]\naws_access_key_id = AKW\naws_secret_access_key = SW\naws_session_token = TW\n"), asked: Cell::new(0) };
         assert_eq!(source.asked.get(), 0, "making the source reads nothing");
         let credentials = resolve_credentials(&source).unwrap();
@@ -412,6 +414,7 @@ mod tests {
     /// here writes: the credentials are values in memory).
     #[test]
     fn ai229_bedrock_token_not_persisted() {
+        let _env = crate::test_env::settings_folder();
         fn frame(kind: &str, payload: &str) -> Vec<u8> {
             let mut headers = Vec::new();
             for (name, value) in [(":event-type", kind), (":content-type", "application/json")] {
@@ -475,6 +478,7 @@ mod tests {
     /// frames come out as text; a tool call comes out too. Nothing goes to AWS.
     #[test]
     fn ai229_bedrock_signed_stream_and_tool_call() {
+        let _env = crate::test_env::settings_folder();
         use crate::ai::chat::{self, ChatMsg, Item, Target};
         use crate::ai::client::fake::{FakeAi, Recorded};
         use crate::ai::connection::Service;
@@ -504,7 +508,7 @@ mod tests {
         });
         let fake = FakeAi::start_bytes(answer);
         let tools = vec![ToolDef { name: "xlsx_get_cells".into(), description: "cells".into(), parameters: serde_json::json!({"type": "object", "properties": {"sheet": {"type": "string"}}}), edits: false }];
-        let target = Target { service: Service::Bedrock, base_url: fake.url(), model: "anthropic.claude-test-v1:0".into(), key: String::new(), tools: tools.clone(), region: "ap-northeast-1".into(), openai: Default::default(), host: None };
+        let target = Target { service: Service::Bedrock, base_url: fake.url(), model: "anthropic.claude-test-v1:0".into(), key: String::new(), tools: tools.clone(), guide: String::new(), web_search: false, region: "ap-northeast-1".into(), openai: Default::default(), host: None };
         let collect = |stream: &chat::Stream| {
             let (mut text, mut calls) = (String::new(), Vec::new());
             while let Ok(item) = stream.rx.recv_timeout(std::time::Duration::from_secs(20)) {
@@ -568,6 +572,7 @@ mod tests {
     /// the role's credentials. Nothing is written; with no cached token, or one the portal refuses, the answer says to sign in.
     #[test]
     fn ai229_sso_profile_credentials_from_the_portal() {
+        let _env = crate::test_env::settings_folder();
         use crate::ai::client::fake::{FakeAi, Recorded};
         use sha1::{Digest as _, Sha1};
         use std::sync::Arc;
@@ -598,6 +603,7 @@ mod tests {
 
     #[test]
     fn the_utc_date_of_a_time() {
+        let _env = crate::test_env::settings_folder();
         assert_eq!(amz_date(0), "19700101T000000Z");
         assert_eq!(amz_date(1_440_938_160), "20150830T123600Z");
         assert_eq!(amz_date(1_709_164_799), "20240228T235959Z");
@@ -607,6 +613,7 @@ mod tests {
     /// The test connection of a Bedrock connection: one signed question to the fake runtime; with no credentials it says so and sends nothing.
     #[test]
     fn ai229_bedrock_test_connection() {
+        let _env = crate::test_env::settings_folder();
         use crate::ai::client::fake::{FakeAi, Recorded};
         use crate::ai::client::{TestTarget, test_connection};
         use crate::ai::connection::Service;
@@ -651,6 +658,7 @@ mod tests {
     /// 403 for a region that does not have the model; the secret key and the signature are in no word of it.
     #[test]
     fn am7_bedrock_failures_are_told_with_the_model_and_no_secret() {
+        let _env = crate::test_env::settings_folder();
         use crate::ai::client::fake::{FakeAi, Recorded};
         use crate::ai::client::{TestTarget, test_connection};
         use crate::ai::connection::Service;
@@ -699,6 +707,7 @@ mod tests {
     /// A Bedrock API key (`AWS_BEARER_TOKEN_BEDROCK`) is a bearer token and nothing is signed; the region falls back to `AWS_REGION`.
     #[test]
     fn ai229_bedrock_api_key_and_region_default() {
+        let _env = crate::test_env::settings_folder();
         let base = crate::ai::connection::check_base_url("http://127.0.0.1:1").unwrap();
         let source = Counting { vars: vec![("AWS_BEARER_TOKEN_BEDROCK", "brk-test"), ("AWS_REGION", "eu-west-1")], file: None, asked: Cell::new(0) };
         let request = bedrock_request(&base, "m:1", "converse", "eu-west-1", "{}".into(), false, 0, &source).unwrap();

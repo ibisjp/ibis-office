@@ -33,6 +33,8 @@ pub fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0147_t9_the_bar_of_the_right_pane_is_dragged", k0147_right_pane_drag),
         ("shell::k0147_t12_every_scrolling_pane_goes_through_the_common_scroll_bar", k0147_t12_rule),
         ("shell::k0147_t13_the_always_shown_bar_is_the_settings_panes_only", k0147_t13_rule),
+        ("shell::k0147_t14_at_390_the_cut_tabs_have_a_bar_under_them", k0147_phone_tabs_bar),
+        ("shell::k0147_t15_the_dialog_is_placed_again_when_the_window_changes", k0147_dialog_follows_window),
         ("shell::k0139_no_destination_and_the_hint_is_send_only", k0139_no_destination_hint_send_only),
         ("shell::k0139_the_input_counts_the_composing_text_and_keeps_the_height", k0139_input_counts_composing_text),
         ("shell::k0139_rules_of_the_panel", k0139_rules_of_the_panel),
@@ -107,9 +109,13 @@ fn modal_open_and_esc() {
         assert!(is_open(&mut s), "the dialog is open (start window: {start})");
         assert_eq!(s.window_count(), 1, "no window of its own (start window: {start})");
         assert!(s.with(|e, _| e.dialog_is_modal()), "modal (start window: {start})");
-        let (bounds, viewport) = s.update(|e, window, _| (e.dialog.bounds.expect("the dialog's place"), window.viewport_size()));
-        let (dx, dy) = (f32::from(bounds.center().x) - f32::from(viewport.width) / 2., f32::from(bounds.center().y) - f32::from(viewport.height) / 2.);
-        assert!(dx.abs() < 2. && dy.abs() < 2., "centred in the window: {bounds:?} in {viewport:?}");
+        let (bounds, viewport, top) = s.update(|e, window, _| {
+            let (b, v) = (e.dialog.bounds.expect("the dialog's place"), window.viewport_size());
+            (b, v, e.dialog_top(b.size.height, v))
+        });
+        // In the middle across, and in the middle of the window's area under the toolbar (K0215 T34).
+        let (dx, dy) = (f32::from(bounds.center().x) - f32::from(viewport.width) / 2., f32::from(bounds.origin.y) - f32::from(top));
+        assert!(dx.abs() < 2. && dy.abs() < 2., "centred in the window's area: {bounds:?} in {viewport:?}, the top {top:?}");
         s.screenshot(if start { "start-open" } else { "open" });
         s.key("escape");
         s.settle();
@@ -484,7 +490,7 @@ fn window_bounds_fit_the_display() {
     assert!(w >= 480. && h >= 320., "{w} x {h}");
     // Kept and read back.
     let _fresh = Fresh::new("shell::issue237_window_bounds_fit_the_display");
-    crate::app::keep_bounds(gpui_kit::Bounds::new(gpui_kit::point(gpui_kit::px(120.4), gpui_kit::px(80.)), gpui_kit::size(gpui_kit::px(900.), gpui_kit::px(640.6))));
+    crate::app::keep_bounds(gpui_kit::Bounds::new(gpui_kit::point(gpui_kit::px(120.4), gpui_kit::px(80.)), gpui_kit::size(gpui_kit::px(900.), gpui_kit::px(640.6))), None);
     assert_eq!(crate::settings::get(crate::app::WINDOW_BOUNDS_KEY).as_deref(), Some("120,80,900,641"));
 }
 
@@ -795,6 +801,8 @@ fn ai_panel_title_button_and_enter_keys() {
     use gpui_kit::EntityInputHandler;
     use std::sync::Arc;
     let _fresh = Fresh::new("shell::ai229_panel_title_button_and_enter_keys");
+    // What was sent is the asks (POST): opening the panel also reads the service's list of models (GET, K0138), which is not a send, and is read only when the list is not known yet.
+    let sends = |fake: &FakeAi| fake.all().iter().filter(|r| r.method == "POST").count();
     connection::replace_vault_for_scenarios();
     // This scenario is the Shift+Enter setting's (K0138: the default is Enter now; `k0138_send_key_follows_the_setting` has the Enter's).
     connection::set_send_key(connection::SendKey::ShiftEnter);
@@ -835,7 +843,7 @@ fn ai_panel_title_button_and_enter_keys() {
     s.key("enter");
     s.type_text("b");
     assert_eq!(value(&mut s), "a\nb", "Enter is a new line");
-    assert_eq!(fake.count(), 0, "Enter sends nothing");
+    assert_eq!(sends(&fake), 0, "Enter sends nothing");
     // 5: an input method that is composing: Shift+Enter and Enter settle the composition, nothing is sent.
     s.update(|e, window, cx| {
         if let Some(p) = e.ai_panel.as_ref() {
@@ -846,7 +854,7 @@ fn ai_panel_title_button_and_enter_keys() {
         }
     });
     s.key("shift-enter");
-    assert_eq!(fake.count(), 0, "Shift+Enter while composing sends nothing");
+    assert_eq!(sends(&fake), 0, "Shift+Enter while composing sends nothing");
     assert!(s.with(|e, _| e.ai_chat.messages.is_empty()), "no message while composing");
     // 5: Shift+Enter sends (once the composition is gone), and the answer comes.
     s.update(|e, window, cx| {
@@ -860,7 +868,7 @@ fn ai_panel_title_button_and_enter_keys() {
     s.settle();
     s.key("shift-enter");
     wait_idle(&mut s);
-    assert_eq!(fake.count(), 1, "Shift+Enter sends");
+    assert_eq!(sends(&fake), 1, "Shift+Enter sends");
 }
 
 /// #229 stage 4 (T, E, D3, D8): the AI reads and changes the open workbook through the catalog's tools, run in the window. What it reads goes back to it;
@@ -932,11 +940,13 @@ data: [DONE]
     // Reading: run at once, the result goes back to the AI, which answers. The tools the AI is given have no document_id.
     send(&mut s, "A1を読んで");
     idle(&mut s);
-    let requests = fake.all();
+    // The questions (POST); the list of models the panel asks for first (GET /v1/models, K0138: the model is chosen from it) is not one of them.
+    let requests: Vec<_> = fake.all().into_iter().filter(|r| r.method == "POST").collect();
     assert_eq!(requests.len(), 2, "the question, then the question with what was read");
     let first: serde_json::Value = serde_json::from_str(&requests[0].body).unwrap();
     let tool_names: Vec<&str> = first["tools"].as_array().unwrap().iter().map(|t| t["function"]["name"].as_str().unwrap()).collect();
-    assert!(tool_names.contains(&"xlsx_get_cells") && tool_names.contains(&"xlsx_set_cells") && !tool_names.iter().any(|n| n.starts_with("docx_") || n.starts_with("pptx_")), "{tool_names:?}");
+    // K0194: the AI is told about the two tools that find tools (the others are found in the categories and called by name: xlsx_get_cells and xlsx_set_cells below are such calls).
+    assert!(tool_names.contains(&"app_list_tool_categories") && tool_names.contains(&"app_list_category_tools") && !tool_names.iter().any(|n| n.starts_with("docx_") || n.starts_with("pptx_")), "{tool_names:?}");
     assert!(!first["tools"].to_string().contains("document_id") && !first["tools"].to_string().contains("expected_revision"));
     assert!(requests[1].body.contains("架空商店"), "what was read went back: {}", requests[1].body);
     assert!(s.with(|e, _| e.ai_chat.proposal().is_none()));
@@ -1017,9 +1027,12 @@ fn ai_tools_on_every_screen() {
         let mut s = Scenario::open(path);
         s.size(1200., 800.);
         let defs = tools::definitions(screen);
-        assert!(defs.len() >= 8, "{screen}: {} tools", defs.len());
-        assert!(defs.iter().all(|d| (d.name.starts_with(&format!("{screen}_")) || d.name.starts_with("folder_")) && !other.iter().any(|o| d.name.starts_with(o))), "{screen}: only its own tools");
-        assert!(defs.iter().any(|d| d.edits) && defs.iter().any(|d| !d.edits), "{screen}: reading and changing tools");
+        // K0194: the AI is told about the two tools that find tools; the screen's own tools (and no other screen's) are what the categories list for the window it is in.
+        assert!(defs.iter().any(|d| d.name == "app_list_tool_categories") && defs.iter().any(|d| d.name == "app_list_category_tools"), "{screen}: the tools that find tools");
+        assert!(defs.iter().all(|d| !other.iter().any(|o| d.name.starts_with(o))), "{screen}: none of another screen's tools is told");
+        let id0 = s.update(|e, _, cx| e.ai_window_id(cx));
+        let listed = s.with_app(move |app| tools::call(app, &id0, "app_list_tool_categories", &json!({})).map(|v| v.to_string()).unwrap_or_default());
+        assert!(listed.contains(&format!("\"{screen}-")), "{screen}: its categories are listed: {listed}");
         let id = s.update(|e, _, cx| e.ai_window_id(cx));
         let (name, args) = match screen {
             "docx" => ("docx_get_outline", json!({})),
@@ -1028,9 +1041,9 @@ fn ai_tools_on_every_screen() {
         };
         let result = s.with_app(|app| tools::call(app, &id, name, &args));
         assert!(result.is_ok(), "{screen}: {result:?}");
-        // A tool of another screen is refused, and so is one that is not in the core.
-        let refused = s.with_app(|app| tools::call(app, &id, "app_save_document", &json!({})));
-        assert!(refused.is_err(), "{screen}: a tool outside the core is refused");
+        // K0194: the tools that instruct the Assistant itself are not the AI's: refused.
+        let refused = s.with_app(|app| tools::call(app, &id, "app_add_assistant_prompt", &json!({"prompt": "x"})));
+        assert!(refused.is_err(), "{screen}: the Assistant's own prompt tool is refused");
     }
 }
 
@@ -1201,7 +1214,7 @@ fn ai_openai_format_dialog() {
     }
 }
 
-/// #283: the AI's `folder_list` (by `type:`) and `folder_read` (a Wiki link, from a file) reach the folder of the window's file through the panel (fake server); a path out of the folder is refused.
+/// #283: the AI's `app_list_folder_files` (by `type:`) and `app_get_folder_file` (a Wiki link, from a file) reach the folder of the window's file through the panel (fake server); a path out of the folder is refused.
 fn ai_folder_tools_flow() {
     use crate::ai::client::fake::{FakeAi, Recorded};
     use crate::ai::connection::{self, Connection, Service, Status};
@@ -1218,11 +1231,11 @@ fn ai_folder_tools_flow() {
         let answer = if last["role"] == "tool" {
             "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n".to_string()
         } else if words.contains("一覧") {
-            call("folder_list", json!({"query": "type:metric"}))
+            call("app_list_folder_files", json!({"query": "type:metric"}))
         } else if words.contains("外") {
-            call("folder_read", json!({"path": "../secret.txt"}))
+            call("app_get_folder_file", json!({"path": "../secret.txt"}))
         } else {
-            call("folder_read", json!({"path": "[[plan]]", "from": "metrics/revenue.md"}))
+            call("app_get_folder_file", json!({"path": "[[plan]]", "from": "metrics/revenue.md"}))
         };
         (200, answer, vec![])
     }));
@@ -1280,6 +1293,8 @@ Index.
 /// (`system`, `messages`, `tools`) with no connection and no key; a tool the AI calls runs on the window's document and its result goes back; stop reaches the host; a send over the host's limit
 /// is not handed over; a host that says no leaves no AIアシスタント.
 fn ai_host_panel_flow() {
+    // The host's limit counts what the send holds, the system words included (about 7,600 characters with the screen's tools since K0194): 2,000 left no room for any ask. A realistic limit: the asks of this flow fit, 1,000 more characters than the limit do not.
+    const HOST_LIMIT: usize = 20_000;
     use crate::ai::host_chat::HostEvent;
     use crate::host::{self, AiStatus, HostCapabilities, HostOptions, MemoryHost};
     use std::rc::Rc;
@@ -1287,7 +1302,7 @@ fn ai_host_panel_flow() {
     crate::ai::connection::replace_vault_for_scenarios();
     // No connection at all: the host is the only way.
     let mem = MemoryHost::new();
-    mem.set_ai(AiStatus { enabled: true, label: Some("ibisWorks AI".into()), destination: Some("works.example.jp".into()), max_chars: Some(2000) }, |request| {
+    mem.set_ai(AiStatus { enabled: true, label: Some("ibisWorks AI".into()), destination: Some("works.example.jp".into()), max_chars: Some(HOST_LIMIT) }, |request| {
         let words = request.messages.iter().rev().find(|m| m.role == crate::ai::chat::Role::User).map(|m| m.text.clone()).unwrap_or_default();
         let last_is_tool = request.messages.last().is_some_and(|m| m.role == crate::ai::chat::Role::Tool);
         if last_is_tool {
@@ -1359,7 +1374,7 @@ fn ai_host_panel_flow() {
     assert_eq!(mem.ai_aborts(), 1, "the host was told to stop");
     // A send over the host's limit is not handed over.
     let before = mem.ai_requests().len();
-    send(&mut s, &"あ".repeat(3000));
+    send(&mut s, &"あ".repeat(HOST_LIMIT + 1000));
     assert_eq!(s.with(|e, _| e.ai_chat.error().map(|x| x.summary)), Some("shell.ai.error.too-long"));
     assert_eq!(mem.ai_requests().len(), before);
     // The host says no: no AIアシスタント.
@@ -1609,7 +1624,7 @@ fn the_vault_is_not_read_while_drawing() {
         connection::reset_keys_for_tests();
         let id = connection::new_id();
         connection::save(&connection::Connection { id: id.clone(), name: "ローカル".into(), service: connection::Service::Compat, base_url: "http://127.0.0.1:9/v1".into(), env: None, status: connection::Status::Untested, region: String::new(), api_format: Default::default(), reasoning: String::new() });
-        connection::save_key(&id, "sk-not-a-real-key");
+        connection::save_key(&id, "sk-test-not-a-real-key");
         connection::select(&id);
         if lost {
             let seal = std::path::PathBuf::from(std::env::var_os("IBIS_SETTINGS_DIR").unwrap()).join("ai-key-seal.bin");
@@ -1714,7 +1729,7 @@ fn the_saved_key_shows_as_dots() {
     connection::reset_keys_for_tests();
     let id = connection::new_id();
     connection::save(&connection::Connection { id: id.clone(), name: "OpenAI".into(), service: connection::Service::OpenAi, base_url: "https://api.openai.com/v1".into(), env: None, status: connection::Status::Untested, region: String::new(), api_format: Default::default(), reasoning: String::new() });
-    connection::save_key(&id, "sk-first-KEY");
+    connection::save_key(&id, "sk-test-first-KEY");
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(1200., 800.);
     let open = |s: &mut Scenario| {
@@ -1738,7 +1753,7 @@ fn the_saved_key_shows_as_dots() {
     assert!(s.with(|e, cx| e.ai_edit_eye_for_scenarios(cx)), "a saved key has its eye");
     // The eye: the key itself, this once; again: dots; closed and opened again: dots.
     s.update(|e, window, cx| e.ai_edit_toggle_reveal(window, cx));
-    assert_eq!(s.with(|e, cx| e.ai_edit_key_for_scenarios(cx)), Some(("sk-first-KEY".to_string(), true)), "the eye shows the saved key");
+    assert_eq!(s.with(|e, cx| e.ai_edit_key_for_scenarios(cx)), Some(("sk-test-first-KEY".to_string(), true)), "the eye shows the saved key");
     assert_eq!(connection::unseals(), opened + 1, "decrypted once, for the eye");
     s.update(|e, window, cx| e.ai_edit_toggle_reveal(window, cx));
     assert_eq!(s.with(|e, cx| e.ai_edit_key_for_scenarios(cx)), Some((KEY_PLACEHOLDER.to_string(), false)), "pressed again: dots");
@@ -1759,7 +1774,7 @@ fn the_saved_key_shows_as_dots() {
     s.settle();
     assert_eq!(crate::settings::get(&format!("ai.key-sealed.{id}")).as_deref(), Some(sealed.as_str()), "untouched, the key is left as it is");
     connection::forget_key_places();
-    assert_eq!(connection::load_key(&id).as_deref(), Some("sk-first-KEY"));
+    assert_eq!(connection::load_key(&id).as_deref(), Some("sk-test-first-KEY"));
     // Typed over: the new key.
     open(&mut s);
     s.update(|e, window, cx| e.ai_edit_type_key_for_scenarios("sk-second-KEY", window, cx));
@@ -1779,7 +1794,7 @@ fn the_saved_key_shows_as_dots() {
     assert_eq!(connection::key_place(&id), KeyPlace::None, "emptied: the key is gone");
     assert_eq!(crate::settings::get(&format!("ai.key-sealed.{id}")), None);
     // A key that is lost (the seal file is gone): an empty field.
-    connection::save_key(&id, "sk-third-KEY");
+    connection::save_key(&id, "sk-test-third-KEY");
     std::fs::remove_file(std::path::PathBuf::from(std::env::var_os("IBIS_SETTINGS_DIR").unwrap()).join("ai-key-seal.bin")).unwrap();
     open(&mut s);
     assert_eq!(field(&mut s), "", "a lost key shows an empty field (with its note), not dots");
@@ -1836,7 +1851,7 @@ fn the_key_field_from_every_entry() {
     let first = add("First", Service::OpenAi, None);
     connection::save_key(&first, real);
     let second = add("Second", Service::Claude, None);
-    connection::save_key(&second, "sk-ant-SECOND-KEY");
+    connection::save_key(&second, "sk-test-SECOND-KEY");
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(1200., 800.);
     let field = |s: &mut Scenario| s.with(|e, cx| e.ai_edit_key_for_scenarios(cx)).expect("the editor");
@@ -2816,4 +2831,93 @@ fn k0138_remember_model() {
     let client = std::fs::read_to_string(root.join("crates/ibis-office-shell/src/ai/client.rs")).unwrap();
     let models = std::fs::read_to_string(root.join("crates/ibis-office-shell/src/ai/models.rs")).unwrap();
     assert!(client.contains("pub(crate) fn model_to_ask(") && models.contains("client::model_to_ask(") && !models.contains("list.first") && !models.contains(".first()"), "M5");
+}
+
+/// The run of dark pixels (the thumb of a horizontal bar) on the row `y` between `x0` and `x1`, as `(start, end)` in the window's pixels, if one 16 px long or more is there.
+fn horizontal_thumb(s: &mut Scenario, y: f32, x0: f32, x1: f32) -> Option<(f32, f32)> {
+    let viewport = s.update(|_, w, _| f32::from(w.viewport_size().width));
+    let (width, rgba) = s.picture();
+    let scale = width as f32 / viewport;
+    let row = (y * scale) as usize;
+    let (mut start, mut best) = (None, None::<(usize, usize)>);
+    for x in (x0 * scale) as usize..((x1 * scale) as usize).min(width as usize) {
+        let at = (row * width as usize + x) * 4;
+        let dark = (rgba[at] as f32 + rgba[at + 1] as f32 + rgba[at + 2] as f32) / 3.0 < 215.0;
+        match (dark, start) {
+            (true, None) => start = Some(x),
+            (false, Some(from)) => {
+                if best.is_none_or(|(a, b)| x - from > b - a) { best = Some((from, x)); }
+                start = None;
+            }
+            _ => {}
+        }
+    }
+    if let Some(from) = start { let end = ((x1 * scale) as usize).min(width as usize); if best.is_none_or(|(a, b)| end - from > b - a) { best = Some((from, end)); } }
+    best.filter(|(a, b)| (*b - *a) as f32 >= 16.0 * scale).map(|(a, b)| (a as f32 / scale, b as f32 / scale))
+}
+
+/// K0147 T14 (as T1, for the tabs the pages are at 390): the tabs that are cut show the common bar under them with nothing done; the wheel moves the tabs and the thumb with them; a tap
+/// on the lower edge of a tab still chooses the tab (the bar's band is under the tabs, not over them, with fingers too).
+fn k0147_phone_tabs_bar() {
+    let _fresh = Fresh::new("shell::k0147_t14_at_390_the_cut_tabs_have_a_bar_under_them");
+    let _probe = buttons::Probe::new();
+    let mut s = open_settings_at(390., 500., true);
+    assert!(s.with(|e, _| e.settings_is_narrow()), "setup: the narrow layout at 390");
+    let tabs = buttons::bounds("settings-tabs").expect("the strip of the tabs");
+    let band_y = f32::from(tabs.bottom()) + 5.0;
+    let (l, r) = (f32::from(tabs.left()), f32::from(tabs.right()));
+    let first = horizontal_thumb(&mut s, band_y, l, r).expect("T14: the cut tabs show a bar under them with nothing done");
+    assert!(first.0 - l < 3.0, "the thumb starts at the left while the tabs are at their start ({first:?}, left {l})");
+    assert!(first.1 - first.0 < r - l - 10.0, "the thumb is shorter than the strip: the tabs are cut ({first:?})");
+    // Nothing is drawn over the tabs: the row of the tabs' labels has no thumb.
+    s.wheel((f32::from(tabs.center().x), f32::from(tabs.center().y)), -400.0);
+    run_ms(&mut s, 300);
+    let moved = horizontal_thumb(&mut s, band_y, l, r).expect("the bar is still there");
+    assert!(moved.0 > first.0 + 5.0, "T14: the wheel moved the tabs and the thumb with them ({first:?} -> {moved:?})");
+    // A tap at the lower edge (3 px above the strip's bottom) of a tab wholly in view after the wheel chooses it.
+    let pages = listed();
+    let (i, tab) = (0..pages.len()).rev()
+        .filter_map(|i| buttons::bounds(&format!("settings-tab-{i}")).map(|b| (i, b)))
+        .find(|(_, b)| f32::from(b.left()) >= l && f32::from(b.right()) <= r)
+        .expect("a tab wholly in view");
+    let before = s.with(|e, _| e.settings.as_ref().map(|d| d.category));
+    assert_ne!(before, Some(pages[i]), "setup: the tab tapped is not the chosen one");
+    s.tap((f32::from(tab.center().x), f32::from(tabs.bottom()) - 3.0));
+    s.settle();
+    let after = s.with(|e, _| e.settings.as_ref().map(|d| d.category));
+    assert_eq!(after, Some(pages[i]), "T14: a tap on the lower edge of tab {i} chooses it, the bar does not take it (before {before:?})");
+}
+
+/// K0147 T15: a dialog opened in a low window (400) is placed again in the middle when the window is made higher (900), and one opened at a phone's width (390) takes its width again and the middle
+/// when the window is made wide; one the user has moved stays where they put it.
+fn k0147_dialog_follows_window() {
+    let _fresh = Fresh::new("shell::k0147_t15_the_dialog_is_placed_again_when_the_window_changes");
+    let middle = |s: &mut Scenario| s.update(|e, w, _| {
+        let b = e.dialog.bounds.expect("the dialog's place");
+        let v = w.viewport_size();
+        (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height), f32::from(v.width), f32::from(e.dialog_top(b.size.height, v)))
+    });
+    let mut s = open_settings_at(1200., 400., false);
+    s.size(1200., 900.);
+    s.settle();
+    s.settle();
+    let (x, y, w, h, vw, vh) = middle(&mut s);
+    assert!((y - vh).abs() < 1.0 && (x - (vw - w) / 2.0).abs() < 1.0, "T15: higher window: the dialog is in the middle again ({x}, {y}, {w}x{h} in {vw}, the middle of the area under the toolbar at {vh})");
+    assert!(h > 450.0, "setup: the dialog grew with the window ({h})");
+    drop(s);
+    let mut s = open_settings_at(390., 700., true);
+    s.size(1200., 900.);
+    s.settle();
+    s.settle();
+    let (x, y, w, h, vw, vh) = middle(&mut s);
+    assert!((w - dialog::DIALOG_WIDTH.min(vw)).abs() < 1.0, "T15: wider window: the dialog takes its opening width again ({w})");
+    assert!((y - vh).abs() < 1.0 && (x - (vw - w) / 2.0).abs() < 1.0, "T15: wider window: in the middle ({x}, {y}, {w}x{h} in {vw}, the middle of the area under the toolbar at {vh})");
+    // Moved by the user: it stays.
+    s.update(|e, _, cx| { if let Some(b) = e.dialog.bounds.as_mut() { b.origin.x = gpui_kit::px(10.); b.origin.y = gpui_kit::px(20.); } e.dialog.user_moved = true; cx.notify(); });
+    s.settle();
+    s.size(1100., 800.);
+    s.settle();
+    s.settle();
+    let (x, y, ..) = middle(&mut s);
+    assert!((x - 10.0).abs() < 1.0 && (y - 20.0).abs() < 1.0, "T15: a dialog the user moved stays where they put it ({x}, {y})");
 }

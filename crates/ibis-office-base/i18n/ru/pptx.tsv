@@ -228,6 +228,7 @@ pptx.normal-view	Обычный режим
 pptx.grid-view	Сортировщик слайдов
 pptx.reading-view	Режим чтения
 pptx.reading.slide-count	Слайд {current} из {total}
+pptx.thumbnails-pane	Эскизы
 pptx.notes	Показывать заметки докладчика
 pptx.new-slide	Новый слайд
 pptx.duplicate-slide	Дублировать слайд
@@ -862,7 +863,9 @@ fill.path.rect	От центра синий к белому, прямоугол�
 fill.path.shape	От центра синий к белому, фигура
 pptx.chrome.clear-all-formatting	Очистить все форматирование (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} с
-pptx.chrome.count-shapes-selected	Выбрано фигур: {count}
+pptx.chrome.count-shapes-selected#one	Выбрано фигур: {count}
+pptx.chrome.count-shapes-selected#few	Выбрано фигур: {count}
+pptx.chrome.count-shapes-selected#many	Выбрано фигур: {count}
 pptx.chrome.pattern-preset	Узор ({preset})
 pptx.chrome.slide-index	Слайд {index}
 pptx.grid-view.slide-n	Слайд {n}
@@ -1012,14 +1015,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Фигуры масштабируют
 pptx.theme-colors	Цвета и шрифты темы…
 pptx.theme.palette	Палитра цветов темы
 pptx.theme.palette-selected	Применить цвета темы к выбранным слайдам
-pptx.theme.palette.office	Office (стандартная)
-pptx.theme.palette.office_2013_2022	Office 2013–2022
-pptx.theme.palette.aspect	Аспект
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Сланец
-pptx.theme.palette.median	Медиана
-pptx.theme.palette.orient	Ориент
-pptx.theme.palette.blue	Синий II
 pptx.theme.save-theme	Сохранить текущую тему...
 pptx.theme.effects	Эффекты темы
 pptx.theme.effects.office	Office (стандартные)
@@ -1144,7 +1139,9 @@ pptx.replace-fonts	Заменить шрифты…
 pptx.replace-fonts.with	На
 pptx.replace-fonts.replace	Заменить на
 pptx.replace-fonts.fonts-used-presentation	Шрифты, используемые в презентации
-pptx.replace-fonts.replaced-fonts-n-location-s	Заменено шрифтов в местах: {n}
+pptx.replace-fonts.replaced-fonts-n-location-s#one	Заменено шрифтов в местах: {n}
+pptx.replace-fonts.replaced-fonts-n-location-s#few	Заменено шрифтов в местах: {n}
+pptx.replace-fonts.replaced-fonts-n-location-s#many	Заменено шрифтов в местах: {n}
 pptx.replace-fonts.font-replace-was-not-found	Заменяемый шрифт не найден
 pptx.table-style-options	Параметры стиля таблицы
 pptx.table-style	Стиль таблицы
@@ -1246,7 +1243,9 @@ pptx.misc.clear-all-ink-slide	Удалить весь рукописный вв�
 pptx.slideshow.see-all-slides	Показать все слайды
 pptx.misc.see-all-slides	Показать все слайды
 pptx.grid-view.slide-sorter	Сортировщик слайдов
-pptx.grid-view.n-slides	Слайдов: {n}
+pptx.grid-view.n-slides#one	Слайдов: {n}
+pptx.grid-view.n-slides#few	Слайдов: {n}
+pptx.grid-view.n-slides#many	Слайдов: {n}
 pptx.gridlines	Линии сетки
 pptx.guides	Направляющие
 pptx.snap-to-grid	Привязка к сетке
@@ -1594,7 +1593,9 @@ pptx.print-panel.current-slide	Текущий слайд
 pptx.print-panel.custom-range	Произвольный диапазон
 pptx.print-panel.slides-placeholder	например, 1,3,5-8
 pptx.print-panel.full-page-slides	Слайды на всю страницу
-pptx.print-panel.handouts-n-slides-per-page	Раздаточные материалы ({n} слайдов на странице)
+pptx.print-panel.handouts-n-slides-per-page#one	Раздаточные материалы ({n} слайд на странице)
+pptx.print-panel.handouts-n-slides-per-page#few	Раздаточные материалы ({n} слайда на странице)
+pptx.print-panel.handouts-n-slides-per-page#many	Раздаточные материалы ({n} слайдов на странице)
 pptx.print-panel.color	Цветная
 pptx.print-panel.grayscale	Оттенки серого
 pptx.print-panel.pure-black-white	Чисто черно-белая
@@ -1620,7 +1621,9 @@ pptx.compress.web-150-ppi	Веб (150 ppi)
 pptx.compress.e-mail-96-ppi	Эл. почта (96 ppi)
 pptx.compress.compress-pictures	Сжатие рисунков
 pptx.compress.no-pictures-can-made-smaller	Рисунки нельзя уменьшить
-pptx.compress.compressed-n-picture-s-before	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+pptx.compress.compressed-n-picture-s-before#one	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+pptx.compress.compressed-n-picture-s-before#few	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+pptx.compress.compressed-n-picture-s-before#many	Сжато рисунков: {n} ({before} КБ → {after} КБ)
 transition.morph	Морфинг
 transition.dir.by-object	Объекты
 transition.dir.by-word	Слова
@@ -1751,15 +1754,25 @@ _pptx.company-value	Организация: {value}
 _pptx.last-modified-by-value	Последнее изменение: {value}
 _pptx.custom-properties-count	Пользовательские свойства ({count})
 _pptx.found-details	Найдено: {details}
-_pptx.count-comments-found	Найдено комментариев: {count}
-_pptx.speaker-notes-found-on-count-slides	Заметки докладчика найдены на слайдах: {count}
-_pptx.count-hidden-slides-found	Найдено скрытых слайдов: {count}
+_pptx.count-comments-found#one	Найдено комментариев: {count}
+_pptx.count-comments-found#few	Найдено комментариев: {count}
+_pptx.count-comments-found#many	Найдено комментариев: {count}
+_pptx.speaker-notes-found-on-count-slides#one	Заметки докладчика найдены на слайдах: {count}
+_pptx.speaker-notes-found-on-count-slides#few	Заметки докладчика найдены на слайдах: {count}
+_pptx.speaker-notes-found-on-count-slides#many	Заметки докладчика найдены на слайдах: {count}
+_pptx.count-hidden-slides-found#one	Найдено скрытых слайдов: {count}
+_pptx.count-hidden-slides-found#few	Найдено скрытых слайдов: {count}
+_pptx.count-hidden-slides-found#many	Найдено скрытых слайдов: {count}
 _pptx.count-off-slide-objects-found	Найдено объектов за пределами слайдов: {count}
 _pptx.series-number	Ряд {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} пт{dash}
-_pptx.count-slides	({count} слайдов)
+_pptx.count-slides#one	({count} слайд)
+_pptx.count-slides#few	({count} слайда)
+_pptx.count-slides#many	({count} слайдов)
 _pptx.shape-n	Фигура {n}
-_pptx.n-times	🔁{n} раз
+_pptx.n-times#one	🔁{n} раз
+_pptx.n-times#few	🔁{n} раза
+_pptx.n-times#many	🔁{n} раз
 _pptx.start-s-end-s	{start} с – {end} с
 _pptx.value-s	{value} с
 _pptx.on-click-name	⚡️ По щелчку: {name}
@@ -1774,7 +1787,9 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Слайд {slide_num}: �
 _pptx.the-contrast-between-the-text-color-text-and-the	Контрастность между цветом текста (#{text}) и цветом фона (#{background}) низкая ({ratio}:1; рекомендуется {recommended}:1 или выше), поэтому текст может быть трудно читать. Измените цвет текста или фона.
 _pptx.slide-slide-num-check-the-reading-order	Слайд {slide_num}: проверьте порядок чтения
 _pptx.slide-slide-num-duplicate-slide-title-title	Слайд {slide_num}: повторяющийся заголовок слайда ({title})
-_pptx.checked-again-count-issues	Проверено повторно: проблем {count}
+_pptx.checked-again-count-issues#one	Проверено повторно: проблем {count}
+_pptx.checked-again-count-issues#few	Проверено повторно: проблем {count}
+_pptx.checked-again-count-issues#many	Проверено повторно: проблем {count}
 _pptx.slide-slide-num-shape-name	Слайд {slide_num} – {shape_name}
 _pptx.group-n	Группа {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1864,14 @@ _pptx.poster-image	Изображение-постер
 _pptx.kind-background	Фон: {kind}
 _pptx.slide-n-of-total	Слайд {n} из {total}
 _pptx.left-indent-pt	Отступ слева
-_pptx.outer-shadow-count-shapes	Внешняя тень ({count} фигур)
+_pptx.outer-shadow-count-shapes#one	Внешняя тень ({count} фигура)
+_pptx.outer-shadow-count-shapes#few	Внешняя тень ({count} фигуры)
+_pptx.outer-shadow-count-shapes#many	Внешняя тень ({count} фигур)
 _pptx.100	100%
 _pptx.items	элементов
-_pptx.kind-count-shapes	{kind} ({count} фигур)
+_pptx.kind-count-shapes#one	{kind} ({count} фигура)
+_pptx.kind-count-shapes#few	{kind} ({count} фигуры)
+_pptx.kind-count-shapes#many	{kind} ({count} фигур)
 _pptx.return-to-normal-view	Вернуться к обычному режиму
 _pptx.first-line-indent-pt	Отступ первой строки
 _pptx.custom-show	Произвольный показ
@@ -1861,7 +1880,9 @@ _pptx.n-of-total	{n} из {total}
 _pptx.speaker-notes	Заметки докладчика
 _pptx.paragraph-line-spacing-spacing-indentation	Абзац (междустрочный интервал, интервал, отступ)
 _pptx.this-file-is-not-a-picture	Этот файл не является рисунком.
-_pptx.glow-count-shapes	Свечение ({count} фигур)
+_pptx.glow-count-shapes#one	Свечение ({count} фигура)
+_pptx.glow-count-shapes#few	Свечение ({count} фигуры)
+_pptx.glow-count-shapes#many	Свечение ({count} фигур)
 _pptx.can-t-save	Не удалось сохранить.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Введите допустимые значения в пунктах для междустрочного интервала, интервала между абзацами или отступа.
 _pptx.replace-fonts	Заменить шрифты
@@ -2035,7 +2056,9 @@ pptx.audio.insert-to-slide	Вставить на слайд
 pptx.audio.recorded-inserted	Аудио «{name}» вставлено
 pptx.audio-record	Записать аудио…
 pptx.media.section-title	Сжатие медиа и совместимость
-pptx.media.media-count	Медиафайлов: {count}
+pptx.media.media-count#one	Медиафайлов: {count}
+pptx.media.media-count#few	Медиафайлов: {count}
+pptx.media.media-count#many	Медиафайлов: {count}
 pptx.media.compress	Сжать медиа
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2162,9 @@ pptx.compare.kind.line	Линия
 pptx.compare.kind.shape	Фигура
 pptx.compare.kind.table	Таблица
 pptx.compare.kind.object	Объект
-pptx.compare.title-count	{title} (изменений: {n})
+pptx.compare.title-count#one	{title} (изменений: {n})
+pptx.compare.title-count#few	{title} (изменений: {n})
+pptx.compare.title-count#many	{title} (изменений: {n})
 pptx.compare.slide-added	➕ [Слайд добавлен] Слайд {n}: {title}
 pptx.compare.slide-deleted	➖ [Слайд удален] Слайд {n}: {title}
 pptx.compare.slide-modified	📝 Слайд {n}: {title}
@@ -2714,3 +2739,7 @@ pptx.grid-guides-panel.show-guides	Показывать направляющие
 pptx.grid-guides-panel.smart-guides	Показывать умные направляющие при выравнивании фигур
 pptx.grid-guides-panel.spacing-error	Введите шаг сетки числом от 0,03 см до 14,2 см
 pptx.links.enter-address	Введите адрес ссылки или выберите место в этом документе.
+pptx.marp-theme	Тема Marp…
+pptx.marp-theme.title	Тема Marp
+pptx.marp-theme.theme	Тема
+pptx.marp-theme.custom	(Свои цвета)

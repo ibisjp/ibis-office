@@ -72,6 +72,9 @@ fn dash_of(shape: &ibis_doc_model::Shape) -> ibis_doc_model::LineDash {
 }
 
 /// The shape's attributes as the panel's fields show them: fill, outline colour, outline width, text size.
+/// The text of a transparency attribute whose row the pane leaves out (no shape of the selection has a fill, an outline, a picture there).
+const NO_ROW: &str = "-";
+
 fn shape_attrs(shape: &ibis_doc_model::Shape) -> (Vec<String>, bool, bool) {
     use ibis_doc_model::{Fill, ShapeKind};
     let hex = |c: &ibis_doc_model::Color| format!("{:06X}", c.rgb.0 & 0xffffff);
@@ -142,6 +145,19 @@ fn angle(number: &ShownNumber, value: &str) -> Option<i32> {
 
 #[ibis_office_macros::editor_ext(FramePanel)]
 impl BaseEditor {
+    /// The pane's attributes of `shape` (`shape_attrs`), with the transparency of the fill, the outline and the picture that of the whole selection (`selected_transparency_text`: the shared
+    /// value, blank when the selected shapes differ, `-` when none has anything there and the row is left out). GitHub issue #365 T13, T15.
+    fn sheet_attrs(&self, shape: &ibis_doc_model::Shape) -> (Vec<String>, bool, bool) {
+        let (mut attrs, has_fill, has_text) = shape_attrs(shape);
+        use ibis_doc_model::transparency::Target;
+        for (i, target) in [Target::Fill, Target::Line, Target::Picture].into_iter().enumerate() {
+            if let Some(slot) = attrs.get_mut(5 + i) {
+                *slot = self.selected_transparency_text(target).unwrap_or_else(|| NO_ROW.to_string());
+            }
+        }
+        (attrs, has_fill, has_text)
+    }
+
     /// 選択中の図形のサイズと位置パネルを開く.
     pub fn open_sheet_frame_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(shape_id) = self.editing.as_ref().map(|e| e.shape).or_else(|| self.selected_sheet_shape()) else { return };
@@ -154,7 +170,7 @@ impl BaseEditor {
 
         let placement = self.slide().shape_placements.get(&shape_id).copied().unwrap_or_default();
         let print = self.slide().shape_prints.get(&shape_id).copied().unwrap_or(true);
-        let (attrs_initial, has_fill, has_text) = shape_attrs(&shape);
+        let (attrs_initial, has_fill, has_text) = self.sheet_attrs(&shape);
         let attrs: Vec<Entity<InputState>> = attrs_initial.iter().map(|v| cx.new(|cx| InputState::new(window, cx).default_value(v.clone()))).collect();
         // A value typed is applied when it is entered or the field is left (no 適用 button).
         let mut subscriptions = Vec::new();
@@ -162,6 +178,7 @@ impl BaseEditor {
             subscriptions.push(cx.subscribe_in(input, window, |this: &mut Self, _, event: &InputEvent, window, cx| {
                 if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
                     this.apply_sheet_frame_panel(window, cx);
+                    this.end_typed();
                 }
             }));
         }
@@ -199,10 +216,9 @@ impl BaseEditor {
     pub(crate) fn refresh_sheet_frame_panel(&mut self, id: ShapeId, window: &mut Window, cx: &mut Context<Self>) {
         let Some(panel) = self.wb().panels.frame.as_ref().filter(|p| p.shape_id == id) else { return };
         let Some(shape) = self.slide().shape(id).cloned() else { return };
-        let typing = panel.fields.iter().chain(panel.attrs.iter()).any(|f| f.read(cx).focus_handle(cx).is_focused(window));
         let numbers_now = frame_numbers(&shape);
         let now: Vec<String> = numbers_now.iter().map(|n| n.text().to_string()).collect();
-        let (attrs_now, _, _) = shape_attrs(&shape);
+        let (attrs_now, _, _) = self.sheet_attrs(&shape);
         let model_now = EffectModel::of_shape(&shape);
         let effects_stale = panel.effects.as_ref().zip(model_now.as_ref()).is_some_and(|(e, m)| e.initial != *m);
         let dash_now = dash_of(&shape);
@@ -223,7 +239,7 @@ impl BaseEditor {
             cx.notify();
         }
         let Some(panel) = self.wb().panels.frame.as_ref().filter(|p| p.shape_id == id) else { return };
-        if typing || (numbers_now == panel.numbers && now == panel.initial && attrs_now == panel.attrs_initial) {
+        if numbers_now == panel.numbers && now == panel.initial && attrs_now == panel.attrs_initial {
             return;
         }
         let (fields, attrs) = (panel.fields.clone(), panel.attrs.clone());
@@ -305,7 +321,7 @@ impl BaseEditor {
         if shape.frame != new_frame {
             commands.push(Command::SetFrame { slide, frames: vec![(shape_id, new_frame)], with_attached: true });
         }
-        if shape.rotation != rotation {
+        if shape.rotation != rotation && !shape.kind.is_unturnable() {
             commands.push(Command::SetTransform { slide, shape: shape_id, rotation, flip_h: shape.flip_h, flip_v: shape.flip_v });
         }
         let cur_placement = self.slide().shape_placements.get(&shape_id).copied().unwrap_or_default();
@@ -324,11 +340,12 @@ impl BaseEditor {
         self.apply_sheet_dash(cx);
         // What the panel holds is what the shape has now.
         if let Some(shape) = self.slide().shape(shape_id).cloned()
+            && let attrs = self.sheet_attrs(&shape).0
             && let Some(p) = self.wb_mut().panels.frame.as_mut()
         {
             p.numbers = frame_numbers(&shape);
             p.initial = p.numbers.iter().map(|n| n.text().to_string()).collect();
-            p.attrs_initial = shape_attrs(&shape).0;
+            p.attrs_initial = attrs;
             p.error = None;
         }
         cx.notify();
@@ -348,12 +365,12 @@ impl BaseEditor {
         }
         // The colour is chosen, the transparency the shape has is not: it is kept (GitHub issue #365).
         use ibis_doc_model::transparency::{self, Target};
-        let (fill_alpha, line_alpha) = self.selected_shapes().first().map_or((255, 255), |shape| match &shape.kind {
-            ibis_doc_model::ShapeKind::Auto(a) => (match &a.fill { ibis_doc_model::Fill::Solid(c) => c.alpha, _ => 255 }, a.stroke.as_ref().map_or(255, |s| s.color.alpha)),
-            ibis_doc_model::ShapeKind::Line(s) => (255, s.color.alpha),
-            _ => (255, 255),
+        let (fill_alpha, line_alpha) = self.selected_shapes().first().map_or((ibis_doc_model::Alpha::OPAQUE, ibis_doc_model::Alpha::OPAQUE), |shape| match &shape.kind {
+            ibis_doc_model::ShapeKind::Auto(a) => (match &a.fill { ibis_doc_model::Fill::Solid(c) => c.alpha, _ => ibis_doc_model::Alpha::OPAQUE }, a.stroke.as_ref().map_or(ibis_doc_model::Alpha::OPAQUE, |s| s.color.alpha)),
+            ibis_doc_model::ShapeKind::Line(s) => (ibis_doc_model::Alpha::OPAQUE, s.color.alpha),
+            _ => (ibis_doc_model::Alpha::OPAQUE, ibis_doc_model::Alpha::OPAQUE),
         });
-        let colour_with = |t: &str, alpha: u8| (t.len() == 6).then(|| u32::from_str_radix(t, 16).ok()).flatten().map(|v| ibis_doc_model::Color::opaque(ibis_doc_model::Rgb(v)).with_alpha(alpha));
+        let colour_with = |t: &str, alpha: ibis_doc_model::Alpha| (t.len() == 6).then(|| u32::from_str_radix(t, 16).ok()).flatten().map(|v| ibis_doc_model::Color::opaque(ibis_doc_model::Rgb(v)).with_alpha(alpha));
         if values[0] != before[0] {
             if values[0].is_empty() {
                 self.fill_sheet_shape(ibis_doc_model::Fill::None, cx);
@@ -369,14 +386,14 @@ impl BaseEditor {
             }
         }
         if values[2] != before[2]
-            && let Ok(pt) = values[2].parse::<f64>()
+            && let Ok(pt) = crate::shell::chrome::half_width_number(&values[2]).parse::<f64>()
             && pt > 0.0
             && pt <= 1584.0
         {
             self.stroke_sheet_shape_width((pt * 12_700.).round() as i64, cx);
         }
         if values[3] != before[3]
-            && let Ok(pt) = values[3].parse::<f32>()
+            && let Ok(pt) = crate::shell::chrome::half_width_number(&values[3]).parse::<f32>()
             && (1.0..=409.0).contains(&pt)
         {
             let _ = window;
@@ -402,6 +419,25 @@ impl BaseEditor {
         }
     }
 
+    /// The input of the shape pane's geometry field `index` (0 height, 1 width, 2 rotation, 3 left, 4 top).
+    pub fn frame_panel_field(&self, index: usize) -> Option<Entity<InputState>> {
+        self.sheet_state()?.panels.frame.as_ref()?.fields.get(index).cloned()
+    }
+    /// The input of the shape pane's decoration/text effect field `key`.
+    pub fn frame_panel_effect_input(&self, key: &str) -> Option<Entity<InputState>> {
+        self.sheet_state()?.panels.frame.as_ref()?.effects.as_ref()?.editor.fields.get(key).cloned()
+    }
+    /// Selects effect tab `tab` and expands effect section `section` in the sheet shape pane (for scenarios).
+    pub fn open_frame_panel_effect_tab(&mut self, tab: usize, section: usize) {
+        if let Some(p) = self.sheet_state_mut().and_then(|s| s.panels.frame.as_mut()) {
+            p.tab = tab;
+            if let Some(f) = p.effects.as_mut()
+                && section < f.editor.open.len()
+            {
+                f.editor.open[section] = true;
+            }
+        }
+    }
     /// The input of the shape pane's attribute `index` (0 fill, 1 outline, 2 outline width, 3 text size, 4 text colour).
     pub fn frame_panel_attr(&self, index: usize) -> Option<Entity<InputState>> {
         self.sheet_state()?.panels.frame.as_ref()?.attrs.get(index).cloned()
@@ -514,11 +550,12 @@ impl BaseEditor {
             tail.push(div().text_sm().text_color(rgb(0xb3261e)).child(error).into_any_element());
         }
 
-        let shared = pane::ShapeFormatFields {
+        let mut shared = pane::ShapeFormatFields {
             unit: pane::SizeUnit::Centimetre,
             width: fields[1].clone(),
             height: fields[0].clone(),
             rotation: Some(fields[2].clone()),
+            rotation_enabled: self.can_rotate_selection(),
             left: Some(fields[3].clone()),
             top: Some(fields[4].clone()),
             fill: (has_fill && attrs.len() > 4).then(|| attrs[0].clone()),
@@ -526,9 +563,9 @@ impl BaseEditor {
             line_width: (attrs.len() > 4).then(|| attrs[2].clone()),
             font_size: (has_text && attrs.len() > 4).then(|| attrs[3].clone()),
             text_color: (has_text && attrs.len() > 4).then(|| attrs[4].clone()),
-            fill_transparency: attrs_initial.get(5).is_some_and(|t| !t.is_empty()).then(|| attrs[5].clone()),
-            line_transparency: attrs_initial.get(6).is_some_and(|t| !t.is_empty()).then(|| attrs[6].clone()),
-            picture_transparency: attrs_initial.get(7).is_some_and(|t| !t.is_empty()).then(|| attrs[7].clone()),
+            fill_transparency: attrs_initial.get(5).is_some_and(|t| t != NO_ROW).then(|| attrs[5].clone()),
+            line_transparency: attrs_initial.get(6).is_some_and(|t| t != NO_ROW).then(|| attrs[6].clone()),
+            picture_transparency: attrs_initial.get(7).is_some_and(|t| t != NO_ROW).then(|| attrs[7].clone()),
         };
         let hooks = pane::ShapeFormatHooks {
             set_tab: |e, index| {
@@ -539,6 +576,7 @@ impl BaseEditor {
             dash_ui: |e| e.sheet_state_mut().and_then(|s| s.panels.frame.as_mut()).map(|p| &mut p.dash),
             apply: |e, w, cx| e.apply_sheet_frame_panel(w, cx),
         };
+        let picture = pane::picture_tab("xlsx", &mut shared, hooks, Vec::new(), self.shape_pane_picture_tab, cx);
         let panel = self.sheet_state()?.panels.frame.as_ref()?;
         let spec = pane::ShapeFormatSpec {
             id: "xlsx",
@@ -552,6 +590,7 @@ impl BaseEditor {
             after_place: Vec::new(),
             after_line: Vec::new(),
             tail,
+            picture,
         };
         Some(pane::shape_format_panel(spec, cx))
     }

@@ -381,6 +381,7 @@ impl BaseEditor {
                     soft_edge: None,
                     reflection: None,
                     bevel: None,
+                    text_box: false,
                 });
             }
             _ => return,
@@ -496,9 +497,9 @@ impl BaseEditor {
             }
             "outline" => {
                 let line = match val {
-                    "black" => Some((Rgb(0x000000), 12_700)),
-                    "blue" => Some((Rgb(0x4472c4), 12_700)),
-                    "orange" => Some((Rgb(0xed7d31), 12_700)),
+                    "black" => Some((ibis_doc_model::Color::opaque(Rgb(0x000000)), 12_700)),
+                    "blue" => Some((ibis_doc_model::Color::opaque(Rgb(0x4472c4)), 12_700)),
+                    "orange" => Some((ibis_doc_model::Color::opaque(Rgb(0xed7d31)), 12_700)),
                     _ => None,
                 };
                 commands.push(FlowCommand::SetShapeStyle {
@@ -635,8 +636,13 @@ impl BaseEditor {
     /// Groups all shapes in the caret's paragraph (or in the document body if the caret paragraph has < 2 shapes).
     pub(crate) fn group_docx_shapes_in_paragraph(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(doc) = self.flow() else { return false };
-        let mut ids = Vec::new();
-        if let Some((sel, _)) = self.ordered_selection()
+        // The selected shapes, as Office groups (K0142); without two of them, the shapes of the caret's paragraph, else all.
+        let mut ids: Vec<ibis_doc_model::ShapeId> = self.selected_flow_shapes().into_iter().filter_map(|at| self.shape_at(at).map(|s| s.id)).collect();
+        if ids.len() < 2 {
+            ids.clear();
+        }
+        if ids.len() < 2
+            && let Some((sel, _)) = self.ordered_selection()
             && let Some(p) = self.paragraph_of(sel.para)
         {
             for run in &p.runs {

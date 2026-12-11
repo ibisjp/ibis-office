@@ -481,10 +481,9 @@ fn render_panel_view(editor: &mut BaseEditor, access: PanelAccess, cx: &mut Cont
         };
     if p.entry_open && !list_only {
         let body=crate::chrome::panel_form()
-            .p_0().child(div().child(text("xlsx.autocorrect.replace-box")))
-            .child(mark("from",crate::chrome::text_field(&p.replace).full_width().into_any_element()))
-            .child(div().child(text("xlsx.autocorrect.with-box")))
-            .child(mark("to",crate::chrome::text_field(&p.with).full_width().into_any_element()))
+            .p_0()
+            .child(crate::chrome::control_row(text("xlsx.autocorrect.replace-box"), mark("from",crate::chrome::text_field(&p.replace).full_width().into_any_element())))
+            .child(crate::chrome::control_row(text("xlsx.autocorrect.with-box"), mark("to",crate::chrome::text_field(&p.with).full_width().into_any_element())))
             .children(crate::chrome::panel_message(&p.message));
         let footer=crate::chrome::action_bar()
             .action(mark_action("entry-ok", crate::chrome::ActionDefinition::new("autocorrect-entry-ok", text("OK"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(move|e,_,_,cx|{

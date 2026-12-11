@@ -69,7 +69,7 @@ impl BaseEditor {
     }
 
     /// OK: the table made, its results filled in (one step to undo).
-    pub(crate) fn apply_data_table(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_data_table(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return;
         }
@@ -98,7 +98,7 @@ impl BaseEditor {
             return self.data_table_message(crate::shell::i18n::format("edit.refused", &[("error", &err)]).into(), cx);
         }
         self.wb_mut().panels.data_table = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn data_table_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -154,7 +154,7 @@ impl BaseEditor {
         let panel_actions = crate::shell::chrome::action_bar()
                     .action(mark_action("xlsx.data-table.ok", crate::shell::chrome::ActionDefinition::new("data-table-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                             .label(text("OK"))
-                            .on_click(cx.listener(|this, _, _, cx| this.apply_data_table(cx)))))
+                            .on_click(cx.listener(|this, _, window, cx| this.apply_data_table(window, cx)))))
 
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("_xlsx.data-table").to_string(), body.into_any_element(), panel_actions))

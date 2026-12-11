@@ -22,6 +22,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue326_t14_t15_save_reopen_and_undo_redo_keep_genko", t14_t15_save_reopen_undo_redo),
         ("docx::issue326_t6_t7_word_dialog_documents_break_as_word_does", t6_t7_word_dialog_documents),
         ("docx::issue326_t3_t4_vertical_then_across_restores_the_page_and_the_short_line_is_not_spread", t4_vertical_then_across_restores_the_page),
+        ("docx::issue326_t8_t9_the_size_is_fixed_in_genko_as_on_words_screen", t8_t9_size_is_fixed_in_genko),
     ]
 }
 
@@ -312,4 +313,66 @@ fn t11_doc_has_the_page_of_its_docx() {
         assert_eq!((from_doc.size, from_doc.direction, from_doc.top, from_doc.bottom, from_doc.left, from_doc.right, from_doc.doc_grid_type), (from_docx.size, from_docx.direction, from_docx.top, from_docx.bottom, from_docx.left, from_docx.right, from_docx.doc_grid_type), "{name}: the .doc's page is the .docx's");
         assert_eq!((from_doc.line_pitch, from_doc.char_space), (from_docx.line_pitch, from_docx.char_space), "{name}: the .doc's grid pitches are the .docx's");
     }
+}
+
+/// The toolbar's size control (its value and whether it is greyed) and whether the style box is greyed.
+fn size_tools(s: &mut Scenario) -> (Option<String>, bool, bool) {
+    s.with(|e, _| {
+        let items = crate::toolbar::toolbar_right(e);
+        let size = items.iter().find_map(|it| if let crate::shell::chrome::ToolItem::FontSize { value, disabled, .. } = it { Some((value.as_ref().map(|v| v.to_string()), *disabled)) } else { None }).expect("the size control");
+        let style = items.iter().find_map(|it| if let crate::shell::chrome::ToolItem::Select { id: "style", disabled, .. } = it { Some(*disabled) } else { None }).expect("the style box");
+        (size.0, size.1, style)
+    })
+}
+
+/// T8 and T9 (R4): Word 365's screen (16.0.20625, 12-08, `scripts/corpus/issue326_word_genko_size_win.ps1`) greys the size box, grow and shrink (Ctrl+] and Ctrl+Shift+. leave
+/// the size), the styles and the font and paragraph dialogs of a 原稿用紙 made in its dialog, and of one saved and opened again (`genko-word-default.docx`, Word's own file); its COM sets any size. So here: the
+/// document set to 原稿用紙 in the dialog and Word's file both show the size greyed with its value and the style box greyed, and the size box, − +, the keys, the mini toolbar's
+/// way (`step_text_size`) and the styles change nothing and the two dialogs do not open; the model still takes a size (what an automation does). Before 原稿用紙 the same keys work (the control).
+fn t8_t9_size_is_fixed_in_genko() {
+    let mut s = Scenario::open(SAMPLE);
+    s.size(1200.0, 1000.0);
+    s.menu("edit.select-all");
+    let (value, greyed, style_greyed) = size_tools(&mut s);
+    assert_eq!((value.as_deref(), greyed, style_greyed), (Some("10.5"), false, false), "before 原稿用紙");
+    s.key("cmd-]");
+    assert_eq!(size_tools(&mut s).0.as_deref(), Some("11"), "Ctrl+] grows outside 原稿用紙");
+    s.menu("edit.undo");
+    set(&mut s, false, true);
+    size_is_fixed(&mut s, "the dialog's");
+    s.screenshot("issue326-genko-size-greyed");
+    drop(s);
+    let mut word = Scenario::open("test/editing/genko-word-default.docx");
+    word.size(1200.0, 1000.0);
+    size_is_fixed(&mut word, "Word's file");
+}
+
+/// T8 T9 on one 原稿用紙 document (`name` says which).
+fn size_is_fixed(s: &mut Scenario, name: &str) {
+    assert!(s.with(|e, _| e.genko_fixes_text_size()), "{name}: 原稿用紙");
+    s.menu("edit.select-all");
+    let (value, greyed, style_greyed) = size_tools(s);
+    assert!(greyed && style_greyed, "{name}: the size and the styles are greyed");
+    assert_eq!(value.as_deref(), Some("10.5"), "{name}: the value is still shown");
+    let style = |s: &mut Scenario| s.with(|e, _| crate::toolbar::toolbar_right(e).into_iter().find_map(|it| if let crate::shell::chrome::ToolItem::Select { id: "style", value, .. } = it { Some(value.to_string()) } else { None }));
+    let before = style(s);
+    s.key("cmd-]");
+    s.key("cmd-shift-.");
+    s.key("cmd-[");
+    s.update(|e, w, cx| {
+        e.set_toolbar_font_size(20.0, w, cx);
+        e.step_text_size(true, cx);
+        e.apply_named_style(Some("heading 1"), cx);
+        e.apply_builtin_style("Quote", cx);
+        e.open_font_edit(w, cx);
+        e.open_paragraph_edit(None, w, cx);
+    });
+    s.settle();
+    assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.font_edit.is_none() && d.paragraph_edit.is_none())), "{name}: the font and paragraph dialogs do not open");
+    assert_eq!(size_tools(s).0.as_deref(), Some("10.5"), "{name}: no way of the screen changes the size");
+    assert_eq!(style(s), before, "{name}: nor the style");
+    // The model is not limited (Word's COM sets any size).
+    s.update(|e, _, cx| e.apply_text_properties(ibis_doc_model::RunFormat { size: Some(2000), ..Default::default() }, cx));
+    s.settle();
+    assert_eq!(size_tools(s).0.as_deref(), Some("20"), "{name}: a size set to the text itself");
 }

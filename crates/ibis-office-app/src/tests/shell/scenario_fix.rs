@@ -165,6 +165,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::fix104_textbox_border_click_exits_edit_and_keeps_handles", fix104_textbox_border_click_exits_edit_and_keeps_handles),
         ("shell::fix105_106_107_xlsx_side_panels_layout_and_controls", fix105_106_107_xlsx_side_panels_layout_and_controls),
         ("shell::fix108_109_110_111_window_menu_and_arrange_all", fix108_109_110_111_window_menu_and_arrange_all),
+        ("shell::m74_arrange_windows_places_each_window", m74_arrange_windows_places_each_window),
         ("shell::fix112_docx_checklist_in_textbox_and_shape", fix112_docx_checklist_in_textbox_and_shape),
         ("shell::fix113_unified_color_palettes_in_menus", fix113_unified_color_palettes_in_menus),
         ("shell::fix114_115_shape_fill_and_border_color_in_toolbar", fix114_115_shape_fill_and_border_color_in_toolbar),
@@ -313,9 +314,13 @@ fn fix10_settings_dialog_centered_and_app_menu() {
     s.settle();
     assert!(s.with(|e, _| e.settings.is_some() && e.dialog_is_modal()), "the settings dialog is open and modal");
     assert_eq!(s.window_count(), windows, "no window of its own");
-    let (bounds, viewport) = s.update(|e, window, _| (e.dialog.bounds.expect("its place"), window.viewport_size()));
-    let (pc, bc) = (gpui_kit::point(viewport.width / 2., viewport.height / 2.), bounds.center());
-    assert!((f32::from(pc.x) - f32::from(bc.x)).abs() < 2.0 && (f32::from(pc.y) - f32::from(bc.y)).abs() < 2.0, "centred in its window: {viewport:?} {bounds:?}");
+    let (bounds, viewport, top) = s.update(|e, window, _| {
+        let (b, v) = (e.dialog.bounds.expect("its place"), window.viewport_size());
+        (b, v, e.dialog_top(b.size.height, v))
+    });
+    // In the middle across, and in the middle of the window's area under the toolbar (K0215 T34).
+    let (pc, bc) = (viewport.width / 2., bounds.center());
+    assert!((f32::from(pc) - f32::from(bc.x)).abs() < 2.0 && (f32::from(top) - f32::from(bounds.origin.y)).abs() < 2.0, "centred in its window's area: {viewport:?} {bounds:?}, the top {top:?}");
     s.screenshot("settings");
     // The app menu: 設定… then 終了, as macOS apps have them.
     let labels = s.update(|_, _, cx| {
@@ -2408,7 +2413,7 @@ fn fix_docx_word_count_dialog() {
     assert_eq!(panel_stats, whole_stats, "panel displays whole document stats");
 
     // 3. パネルを閉じる
-    s.update(|e, _, cx| e.close_word_count_panel(cx));
+    s.update(|e, w, cx| e.close_word_count_panel(w, cx));
     assert!(s.with(|e, _| e.doc_state().unwrap().helper.word_count.is_none()));
 
     // 4. テキスト選択状態での統計計算の検証
@@ -2441,10 +2446,12 @@ fn fix_docx_word_count_dialog() {
     assert_eq!(sel_stats.words, exp_words, "selection words match");
     assert_eq!(sel_stats.characters_no_spaces, exp_no, "selection chars without spaces match");
     assert_eq!(sel_stats.characters_with_spaces, exp_with as i64, "selection chars with spaces match");
-    assert_eq!(sel_stats.paragraphs, 1, "single paragraph selected");
+    // A word inside a paragraph has no paragraph mark in it: Word's 文字カウント counts 0 paragraphs (#295 C4: test/editing/wc295/word-mac-selection.tsv
+    // c06-d0-issue 5..6 and word-counts-selection-mac.tsv sel-alpha-8-13, paras 0).
+    assert_eq!(sel_stats.paragraphs, 0, "a word in a paragraph has no paragraph mark");
 
     // 5. パネルを閉じる
-    s.update(|e, _, cx| e.close_word_count_panel(cx));
+    s.update(|e, w, cx| e.close_word_count_panel(w, cx));
     assert!(s.with(|e, _| e.doc_state().unwrap().helper.word_count.is_none()));
 }
 
@@ -3159,7 +3166,7 @@ fn fix_docx_insert_and_edit_field() {
         if let Some(panel) = e.doc_state_mut().and_then(|s| s.helper.field.as_mut()) {
             panel.code.update(cx, |i, cx| i.set_value("DATE \\@ \"yyyy-MM-dd\"", w, cx));
         }
-        e.apply_field_panel(cx);
+        e.apply_field_panel(w, cx);
     });
 
     let doc_inserted = s.document();
@@ -3177,7 +3184,7 @@ fn fix_docx_insert_and_edit_field() {
         if let Some(panel) = e.doc_state_mut().and_then(|s| s.helper.field.as_mut()) {
             panel.code.update(cx, |i, cx| i.set_value("NUMPAGES", w, cx));
         }
-        e.apply_field_panel(cx);
+        e.apply_field_panel(w, cx);
     });
 
     let doc_edited = s.document();
@@ -3255,7 +3262,7 @@ fn fix_docx_caption_labels_and_numbering() {
             panel.text.update(cx, |i, cx| i.set_value("軌道予測", w, cx));
             panel.format = ibis_doc_model::CaptionNumberFormat::UpperRoman;
         }
-        e.apply_caption_panel(cx);
+        e.apply_caption_panel(w, cx);
     });
 
     let doc2 = s.document();
@@ -3285,7 +3292,7 @@ fn fix_docx_caption_labels_and_numbering() {
             panel.exclude_label = true;
             panel.format = ibis_doc_model::CaptionNumberFormat::LowerLetter;
         }
-        e.apply_caption_panel(cx);
+        e.apply_caption_panel(w, cx);
     });
 
     let doc3 = s.document();
@@ -4209,7 +4216,7 @@ fn fix_issue93_xlsx_print_panel() {
     s.update(|e, _, cx| e.set_print_what(crate::xlsx::PrintWhat::EntireWorkbook, cx));
     s.with(|e, _| assert_eq!(e.print_what(), crate::xlsx::PrintWhat::EntireWorkbook));
     // キャンセル closes it and prints nothing; 作業中のシート is kept as chosen.
-    s.update(|e, _, cx| e.close_xlsx_print_panel(cx));
+    s.update(|e, w, cx| e.close_xlsx_print_panel(w, cx));
     s.with(|e, _| assert!(e.sheet_state().is_some_and(|st| !st.page_setup && !st.print_panel)));
     // The page setup opened from its own menu has no print foot.
     s.update(|e, _, cx| e.open_page_setup(cx));
@@ -4334,7 +4341,7 @@ fn fix_xlsx_sec016_custom_header_footer() {
         edit.right.update(cx, |i, cx| i.set_value("&A".to_string(), window, cx));
         e.apply_header_footer_edit(cx);
 
-        e.close_header_footer_edit(cx);
+        e.close_header_footer_edit(window, cx);
     });
     s.settle();
 
@@ -4422,8 +4429,9 @@ fn fix_xlsx_object001_insert_shape_and_textbox() {
     // B3 セルの位置に配置されていることを確認
     assert!(tb_shape.frame.x > 0);
     assert!(tb_shape.frame.y > 0);
-    assert_eq!(tb_shape.frame.width, 2_000_000);
-    assert_eq!(tb_shape.frame.height, 1_000_000);
+    // Put by a click: Excel's empty box that does not wrap and fits its text (K0142), not a fixed size.
+    let body = tb_shape.text_body().expect("a body");
+    assert!(!body.wrap && body.autofit == ibis_doc_model::TextAutofit::ResizeShape, "a box that fits its text");
 
     // テキストボックスにテキストを入力
     s.type_text("ワークシート上のテキストボックス");
@@ -4467,7 +4475,8 @@ fn fix_xlsx_object001_insert_shape_and_textbox() {
     let line_id = s.with(|e, _| e.selected_sheet_shape()).expect("line is selected");
     let line_shape = s.with(|e, _| e.slide().shape(line_id).unwrap().clone());
     assert!(matches!(line_shape.kind, ibis_doc_model::ShapeKind::Line(_)));
-    assert_eq!(line_shape.frame.height, 0);
+    // A click puts the line of Office's click: 72 pt right and 72 pt down (K0142 T02c, `shape_items::click_line_end`).
+    assert_eq!((line_shape.frame.width, line_shape.frame.height), (914_400, 914_400));
 
     // 6. 矢印線の挿入 (docx.shape.arrow)
     s.menu("docx.shape.arrow"); s.place_armed();
@@ -4495,7 +4504,7 @@ fn fix_xlsx_object001_insert_shape_and_textbox() {
 
     // 8. 前後順（順序）の検証
     // 現在の末尾は pic_id。rect_id を選択して最前面へ移動
-    s.update(|e, _, _| e.selection = Some(rect_id));
+    s.update(|e, _, _| e.set_selection(vec![rect_id]));
     s.menu("arrange.bring-to-front");
     s.with(|e, _| {
         let last = e.slide().shapes.last().unwrap();
@@ -6770,8 +6779,9 @@ fn right_pane_button_follows_the_pane() {
     }
 }
 
-fn docx_open_box_edit(s: &mut Scenario) -> (f32, f32, f32, f32) {
-    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
+pub(crate) fn docx_open_box_edit(s: &mut Scenario) -> (f32, f32, f32, f32) {
+    // (Dragged out: a box of a size the person chose; a click puts Word's narrow box that fits its text, K0142.)
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_by_drag_here(); }
     s.settle();
     let rect = docx_box_win_rect(s);
     s.double_click((rect.0 + rect.2 / 2.0, rect.1 + rect.3 / 2.0));
@@ -7296,7 +7306,8 @@ fn fix_textbox_16_docx_undo_coalesces_typing_session() {
 /// 17. xlsx: Inserting a text box enters edit mode and typing 5+ lines keeps rectangle size fixed.
 fn fix_textbox_17_xlsx_insert_and_five_lines_fixed_rectangle_size() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
+    // (Dragged out: the size the person chose, which the box keeps; a click puts one that fits its text and grows, K0142.)
+    s.menu("insert.text-box"); s.place_armed_by_drag();
     s.settle();
     assert!(s.with(|e, _| e.editing.is_some()), "insert.text-box enters edit mode");
     let frame0 = s.with(|e, _| e.slide().shapes.last().unwrap().frame);
@@ -7968,8 +7979,8 @@ fn fix99_100_101_102_docx_textbox_panel_and_inline_picture_resize() {
     use ibis_doc_model::{FlowPos, FlowRunKind, LineDash};
     let mut s = Scenario::open("test/editing/docx-report.docx");
 
-    // Insert a floating text box and verify the side panel opens (#99, #100, #101).
-    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
+    // Insert a floating text box and verify the side panel opens (#99, #100, #101). (Dragged out: a box of a set size, not one that fits its text, K0142.)
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_by_drag_here(); }
     s.settle();
     assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.text_box.is_some()) && e.sidebar_open));
 
@@ -8041,8 +8052,12 @@ fn fix99_100_101_102_docx_textbox_panel_and_inline_picture_resize() {
         .expect("inline picture has layout frame");
     let orig_ratio = pw0 / ph0;
 
-    // Click inside the inline picture to select it: moving an inline picture must keep its origin unchanged.
-    s.update(move |e, _, cx| {
+    // Click inside the inline picture to select it: moving an inline picture must keep its origin unchanged. (A press first ends the edit of the text box's text, as the
+    // page's mouse handler does, doc_ui.rs; K0141: a box whose text is edited is the one the handles are on.)
+    s.update(move |e, window, cx| {
+        if e.doc_state().is_some_and(|d| d.box_edit.is_some()) {
+            e.commit_box_edit(window, cx);
+        }
         assert!(e.begin_shape_drag(page, px0 + pw0 * 0.5, py0 + ph0 * 0.5, cx));
         if let Some(d) = e.doc_state_mut().and_then(|st| st.shape_drag.as_mut()) {
             d.set_delta((30.0, 25.0));
@@ -8302,6 +8317,31 @@ fn fix108_109_110_111_window_menu_and_arrange_all() {
         });
         s.settle();
     }
+}
+
+/// #M74 (1): arranging two windows side by side puts them side by side. Off macOS the windows were only resized, so they lay over one another.
+/// The headless windows of the scenarios take the same branch (`move_to` of the test platform sets the bounds' origin).
+fn m74_arrange_windows_places_each_window() {
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.menu("window.new-window");
+    s.settle();
+    s.update(move |e, window, cx| {
+        e.set_arrange_kind(crate::xlsx::arrange_windows::ArrangeKind::Vertical, cx);
+        e.apply_arrange_windows(window, cx);
+    });
+    s.settle();
+    let (work_x, work_w) = s.with_app(|cx| {
+        let b = cx.primary_display().expect("a display").visible_bounds();
+        (f32::from(b.origin.x), f32::from(b.size.width))
+    });
+    let mut xs: Vec<f32> = s.with_app(|cx| {
+        cx.windows().into_iter().filter_map(|h| h.update(cx, |_, window, _| f32::from(window.bounds().origin.x)).ok()).collect()
+    });
+    xs.sort_by(|a, b| a.total_cmp(b));
+    assert_eq!(xs.len(), 2, "two windows: {xs:?}");
+    // Side by side, each half of the work area: the first at its left edge, the second at its middle (a new window may start anywhere, so the exact places are checked).
+    assert!((xs[0] - work_x).abs() < 1.0, "the first window is at the work area's left edge ({work_x}): {xs:?}");
+    assert!((xs[1] - (work_x + work_w / 2.0)).abs() < 1.0, "the second window is at the work area's middle ({}): {xs:?}", work_x + work_w / 2.0);
 }
 
 /// #112: docx checklist button works inside a floating text box or shape (both while editing text and when the shape is selected).
@@ -10320,7 +10360,7 @@ fn fix127_149_toolbar_font_and_font_size_combo_filter_reset_and_keys() {
     s.update(|e, window, cx| {
         e.font_size_menu_open = false;
         e.font_size_filtering = false;
-        e.font_size_edit_input.update(cx, |input, cx| {
+        e.font_size_edit.input.update(cx, |input, cx| {
             input.focus(window, cx);
             input.replace_all("16", window, cx);
         });

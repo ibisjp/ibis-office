@@ -262,7 +262,7 @@ fn duotone_maps_the_luminance_between_two_colors() {
 }
 
 fn an_unknown_kind_leaves_the_colors() {
-    let p = draw_colored(0.0, false, false, false, false, ColorTransform { kind: 99, params: [1.0; 16] });
+    let p = draw_colored(0.0, false, false, false, false, ColorTransform { kind: 99, params: [1.0; 16], transparency: 0.0 });
     assert_eq!(at(&p, 120.0, 130.0), Paint::Red);
     assert_eq!(at(&p, 200.0, 130.0), Paint::Green);
 }

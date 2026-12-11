@@ -171,7 +171,7 @@ fn kind_per_path() {
     let vsdx = read("ibis-office-pdf/src/editor.rs");
     assert!(first_after(&vsdx, "fn save_vsdx_copy(editor: &mut BaseEditor, window", "browser_export_kind").contains("LocalSaveKind::Save"), "the vsdx copy is save");
     let embed = read("ibis-office-shell/src/embed.rs");
-    for name in ["fn export_jtd_docx", "fn export_jtd_html"] {
+    for name in ["fn export_foreign_docx", "fn export_foreign_html"] {
         let body = first_after(&embed, name, "browser_export_noted");
         assert!(body.contains("browser_export_noted"), "{name} goes through the browser export (kind export)");
         assert!(!first_after(&embed, name, "}").contains("download_gated"), "{name} does not download by itself");

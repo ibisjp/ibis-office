@@ -174,6 +174,10 @@ pub mod threaded_comments;
 pub(crate) mod accessibility_panel;
 pub(crate) mod machine_readability;
 pub(crate) mod machine_readability_panel;
+#[cfg(not(target_family = "wasm"))]
+pub(crate) mod verifiable_credential_keys;
+#[cfg(not(target_family = "wasm"))]
+pub mod verifiable_credentials;
 pub(crate) mod compatibility_panel;
 pub(crate) mod selection_pane;
 pub(crate) mod frame_panel;
@@ -303,6 +307,10 @@ pub struct State {
     pub link: Option<links::LinkPanel>,
     /// ページ設定, when open in the sidebar.
     pub page_setup: bool,
+    /// Why the margins last typed in ページ設定 were not taken (#406), shown under the fields.
+    pub(crate) margin_message: Option<String>,
+    /// The sheet's margins when ページ設定 was opened (`set_margin`: a length shown as one of these stays it).
+    pub(crate) margins_opened: Option<[i64; 6]>,
     /// ファイル > 印刷 の印刷ダイアログ, when open.
     pub print_panel: bool,
     /// カスタム ヘッダー・フッター編集, when open in the sidebar.
@@ -361,6 +369,13 @@ pub struct State {
     /// How far each worksheet was scrolled when it was left (the workspace's scroll offset), restored when it is shown again, as Excel's:
     /// kept until the workbook closes. By the sheet's id, so adding, deleting, moving and renaming sheets cannot mix them up (#145).
     pub(crate) sheet_scrolls: HashMap<SlideId, Point<Pixels>>,
+    /// The rows of the next sheet left for later, measured a piece at a time after the first frame (`row_fit::confirm_rows_step`, #418).
+    pub(crate) rows_ahead: Option<row_fit::RowsAhead>,
+    /// The sheets whose rows were left for later when the file opened (#418): scrolled where the file left them when first shown
+    /// (`view_position::restore_sheet_views` leaves them, `page_changed` scrolls them).
+    pub(crate) scroll_from_file: HashSet<SlideId>,
+    /// Where the sheet tabs were drawn (`FormatEditor::shows_pages_at`: a press there goes to a sheet, which reads only it, #418).
+    pub(crate) tab_strip_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     /// The scroll the file left the first sheet at, put in force when the workspace has been laid out (`xlsx/view_position.rs`:
     /// before that the content has no size, and the scroll would be held at the top).
     pub(crate) pending_view_scroll: Option<Point<Pixels>>,
@@ -403,10 +418,10 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("tab", CellTab, c),
         KeyBinding::new(&m("k"), InsertLink, c),
         KeyBinding::new(&m("f"), OpenSheetFind, c),
-        KeyBinding::new(&m("shift-h"), OpenSheetFind, c),
+        KeyBinding::new(crate::shell::find::replace_key(), crate::shell::find::OpenReplace, c),
         // The same keys with the focus in the find panel's fields.
         KeyBinding::new(&m("f"), OpenSheetFind, p),
-        KeyBinding::new(&m("shift-h"), OpenSheetFind, p),
+        KeyBinding::new(crate::shell::find::replace_key(), crate::shell::find::OpenReplace, p),
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-g", SheetFindNext, p),
         #[cfg(target_os = "macos")]
@@ -559,6 +574,8 @@ impl crate::shell::format::GestureView for State {
             spelling: _,
             link: _,
             page_setup: _,
+            margin_message: _,
+            margins_opened: _,
             print_panel: _,
             header_footer_edit: _,
             custom_format: _,
@@ -589,6 +606,9 @@ impl crate::shell::format::GestureView for State {
             design_mode: _,
             status_summary_mask: _,
             sheet_scrolls,
+            rows_ahead: _,
+            scroll_from_file: _,
+            tab_strip_bounds: _,
             pending_view_scroll: _,
         } = self;
         GestureSnapshot {
@@ -807,11 +827,6 @@ impl FormatEditor for Workbook {
     }
 
     #[cfg(not(target_family = "wasm"))]
-    fn bytes_for_path(editor: &BaseEditor, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
-        editor.xlsx_bytes_for_path(path, source, copy)
-    }
-
-    #[cfg(not(target_family = "wasm"))]
     fn new_file_save_folder(_editor: &BaseEditor) -> Option<std::path::PathBuf> {
         crate::shell::backup_save::custom_default_save_location()
     }
@@ -947,8 +962,13 @@ impl FormatEditor for Workbook {
         Some(range_field::event_surface(cx).into_any_element())
     }
 
+    /// A cell being edited is a place text is typed into (the Emacs keys: ⌃E is Flash Fill only while no cell is edited).
+    fn text_keys_here(editor: &BaseEditor, _window: &Window, _cx: &App) -> bool {
+        editor.cell_edit().is_some()
+    }
+
     fn format_key(editor: &mut BaseEditor, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
-        editor.validation_list_key(keystroke, cx) || editor.names_list_key(keystroke, window, cx)
+        editor.filter_panel_key(keystroke, window, cx) || editor.validation_list_key(keystroke, cx) || editor.names_list_key(keystroke, window, cx)
     }
 
     fn zoom_set(editor: &mut BaseEditor, zoom: Option<f32>) {
@@ -997,6 +1017,11 @@ impl FormatEditor for Workbook {
         editor.sheet_state().and_then(|s| s.panels.analysis.as_ref()).map(|p| p.slide)
     }
 
+    /// The ▼ panel open: Undo and Redo wait for it to close (what リアルタイム更新 shows is not an undo step yet, K0187 D7).
+    fn history_held(editor: &BaseEditor) -> bool {
+        editor.sheet_state().is_some_and(|s| s.filter_panel.is_some())
+    }
+
     fn history_applied_early(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.refresh_chart_source_field_after_history(window, cx);
     }
@@ -1011,6 +1036,10 @@ impl FormatEditor for Workbook {
     }
 
     fn workspace_wheel(editor: &mut BaseEditor, event: &ScrollWheelEvent, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
+        // The wheel outside an open validation list: the list closes as the sheet starts to scroll (not when the sheet cannot go that way), #284.
+        if editor.sheet_state().is_some_and(|s| s.validation_choices.is_some()) && editor.wheel_scrolls_sheet(event) {
+            editor.dismiss_validation_list(cx);
+        }
         editor.split_panes().is_some() && !editor.page_layout_shown() && editor.scroll_split_pane(event, false, false, cx)
     }
 
@@ -1105,10 +1134,8 @@ impl FormatEditor for Workbook {
         if let Some(stroke) = editor.render_ink_preview(scale) {
             over_sheet.push(stroke.into_any_element());
         }
-        // The knob at the corner of the selected cells (a touch screen: it widens the range, GitHub issue #330).
-        if let Some(knob) = editor.touch_corner_element(scale) {
-            over_sheet.push(knob);
-        }
+        // The knobs at the corners of the selected cells (a touch screen: they widen the range, GitHub issue #330).
+        over_sheet.extend(editor.touch_corner_elements(scale));
         // A chart's data ranges (データの編集), over the cells.
         if let Some(frames) = editor.render_chart_ranges(scale) {
             over_sheet.push(frames.into_any_element());
@@ -1226,6 +1253,21 @@ impl FormatEditor for Workbook {
     /// The file is written with where each sheet is scrolled to and what is selected in it (`xlsx/view_position.rs`).
     fn model_for_save(editor: &BaseEditor) -> std::borrow::Cow<'_, Presentation> {
         let model = editor.with_group_for_save(editor.workbook_for_save());
+        // What the ▼ panel's リアルタイム更新 shows is not written: the sheet as the panel found it (K0187 D7), where it is scrolled to now.
+        let model = match editor.filter_panel_unshown_sheet() {
+            Some((slide, before)) => {
+                let mut copy = model.into_owned();
+                if let Some(shape) = copy.slides.iter_mut().find(|s| s.id == slide).and_then(|s| s.shapes.iter_mut().find(|s| matches!(s.kind, ibis_doc_model::ShapeKind::Sheet(_))))
+                    && let ibis_doc_model::ShapeKind::Sheet(sheet) = &mut shape.kind
+                {
+                    let view = sheet.view.clone();
+                    *sheet = before;
+                    std::sync::Arc::make_mut(sheet).view = view;
+                }
+                std::borrow::Cow::Owned(copy)
+            }
+            None => model,
+        };
         // 限られたグリッド表示 (#273): the size of each sheet's grid goes into the file as the hidden name `_ibis_grid` (off: the names are as they were).
         if crate::shell::settings_dialog::limited_grid() { limited_grid::with_names(model, crate::shell::settings_dialog::grid_default()) } else { model }
     }
@@ -1251,10 +1293,6 @@ impl FormatEditor for Workbook {
 
     fn dialog_arrow_step(editor: &mut BaseEditor, step: i32, cx: &mut Context<BaseEditor>) -> bool {
         editor.cells_dialog_step(step, cx)
-    }
-
-    fn dialog_field_owns_enter(editor: &BaseEditor, window: &Window, cx: &App) -> bool {
-        editor.import_text_path_focused(window, cx)
     }
 
     fn panel_message_shown(editor: &mut BaseEditor) {
@@ -1287,7 +1325,50 @@ impl FormatEditor for Workbook {
 
     fn prepare_model(presentation: &mut Presentation, resources: &crate::render::shape_view::Resources, text_system: &TextSystem, _: Option<&str>, _: bool) {
         pivot::fit_built_pivots(presentation, resources, text_system);
-        row_fit::fit_measured_rows(presentation, resources);
+        row_fit::fit_rows_on_open(presentation, resources);
+    }
+
+    fn confirm_rows(editor: &mut BaseEditor, page: Option<SlideId>) -> bool {
+        if !row_fit::rows_unconfirmed(editor.presentation()) {
+            return false;
+        }
+        let which = page.map_or(row_fit::RowsToConfirm::All, row_fit::RowsToConfirm::Page);
+        // The baseline the file is saved against is fitted as the model is: fitting later is no change to save.
+        let baseline = editor.source.as_mut().and_then(|source| std::sync::Arc::make_mut(source).baseline_to_finish());
+        row_fit::confirm_rows_and_baseline(editor.document.presentation_mut(), baseline, &editor.resources, which)
+    }
+
+    fn confirm_next_rows(editor: &mut BaseEditor) -> bool {
+        if !row_fit::rows_unconfirmed(editor.presentation()) {
+            return false;
+        }
+        // A piece of the next sheet's rows is measured (the document is not changed), or, when all are, the sheet is fitted.
+        let serial = editor.document.change_serial();
+        let mut ahead = editor.sheet_state_mut().and_then(|s| s.rows_ahead.take());
+        if row_fit::measure_rows_step(editor.document.presentation(), &editor.resources, &mut ahead, serial) {
+            if let Some(state) = editor.sheet_state_mut() {
+                state.rows_ahead = ahead;
+            }
+            return false;
+        }
+        let baseline = editor.source.as_mut().and_then(|source| std::sync::Arc::make_mut(source).baseline_to_finish());
+        row_fit::fit_measured_ahead(editor.document.presentation_mut(), baseline, &editor.resources, ahead)
+    }
+
+    fn rows_unconfirmed(editor: &BaseEditor) -> usize {
+        row_fit::unconfirmed_pages(editor.presentation())
+    }
+
+    fn shows_pages_at(editor: &BaseEditor, position: Point<Pixels>) -> bool {
+        editor.sheet_state().and_then(|s| s.tab_strip_bounds.get()).is_some_and(|b| b.contains(&position))
+    }
+
+    fn sheets_read(editor: &mut BaseEditor, text_system: &TextSystem, pages: &[SlideId]) {
+        // As opening prepares the sheets (`prepare_model`): the pivot tables built on opening fitted, the rows left to fit.
+        let presentation = editor.document.presentation_mut();
+        pivot::fit_built_pivots_on(presentation, &editor.resources, text_system, Some(pages));
+        row_fit::defer_rows_of(presentation, pages);
+        editor.restore_views_of(Some(pages));
     }
 
     const FIND_ESCAPE: ibis_office_shell::format::FindEscape = ibis_office_shell::format::FindEscape::Close;
@@ -1439,7 +1520,7 @@ impl FormatEditor for Workbook {
             _ => None,
         });
         conditional::apply_ahead(sheets.collect());
-        Box::new(State { range_pick: None, range_pick_click_release: false, cells: HashMap::new(), cell_ends: HashMap::new(), cell_drag: false, drag_scroll: None, deselect_drag: None, split_drag: None, jump: sheet_ui::CellJump::new(window, cx), cell_edit: None, bar_bounds: Default::default(), bar_marked_rect: Default::default(), bar_expanded: false, bar_visual_lines: Vec::new(), bar_caret_row:None, bar_shapes:Vec::new(), bar_scroll: ScrollHandle::new(), clip: None, copy_outline: false, header_geometry: Default::default(), grid_plus_focus: [cx.focus_handle().tab_stop(true), cx.focus_handle().tab_stop(true)], header_drag: None, timeline_drag: None, control_drag: None, ruler_margin_drag: None, header_select: None, header_hover: None, header_popup: None, fill_source: None, cell_move: None, table_resize: None, fill_copy: false, move_overwrite: None, tab_start: None, painter: None, names: None, validation: None, validation_warning: None, list_popup: None, validation_choices: None, validation_rejected: None, validation_message_bounds: None, filter_panel: None, comment_hover: None, note_card: Default::default(), comment_scroll: ScrollHandle::new(), comment_popup: Default::default(), table_dialog: None, chart_edit: None, last_fill: None, last_paste: None, find: None, spelling: None, link: None, page_setup: false, print_panel: false, header_footer_edit: None, custom_format: None, format_tab: 0, conditional_edit: None, sort_edit: None, panels: Default::default(), links_notice: crate::shell::settings_dialog::links_warning_enabled() && presentation.workbook.as_ref().is_some_and(|w| w.external_books.iter().any(|b| !b.broken && !b.name.is_empty())), border_line: ibis_doc_model::BorderLine::Thin, border_color: ibis_doc_model::Rgb::BLACK, tab_drag: None, tab_scroll: ScrollHandle::new(), tab_reveal: None, tab_last_click: None, tab_plus_fixed: Default::default(), group: Vec::new(), right_key: None, dialog_pane_open: false, pivot_pane: Default::default(), show_formula_bar: true, validation_circles: false, unlocked_ranges: HashSet::new(), trace_arrows: Vec::new(), calc_warmup_started: false, print_what: PrintWhat::ActiveSheet, always_create_backup: None, show_all_notes: false, design_mode: false, status_summary_mask: STATUS_SUMMARY_DEFAULT, sheet_scrolls: HashMap::new(), pending_view_scroll: None })
+        Box::new(State { range_pick: None, range_pick_click_release: false, cells: HashMap::new(), cell_ends: HashMap::new(), cell_drag: false, drag_scroll: None, deselect_drag: None, split_drag: None, jump: sheet_ui::CellJump::new(window, cx), cell_edit: None, bar_bounds: Default::default(), bar_marked_rect: Default::default(), bar_expanded: false, bar_visual_lines: Vec::new(), bar_caret_row:None, bar_shapes:Vec::new(), bar_scroll: ScrollHandle::new(), clip: None, copy_outline: false, header_geometry: Default::default(), grid_plus_focus: [cx.focus_handle().tab_stop(true), cx.focus_handle().tab_stop(true)], header_drag: None, timeline_drag: None, control_drag: None, ruler_margin_drag: None, header_select: None, header_hover: None, header_popup: None, fill_source: None, cell_move: None, table_resize: None, fill_copy: false, move_overwrite: None, tab_start: None, painter: None, names: None, validation: None, validation_warning: None, list_popup: None, validation_choices: None, validation_rejected: None, validation_message_bounds: None, filter_panel: None, comment_hover: None, note_card: Default::default(), comment_scroll: ScrollHandle::new(), comment_popup: Default::default(), table_dialog: None, chart_edit: None, last_fill: None, last_paste: None, find: None, spelling: None, link: None, page_setup: false, margin_message: None, margins_opened: None, print_panel: false, header_footer_edit: None, custom_format: None, format_tab: 0, conditional_edit: None, sort_edit: None, panels: Default::default(), links_notice: crate::shell::settings_dialog::links_warning_enabled() && presentation.workbook.as_ref().is_some_and(|w| w.external_books.iter().any(|b| !b.broken && !b.name.is_empty())), border_line: ibis_doc_model::BorderLine::Thin, border_color: ibis_doc_model::Rgb::BLACK, tab_drag: None, tab_scroll: ScrollHandle::new(), tab_reveal: None, tab_last_click: None, tab_plus_fixed: Default::default(), group: Vec::new(), right_key: None, dialog_pane_open: false, pivot_pane: Default::default(), show_formula_bar: true, validation_circles: false, unlocked_ranges: HashSet::new(), trace_arrows: Vec::new(), calc_warmup_started: false, print_what: PrintWhat::ActiveSheet, always_create_backup: None, show_all_notes: false, design_mode: false, status_summary_mask: STATUS_SUMMARY_DEFAULT, sheet_scrolls: HashMap::new(), rows_ahead: None, scroll_from_file: HashSet::new(), tab_strip_bounds: Default::default(), pending_view_scroll: None })
     }
 
     /// A worksheet at its own zoom, as Excel shows it.
@@ -1639,6 +1720,10 @@ impl FormatEditor for Workbook {
         if let Some((_, sheet)) = editor.current_sheet() {
             editor.zoom = Some(sheet_zoom(sheet));
         }
+        // A sheet not shown before whose rows were fitted after the file opened (#418) is where the file left it.
+        // (Not the scroll kept for it when it was left before the file's views were put in force, `restore_sheet_views`.)
+        let from_file = editor.sheet_state_mut().is_some_and(|s| s.scroll_from_file.remove(&to));
+        let remembered = if from_file { editor.presentation().slide(to).and_then(|slide| editor.file_view_scroll(slide)) } else { remembered };
         editor.workspace_scroll.set_offset(remembered.unwrap_or_default());
         // Rows or columns may have been deleted since: the scroll is kept only as far as the sheet goes.
         editor.clamp_workspace_scroll();
@@ -1843,11 +1928,6 @@ impl FormatEditor for Workbook {
         }
     }
 
-    fn render_bottom_row(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<AnyElement> {
-        let hidden = editor.is_workbook_window_hidden() || editor.sheet_state().map_or(false, |s| !s.show_formula_bar || s.panels.query_editor.is_some());
-        (!hidden && crate::shell::narrow_layout::bars_at_bottom(editor, window)).then(|| editor.render_formula_bar(window, cx).into_any_element())
-    }
-
     /// Excel's layout: the formula bar over the sheet, the sheet tabs under
     /// it, and no page list.
     fn render_body(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement {
@@ -1867,8 +1947,10 @@ impl FormatEditor for Workbook {
         if let Some(bar) = editor.render_infobar(cx) {
             body = body.child(bar);
         }
-        // K0089: in a narrow window of a touch device the formula bar is under the toolbar, at the window's bottom (`render_bottom_row`).
-        if show_formula_bar && !crate::shell::narrow_layout::bars_at_bottom(editor, window) {
+        // K0089/K0164: in a narrow window of a touch device the formula bar is not on top but at the body's lower edge, just above the sheet tabs (the one rule of the
+        // bottom rows: the toolbar is the last row of every screen); elsewhere it is over the sheet.
+        let formula_bar_low = crate::shell::narrow_layout::bars_at_bottom(editor, window);
+        if show_formula_bar && !formula_bar_low {
             body = body.child(editor.render_formula_bar(window, cx));
         }
         if let Some(banner) = editor.render_recovery_banner(cx) {
@@ -1883,7 +1965,10 @@ impl FormatEditor for Workbook {
         // The data grid embedded in a chart's pane (its data lives on one sheet) shows no sheet tabs; a workbook
         // with several sheets (one that was read, whose series point into more than one) shows them, to reach and add sheets.
         let tabs = editor.shows_sheet_tabs();
-        let body = body.child(div().flex().flex_row().flex_1().min_h_0().child(editor.render_workspace(window, cx)));
+        let mut body = body.child(div().flex().flex_row().flex_1().min_h_0().child(editor.render_workspace(window, cx)));
+        if show_formula_bar && formula_bar_low {
+            body = body.child(editor.render_formula_bar(window, cx));
+        }
         if tabs {
             body.child(editor.render_sheet_tabs(window, cx)).into_any_element()
         } else {

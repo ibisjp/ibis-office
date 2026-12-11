@@ -44,16 +44,36 @@ fix.help-panels.start	ابدأ من
 fix.dedupe-edit.select-all	تحديد الكل
 fix.validation.clear-all	مسح الكل
 fix.pivot.settings	الإعدادات
-dedupe.done	تم العثور على {gone} قيمة مكررة وإزالتها؛ وتبقى {left} قيمة فريدة.
+dedupe.done#zero	تم العثور على {gone} قيمة مكررة وإزالتها؛ {left}
+dedupe.done#one	تم العثور على قيمة مكررة واحدة وإزالتها؛ {left}
+dedupe.done#two	تم العثور على قيمتين مكررتين وإزالتهما؛ {left}
+dedupe.done#few	تم العثور على {gone} قيم مكررة وإزالتها؛ {left}
+dedupe.done#many	تم العثور على {gone} قيمةً مكررةً وإزالتها؛ {left}
+dedupe.done#other	تم العثور على {gone} قيمة مكررة وإزالتها؛ {left}
 dedupe.column-heading	العمود {column} ({heading})
 dedupe.column	العمود {column}
-text-columns.done	تم تقسيم {rows} صفوف.
+text-columns.done#zero	تم تقسيم {rows} صف.
+text-columns.done#one	تم تقسيم صف واحد.
+text-columns.done#two	تم تقسيم صفين.
+text-columns.done#few	تم تقسيم {rows} صفوف.
+text-columns.done#many	تم تقسيم {rows} صفًا.
+text-columns.done#other	تم تقسيم {rows} صف.
 text-columns.source	الخلايا المراد تقسيمها: {cells}
 text-columns.quote	محدد النص: {quote}
 text-columns.format	تنسيق بيانات العمود: {format}
-goto-special.done	تم تحديد {count} خلية.
+goto-special.done#zero	تم تحديد {count} خلية.
+goto-special.done#one	تم تحديد خلية واحدة.
+goto-special.done#two	تم تحديد خليتين.
+goto-special.done#few	تم تحديد {count} خلايا.
+goto-special.done#many	تم تحديد {count} خليةً.
+goto-special.done#other	تم تحديد {count} خلية.
 edit.refused	لا يمكن إجراء هذا ({error}).
-flash-fill.done	التعبئة السريعة: تمت تعبئة {count} خلية.
+flash-fill.done#zero	التعبئة السريعة: تمت تعبئة {count} خلية.
+flash-fill.done#one	التعبئة السريعة: تمت تعبئة خلية واحدة.
+flash-fill.done#two	التعبئة السريعة: تمت تعبئة خليتين.
+flash-fill.done#few	التعبئة السريعة: تمت تعبئة {count} خلايا.
+flash-fill.done#many	التعبئة السريعة: تمت تعبئة {count} خليةً.
+flash-fill.done#other	التعبئة السريعة: تمت تعبئة {count} خلية.
 fix.misc.flash-fill-couldn-t-recognize	تعذّرت التعبئة السريعة من التعرف على نمط. اكتب مثالًا في العمود ثم حاول مرة أخرى.
 fix.validation.any-value	أي قيمة
 fix.validation.whole-number	عدد صحيح
@@ -548,7 +568,12 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	يحتوي هذا المجلد على {count} ملفات ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
+fix.update.user-files#zero	يحتوي هذا المجلد على {count} ملف ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
+fix.update.user-files#one	يحتوي هذا المجلد على ملف واحد ليس جزءًا من ibisOffice. لن يحذفه التحديث. للاحتياط، يُنصح بنقله إلى مجلد آخر.
+fix.update.user-files#two	يحتوي هذا المجلد على ملفين ليسا جزءًا من ibisOffice. لن يحذفهما التحديث. للاحتياط، يُنصح بنقلهما إلى مجلد آخر.
+fix.update.user-files#few	يحتوي هذا المجلد على {count} ملفات ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
+fix.update.user-files#many	يحتوي هذا المجلد على {count} ملفًا ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
+fix.update.user-files#other	يحتوي هذا المجلد على {count} ملف ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
 fix.update.manual	يتوفر إصدار جديد {version}.
 fix.update.flatpak.detail	من صفحة التنزيل، احصل على ملف .flatpak المناسب لنظامك (x86_64 أو aarch64) وأعد تثبيته بهذا الأمر: {command}
 fix.update.source.detail	حدّث الشيفرة المصدرية وأعد بناءها. صفحة التنزيل: {url}
@@ -575,7 +600,12 @@ docx.form-fill.export-csv	الكتابة بتنسيق CSV
 docx.form-fill.export-json	الكتابة بتنسيق JSON
 docx.form-fill.exported	تمت الكتابة
 docx.form-fill.load-csv	قراءة ملف CSV
-docx.form-fill.csv-loaded	تمت قراءة {count} صفوف من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#zero	تمت قراءة {count} صف من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#one	تمت قراءة صف واحد من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#two	تمت قراءة صفين من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#few	تمت قراءة {count} صفوف من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#many	تمت قراءة {count} صفًا من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#other	تمت قراءة {count} صف من ملف CSV؛ يملأ الأول النموذج.
 docx.form-fill.csv-empty	ملف CSV لا يحتوي على صفوف.
 docx.form-fill.csv-native-only	قراءة ملف CSV غير متاحة في المتصفح بعد.
 docx.form-fill.prev	الصف السابق
@@ -584,11 +614,26 @@ docx.form-fill.write-documents	كتابة المستندات المملوءة
 docx.form-fill.write-needs-file	احفظ النموذج أولًا؛ ملفه هو قالب المستندات.
 docx.form-fill.write-needs-csv	اقرأ ملف CSV أولًا؛ كل صف ينشئ مستندًا واحدًا.
 docx.form-fill.write-definition	اختر تعريف النموذج (JSON أو YAML)
-docx.form-fill.write-done	تمت كتابة {count} مستندات (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#zero	تمت كتابة {count} مستند (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#one	تمت كتابة مستند واحد (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#two	تمت كتابة مستندين (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#few	تمت كتابة {count} مستندات (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#many	تمت كتابة {count} مستندًا (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#other	تمت كتابة {count} مستند (record-1.docx ...) في المجلد.
 docx.form-fill.load-definition	قراءة تعريف النموذج
 docx.form-fill.make-definition	إنشاء تعريف للنموذج (كل حقل كنص)
-docx.form-fill.definition-loaded	تمت قراءة تعريف {count} حقولًا (النوع، maxChars، format).
-docx.form-fill.too-long	{chars} حرفًا؛ الحد الأقصى هو {max}.
+docx.form-fill.definition-loaded#zero	تمت قراءة تعريف {count} حقل (النوع، maxChars، format).
+docx.form-fill.definition-loaded#one	تمت قراءة تعريف حقل واحد (النوع، maxChars، format).
+docx.form-fill.definition-loaded#two	تمت قراءة تعريف حقلين (النوع، maxChars، format).
+docx.form-fill.definition-loaded#few	تمت قراءة تعريف {count} حقول (النوع، maxChars، format).
+docx.form-fill.definition-loaded#many	تمت قراءة تعريف {count} حقلًا (النوع، maxChars، format).
+docx.form-fill.definition-loaded#other	تمت قراءة تعريف {count} حقل (النوع، maxChars، format).
+docx.form-fill.too-long#zero	{chars} حرف؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#one	حرف واحد؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#two	حرفان؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#few	{chars} أحرف؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#many	{chars} حرفًا؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#other	{chars} حرف؛ الحد الأقصى هو {max}.
 docx.form-fill.not-number	أدخل رقمًا (أرقامًا ونقطة عشرية، دون فواصل أو وحدات).
 docx.form-fill.export-refused	لم تتم الكتابة: صحّح هذه الحقول أولًا: {fields}
 fix.update.log-none	لا يوجد سجل تحديث بعد.

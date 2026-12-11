@@ -24,6 +24,41 @@ fn no_running_app() -> ToolError {
 
 pub(crate) fn tools() -> Vec<Tool> {
     vec![
+        Tool {
+            name: "app_list_folder_files",
+            description: "List the files of a folder (50 at a time): the allowed folder, or one under it (`folder`). `query` is a part of the path, or `type:<kind>` for the OKF knowledge items (Markdown with a frontmatter `type`) of that kind. `next` in the answer is the offset of the next page. Hidden files are left out.",
+            access: Access::Read,
+            returns_content: false,
+            schema: &|| object(&[("folder", string("An allowed folder or one under it (default: the only allowed folder).")), ("query", string("A part of the path, or type:<kind>.")), ("offset", json!({ "type": "integer", "minimum": 0 }))], &[]),
+            run: list_folder_files,
+        },
+        Tool {
+            name: "app_get_folder_file",
+            description: "Read a text file of an allowed folder (a path from the folder, or an absolute path under it). With `from` (a file of the folder), `path` may be a link relative to it, `/path` from the folder's root, or a Wiki link such as `[[name]]`. `offset` and `limit` page through a long file (characters). A binary file is not read; open a .docx, .xlsx or .pptx with app_open_document.",
+            access: Access::Read,
+            returns_content: true,
+            schema: &|| {
+                object(
+                    &[
+                        ("path", string("The file.")),
+                        ("folder", string("An allowed folder or one under it (default: the only allowed folder).")),
+                        ("from", string("A file of the folder the path is a link from.")),
+                        ("offset", json!({ "type": "integer", "minimum": 0 })),
+                        ("limit", json!({ "type": "integer", "minimum": 1 })),
+                    ],
+                    &["path"],
+                )
+            },
+            run: get_folder_file,
+        },
+        Tool {
+            name: "app_get_pdf_text",
+            description: "The text of a PDF: the PDF's pages as text, in reading order (`offset` and `limit` page through it, in characters). `document_id` is a PDF open in a window of the running ibisOffice (app_list_window_documents), or give `path`, a .pdf under an allowed folder. A scanned page has no text.",
+            access: Access::Read,
+            returns_content: true,
+            schema: &|| object(&[("document_id", string("A PDF open in a window (w and a number).")), ("path", string("A .pdf under an allowed folder.")), ("offset", json!({ "type": "integer", "minimum": 0 })), ("limit", json!({ "type": "integer", "minimum": 1 }))], &[]),
+            run: get_pdf_text,
+        },
         Tool { name: "app_get_version", description: "The version of ibisOffice this server runs.", access: Access::Read, returns_content: false, schema: &|| object(&[], &[]), run: get_version },
         Tool { name: "app_list_documents", description: "The documents that are open.", access: Access::Read, returns_content: false, schema: &|| object(&[], &[]), run: list_documents },
         Tool {
@@ -89,6 +124,14 @@ pub(crate) fn tools() -> Vec<Tool> {
             },
             run: open_document,
         },
+        Tool {
+            name: "app_add_document",
+            description: "Make a new, empty document of a kind (docx, xlsx, pptx or vsdx) and get its document_id. In the running ibisOffice it opens in a new window, as a new file (no path, nothing to save yet): write in it with the docx_*, xlsx_* and pptx_* tools by that document_id, and save it with app_save_document. A vsdx is a drawing: it is only made here.",
+            access: Access::Create,
+            returns_content: false,
+            schema: &|| object(&[("kind", json!({ "type": "string", "enum": NEW_KINDS, "description": "The kind of the new document." }))], &["kind"]),
+            run: add_document,
+        },
         Tool { name: "app_get_document_info", description: "The kind, size, state (unsaved changes, signature, macros) and undo state of an open document.", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: get_document_info },
         Tool {
             name: "app_save_document",
@@ -113,14 +156,14 @@ pub(crate) fn tools() -> Vec<Tool> {
         },
         Tool {
             name: "app_export_document",
-            description: "Write an open document (as it is now, saved or not) as a PDF, or as PNG pictures (one a page: path name-01.png, name-02.png, ...). Needs the ibisOffice program next to this server.",
+            description: "Write an open document (as it is now, saved or not) as a PDF, or as PNG pictures (one a page: path name-01.png, name-02.png, ...). pdfa-2b and pdfa-3b write a PDF/A for archiving (3b embeds the document as it is now, under its name); a document that cannot meet PDF/A's conditions is not written. Needs the ibisOffice program next to this server.",
             access: Access::File,
             returns_content: false,
             schema: &|| {
                 object(
                     &[
                         document_id(),
-                        ("format", json!({ "enum": ["pdf", "png"] })),
+                        ("format", json!({ "enum": EXPORT_FORMATS })),
                         ("path", string("Where to write (.pdf, or .png whose name gets -01, -02, ...).")),
                         ("range", string("The pages or slides, from 1: 1,3-5.")),
                         ("width", crate::catalog::integer("PNG width in pixels (16 to 8192). Without it the picture is the page's width at the resolution (`dpi`, or the one of the settings, 400 by default).")),
@@ -137,6 +180,47 @@ pub(crate) fn tools() -> Vec<Tool> {
         Tool { name: "app_undo_document", description: "Undo the last edits (one tool call is one step).", access: Access::Edit, returns_content: false, schema: &|| object(&[document_id(), ("count", crate::catalog::integer("How many steps (default 1)."))], &["document_id"]), run: undo_document },
         Tool { name: "app_redo_document", description: "Redo what was undone.", access: Access::Edit, returns_content: false, schema: &|| object(&[document_id(), ("count", crate::catalog::integer("How many steps (default 1)."))], &["document_id"]), run: redo_document },
     ]
+}
+
+/// The kinds `app_add_document` makes, as the tool's `kind` says them (the same words as `app_get_document_info`'s `kind`).
+pub const NEW_KINDS: [&str; 4] = ["docx", "xlsx", "pptx", "vsdx"];
+
+/// The kind a `kind` argument of `app_add_document` names (K0196).
+pub fn new_kind_of(args: &Value) -> Result<Kind, ToolError> {
+    match args.opt_str("kind")? {
+        Some("docx") => Ok(Kind::Document),
+        Some("xlsx") => Ok(Kind::Workbook),
+        Some("pptx") => Ok(Kind::Presentation),
+        Some("vsdx") => Ok(Kind::Diagram),
+        Some(other) => Err(ToolError::invalid(format!("kind {other:?} cannot be made: it is one of docx, xlsx, pptx, vsdx"))),
+        None => Err(ToolError::invalid("kind is needed: one of docx, xlsx, pptx, vsdx")),
+    }
+}
+
+/// A new, empty document of `kind` in this service (a server without windows: the document is the service's, saved with `app_save_document`).
+fn add_document(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    let kind = new_kind_of(args)?;
+    if service.documents.len() >= service.limits.max_documents {
+        return Err(ToolError::new("out_of_range", format!("{} documents are open already; close one first", service.documents.len())));
+    }
+    let bytes = ibis_formats::blank_file(kind).map_err(|e| ToolError::new("internal", e.to_string()))?;
+    let opened = ibis_formats::open(bytes).map_err(|e| ToolError::new("internal", e.to_string()))?;
+    let presentation = if kind == Kind::Diagram { ibis_formats::blank(kind) } else { opened.presentation };
+    let mut document = Document::new(presentation);
+    document.reset_history();
+    let path = PathBuf::new();
+    let fingerprint = Fingerprint { size: 0, modified: None, sha256: [0; 32] };
+    let id = service.new_document_id();
+    let states = vec![Open::first_state(&fingerprint)];
+    let open = Open { kind, document, source: opened.source, path, fingerprint, signed: false, has_macros: false, revision: RevisionInfo { kind: "new", commit: None, path: None }, states, redo_states: Vec::new(), states_first: 0, pinned: false, live: false, seen_serial: 0 };
+    let info = describe(&id, &open);
+    service.documents.insert(id, open);
+    Ok(info)
+}
+
+/// The word a kind is told by (`docx`, `xlsx`, `pptx`, `vsdx`, `pdf`).
+pub fn kind_word(kind: Kind) -> &'static str {
+    kind_name(kind)
 }
 
 fn kind_name(kind: Kind) -> &'static str {
@@ -250,6 +334,7 @@ fn open_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
             revision: RevisionInfo { kind: "open_document", commit: source.revision.commit.clone(), path: source.revision.path.clone() },
             states: vec![source.state().to_string()],
             redo_states: Vec::new(),
+            states_first: 0,
             pinned: source.pinned,
             live: false,
             seen_serial: 0,
@@ -260,7 +345,9 @@ fn open_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
         return Ok(info);
     }
     let git = matches!(version, Version::Git(_));
-    let located = paths::locate(&service.allow_dirs, args.opt_str("folder")?, args.str_arg("path")?, DOCUMENT_EXTENSIONS, !git)?;
+    // Markdown too: a Marp deck opens as a presentation, other Markdown as a document (GitHub #404).
+    let openable: Vec<&str> = DOCUMENT_EXTENSIONS.iter().copied().chain(["md", "markdown"]).collect();
+    let located = paths::locate(&service.allow_dirs, args.opt_str("folder")?, args.str_arg("path")?, &openable, !git)?;
     let path = located.real.clone();
     if service.documents.len() >= service.limits.max_documents {
         return Err(ToolError::new("out_of_range", format!("{} documents are open already; close one first", service.documents.len())));
@@ -304,7 +391,16 @@ fn open_data(service: &mut Service, data: Vec<u8>, path: PathBuf, revision: Revi
     let fingerprint = Fingerprint::of_file(&path, &data);
     let has_macros = Kind::has_macros(path.extension().and_then(|e| e.to_str()).unwrap_or(""));
     let is_table = path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::Kind::is_text_table_extension);
-    let opened = (if is_table { ibis_odf::open_progressive_table_with(data, usize::MAX, None).map(|(opened, _)| opened) } else { ibis_odf::open(data) }).map_err(|e| {
+    let is_markdown = path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("md") || e.eq_ignore_ascii_case("markdown"));
+    let opened = (if is_table {
+        ibis_odf::open_progressive_table_with(data, usize::MAX, None).map(|(opened, _)| opened)
+    } else if is_markdown {
+        // Its pictures read from its folder, as the window reads them.
+        ibis_formats::markdown::open_markdown_file(data, path.parent())
+    } else {
+        ibis_odf::open(data)
+    })
+    .map_err(|e| {
         let message = e.to_string();
         if message.contains("パスワード") || message.contains("暗号") || message.to_ascii_lowercase().contains("password") || message.to_ascii_lowercase().contains("encrypt") {
             ToolError::new("needs_password", "the file is encrypted")
@@ -321,7 +417,7 @@ fn open_data(service: &mut Service, data: Vec<u8>, path: PathBuf, revision: Revi
     document.set_file(Some(paths::shown(&path)));
     let id = service.new_document_id();
     let states = vec![Open::first_state(&fingerprint)];
-    let open = Open { kind, document, source: opened.source, path, fingerprint, signed, has_macros, revision, states, redo_states: Vec::new(), pinned, live: false, seen_serial: 0 };
+    let open = Open { kind, document, source: opened.source, path, fingerprint, signed, has_macros, revision, states, redo_states: Vec::new(), states_first: 0, pinned, live: false, seen_serial: 0 };
     let info = describe(&id, &open);
     service.documents.insert(id, open);
     Ok(info)
@@ -373,7 +469,15 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
         Some(Value::String(s)) if s == "force" => "force",
         Some(_) => return Err(ToolError::invalid("overwrite is true, false or \"force\"")),
     };
-    let target = paths::resolve(&service.allow_dirs, args.str_arg("path")?, DOCUMENT_EXTENSIONS, false)?;
+    // What a document is saved as is chosen by the name, as every save chooses it (`ibis_formats::save_format`, `crate::save_bytes`): the extensions it is written as are taken (D6).
+    let facts = {
+        let open = service.open_document(id)?;
+        let name = open.path.file_name().map(|n| n.to_string_lossy().into_owned());
+        ibis_formats::save_format::SaveFacts::of(open.document.presentation(), name.as_deref())
+    };
+    let extensions = ibis_formats::save_format::writable_extensions(facts);
+    let target = paths::resolve(&service.allow_dirs, args.str_arg("path")?, &extensions, false)?;
+    let has_exporter = service.exporter.is_some();
     let open = service.open_document(id)?;
     let same_file = target == open.path;
     if same_file && open.live {
@@ -397,7 +501,23 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
             return Err(ToolError::new("file_changed_on_disk", "the file changed on disk after it was opened: pass overwrite: \"force\" to replace it anyway"));
         }
     }
-    let bytes = open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?;
+    // A Marp deck as it was opened, saved as a .pptx: made by the program's `--export pptx` (`export_document`), which fits its boxes by the drawing
+    // as the window does (this server draws no text), so the window, the command line and this server write one .pptx (GitHub #404 E7).
+    let fitted_deck = has_exporter && open.document.presentation().marp.is_some() && !open.document.is_dirty() && open.path.is_file() && target.extension().is_some_and(|e| e.eq_ignore_ascii_case("pptx"));
+    if fitted_deck {
+        export_document(service, &json!({ "document_id": id, "format": "pptx", "path": target.to_string_lossy(), "overwrite": true }))?;
+        let bytes = std::fs::metadata(&target).map_err(|e| ToolError::new("internal", e.to_string()))?.len();
+        return Ok(json!({ "saved": true, "path": paths::shown(&target), "bytes": bytes, "warnings": [] }));
+    }
+    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let model = open.document.presentation();
+    let sheet = model.workbook.as_ref().map(|w| w.active_tab).unwrap_or(0);
+    let request = crate::save_bytes::SaveRequest { model, source: Some(&open.source), name: &name, facts, sheet, copy: false };
+    let bytes = match crate::save_bytes::bytes(&request) {
+        Ok(saved) => saved.bytes,
+        Err(refused @ crate::save_bytes::SaveError::Refused(_)) => return Err(ToolError::new("unsupported_format", format!("{}: {refused}", paths::shown(&target)))),
+        Err(crate::save_bytes::SaveError::Failed(why)) => return Err(ToolError::new("internal", why)),
+    };
     write_replacing(&target, &bytes)?;
     if !open.live {
         open.document.mark_clean();
@@ -423,7 +543,16 @@ fn write_replacing(target: &std::path::Path, bytes: &[u8]) -> Result<(), ToolErr
             std::fs::remove_file(&temp)?;
         }
         let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
-        file.write_all(bytes)?;
+        // The second half of a window's save the link makes (K0200 D10): the bytes written, 1 MiB at a time (nothing is shown when no window's save is reported).
+        let progress = ibis_formats::progress::of_this_thread();
+        progress.bytes_begin(bytes.len() as u64);
+        for piece in bytes.chunks(1 << 20) {
+            file.write_all(piece)?;
+            progress.bytes_written(piece.len() as u64);
+        }
+        if bytes.is_empty() {
+            progress.bytes_written(1);
+        }
         file.sync_all()?;
         std::fs::rename(&temp, target)
     };
@@ -452,16 +581,26 @@ fn make_work_dir(_id: &str) -> std::io::Result<PathBuf> {
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "an export is not made in the browser"))
 }
 
+/// The formats `app_export_document` writes: those of the program's `--export` it runs (`cli_help::EXPORT_FORMATS` of ibis-office-app) that make a PDF or pictures.
+/// `pptx`: a presentation as a .pptx (a Marp deck's boxes fitted by the drawing, as the window fits them: GitHub #404).
+pub const EXPORT_FORMATS: [&str; 5] = ["pdf", "png", "pdfa-2b", "pdfa-3b", "pptx"];
+
 #[allow(clippy::disallowed_methods)] // runs the exporter program: never in the browser
 fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     use std::process::{Command, Stdio};
 
     let id = args.str_arg("document_id")?;
     let format = args.str_arg("format")?;
-    if !matches!(format, "pdf" | "png") {
-        return Err(ToolError::invalid("format is pdf or png"));
+    if !EXPORT_FORMATS.contains(&format) {
+        return Err(ToolError::invalid(format!("format is one of {}", EXPORT_FORMATS.join(", "))));
     }
-    let target = paths::resolve(&service.allow_dirs, args.str_arg("path")?, &[format], false)?;
+    // A PDF/A is a PDF file (#378).
+    let extension_of_output = match format {
+        "png" => "png",
+        "pptx" => "pptx",
+        _ => "pdf",
+    };
+    let target = paths::resolve(&service.allow_dirs, args.str_arg("path")?, &[extension_of_output], false)?;
     let overwrite = args.opt_bool("overwrite")?.unwrap_or(false);
     let range = args.opt_str("range")?.map(str::to_string);
     if range.as_deref().is_some_and(|r| r.is_empty() || !r.bytes().all(|b| b.is_ascii_digit() || b == b',' || b == b'-')) {
@@ -490,8 +629,19 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
     let exporter = service.exporter.clone().ok_or_else(|| ToolError::new("unsupported_operation", "this server has no ibisOffice program to export with"))?;
     let stem = target.file_stem().and_then(|s| s.to_str()).unwrap_or("document").to_string();
     let open = service.open_document(id)?;
-    let bytes = open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?;
-    let extension = open.path.extension().and_then(|e| e.to_str()).unwrap_or("docx").to_string();
+    // A Marp deck (GitHub #404) is given to the exporter as its Markdown, read from its own folder (its pictures are there) while it is as it was
+    // opened; changed, as the .pptx it is now (the program fits only a deck it reads as one).
+    let deck = open.document.presentation().marp.is_some();
+    let (bytes, extension) = if deck && !open.document.is_dirty() && open.path.is_file() {
+        (Vec::new(), "md".to_string())
+    } else if deck {
+        // save-bytes-ok: the document given to the exporter (a PDF or a picture is written, not this).
+        (open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?, "pptx".to_string())
+    } else {
+        let bytes = open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?;
+        (bytes, open.path.extension().and_then(|e| e.to_str()).unwrap_or("docx").to_string())
+    };
+    let original_deck = deck && extension == "md";
     if paper.is_some() && !matches!(extension.as_str(), "pptx" | "ppt" | "odp") {
         return Err(ToolError::new("unsupported_operation", "paper is for a presentation: the page of a document or a sheet is its own page setup's"));
     }
@@ -504,8 +654,15 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
     };
     make().map_err(|e| ToolError::new("internal", e.to_string()))?;
     let result = (|| -> Result<Vec<PathBuf>, ToolError> {
-        let input = input_dir.join(format!("export.{extension}"));
-        std::fs::write(&input, &bytes).map_err(|e| ToolError::new("internal", e.to_string()))?;
+        // Under the document's own name: a PDF/A-3b embeds the file as it is named (#378), not as the work's name.
+        let own_name = open.path.file_name().filter(|n| std::path::Path::new(n).extension().and_then(|e| e.to_str()) == Some(extension.as_str()));
+        let input = if original_deck {
+            open.path.clone()
+        } else {
+            let input = own_name.map_or_else(|| input_dir.join(format!("export.{extension}")), |name| input_dir.join(name));
+            std::fs::write(&input, &bytes).map_err(|e| ToolError::new("internal", e.to_string()))?;
+            input
+        };
         let mut command = Command::new(&exporter);
         command.arg("--export").arg(format).arg("--out-dir").arg(&out_dir);
         if let Some(range) = &range {
@@ -544,7 +701,7 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
             }
             return Err(ToolError::new("internal", format!("the export failed: {}", message.trim())));
         }
-        let mut made: Vec<PathBuf> = std::fs::read_dir(&out_dir).map_err(|e| ToolError::new("internal", e.to_string()))?.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().and_then(|e| e.to_str()) == Some(format)).collect();
+        let mut made: Vec<PathBuf> = std::fs::read_dir(&out_dir).map_err(|e| ToolError::new("internal", e.to_string()))?.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().and_then(|e| e.to_str()) == Some(extension_of_output)).collect();
         made.sort();
         if made.is_empty() {
             return Err(ToolError::new("internal", "the export wrote nothing"));
@@ -554,7 +711,7 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
         let places: Vec<PathBuf> = made
             .iter()
             .map(|file| {
-                if format == "pdf" {
+                if extension_of_output != "png" {
                     target.clone()
                 } else {
                     let name = file.file_stem().and_then(|s| s.to_str()).unwrap_or("");
@@ -595,4 +752,91 @@ mod work_dir_tests {
         let _ = std::fs::remove_dir_all(&first);
         let _ = std::fs::remove_dir_all(&second);
     }
+}
+
+
+/// The folder a folder tool works in: `folder` (real, under an allowed one), or the only allowed folder.
+fn folder_root(service: &Service, args: &Value) -> Result<PathBuf, ToolError> {
+    let allow = &service.allow_dirs;
+    if allow.is_empty() {
+        return Err(ToolError::new("not_allowed_path", "no folder is allowed: start the server with --allow-dir"));
+    }
+    match args.opt_str("folder")? {
+        Some(f) => {
+            let real = std::path::Path::new(f).canonicalize().map_err(|e| ToolError::new("not_allowed_path", format!("{f}: {e}")))?;
+            if allow.iter().any(|dir| real.starts_with(dir)) { Ok(real) } else { Err(ToolError::new("not_allowed_path", format!("{f} is not an allowed folder"))) }
+        }
+        None => match allow.as_slice() {
+            [only] => Ok(only.clone()),
+            _ => Err(ToolError::new("ambiguous_folder", "several folders are allowed: say which with folder")),
+        },
+    }
+}
+
+fn refused((code, message): crate::folder::Refused) -> ToolError {
+    ToolError::new(code, message)
+}
+
+fn count(args: &Value, key: &str, default: usize) -> usize {
+    args.get(key).and_then(Value::as_u64).map_or(default, |n| n as usize)
+}
+
+fn list_folder_files(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    let root = folder_root(service, args)?;
+    crate::folder::list(&root, args.opt_str("query")?.unwrap_or(""), count(args, "offset", 0)).map_err(refused)
+}
+
+fn get_folder_file(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    let root = folder_root(service, args)?;
+    let path = args.str_arg("path")?;
+    // An absolute path under the folder is the path from it.
+    let given = std::path::Path::new(path);
+    let relative = if given.is_absolute() { given.canonicalize().ok().and_then(|real| real.strip_prefix(&root).ok().map(|r| r.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("/"))) } else { None };
+    let path = relative.as_deref().unwrap_or(path);
+    crate::folder::read(&root, path, args.opt_str("from")?, count(args, "offset", 0), count(args, "limit", crate::folder::READ_CHARS)).map_err(refused)
+}
+
+/// The text of a PDF's pages (reading order), a page after another with a form feed between.
+pub fn pdf_text(bytes: &[u8]) -> Result<String, ToolError> {
+    use ibis_pdf::text_layout::{TextLayout, page_text};
+    let mut container = ibis_pdf::PdfContainer::from_bytes(bytes.to_vec()).map_err(|e| ToolError::new("unsupported_format", e.to_string()))?;
+    let mut pages = Vec::new();
+    ibis_pdf::interpret::visit_text_scenes(&mut container, |scene| {
+        pages.push(page_text(&scene.text_index, TextLayout::Reading));
+        Ok(())
+    })
+    .map_err(|e| ToolError::new("unsupported_format", e.to_string()))?;
+    Ok(pages.join("\n\u{c}\n"))
+}
+
+/// A page of `text`: `{ text, offset, next, characters }`.
+pub fn text_page(text: &str, offset: usize, limit: usize) -> Value {
+    let total = text.chars().count();
+    let shown: String = text.chars().skip(offset).take(limit.clamp(1, crate::folder::READ_CHARS)).collect();
+    let end = offset + shown.chars().count();
+    json!({ "text": shown, "offset": offset, "next": (end < total).then_some(end), "characters": total })
+}
+
+fn get_pdf_text(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    if args.get("document_id").is_some() {
+        // A window's PDF is read in the program that has the window (the live host): there it is a file the person has open.
+        return Err(ToolError::new("no_running_app", "a PDF of a window is read through the running ibisOffice (--running-app); give path for a file"));
+    }
+    let path = args.opt_str("path")?.ok_or_else(|| ToolError::invalid("give a document_id or a path"))?;
+    let real = paths::resolve(&service.allow_dirs, path, &["pdf"], true)?;
+    pdf_text_of_file(service, &real, args)
+}
+
+/// The text of the PDF file `real` (the page of it `args` ask for).
+pub(crate) fn pdf_text_of_file(service: &Service, real: &std::path::Path, args: &Value) -> Result<Value, ToolError> {
+    let bytes = std::fs::read(real).map_err(|e| ToolError::new("file_not_found", format!("{}: {e}", real.display())))?;
+    pdf_text_of_bytes(service, &bytes, args)
+}
+
+/// The text of a PDF (its file's bytes; the page of it `args` ask for).
+pub(crate) fn pdf_text_of_bytes(service: &Service, bytes: &[u8], args: &Value) -> Result<Value, ToolError> {
+    if bytes.len() as u64 > service.limits.max_file_size {
+        return Err(ToolError::invalid("the PDF is too large to read"));
+    }
+    Ok(text_page(&pdf_text(bytes)?, count(args, "offset", 0), count(args, "limit", crate::folder::READ_CHARS)))
 }

@@ -895,14 +895,8 @@ mod tests_262 {
     use crate::chrome::MenuItem;
 
     /// The two tests set settings in a settings file of their own (not the user's), one at a time.
-    fn isolated() -> std::sync::MutexGuard<'static, ()> {
-        static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let guard = ONE.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/test-settings-262"));
-        let _ = std::fs::create_dir_all(&dir);
-        // SAFETY: only these tests read this variable, and they hold the lock above.
-        unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
-        guard
+    fn isolated() -> crate::test_env::Folder {
+        crate::test_env::settings_folder()
     }
 
     /// GitHub issue #262: the sheet list has its search box from the number of sheets the setting says (21 when it is not set), and a search by

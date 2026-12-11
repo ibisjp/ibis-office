@@ -33,8 +33,13 @@ pub struct ToolDef {
 pub struct Backend {
     /// The tools for a screen: `"docx"`, `"xlsx"` or `"pptx"`.
     pub definitions: fn(&str) -> Vec<ToolDef>,
-    /// Run the tool `name` with `args` on the document of the window `window_id` (`w` and a number). The error is the words for the AI.
-    pub call: fn(&mut App, &str, &str, &Value) -> Result<Value, String>,
+    /// The lines that tell the AI the tools of a screen it was not given with their arguments (the category in brackets, the name, one sentence): they go with the system words.
+    pub guide: fn(&str) -> String,
+    /// The names of every tool that changes something (the AI is told about the two that find tools; it calls the others by the names it found, and they wait for 適用 as well).
+    pub edit_names: fn() -> Vec<String>,
+    /// Run the tool `name` with `args` on the document of the window `window_id` (`w` and a number); the last argument is the folders a file may be opened from (the window's own, and the ones the person allowed).
+    /// The error is the words for the AI.
+    pub call: fn(&mut App, &str, &str, &Value, &[std::path::PathBuf]) -> Result<Value, String>,
 }
 
 static BACKEND: OnceLock<Backend> = OnceLock::new();
@@ -46,14 +51,17 @@ pub fn register(backend: Backend) {
 
 /// The tools for a screen (none until the app has registered).
 pub fn definitions(screen: &str) -> Vec<ToolDef> {
-    #[allow(unused_mut)]
-    let mut all = BACKEND.get().map(|b| (b.definitions)(screen)).unwrap_or_default();
-    // The tools for the folder the document is in (#283; the desktop only).
-    #[cfg(not(target_family = "wasm"))]
-    if !all.is_empty() {
-        all.extend(super::folder::definitions());
-    }
-    all
+    BACKEND.get().map(|b| (b.definitions)(screen)).unwrap_or_default()
+}
+
+/// The guide to a screen's tools (none until the app has registered).
+pub fn guide(screen: &str) -> String {
+    BACKEND.get().map(|b| (b.guide)(screen)).unwrap_or_default()
+}
+
+/// The names of every tool that changes a document or a file.
+pub fn edit_names() -> Vec<String> {
+    BACKEND.get().map(|b| (b.edit_names)()).unwrap_or_default()
 }
 
 /// Run a tool on a window's document.
@@ -62,8 +70,15 @@ pub fn call(cx: &mut App, window_id: &str, name: &str, args: &Value) -> Result<V
     if let Some(result) = super::folder::call(cx, name, args) {
         return result;
     }
+    // A file by its full path outside the window's folder is the person's to allow.
+    #[cfg(not(target_family = "wasm"))]
+    super::folder::authorize(cx, name, args)?;
+    #[cfg(not(target_family = "wasm"))]
+    let allow = super::folder::allowed_dirs(cx);
+    #[cfg(target_family = "wasm")]
+    let allow: Vec<std::path::PathBuf> = Vec::new();
     match BACKEND.get() {
-        Some(backend) => (backend.call)(cx, window_id, name, args),
+        Some(backend) => (backend.call)(cx, window_id, name, args, &allow),
         None => Err("the tools are not available".to_string()),
     }
 }

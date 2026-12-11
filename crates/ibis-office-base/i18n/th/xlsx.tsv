@@ -975,7 +975,7 @@ xlsx.chart-3d-depth	ความลึก
 xlsx.chart-3d-reset-defaults	รีเซ็ตเป็นค่าเริ่มต้น
 _xlsx.radar-style	รูปแบบเรดาร์
 xlsx.import-text	จากข้อความ/CSV…
-import-text.done	นำเข้า {rows} แถวแล้ว
+import-text.done#other	นำเข้า {rows} แถวแล้ว
 import-text.file	ไฟล์: {file}
 import-text.encoding	ต้นทางไฟล์: {encoding}
 import-text.delimiter	ตัวคั่น: {delimiter}
@@ -1062,7 +1062,7 @@ _xlsx.hidden-hide-the-formula	ซ่อน (ซ่อนสูตร)
 xlsx.cf-icons-reverse-menu	ชุดไอคอนแบบกลับลำดับ
 _xlsx.unnamed	(ไม่มีชื่อ)
 _xlsx.name-seconds-s	{name}, {seconds} วินาที
-_xlsx.count-shapes-selected	เลือกรูปร่าง {count} รูป
+_xlsx.count-shapes-selected#other	เลือกรูปร่าง {count} รูป
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, เส้นประ
 _xlsx.general	ทั่วไป
@@ -1087,7 +1087,7 @@ _xlsx.fill-fill-desc	การเติม ({fill_desc})
 _xlsx.protection-protect-desc	การป้องกัน ({protect_desc})
 _xlsx.name-custom	{name} (กำหนดเอง)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: ช่วงเซลล์เกินขีดจำกัดของเวอร์ชันเก่า (65,536 แถว / 256 คอลัมน์) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	แผ่นงานนี้มีเซลล์ {count} เซลล์เกินขนาดสูงสุดของ Excel 97-2003 (65,536 แถว, 256 คอลัมน์) เมื่อเปิดในเวอร์ชันเก่า ข้อมูลนอกช่วงจะหายไป (เซลล์แรก: {cell_ref})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	แผ่นงานนี้มีเซลล์ {count} เซลล์เกินขนาดสูงสุดของ Excel 97-2003 (65,536 แถว, 256 คอลัมน์) เมื่อเปิดในเวอร์ชันเก่า ข้อมูลนอกช่วงจะหายไป (เซลล์แรก: {cell_ref})
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: มีฟังก์ชัน “{func}” ที่ไม่รองรับ
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	ฟังก์ชัน “{func}” ไม่รองรับใน Excel 97-2003 และจะทำให้เกิดข้อผิดพลาด #NAME? เมื่อเปิดในเวอร์ชันเก่า
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: ตั้งกฎการจัดรูปแบบตามเงื่อนไขไว้สี่กฎขึ้นไป
@@ -1097,7 +1097,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: ตาราง “{tbl_name}” จะถูกแปลงเป็นช่วงปกติ
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: สปาร์กไลน์จะไม่แสดงในเวอร์ชันเก่า ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: การเติมแบบไล่สีจะถูกแปลงเป็นสีทึบ ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	แผ่นงานนี้มีเซลล์ {count} เซลล์ที่เติมแบบไล่สี Excel 97-2003 จะแทนที่ด้วยสีทึบโดยประมาณ (เซลล์แรก: {cell_ref})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	แผ่นงานนี้มีเซลล์ {count} เซลล์ที่เติมแบบไล่สี Excel 97-2003 จะแทนที่ด้วยสีทึบโดยประมาณ (เซลล์แรก: {cell_ref})
 _xlsx.name-name-contains-unsupported-function-func	ชื่อ “{name}”: มีฟังก์ชัน “{func}” ที่ไม่รองรับ
 _xlsx.the-function-func-in-this-defined-name-s-formula	ฟังก์ชัน “{func}” ในสูตรของชื่อที่กำหนดนี้ไม่รองรับใน Excel 97-2003
 _xlsx.formula-n	สูตร{n}
@@ -1152,7 +1152,7 @@ _xlsx.mark-left-column	{mark} คอลัมน์ซ้าย
 _xlsx.mark-create-links-to-source-data	{mark} สร้างลิงก์ไปยังข้อมูลต้นทาง
 _xlsx.this-name-cannot-be-used-name	ไม่สามารถใช้ชื่อนี้ได้: {name}
 _xlsx.cannot-find-query	ไม่พบ "{query}"
-_xlsx.replaced-n-occurrence-s	แทนที่แล้ว {n} รายการ
+_xlsx.replaced-n-occurrence-s#other	แทนที่แล้ว {n} รายการ
 _xlsx.rotate-90-clockwise	หมุน 90° ตามเข็มนาฬิกา
 _xlsx.rotate-90-counterclockwise	หมุน 90° ทวนเข็มนาฬิกา
 _xlsx.2-2-table	ตาราง 2 × 2
@@ -1359,7 +1359,7 @@ _xlsx.unhide-workbook	แสดงสมุดงาน
 _xlsx.to-show-the-workbook-again-choose-unhide-window	หากต้องการแสดงสมุดงานอีกครั้ง ให้เลือกแสดงหน้าต่าง
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	ป้อนช่วงรายการให้ถูกต้อง (เช่น A1:C10)
 _xlsx.advanced	ขั้นสูง
-_xlsx.min-to-max-arguments	อาร์กิวเมนต์ {min} ถึง {max} ตัว
+_xlsx.min-to-max-arguments#other	อาร์กิวเมนต์ {min} ถึง {max} ตัว
 _xlsx.style-name	ชื่อรูปแบบ
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	ป้อนจำนวนเต็มตั้งแต่ 0 ถึง 500 สำหรับระยะห่างขององค์ประกอบ
 _xlsx.apply-template	ใช้เทมเพลต…
@@ -1439,7 +1439,7 @@ _xlsx.clear-validation-circles	ล้างวงกลมการตรวจ�
 _xlsx.unhide-window	แสดงหน้าต่าง
 _xlsx.enter-a-valid-extract-range-for-example-h1	ป้อนช่วงแยกที่ถูกต้อง (เช่น H1)
 _xlsx.criteria-range	ช่วงเกณฑ์
-_xlsx.n-arguments	อาร์กิวเมนต์ {n} ตัว
+_xlsx.n-arguments#other	อาร์กิวเมนต์ {n} ตัว
 _xlsx.enter-a-style-name	ป้อนชื่อรูปแบบ
 _xlsx.new-cell-style	รูปแบบเซลล์ใหม่
 _xlsx.marker	เครื่องหมาย
@@ -1897,12 +1897,12 @@ xlsx.slicer-settings.height	ความสูงของปุ่ม
 xlsx.slicer-settings.connections	การเชื่อมต่อรายงาน: PivotTable ที่ตัวแบ่งส่วนข้อมูลกรองอยู่
 xlsx.slicer-settings.bad-number	คอลัมน์: จำนวนเต็มตั้งแต่ 1 ถึง 20; ความสูง: 5 ถึง 200 pt
 xlsx.slicer-settings.connect-one	เชื่อมต่อ PivotTable อย่างน้อยหนึ่งรายการ
-xlsx.links-banner.text	คำเตือนด้านความปลอดภัย: สมุดงานนี้เชื่อมโยงกับสมุดงานอื่น {count} สมุดงาน ค่าที่แสดงคือค่าที่บันทึกครั้งล่าสุด
+xlsx.links-banner.text#other	คำเตือนด้านความปลอดภัย: สมุดงานนี้เชื่อมโยงกับสมุดงานอื่น {count} สมุดงาน ค่าที่แสดงคือค่าที่บันทึกครั้งล่าสุด
 xlsx.links-banner.update	อัปเดตค่า
 xlsx.links-banner.edit	แก้ไขลิงก์...
 xlsx.links-banner.close	ปิด
-xlsx.links-banner.updated	อัปเดตค่าของลิงก์ {count} รายการแล้ว
-xlsx.links-banner.partly	อัปเดตลิงก์ {count} รายการแล้ว ไม่พบไฟล์: {missing}
+xlsx.links-banner.updated#other	อัปเดตค่าของลิงก์ {count} รายการแล้ว
+xlsx.links-banner.partly#other	อัปเดตลิงก์ {count} รายการแล้ว ไม่พบไฟล์: {missing}
 xlsx.query-from-table	จากตาราง/ช่วง…
 xlsx.query-from-sqlite	จากไฟล์ SQLite
 query.sqlite-tables	เลือกตาราง SQLite
@@ -1925,7 +1925,7 @@ query.refresh	รีเฟรช
 query.delete	ลบ
 query.deleted	ลบคิวรี {name} แล้ว แผ่นงานที่โหลดไว้ยังอยู่
 query.refresh-failed	รีเฟรช {name} ไม่ได้: {error}
-query.refreshed	รีเฟรช {name} แล้ว ({rows} แถว)
+query.refreshed#other	รีเฟรช {name} แล้ว ({rows} แถว)
 query.queries-title	คิวรีและการเชื่อมต่อ
 query.editor-title	ตัวแก้ไขคิวรี
 query.close-and-load	ปิดและโหลด
@@ -1950,7 +1950,7 @@ query.source	แหล่งที่มา
 query.source-blank	คิวรีว่าง
 query.ok	ตกลง
 query.hint	เลือกการดำเนินการด้านบน เลือกคอลัมน์ตามหัวเรื่องก่อนเพื่อใช้งาน
-query.status	{columns} คอลัมน์, {rows} แถว
+query.status	{columns}, {rows}
 query.tab.home	หน้าแรก
 query.tab.transform	แปลง
 query.tab.add	เพิ่มคอลัมน์
@@ -2155,10 +2155,10 @@ import-text.to-this-sheet	โหลดไปที่: แผ่นงานน�
 import-text.to-new-sheet	โหลดไปที่: แผ่นงานใหม่
 xlsx.export-xls	สมุดงาน Excel 97-2003 (.xls ทั้งสมุดงาน)
 xls.left-out	บันทึกแล้ว แต่รูปแบบเก่า (.xls) เก็บสิ่งเหล่านี้ไม่ได้ จึงไม่ได้บันทึก: {items}
-xls.item.drawings	รูปภาพ รูปแผนภูมิ หรือรูปร่าง {n} รายการ
-xls.item.other	หมายเหตุ การจัดรูปแบบตามเงื่อนไข การตรวจสอบข้อมูล หรือตาราง {n} รายการ
-xls.item.formulas	สูตร {n} รายการที่บันทึกเป็นค่า
-xls.item.cells	เซลล์ {n} เซลล์ที่เกินขีดจำกัดของแถวและคอลัมน์
+xls.item.drawings#other	รูปภาพ รูปแผนภูมิ หรือรูปร่าง {n} รายการ
+xls.item.other#other	หมายเหตุ การจัดรูปแบบตามเงื่อนไข การตรวจสอบข้อมูล หรือตาราง {n} รายการ
+xls.item.formulas#other	สูตร {n} รายการที่บันทึกเป็นค่า
+xls.item.cells#other	เซลล์ {n} เซลล์ที่เกินขีดจำกัดของแถวและคอลัมน์
 xls.separator	; 
 xlsx.timeline.all-periods	ทุกช่วงเวลา
 xlsx.timeline.level.years	ปี
@@ -2453,7 +2453,7 @@ _xlsx.pivot-style-applied	ใช้สไตล์ PivotTable "{style}" แล�
 _xlsx.cannot-use-on-multiple-selections	ใช้คำสั่งนี้กับการเลือกหลายรายการไม่ได้
 xlsx.match-entire-cell	จับคู่เนื้อหาทั้งเซลล์
 xlsx.find-all	ค้นหาทั้งหมด
-_xlsx.find-matches-count	พบ {n} เซลล์
+_xlsx.find-matches-count#other	พบ {n} เซลล์
 xlsx.find-results	ผลการค้นหา
 xlsx.comment-new	ความคิดเห็นใหม่
 xlsx.comment-reply	ตอบกลับความคิดเห็น…
@@ -2589,7 +2589,7 @@ xlsx.solver.reset-all	รีเซ็ตทั้งหมด
 xlsx.pivot.sum-of	ผลรวมของ {name}
 xlsx.pivot.count-of	จำนวนของ {name}
 xlsx.size.preset-default-row	18.75 pt (ค่าเริ่มต้น)
-xlsx.size.preset-chars	{n} อักขระ
+xlsx.size.preset-chars#other	{n} อักขระ
 xlsx.size.preset-default-column	8.43 อักขระ (ค่าเริ่มต้น)
 _xlsx.data-validation	การตรวจสอบข้อมูล
 _xlsx.clear-all	ล้างทั้งหมด
@@ -2750,7 +2750,6 @@ xlsx.sort-level.edit	แก้ไขเงื่อนไขการเรี�
 
 xlsx.sort.has-header	ใช้แถวแรกเป็นหัวเรื่อง
 
-xlsx.sort-realtime	อัปเดตแบบเรียลไทม์
 
 text-columns.quote-label	ตัวกำกับข้อความ
 text-columns.column-label	คอลัมน์ {n}
@@ -2798,7 +2797,7 @@ xlsx.names.filter.kind-lambda	ประเภท: LAMBDA
 xlsx.names.filter.errors-only	เฉพาะชื่อที่มีข้อผิดพลาด
 xlsx.names.filter.hide-helpers	ซ่อนชื่อตัวช่วย (ขึ้นต้นด้วย _ หรือ ¥)
 xlsx.names.filter.clear	ล้างตัวกรอง
-xlsx.names.count	ชื่อ {total} รายการ
+xlsx.names.count#other	ชื่อ {total} รายการ
 xlsx.names.count-filtered	แสดง {shown} จาก {total}
 xlsx.names.col.name	ชื่อ
 xlsx.names.col.value	ค่า
@@ -2819,7 +2818,7 @@ xlsx.names.dialog.current-value	ค่าปัจจุบัน
 xlsx.names.dialog.lambda-args	พารามิเตอร์
 xlsx.names.dialog.arg-required	ต้องระบุ
 xlsx.names.dialog.arg-optional	ไม่บังคับ
-xlsx.names.dialog.length	{n} อักขระ
+xlsx.names.dialog.length#other	{n} อักขระ
 xlsx.names.dialog.error-ref	แผ่นงานหรือเซลล์ที่อ้างถึงถูกลบไปแล้ว เลือกการอ้างอิงใหม่
 xlsx.names.action.add	เพิ่ม
 xlsx.names.action.update	อัปเดต
@@ -2827,7 +2826,7 @@ xlsx.names.action.cancel	ยกเลิก
 xlsx.names.action.edit-row	แก้ไข: {name}
 xlsx.names.action.delete-row	ลบ: {name}
 xlsx.names.action.more	การดำเนินการเพิ่มเติม
-xlsx.names.menu.paste	วางรายการลงในแผ่นงาน (ชื่อที่แสดง {n} รายการที่ {cell})
+xlsx.names.menu.paste#other	วางรายการลงในแผ่นงาน (ชื่อที่แสดง {n} รายการที่ {cell})
 xlsx.names.menu.copy	คัดลอกชื่อที่แสดงเป็น TSV
 xlsx.names.menu.create-from-selection	สร้างจากที่เลือก (แถวบนสุด)
 xlsx.names.menu.create-left	สร้างจากที่เลือก (คอลัมน์ซ้ายสุด)
@@ -2844,9 +2843,9 @@ xlsx.names.status.invalid-name	"{name}" ใช้เป็นชื่อไม�
 xlsx.names.toast.added	เพิ่มชื่อ "{name}" แล้ว
 xlsx.names.toast.updated	อัปเดตชื่อ "{name}" แล้ว
 xlsx.names.toast.deleted	ลบชื่อ "{name}" แล้ว (เลิกทำเพื่อกู้คืน)
-xlsx.names.toast.pasted	วางชื่อ {n} รายการที่ {cell} แล้ว (เลิกทำเพื่อกู้คืน)
-xlsx.names.toast.deleted-errors	ลบชื่อที่มีข้อผิดพลาด {n} รายการแล้ว (เลิกทำเพื่อกู้คืน)
-xlsx.names.toast.copied	คัดลอกชื่อ {n} รายการแล้ว
+xlsx.names.toast.pasted#other	วางชื่อ {n} รายการที่ {cell} แล้ว (เลิกทำเพื่อกู้คืน)
+xlsx.names.toast.deleted-errors#other	ลบชื่อที่มีข้อผิดพลาด {n} รายการแล้ว (เลิกทำเพื่อกู้คืน)
+xlsx.names.toast.copied#other	คัดลอกชื่อ {n} รายการแล้ว
 xlsx.cf.fill-color	สีการเติม
 xlsx.cf.text-color	สีข้อความ
 xlsx.cf.stop-if-true	หยุดถ้าเป็นจริง
@@ -2857,8 +2856,8 @@ xlsx.format-pane.tab-protection	การป้องกัน
 xlsx.table-design.tab-design	ออกแบบ
 xlsx.table-design.tab-commands	คำสั่ง
 xlsx.pivot-fields.search-placeholder	ค้นหาฟิลด์
-xlsx.pivot-fields.count-all	{n} ฟิลด์
-xlsx.pivot-fields.count-found	{n} จาก {total} ฟิลด์
+xlsx.pivot-fields.count-all#other	{n} ฟิลด์
+xlsx.pivot-fields.count-found#other	{n} จาก {total} ฟิลด์
 xlsx.pivot-fields.hint	ลากฟิลด์ หรือทำเครื่องหมายเพื่อวางฟิลด์
 xlsx.pivot-fields.column-field	ฟิลด์
 xlsx.pivot-fields.column-area	วางใน
@@ -2911,7 +2910,6 @@ xlsx.pivot.name-exists	มีชื่อฟิลด์ PivotTable นี้อ
 xlsx.pivot.name-null	ไม่สามารถป้อนค่าว่าง (null) เป็นชื่อรายการหรือชื่อฟิลด์ในรายงาน PivotTable ได้
 xlsx.pivot.name-formula	ไม่สามารถป้อนสูตรเป็นชื่อรายการหรือชื่อฟิลด์ในรายงาน PivotTable ได้
 xlsx.pivot.not-an-item	'{item}' ไม่ใช่รายการในฟิลด์นี้
-xlsx.format-pane.live-update	อัปเดตสด
 xlsx.format-pane.rotation-numeric	ตัวเลข
 xlsx.format-pane.underline	ขีดเส้นใต้
 xlsx.format-pane.stop-color	สีจุดหยุด
@@ -2941,13 +2939,12 @@ xlsx.grid.plus-column	เพิ่มคอลัมน์ (คลิกขว�
 xlsx.grid.plus-row	เพิ่มแถว (คลิกขวา: หลายแถว)
 xlsx.grid.at-limit-columns	ตารางนี้มีจำนวนคอลัมน์มากที่สุดที่ทำได้แล้ว
 xlsx.grid.at-limit-rows	ตารางนี้มีจำนวนแถวมากที่สุดที่ทำได้แล้ว
-xlsx.grid.paste-trimmed	ข้อมูลที่วางมีขนาดใหญ่กว่าตารางที่ใหญ่ที่สุด ({columns} คอลัมน์ x {rows} แถว) ส่วนที่อยู่นอกตารางถูกละไว้
+xlsx.grid.paste-trimmed	ข้อมูลที่วางมีขนาดใหญ่กว่าตารางที่ใหญ่ที่สุด ({columns} x {rows}) ส่วนที่อยู่นอกตารางถูกละไว้
 xlsx.machine-readability-check	หน่วยงานดิจิทัล: ตรวจสอบความสามารถในการอ่านด้วยเครื่อง…
 xlsx.machine.title	ความสามารถในการอ่านด้วยเครื่อง
 xlsx.machine.desc	ตรวจสอบความสอดคล้องกับ "{rule}" ของหน่วยงานดิจิทัล เทียบเท่ากับ {tool} ver.{version}
 xlsx.machine.rule-link	กฎเกณฑ์เรื่องความสามารถในการอ่านด้วยเครื่องของข้อมูลการบริหาร
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	ตรวจสอบแบบเรียลไทม์
 xlsx.machine.passed	ไม่พบปัญหาเรื่องความสามารถในการอ่านด้วยเครื่อง
 xlsx.machine.passed-sub	ไม่พบเซลล์ที่รวมกัน แถวหรือคอลัมน์ที่ซ่อน สูตร หรือออบเจ็กต์
 xlsx.machine.scope-note	ตรวจเฉพาะรายการที่ตัดสินได้จากเนื้อหาของแผ่นงาน ไม่รวมตารางรหัส รหัสพื้นที่ หน่วย และรายการทำนองนี้
@@ -3071,10 +3068,10 @@ query.sql-alias-twice	ชื่อไฟล์นำเข้า "{alias}" ถ�
 query.sql-bad-max	ป้อนขีดจำกัดเป็นจำนวนเต็ม
 query.sql-unknown-file	"{name}" ไม่ใช่ชนิดไฟล์ที่อ่านได้
 query.sql-web-csv-only	เวอร์ชันบราวเซอร์อ่านไฟล์ CSV และ TSV สำหรับ SQL ได้ (ไฟล์ชนิดอื่นต้องใช้เวอร์ชันเดสก์ท็อป)
-query.sql-too-many	นำเข้าได้ไม่เกิน {max} ไฟล์
+query.sql-too-many#other	นำเข้าได้ไม่เกิน {max} ไฟล์
 query.sql-file-missing	ไม่ได้เลือกไฟล์ "{name}" สำหรับ "{alias}"
 query.sql-check-over	การตรวจสอบ "{name}" เกินขีดจำกัด: {value} (ขีดจำกัด {max}) จึงไม่โหลดข้อมูลใดเลย
-query.refreshed-change	รีเฟรช {name} แล้ว ({before} แถว -> {rows} แถว)
+query.refreshed-change	รีเฟรช {name} แล้ว ({before} -> {rows})
 xlsx.refresh-sql-queries	รีเฟรชคิวรี SQL ทั้งหมด…
 query.sql-none	สมุดงานนี้ไม่มีคิวรี SQL
 query.sql-refreshed-all	รีเฟรชคิวรี SQL แล้ว: สำเร็จ {done} รายการ ไม่สำเร็จ {failed} รายการ
@@ -3127,3 +3124,126 @@ xlsx.cell-style.currency0	สกุลเงิน [0]
 xlsx.cell-style.percent	เปอร์เซ็นต์
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	ข้อมูลรับรองที่ตรวจสอบได้…
+xlsx.verifiable-credential.title	ข้อมูลรับรองที่ตรวจสอบได้
+xlsx.verifiable-credential.tab-present	แสดง
+xlsx.verifiable-credential.tab-issue	ออก
+xlsx.verifiable-credential.tab-verify	ตรวจสอบ
+xlsx.verifiable-credential.template	แม่แบบ
+xlsx.verifiable-credential.template-pid	PID (ตัวตน)
+xlsx.verifiable-credential.template-mdl	mDL (ใบขับขี่)
+xlsx.verifiable-credential.template-applied	ใส่แม่แบบลงในแผ่นงานแล้ว
+xlsx.verifiable-credential.claim-name	ชื่อการอ้างสิทธิ์
+xlsx.verifiable-credential.bind-selective	เปิดเผยส่วนที่เลือกแบบเลือกได้
+xlsx.verifiable-credential.bind-always	เปิดเผยส่วนที่เลือกเสมอ
+xlsx.verifiable-credential.bound	ตั้งชื่อเป็น {name} แล้ว
+xlsx.verifiable-credential.bind-error	ไม่สามารถทำส่วนที่เลือกเป็นการอ้างสิทธิ์ได้ พิมพ์ชื่อ (ตัวอักษร ตัวเลข และ . _ -) หรือเขียนชื่อในเซลล์ทางซ้าย
+xlsx.verifiable-credential.issuer	ผู้ออก (iss)
+xlsx.verifiable-credential.type	ประเภท (vct)
+xlsx.verifiable-credential.include-holder-key	ผูกกับกุญแจของผู้ถือ (cnf)
+xlsx.verifiable-credential.issuer-key	กุญแจของผู้ออก
+xlsx.verifiable-credential.holder-key	กุญแจของผู้ถือ
+xlsx.verifiable-credential.no-key	ไม่มี
+xlsx.verifiable-credential.create-key	สร้าง
+xlsx.verifiable-credential.import-key	นำเข้า…
+xlsx.verifiable-credential.copy-public-key	คัดลอกกุญแจสาธารณะ
+xlsx.verifiable-credential.delete-key	ลบ
+xlsx.verifiable-credential.key-created	สร้างกุญแจแล้ว
+xlsx.verifiable-credential.key-imported	นำเข้ากุญแจแล้ว
+xlsx.verifiable-credential.key-deleted	ลบกุญแจแล้ว
+xlsx.verifiable-credential.error.not-a-private-key	นี่ไม่ใช่กุญแจส่วนตัว EC P-256 (JWK ที่มี d)
+xlsx.verifiable-credential.error.key-seal-lost	ไม่สามารถเปิดกุญแจได้ (ตราผนึกเปลี่ยนไปหรือหายไป) สร้างหรือนำเข้ากุญแจอีกครั้ง
+xlsx.verifiable-credential.error.key-unavailable	ไม่สามารถเก็บกุญแจได้ (เขียนโฟลเดอร์การตั้งค่าไม่ได้)
+xlsx.verifiable-credential.file-unreadable	ไม่สามารถอ่านไฟล์ได้
+xlsx.verifiable-credential.no-issuer-key-guide	ไม่มีกุญแจของผู้ออก สร้างใหม่หรือนำเข้าไฟล์ JWK
+xlsx.verifiable-credential.no-holder-key-guide	ไม่มีกุญแจของผู้ถือ สร้างใหม่หรือนำเข้าไฟล์ JWK
+xlsx.verifiable-credential.no-claims	แผ่นงานไม่มีการอ้างสิทธิ์ ใช้แม่แบบหรือทำช่วงให้เป็นการอ้างสิทธิ์
+xlsx.verifiable-credential.issue-credential	ออก
+xlsx.verifiable-credential.issued#other	ออกแล้ว (การอ้างสิทธิ์ {count} รายการ เปิดเผยแบบเลือกได้ {selective} รายการ)
+xlsx.verifiable-credential.copy-sd-jwt	คัดลอก SD-JWT
+xlsx.verifiable-credential.copy-mdoc	คัดลอก mdoc
+xlsx.verifiable-credential.copied	คัดลอกแล้ว
+xlsx.verifiable-credential.request	คำขอ OpenID4VP
+xlsx.verifiable-credential.read-request	อ่านคำขอ
+xlsx.verifiable-credential.request-invalid	ไม่สามารถอ่านเป็นคำขอ OpenID4VP ได้
+xlsx.verifiable-credential.request-read#other	อ่านคำขอของ {verifier} แล้ว (ขอการอ้างสิทธิ์ {count} รายการ)
+xlsx.verifiable-credential.refusal.no-audience	คำขอไม่ได้ระบุผู้ตรวจสอบ (client_id) จึงไม่สร้างการแสดง
+xlsx.verifiable-credential.refusal.no-nonce	คำขอไม่มี nonce จึงไม่สร้างการแสดง (อาจถูกนำไปใช้ซ้ำ)
+xlsx.verifiable-credential.claims	การอ้างสิทธิ์ที่จะเปิดเผย
+xlsx.verifiable-credential.create-presentation	สร้างการแสดง
+xlsx.verifiable-credential.presented#other	สร้างการแสดงแล้ว (เปิดเผยการอ้างสิทธิ์ {count} รายการ)
+xlsx.verifiable-credential.copy-vp-token	คัดลอก vp_token
+xlsx.verifiable-credential.send	ส่งให้ผู้ตรวจสอบ
+xlsx.verifiable-credential.sending	กำลังส่ง…
+xlsx.verifiable-credential.sent	ส่งแล้ว (HTTP {status})
+xlsx.verifiable-credential.sent-redirect	ส่งแล้ว (HTTP {status}) ผู้ตรวจสอบดำเนินการต่อที่: {uri}
+xlsx.verifiable-credential.send-refused	ผู้ตรวจสอบไม่ยอมรับ (HTTP {status})
+xlsx.verifiable-credential.no-response-uri	คำขอไม่มี response_uri คัดลอก vp_token แล้วส่งต่อ
+xlsx.verifiable-credential.uri.empty	response_uri ว่างเปล่า
+xlsx.verifiable-credential.uri.too-long	response_uri ยาวเกินไป
+xlsx.verifiable-credential.uri.bad-character	response_uri มีอักขระที่ไม่อนุญาต
+xlsx.verifiable-credential.uri.bad-host	โฮสต์ของ response_uri ไม่ถูกต้อง
+xlsx.verifiable-credential.uri.not-encrypted	response_uri ที่ไม่เข้ารหัส (http://) ใช้ได้เฉพาะในคอมพิวเตอร์เครื่องนี้
+xlsx.verifiable-credential.uri.not-http	response_uri ต้องเป็น https://
+xlsx.verifiable-credential.net.unreachable	ไม่สามารถติดต่อผู้ตรวจสอบได้
+xlsx.verifiable-credential.net.timeout	ผู้ตรวจสอบไม่ตอบกลับภายในเวลา
+xlsx.verifiable-credential.net.tls	ไม่สามารถเชื่อถือการเชื่อมต่อที่เข้ารหัสกับผู้ตรวจสอบได้
+xlsx.verifiable-credential.net.failed	ส่งไม่ได้
+xlsx.verifiable-credential.too-long	ยาวเกินไป (ไม่เกิน 512 KB)
+xlsx.verifiable-credential.credential	ข้อมูลรับรอง (SD-JWT หรือ mdoc)
+xlsx.verifiable-credential.issuer-public-key	กุญแจสาธารณะของผู้ออก (JWK)
+xlsx.verifiable-credential.expected-audience	ผู้รับ (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	ตรวจสอบ
+xlsx.verifiable-credential.verified	ตรวจสอบแล้ว
+xlsx.verifiable-credential.not-verified	ตรวจสอบไม่ผ่าน
+xlsx.verifiable-credential.read-failed	ไม่สามารถอ่านเป็น SD-JWT หรือ mdoc ได้
+xlsx.verifiable-credential.import	นำเข้าสู่แผ่นงาน
+xlsx.verifiable-credential.import-unverified	นำเข้าแม้ตรวจสอบไม่ผ่าน
+xlsx.verifiable-credential.imported	นำเข้าสู่แผ่นงานแล้ว
+xlsx.verifiable-credential.failure.no-issuer-key	ไม่มีกุญแจสาธารณะของผู้ออก จึงไม่ได้ตรวจลายเซ็น
+xlsx.verifiable-credential.failure.issuer-signature	ลายเซ็นของผู้ออกไม่ตรงกัน
+xlsx.verifiable-credential.failure.hash-algorithm	ไม่รองรับอัลกอริทึมแฮช (_sd_alg)
+xlsx.verifiable-credential.failure.unreferenced-disclosure	มีการเปิดเผยที่ไม่ได้อ้างถึงในเนื้อหาที่ลงนาม
+xlsx.verifiable-credential.failure.repeated-disclosure	มีการเปิดเผยซ้ำสองครั้ง
+xlsx.verifiable-credential.failure.expired	หมดอายุแล้ว (exp)
+xlsx.verifiable-credential.failure.not-yet-valid	ยังไม่มีผล (nbf)
+xlsx.verifiable-credential.failure.key-binding-missing	ไม่มีลายเซ็นของผู้ถือ (Key Binding JWT)
+xlsx.verifiable-credential.failure.key-binding-form	ลายเซ็นของผู้ถือ (Key Binding JWT) มีรูปแบบไม่ถูกต้อง
+xlsx.verifiable-credential.failure.key-binding-signature	ลายเซ็นของผู้ถือ (Key Binding JWT) ไม่ตรงกับกุญแจใน cnf
+xlsx.verifiable-credential.failure.key-binding-hash	ลายเซ็นของผู้ถือไม่ได้เป็นของข้อมูลรับรองนี้ (sd_hash)
+xlsx.verifiable-credential.failure.audience	ผู้รับ (aud) ไม่ตรงกัน
+xlsx.verifiable-credential.failure.nonce	nonce ไม่ตรงกัน
+xlsx.verifiable-credential.failure.digests	แฮชของรายการ mdoc ไม่ตรงกัน
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	การอ้างสิทธิ์ (PID)
+xlsx.verifiable-credential.template.header-element	องค์ประกอบ (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	ค่า
+xlsx.verifiable-credential.template.header-disclose	เปิดเผย
+xlsx.verifiable-credential.template.always	เสมอ
+xlsx.verifiable-credential.template.vct	ประเภทข้อมูลรับรอง
+xlsx.verifiable-credential.template.iss	ผู้ออก
+xlsx.verifiable-credential.template.family-name	นามสกุล
+xlsx.verifiable-credential.template.given-name	ชื่อ
+xlsx.verifiable-credential.template.birth-date	วันเกิด
+xlsx.verifiable-credential.template.country	รหัสประเทศ
+xlsx.verifiable-credential.template.region	ภูมิภาค
+xlsx.verifiable-credential.template.locality	ท้องที่
+xlsx.verifiable-credential.template.postal-code	รหัสไปรษณีย์
+xlsx.verifiable-credential.template.age-over-20	อายุ 20 ปีขึ้นไป
+xlsx.verifiable-credential.template.age-over-18	อายุ 18 ปีขึ้นไป
+xlsx.verifiable-credential.template.nationalities	สัญชาติ
+xlsx.verifiable-credential.template.issuing-country	ประเทศที่ออก
+xlsx.verifiable-credential.template.issuing-authority	หน่วยงานที่ออก
+xlsx.verifiable-credential.template.document-number	เลขที่ใบขับขี่
+xlsx.verifiable-credential.template.issue-date	วันที่ออก
+xlsx.verifiable-credential.template.expiry-date	วันหมดอายุ
+xlsx.verifiable-credential.template.driving-privileges	ประเภทใบขับขี่
+xlsx.verifiable-credential.template.sample-family-name	ยามาดะ
+xlsx.verifiable-credential.template.sample-given-name	ทาโร่
+xlsx.verifiable-credential.template.sample-region	โตเกียว
+xlsx.verifiable-credential.template.sample-locality	ชิโยดะ
+xlsx.verifiable-credential.template.sample-authority	คณะกรรมการความปลอดภัยสาธารณะโตเกียว
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	ป้อนตัวเลขตั้งแต่ 0 ขึ้นไปสำหรับระยะขอบ
+xlsx.cell.calculating	กำลังคำนวณ…

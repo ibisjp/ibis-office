@@ -150,7 +150,7 @@ impl BaseEditor {
                 div()
                     .text_size(px(13.))
                     .text_color(theme_muted_fg)
-                    .child(crate::shell::i18n::format("pptx.grid-view.n-slides", &[("n", &slide_count)])),
+                    .child(crate::shell::i18n::plural("pptx.grid-view.n-slides", Some(slide_count as u64), &[])),
             );
 
         let sections = &pres.sections;
@@ -207,7 +207,7 @@ impl BaseEditor {
                         div()
                             .text_size(px(12.))
                             .text_color(theme_muted_fg)
-                            .child(crate::shell::i18n::format("_pptx.count-slides", &[("count", &sec_cards.len())])),
+                            .child(crate::shell::i18n::plural("_pptx.count-slides", Some(sec_cards.len() as u64), &[("count", &sec_cards.len())])),
                     );
 
                 let cards_flex = h_flex()
@@ -327,7 +327,7 @@ impl BaseEditor {
 
         let shapes: Vec<_> = if in_view || is_current {
             DRAWN_CARDS.with(|d| d.borrow_mut().push(index));
-            let ready = self.resources.preload.slide_ready(slide);
+            let ready = self.resources.preload.slide_ready_asking(slide);
             self.resources.set_wrap(slide);
             slide
                 .shown_shapes()

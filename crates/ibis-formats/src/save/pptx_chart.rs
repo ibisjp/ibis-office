@@ -368,8 +368,27 @@ pub(crate) fn write_solid_fill(doc: &mut XmlDocument, parent: NodeId, color: ibi
         }
     }
     let solid = detached(doc, &format!("{a}:solidFill"));
-    let clr = detached(doc, &format!("{a}:srgbClr"));
-    doc.set_attr(clr, "val", &format!("{:06X}", color.rgb.0 & 0xFFFFFF));
+    // A colour that still follows the theme is written as the reference with its transforms, as the shapes' (`pptx_new::color_xml`): the readers keep it (#389), so
+    // a chart's colour read from the file reads back the same; a colour chosen directly is the RGB.
+    let clr = match color.theme_ref() {
+        Some(theme) => {
+            let clr = detached(doc, &format!("{a}:schemeClr"));
+            doc.set_attr(clr, "val", theme.name.name());
+            for (i, m) in theme.mods().enumerate() {
+                let e = detached(doc, &format!("{a}:{}", m.name()));
+                if m.has_val() {
+                    doc.set_attr(e, "val", &m.val.to_string());
+                }
+                doc.insert(clr, i, e);
+            }
+            clr
+        }
+        None => {
+            let clr = detached(doc, &format!("{a}:srgbClr"));
+            doc.set_attr(clr, "val", &format!("{:06X}", color.rgb.0 & 0xFFFFFF));
+            clr
+        }
+    };
     doc.insert(solid, 0, clr);
     place_in_sp_pr(doc, parent, solid, AFTER_FILL);
 }
@@ -921,7 +940,9 @@ pub(crate) fn write_chart(package: &mut Package, part: &str, old: &Chart, new: &
                 minor_unit: a.minor_unit,
                 display_unit: a.display_unit,
                 side: if retyped { a.side } else { b.side },
-                format: if retyped { a.format.clone() } else { b.format.clone() },
+                // A value axis that follows the cells shows the cells' number format (`chart_refresh::link_axis_formats`); the file's `formatCode` is not written, so its
+                // format is no change of the chart to refuse.
+                format: if retyped || (a.source_linked && b.source_linked) { a.format.clone() } else { b.format.clone() },
                 ..b.clone()
             };
             if retyped {

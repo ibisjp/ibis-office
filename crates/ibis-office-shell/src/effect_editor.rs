@@ -14,7 +14,6 @@ use crate::editor::BaseEditor;
 use crate::i18n::text;
 use gpui_kit::{
     component::{
-        Disableable as _,
         input::{InputEvent, InputState},
         v_flex,
     },
@@ -131,12 +130,12 @@ fn num(v: f64) -> String {
     format!("{v:.4}").trim_end_matches('0').trim_end_matches('.').to_string()
 }
 fn default_shadow() -> Shadow {
-    Shadow::simple(Color { rgb: Rgb(0), alpha: 102, theme: None }, 50800, 38100, 2700000)
+    Shadow::simple(Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None }, 50800, 38100, 2700000)
 }
 fn shadow_values(prefix: &str, s: &Shadow) -> Vec<(String, String)> {
     vec![
         (format!("{prefix}-color"), rgb(s.color)),
-        (format!("{prefix}-transparency"), num(100. - s.color.alpha as f64 / 255. * 100.)),
+        (format!("{prefix}-transparency"), ibis_doc_model::transparency::exact_text_of_alpha(s.color.alpha)),
         (format!("{prefix}-blur"), num(s.blur as f64 / 12700.)),
         (format!("{prefix}-distance"), num(s.distance as f64 / 12700.)),
         (format!("{prefix}-angle"), num(s.direction as f64 / 60000.)),
@@ -164,9 +163,9 @@ impl EffectEditor {
             _ => Color::opaque(Rgb(0x4472c4)),
         };
         let shadow = model.shadow.clone().unwrap_or_else(default_shadow);
-        let glow = model.glow.unwrap_or((Color { alpha: 102, ..color }, 63500));
+        let glow = model.glow.unwrap_or((Color { alpha: ibis_doc_model::Alpha::from_u8(102), ..color }, 63500));
         let text_shadow = model.text_shadow.clone().unwrap_or_else(default_shadow);
-        let text_glow = model.text_glow.unwrap_or((Color { alpha: 102, ..color }, 63500));
+        let text_glow = model.text_glow.unwrap_or((Color { alpha: ibis_doc_model::Alpha::from_u8(102), ..color }, 63500));
         let text_outline = model.text_outline.unwrap_or((Color::opaque(Rgb(0)), 12700));
         let reflect = model.reflection.clone().unwrap_or_else(|| Reflection::standard(0, 45500));
         let (angle, stops) = if let Fill::Linear { angle, stops, .. } = &model.fill {
@@ -189,7 +188,7 @@ impl EffectEditor {
         values.extend(shadow_values("shadow", &shadow));
         values.extend([
             ("glow-color".into(), rgb(glow.0)),
-            ("glow-transparency".into(), num(100. - glow.0.alpha as f64 / 255. * 100.)),
+            ("glow-transparency".into(), ibis_doc_model::transparency::exact_text_of_alpha(glow.0.alpha)),
             ("glow-size".into(), num(glow.1 as f64 / 12700.)),
             ("soft-size".into(), num(model.soft.unwrap_or(63500) as f64 / 12700.)),
             ("reflection-transparency".into(), num(100. - reflect.start_alpha as f64 / 1000.)),
@@ -202,7 +201,7 @@ impl EffectEditor {
         values.extend(shadow_values("text-shadow", &text_shadow));
         values.extend([
             ("text-glow-color".into(), rgb(text_glow.0)),
-            ("text-glow-transparency".into(), num(100. - text_glow.0.alpha as f64 / 255. * 100.)),
+            ("text-glow-transparency".into(), ibis_doc_model::transparency::exact_text_of_alpha(text_glow.0.alpha)),
             ("text-glow-size".into(), num(text_glow.1 as f64 / 12700.)),
         ]);
         let mut fields = BTreeMap::new();
@@ -215,8 +214,28 @@ impl EffectEditor {
                 i
             });
             subscriptions.push(cx.subscribe_in(&field, window, move |e, _, ev: &InputEvent, w, cx| {
-                if matches!(ev, InputEvent::Change | InputEvent::PressEnter { .. }) {
-                    field_changed(e, key, hooks, w, cx);
+                match ev {
+                    InputEvent::Change => {
+                        let scope = if e.kind() == ibis_formats::Kind::Document {
+                            format!("doc|{:?}", e.selected_ids())
+                        } else {
+                            format!("{:?}|{:?}", e.current_slide, e.selected_ids())
+                        };
+                        let typed_key = format!("effect|{key}|{scope}");
+                        e.typed_step(&typed_key, |e| field_changed(e, key, hooks, w, cx));
+                    }
+                    InputEvent::PressEnter { .. } => {
+                        let scope = if e.kind() == ibis_formats::Kind::Document {
+                            format!("doc|{:?}", e.selected_ids())
+                        } else {
+                            format!("{:?}|{:?}", e.current_slide, e.selected_ids())
+                        };
+                        let typed_key = format!("effect|{key}|{scope}");
+                        e.typed_step(&typed_key, |e| field_changed(e, key, hooks, w, cx));
+                        e.end_typed();
+                    }
+                    InputEvent::Blur => e.end_typed(),
+                    _ => {}
                 }
             }));
             fields.insert(key, field);
@@ -226,20 +245,21 @@ impl EffectEditor {
             subscriptions,
         )
     }
-    /// Show the values of a model (after the document changed under the panel): fields whose text differs are rewritten.
+    /// Show the values of a model (after the document changed under the panel): fields whose text differs are rewritten,
+    /// keeping an actively focused numeric field when its parsed value already matches (e.g., `"2."` mid-edit).
     pub fn show(&self, model: &EffectModel, hooks: EffectHooks, window: &mut Window, cx: &mut Context<BaseEditor>) {
         let (fresh, _) = Self::new(model, hooks, window, cx);
         for (key, field) in &fresh.fields {
             let value = field.read(cx).value().to_string();
-            let mine = &self.fields[key];
-            if mine.read(cx).value().as_str() != value {
-                mine.update(cx, |i, cx| i.set_value(value, window, cx));
-            }
+            chrome::sync_numeric_input(&self.fields[key], value, window, cx);
         }
     }
 }
 fn number(s: &EffectEditor, key: &str, cx: &App, low: f64, high: f64) -> Option<f64> {
-    s.fields.get(key)?.read(cx).value().parse::<f64>().ok().filter(|n| n.is_finite() && *n >= low && *n <= high)
+    chrome::half_width_number(s.fields.get(key)?.read(cx).value().as_str())
+        .parse::<f64>()
+        .ok()
+        .filter(|n| n.is_finite() && *n >= low && *n <= high)
 }
 fn color(s: &EffectEditor, key: &str, cx: &App) -> Option<Color> {
     let raw = s.fields.get(key)?.read(cx).value();
@@ -250,7 +270,7 @@ fn shadow_model(s: &EffectEditor, prefix: &str, own: Option<Shadow>, cx: &App) -
     let k = |name: &str| leak(format!("{prefix}-{name}"));
     let mut v = own.unwrap_or_else(|| Shadow::simple(Color::opaque(Rgb(0)), 0, 0, 0));
     v.color = color(s, k("color"), cx)?;
-    v.color.alpha = ((100. - number(s, k("transparency"), cx, 0., 100.)?) * 255. / 100.).round() as u8;
+    v.color.alpha = ibis_doc_model::Alpha::from_fraction(1. - number(s, k("transparency"), cx, 0., 100.)? / 100.);
     v.blur = (number(s, k("blur"), cx, 0., 200.)? * 12700.).round() as i64;
     v.distance = (number(s, k("distance"), cx, 0., 200.)? * 12700.).round() as i64;
     v.direction = (number(s, k("angle"), cx, 0., 360.)? * 60000.).round() as i32;
@@ -281,7 +301,7 @@ pub fn model(s: &EffectEditor, initial: &EffectModel, enabled: &[bool; SECTIONS]
     out.shadow = if enabled[1] { Some(shadow_model(s, "shadow", out.shadow.clone(), cx)?) } else { None };
     out.glow = if enabled[2] {
         let mut c = color(s, "glow-color", cx)?;
-        c.alpha = ((100. - number(s, "glow-transparency", cx, 0., 100.)?) * 255. / 100.).round() as u8;
+        c.alpha = ibis_doc_model::Alpha::from_fraction(1. - number(s, "glow-transparency", cx, 0., 100.)? / 100.);
         Some((c, (number(s, "glow-size", cx, 0., 200.)? * 12700.).round() as i64))
     } else {
         None
@@ -305,7 +325,7 @@ pub fn model(s: &EffectEditor, initial: &EffectModel, enabled: &[bool; SECTIONS]
     out.text_shadow = if enabled[6] { Some(shadow_model(s, "text-shadow", out.text_shadow.clone(), cx)?) } else { None };
     out.text_glow = if enabled[7] {
         let mut c = color(s, "text-glow-color", cx)?;
-        c.alpha = ((100. - number(s, "text-glow-transparency", cx, 0., 100.)?) * 255. / 100.).round() as u8;
+        c.alpha = ibis_doc_model::Alpha::from_fraction(1. - number(s, "text-glow-transparency", cx, 0., 100.)? / 100.);
         Some((c, (number(s, "text-glow-size", cx, 0., 200.)? * 12700.).round() as i64))
     } else {
         None
@@ -418,8 +438,8 @@ pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hook
             }
         }
         if index == 0 {
-            content = content.child(
-                chrome::action_button("gradient-remove-stop").label(text("shape.effects.remove-stop")).disabled(!on || s.stops.len() <= 2).on_click(cx.listener(move |e, _, w, cx| {
+            content = content.child(chrome::guard_disabled_button(
+                chrome::action_button("gradient-remove-stop").label(text("shape.effects.remove-stop")).on_click(cx.listener(move |e, _, w, cx| {
                     if let Some(s) = (hooks.get)(e) {
                         if s.stops.len() > 2 {
                             s.stops.remove(s.selected);
@@ -431,7 +451,8 @@ pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hook
                     }
                     (hooks.apply)(e, w, cx);
                 })),
-            );
+                !on || s.stops.len() <= 2,
+            ));
         }
         let open = s.open[index];
         body = body.child(chrome::collapsible_section(

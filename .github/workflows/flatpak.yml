@@ -51,7 +51,7 @@ jobs:
 
       - name: Checkout repository and submodules
         timeout-minutes: 10
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
 
@@ -62,6 +62,8 @@ jobs:
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          # The toolchain that built the files, in the log (the build provenance names the workflow and the commit, not what it installed).
+          "$HOME/.cargo/bin/rustc" -Vv
 
       # The build takes its version from crates/build-version.txt, which the release's
       # source carries (version.txt on GitHub's main is pushed only after the release
@@ -82,7 +84,7 @@ jobs:
 
       - name: Upload AppImage artifact
         timeout-minutes: 10
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ibisOffice-AppImage-x86_64
           path: |
@@ -120,7 +122,7 @@ jobs:
     steps:
       - name: Checkout repository and submodules
         timeout-minutes: 10
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
 
@@ -148,6 +150,9 @@ jobs:
         run: |
           sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           sudo flatpak install -y --system flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+          # The commits of the runtime and the SDK the bundle is built on, in the log.
+          flatpak info --system org.freedesktop.Platform//24.08
+          flatpak info --system org.freedesktop.Sdk//24.08
 
       # Only GitHub's own actions are allowed in this repository: Rust comes from
       # the official rustup installer, and the build is not cached.
@@ -156,6 +161,8 @@ jobs:
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          # The toolchain that built the files, in the log (the build provenance names the workflow and the commit, not what it installed).
+          "$HOME/.cargo/bin/rustc" -Vv
 
       # The build takes its version from crates/build-version.txt, which the release's
       # source carries (version.txt on GitHub's main is pushed only after the release
@@ -176,7 +183,7 @@ jobs:
 
       - name: Upload Flatpak artifact
         timeout-minutes: 10
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ibisOffice-Flatpak-${{ matrix.arch }}
           path: |
@@ -211,7 +218,7 @@ jobs:
     steps:
       - name: Download the built files
         timeout-minutes: 10
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: built
           pattern: ibisOffice-*
@@ -219,7 +226,7 @@ jobs:
 
       - name: Attest the build provenance
         timeout-minutes: 10
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: |
             built/ibisOffice-*-Linux.AppImage

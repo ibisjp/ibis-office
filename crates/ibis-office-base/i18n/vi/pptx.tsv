@@ -228,6 +228,7 @@ pptx.normal-view	Chế độ Thường
 pptx.grid-view	Chế độ Lưới
 pptx.reading-view	Chế độ Đọc
 pptx.reading.slide-count	Slide {current} / {total}
+pptx.thumbnails-pane	Hình thu nhỏ
 pptx.notes	Hiển thị Ghi chú Diễn giả
 pptx.new-slide	Slide Mới
 pptx.duplicate-slide	Nhân bản Slide
@@ -862,7 +863,7 @@ fill.path.rect	Xanh dương sang Trắng từ Giữa, Hình chữ nhật
 fill.path.shape	Xanh dương sang Trắng từ Giữa, Hình
 pptx.chrome.clear-all-formatting	Xóa Tất cả Định dạng (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} giây
-pptx.chrome.count-shapes-selected	Đã chọn {count} hình
+pptx.chrome.count-shapes-selected#other	Đã chọn {count} hình
 pptx.chrome.pattern-preset	Mẫu ({preset})
 pptx.chrome.slide-index	Trang chiếu {index}
 pptx.grid-view.slide-n	Trang chiếu {n}
@@ -1012,14 +1013,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Các hình được co giãn để v�
 pptx.theme-colors	Màu và Phông chữ Chủ đề…
 pptx.theme.palette	Bảng màu Chủ đề
 pptx.theme.palette-selected	Áp dụng Màu Chủ đề cho Slide đã chọn
-pptx.theme.palette.office	Office (Tiêu chuẩn)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	Lưu Chủ đề Hiện tại...
 pptx.theme.effects	Hiệu ứng Chủ đề
 pptx.theme.effects.office	Office (Tiêu chuẩn)
@@ -1144,7 +1137,7 @@ pptx.replace-fonts	Thay thế Phông chữ…
 pptx.replace-fonts.with	Bằng
 pptx.replace-fonts.replace	Thay bằng
 pptx.replace-fonts.fonts-used-presentation	Phông chữ được dùng trong bản trình bày
-pptx.replace-fonts.replaced-fonts-n-location-s	Đã thay phông chữ ở {n} vị trí
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Đã thay phông chữ ở {n} vị trí
 pptx.replace-fonts.font-replace-was-not-found	Không tìm thấy phông chữ cần thay thế
 pptx.table-style-options	Tùy chọn Kiểu Bảng
 pptx.table-style	Kiểu Bảng
@@ -1246,7 +1239,7 @@ pptx.misc.clear-all-ink-slide	Xóa Mọi Nét vẽ trên Slide
 pptx.slideshow.see-all-slides	Xem Tất cả Slide
 pptx.misc.see-all-slides	Xem Tất cả Slide
 pptx.grid-view.slide-sorter	Trình sắp xếp Slide
-pptx.grid-view.n-slides	{n} Slide
+pptx.grid-view.n-slides#other	{n} Slide
 pptx.gridlines	Đường lưới
 pptx.guides	Đường dẫn hướng
 pptx.snap-to-grid	Bắt vào Lưới
@@ -1594,7 +1587,7 @@ pptx.print-panel.current-slide	Slide Hiện tại
 pptx.print-panel.custom-range	Phạm vi Tùy chỉnh
 pptx.print-panel.slides-placeholder	ví dụ: 1,3,5-8
 pptx.print-panel.full-page-slides	Slide Toàn trang
-pptx.print-panel.handouts-n-slides-per-page	Tài liệu phát ({n} Slide mỗi Trang)
+pptx.print-panel.handouts-n-slides-per-page#other	Tài liệu phát ({n} Slide mỗi Trang)
 pptx.print-panel.color	Màu
 pptx.print-panel.grayscale	Thang độ xám
 pptx.print-panel.pure-black-white	Đen trắng Thuần túy
@@ -1620,7 +1613,7 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	Email (96 ppi)
 pptx.compress.compress-pictures	Nén Hình ảnh
 pptx.compress.no-pictures-can-made-smaller	Không có hình ảnh nào có thể thu nhỏ thêm
-pptx.compress.compressed-n-picture-s-before	Đã nén {n} hình ảnh ({before} KB xuống {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	Đã nén {n} hình ảnh ({before} KB xuống {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Đối tượng
 transition.dir.by-word	Từ
@@ -1751,15 +1744,15 @@ _pptx.company-value	Công ty: {value}
 _pptx.last-modified-by-value	Sửa đổi lần cuối bởi: {value}
 _pptx.custom-properties-count	Thuộc tính Tùy chỉnh ({count})
 _pptx.found-details	Đã tìm thấy: {details}
-_pptx.count-comments-found	Đã tìm thấy {count} nhận xét
-_pptx.speaker-notes-found-on-count-slides	Đã tìm thấy ghi chú diễn giả trên {count} slide
-_pptx.count-hidden-slides-found	Đã tìm thấy {count} slide ẩn
+_pptx.count-comments-found#other	Đã tìm thấy {count} nhận xét
+_pptx.speaker-notes-found-on-count-slides#other	Đã tìm thấy ghi chú diễn giả trên {count} slide
+_pptx.count-hidden-slides-found#other	Đã tìm thấy {count} slide ẩn
 _pptx.count-off-slide-objects-found	Đã tìm thấy {count} đối tượng ngoài slide
 _pptx.series-number	Chuỗi {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} slide)
+_pptx.count-slides#other	({count} slide)
 _pptx.shape-n	Hình {n}
-_pptx.n-times	🔁{n} Lần
+_pptx.n-times#other	🔁{n} Lần
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ Khi nhấp: {name}
@@ -1774,7 +1767,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slide {slide_num}: Độ 
 _pptx.the-contrast-between-the-text-color-text-and-the	Độ tương phản giữa màu chữ (#{text}) và màu nền (#{background}) thấp ({ratio}:1; khuyến nghị {recommended}:1 trở lên), nên văn bản có thể khó đọc. Hãy điều chỉnh màu chữ hoặc màu nền.
 _pptx.slide-slide-num-check-the-reading-order	Slide {slide_num}: Kiểm tra thứ tự đọc
 _pptx.slide-slide-num-duplicate-slide-title-title	Slide {slide_num}: Tiêu đề slide bị trùng ({title})
-_pptx.checked-again-count-issues	Đã kiểm tra lại: {count} vấn đề
+_pptx.checked-again-count-issues#other	Đã kiểm tra lại: {count} vấn đề
 _pptx.slide-slide-num-shape-name	Trang chiếu {slide_num} - {shape_name}
 _pptx.group-n	Nhóm {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1842,10 @@ _pptx.poster-image	Ảnh bìa
 _pptx.kind-background	Nền {kind}
 _pptx.slide-n-of-total	Slide {n} / {total}
 _pptx.left-indent-pt	Thụt lề trái
-_pptx.outer-shadow-count-shapes	Bóng đổ Ngoài ({count} hình)
+_pptx.outer-shadow-count-shapes#other	Bóng đổ Ngoài ({count} hình)
 _pptx.100	100%
 _pptx.items	mục
-_pptx.kind-count-shapes	{kind} ({count} hình)
+_pptx.kind-count-shapes#other	{kind} ({count} hình)
 _pptx.return-to-normal-view	Quay lại Chế độ Thường
 _pptx.first-line-indent-pt	Thụt lề dòng đầu
 _pptx.custom-show	Trình chiếu Tùy chỉnh
@@ -1861,7 +1854,7 @@ _pptx.n-of-total	{n} / {total}
 _pptx.speaker-notes	Ghi chú Diễn giả
 _pptx.paragraph-line-spacing-spacing-indentation	Đoạn văn (Khoảng cách Dòng, Khoảng cách, Thụt lề)
 _pptx.this-file-is-not-a-picture	Tệp này không phải hình ảnh.
-_pptx.glow-count-shapes	Phát sáng ({count} hình)
+_pptx.glow-count-shapes#other	Phát sáng ({count} hình)
 _pptx.can-t-save	Không thể lưu.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Nhập giá trị hợp lệ theo pt cho khoảng cách dòng, khoảng cách đoạn văn hoặc thụt lề.
 _pptx.replace-fonts	Thay thế Phông chữ
@@ -2035,7 +2028,7 @@ pptx.audio.insert-to-slide	Chèn vào Slide
 pptx.audio.recorded-inserted	Đã chèn âm thanh "{name}"
 pptx.audio-record	Ghi âm…
 pptx.media.section-title	Nén Phương tiện & Tương thích
-pptx.media.media-count	{count} tệp phương tiện
+pptx.media.media-count#other	{count} tệp phương tiện
 pptx.media.compress	Nén Phương tiện
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2132,7 @@ pptx.compare.kind.line	Đường thẳng
 pptx.compare.kind.shape	Hình
 pptx.compare.kind.table	Bảng
 pptx.compare.kind.object	Đối tượng
-pptx.compare.title-count	{title} ({n} thay đổi)
+pptx.compare.title-count#other	{title} ({n} thay đổi)
 pptx.compare.slide-added	➕ [Đã thêm slide] Slide {n}: {title}
 pptx.compare.slide-deleted	➖ [Đã xóa slide] Slide {n}: {title}
 pptx.compare.slide-modified	📝 Trang chiếu {n}: {title}
@@ -2714,3 +2707,7 @@ pptx.grid-guides-panel.show-guides	Hiển thị đường dẫn hướng vẽ tr
 pptx.grid-guides-panel.smart-guides	Hiển thị đường dẫn thông minh khi các hình thẳng hàng
 pptx.grid-guides-panel.spacing-error	Nhập khoảng cách lưới là số từ 0,03 cm đến 14,2 cm
 pptx.links.enter-address	Nhập địa chỉ liên kết, hoặc chọn một vị trí trong tài liệu này.
+pptx.marp-theme	Chủ đề Marp…
+pptx.marp-theme.title	Chủ đề Marp
+pptx.marp-theme.theme	Chủ đề
+pptx.marp-theme.custom	(Màu tùy chỉnh)

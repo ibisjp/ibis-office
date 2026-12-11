@@ -458,8 +458,8 @@ docx.context-menu.delete-column	열 삭제
 docx.paragraph-panel.align-indent	맞춤 및 들여쓰기
 docx.cell-structure.merging-splitting-cells-can-t	셀 병합 또는 분할은 이 문서에 저장할 수 없습니다: {error}
 docx.find.i-n	{n}개 중 {i}번째
-docx.find.n-results	결과 {n}개
-docx.mod.n-characters	문자 {n}개
+docx.find.n-results#other	결과 {n}개
+docx.mod.n-characters#other	문자 {n}개
 docx.style-panel.modify-style-name	스타일 수정: {name}
 docx.help-panels.heading-n	제목 {n}
 docx.toolbar.toc-n	목차 {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	덧말 넣기…
 docx.ruby-panel.phonetic-guide	덧말
 docx.ruby-panel.ruby-text	덧말 텍스트
 docx.ruby-panel.remove-ruby	덧말 삭제
+docx.ruby-panel.unify	오프셋·크기 등을 문서 전체에 통일
+docx.ruby-panel.offset	오프셋
+docx.ruby-panel.font	글꼴
+docx.ruby-panel.size	크기
+docx.ruby-panel.alignment	맞춤
+docx.ruby-panel.align-center	가운데
+docx.ruby-panel.align-distribute-1	균등 분할 1
+docx.ruby-panel.align-distribute-2	균등 분할 2
+docx.ruby-panel.align-left	왼쪽
+docx.ruby-panel.align-right	오른쪽
+docx.ruby-panel.align-right-vertical	오른쪽 세로
+docx.ruby-panel.split	분할
+docx.ruby-panel.join	결합
 docx.ruby-panel.select-text-add-phonetic-guide	덧말을 넣을 텍스트를 선택하십시오
 xlsx.table-to-range	범위로 변환
 xlsx.conditional-menu	조건부 서식
@@ -676,13 +689,6 @@ docx.picture.saturation.50	채도 50%
 docx.picture.saturation.100	채도 100%(보통)
 docx.picture.saturation.200	채도 200%
 docx.picture.saturation.300	채도 300%
-docx.picture.transparency	그림 투명도
-docx.picture.transparency.0	투명도 0%(불투명)
-docx.picture.transparency.15	투명도 15%
-docx.picture.transparency.30	투명도 30%
-docx.picture.transparency.50	투명도 50%
-docx.picture.transparency.65	투명도 65%
-docx.picture.transparency.80	투명도 80%
 docx.picture.soft-edge	부드러운 가장자리
 docx.picture.soft-edge.none	없음
 docx.picture.soft-edge.1pt	1pt
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	받는 사람 목록이 없습니다
 docx.merge-panel.there-no-document	문서가 없습니다
 docx.merge-panel.mail-merge	편지 병합
 docx.mail-merge	편지 병합…
-merge.done	받는 사람 {n}명의 결과를 저장했습니다
+merge.done#other	받는 사람 {n}명의 결과를 저장했습니다
 docx.picture-panel.picture-corrections	그림 보정
 docx.picture-panel.brightness-10-percent	밝기 −10%
 docx.picture-panel.brightness-plus-10-percent	밝기 +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	{item_name} {idx}(으)로 이동했습니다
 _docx.moved-to-bookmark-name	책갈피 "{name}"(으)로 이동했습니다
 _docx.picture-n	그림 {n}
 _docx.heading-level	제목 {level}
-_docx.table-rows-rows-columns-columns	표({rows}행 × {columns}열)
+_docx.table-rows-rows-columns-columns	표({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	병합 결과 {n}
 _docx.style-st	스타일: {st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	항목 2
 _docx.form-item-3	항목 3
 _docx.heading-level-skipped-from-prev-to-curr-title	제목 수준이 {prev}에서 {curr}(으)로 건너뛰었습니다({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	하이퍼링크 텍스트가 명확하지 않습니다("{text}"). 링크 대상을 설명하는 텍스트를 사용하십시오.
-_docx.check-results-errors-errors-warnings-warnings-no	검사 결과: 오류 {errors}개, 경고 {warnings}개, 힌트 {notices}개
+_docx.check-results-errors-errors-warnings-warnings-no	검사 결과: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	기호
 _docx.no-index-entries-found	색인 항목을 찾을 수 없습니다.
 _docx.hyphen	하이픈
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	변경 내용 추적이 �
 _docx.enter-a-field-code	필드 코드를 입력하십시오.
 _docx.caption-text	캡션 텍스트
 _docx.caption-text-2	캡션 텍스트
-_docx.count-results	결과 {count}개
+_docx.count-results#other	결과 {count}개
 _docx.in-line-with-text	텍스트와 함께 이동
 _docx.tab-stop-position-pt	탭 위치
 _docx.distribute-horizontally	가로 간격 같게
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	현재 받는 사람
 docx.merge-panel.range-from-to	시작 - 끝
 docx.merge-panel.print-from	시작
 docx.merge-panel.print-to	끝
-docx.merge.printed-count	병합 문서 {n}개를 인쇄했습니다
-docx.merge.exported-pdf-count	병합 문서 {n}개를 PDF로 내보냈습니다
+docx.merge.printed-count#other	병합 문서 {n}개를 인쇄했습니다
+docx.merge.exported-pdf-count#other	병합 문서 {n}개를 PDF로 내보냈습니다
 docx.merge.print-failed	병합 문서를 인쇄하지 못했습니다: {error}
 docx.merge.pdf-failed	병합 PDF를 내보내지 못했습니다: {error}
 docx.merge.printing	병합 문서를 처리하고 있습니다…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	인쇄(220ppi)
 docx.compress.web-150-ppi	웹(150ppi)
 docx.compress.email-96-ppi	이메일(96ppi)
 docx.compress.no-smaller	더 작게 만들 수 있는 그림이 없습니다
-docx.compress.compressed-n	그림 {n}개를 압축했습니다({before}KB → {after}KB)
+docx.compress.compressed-n#other	그림 {n}개를 압축했습니다({before}KB → {after}KB)
 docx.options.image-quality	이미지 크기 및 품질…
 docx.options.image-quality.heading	이미지 크기 및 품질
 docx.options.image.do-not-compress	파일의 이미지를 압축하지 않음
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	오류 검사
 docx.merge-panel.error-check.no-recipients	받는 사람 목록이 불러와지지 않았습니다.
 docx.merge-panel.error-check.no-fields	문서에서 병합 필드를 찾을 수 없습니다.
 docx.merge-panel.error-check.missing-fields	받는 사람 목록에서 찾을 수 없는 필드: {fields}
-docx.merge-panel.error-check.empty-records	빈 레코드 {count}개를 찾았습니다.
-docx.merge-panel.error-check.passed	편지 병합 오류가 없습니다(레코드 {count}개, 필드 {field_count}개).
+docx.merge-panel.error-check.empty-records#other	빈 레코드 {count}개를 찾았습니다.
+docx.merge-panel.error-check.passed	편지 병합 오류가 없습니다({count}, {field_count}).
 docx.picture.artistic-effects	예술 효과
 docx.picture.artistic-effects.applied	예술 효과를 적용했습니다.
 docx.picture.artistic-effects.none	없음
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	인용 삽입
 docx.reference.bibliography	참고 문헌
 docx.reference.bibliography.update	참고 문헌 업데이트
 docx.reference.citation.inserted	인용 "{tag}"을(를) 삽입했습니다.
-docx.reference.bibliography.inserted	참고 문헌을 삽입했습니다({count}개 항목).
-docx.reference.bibliography.updated	참고 문헌을 업데이트했습니다({count}개 항목).
+docx.reference.bibliography.inserted#other	참고 문헌을 삽입했습니다({count}개 항목).
+docx.reference.bibliography.updated#other	참고 문헌을 업데이트했습니다({count}개 항목).
 docx.reference.bibliography.heading	참고 문헌
 docx.reference.bibliography.no-citations	현재 문서에 출처가 없습니다.
 docx.reference.citation.default-tag	출처
@@ -1796,9 +1802,9 @@ _docx.company-value	회사: {value}
 _docx.last-modified-by-value	마지막으로 수정한 사람: {value}
 _docx.custom-properties-count	사용자 지정 속성({count})
 _docx.found-details	발견됨: {details}
-_docx.count-comments-found	메모 {count}개를 찾았습니다
-_docx.count-revisions-found	변경 내용 추적 {count}개를 찾았습니다
-_docx.count-headers-footers-found	머리글 및 바닥글 {count}개를 찾았습니다
+_docx.count-comments-found#other	메모 {count}개를 찾았습니다
+_docx.count-revisions-found#other	변경 내용 추적 {count}개를 찾았습니다
+_docx.count-headers-footers-found#other	머리글 및 바닥글 {count}개를 찾았습니다
 _docx.count-hidden-text-found	숨겨진 텍스트 {count}개를 찾았습니다
 _docx.items	항목
 _docx.para-item	문단 {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	용지 한 장당 8페이지
 docx.print-panel.nup.16	용지 한 장당 16페이지
 docx.print-panel.page-border	페이지 테두리 그리기
 docx.print-panel.section.options	인쇄 옵션
-docx.print-panel.summary	전체 {total}페이지 중 {pages}페이지(인쇄 매수 {copies})
+docx.print-panel.summary#other	전체 {total}페이지 중 {pages}페이지({copies})
 docx.print-panel.print	인쇄
 docx.print-panel.no-pages-selected	인쇄할 페이지를 선택하지 않았습니다.
 docx.print-panel.invalid-range-token	잘못된 페이지 지정: '{token}'
 docx.print-panel.section-not-found	지정한 구역을 찾을 수 없습니다: '{section}'
 docx.print-panel.page-in-section-not-found	구역 {section}에서 {page} 페이지를 찾을 수 없습니다
-docx.print-panel.page-out-of-range	지정한 {page} 페이지는 범위를 벗어났습니다(전체 {total}페이지)
+docx.print-panel.page-out-of-range#other	지정한 {page} 페이지는 범위를 벗어났습니다(전체 {total}페이지)
 docx.reference.source-manager	참고 자료 관리자…
 docx.source-manager.title	참고 자료 관리자
 docx.source-manager.master-list	마스터 목록
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	슬라이스
 docx.design.themes.customize	테마 색 및 글꼴 편집…
 docx.design.themes.applied	"{name}" 테마를 적용했습니다
 docx.design.theme-colors	색
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	회색 음영
-docx.design.theme-colors.blue_warm	파랑 따뜻한 톤
-docx.design.theme-colors.blue	파랑
-docx.design.theme-colors.blue_green	파랑 녹색
-docx.design.theme-colors.green	녹색
-docx.design.theme-colors.orange	주황
-docx.design.theme-colors.red_orange	빨강 주황
-docx.design.theme-colors.violet	보라
-docx.design.theme-colors.aspect	측면
-docx.design.theme-colors.median	중앙값
 docx.design.theme-colors.customize	색 사용자 지정…
 docx.design.theme-colors.applied	"{name}" 테마 색을 적용했습니다
 docx.design.theme-colors.custom-applied	사용자 지정 테마 색 및 글꼴을 적용했습니다
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	잉크 모두 지우기
 docx.ink.status.drawn	잉크 획을 추가했습니다
 docx.ink.status.converted-shape	잉크를 도형으로 변환했습니다
 docx.ink.status.erased	잉크를 지웠습니다
-docx.ink.status.selected-count	잉크 획 {count}개를 선택했습니다
+docx.ink.status.selected-count#other	잉크 획 {count}개를 선택했습니다
 docx.ink.status.gesture-delete	제스처: 취소선으로 텍스트를 삭제했습니다
 docx.ink.status.gesture-select	제스처: 원으로 텍스트를 선택했습니다
 docx.ink.status.gesture-highlight	제스처: 텍스트를 강조했습니다
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	"{tag}"을(를) 현재 문서에 저장했습�
 docx.source-manager.citation-inserted	인용 "{tag}"을(를) 삽입했습니다.
 docx.list-style.default-name	사용자 지정 목록
 docx.print-panel.range.no-selection	선택 영역 없음
-docx.print-panel.pages-of-total	전체 {total}페이지 중
+docx.print-panel.pages-of-total#other	전체 {total}페이지 중
 docx.template.parse-error	구문 분석 오류: {error}
 docx.template.no-word-data	서식 파일에 Word 문서 데이터가 없습니다.
 docx.template.no-document	열린 문서가 없습니다.
@@ -2211,7 +2204,7 @@ merge.flow.formats	형식: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	받는 사람 목록 + 이 문서 → 개인화된 편지
 merge.flow.edit-recipients	받는 사람 편집…
 merge.flow.count	{n}개 선택 / 전체 {total}개
-merge.flow.target-count	받는 사람 {n}명 선택됨
+merge.flow.target-count#other	받는 사람 {n}명 선택됨
 merge.flow.new-list	받는 사람 목록 만들기…
 merge.flow.name	이름
 merge.flow.company	회사
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	일치시킬 값
 merge.review.fields-list	삽입할 병합 필드
 merge.review.row-number	받는 사람 {n}
 merge.review.no-issues	병합 필드 문제가 없습니다.
-merge.review.issue-count	{n}개 항목을 검토해야 합니다
+merge.review.issue-count#other	{n}개 항목을 검토해야 합니다
 merge.review.empty-field	{name}: {field}이(가) 비어 있습니다
 merge.review.missing-field	받는 사람 목록에 “{field}” 필드가 없습니다
 merge.review.more-issues	비어 있는 필드가 더 있습니다. 받는 사람 목록을 검토하십시오.
 merge.review.continue-empty	빈 필드가 있는 상태로 출력
 merge.review.fix-missing	항목을 선택하여 문서를 확인하고 필드나 받는 사람 목록을 수정하십시오.
-merge.review.actual-output	이번 출력: 받는 사람 {n}명
+merge.review.actual-output#other	이번 출력: 받는 사람 {n}명
 merge.review.more-recipients	외 {n}명
 merge.review.invalid-range	선택한 받는 사람 목록 안에서 올바른 시작 위치와 끝 위치를 입력하십시오.
 merge.review.output-range	출력할 받는 사람(대상 목록의 위치)
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	선택적 하이픈
 docx.view.marks.anchors	개체 앵커
 docx.page-setup.tab-other	레이아웃
 docx.page-setup.columns	단
-docx.page-setup.columns-unit	단
+docx.page-setup.columns-n#other	{n} 단
+docx.page-setup.chars-unit#other	글자
+docx.page-setup.lines-unit#other	줄
 docx.page-setup.grid-spec	격자
 docx.page-setup.grid-default	격자 없음
 docx.page-setup.grid-lines	줄 격자만 지정
@@ -2408,10 +2403,28 @@ docx.style-panel.theme-body-latin	+본문
 docx.style-panel.theme-heading-latin	+제목
 docx.style-panel.theme-body-east-asian	+본문 아시아
 docx.style-panel.theme-heading-east-asian	+제목 아시아
-docx.odt-unkept.headers	머리글 및 바닥글
-docx.odt-unkept.notes	각주 및 미주
-docx.odt-unkept.comments	메모
 docx.odt-unkept.shapes	도형 및 텍스트 상자
-docx.odt-unkept.layout	페이지 설정, 단락 들여쓰기 및 간격, 번호 매기기, 표 테두리 및 너비
-docx.odt-unkept.controls	양식 및 콘텐츠 컨트롤(확인란, 드롭다운 목록 등, 표시되는 내용은 텍스트로 남습니다)
-docx.odt-unkept.table-styles	표 스타일(머리글 행과 줄무늬의 서식, 표의 모양은 그대로 유지됩니다)
+docx.odt-unkept.row-lines	표의 행 안에 그은 선(Ichitaro 문서에서)
+docx.odt-unkept.format-changes	단락·표·페이지 서식의 변경 내용 추적
+docx.print.comment-balloon	메모 [{mark}]:
+docx.show-borders-and-shading	테두리 및 음영…
+docx.borders-shading.title	테두리 및 음영
+docx.borders-shading.setting	설정
+docx.borders-shading.box	상자
+docx.borders-shading.all	모두
+docx.borders-shading.grid	격자
+docx.borders-shading.custom	사용자 지정
+docx.borders-shading.edges	테두리
+docx.borders-shading.inside-horizontal	안쪽 가로 테두리
+docx.borders-shading.inside-vertical	안쪽 세로 테두리
+docx.borders-shading.style	스타일
+docx.borders-shading.width	두께
+docx.borders-shading.color	색
+docx.borders-shading.shading	채우기
+docx.borders-shading.no-color	색 없음
+docx.borders-shading.apply-to	적용 대상
+docx.borders-shading.cell	셀
+docx.borders-shading.table	표
+docx.borders-shading.paragraph	단락
+docx.ruby-panel.help-mouse	미리 보기에서 기준 글자를 선택하고 오른쪽 클릭으로 결합할 수 있습니다. 빨간 세로선이 표시되어 있을 때 오른쪽 클릭으로 분할할 수 있습니다.
+docx.ruby-panel.help-touch	미리 보기에서 기준 글자를 선택하고 길게 눌러서으로 결합할 수 있습니다. 빨간 세로선이 표시되어 있을 때 길게 눌러서으로 분할할 수 있습니다.

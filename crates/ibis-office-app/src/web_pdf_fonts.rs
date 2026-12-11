@@ -6,7 +6,9 @@
 //! The text system draws a character no font it holds has with the browser's Canvas, in the families the document asked for (then the
 //! platform's gothic or mincho list): the record of the page then has a glyph without a font file. Before the PDF is written, each such
 //! text is given a font file: the viewer's own file for the first family of its request that has the character (`queryLocalFonts`:
-//! Chrome asks the user once), then a font the text system holds that has it. A character no font has is left out, and counted.
+//! Chrome asks the user once), then BIZ UD (downloaded, for a character beyond ASCII, where downloads are on), then a font the text system
+//! holds that has it (`PdfWriter::held_fonts`: the UI font IBM Plex Sans, the scripts' Noto, what the document or セットアップ added; K0154: with no
+//! local font allowed and downloads off, the PDF of a CSV in 游ゴシック had no text at all). A character no font has is left out, and counted.
 
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
@@ -67,6 +69,9 @@ pub(crate) async fn give_fonts(writer: &mut PdfWriter) {
     let mut next_id = 0usize;
     let mut faces_of: HashMap<Request, Vec<Rc<Face>>> = HashMap::new();
     let mut fallback: HashMap<&'static str, Option<Rc<Face>>> = HashMap::new();
+    // The faces the text system holds, by weight and italic, and every one given to the writer (a file given once).
+    let mut held: HashMap<(u32, bool), Vec<Rc<Face>>> = HashMap::new();
+    let mut given: Vec<Rc<Face>> = Vec::new();
     for (request, characters) in &needed {
         let mut uncovered = characters.clone();
         let mut faces = Vec::new();
@@ -97,8 +102,42 @@ pub(crate) async fn give_fonts(writer: &mut PdfWriter) {
         // What no font of the viewer's PC has: BIZ UDGothic / BIZ UDMincho (OFL; fetched once and kept), when a character needs one beyond ASCII.
         if uncovered.iter().any(|c| !c.is_ascii()) {
             if let Some(face) = fallback_face(&request.families, &mut fallback, &mut next_id, writer).await {
-                if uncovered.iter().any(|c| face.glyph(*c).is_some()) {
+                let before = uncovered.len();
+                uncovered.retain(|c| face.glyph(*c).is_none());
+                if uncovered.len() < before {
                     faces.push(face);
+                }
+            }
+        }
+        // What is still without a font: the fonts the text system holds, the first that has the character (K0154).
+        if !uncovered.is_empty() {
+            let key = (request.weight, request.italic);
+            if !held.contains_key(&key) {
+                let found = writer.held_fonts(request.weight, request.italic);
+                let held_faces: Vec<Rc<Face>> = found
+                    .into_iter()
+                    .map(|(data, index)| {
+                        let known = given.iter().find(|f: &&Rc<Face>| Arc::ptr_eq(&f.data, &data) && f.index == index).cloned();
+                        known.unwrap_or_else(|| {
+                            let id = FontId(GIVEN_FONT_BIT | next_id);
+                            next_id += 1;
+                            writer.give_font(id, data.clone(), index);
+                            let face = Rc::new(Face { data, index, id });
+                            given.push(face.clone());
+                            face
+                        })
+                    })
+                    .collect();
+                held.insert(key, held_faces);
+            }
+            for face in &held[&key] {
+                if uncovered.is_empty() {
+                    break;
+                }
+                let before = uncovered.len();
+                uncovered.retain(|c| face.glyph(*c).is_none());
+                if uncovered.len() < before {
+                    faces.push(face.clone());
                 }
             }
         }

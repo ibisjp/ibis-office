@@ -378,6 +378,7 @@ mod tests {
         assert_eq!(classify_sec_error(-1, true), Trust::Failed, "anything else");
     }
 
+    #[cfg(target_os = "macos")] // Only the keychain tests (below) read it.
     fn trust_fixture(name: &str) -> Vec<u8> {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         std::fs::read(root.join("test/signature/trust").join(name)).unwrap()

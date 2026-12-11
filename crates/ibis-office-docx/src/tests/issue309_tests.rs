@@ -7,7 +7,75 @@ use crate::ext::*;
 use crate::shell::scenario::Scenario;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
-    vec![("docx::issue309_wrap_none_autofit_text_box_is_as_wide_as_its_text", widened as fn())]
+    vec![
+        ("docx::issue309_wrap_none_autofit_text_box_is_as_wide_as_its_text", widened as fn()),
+        ("docx::issue309_the_reflection_of_a_text_box_text_is_as_words", reflection_in_text_boxes),
+        ("docx::issue309_the_reflection_of_body_text_is_as_words", reflection_in_body_text),
+    ]
+}
+
+/// Word 365's PDF of `docx-reflection-309-{box,body}.docx` (`scripts/corpus/gen_reflection_309.py`, `office_truth_win.ps1`, 300 dpi), row by
+/// row: the baseline (points from the page's top), and in the band 0.5 to 16 pt below it (x 63 to 126 pt: the characters, not the caret and the paragraph marks at their left or the one at their right) the mean darkness (0 white, 1
+/// black, of the grey `0.299 r + 0.587 g + 0.114 b`) and the last row with ink (darkness above 8 of 255, points below the baseline). The
+/// rows: the reporter's preset (a purple gradient, `sy` −90 %, `stA` 53 %, `endPos` 35.5 %), the same in a solid blue, `sy` −100 % with
+/// `endPos` 90 %, and 游ゴシック with `endPos` 55 %.
+const WORD_BOX: [(f32, f32, f32); 4] = [(99.50, 0.0277, 12.50), (189.50, 0.0321, 12.50), (279.41, 0.0480, 16.10), (369.05, 0.0400, 16.34)];
+const WORD_BODY: [(f32, f32, f32); 4] = [(104.66, 0.0274, 12.50), (164.66, 0.0298, 12.26), (224.66, 0.0477, 16.10), (284.69, 0.0391, 16.10)];
+/// How far the top of 文 is above the baseline in Word's PDF (游明朝 and 游ゴシック 36 pt alike): the window's baseline is found from it,
+/// so that a box's text set higher or lower than Word's (another question) does not move the band.
+const TEXT_TOP_ABOVE_BASELINE: f32 = 29.68;
+
+fn reflection_in_text_boxes() {
+    reflection_rows("test/editing/docx-reflection-309-box.docx", &WORD_BOX);
+}
+
+fn reflection_in_body_text() {
+    reflection_rows("test/editing/docx-reflection-309-body.docx", &WORD_BODY);
+}
+
+/// The window's pixels (RGB) over `(x, y, w, h)` (points) of the first page, scrolled into view first: columns, rows and the pixels row by row.
+fn page_pixels(s: &mut Scenario, (x, y, w, h): (f32, f32, f32, f32)) -> (usize, usize, Vec<[u8; 3]>) {
+    s.update(|e, _, cx| e.scroll_into_view(0, y, h, cx));
+    let (origin, k) = s.with(|e, _| e.page_origin(0)).expect("the page shown");
+    let (width, pixels) = s.picture();
+    let scale = width as f32 / 1200.0;
+    let left = ((f32::from(origin.x) + x * k) * scale).round() as usize;
+    let top = ((f32::from(origin.y) + y * k) * scale).round() as usize;
+    let (cols, rows) = ((w * k * scale).round() as usize, (h * k * scale).round() as usize);
+    let out = (top..top + rows).flat_map(|py| (left..left + cols).map(move |px| (py, px))).map(|(py, px)| {
+        let i = (py * width as usize + px) * 4;
+        [pixels[i], pixels[i + 1], pixels[i + 2]]
+    });
+    (cols, rows, out.collect())
+}
+
+/// The window's reflection of each row against Word's: as dark within 30 % and its ink ending within 2 pt (the fade's length is Word's
+/// line above the baseline times `endPos` and `|sy|`, `text_reflection`).
+fn reflection_rows(path: &str, word: &[(f32, f32, f32)]) {
+    let mut s = Scenario::open(path);
+    let mut failures = Vec::new();
+    for (row, &(base, word_mean, word_last)) in word.iter().enumerate() {
+        let (top, height) = (base - 42.0, 60.0);
+        let (cols, rows, pixels) = page_pixels(&mut s, (63.0, top, 63.0, height));
+        let per_pt = rows as f32 / height;
+        let dark = |c: usize, r: usize| {
+            let [red, green, blue] = pixels[r * cols + c];
+            255.0 - (0.299 * red as f32 + 0.587 * green as f32 + 0.114 * blue as f32)
+        };
+        let row_dark = |r: usize| (0..cols).map(|c| dark(c, r)).fold(0.0f32, f32::max);
+        let Some(text_top) = (0..rows).find(|&r| row_dark(r) > 128.0) else {
+            failures.push(format!("{path} row {row}: no text"));
+            continue;
+        };
+        let baseline = text_top as f32 / per_pt + TEXT_TOP_ABOVE_BASELINE;
+        let (from, to) = (((baseline + 0.5) * per_pt).round() as usize, (((baseline + 16.0) * per_pt).round() as usize).min(rows));
+        let mean = (from..to).flat_map(|r| (0..cols).map(move |c| (c, r))).map(|(c, r)| dark(c, r)).sum::<f32>() / ((to - from) * cols) as f32 / 255.0;
+        let last = (from..to).rev().find(|&r| row_dark(r) > 8.0).map_or(0.0, |r| (r + 1) as f32 / per_pt - baseline);
+        if (mean - word_mean).abs() > 0.3 * word_mean || (last - word_last).abs() > 2.0 {
+            failures.push(format!("{path} row {row}: the reflection's band is {mean:.4} dark (Word {word_mean:.4}), its ink ends {last:.2} pt below the baseline (Word {word_last:.2})"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 /// A page of A4 landscape with a box (saved 144 x 144 pt, `wrap="none"`, `spAutoFit`) of `text` at 93.1 pt from the page's left.

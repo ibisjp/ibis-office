@@ -32,7 +32,7 @@ fn first_is_shape_format(entries: &[MenuEntry], what: &str) -> crate::shell::chr
 }
 
 fn built() -> Option<(&'static str, usize, bool)> {
-    LAST_BUILT.with(|l| l.borrow_mut().take())
+    LAST_BUILT.with(|l| l.borrow_mut().take()).map(|(prefix, tab, tabs, _)| (prefix, tab, tabs))
 }
 
 fn new_file(kind: ibis_formats::Kind) -> (Scenario, usize) {

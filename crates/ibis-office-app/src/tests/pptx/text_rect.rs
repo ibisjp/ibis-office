@@ -72,7 +72,7 @@ fn a_zero_text_rectangle_of_a_custom_shape_is_one_line() {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     export(presentation, &options).expect("the export");
     let image = image::open(out_dir.join("slide-01.png")).expect("the picture").to_rgba8();

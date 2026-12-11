@@ -975,7 +975,8 @@ xlsx.chart-3d-depth	Tiefe
 xlsx.chart-3d-reset-defaults	Auf Standardwerte zurücksetzen
 _xlsx.radar-style	Radar-Stil
 xlsx.import-text	Aus Text/CSV…
-import-text.done	{rows} Zeilen importiert.
+import-text.done#one	{rows} Zeile importiert.
+import-text.done#other	{rows} Zeilen importiert.
 import-text.file	Datei: {file}
 import-text.encoding	Dateiherkunft: {encoding}
 import-text.delimiter	Trennzeichen: {delimiter}
@@ -1062,7 +1063,8 @@ _xlsx.hidden-hide-the-formula	Ausgeblendet (Formel ausblenden)
 xlsx.cf-icons-reverse-menu	Umgekehrte Symbolsätze
 _xlsx.unnamed	(Ohne Namen)
 _xlsx.name-seconds-s	{name}; {seconds} s
-_xlsx.count-shapes-selected	{count} Formen ausgewählt
+_xlsx.count-shapes-selected#one	{count} Form ausgewählt
+_xlsx.count-shapes-selected#other	{count} Formen ausgewählt
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, gestrichelt
 _xlsx.general	Standard
@@ -1087,7 +1089,8 @@ _xlsx.fill-fill-desc	Füllung ({fill_desc})
 _xlsx.protection-protect-desc	Schutz ({protect_desc})
 _xlsx.name-custom	{name} (benutzerdefiniert)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Zellbereich überschreitet das Limit der älteren Version (65.536 Zeilen / 256 Spalten) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Dieses Blatt hat {count} Zellen außerhalb der maximalen Größe von Excel 97-2003 (65.536 Zeilen, 256 Spalten). In einer älteren Version geöffnet, gehen Daten außerhalb des Bereichs verloren (erste Zelle: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	Dieses Blatt hat {count} Zelle außerhalb der maximalen Größe von Excel 97-2003 (65.536 Zeilen, 256 Spalten). In einer älteren Version geöffnet, gehen Daten außerhalb des Bereichs verloren (erste Zelle: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Dieses Blatt hat {count} Zellen außerhalb der maximalen Größe von Excel 97-2003 (65.536 Zeilen, 256 Spalten). In einer älteren Version geöffnet, gehen Daten außerhalb des Bereichs verloren (erste Zelle: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Enthält die nicht unterstützte Funktion „{func}“
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Die Funktion „{func}“ wird in Excel 97-2003 nicht unterstützt und führt in einer älteren Version zu einem Fehler #NAME?.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Vier oder mehr Regeln der bedingten Formatierung sind festgelegt
@@ -1097,7 +1100,8 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Die Tabelle „{tbl_name}“ wird in einen normalen Bereich umgewandelt
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparklines werden in älteren Versionen nicht angezeigt ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Verlaufsfüllungen werden in Volltonfarben umgewandelt ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Dieses Blatt hat {count} Zellen mit Verlaufsfüllungen. Excel 97-2003 ersetzt sie durch eine ungefähre Volltonfarbe (erste Zelle: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	Dieses Blatt hat {count} Zelle mit Verlaufsfüllung. Excel 97-2003 ersetzt sie durch eine ungefähre Volltonfarbe (erste Zelle: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Dieses Blatt hat {count} Zellen mit Verlaufsfüllungen. Excel 97-2003 ersetzt sie durch eine ungefähre Volltonfarbe (erste Zelle: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Name „{name}“: enthält die nicht unterstützte Funktion „{func}“
 _xlsx.the-function-func-in-this-defined-name-s-formula	Die Funktion „{func}“ in der Formel dieses definierten Namens wird in Excel 97-2003 nicht unterstützt.
 _xlsx.formula-n	Formel{n}
@@ -1152,7 +1156,8 @@ _xlsx.mark-left-column	{mark} Erste Spalte
 _xlsx.mark-create-links-to-source-data	{mark} Verknüpfungen zu Quelldaten erstellen
 _xlsx.this-name-cannot-be-used-name	Dieser Name kann nicht verwendet werden: {name}
 _xlsx.cannot-find-query	„{query}“ nicht gefunden
-_xlsx.replaced-n-occurrence-s	{n} Vorkommen ersetzt
+_xlsx.replaced-n-occurrence-s#one	{n} Vorkommen ersetzt
+_xlsx.replaced-n-occurrence-s#other	{n} Vorkommen ersetzt
 _xlsx.rotate-90-clockwise	Um 90° im Uhrzeigersinn drehen
 _xlsx.rotate-90-counterclockwise	Um 90° gegen den Uhrzeigersinn drehen
 _xlsx.2-2-table	2 × 2-Tabelle
@@ -1359,7 +1364,8 @@ _xlsx.unhide-workbook	Arbeitsmappe einblenden
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Um die Arbeitsmappe wieder anzuzeigen, wählen Sie Fenster einblenden.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Geben Sie den Listenbereich korrekt ein (zum Beispiel A1:C10).
 _xlsx.advanced	Erweitert
-_xlsx.min-to-max-arguments	{min} bis {max} Argumente
+_xlsx.min-to-max-arguments#one	{min} bis {max} Argument
+_xlsx.min-to-max-arguments#other	{min} bis {max} Argumente
 _xlsx.style-name	Formatvorlagenname
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Geben Sie eine ganze Zahl von 0 bis 500 für den Elementabstand ein.
 _xlsx.apply-template	Vorlage anwenden…
@@ -1439,7 +1445,8 @@ _xlsx.clear-validation-circles	Gültigkeitskreise löschen
 _xlsx.unhide-window	Fenster einblenden
 _xlsx.enter-a-valid-extract-range-for-example-h1	Geben Sie einen gültigen Extraktionsbereich ein (zum Beispiel H1).
 _xlsx.criteria-range	Kriterienbereich
-_xlsx.n-arguments	{n} Argumente
+_xlsx.n-arguments#one	{n} Argument
+_xlsx.n-arguments#other	{n} Argumente
 _xlsx.enter-a-style-name	Geben Sie einen Formatvorlagennamen ein.
 _xlsx.new-cell-style	Neue Zellformatvorlage
 _xlsx.marker	Markierung
@@ -1897,12 +1904,15 @@ xlsx.slicer-settings.height	Schaltflächenhöhe
 xlsx.slicer-settings.connections	Berichtsverbindungen: PivotTables, die der Datenschnitt filtert
 xlsx.slicer-settings.bad-number	Spalten: eine ganze Zahl von 1 bis 20; Höhe: 5 bis 200 pt.
 xlsx.slicer-settings.connect-one	Verbinden Sie mindestens eine PivotTable.
-xlsx.links-banner.text	Sicherheitswarnung: Diese Arbeitsmappe ist mit {count} anderen Arbeitsmappe(n) verknüpft. Die Werte sind die zuletzt gespeicherten.
+xlsx.links-banner.text#one	Sicherheitswarnung: Diese Arbeitsmappe ist mit {count} anderen Arbeitsmappe verknüpft. Die Werte sind die zuletzt gespeicherten.
+xlsx.links-banner.text#other	Sicherheitswarnung: Diese Arbeitsmappe ist mit {count} anderen Arbeitsmappen verknüpft. Die Werte sind die zuletzt gespeicherten.
 xlsx.links-banner.update	Werte aktualisieren
 xlsx.links-banner.edit	Verknüpfungen bearbeiten...
 xlsx.links-banner.close	Schließen
-xlsx.links-banner.updated	Die Werte von {count} Verknüpfung(en) wurden aktualisiert.
-xlsx.links-banner.partly	{count} Verknüpfung(en) aktualisiert. Nicht gefundene Dateien: {missing}
+xlsx.links-banner.updated#one	Die Werte von {count} Verknüpfung wurden aktualisiert.
+xlsx.links-banner.updated#other	Die Werte von {count} Verknüpfungen wurden aktualisiert.
+xlsx.links-banner.partly#one	{count} Verknüpfung aktualisiert. Nicht gefundene Dateien: {missing}
+xlsx.links-banner.partly#other	{count} Verknüpfungen aktualisiert. Nicht gefundene Dateien: {missing}
 xlsx.query-from-table	Aus Tabelle/Bereich…
 xlsx.query-from-sqlite	Aus SQLite-Datei
 query.sqlite-tables	Wählen Sie eine SQLite-Tabelle aus
@@ -1925,7 +1935,8 @@ query.refresh	Aktualisieren
 query.delete	Löschen
 query.deleted	Die Abfrage {name} wurde gelöscht. Das Blatt, in das sie geladen wurde, bleibt erhalten.
 query.refresh-failed	{name} kann nicht aktualisiert werden: {error}
-query.refreshed	{name} aktualisiert ({rows} Zeilen).
+query.refreshed#one	{name} aktualisiert ({rows} Zeile).
+query.refreshed#other	{name} aktualisiert ({rows} Zeilen).
 query.queries-title	Abfragen und Verbindungen
 query.editor-title	Abfrage-Editor
 query.close-and-load	Schließen und laden
@@ -1950,7 +1961,7 @@ query.source	Quelle
 query.source-blank	Leere Abfrage
 query.ok	OK
 query.hint	Wählen Sie oben einen Vorgang. Wählen Sie zuerst Spalten über ihre Überschriften aus, um sie zu verwenden.
-query.status	{columns} Spalten, {rows} Zeilen
+query.status	{columns}, {rows}
 query.tab.home	Start
 query.tab.transform	Transformieren
 query.tab.add	Spalte hinzufügen
@@ -2155,10 +2166,14 @@ import-text.to-this-sheet	Laden in: dieses Blatt
 import-text.to-new-sheet	Laden in: neues Blatt
 xlsx.export-xls	Excel 97-2003-Arbeitsmappe (.xls, ganze Arbeitsmappe)
 xls.left-out	Gespeichert. Das alte Format (.xls) kann diese nicht enthalten, daher wurden sie weggelassen: {items}
-xls.item.drawings	{n} Bilder, Diagramme oder Formen
-xls.item.other	{n} Notizen, bedingte Formate, Gültigkeitsprüfungen oder Tabellen
-xls.item.formulas	{n} Formeln als Werte gespeichert
-xls.item.cells	{n} Zellen außerhalb der Zeilen- und Spaltengrenzen
+xls.item.drawings#one	{n} Bild, Diagramm oder Form
+xls.item.drawings#other	{n} Bilder, Diagramme oder Formen
+xls.item.other#one	{n} Notiz, bedingtes Format, Gültigkeitsprüfung oder Tabelle
+xls.item.other#other	{n} Notizen, bedingte Formate, Gültigkeitsprüfungen oder Tabellen
+xls.item.formulas#one	{n} Formel als Wert gespeichert
+xls.item.formulas#other	{n} Formeln als Werte gespeichert
+xls.item.cells#one	{n} Zelle außerhalb der Zeilen- und Spaltengrenzen
+xls.item.cells#other	{n} Zellen außerhalb der Zeilen- und Spaltengrenzen
 xls.separator	;
 xlsx.timeline.all-periods	Alle Zeiträume
 xlsx.timeline.level.years	Jahre
@@ -2453,7 +2468,8 @@ _xlsx.pivot-style-applied	PivotTable-Formatvorlage „{style}“ angewendet
 _xlsx.cannot-use-on-multiple-selections	Dieser Befehl kann nicht bei mehreren Auswahlen verwendet werden
 xlsx.match-entire-cell	Ganze Zellinhalte abgleichen
 xlsx.find-all	Alle suchen
-_xlsx.find-matches-count	{n} Zelle(n) gefunden
+_xlsx.find-matches-count#one	{n} Zelle gefunden
+_xlsx.find-matches-count#other	{n} Zellen gefunden
 xlsx.find-results	Suchergebnisse
 xlsx.comment-new	Neuer Kommentar
 xlsx.comment-reply	Auf Kommentar antworten…
@@ -2589,7 +2605,8 @@ xlsx.solver.reset-all	Alle zurücksetzen
 xlsx.pivot.sum-of	Summe von {name}
 xlsx.pivot.count-of	Anzahl von {name}
 xlsx.size.preset-default-row	18,75 pt (Standard)
-xlsx.size.preset-chars	{n} Zeichen
+xlsx.size.preset-chars#one	{n} Zeichen
+xlsx.size.preset-chars#other	{n} Zeichen
 xlsx.size.preset-default-column	8,43 Zeichen (Standard)
 _xlsx.data-validation	Datenüberprüfung
 _xlsx.clear-all	Alle löschen
@@ -2750,7 +2767,6 @@ xlsx.sort-level.edit	Sortierbedingung bearbeiten
 
 xlsx.sort.has-header	Erste Zeile als Überschriften verwenden
 
-xlsx.sort-realtime	In Echtzeit aktualisieren
 
 text-columns.quote-label	Textqualifizierer
 text-columns.column-label	Spalte {n}
@@ -2798,7 +2814,8 @@ xlsx.names.filter.kind-lambda	Typ: LAMBDA
 xlsx.names.filter.errors-only	Nur Namen mit Fehlern
 xlsx.names.filter.hide-helpers	Hilfsnamen ausblenden (beginnend mit _ oder ¥)
 xlsx.names.filter.clear	Filter löschen
-xlsx.names.count	{total} Namen
+xlsx.names.count#one	{total} Name
+xlsx.names.count#other	{total} Namen
 xlsx.names.count-filtered	{shown} von {total} werden angezeigt
 xlsx.names.col.name	Name
 xlsx.names.col.value	Wert
@@ -2819,7 +2836,8 @@ xlsx.names.dialog.current-value	Aktueller Wert
 xlsx.names.dialog.lambda-args	Parameter
 xlsx.names.dialog.arg-required	Erforderlich
 xlsx.names.dialog.arg-optional	Optional
-xlsx.names.dialog.length	{n} Zeichen
+xlsx.names.dialog.length#one	{n} Zeichen
+xlsx.names.dialog.length#other	{n} Zeichen
 xlsx.names.dialog.error-ref	Das referenzierte Blatt oder die Zelle wurde gelöscht. Wählen Sie einen neuen Bezug.
 xlsx.names.action.add	Hinzufügen
 xlsx.names.action.update	Aktualisieren
@@ -2827,7 +2845,8 @@ xlsx.names.action.cancel	Abbrechen
 xlsx.names.action.edit-row	Bearbeiten: {name}
 xlsx.names.action.delete-row	Löschen: {name}
 xlsx.names.action.more	Weitere Aktionen
-xlsx.names.menu.paste	Liste in Blatt einfügen ({n} angezeigte Namen ab {cell})
+xlsx.names.menu.paste#one	Liste in Blatt einfügen ({n} angezeigter Name ab {cell})
+xlsx.names.menu.paste#other	Liste in Blatt einfügen ({n} angezeigte Namen ab {cell})
 xlsx.names.menu.copy	Angezeigte Namen als TSV kopieren
 xlsx.names.menu.create-from-selection	Aus Auswahl erstellen (oberste Zeile)
 xlsx.names.menu.create-left	Aus Auswahl erstellen (linke Spalte)
@@ -2844,9 +2863,12 @@ xlsx.names.status.invalid-name	„{name}“ kann nicht als Name verwendet werden
 xlsx.names.toast.added	Name „{name}“ hinzugefügt
 xlsx.names.toast.updated	Name „{name}“ aktualisiert
 xlsx.names.toast.deleted	Name „{name}“ gelöscht (Rückgängig stellt ihn wieder her)
-xlsx.names.toast.pasted	{n} Namen bei {cell} eingefügt (Rückgängig stellt sie wieder her)
-xlsx.names.toast.deleted-errors	{n} Namen mit Fehlern gelöscht (Rückgängig stellt sie wieder her)
-xlsx.names.toast.copied	{n} Namen kopiert
+xlsx.names.toast.pasted#one	{n} Name bei {cell} eingefügt (Rückgängig stellt ihn wieder her)
+xlsx.names.toast.pasted#other	{n} Namen bei {cell} eingefügt (Rückgängig stellt sie wieder her)
+xlsx.names.toast.deleted-errors#one	{n} Name mit Fehlern gelöscht (Rückgängig stellt ihn wieder her)
+xlsx.names.toast.deleted-errors#other	{n} Namen mit Fehlern gelöscht (Rückgängig stellt sie wieder her)
+xlsx.names.toast.copied#one	{n} Name kopiert
+xlsx.names.toast.copied#other	{n} Namen kopiert
 xlsx.cf.fill-color	Füllfarbe
 xlsx.cf.text-color	Textfarbe
 xlsx.cf.stop-if-true	Stopp, wenn WAHR
@@ -2857,8 +2879,10 @@ xlsx.format-pane.tab-protection	Schutz
 xlsx.table-design.tab-design	Entwurf
 xlsx.table-design.tab-commands	Befehle
 xlsx.pivot-fields.search-placeholder	Felder suchen
-xlsx.pivot-fields.count-all	{n} Felder
-xlsx.pivot-fields.count-found	{n} von {total} Feldern
+xlsx.pivot-fields.count-all#one	{n} Feld
+xlsx.pivot-fields.count-all#other	{n} Felder
+xlsx.pivot-fields.count-found#one	{n} von {total} Feld
+xlsx.pivot-fields.count-found#other	{n} von {total} Feldern
 xlsx.pivot-fields.hint	Ziehen Sie ein Feld oder setzen Sie ein Häkchen, um es zu platzieren
 xlsx.pivot-fields.column-field	Feld
 xlsx.pivot-fields.column-area	Platziert in
@@ -2911,7 +2935,6 @@ xlsx.pivot.name-exists	Der PivotTable-Feldname ist bereits vorhanden.
 xlsx.pivot.name-null	In einem PivotTable-Bericht kann kein Nullwert als Element- oder Feldname eingegeben werden.
 xlsx.pivot.name-formula	In einem PivotTable-Bericht kann keine Formel als Element- oder Feldname eingegeben werden.
 xlsx.pivot.not-an-item	„{item}“ ist kein Element in diesem Feld.
-xlsx.format-pane.live-update	Live-Aktualisierung
 xlsx.format-pane.rotation-numeric	Numerisch
 xlsx.format-pane.underline	Unterstreichen
 xlsx.format-pane.stop-color	Stoppfarbe
@@ -2941,13 +2964,12 @@ xlsx.grid.plus-column	Spalte hinzufügen (Rechtsklick: mehrere)
 xlsx.grid.plus-row	Zeile hinzufügen (Rechtsklick: mehrere)
 xlsx.grid.at-limit-columns	Das Raster hat bereits die maximale Anzahl an Spalten.
 xlsx.grid.at-limit-rows	Das Raster hat bereits die maximale Anzahl an Zeilen.
-xlsx.grid.paste-trimmed	Das Einfügen ist größer als das größte Raster ({columns} Spalten mal {rows} Zeilen): Was außerhalb liegt, wurde weggelassen.
+xlsx.grid.paste-trimmed	Das Einfügen ist größer als das größte Raster ({columns} mal {rows}): Was außerhalb liegt, wurde weggelassen.
 xlsx.machine-readability-check	Digitalagentur: Maschinenlesbarkeit prüfen…
 xlsx.machine.title	Maschinenlesbarkeit
 xlsx.machine.desc	Prüft die Übereinstimmung mit der „{rule}“ der Digitalagentur. Entspricht {tool} Ver. {version}.
 xlsx.machine.rule-link	Regeln zur Maschinenlesbarkeit in Verwaltungsdaten
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Echtzeitprüfung
 xlsx.machine.passed	Keine Probleme mit der Maschinenlesbarkeit gefunden.
 xlsx.machine.passed-sub	Es wurden keine verbundenen Zellen, ausgeblendeten Zeilen oder Spalten, Formeln oder Objekte gefunden.
 xlsx.machine.scope-note	Geprüft werden nur Punkte, die sich am Inhalt des Blatts beurteilen lassen. Codetabellen, Gebietsschlüssel, Einheiten und Ähnliches werden nicht geprüft.
@@ -3071,10 +3093,11 @@ query.sql-alias-twice	Der Eingabename „{alias}“ wird zweimal verwendet
 query.sql-bad-max	Geben Sie den Grenzwert als ganze Zahl ein
 query.sql-unknown-file	„{name}“ ist kein lesbarer Dateityp
 query.sql-web-csv-only	Die Browserversion kann für SQL nur CSV- und TSV-Dateien lesen (die anderen Arten erfordern die Desktop-Version)
-query.sql-too-many	Höchstens {max} Eingaben
+query.sql-too-many#one	Höchstens {max} Eingabe
+query.sql-too-many#other	Höchstens {max} Eingaben
 query.sql-file-missing	Die Datei „{name}“ für „{alias}“ wurde nicht ausgewählt
 query.sql-check-over	Die Prüfung „{name}“ liegt über ihrem Grenzwert: {value} (Grenzwert {max}). Es wird nichts geladen.
-query.refreshed-change	{name} aktualisiert ({before} Zeilen -> {rows} Zeilen).
+query.refreshed-change	{name} aktualisiert ({before} -> {rows}).
 xlsx.refresh-sql-queries	Alle SQL-Abfragen aktualisieren…
 query.sql-none	Diese Arbeitsmappe hat keine SQL-Abfragen
 query.sql-refreshed-all	SQL-Abfragen aktualisiert: {done}; nicht aktualisiert: {failed}.
@@ -3127,3 +3150,129 @@ xlsx.cell-style.currency0	Währung [0]
 xlsx.cell-style.percent	Prozent
 docname.sheet	Tabelle{n}
 docname.series	Reihe{n}
+xlsx.show-verifiable-credentials	Überprüfbare Nachweise…
+xlsx.verifiable-credential.title	Überprüfbare Nachweise
+xlsx.verifiable-credential.tab-present	Vorlegen
+xlsx.verifiable-credential.tab-issue	Ausstellen
+xlsx.verifiable-credential.tab-verify	Prüfen
+xlsx.verifiable-credential.template	Vorlage
+xlsx.verifiable-credential.template-pid	PID (Identität)
+xlsx.verifiable-credential.template-mdl	mDL (Führerschein)
+xlsx.verifiable-credential.template-applied	Die Vorlage wurde in das Blatt eingefügt.
+xlsx.verifiable-credential.claim-name	Claim-Name
+xlsx.verifiable-credential.bind-selective	Auswahl selektiv offenlegen
+xlsx.verifiable-credential.bind-always	Auswahl immer offenlegen
+xlsx.verifiable-credential.bound	Als {name} benannt.
+xlsx.verifiable-credential.bind-error	Die Auswahl kann kein Claim werden. Geben Sie einen Claim-Namen ein (Buchstaben, Ziffern und . _ -) oder schreiben Sie einen Namen in die Zelle links.
+xlsx.verifiable-credential.issuer	Aussteller (iss)
+xlsx.verifiable-credential.type	Typ (vct)
+xlsx.verifiable-credential.include-holder-key	An den Schlüssel des Inhabers binden (cnf)
+xlsx.verifiable-credential.issuer-key	Schlüssel des Ausstellers
+xlsx.verifiable-credential.holder-key	Schlüssel des Inhabers
+xlsx.verifiable-credential.no-key	Keiner
+xlsx.verifiable-credential.create-key	Erstellen
+xlsx.verifiable-credential.import-key	Importieren…
+xlsx.verifiable-credential.copy-public-key	Öffentlichen Schlüssel kopieren
+xlsx.verifiable-credential.delete-key	Löschen
+xlsx.verifiable-credential.key-created	Der Schlüssel wurde erstellt.
+xlsx.verifiable-credential.key-imported	Der Schlüssel wurde importiert.
+xlsx.verifiable-credential.key-deleted	Der Schlüssel wurde gelöscht.
+xlsx.verifiable-credential.error.not-a-private-key	Dies ist kein privater EC-P-256-Schlüssel (ein JWK mit d).
+xlsx.verifiable-credential.error.key-seal-lost	Der Schlüssel kann nicht geöffnet werden (sein Siegel hat sich geändert oder fehlt). Erstellen oder importieren Sie ihn erneut.
+xlsx.verifiable-credential.error.key-unavailable	Der Schlüssel kann nicht gespeichert werden (der Einstellungsordner ist nicht beschreibbar).
+xlsx.verifiable-credential.file-unreadable	Die Datei kann nicht gelesen werden.
+xlsx.verifiable-credential.no-issuer-key-guide	Es gibt keinen Schlüssel des Ausstellers. Erstellen Sie einen oder importieren Sie eine JWK-Datei.
+xlsx.verifiable-credential.no-holder-key-guide	Es gibt keinen Schlüssel des Inhabers. Erstellen Sie einen oder importieren Sie eine JWK-Datei.
+xlsx.verifiable-credential.no-claims	Das Blatt hat keine Claims. Verwenden Sie eine Vorlage oder machen Sie einen Bereich zum Claim.
+xlsx.verifiable-credential.issue-credential	Ausstellen
+xlsx.verifiable-credential.issued#one	Ausgestellt ({count} Claim, davon {selective} selektiv offengelegt).
+xlsx.verifiable-credential.issued#other	Ausgestellt ({count} Claims, davon {selective} selektiv offengelegt).
+xlsx.verifiable-credential.copy-sd-jwt	SD-JWT kopieren
+xlsx.verifiable-credential.copy-mdoc	mdoc kopieren
+xlsx.verifiable-credential.copied	Kopiert.
+xlsx.verifiable-credential.request	OpenID4VP-Anfrage
+xlsx.verifiable-credential.read-request	Anfrage lesen
+xlsx.verifiable-credential.request-invalid	Dies kann nicht als OpenID4VP-Anfrage gelesen werden.
+xlsx.verifiable-credential.request-read#one	Die Anfrage von {verifier} wurde gelesen ({count} Claim angefordert).
+xlsx.verifiable-credential.request-read#other	Die Anfrage von {verifier} wurde gelesen ({count} Claims angefordert).
+xlsx.verifiable-credential.refusal.no-audience	Die Anfrage nennt keinen Prüfer (client_id); es wird keine Vorlage erstellt.
+xlsx.verifiable-credential.refusal.no-nonce	Die Anfrage hat keine Nonce; es wird keine Vorlage erstellt (sie könnte wiederverwendet werden).
+xlsx.verifiable-credential.claims	Offenzulegende Claims
+xlsx.verifiable-credential.create-presentation	Vorlage erstellen
+xlsx.verifiable-credential.presented#one	Die Vorlage wurde erstellt ({count} Claim offengelegt).
+xlsx.verifiable-credential.presented#other	Die Vorlage wurde erstellt ({count} Claims offengelegt).
+xlsx.verifiable-credential.copy-vp-token	vp_token kopieren
+xlsx.verifiable-credential.send	An Prüfer senden
+xlsx.verifiable-credential.sending	Wird gesendet…
+xlsx.verifiable-credential.sent	Gesendet (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Gesendet (HTTP {status}). Der Prüfer setzt fort unter: {uri}
+xlsx.verifiable-credential.send-refused	Der Prüfer hat es nicht angenommen (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	Die Anfrage hat keine response_uri. Kopieren Sie das vp_token und übergeben Sie es.
+xlsx.verifiable-credential.uri.empty	Die response_uri ist leer.
+xlsx.verifiable-credential.uri.too-long	Die response_uri ist zu lang.
+xlsx.verifiable-credential.uri.bad-character	Die response_uri enthält ein unzulässiges Zeichen.
+xlsx.verifiable-credential.uri.bad-host	Der Host der response_uri ist ungültig.
+xlsx.verifiable-credential.uri.not-encrypted	Eine unverschlüsselte response_uri (http://) wird nur auf diesem Computer verwendet.
+xlsx.verifiable-credential.uri.not-http	Die response_uri muss https:// sein.
+xlsx.verifiable-credential.net.unreachable	Der Prüfer ist nicht erreichbar.
+xlsx.verifiable-credential.net.timeout	Der Prüfer hat nicht rechtzeitig geantwortet.
+xlsx.verifiable-credential.net.tls	Der verschlüsselten Verbindung zum Prüfer kann nicht vertraut werden.
+xlsx.verifiable-credential.net.failed	Es konnte nicht gesendet werden.
+xlsx.verifiable-credential.too-long	Zu lang (höchstens 512 KB).
+xlsx.verifiable-credential.credential	Nachweis (SD-JWT oder mdoc)
+xlsx.verifiable-credential.issuer-public-key	Öffentlicher Schlüssel des Ausstellers (JWK)
+xlsx.verifiable-credential.expected-audience	Empfänger (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Prüfen
+xlsx.verifiable-credential.verified	Geprüft.
+xlsx.verifiable-credential.not-verified	Es konnte nicht geprüft werden.
+xlsx.verifiable-credential.read-failed	Dies kann weder als SD-JWT noch als mdoc gelesen werden.
+xlsx.verifiable-credential.import	In das Blatt importieren
+xlsx.verifiable-credential.import-unverified	Auch ungeprüft importieren
+xlsx.verifiable-credential.imported	In das Blatt importiert.
+xlsx.verifiable-credential.failure.no-issuer-key	Es gibt keinen öffentlichen Schlüssel des Ausstellers; die Signatur wurde nicht geprüft.
+xlsx.verifiable-credential.failure.issuer-signature	Die Signatur des Ausstellers stimmt nicht.
+xlsx.verifiable-credential.failure.hash-algorithm	Der Hash-Algorithmus (_sd_alg) wird nicht unterstützt.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Eine Offenlegung wird vom signierten Inhalt nicht referenziert.
+xlsx.verifiable-credential.failure.repeated-disclosure	Eine Offenlegung kommt doppelt vor.
+xlsx.verifiable-credential.failure.expired	Abgelaufen (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Noch nicht gültig (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Die Signatur des Inhabers (Key Binding JWT) fehlt.
+xlsx.verifiable-credential.failure.key-binding-form	Die Signatur des Inhabers (Key Binding JWT) ist fehlerhaft.
+xlsx.verifiable-credential.failure.key-binding-signature	Die Signatur des Inhabers (Key Binding JWT) passt nicht zum Schlüssel in cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	Die Signatur des Inhabers gehört nicht zu diesem Nachweis (sd_hash).
+xlsx.verifiable-credential.failure.audience	Der Empfänger (aud) weicht ab.
+xlsx.verifiable-credential.failure.nonce	Die Nonce weicht ab.
+xlsx.verifiable-credential.failure.digests	Die Hashwerte der mdoc-Elemente stimmen nicht.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Claim (PID)
+xlsx.verifiable-credential.template.header-element	Element (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Wert
+xlsx.verifiable-credential.template.header-disclose	Offenlegen
+xlsx.verifiable-credential.template.always	Immer
+xlsx.verifiable-credential.template.vct	Nachweistyp
+xlsx.verifiable-credential.template.iss	Aussteller
+xlsx.verifiable-credential.template.family-name	Nachname
+xlsx.verifiable-credential.template.given-name	Vorname
+xlsx.verifiable-credential.template.birth-date	Geburtsdatum
+xlsx.verifiable-credential.template.country	Ländercode
+xlsx.verifiable-credential.template.region	Region
+xlsx.verifiable-credential.template.locality	Ort
+xlsx.verifiable-credential.template.postal-code	Postleitzahl
+xlsx.verifiable-credential.template.age-over-20	Mindestens 20 Jahre
+xlsx.verifiable-credential.template.age-over-18	Mindestens 18 Jahre
+xlsx.verifiable-credential.template.nationalities	Staatsangehörigkeiten
+xlsx.verifiable-credential.template.issuing-country	Ausstellungsland
+xlsx.verifiable-credential.template.issuing-authority	Ausstellende Behörde
+xlsx.verifiable-credential.template.document-number	Führerscheinnummer
+xlsx.verifiable-credential.template.issue-date	Ausstellungsdatum
+xlsx.verifiable-credential.template.expiry-date	Ablaufdatum
+xlsx.verifiable-credential.template.driving-privileges	Fahrerlaubnisklassen
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokio
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Kommission für öffentliche Sicherheit Tokio
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Geben Sie für die Ränder eine Zahl von 0 oder größer ein.
+xlsx.cell.calculating	Wird berechnet…

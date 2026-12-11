@@ -11,6 +11,7 @@
 //   - another origin (`origin=<host origin>`): hello, then one MessageChannel port that carries requests and answers.
 // Nothing here knows of any one host or of any URL: the only things used are the functions the host handed over.
 import {
+  HOST_METHODS,
   IBISOFFICE_HOST_PROTOCOL,
   type HostDocument,
   type HostFailure,
@@ -158,6 +159,9 @@ export function callTimeoutMs(method: string, byteLength: number): number {
       return 600000 + Math.ceil(byteLength / (1024 * 1024)) * 2000;
     case 'openFile':
       return 120000;
+    case 'readFile':
+      // K0212: a file read for the AIアシスタント's folder tools (at most 4 MiB).
+      return 30000;
     case 'beforeLocalSave':
       // K0130: the question before a file is downloaded: the design's 60 s, as the others (a host that does not answer in this time has refused).
       return 60000;
@@ -352,9 +356,8 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
         let host: IbisOfficeHost | undefined = init.host;
         let onEvent = init.onEvent;
         let bridge = init.bridge;
-        const capabilities = (['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'] as const).filter(
-          (name) => typeof host?.[name] === 'function',
-        );
+        // The functions of the interface, from its one list (K0212: a second list here had left readFile out).
+        const capabilities = HOST_METHODS.filter((name) => typeof host?.[name] === 'function');
         const invoke: Invoke = async (method, p, bytes) => {
           if (method === 'printBegin' || method === 'printCancel') {
             bridge?.[method]();

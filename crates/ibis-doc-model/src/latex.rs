@@ -10,6 +10,9 @@
 use crate::math::{FracKind, Math, stacked_by_default};
 
 /// Parse a LaTeX math string into a [`Math`] tree.
+/// The mark of a bar over the base (`m:bar` at the top, `\overline`): U+0305 is the accent (`m:acc`, `\bar`).
+pub const OVERBAR: &str = "\u{203E}";
+
 pub fn parse_latex(text: &str) -> Math {
     let mut cursor = LatexParser {
         chars: text.chars().collect(),
@@ -253,27 +256,73 @@ impl LatexParser {
             }
 
             // Functions
-            "sin" | "cos" | "tan" | "cot" | "sec" | "csc" | "arcsin" | "arccos" | "arctan"
-            | "sinh" | "cosh" | "tanh" | "log" | "ln" | "exp" | "lim" | "min" | "max" | "det" => {
-                let arg = if let Some('{') = self.peek_non_ws() {
-                    self.parse_required_arg()
-                } else {
-                    Math::Row(Vec::new())
+            // As Word's LaTeX input makes them (#399, measured: test/github-issue/399/truth): the name with its scripts, a limit under it for
+            // the names LaTeX sets limits under (`\lim_{n\to\infty}`: `m:limLow` in `m:fName`), the next item (with its scripts) the argument.
+            name if latex_reads_function(name) => {
+                let shown = match name {
+                    "liminf" => "lim\u{2009}inf".to_string(),
+                    "limsup" => "lim\u{2009}sup".to_string(),
+                    _ => cmd.clone(),
                 };
-                Math::Function {
-                    name: Box::new(Math::Text(cmd)),
-                    arg: Box::new(arg),
+                let mut fname = Math::Text(shown);
+                while let Some(c) = self.peek_non_ws().filter(|c| matches!(c, '_' | '^')) {
+                    self.at += 1;
+                    let script = self.parse_required_arg();
+                    fname = if c == '_' && LIMITS_UNDER.contains(&name) && matches!(fname, Math::Text(_)) {
+                        Math::Mark { base: Box::new(fname), mark: script.linear(), over: false }
+                    } else {
+                        add_script(fname, c == '^', script)
+                    };
                 }
+                let arg = self.function_argument();
+                Math::Function { name: Box::new(fname), arg: Box::new(arg) }
             }
+            // `a \mod b`, `a \bmod b`: the function `mod` with a four-per-em space round it; `\pmod{m}`: an em space, then `(mod m)` (Word's).
+            "mod" | "bmod" => {
+                let arg = self.function_argument();
+                Math::Row(vec![Math::Text("\u{2005}".into()), Math::Function { name: Box::new(Math::Text("mod".into())), arg: Box::new(arg) }, Math::Text("\u{2005}".into())])
+            }
+            "pmod" => {
+                let arg = self.parse_required_arg();
+                // (`mod` a text of its own: it is drawn upright, as a function's name is.)
+                let inner = Math::Row(vec![Math::Text("mod".into()), Math::Text("\u{2005}".into()), arg]);
+                Math::Row(vec![Math::Text("\u{2003}".into()), Math::Delimited { open: "(".into(), close: ")".into(), sep: "|".into(), items: vec![inner] }])
+            }
+            // `\langle x \rangle`: brackets round what is between them (Word's `m:d`).
+            "langle" => {
+                let mut items = Vec::new();
+                while let Some(c) = self.peek_non_ws() {
+                    if c == '}' || self.looking_at("\\rangle") {
+                        break;
+                    }
+                    if let Some(atom) = self.parse_atom() {
+                        items.push(self.attach_scripts(atom));
+                    }
+                }
+                let closed = self.looking_at("\\rangle");
+                if closed {
+                    self.at += 7;
+                }
+                Math::Delimited { open: "⟨".into(), close: if closed { "⟩" } else { "" }.into(), sep: "|".into(), items: vec![clean_row(items)] }
+            }
+            // An arrow over the base, stretched to its width (Word's `m:groupChr` at the top).
+            "overrightarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "→".into(), over: true },
+            "overleftarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "←".into(), over: true },
+            "overleftrightarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "↔".into(), over: true },
 
             // Accents
-            "hat" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "^".into(), over: true },
-            "vec" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "→".into(), over: true },
-            "bar" | "overline" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "¯".into(), over: true },
-            "dot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "˙".into(), over: true },
-            "ddot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "¨".into(), over: true },
-            "tilde" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "~".into(), over: true },
-            "underline" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "_".into(), over: false },
+            // (The mark is the combining character Word's `m:acc` holds: one tree for the formula, whichever way it came in: #398.)
+            "hat" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{302}".into(), over: true },
+            "vec" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{20D7}".into(), over: true },
+            // `\bar` is Word's accent (`m:acc` of U+0305), `\overline` its bar over the base (`m:bar`): measured with Word's LaTeX input (#398).
+            "bar" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{305}".into(), over: true },
+            "overline" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: OVERBAR.into(), over: true },
+            "dot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{307}".into(), over: true },
+            "ddot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{308}".into(), over: true },
+            "dddot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{20DB}".into(), over: true },
+            "ddddot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{20DC}".into(), over: true },
+            "tilde" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{303}".into(), over: true },
+            "underline" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{332}".into(), over: false },
 
             // Text modes
             "text" | "mathrm" | "mathbf" | "mathit" | "mathsf" | "mathtt" => {
@@ -329,6 +378,22 @@ impl LatexParser {
                     '{' => "{".to_string(),
                     '}' => "}".to_string(),
                     '|' => "‖".to_string(),
+                    c if c.is_ascii_alphabetic() => {
+                        // A named one: `\left\langle`.
+                        let start = self.at - 1;
+                        while self.peek().is_some_and(|c| c.is_ascii_alphabetic()) {
+                            self.at += 1;
+                        }
+                        let name: String = self.chars[start..self.at].iter().collect();
+                        match name.as_str() {
+                            "lbrace" => "{".to_string(),
+                            "rbrace" => "}".to_string(),
+                            "vert" => "|".to_string(),
+                            "Vert" => "‖".to_string(),
+                            "langle" => "⟨".to_string(),
+                            other => lookup_latex_symbol(other).map_or_else(|| format!(r"\{other}"), str::to_string),
+                        }
+                    }
                     _ => next.to_string(),
                 }
             } else {
@@ -488,6 +553,26 @@ impl LatexParser {
         base
     }
 
+    /// Whether the text from here is `word` (a command whole: `\right` is not the start of `\rightarrow`).
+    fn looking_at(&self, word: &str) -> bool {
+        let n = word.chars().count();
+        word.chars().enumerate().all(|(i, c)| self.chars.get(self.at + i) == Some(&c))
+            && !(word.ends_with(|c: char| c.is_ascii_alphabetic()) && self.chars.get(self.at + n).is_some_and(|c| c.is_ascii_alphabetic()))
+    }
+
+    /// What a function (`\sin`) is applied to: the next item with its scripts (`\sin x`, `\gcd(a,b)`, `\lim_{n} a_n`); nothing at the end.
+    fn function_argument(&mut self) -> Math {
+        match self.peek_non_ws() {
+            None | Some('}' | '&' | ')' | ']') => Math::Row(Vec::new()),
+            // A row's end (`\\`), or the end of what it is in (`\right`, `\rangle`, `\end`).
+            Some('\\') if ["\\\\", "\\right", "\\rangle", "\\end"].iter().any(|w| self.looking_at(w)) => Math::Row(Vec::new()),
+            Some(_) => match self.parse_atom() {
+                Some(atom) => self.attach_scripts(atom),
+                None => Math::Row(Vec::new()),
+            },
+        }
+    }
+
     fn parse_required_arg(&mut self) -> Math {
         self.skip_ws();
         let Some(c) = self.peek() else { return Math::Row(Vec::new()) };
@@ -575,79 +660,159 @@ fn add_script(base: Math, sup: bool, arg: Math) -> Math {
     }
 }
 
+/// The one table of the LaTeX commands for a single character: the command, the character, and whether a formula is written back to LaTeX with this command (`Math::to_latex`; `false` for a second
+/// name of a character, as `\varepsilon` is for `\epsilon`, and for a character that is written as it is). Reading (`lookup_latex_symbol`, the linear input) and writing (`latex_command_of`) both
+/// go through it (#399), so a command added here is read and written back.
+pub const LATEX_SYMBOLS: &[(&str, &str, bool)] = &[
+    ("alpha", "α", true),
+    ("beta", "β", true),
+    ("gamma", "γ", true),
+    ("delta", "δ", true),
+    ("epsilon", "ε", true),
+    ("varepsilon", "ε", false),
+    ("zeta", "ζ", true),
+    ("eta", "η", true),
+    ("theta", "θ", true),
+    ("vartheta", "θ", false),
+    ("iota", "ι", true),
+    ("kappa", "κ", true),
+    ("lambda", "λ", true),
+    ("mu", "μ", true),
+    ("nu", "ν", true),
+    ("xi", "ξ", true),
+    ("pi", "π", true),
+    ("varpi", "π", false),
+    ("rho", "ρ", true),
+    ("varrho", "ρ", false),
+    ("sigma", "σ", true),
+    ("varsigma", "σ", false),
+    ("tau", "τ", true),
+    ("upsilon", "υ", true),
+    ("phi", "φ", true),
+    ("varphi", "φ", false),
+    ("chi", "χ", true),
+    ("psi", "ψ", true),
+    ("omega", "ω", true),
+    ("Gamma", "Γ", true),
+    ("Delta", "Δ", true),
+    ("Theta", "Θ", true),
+    ("Lambda", "Λ", true),
+    ("Xi", "Ξ", true),
+    ("Pi", "Π", true),
+    ("Sigma", "Σ", true),
+    ("Upsilon", "Υ", true),
+    ("Phi", "Φ", true),
+    ("Psi", "Ψ", true),
+    ("Omega", "Ω", true),
+    ("pm", "±", true),
+    ("mp", "∓", true),
+    ("times", "×", true),
+    ("div", "÷", true),
+    ("cdot", "·", true),
+    ("circ", "∘", false),
+    ("bullet", "∙", false),
+    ("le", "≤", true),
+    ("leq", "≤", false),
+    ("ge", "≥", true),
+    ("geq", "≥", false),
+    ("ne", "≠", true),
+    ("neq", "≠", false),
+    ("approx", "≈", true),
+    ("equiv", "≡", true),
+    ("sim", "∼", false),
+    ("infty", "∞", true),
+    ("partial", "∂", true),
+    ("nabla", "∇", true),
+    ("in", "∈", true),
+    ("notin", "∉", true),
+    ("subset", "⊂", true),
+    ("subseteq", "⊆", true),
+    ("cup", "∪", true),
+    ("cap", "∩", true),
+    ("to", "→", true),
+    ("rightarrow", "→", false),
+    ("leftarrow", "←", true),
+    ("Rightarrow", "⇒", true),
+    ("Leftarrow", "⇐", true),
+    ("Leftrightarrow", "⇔", true),
+    // LaTeX's standard arrows (Lamport, Table 3.5: the 31 of #399; `\leftarrow`, `\rightarrow`, `\Leftarrow`, `\Rightarrow` and `\Leftrightarrow` are above).
+    ("uparrow", "↑", true),
+    ("downarrow", "↓", true),
+    ("Uparrow", "⇑", true),
+    ("Downarrow", "⇓", true),
+    ("updownarrow", "↕", true),
+    ("Updownarrow", "⇕", true),
+    ("leftrightarrow", "↔", true),
+    ("longleftarrow", "⟵", true),
+    ("longrightarrow", "⟶", true),
+    ("Longleftarrow", "⟸", true),
+    ("Longrightarrow", "⟹", true),
+    ("longleftrightarrow", "⟷", true),
+    ("Longleftrightarrow", "⟺", true),
+    ("nwarrow", "↖", true),
+    ("nearrow", "↗", true),
+    ("swarrow", "↙", true),
+    ("searrow", "↘", true),
+    ("mapsto", "↦", true),
+    ("longmapsto", "⟼", true),
+    ("hookleftarrow", "↩", true),
+    ("hookrightarrow", "↪", true),
+    ("leftharpoonup", "↼", true),
+    ("rightharpoonup", "⇀", true),
+    ("leftharpoondown", "↽", true),
+    ("rightharpoondown", "⇁", true),
+    ("rightleftharpoons", "⇌", true),
+    ("forall", "∀", true),
+    ("exists", "∃", true),
+    ("neg", "¬", true),
+    // The symbols of #399 that are one character (`\S` is § also inside a formula; § is not written back as a command).
+    ("S", "§", false),
+    ("dagger", "†", true),
+    ("rangle", "⟩", true),
+    ("lfloor", "⌊", true),
+    ("rfloor", "⌋", true),
+    ("lceil", "⌈", true),
+    ("rceil", "⌉", true),
+    ("ddagger", "‡", true),
+    ("vdots", "⋮", true),
+    ("ddots", "⋱", true),
+    ("angle", "∠", true),
+    ("ell", "ℓ", true),
+    ("hbar", "ℏ", true),
+    ("propto", "∝", true),
+    ("otimes", "⊗", true),
+    ("dots", "…", false),
+    ("cdots", "…", false),
+    ("ldots", "…", false),
+];
+
+/// The character a LaTeX command stands for (`alpha` gives `α`).
 pub(crate) fn lookup_latex_symbol(cmd: &str) -> Option<&'static str> {
-    match cmd {
-        // Lowercase Greek
-        "alpha" => Some("α"),
-        "beta" => Some("β"),
-        "gamma" => Some("γ"),
-        "delta" => Some("δ"),
-        "epsilon" | "varepsilon" => Some("ε"),
-        "zeta" => Some("ζ"),
-        "eta" => Some("η"),
-        "theta" | "vartheta" => Some("θ"),
-        "iota" => Some("ι"),
-        "kappa" => Some("κ"),
-        "lambda" => Some("λ"),
-        "mu" => Some("μ"),
-        "nu" => Some("ν"),
-        "xi" => Some("ξ"),
-        "pi" | "varpi" => Some("π"),
-        "rho" | "varrho" => Some("ρ"),
-        "sigma" | "varsigma" => Some("σ"),
-        "tau" => Some("τ"),
-        "upsilon" => Some("υ"),
-        "phi" | "varphi" => Some("φ"),
-        "chi" => Some("χ"),
-        "psi" => Some("ψ"),
-        "omega" => Some("ω"),
+    LATEX_SYMBOLS.iter().find(|(name, _, _)| *name == cmd).map(|(_, glyph, _)| *glyph)
+}
 
-        // Uppercase Greek
-        "Gamma" => Some("Γ"),
-        "Delta" => Some("Δ"),
-        "Theta" => Some("Θ"),
-        "Lambda" => Some("Λ"),
-        "Xi" => Some("Ξ"),
-        "Pi" => Some("Π"),
-        "Sigma" => Some("Σ"),
-        "Upsilon" => Some("Υ"),
-        "Phi" => Some("Φ"),
-        "Psi" => Some("Ψ"),
-        "Omega" => Some("Ω"),
+/// The LaTeX command `to_latex` writes for the character `c`, if it has one (`α` gives `alpha`).
+pub fn latex_command_of(c: char) -> Option<&'static str> {
+    LATEX_SYMBOLS.iter().find(|(_, glyph, written)| *written && glyph.chars().eq(std::iter::once(c))).map(|(name, _, _)| *name)
+}
 
-        // Operators & Relations
-        "pm" => Some("±"),
-        "mp" => Some("∓"),
-        "times" => Some("×"),
-        "div" => Some("÷"),
-        "cdot" => Some("·"),
-        "circ" => Some("∘"),
-        "bullet" => Some("∙"),
-        "le" | "leq" => Some("≤"),
-        "ge" | "geq" => Some("≥"),
-        "ne" | "neq" => Some("≠"),
-        "approx" => Some("≈"),
-        "equiv" => Some("≡"),
-        "sim" => Some("∼"),
-        "infty" => Some("∞"),
-        "partial" => Some("∂"),
-        "nabla" => Some("∇"),
-        "in" => Some("∈"),
-        "notin" => Some("∉"),
-        "subset" => Some("⊂"),
-        "subseteq" => Some("⊆"),
-        "cup" => Some("∪"),
-        "cap" => Some("∩"),
-        "to" | "rightarrow" => Some("→"),
-        "leftarrow" => Some("←"),
-        "Rightarrow" => Some("⇒"),
-        "Leftarrow" => Some("⇐"),
-        "Leftrightarrow" => Some("⇔"),
-        "forall" => Some("∀"),
-        "exists" => Some("∃"),
-        "neg" => Some("¬"),
-        "dots" | "cdots" | "ldots" => Some("…"),
+/// The one list of the names of functions (upright, with a thin space before the argument): the name, and whether LaTeX reads `\name` as a function (`Math::Function`). The drawing
+/// (`math_view`) takes its upright names from it, and the LaTeX reader its commands (#399).
+pub const FUNCTION_NAMES: &[(&str, bool)] = &[
+    ("sin", true), ("cos", true), ("tan", true), ("cot", true), ("sec", true), ("csc", true), ("arcsin", true), ("arccos", true), ("arctan", true), ("sinh", true), ("cosh", true), ("tanh", true),
+    ("coth", true), ("log", true), ("ln", true), ("lg", true), ("exp", true), ("lim", true), ("liminf", true), ("limsup", true), ("max", true), ("min", true), ("sup", true), ("inf", true),
+    ("det", true), ("gcd", true), ("dim", true), ("ker", true), ("deg", true), ("arg", true), ("mod", false), ("Pr", true), ("hom", true),
+];
 
-        _ => None,
-    }
+/// The functions whose subscript LaTeX sets under the name (`\lim_{n\to\infty}`); Word's LaTeX input makes it an `m:limLow` (#399).
+const LIMITS_UNDER: &[&str] = &["lim", "liminf", "limsup", "max", "min", "sup", "inf", "det", "gcd", "Pr"];
+
+/// Whether `name` is the name of a function, as the drawing sets it upright.
+pub fn is_function_name(name: &str) -> bool {
+    FUNCTION_NAMES.iter().any(|(n, _)| *n == name)
+}
+
+/// Whether LaTeX's `\name` is read as a function.
+pub(crate) fn latex_reads_function(name: &str) -> bool {
+    FUNCTION_NAMES.iter().any(|(n, read)| *read && *n == name)
 }

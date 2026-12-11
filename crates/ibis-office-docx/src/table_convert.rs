@@ -75,7 +75,7 @@ impl BaseEditor {
             next += 1;
             next - 1
         };
-        let line = FlowBorder { width: 12_700 / 2, color: Rgb::BLACK, style: ibis_doc_model::BorderStyle::Single, space: 0, art: None };
+        let line = FlowBorder { width: 12_700 / 2, color: Rgb::BLACK, style: ibis_doc_model::BorderStyle::Single, space: 0, art: None, auto: false, theme: None };
         let mut table = FlowTable { id: id(), borders: [Some(Some(line)); 6], columns: vec![width / columns as i64 / 635 * 635; columns], fit_to_page: true, ..FlowTable::default() };
         for (cells, p) in rows.into_iter().zip(&paragraphs) {
             let mut row = FlowRow { id: id(), ..FlowRow::default() };
@@ -219,6 +219,7 @@ impl BaseEditor {
             if candidate.execute(vec![ibis_doc_model::Command::Flow(command.clone())]).is_err() {
                 return;
             }
+            // save-bytes-ok: an edit tried on a copy (nothing is written).
             if let Err(error) = source.save(candidate.presentation(), ibis_formats::SaveOptions::default()) {
                 self.status = Some(crate::shell::i18n::format("docx.table-convert.document-cannot-save-table-text", &[("error", &error)]).into());
                 cx.notify();

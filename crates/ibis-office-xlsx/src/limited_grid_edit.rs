@@ -126,7 +126,7 @@ impl BaseEditor {
         }
         let (title, message) = if axis == Axis::Columns { ("xlsx.grid.add-columns-title", "xlsx.grid.add-columns-message") } else { ("xlsx.grid.add-rows-title", "xlsx.grid.add-rows-message") };
         let message = format(message, &[("max", &room.to_string())]);
-        self.ask_number(text(title), message.into(), 1, 1, room, std::rc::Rc::new(move |this: &mut BaseEditor, n, cx| this.grid_add(axis, n, cx)), window, cx);
+        self.ask_count(text(title), message.into(), 1, 1, room, std::rc::Rc::new(move |this: &mut BaseEditor, n, cx| this.grid_add(axis, n, cx)), window, cx);
     }
 
     /// The commands of a paste with the grid made as large as the cells they put need (put first, so that one undo takes both back). The cells and merges beyond the largest
@@ -162,7 +162,7 @@ impl BaseEditor {
             commands.insert(0, Command::Sheet(SheetCommand::SetGrid { sheet: slide, columns: need_columns, rows: need_rows }));
         }
         if trimmed {
-            self.status = Some(format("xlsx.grid.paste-trimmed", &[("columns", &MAX_GRID_COLUMNS.to_string()), ("rows", &MAX_GRID_ROWS.to_string())]).into());
+            self.status = Some(format("xlsx.grid.paste-trimmed", &[("columns", &crate::shell::i18n::plural("count.columns", Some(MAX_GRID_COLUMNS as u64), &[])), ("rows", &crate::shell::i18n::plural("count.rows", Some(MAX_GRID_ROWS as u64), &[]))]).into());
         }
     }
 }
@@ -208,7 +208,7 @@ impl BaseEditor {
         }
         let (title, message) = if axis == Axis::Columns { ("xlsx.grid.add-columns-title", "xlsx.grid.add-columns-message") } else { ("xlsx.grid.add-rows-title", "xlsx.grid.add-rows-message") };
         let message = format(message, &[("max", &room.to_string())]);
-        self.ask_number(text(title), message.into(), 1, 1, room, std::rc::Rc::new(move |this: &mut BaseEditor, n, cx| this.grid_insert_lines(axis, after, n, cx)), window, cx);
+        self.ask_count(text(title), message.into(), 1, 1, room, std::rc::Rc::new(move |this: &mut BaseEditor, n, cx| this.grid_insert_lines(axis, after, n, cx)), window, cx);
     }
 
     pub(crate) fn grid_insert_lines(&mut self, axis: Axis, after: bool, n: u32, cx: &mut Context<Self>) {

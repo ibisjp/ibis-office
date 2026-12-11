@@ -44,16 +44,16 @@ fix.help-panels.start	เริ่มที่
 fix.dedupe-edit.select-all	เลือกทั้งหมด
 fix.validation.clear-all	ล้างทั้งหมด
 fix.pivot.settings	การตั้งค่า
-dedupe.done	พบและลบค่าซ้ำ {gone} ค่าแล้ว ค่าที่ไม่ซ้ำเหลืออยู่ {left} ค่า
+dedupe.done#other	พบและลบค่าซ้ำ {gone} ค่าแล้ว {left}
 dedupe.column-heading	คอลัมน์ {column} ({heading})
 dedupe.column	คอลัมน์ {column}
-text-columns.done	แยก {rows} แถวแล้ว
+text-columns.done#other	แยก {rows} แถวแล้ว
 text-columns.source	เซลล์ที่จะแยก: {cells}
 text-columns.quote	ตัวระบุข้อความ: {quote}
 text-columns.format	รูปแบบข้อมูลคอลัมน์: {format}
-goto-special.done	เลือกเซลล์ {count} เซลล์แล้ว
+goto-special.done#other	เลือกเซลล์ {count} เซลล์แล้ว
 edit.refused	ไม่สามารถดำเนินการได้ ({error})
-flash-fill.done	Flash Fill: เติมเซลล์ {count} เซลล์แล้ว
+flash-fill.done#other	Flash Fill: เติมเซลล์ {count} เซลล์แล้ว
 fix.misc.flash-fill-couldn-t-recognize	Flash Fill จดจำรูปแบบไม่ได้ พิมพ์ตัวอย่างในคอลัมน์แล้วลองอีกครั้ง
 fix.validation.any-value	ค่าใดก็ได้
 fix.validation.whole-number	จำนวนเต็ม
@@ -548,7 +548,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	โฟลเดอร์นี้มีไฟล์ {count} ไฟล์ที่ไม่ใช่ส่วนหนึ่งของ ibisOffice การอัปเดตจะไม่ลบไฟล์เหล่านี้ เพื่อความปลอดภัย แนะนำให้ย้ายไปยังโฟลเดอร์อื่น
+fix.update.user-files#other	โฟลเดอร์นี้มีไฟล์ {count} ไฟล์ที่ไม่ใช่ส่วนหนึ่งของ ibisOffice การอัปเดตจะไม่ลบไฟล์เหล่านี้ เพื่อความปลอดภัย แนะนำให้ย้ายไปยังโฟลเดอร์อื่น
 fix.update.manual	มีเวอร์ชัน {version} พร้อมใช้งาน
 fix.update.flatpak.detail	จากหน้าดาวน์โหลด ดาวน์โหลดไฟล์ .flatpak สำหรับระบบของคุณ (x86_64 หรือ aarch64) แล้วติดตั้งใหม่ด้วยคำสั่งนี้: {command}
 fix.update.source.detail	อัปเดตซอร์สแล้วคอมไพล์ใหม่ หน้าดาวน์โหลด: {url}
@@ -575,7 +575,7 @@ docx.form-fill.export-csv	เขียนเป็น CSV
 docx.form-fill.export-json	เขียนเป็น JSON
 docx.form-fill.exported	เขียนแล้ว
 docx.form-fill.load-csv	อ่าน CSV
-docx.form-fill.csv-loaded	อ่านแถว {count} แถวจาก CSV แถวแรกจะเติมลงในฟอร์ม
+docx.form-fill.csv-loaded#other	อ่านแถว {count} แถวจาก CSV แถวแรกจะเติมลงในฟอร์ม
 docx.form-fill.csv-empty	ไฟล์ CSV ไม่มีแถว
 docx.form-fill.csv-native-only	ยังไม่รองรับการอ่าน CSV ในเบราว์เซอร์
 docx.form-fill.prev	แถวก่อนหน้า
@@ -584,11 +584,11 @@ docx.form-fill.write-documents	เขียนเอกสารที่กร�
 docx.form-fill.write-needs-file	บันทึกฟอร์มก่อน ไฟล์ของฟอร์มเป็นเทมเพลตของเอกสาร
 docx.form-fill.write-needs-csv	อ่าน CSV ก่อน แต่ละแถวจะสร้างเอกสารหนึ่งฉบับ
 docx.form-fill.write-definition	เลือกนิยามฟอร์ม (JSON หรือ YAML)
-docx.form-fill.write-done	เขียนเอกสาร {count} ฉบับ (record-1.docx ...) ลงในโฟลเดอร์แล้ว
+docx.form-fill.write-done#other	เขียนเอกสาร {count} ฉบับ (record-1.docx ...) ลงในโฟลเดอร์แล้ว
 docx.form-fill.load-definition	อ่านนิยามฟอร์ม
 docx.form-fill.make-definition	สร้างนิยามฟอร์ม (ทุกฟิลด์เป็นข้อความ)
-docx.form-fill.definition-loaded	อ่านนิยามของฟิลด์ {count} ฟิลด์ (type, maxChars, format)
-docx.form-fill.too-long	{chars} อักขระ ขีดจำกัดคือ {max}
+docx.form-fill.definition-loaded#other	อ่านนิยามของฟิลด์ {count} ฟิลด์ (type, maxChars, format)
+docx.form-fill.too-long#other	{chars} อักขระ ขีดจำกัดคือ {max}
 docx.form-fill.not-number	ป้อนตัวเลข (ตัวเลขและจุดทศนิยม ไม่มีจุลภาคหรือหน่วย)
 docx.form-fill.export-refused	ยังไม่ได้เขียน: แก้ไขฟิลด์เหล่านี้ก่อน: {fields}
 fix.update.log-none	ยังไม่มีบันทึกการอัปเดต

@@ -458,8 +458,8 @@ docx.context-menu.delete-column	删除列
 docx.paragraph-panel.align-indent	对齐和缩进
 docx.cell-structure.merging-splitting-cells-can-t	无法在此文档中保存单元格的合并或拆分：{error}
 docx.find.i-n	第 {i} 项，共 {n} 项
-docx.find.n-results	{n} 个结果
-docx.mod.n-characters	{n} 个字符
+docx.find.n-results#other	{n} 个结果
+docx.mod.n-characters#other	{n} 个字符
 docx.style-panel.modify-style-name	修改样式：{name}
 docx.help-panels.heading-n	标题 {n}
 docx.toolbar.toc-n	目录 {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	拼音指南…
 docx.ruby-panel.phonetic-guide	拼音指南
 docx.ruby-panel.ruby-text	注音文字
 docx.ruby-panel.remove-ruby	删除注音
+docx.ruby-panel.unify	将偏移量、字号等统一应用于整个文档
+docx.ruby-panel.offset	偏移量
+docx.ruby-panel.font	字体
+docx.ruby-panel.size	字号
+docx.ruby-panel.alignment	对齐方式
+docx.ruby-panel.align-center	居中
+docx.ruby-panel.align-distribute-1	分散对齐 1
+docx.ruby-panel.align-distribute-2	分散对齐 2
+docx.ruby-panel.align-left	左对齐
+docx.ruby-panel.align-right	右对齐
+docx.ruby-panel.align-right-vertical	右侧
+docx.ruby-panel.split	拆分
+docx.ruby-panel.join	组合
 docx.ruby-panel.select-text-add-phonetic-guide	请选择要添加拼音指南的文字
 xlsx.table-to-range	转换为区域
 xlsx.conditional-menu	条件格式
@@ -676,13 +689,6 @@ docx.picture.saturation.50	饱和度 50%
 docx.picture.saturation.100	饱和度 100%（正常）
 docx.picture.saturation.200	饱和度 200%
 docx.picture.saturation.300	饱和度 300%
-docx.picture.transparency	图片透明度
-docx.picture.transparency.0	透明度 0%（不透明）
-docx.picture.transparency.15	透明度 15%
-docx.picture.transparency.30	透明度 30%
-docx.picture.transparency.50	透明度 50%
-docx.picture.transparency.65	透明度 65%
-docx.picture.transparency.80	透明度 80%
 docx.picture.soft-edge	柔化边缘
 docx.picture.soft-edge.none	无
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	没有收件人列表
 docx.merge-panel.there-no-document	没有文档
 docx.merge-panel.mail-merge	邮件合并
 docx.mail-merge	邮件合并…
-merge.done	已保存 {n} 位收件人的结果
+merge.done#other	已保存 {n} 位收件人的结果
 docx.picture-panel.picture-corrections	图片校正
 docx.picture-panel.brightness-10-percent	亮度 −10%
 docx.picture-panel.brightness-plus-10-percent	亮度 +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	已移至{item_name} {idx}
 _docx.moved-to-bookmark-name	已移至书签“{name}”
 _docx.picture-n	图片 {n}
 _docx.heading-level	标题 {level}
-_docx.table-rows-rows-columns-columns	表格（{rows} 行 × {columns} 列）
+_docx.table-rows-rows-columns-columns	表格（{rows} × {columns}）
 _docx.author-text	{author}：{text}
 _docx.merged-result-n	合并结果 {n}
 _docx.style-st	样式：{st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	项目 2
 _docx.form-item-3	项目 3
 _docx.heading-level-skipped-from-prev-to-curr-title	标题级别从 {prev} 跳到了 {curr}（{title}）
 _docx.unclear-link-text-text-use-descriptive-text-that	链接文字不明确（“{text}”）。请使用能说明链接去向的描述性文字。
-_docx.check-results-errors-errors-warnings-warnings-no	检查结果：{errors} 个错误，{warnings} 个警告，{notices} 个提示
+_docx.check-results-errors-errors-warnings-warnings-no	检查结果：{errors}，{warnings}，{notices}
 _docx.index-heading-symbols	符号
 _docx.no-index-entries-found	未找到索引项。
 _docx.hyphen	连字符
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	修订已锁定，无法�
 _docx.enter-a-field-code	请输入域代码。
 _docx.caption-text	题注文字
 _docx.caption-text-2	题注文字
-_docx.count-results	{count} 个结果
+_docx.count-results#other	{count} 个结果
 _docx.in-line-with-text	嵌入型
 _docx.tab-stop-position-pt	制表位位置
 _docx.distribute-horizontally	横向分布
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	当前收件人
 docx.merge-panel.range-from-to	从 - 到
 docx.merge-panel.print-from	从
 docx.merge-panel.print-to	到
-docx.merge.printed-count	已打印 {n} 份合并文档
-docx.merge.exported-pdf-count	已将 {n} 份合并文档导出为 PDF
+docx.merge.printed-count#other	已打印 {n} 份合并文档
+docx.merge.exported-pdf-count#other	已将 {n} 份合并文档导出为 PDF
 docx.merge.print-failed	打印合并文档失败：{error}
 docx.merge.pdf-failed	导出合并的 PDF 失败：{error}
 docx.merge.printing	正在处理合并文档…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	打印 (220 ppi)
 docx.compress.web-150-ppi	网页（150 ppi）
 docx.compress.email-96-ppi	电子邮件 (96 ppi)
 docx.compress.no-smaller	没有可缩小的图片
-docx.compress.compressed-n	已压缩 {n} 张图片（{before} KB → {after} KB）
+docx.compress.compressed-n#other	已压缩 {n} 张图片（{before} KB → {after} KB）
 docx.options.image-quality	图像大小和质量…
 docx.options.image-quality.heading	图像大小和质量
 docx.options.image.do-not-compress	不压缩文件中的图像
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	检查错误
 docx.merge-panel.error-check.no-recipients	未加载收件人列表。
 docx.merge-panel.error-check.no-fields	文档中未找到合并域。
 docx.merge-panel.error-check.missing-fields	收件人列表中未找到以下域：{fields}
-docx.merge-panel.error-check.empty-records	发现 {count} 条空记录。
-docx.merge-panel.error-check.passed	未发现邮件合并错误（{count} 条记录，{field_count} 个域）。
+docx.merge-panel.error-check.empty-records#other	发现 {count} 条空记录。
+docx.merge-panel.error-check.passed	未发现邮件合并错误（{count}，{field_count}）。
 docx.picture.artistic-effects	艺术效果
 docx.picture.artistic-effects.applied	已应用艺术效果。
 docx.picture.artistic-effects.none	无
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	插入引文
 docx.reference.bibliography	参考书目
 docx.reference.bibliography.update	更新参考书目
 docx.reference.citation.inserted	已插入引文“{tag}”。
-docx.reference.bibliography.inserted	已插入参考书目（{count} 项）。
-docx.reference.bibliography.updated	已更新参考书目（{count} 项）。
+docx.reference.bibliography.inserted#other	已插入参考书目（{count} 项）。
+docx.reference.bibliography.updated#other	已更新参考书目（{count} 项）。
 docx.reference.bibliography.heading	参考书目
 docx.reference.bibliography.no-citations	当前文档中没有源。
 docx.reference.citation.default-tag	源
@@ -1796,9 +1802,9 @@ _docx.company-value	公司：{value}
 _docx.last-modified-by-value	最后修改者：{value}
 _docx.custom-properties-count	自定义属性 ({count})
 _docx.found-details	发现：{details}
-_docx.count-comments-found	发现 {count} 条批注
-_docx.count-revisions-found	发现 {count} 处修订
-_docx.count-headers-footers-found	发现 {count} 个页眉和页脚
+_docx.count-comments-found#other	发现 {count} 条批注
+_docx.count-revisions-found#other	发现 {count} 处修订
+_docx.count-headers-footers-found#other	发现 {count} 个页眉和页脚
 _docx.count-hidden-text-found	发现 {count} 段隐藏文字
 _docx.items	项
 _docx.para-item	段落 {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	每张 8 页
 docx.print-panel.nup.16	每张 16 页
 docx.print-panel.page-border	绘制页面边框
 docx.print-panel.section.options	打印选项
-docx.print-panel.summary	{pages} / {total} 页（{copies} 份）
+docx.print-panel.summary#other	{pages} / {total} 页（{copies}）
 docx.print-panel.print	打印
 docx.print-panel.no-pages-selected	未选择要打印的页。
 docx.print-panel.invalid-range-token	页面指定无效：“{token}”
 docx.print-panel.section-not-found	未找到指定的节：“{section}”
 docx.print-panel.page-in-section-not-found	在第 {section} 节中未找到第 {page} 页
-docx.print-panel.page-out-of-range	指定的第 {page} 页超出范围（共 {total} 页）
+docx.print-panel.page-out-of-range#other	指定的第 {page} 页超出范围（共 {total} 页）
 docx.reference.source-manager	源管理器…
 docx.source-manager.title	源管理器
 docx.source-manager.master-list	主列表
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	切片
 docx.design.themes.customize	编辑主题颜色和字体…
 docx.design.themes.applied	已应用“{name}”主题
 docx.design.theme-colors	颜色
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	灰度
-docx.design.theme-colors.blue_warm	暖蓝色
-docx.design.theme-colors.blue	蓝色
-docx.design.theme-colors.blue_green	蓝绿色
-docx.design.theme-colors.green	绿色
-docx.design.theme-colors.orange	橙色
-docx.design.theme-colors.red_orange	橙红色
-docx.design.theme-colors.violet	紫罗兰色
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	自定义颜色…
 docx.design.theme-colors.applied	已应用“{name}”主题颜色
 docx.design.theme-colors.custom-applied	已应用自定义主题颜色和字体
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	擦除所有墨迹
 docx.ink.status.drawn	已添加墨迹笔画
 docx.ink.status.converted-shape	已将墨迹转换为形状
 docx.ink.status.erased	已擦除墨迹
-docx.ink.status.selected-count	已选择 {count} 条墨迹笔画
+docx.ink.status.selected-count#other	已选择 {count} 条墨迹笔画
 docx.ink.status.gesture-delete	手势：通过删除线删除了文字
 docx.ink.status.gesture-select	手势：通过画圈选择了文字
 docx.ink.status.gesture-highlight	手势：突出显示了文字
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	已将“{tag}”保存到当前文档。
 docx.source-manager.citation-inserted	已插入引文“{tag}”。
 docx.list-style.default-name	自定义列表
 docx.print-panel.range.no-selection	无选定内容
-docx.print-panel.pages-of-total	共 {total} 页
+docx.print-panel.pages-of-total#other	共 {total} 页
 docx.template.parse-error	解析错误：{error}
 docx.template.no-word-data	模板中没有 Word 文档数据。
 docx.template.no-document	没有打开的文档。
@@ -2211,7 +2204,7 @@ merge.flow.formats	格式：XLSX、CSV、TSV、XLS、XLSM
 merge.flow.equation	收件人列表 + 此文档 → 个性化信函
 merge.flow.edit-recipients	编辑收件人…
 merge.flow.count	已选 {n} / 共 {total}
-merge.flow.target-count	已选择 {n} 位收件人
+merge.flow.target-count#other	已选择 {n} 位收件人
 merge.flow.new-list	创建收件人列表…
 merge.flow.name	姓名
 merge.flow.company	公司
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	要匹配的值
 merge.review.fields-list	要插入的合并域
 merge.review.row-number	收件人 {n}
 merge.review.no-issues	未发现合并域问题。
-merge.review.issue-count	{n} 项需要检查
+merge.review.issue-count#other	{n} 项需要检查
 merge.review.empty-field	{name}：{field} 为空
 merge.review.missing-field	收件人列表中缺少域“{field}”
 merge.review.more-issues	仍有更多空域。请检查收件人列表。
 merge.review.continue-empty	带空域输出
 merge.review.fix-missing	请选择一项以检查文档，并更正域或收件人列表。
-merge.review.actual-output	本次输出：{n} 位收件人
+merge.review.actual-output#other	本次输出：{n} 位收件人
 merge.review.more-recipients	另有 {n} 位
 merge.review.invalid-range	请在所选收件人列表范围内输入有效的起止位置。
 merge.review.output-range	要输出的收件人（目标列表中的位置）
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	可选连字符
 docx.view.marks.anchors	对象锚点
 docx.page-setup.tab-other	版式
 docx.page-setup.columns	栏数
-docx.page-setup.columns-unit	栏
+docx.page-setup.columns-n#other	{n} 栏
+docx.page-setup.chars-unit#other	字符
+docx.page-setup.lines-unit#other	行
 docx.page-setup.grid-spec	网格
 docx.page-setup.grid-default	无网格
 docx.page-setup.grid-lines	只指定行网格
@@ -2408,10 +2403,28 @@ docx.style-panel.theme-body-latin	+正文
 docx.style-panel.theme-heading-latin	+标题
 docx.style-panel.theme-body-east-asian	+正文（中文）
 docx.style-panel.theme-heading-east-asian	+标题（中文）
-docx.odt-unkept.headers	页眉和页脚
-docx.odt-unkept.notes	脚注和尾注
-docx.odt-unkept.comments	批注
 docx.odt-unkept.shapes	形状和文本框
-docx.odt-unkept.layout	页面设置、段落缩进和间距、编号、表格边框和宽度
-docx.odt-unkept.controls	表单和内容控件（复选框、下拉列表等；它们显示的内容保留为文本）
-docx.odt-unkept.table-styles	表格样式（标题行和镶边的格式；表格外观保持不变）
+docx.odt-unkept.row-lines	表格行内绘制的线条（来自一太郎文档）
+docx.odt-unkept.format-changes	段落、表格和页面格式的修订
+docx.print.comment-balloon	批注 [{mark}]:
+docx.show-borders-and-shading	边框和底纹…
+docx.borders-shading.title	边框和底纹
+docx.borders-shading.setting	设置
+docx.borders-shading.box	方框
+docx.borders-shading.all	全部
+docx.borders-shading.grid	网格
+docx.borders-shading.custom	自定义
+docx.borders-shading.edges	边框
+docx.borders-shading.inside-horizontal	内部横框线
+docx.borders-shading.inside-vertical	内部竖框线
+docx.borders-shading.style	样式
+docx.borders-shading.width	宽度
+docx.borders-shading.color	颜色
+docx.borders-shading.shading	填充
+docx.borders-shading.no-color	无颜色
+docx.borders-shading.apply-to	应用于
+docx.borders-shading.cell	单元格
+docx.borders-shading.table	表格
+docx.borders-shading.paragraph	段落
+docx.ruby-panel.help-mouse	在预览中选择基准文字后，右键单击即可合并。显示红色竖线时，右键单击即可拆分。
+docx.ruby-panel.help-touch	在预览中选择基准文字后，长按即可合并。显示红色竖线时，长按即可拆分。

@@ -43,7 +43,26 @@ pub(crate) fn start(cx: &mut App) {
                 use futures::StreamExt;
                 let mut host = LiveHost::new(ibis_mcp::VERSION, exporter);
                 while let Some(call) = receiver.next().await {
-                    let result = cx.update(|cx| host.call(&mut AppWindows(cx), call.policy, &call.name, &call.args));
+                    // A copy of a window's document is written on another thread, the window showing the box of a save (K0200 D10); any other call is made in one update.
+                    let result = match crate::live_windows::SavingWindow::of_call(&call.name, &call.args) {
+                        Some((id, target)) => match cx.update(|cx| ibis_office_shell::live_access::begin_save(cx, &id, &target)) {
+                            Ok(save) => {
+                                let progress = save.progress.clone();
+                                let mut docs = crate::live_windows::SavingWindow::new(&id, save);
+                                let Call { policy, name, args, reply } = call;
+                                let (back, result) = cx.background_executor().spawn(async move {
+                                    let result = progress.run(|| host.call(&mut docs, policy, &name, &args));
+                                    (host, result)
+                                }).await;
+                                host = back;
+                                cx.update(|cx| ibis_office_shell::live_access::end_save(cx, &id));
+                                reply.send(result).ok();
+                                continue;
+                            }
+                            Err((code, message)) => Err(ToolError::new(code, message)),
+                        },
+                        None => cx.update(|cx| host.call(&mut AppWindows(cx), call.policy, &call.name, &call.args)),
+                    };
                     call.reply.send(result).ok();
                 }
             })

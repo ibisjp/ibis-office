@@ -57,7 +57,7 @@ fn ruby_read() {
     let opened = ibis_formats::open(data.clone()).unwrap();
     let p = last(opened.presentation.flow.as_deref().unwrap());
     assert_eq!(p.runs.len(), 1, "{:?}", p.runs);
-    assert_eq!(p.runs[0].kind, ibis_doc_model::FlowRunKind::Ruby { base: "漢字".into(), text: "かんじ".into(), size: 500, raise: 1300, align: ibis_doc_model::RubyAlign::DistributeSpace });
+    assert_eq!(p.runs[0].kind, ibis_doc_model::FlowRunKind::Ruby { base: "漢字".into(), text: "かんじ".into(), size: 500, raise: 1300, align: ibis_doc_model::RubyAlign::DistributeSpace, font: None });
     assert_eq!(p.runs[0].style.size, 1400);
     assert_eq!(opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap(), data, "saved unchanged");
 }

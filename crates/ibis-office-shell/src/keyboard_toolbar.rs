@@ -24,9 +24,13 @@ use crate::format::with_format;
 use crate::palette::rgb;
 
 /// The toolbar's height: the smallest size a finger presses (iOS 44 pt, Android 48 dp).
-pub const KEYBOARD_TOOLBAR_HEIGHT: f32 = ibis_office_base::touch_mode::min_target();
+pub fn keyboard_toolbar_height() -> f32 {
+    ibis_office_base::touch_mode::min_target()
+}
 /// The width of a button (it is as high as the bar).
-const BUTTON_WIDTH: f32 = KEYBOARD_TOOLBAR_HEIGHT;
+fn button_width() -> f32 {
+    keyboard_toolbar_height()
+}
 const BUTTON_GAP: f32 = 4.0;
 /// The keyboard's own colour as the toolbar shows it: light grey with the light appearance, dark grey with the dark one (the theme's
 /// two colours: `palette::rgb` turns the light one into the dark).
@@ -382,8 +386,8 @@ impl BaseEditor {
                 let button = *button;
                 observe(Button::new(id.clone()), id)
                     .ghost()
-                    .w(px(BUTTON_WIDTH))
-                    .h(px(KEYBOARD_TOOLBAR_HEIGHT))
+                    .w(px(button_width()))
+                    .h(px(keyboard_toolbar_height()))
                     .flex_shrink_0()
                     .rounded(px(6.))
                     .disabled(!enabled)
@@ -402,8 +406,8 @@ impl BaseEditor {
                 .child(
                     observe(Button::new(id.clone()), id)
                         .ghost()
-                        .w(px(BUTTON_WIDTH))
-                        .h(px(KEYBOARD_TOOLBAR_HEIGHT))
+                        .w(px(button_width()))
+                        .h(px(keyboard_toolbar_height()))
                         .rounded(px(6.))
                         .tooltip(text(HIDE_LABEL))
                         // The same picture as the formula bar's ▼ at its right end (a chevron pointing down).
@@ -414,7 +418,7 @@ impl BaseEditor {
         h_flex()
             .id("keyboard-toolbar")
             .w_full()
-            .h(px(KEYBOARD_TOOLBAR_HEIGHT))
+            .h(px(keyboard_toolbar_height()))
             .flex_none()
             .items_center()
             .bg(rgb(BAR_BG))

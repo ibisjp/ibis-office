@@ -371,15 +371,9 @@ impl BaseEditor {
     }
 
     pub fn close_cmyk_profile_chooser(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if let Some(state) = self.chooser_state() {
-            self.sidebar_open = state.borrow().sidebar;
-        }
+        let keep_sidebar = self.chooser_state().is_some_and(|state| state.borrow().sidebar);
         self.document_memory.set(DIALOG_KEY, None::<Rc<std::cell::RefCell<ChooserState>>>);
-        if !self.close_child_dialog() {
-            self.dialog = Default::default();
-        }
-        self.focus_handle.focus(w, cx);
-        cx.notify();
+        self.finish_child_or_dialog_close(keep_sidebar, w, cx);
     }
 
     /// ファイルを選ぶ…: an ICC file is chosen with the file dialog (the browser version cannot open it yet).

@@ -225,12 +225,11 @@ impl BaseEditor {
     }
 
     /// 互換性チェックパネルを閉じる
-    pub(crate) fn close_doc_compatibility_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_doc_compatibility_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.compatibility_panel = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 互換性を再チェック

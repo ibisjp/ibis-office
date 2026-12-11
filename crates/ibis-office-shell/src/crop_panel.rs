@@ -87,8 +87,7 @@ impl BaseEditor {
 
     pub fn close_crop_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.uses_shape_edit() { self.shape_edit.crop_panel = None; }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 単位: the fields' values written in `unit` (what is typed is kept as the same lengths; a field that is not a number stays).

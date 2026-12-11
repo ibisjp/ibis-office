@@ -688,11 +688,11 @@ impl BaseEditor {
             }
             ShapeKind::Auto(auto) => {
                 let fill_color = match &auto.fill {
-                    Fill::Solid(color) => [color.rgb.r(), color.rgb.g(), color.rgb.b(), color.alpha],
+                    Fill::Solid(color) => [color.rgb.r(), color.rgb.g(), color.rgb.b(), color.alpha.u8()],
                     _ => [68, 114, 196, 255], // Default blue
                 };
                 let stroke_color = match &auto.stroke {
-                    Some(s) => [s.color.rgb.r(), s.color.rgb.g(), s.color.rgb.b(), s.color.alpha],
+                    Some(s) => [s.color.rgb.r(), s.color.rgb.g(), s.color.rgb.b(), s.color.alpha.u8()],
                     None => [47, 84, 150, 255],
                 };
                 let mut buf = ImageBuffer::new(w_px, h_px, [0, 0, 0, 0]); // Transparent background
@@ -715,7 +715,7 @@ impl BaseEditor {
                 Some(buf.to_png())
             }
             ShapeKind::Line(stroke) => {
-                let stroke_color = [stroke.color.rgb.r(), stroke.color.rgb.g(), stroke.color.rgb.b(), stroke.color.alpha];
+                let stroke_color = [stroke.color.rgb.r(), stroke.color.rgb.g(), stroke.color.rgb.b(), stroke.color.alpha.u8()];
                 let mut buf = ImageBuffer::new(w_px, h_px, [0, 0, 0, 0]);
                 buf.draw_hline(0, h_px / 2, w_px, stroke_color, 2, stroke.dashed);
                 Some(buf.to_png())

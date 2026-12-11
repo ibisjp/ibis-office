@@ -18,6 +18,8 @@ pub(crate) const SIDEBARS: &[SidebarDef] = &[
     sidebar_def!("sidebar.text-box", "sidebar.text-box", Right, G::Object, Pane, panels: &["text_box_panel"], cmd: Some("docx.textbox.edit"), open: None, start: false, available: shape, key: None, toolbar: None),
     sidebar_def!("sidebar.chart", "sidebar.chart", Right, G::Object, Pane, panels: &["doc_chart_panel"], cmd: None, open: None, start: false, available: chart, key: None, toolbar: None),
     sidebar_def!("sidebar.tabs", "sidebar.tabs", Right, G::Object, Pane, panels: &["tab_panel", "tab_row_child_panel", "tab_child_panel"], cmd: Some("docx.tabs"), open: None, start: false, available: always, key: None, toolbar: None),
+    // 線種と網かけ (K0151): the table design menu's first line, the right-click menu of a table's first and the borders lists' last open it.
+    sidebar_def!("sidebar.borders-shading", "sidebar.borders-shading", Right, G::Object, Pane, panels: &["borders_shading_panel"], cmd: Some("docx.show-borders-and-shading"), open: None, start: true, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.master-doc", "sidebar.master-doc", Right, G::Object, Pane, panels: &["master_doc_panel"], cmd: None, open: None, start: false, available: outline, key: None, toolbar: None),
     // Right pane: the document.
     sidebar_def!("sidebar.comments", "sidebar.comments", Right, G::Document, Pane, panels: &["comments_panel"], cmd: None, open: Some(open_comments), start: false, available: always, key: None, toolbar: Some("show-comments")),

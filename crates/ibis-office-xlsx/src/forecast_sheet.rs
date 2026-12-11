@@ -382,7 +382,7 @@ impl BaseEditor {
             None => None,
         };
         self.wb_mut().panels.forecast = None;
-        cx.notify();
+        self.close_dialog(window, cx);
         Ok(message.unwrap_or_else(|| format("xlsx.forecast.message.done", &[("name", &name)])))
     }
 
@@ -439,9 +439,9 @@ impl BaseEditor {
             .child(mark("values", super::range_field::local_range_field(&p.values,"forecast_sheet-p-values",false,cx).into_any_element()));
         // The sheet is made by its 作成 button, not on Enter: the ▲▼ only change the boxes. 開始・終了 are timeline values (dates or
         // numbers) and have none.
-        body = body.child(caption("xlsx.forecast.field.start")).child(mark("start", crate::shell::chrome::text_field(&p.start).full_width().into_any_element()));
-        body = body.child(caption("xlsx.forecast.field.end")).child(mark("end", crate::shell::chrome::text_field(&p.end).full_width().into_any_element()));
-        body = body.child(caption("xlsx.forecast.field.confidence")).child(mark("confidence", crate::shell::chrome::text_field(&p.confidence).unit("%",px(20.)).spinner("forecast-confidence-spin", crate::shell::chrome::SpinnerSpec::new(1.0, 4).range(1.0, 99.0), cx, |_, _, _, _| {}).into_any_element()));
+        body = body.child(crate::shell::chrome::control_row(text("xlsx.forecast.field.start"), mark("start", crate::shell::chrome::text_field(&p.start).full_width().into_any_element())));
+        body = body.child(crate::shell::chrome::control_row(text("xlsx.forecast.field.end"), mark("end", crate::shell::chrome::text_field(&p.end).full_width().into_any_element())));
+        body = body.child(crate::shell::chrome::control_row(text("xlsx.forecast.field.confidence"), mark("confidence", crate::shell::chrome::text_field(&p.confidence).unit("%",px(20.)).spinner("forecast-confidence-spin", crate::shell::chrome::SpinnerSpec::new(1.0, 4).range(1.0, 99.0), cx, |_, _, _, _| {}).into_any_element())));
 
         // 季節性
         body = body.child(crate::shell::chrome::segment_control_row(text("xlsx.forecast.field.seasonality"), [
@@ -449,7 +449,8 @@ impl BaseEditor {
             toggle("seasonality-manual", p.seasonality_manual, "xlsx.forecast.seasonality-manual", Rc::new(|p| p.seasonality_manual = true)),
         ]));
         if p.seasonality_manual {
-            body = body.child(mark("seasonality", crate::shell::chrome::text_field(&p.seasonality).full_width().spinner("forecast-seasonality-spin", crate::shell::chrome::SpinnerSpec::new(1.0, 4).min(0.0).integer_only(), cx, |_, _, _, _| {}).into_any_element()));
+            // The segment above is its label (手動): a row with no label of its own.
+            body = body.child(crate::shell::chrome::control_row(SharedString::default(), mark("seasonality", crate::shell::chrome::text_field(&p.seasonality).full_width().spinner("forecast-seasonality-spin", crate::shell::chrome::SpinnerSpec::new(1.0, 4).min(0.0).integer_only(), cx, |_, _, _, _| {}).into_any_element())));
         }
 
         // 欠損ポイントの補完

@@ -11,6 +11,10 @@ encoding_rs = "0.8"
 regex = "1.13"
 fancy-regex = "0.17"
 
+# The readings of Japanese text from the system's IME (`text_order::japanese_reading`, IFELanguage: GitHub issue #380, D16).
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61.3", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Input_Ime"] }
+
 [[bin]]
 name = "ibis-numfmt-check"
 path = "src/bin/numfmt_check.rs"

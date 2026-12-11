@@ -705,7 +705,7 @@ impl BaseEditor {
         self.end_text_edit(window, cx);
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_pptx.poster-image").to_string().into()) });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("_pptx.poster-image").to_string().into()), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };

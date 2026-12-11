@@ -35,7 +35,7 @@ fn words(name: &str) -> Vec<(String, f32)> {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     let out = crate::test_support::pdftotext().args(["-f", "1", "-l", "1", "-bbox"]).arg(out_dir.join("slide.pdf")).arg("-").output().expect("pdftotext (poppler) is needed");

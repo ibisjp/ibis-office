@@ -75,6 +75,9 @@ pub enum Item {
     /// One character on the baseline `y` from `x`, its glyph `xscale` times
     /// as wide (`w:w`, `w:fitText`).
     Scaled { x: f32, y: f32, text: SharedString, font: Font, size: f32, color: Hsla, xscale: f32 },
+    /// A glyph of a formula's maths font by its number, its origin on the baseline `y` at `x` (a grown accent: #398). `family` and `count` name
+    /// the face (`math_view::Piece::Glyph`); where the face of that family is another, `fallback` is drawn in `font`.
+    Glyph { x: f32, y: f32, glyph: u16, family: SharedString, count: u16, fallback: SharedString, font: Font, size: f32, color: Hsla },
     Rect { x: f32, y: f32, w: f32, h: f32, color: Hsla },
     /// A picture of an art page border, `image_w` × `image_h` from (`x`,
     /// `y`), cut to the `w` × `h` there; `tint` recolours a grey one.
@@ -97,7 +100,12 @@ pub enum Item {
     ///
     /// `pad` is the paragraph's space before (on its first line) and after (on its last line) that the line's box takes in Word's PDF (where the links are): the line's
     /// box is from `y - pad.0` to `y + h + pad.1`.
-    Line { para: u32, x: f32, y: f32, h: f32, stops: Arc<[(usize, f32)]>, vertical: bool, list_tab: Option<(f32, f32)>, base: f32, avail: f32, pad: (f32, f32), largest: f32 },
+    /// `word_below`: on a printed page, where Word puts the baseline of a line of a multiple (or single) spacing off a grid: the part of the line below the baseline as Word
+    /// reckons it in whole pixels (`word_pixel_below`), and whether the line's bottom is its unrounded bottom rounded (a single line) rather than its rounded top and rounded
+    /// height (a multiple): the baseline is that bottom less the part (`snap_baselines_to_pixels`); `None` elsewhere.
+    /// `boxes`: on a line laid out in another order than the text's (K0129, `unit_bidi`), each character's position and its left and right edge from the line's start, for the
+    /// selection's boxes (its stops then go back and forth); `None` on a line in the text's order.
+    Line { para: u32, x: f32, y: f32, h: f32, stops: Arc<[(usize, f32)]>, vertical: bool, list_tab: Option<(f32, f32)>, base: f32, avail: f32, pad: (f32, f32), largest: f32, boxes: Option<Arc<[(usize, f32, f32)]>>, word_below: Option<(f32, bool)> },
     /// A two-color shading pattern across `(x, y, w, h)`, expanded into
     /// absolute page coordinates before rendering.
     Shading { pattern: ShadingPattern, color: Hsla, x: f32, y: f32, w: f32, h: f32 },
@@ -107,6 +115,9 @@ pub enum Item {
     /// (the row's height; a cell merged down has one of these in each row it covers). Where the borders between cells are, for
     /// dragging a border (#355). `bare`: the sides with no border of its own (bits 0 top, 1 right, 2 bottom, 3 left), where the screen shows a grid line.
     Cell { table: u32, row: u32, col: u32, span: u32, x: f32, y: f32, w: f32, h: f32, down: bool, bare: u8 },
+    /// A box with rounded corners (`radius`), filled with `fill` and outlined `line_w` wide in `line`: a comment's balloon in the markup pane of a printed page
+    /// (#400, `Layouter::add_markup_balloons`), drawn in the order of the items (over the pane, under its text).
+    RoundBox { x: f32, y: f32, w: f32, h: f32, radius: f32, fill: Hsla, line: Hsla, line_w: f32 },
 }
 
 #[derive(Clone, Debug, Default)]
@@ -128,15 +139,46 @@ pub struct Page {
     pub(crate) carry_in: Vec<(u32, usize)>,
     /// When the notes on the page are more than it holds: how many of their pieces (carried ones first) it takes, the rest go on to the next page.
     pub(crate) split_take: Option<usize>,
-    /// The body's area on the paper (points): left, top, right, bottom. The text boundaries and the header and footer
-    /// lines of the editing view are drawn at its edges.
+    /// The body's area on the paper inside its margins (points): left, top, right, bottom, whatever the columns. The text
+    /// boundaries, the header and footer lines of the editing view and the rulers' margins are drawn at its edges.
     pub(crate) text_area: [f32; 4],
+    /// The columns of an across page (段組み): each one's left and right edges (points), in order across the page. Empty on a
+    /// page of down text (its columns run down the paper). See [`Page::column_right`].
+    pub(crate) columns: Vec<[f32; 2]>,
+    /// The markup pane beside the page (#400: printed with its comments, `Layouter::add_markup_balloons`): its left and right edges (points, the page's own,
+    /// right of the paper's edge); the page is drawn smaller to take it in (`markup_fit`). `None`: no pane.
+    pub(crate) markup_pane: Option<[f32; 2]>,
+    /// The text of the Word text boxes on the page laid out as the body's blocks (#402, `Layouter::lay_out_text_boxes`), by the shape: its items in points
+    /// from the top left of the shape's text rectangle (the insets and where the text sits in it taken in). Drawn in the shape, over its fill.
+    pub(crate) shape_texts: std::collections::HashMap<ibis_doc_model::ShapeId, Arc<[Item]>>,
+}
+
+impl Page {
+    /// The right edge of the column that `x` (points) is in on this page: the column whose left edge is the nearest at or left of
+    /// `x` (the first column left of them all). A page of one column or of down text: the text area's right edge. What lays out or
+    /// edits a thing in a column (a text box that fits its text, a table's last column dragged) reads this, the marks the margins.
+    pub(crate) fn column_right(&self, x: f32) -> f32 {
+        column_right_of(&self.columns, self.text_area[2], x)
+    }
+}
+
+/// [`Page::column_right`] of a page's `columns` and its text area's right edge `text_right`.
+fn column_right_of(columns: &[[f32; 2]], text_right: f32, x: f32) -> f32 {
+    columns.iter().rev().find(|c| c[0] <= x + 0.01).or(columns.first()).map_or(text_right, |c| c[1])
+}
+
+/// A text body laid out as the body's blocks (#402): a Word text box's content (`TextBody::flow_blocks`) whose lines run across and wrap at its width,
+/// in one column, not warped nor turned. The rest (vertical, turned, in columns, not wrapped) is set by the shape's own text until it moves here too.
+fn flow_blocks_of(body: &ibis_doc_model::TextBody) -> Option<&[Block]> {
+    body.flow_blocks().filter(|_| !body.vertical && body.sideways == 0 && body.rotation == 0 && body.warp.is_none() && body.columns <= 1 && body.wrap)
 }
 
 /// The pages of a document.
 #[derive(Debug, Default)]
 pub struct Pagination {
     pub pages: Vec<Page>,
+    /// How many times the cells of a table were measured (`Layouter::cell_content_widths`) in laying out: a test holds it to the depth of nested tables, not its power of two.
+    pub cell_measures: usize,
 }
 
 pub(crate) fn pt(emu: i64) -> f32 {
@@ -167,7 +209,7 @@ const REVISION_COLOR: ibis_doc_model::Rgb = ibis_doc_model::Rgb(0xC00000);
 pub(crate) const MOVE_REVISION_COLOR: ibis_doc_model::Rgb = ibis_doc_model::Rgb(0x008000);
 
 /// The highlight colour for commented text ranges (Word-compatible pale amber/yellow).
-pub(crate) const COMMENT_HIGHLIGHT_COLOR: ibis_doc_model::Color = ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0xfff2ac), alpha: 180, theme: None };
+pub(crate) const COMMENT_HIGHLIGHT_COLOR: ibis_doc_model::Color = ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0xfff2ac), alpha: ibis_doc_model::Alpha::from_u8(180), theme: None };
 /// The background colour of the comment indicator bubble in the margin.
 #[allow(dead_code)]
 pub(crate) const COMMENT_BUBBLE_BG: ibis_doc_model::Rgb = ibis_doc_model::Rgb(0xfef7e0);
@@ -573,7 +615,8 @@ enum Unit {
     ListTab,
     /// `ee_top` and `ee_bottom`: the room the picture's effects (`wp:effectExtent`) take above and below it, which sits on the baseline with them.
     Picture { media: MediaId, w: f32, h: f32, ee_top: f32, ee_bottom: f32 },
-    Shape { shape: Box<ibis_doc_model::Shape>, w: f32, h: f32 },
+    /// `ee`: for an unturned inline picture, the room its effects take above and below it (`wp:effectExtent`), as `Picture`'s (a turned one's room is its turned box).
+    Shape { shape: Box<ibis_doc_model::Shape>, w: f32, h: f32, ee: (f32, f32) },
     /// A typeset formula (`w`, `h` its width and height, `descent` the part of `h` below its baseline).
     Math { boxed: Arc<crate::render::math_view::MathBox>, w: f32, h: f32, descent: f32, font: Font, color: Hsla, display: bool },
     LineBreak,
@@ -598,6 +641,8 @@ struct LineBox {
     /// The room the line grid adds below the text (half of what it adds: the rest is above): a line whose text fits the page stays on
     /// it though this hangs past the foot (Word's PDFs of a grid line at the page's end, Century 10.5 pt: 2 pt stays, 3 pt goes on).
     grid_below: f32,
+    /// `Item::Line::word_below`.
+    word_below: Option<(f32, bool)>,
     items: Vec<Item>,
     page_break: bool,
     column_break: bool,
@@ -699,6 +744,13 @@ fn is_page_shape(shape: &ibis_doc_model::Shape) -> bool {
     shape.floating.as_ref().is_some_and(|f| f.relative_v != "paragraph" && f.relative_v != "line")
 }
 
+/// The width inside a page's margins across all its columns (what `margin` means horizontally: Word aligns a box placed from the margin
+/// between the page's margins, not its column's edges, `tasks/doc/requests/2026-12-07-381-page-boxes-word.md`).
+fn margins_width(page: &ibis_doc_model::PageSetup) -> f32 {
+    let gutter = if page.gutter_at_top { 0 } else { page.gutter };
+    (pt(page.size.width) - pt(page.left + gutter) - pt(page.right)).max(0.0)
+}
+
 /// The page's measures a floating shape is set from.
 struct FloatGeometry {
     page_w: f32,
@@ -707,8 +759,10 @@ struct FloatGeometry {
     margin_r: f32,
     margin_t: f32,
     margin_b: f32,
-    /// The width of the column the text is in (what `column` and `margin` mean horizontally).
+    /// The width of the column the text is in (what `column` means horizontally).
     content_w: f32,
+    /// The width inside the margins (what `margin` means horizontally: [`margins_width`]).
+    margins_w: f32,
     even: bool,
     /// The geometry is of a `tbRl` section's across page (turned a quarter afterwards): a shape's place is Word's, in the paper (`turned_shape_pos`).
     turned: bool,
@@ -732,6 +786,7 @@ impl FloatGeometry {
             margin_t: self.margin_l,
             margin_b: self.margin_r,
             content_w: (self.page_h - self.margin_b - self.margin_t).max(0.0),
+            margins_w: (self.page_h - self.margin_b - self.margin_t).max(0.0),
             even: self.even,
             turned: true,
         }
@@ -746,6 +801,7 @@ impl FloatGeometry {
             margin_t: pt(page.top),
             margin_b: pt(page.bottom),
             content_w,
+            margins_w: margins_width(page),
             even: page_number % 2 == 0,
             turned: false,
         }
@@ -777,7 +833,8 @@ fn float_x(f: &ibis_doc_model::FloatingAnchor, sw: f32, g: &FloatGeometry, char_
         // A vertical page's column is a column of lines running down: the place counted from `column` is the right margin's edge, where the first line is (Word's PDFs of
         // `tbRl` pages, 1 and 3 columns: a box at -391.45 pt from `column` has its left edge that far left of the page's width less the right margin; GitHub issue #308).
         "column" if g.turned => (g.page_w - g.margin_r, 0.0),
-        _ /* "column" | "margin" */ => (g.margin_l, g.content_w),
+        "margin" => (g.margin_l, g.margins_w),
+        _ /* "column" */ => (g.margin_l, g.content_w),
     };
     // From the anchor character (`char_x`: its distance from the column's left edge in the line it is in, as the text would be set without the shape;
     // Word's PDF of the issue #191 file: an anchor after 19 characters of 10.5 pt has the box at 72 + 199.5 = 271.5, and 60 pt of offset 331.5).
@@ -909,6 +966,8 @@ pub(crate) struct Layouter<'r> {
     doc: &'r FlowDocument,
     /// The numbers and bullets of list items, by paragraph.
     labels: std::collections::HashMap<u32, String>,
+    /// The paragraphs drawn in one box of borders with the one before or after them (`border_joins`), by paragraph.
+    border_joins: std::collections::HashMap<u32, BorderJoin>,
     /// How page numbers are written where laying out is (the section's).
     page_format: std::cell::RefCell<Option<String>>,
     /// The chapter number and its separator in front of the page number of the page whose header and
@@ -925,6 +984,9 @@ pub(crate) struct Layouter<'r> {
     /// The current section's text runs down the page (`tbRl`): its upright characters take a cell of the font size. (Not the document's last section's, `doc.page`:
     /// the bold heading of a horizontal first page took four ems for あとがき, GitHub issue #54, because the last section of that document is vertical.)
     vertical: std::cell::Cell<bool>,
+    /// The cell being laid out runs its text down or up (`CellDirection::vertical`): its lines are laid across and turned, and are as far apart as a vertical
+    /// section's columns (`vertical_pitch_em`).
+    vertical_cell: std::cell::Cell<bool>,
     /// The ascent and descent, in pixels of Word's 600 dpi layout, of the line `baseline_in_line` is about to place (`line_pixels`; None where its typefaces' rounding is not known).
     line_px: std::cell::Cell<Option<(f32, f32)>>,
     /// The width (points) of the line the paragraph being laid out breaks into (`f32::MAX` where it is not known).
@@ -954,6 +1016,8 @@ pub(crate) struct Layouter<'r> {
     contextual: std::collections::HashMap<u32, (bool, bool)>,
     /// The table and cell coordinate (table_id, row_index, grid_col_index) being laid out, for formula evaluation.
     current_cell: std::cell::Cell<Option<(u32, usize, usize)>>,
+    /// How many times a table's cells were measured (`Pagination::cell_measures`).
+    cell_measures: std::cell::Cell<usize>,
     /// The paragraph whose fields are being made into text (a `STYLEREF` in the body looks back from it).
     field_paragraph: std::cell::Cell<Option<u32>>,
     /// Active comment IDs covering run `(para_id, run_index)` in the document.
@@ -1124,9 +1188,36 @@ fn run_border_items(
     out
 }
 
-/// The height of a line with Hangul (ems) and how much of what it adds to a Latin or Japanese line is above the text.
-const HANGUL_LINE: f32 = 1.51;
-const HANGUL_ASCENT_SHARE: f32 = 0.8;
+/// The typeface Word draws a Hangul syllable with when the typeface of the run is not a Korean one (the Korean typefaces of Office, `is_korean_office_typeface`, have it themselves):
+/// Malgun Gothic. Its line is that typeface's (`lead_em`: 1.3 times its Windows height, 1.729 em), not a constant of ours (#297; DNUM's 1.72 em of 10.5 pt text).
+const HANGUL_FALLBACK_TYPEFACE: &str = "Malgun Gothic";
+
+/// The typeface Word draws a Hangul syllable with under typeface `name` that has none. Word 365 for Mac: Malgun Gothic always (Arial and ＭＳ 明朝, Word's PDFs). Word 365 for Windows
+/// (Word 16.0.20625, `pdffonts` of the PDFs of 50 probes: `test/fixtures/office-truth/2026-12-05-297-windows-word-lh297w.tsv`, `-hangul-fallback.tsv`; the typefaces' tables:
+/// `2026-12-05-297-windows-font-metrics.tsv`): by the kind of the typeface, whose line is then that of the one drawn (both are 1.3 times their Windows height: Batang's 1.3008 em, Malgun Gothic's 1.7286 em).
+/// - an East Asian typeface that is a serif one (PANOSE bSerifStyle 2.2 in the files of ＭＳ 明朝, ＭＳ Ｐ明朝, 游明朝, SimSun; BIZ UDMincho, which is not on the PC, has Hangul drawn so too, as the HCR
+///   typefaces): Batang. A sans one (2.11 in ＭＳ ゴシック, ＭＳ Ｐゴシック, 游ゴシック, メイリオ, BIZ UDGothic): Malgun Gothic. Those the PC may lack are told by their names.
+/// - any other typeface, the Latin ones: Batang (Arial, Calibri, Segoe UI, Segoe UI Symbol, Cambria, Georgia, Verdana, Tahoma, Century, Courier New, Consolas, Aptos: 12 of 12), Times New Roman excepted
+///   (Malgun Gothic). Not PANOSE (Arial is 2.11 and Times New Roman 2.2, the opposite) nor the class: the exception is measured and has no explanation (Windows' `FontLink\SystemLink` has no entry for
+///   these typefaces and, where it has one, does not give the same: Segoe UI's chain has Malgun Gothic before any Batang, ＭＳ ゴシック's has GulimChe, which the PC has as an Office cloud typeface).
+fn hangul_fallback_typeface(system: crate::render::shape_view::WordSystem, name: Option<&str>) -> &'static str {
+    use crate::render::shape_view::WordSystem;
+    let Some(n) = name.map(str::trim) else { return HANGUL_FALLBACK_TYPEFACE };
+    if system != WordSystem::Windows {
+        return HANGUL_FALLBACK_TYPEFACE;
+    }
+    let lower = n.to_lowercase();
+    let has = |words: &[&str]| words.iter().any(|w| lower.contains(w));
+    let serif = lower.starts_with("hcr") || has(&["mincho", "明朝", "simsun", "宋体", "mingliu", "nsimsun"]); // i18n-ok（フォント名の判定。訳さない）
+    let sans = has(&["ms gothic", "ms pgothic", "ms ui gothic", "yu gothic", "yugothic", "ゴシック", "meiryo", "メイリオ", "biz ud", "ud digi", "simhei", "黑体", "yahei", "jhenghei"]); // i18n-ok（フォント名の判定。訳さない）
+    if serif {
+        "Batang"
+    } else if sans || lower == "times new roman" {
+        HANGUL_FALLBACK_TYPEFACE
+    } else {
+        "Batang"
+    }
+}
 
 /// Where the characters that stand past the edge of a line (`..end`) begin: where the splitting first let one hang, `end` for none (one
 /// that hung before a break the line then took earlier is not on the line).
@@ -1141,11 +1232,14 @@ struct BreakState {
     /// The units that already took the room of a border (`w:bdr`) cut by a line's edge: on their left (the line's first unit of a bordered run) and on their right (its last).
     border_left: std::collections::HashSet<usize>,
     border_right: std::collections::HashSet<usize>,
+    /// What the stops and brackets of the line that starts at `.0` gave below mode 15 to take in the next character, each `(unit, pt)`: a justified line gives back
+    /// what it does not need (`give_back_unneeded_squeeze`).
+    given: (usize, Vec<(usize, f32)>),
 }
 
 impl Default for BreakState {
     fn default() -> Self {
-        BreakState { compressed_line: None, squeezed_so_far: (usize::MAX, 0.0), gaps_cut: (usize::MAX, 0.0), border_left: Default::default(), border_right: Default::default() }
+        BreakState { compressed_line: None, squeezed_so_far: (usize::MAX, 0.0), gaps_cut: (usize::MAX, 0.0), border_left: Default::default(), border_right: Default::default(), given: (usize::MAX, Vec::new()) }
     }
 }
 
@@ -1194,6 +1288,13 @@ fn hang_start(hang: Option<usize>, end: usize) -> usize {
     hang.filter(|&h| h < end).unwrap_or(end)
 }
 
+/// Whether `n` is a Korean typeface of Office (Malgun Gothic, Gulim, Dotum, Batang, Gungsuh; `fallback_widths::korean_office_table`) whose line is its own: the typefaces of Hancom (HCR Dotum,
+/// HCR Batang) are not on a PC with Office (Word 16 for Windows draws their Hangul with Batang and their Latin letters with Cambria, #297: `lh297w-first-hcr*.pdf`), so they are treated like any
+/// typeface that has no Hangul (`hangul_fallback_typeface`) and their line is the substituted typeface's (`font_metrics::office_metrics`).
+fn korean_office_typeface(n: &str) -> bool {
+    crate::render::fallback_widths::korean_office_table(n).is_some() && !n.trim_start().starts_with("HCR")
+}
+
 fn is_hangul(c: char) -> bool {
     matches!(c, '\u{1100}'..='\u{11ff}' | '\u{3130}'..='\u{318f}' | '\u{ac00}'..='\u{d7af}')
 }
@@ -1233,6 +1334,60 @@ fn unit_bidi(slice: &[Unit], rtl_base: bool) -> Option<Vec<(usize, bool)>> {
     crate::render::rich_text::line_bidi_order(&chars, rtl_base)
 }
 
+/// K0129: a letter of the Arabic script (its blocks: Arabic, Arabic Supplement, Arabic Extended-A, with their marks), whose letters join their neighbours in a word.
+fn joins_in_words(c: char) -> bool {
+    matches!(c as u32, 0x0600..=0x06FF | 0x0750..=0x077F | 0x0870..=0x08FF)
+}
+
+/// K0129: a right to left paragraph's line (`w:bidi`) is the mirror image of the same line laid out left to right: its start indent and its first line's indent on the right, its tab
+/// stops measured from the right margin (a right tab's text ending at the stop on its left), `jc="right"` at the left (Word 365's PDF of a probe of 12 `w:bidi` paragraphs, Arial 12 pt
+/// in a page with margins of 72 pt: `w:left` 1440 ends the line 72 pt left of the right margin, `w:right` 1440 changes nothing, a left tab at 2880 puts the next character's right edge
+/// 144 pt left of the margin, a right tab at 2880 the next text's left edge 144 pt left of it, `jc="right"` starts the line at the left margin). The line is laid out here in the text's
+/// order from `start` (its start, as a left to right line's): each unit's advance (a tab's to its stop, by the same rules as a left to right line's) with whether the tab draws a leader,
+/// and where the line ends. The units are then put in the order UAX #9 gives from the mirror image of that end.
+#[allow(clippy::too_many_arguments)]
+fn logical_advances(slice: &[Unit], extras: &[f32], tabs: &[ibis_doc_model::TabStop], start: f32, tab_default: f32, left: f32, ptab_span: &dyn Fn(TabAlign, bool) -> (f32, f32)) -> (f32, Vec<(f32, bool)>) {
+    let mut x = start;
+    // limit-ok: sized by the units of one line already in memory, not by a number read from a file
+    let mut out = Vec::with_capacity(slice.len());
+    for (k, u) in slice.iter().enumerate() {
+        let from = x;
+        let mut leader = false;
+        match u {
+            Unit::Char { c, width, style, .. } => x += width + if *c != '\u{200b}' && *style != LABEL { extras.get(k).copied().unwrap_or(0.0) } else { 0.0 },
+            Unit::ListTab if left > x + 0.01 => x = left,
+            Unit::Tab | Unit::ListTab => {
+                let stop = tabs.iter().find(|t| pt(t.position) > x + 0.01);
+                match stop {
+                    Some(t) if matches!(t.align, TabAlign::Right | TabAlign::Center) => {
+                        let rest: f32 = slice[k + 1..].iter().take_while(|u| !matches!(u, Unit::Tab)).map(unit_width).sum();
+                        let at = pt(t.position);
+                        x = if t.align == TabAlign::Right { at - rest } else { at - rest / 2.0 }.max(x);
+                    }
+                    Some(t) => x = pt(t.position),
+                    None => x = ((x / tab_default).floor() + 1.0) * tab_default,
+                }
+                leader = stop.is_some_and(|t| t.leader.is_some());
+            }
+            Unit::PositionalTab { align, relative_to_margin, leader: dots } => {
+                let rest: f32 = slice[k + 1..].iter().take_while(|u| !matches!(u, Unit::Tab | Unit::PositionalTab { .. })).map(unit_width).sum();
+                let (span_l, span_r) = ptab_span(*align, *relative_to_margin);
+                let target = match align {
+                    TabAlign::Right => span_r - rest,
+                    TabAlign::Center => (span_l + span_r - rest) / 2.0,
+                    _ => span_l,
+                };
+                x = target.max(x);
+                leader = *dots;
+            }
+            Unit::Picture { w, .. } | Unit::Math { w, .. } | Unit::Shape { w, .. } => x += w,
+            Unit::LineBreak | Unit::PageBreak | Unit::ColumnBreak => {}
+        }
+        out.push((x - from, leader));
+    }
+    (x, out)
+}
+
 /// The units in the order they are put from the left, and the right to left flag of each unit by its logical index.
 fn bidi_visual_and_levels(bidi: Option<&[(usize, bool)]>, n: usize) -> (Vec<usize>, Vec<bool>) {
     match bidi {
@@ -1269,13 +1424,14 @@ fn push_styled_text_items(
     offsets: Vec<f32>,
     font: Font,
     size: f32,
+    line_above: f32,
     color: Hsla,
 ) {
     // Word 2010's effects: a glow and a shadow behind, the outline around (a ring of copies), a gradient fill
     // by the character.
     if let Some(e) = &s.effects {
         // The glyphs drawn as a shape with the effects (a gradient fill, an outline, a shadow, a reflection, a glow, a bevel), where the typeface's file gives their outlines.
-        if let Some(shapes) = crate::text_effect_shape::effect_item(res, e, x0, y_base, &text, &offsets, &font, size, color) {
+        if let Some(shapes) = crate::text_effect_shape::effect_item(res, e, x0, y_base, &text, &offsets, &font, size, line_above, color) {
             items.extend(shapes);
             return;
         }
@@ -1350,7 +1506,7 @@ fn push_styled_text_items(
             solid_fill: Some((ibis_doc_model::Rgb(0xFFFFFF), 255)),
             ..Default::default()
         };
-        if let Some(shapes) = crate::text_effect_shape::effect_item(res, &hollow, x0, y_base, &text, &offsets, &font, size, color) {
+        if let Some(shapes) = crate::text_effect_shape::effect_item(res, &hollow, x0, y_base, &text, &offsets, &font, size, line_above, color) {
             items.extend(shapes);
             return;
         }
@@ -1529,6 +1685,10 @@ impl<'r> Layouter<'r> {
                     _ => None,
                 };
                 let Some(body) = body else { continue };
+                // A text box laid out as the body is puts its own lines on the grid (#402, `lay_out_text_boxes`).
+                if flow_blocks_of(body).is_some() {
+                    continue;
+                }
                 // The first paragraph's baseline: where the text box draws it in an exact line, and
                 // where Word does in a grid line (see `baseline_in_line`); the text is moved by the
                 // difference.
@@ -1658,6 +1818,73 @@ impl<'r> Layouter<'r> {
         }
     }
 
+    /// A text box's blocks (`TextBody::flow_blocks`) laid out `inner` wide as the body's are (#402): the items from the top left of its text and how high
+    /// the text is. The layout's state of the line or the cell it is measured from (a box's height is wanted while its anchor's line is set) is kept.
+    fn text_box_flow(&self, blocks: &[Block], inner: f32, page_number: u32) -> (Vec<Item>, f32) {
+        let kept = (self.line_room.get(), self.line_px.get(), self.current_cell.get(), self.vertical_cell.replace(false), self.field_paragraph.get());
+        let (items, y, float_bottom) = self.stack_blocks(blocks, inner.max(1.0), page_number, false, false);
+        self.line_room.set(kept.0);
+        self.line_px.set(kept.1);
+        self.current_cell.set(kept.2);
+        self.vertical_cell.set(kept.3);
+        self.field_paragraph.set(kept.4);
+        (items, y.max(float_bottom))
+    }
+
+    /// The text of the Word text boxes on the pages laid out as the body's blocks (#402, `flow_blocks_of`), in each shape's text rectangle less its insets,
+    /// where its anchor puts it (top, middle, bottom): `Page::shape_texts`. (The box being edited is drawn with the shape's own text, where its caret is: `page_view`.)
+    fn lay_out_text_boxes(&self, pagination: &mut Pagination) {
+        let ids = ibis_doc_model::flow_command::sections(self.doc);
+        let kept = (self.line_pitch.get(), self.char_space.get(), self.snap_chars.get(), self.char_grid.get(), self.vertical.get());
+        for page in &mut pagination.pages {
+            let mut texts = std::collections::HashMap::new();
+            // The page's section's grid: a text box's lines are on it as the body's are.
+            let setup = ids.get(page.section).and_then(|id| ibis_doc_model::flow_command::section_setup(self.doc, *id));
+            if let Some(setup) = &setup {
+                self.line_pitch.set(setup.page.line_pitch);
+                self.char_space.set(char_space_of(&setup.page));
+                self.snap_chars.set(setup.page.doc_grid_type == ibis_doc_model::DocGridType::SnapToChars);
+                self.char_grid.set(char_grid_of(&setup.page));
+                self.vertical.set(false);
+            }
+            for item in &page.items {
+                let Item::Shape { shape, w, h, .. } = item else { continue };
+                // (A turned or upside-down shape turns its text with it: the shape's own text does that, `shape_view::text_turn`.)
+                if !ibis_doc_model::TextBody::flows_as_body(shape.rotation, shape.flip_v) {
+                    continue;
+                }
+                // (The letters' shadow under a see-through fill is the shape's own text again in the shadow's colour: `shape_view::throws_letters_shadow`.)
+                if ibis_office_render::shape_view::throws_letters_shadow(shape) {
+                    continue;
+                }
+                let Some(body) = shape.text_body() else { continue };
+                let Some(blocks) = flow_blocks_of(body) else { continue };
+                let (l, t, r, b) = match &shape.kind {
+                    ibis_doc_model::ShapeKind::Auto(a) => a.geometry.text_rect(*w as f64, *h as f64),
+                    _ => (0.0, 0.0, *w as f64, *h as f64),
+                };
+                let insets = [body.insets.left, body.insets.top, body.insets.right, body.insets.bottom].map(pt);
+                let inner_w = (r - l) as f32 - insets[0] - insets[2];
+                let inner_h = (b - t) as f32 - insets[1] - insets[3];
+                let (items, height) = self.text_box_flow(blocks, inner_w, page.number);
+                let dy = insets[1]
+                    + match body.anchor {
+                        ibis_doc_model::VerticalAnchor::Middle => (inner_h - height) / 2.0,
+                        ibis_doc_model::VerticalAnchor::Bottom => inner_h - height,
+                        _ => 0.0,
+                    };
+                let items: Arc<[Item]> = items.into_iter().map(|it| offset(it, insets[0], dy)).collect();
+                texts.insert(shape.id, items);
+            }
+            page.shape_texts = texts;
+        }
+        self.line_pitch.set(kept.0);
+        self.char_space.set(kept.1);
+        self.snap_chars.set(kept.2);
+        self.char_grid.set(kept.3);
+        self.vertical.set(kept.4);
+    }
+
     /// A floating text box with `spAutoFit` is as high as its text where it keeps the text off the lines (the height the file
     /// saved can be Word's default for a box, 110 pt, of which the text fills one line: corpus 063, whose date line
     /// wrapped round the room that is not there).
@@ -1686,9 +1913,12 @@ impl<'r> Layouter<'r> {
     /// room that is not there).
     fn fit_text_boxes(&self, pagination: &mut Pagination) {
         for page in &mut pagination.pages {
-            let right_edge = page.text_area[2];
+            let columns = page.columns.clone();
+            let text_right = page.text_area[2];
             for item in &mut page.items {
                 let Item::Shape { shape, x, w, .. } = item else { continue };
+                // The right edge of the column the box is in (`Page::column_right`).
+                let right_edge = column_right_of(&columns, text_right, *x);
                 // 折り返さない (`wrap="none"`) text box that fits its shape to the text (`spAutoFit`): Word makes it as wide as its widest line, up to the room it has to the
                 // right margin, where the line breaks (GitHub issue #309: the box saved at 2 in x 2 in held a line of 17 characters; its width was kept and the text cut).
                 if shape.floating.is_some() && shape.rotation == 0 {
@@ -1769,6 +1999,9 @@ impl<'r> Layouter<'r> {
     /// The height (points) of a text body's lines wrapped at `width`, with the room
     /// between its paragraphs (an estimate: characters wrapped one by one).
     fn text_body_height(&self, body: &ibis_doc_model::TextBody, width: f32) -> f32 {
+        if let Some(blocks) = flow_blocks_of(body) {
+            return self.text_box_flow(blocks, width, 1).1;
+        }
         let mut total = 0.0f32;
         for paragraph in &body.paragraphs {
             let default_size = body.style.font_size.max(100) as f32 / 100.0;
@@ -1809,7 +2042,7 @@ impl<'r> Layouter<'r> {
     /// A shape in a line (`Unit::Shape`): a floating one at the place its anchor says (its
     /// `x`, `y` from the margin and the line), one in the line at `x` on the baseline, which
     /// moves on by its width.
-    fn emit_unit_shape(&self, shape: &Box<ibis_doc_model::Shape>, w: &f32, h: &f32, x_at: &mut f32, width: f32, line: &mut LineBox, page_number: u32) {
+    fn emit_unit_shape(&self, shape: &Box<ibis_doc_model::Shape>, w: &f32, h: &f32, ee_bottom: f32, x_at: &mut f32, width: f32, line: &mut LineBox, page_number: u32) {
         let mut x = *x_at;
             if let Some(f) = &shape.floating {
                 if f.wrap == "topAndBottom" {
@@ -1830,7 +2063,8 @@ impl<'r> Layouter<'r> {
                     "insideMargin" => if is_even { (page_w - margin_r, margin_r) } else { (0.0, margin_l) },
                     "outsideMargin" => if is_even { (0.0, margin_l) } else { (page_w - margin_r, margin_r) },
                     "character" => (margin_l + x, (width - x).max(0.0)),
-                    _ /* "column" | "margin" */ => (margin_l, width),
+                    "margin" => (margin_l, margins_width(&self.doc.page)),
+                    _ /* "column" */ => (margin_l, width),
                 };
 
                 let abs_x = if f.relative_h == "character" {
@@ -1908,7 +2142,7 @@ impl<'r> Layouter<'r> {
                 // A turned picture's own frame is centred in the room its turn takes.
                 let (fw, fh) = (pt(shape.frame.width), pt(shape.frame.height));
                 let turned = matches!(shape.kind, ibis_doc_model::ShapeKind::Picture(_)) && shape.rotation != 0;
-                let (fx, fy, fw, fh) = if turned { (x + (*w - fw) / 2.0, line.baseline - h + (*h - fh) / 2.0, fw, fh) } else { (x, line.baseline - h, *w, *h) };
+                let (fx, fy, fw, fh) = if turned { (x + (*w - fw) / 2.0, line.baseline - h + (*h - fh) / 2.0, fw, fh) } else { (x, line.baseline - h - ee_bottom, *w, *h) };
                 line.items.push(Item::Shape { shape: shape.clone(), x: fx, y: fy, w: fw, h: fh });
                 x += w;
             }
@@ -2001,7 +2235,7 @@ impl<'r> Layouter<'r> {
         let (mut line, mut ascent, mut lead_max) = (0.0f32, 0.0f32, 0.0f32);
         let (mut above, mut below) = (0.0f32, 0.0f32);
         for u in units {
-            let Unit::Char { c, line: l, ascent: a, lead, style, size, .. } = u else { continue };
+            let Unit::Char { c, line: l, ascent: a, lead, style, size, font, .. } = u else { continue };
             if c.is_whitespace() {
                 continue;
             }
@@ -2009,8 +2243,14 @@ impl<'r> Layouter<'r> {
             line = line.max(l);
             ascent = ascent.max(a);
             lead_max = lead_max.max(*lead);
-            above = above.max(a + *lead / 2.0);
-            below = below.max(l - a + *lead / 2.0);
+            // The room of ＭＳ 明朝 / ＭＳ ゴシック (`ms_room`) is half above the baseline and half below it, as the `lead` of an East Asian typeface is (`ms_mixed_ascent`), where a line mixes
+            // them with one of those (Windows Word, #297: Hangul under ＭＳ 明朝 is drawn in Batang, whose line is 1.3008 em with the same split, and the line is 13.65 pt at 10.5 pt, not
+            // 15.18 pt with ＭＳ's room all below its text). Not in a column of vertical text, as `ms_mixed_ascent` (its lines take the vertical pitch, `vertical_pitch_em`, and Word's
+            // PDFs of #188 have the notes' columns where the room is not split: `vertical-footnote-*.docx`, the first column of a note 18.36 pt left of the separator).
+            let name = if *style == LABEL { label_font_name(&p.list_style, *c) } else { p.runs.get(*style).and_then(|r| r.style.font_for(*c)) };
+            let room = if self.vertical.get() || drawn_as_emoji(font) || (is_hangul(*c) && self.hangul_drawn_in_fallback(name, p.runs.get(*style).filter(|_| *style != LABEL).and_then(|r| r.style.east_asian_font.as_deref()), font, *size)) { 0.0 } else { self.ms_room(name, self.room_size(p, *style, *c, *size)) };
+            above = above.max(a + *lead / 2.0 + room / 2.0);
+            below = below.max(l - a + *lead / 2.0 - room / 2.0);
         }
         if lead_max <= 0.0 {
             return (line, ascent, 0.0);
@@ -2225,7 +2465,7 @@ impl<'r> Layouter<'r> {
                 let Unit::Char { c, line, style, size, font, .. } = u else { return None };
                 // A list item's number or bullet is in the line too (with the typeface `units` gave it).
                 let name = if *style == LABEL { label_font_name(&p.list_style, *c) } else { p.runs.get(*style).and_then(|r| r.style.font_for(*c)) };
-                Some((*line, if drawn_as_emoji(font) { 0.0 } else { self.ms_room(name, self.room_size(p, *style, *c, *size)) }))
+                Some((*line, if drawn_as_emoji(font) || (is_hangul(*c) && self.hangul_drawn_in_fallback(name, p.runs.get(*style).filter(|_| *style != LABEL).and_then(|r| r.style.east_asian_font.as_deref()), font, *size)) { 0.0 } else { self.ms_room(name, self.room_size(p, *style, *c, *size)) }))
             })
             .fold((0.0f32, 0.0f32), |best, x| if x.0 > best.0 { x } else { best })
             .1
@@ -2241,16 +2481,17 @@ impl<'r> Layouter<'r> {
         }
         let (mut best, mut best_below, mut any) = (0.0f32, 0.0f32, false);
         for u in chars.clone() {
-            let Unit::Char { c, ascent, line, style, size, font, .. } = u else { continue };
+            let Unit::Char { c, ascent, line, lead, style, size, font, .. } = u else { continue };
             if c.is_whitespace() {
                 continue;
             }
             let name = if *style == LABEL { label_font_name(&p.list_style, *c) } else { p.runs.get(*style).and_then(|r| r.style.font_for(*c)) };
-            let room = if drawn_as_emoji(font) { 0.0 } else { self.ms_room(name, self.room_size(p, *style, *c, *size)) };
+            let room = if drawn_as_emoji(font) || (is_hangul(*c) && self.hangul_drawn_in_fallback(name, p.runs.get(*style).filter(|_| *style != LABEL).and_then(|r| r.style.east_asian_font.as_deref()), font, *size)) { 0.0 } else { self.ms_room(name, self.room_size(p, *style, *c, *size)) };
             any |= room > 0.0;
-            best = best.max(*ascent + room * 0.5);
+            // (A typeface's `lead`, the room of an East Asian line, is half above the baseline and half below it, as `text_metrics` has it.)
+            best = best.max(*ascent + room * 0.5 + *lead * 0.5);
             // (ＭＳ's `line` has its room in it: the 1 em is `line - room`.)
-            best_below = best_below.max(*line - room - *ascent + room * 0.5);
+            best_below = best_below.max(*line - room - *ascent + room * 0.5 + *lead * 0.5);
         }
         if !any {
             return text_ascent;
@@ -2329,6 +2570,66 @@ impl<'r> Layouter<'r> {
         grid / 2.0 + multiple
     }
 
+    /// The part of a line of a multiple (or single) spacing off a grid that Word puts below the baseline, in points, when Word puts the baseline on the 600 dpi pixel
+    /// that part above the line's bottom (`snap_baselines_to_pixels`), and whether the line is a single one; the largest of the line's characters'.
+    /// - A single line, only where its height has half a pixel or more beyond a whole pixel (where it has less, Word puts it by its rounded top and the rounded ascent and
+    ///   room above, `round(top) + round(base)`): the typeface's descent and half the room of its line beyond the ascent and descent (游明朝's, Malgun Gothic's 1.3 times
+    ///   line: `round(0.15 S)` font units, `cjk_extra_units`) rounded together to a whole pixel. Windows Word 16.0.20625, every line of pages of single lines of Malgun
+    ///   Gothic and 游明朝 at 8 to 24 pt (686 lines of 22 pages, 12 put by the top and 10 by the bottom, `scripts/corpus/gen_single_line_baselines.py`), and of Arial at
+    ///   10.5 to 24 pt (GitHub issue #297).
+    /// - A multiple's line: its height less the single line's `H1`, and the single line's part below the baseline `D`: the typeface's descent at the size in pixels
+    ///   rounded to a whole pixel, or for an East Asian typeface's line (half its extra room below the text) the descent and that room at the size cut to whole pixels,
+    ///   cut to half a pixel. `scripts/corpus/gen_line_multiple_baselines.py`: 378 lines of 游明朝, Calibri and Segoe UI Emoji at 10.5, 12 and 24 pt, at 1 to 3.05 lines
+    ///   in steps of 0.05, 376 on Word's pixel (the two others 24 pt 游明朝, whose line Word makes 0.08 pixel lower than here); Malgun Gothic's and Arial's at 10.5 to
+    ///   24 pt (`test/editing/issue66/single`, #297), all but 10.5 pt Arial at 2.3 lines.
+    ///
+    /// `None` for a single line put by its top, on a grid, for ＭＳ 明朝's lines and for an exact or at-least line (their baselines are the rounded `base`).
+    fn word_pixel_below<'u>(&self, p: &FlowParagraph, units: impl Iterator<Item = &'u Unit> + Clone, natural: f32, lead: f32, in_table: bool, height: f32) -> Option<(f32, bool)> {
+        // A single or multiple line whose extra room is all below the text (`baseline_in_line`): not on a grid, not of ＭＳ 明朝 / ＭＳ ゴシック (their room is split about the text).
+        if self.on_grid(p, in_table) || !matches!(p.line, LineHeight::Auto(m) if m >= 240) || self.vertical.get() || self.ms_room_of(p, units.clone()) > 0.0 {
+            return None;
+        }
+        // A single line whose height rounds down: put by its top.
+        if matches!(p.line, LineHeight::Auto(240)) && (height as f64 / PIXEL as f64).fract() < 0.5 {
+            return None;
+        }
+        let single = matches!(p.line, LineHeight::Auto(240));
+        // Each character's part below its baseline (a line of 游明朝 and emoji has 游明朝's, the larger).
+        let mut below: Option<f64> = None;
+        for u in units {
+            let Unit::Char { c, font, line, ascent: a, lead, metric, .. } = u else { continue };
+            if c.is_whitespace() || *metric <= 0.0 {
+                continue;
+            }
+            // The descent in ems, the font file's own where the line's is it (`font_metrics::office_metrics` keeps 4 decimals of it: Calibri's 0.2686 for 550/2048, which
+            // puts 10.5 pt Calibri's 23.4985 pixels at 23.5025 and rounds it the other way).
+            let descent = (*line - *a) as f64 / *metric as f64;
+            let file = self.res.line_metrics(font).1 as f64;
+            let descent = if (descent - file).abs() < 1e-3 { file } else { descent };
+            let own = if single {
+                ((descent * *metric as f64 + *lead as f64 / 2.0) / PIXEL as f64).round()
+            } else if *lead > 0.0 {
+                // A multiple's line of an East Asian typeface (its line has the extra room `lead`, half above and half below the text): the descent and the room below at
+                // the whole pixels of the size (the size in pixels cut to a whole number), cut to half a pixel. Word's baselines of Malgun Gothic and 游明朝 at 10.5 to 24 pt
+                // and 1.05 to 3.05 lines (#297, `test/editing/issue66/single` and `multiples`); the rule below (each rounded on its own and half the room left) is 0.5 to
+                // 1 pixel off for Malgun Gothic at 12, 20 and 24 pt.
+                let whole = (*metric as f64 / PIXEL as f64).floor() / (*metric as f64 / PIXEL as f64);
+                ((descent * *metric as f64 + *lead as f64 / 2.0) / PIXEL as f64 * whole * 2.0).floor() / 2.0
+            } else {
+                // A multiple's line of a typeface without that room: the descent at the size in pixels, rounded to a whole pixel (`round(D S)`). Word's baselines of
+                // Calibri and Segoe UI Emoji (T12, 252 documents) and of Arial, whose external leading is all above the text (T13, 16): all but one of 268 on Word's
+                // pixel (#297; 10.5 pt Arial at 2.3 lines is a pixel lower than Word, whose line there is 0.04 pixel taller than (winAscent + winDescent + lineGap) S).
+                // The rule before (the ascent and descent each rounded at the size cut to whole pixels and half the room beyond them, `D + floor(H1 - A - D) / 2`) gives
+                // the same for Calibri and emoji but is half a pixel off for Arial at 10.5 and 20 pt.
+                (descent * *metric as f64 / PIXEL as f64).round()
+            };
+            below = Some(below.map_or(own, |b| b.max(own)));
+        }
+        let below = below?;
+        // A single line is put by its unrounded bottom rounded, a multiple's by its rounded top and rounded height (`snap_baselines_to_pixels`).
+        Some((height - (natural + lead) + below as f32 * PIXEL, single))
+    }
+
     /// Where the baseline is in a line `height` high whose text is
     /// `text_line` high with `text_ascent`: 58 % of the room the line
     /// spacing gives beyond the text above it, and 0.87 em below that
@@ -2403,6 +2704,9 @@ impl<'r> Layouter<'r> {
         let (_, grid) = self.line_height_parts(p, natural, lead, in_table);
         // A line with ruby keeps the text on `baseline_in_line` (DW14: Word's ruby and its base text stay where they were).
         let ruby = p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::Ruby { .. }));
+        // A cell of vertical text keeps its text where a horizontal line puts it: the room its columns have more (`vertical_pitch_em`) is all on the far side
+        // (Word's PDFs, K0145: the first column of tbRl and btLr cells of ＭＳ 明朝, 游明朝 and メイリオ at 9 to 20 pt is where it is without that room, within 0.2 pt).
+        let lead = if self.vertical_cell.get() && !self.vertical.get() { (lead - self.column_room(p)).max(0.0) } else { lead };
         if grid <= 0.0 && matches!(p.line, LineHeight::Auto(_)) && !ruby { lead * 0.5 } else { 0.0 }
     }
 
@@ -2497,7 +2801,14 @@ impl<'r> Layouter<'r> {
         let pad = pt(b.total()) + pad_v;
         let ms_room = self.ms_room(name, size);
         let room = ms_room + self.lead_em(name) * size;
-        (ascent + room / 2.0 + pad, (line - ms_room - ascent) + room / 2.0 + pad)
+        (self.line_above(name, ascent, size) + pad, (line - ms_room - ascent) + room / 2.0 + pad)
+    }
+
+    /// How far Word's line of a run of typeface `name` at `size` reaches above its baseline (points; `ascent` the run's from `line_metrics`): the ascent with GDI's external
+    /// leading and half the room Word adds to the line of an East Asian typeface (`lead_em`) and of ＭＳ (`ms_room`). A run's border box is as high (`border_extent`) and its
+    /// reflection fades over as much (`text_reflection`: Word's PDFs of `make_reflection_probe_309.py --grid`, 5 typefaces at 12, 24 and 48 pt, within 1 to 2 %).
+    fn line_above(&self, name: Option<&str>, ascent: f32, size: f32) -> f32 {
+        ascent + (self.ms_room(name, size) + self.lead_em(name) * size) / 2.0
     }
 
     /// The Windows ascent and descent (ems) Word works from for typeface `name` (`family`: the font drawn's; `drawn`: its own when Office gives the typeface none).
@@ -2511,6 +2822,23 @@ impl<'r> Layouter<'r> {
             Some(n) => crate::render::font_metrics::office_metrics(n).or_else(|| crate::render::font_metrics::office_metrics(family)).unwrap_or_else(drawn),
             None => crate::render::font_metrics::office_metrics(family).unwrap_or_else(drawn),
         }
+    }
+
+    /// Whether the line of a Hangul syllable under typeface `name` is that of the typeface Word draws it with (`hangul_fallback_typeface`) and not the run's own: the room ＭＳ 明朝 and
+    /// ＭＳ ゴシック have in their own line (`ms_room`) is then not in it.
+    fn hangul_drawn_in_fallback(&self, name: Option<&str>, _named: Option<&str>, _font: &Font, _size: f32) -> bool {
+        !name.is_some_and(korean_office_typeface)
+    }
+
+    /// The ascent, the line height and the typeface whose `lead_em` the line has, of a Hangul syllable under a typeface that is not a Korean one: Word draws it with
+    /// `HANGUL_FALLBACK_TYPEFACE`, so the line is at least that typeface's, its Windows ascent and descent and its `lead_em` (the line of the run's own typeface where that is higher).
+    fn hangul_fallback_line<'n>(&self, ascent: f32, line: f32, name: Option<&'n str>, named: Option<&str>, font: &Font, size: f32) -> (f32, f32, Option<&'n str>) {
+        let fallback = Some(hangul_fallback_typeface(self.res.word_system, named.or(name)));
+        let (fallback_ascent, fallback_line) = self.line_metrics(fallback, font, size);
+        // The syllable is a character of the fallback typeface, whatever the line of the typeface named is (Windows Word, #297: under Segoe UI Symbol, whose own line is 13.95 pt at 10.5 pt, the
+        // line with Hangul is 14.40 pt, the Latin letters' ascent over Batang's descent and its room: the same as under Segoe UI), and the line takes the tallest of the typefaces drawn in it.
+        let _ = (ascent, line);
+        (fallback_ascent, fallback_line, fallback)
     }
 
     /// The ascent and the line height (points) of typeface `name` at `size`:
@@ -2623,6 +2951,42 @@ impl<'r> Layouter<'r> {
         if ms { ms_room_em() * size } else { 0.0 }
     }
 
+    /// K0129: the letters of an Arabic word join their neighbours (initial, medial and final forms, the lam alef ligature), and joined they are narrower than alone: each letter of a
+    /// stretch of Arabic letters of one run and typeface takes its advance in the word shaped whole with the font file's tables (`Resources::shaped_advances`) instead of its advance
+    /// alone (a ligature's second letter none). Drawn whole (`run_odd` in the lines' placing), the stretch is the word Word shows.
+    fn join_arabic(&self, p: &FlowParagraph, out: &mut [Unit]) {
+        let mut i = 0;
+        while i < out.len() {
+            let Unit::Char { c, font, size, style, .. } = &out[i] else {
+                i += 1;
+                continue;
+            };
+            if !joins_in_words(*c) || *style == LABEL {
+                i += 1;
+                continue;
+            }
+            let (font, size, style) = (font.clone(), *size, *style);
+            let j = (i + 1..out.len()).find(|&j| !matches!(&out[j], Unit::Char { c, font: f, size: z, style: st, .. } if joins_in_words(*c) && *f == font && *z == size && *st == style)).unwrap_or(out.len());
+            if j - i >= 2
+                && let Some(run) = p.runs.get(style)
+            {
+                let text: String = out[i..j].iter().filter_map(unit_char).collect();
+                if let Some(joined) = self.res.shaped_advances(&font, size, &text) {
+                    let scale = run.style.scale as f32 / 100.0;
+                    for (u, adv) in out[i..j].iter_mut().zip(joined) {
+                        if let Unit::Char { c, width, .. } = u
+                            && *width > 0.0
+                            && let Some(alone) = self.res.shaped_advances(&font, size, c.encode_utf8(&mut [0u8; 4])).and_then(|a| a.first().copied())
+                        {
+                            *width = (*width + (adv - alone) * scale).max(0.0);
+                        }
+                    }
+                }
+            }
+            i = j;
+        }
+    }
+
     /// The room below the text a line of paragraph `p` in typeface `name` counts, in ems: `lead_em`, on the line grid as off it (`line_height_parts`). Word's lines of an East
     /// Asian typeface are 1.3 times its Windows ascent plus descent on the grid too, and the number of grids a line takes counts all of it (Word's PDFs
     /// of `ratio-mincho.docx` and `ratio-gothic.docx`, GitHub issue #54, Microsoft 365 16.0.20527: 游明朝 and 游ゴシック at 20 / 40 / 60 pt on grids of 16.3 to
@@ -2637,9 +3001,19 @@ impl<'r> Layouter<'r> {
     /// rule (`cjk_extra_units`) on `S' = S + upem / 32` (`vertical_extra_units`: ＭＳ 344/256 em, 游 and メイリオ 1.3/32 em within a unit); a Latin typeface's is its line and
     /// `upem / 32` units. Windows Word, 2026-11-16 (`tasks/doc/requests/2026-11-16-54-ms-pitch-result.md`: 27 East Asian typefaces, 15 Latin ones; before it, 2026-11-14,
     /// `2026-11-14-54-vertical-pitch-result.md`: the difference is in proportion to the size, intercept 0).
+    /// The room (points) a column of paragraph `p` has beyond its line in a cell of vertical text (`vertical_pitch_em` of its first run's East Asian typeface and size), which Word puts
+    /// on the column's far side: the text stays where a line across has it (`text_dy`), and the last column's room is not part of the text's extent when the cell places it
+    /// (Word's PDFs, K0145: one column of ＭＳ 明朝 tbRl, tbRlV and btLr text centred or at the bottom of its cell is where it was without the room).
+    fn column_room(&self, p: &FlowParagraph) -> f32 {
+        let first = p.runs.iter().find(|r| matches!(r.kind, FlowRunKind::Text(_)));
+        first.map_or(0.0, |r| self.vertical_pitch_em(p, r.style.font_for('\u{3042}')) * r.style.size_for('\u{3042}') as f32 / 100.0)
+    }
+
     fn vertical_pitch_em(&self, p: &FlowParagraph, name: Option<&str>) -> f32 {
         let snapping = p.snap_to_grid && self.line_pitch.get().is_some_and(|pitch| pitch > 0) && !matches!(p.line, LineHeight::Exact(_) | LineHeight::AtLeast(0));
-        if !self.vertical.get() || snapping || matches!(p.line, LineHeight::Exact(_)) {
+        // A cell of vertical text too, in any of its directions (Word's PDFs, K0145: tbRl and btLr cells of ＭＳ 明朝, 游明朝 and メイリオ at 9 to 20 pt, compatibility
+        // modes none and 15, have their columns the vertical section's pitch apart, e.g. 14.04 pt at 10.5 pt of ＭＳ for 13.68 across).
+        if !(self.vertical.get() || self.vertical_cell.get()) || snapping || matches!(p.line, LineHeight::Exact(_)) {
             return 0.0;
         }
         let ms = name.map(str::trim).is_some_and(|n| fixed_width(n) || proportional_ms(n));
@@ -2681,8 +3055,14 @@ impl<'r> Layouter<'r> {
     /// The Windows height `S = usWinAscent + usWinDescent` of an East Asian typeface (not ＭＳ) in font units, and its units per em (the installed file's, else 2048 of the typefaces
     /// Office ships: 游, メイリオ, BIZ UD, Yu Gothic UI), or `None` where the typeface is not one whose line Word makes 1.3 times its height (`lead_em`).
     fn cjk_line_units(&self, n: &str) -> Option<(f32, f32)> {
-        let japanese = self.res.is_japanese_typeface(n).unwrap_or_else(|| {
-            ["游ゴシック", "Yu Gothic", "YuGothic", "游明朝", "Yu Mincho", "YuMincho", "メイリオ", "Meiryo", "BIZ UD"].iter().any(|p| n.starts_with(p)) // i18n-ok（フォント名の判定。訳さない）
+        // A typeface no PC has under that name: its line is the Cambria's that Word draws it with (`font_metrics::office_metrics`), with no East Asian room.
+        if n.trim().eq_ignore_ascii_case("BIZ UDMincho") {
+            return None;
+        }
+        // An East Asian code page in the file (bits 17 to 20 of `ulCodePageRange1`: 932, 936, 949, 950; Word's PDFs of the Mac's Word, #297: SimSun, SimHei, MingLiU, Gulim, Dotum, Batang, Gungsuh and Malgun Gothic are all 1.3 S), or, where the typeface is not installed, its name in the list of Office's
+        // (the Korean ones: Malgun Gothic, Gulim, Dotum, Batang, Gungsuh, `is_korean_office_typeface`).
+        let japanese = self.res.decoration_metrics(n, false).map(|m| m.east_asian).unwrap_or_else(|| {
+            ["游ゴシック", "Yu Gothic", "YuGothic", "游明朝", "Yu Mincho", "YuMincho", "メイリオ", "Meiryo", "BIZ UD"].iter().any(|p| n.starts_with(p)) || korean_office_typeface(n) // i18n-ok（フォント名の判定。訳さない）
         });
         if !japanese {
             return None;
@@ -3038,14 +3418,25 @@ impl<'r> Layouter<'r> {
     // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     fn ruby_items(&self, s: &FlowRunStyle, kind: &FlowRunKind, x0: f32, y: f32, width: f32, color: Hsla) -> Vec<Item> {
         use ibis_doc_model::RubyAlign;
-        let FlowRunKind::Ruby { text, size, raise, align, .. } = kind else { return Vec::new() };
+        let FlowRunKind::Ruby { text, size, raise, align, font, .. } = kind else { return Vec::new() };
+        let raise = &ibis_doc_model::ruby_drawn_raise(*raise);
         if text.is_empty() {
             return Vec::new();
         }
         if *align == RubyAlign::RightVertical && !self.vertical.get() {
             return self.right_vertical_items(s, text, *size, x0, y, width, color);
         }
-        let style = FlowRunStyle { size: *size, ..s.clone() };
+        // The ruby's own typeface where it has one (GitHub issue #380), else the base's.
+        let mut style = FlowRunStyle { size: *size, ..s.clone() };
+        if let Some(f) = font {
+            if let Some(latin) = &f.latin {
+                style.font = Some(latin.clone());
+                style.h_ansi_font = Some(latin.clone());
+            }
+            if let Some(east_asian) = &f.east_asian {
+                style.east_asian_font = Some(east_asian.clone());
+            }
+        }
         let rs = *size as f32 / 100.0;
         let font = self.font(&style, style.font_for(text.chars().next().unwrap_or('あ')));
         let widths: Vec<f32> = text.chars().map(|c| self.res.text_width(&c.to_string(), &font, rs)).collect();
@@ -3329,6 +3720,17 @@ impl<'r> Layouter<'r> {
                 }
                 Piece::Rule { x: dx, y, w, h, color: own } => Item::Rect { x: x + dx, y: baseline + y, w: *w, h: *h, color: own.map_or(color, |c| hsla(ibis_doc_model::Color::opaque(c))) },
                 Piece::Line { x0, y0, x1, y1, t, color: own } => Item::Stroke { x: x + x0, y: baseline + y0, x2: x + x1, y2: baseline + y1, w: *t, color: own.map_or(color, |c| hsla(ibis_doc_model::Color::opaque(c))) },
+                Piece::Glyph { x: dx, y, glyph, size, family, count, fallback, color: own } => Item::Glyph {
+                    x: x + dx,
+                    y: baseline + y,
+                    glyph: *glyph,
+                    family: SharedString::from(family.clone()),
+                    count: *count,
+                    fallback: SharedString::from(fallback.clone()),
+                    font: font.clone(),
+                    size: *size,
+                    color: own.map_or(color, |c| hsla(ibis_doc_model::Color::opaque(c))),
+                },
             })
             .collect()
     }
@@ -3374,7 +3776,8 @@ impl<'r> Layouter<'r> {
             }
             // A bullet of a symbol typeface takes the room the typeface gives it, where it is installed (Word's PDF of 072: Wingdings'
             // check mark, 0.786 em, ends before the hanging indent, which the stand-in ✓ of a Japanese face, an em, passes).
-            let symbol = self.doc.styles.numbering.level(list.num_id, list.level).and_then(|l| l.symbol.clone()).filter(|(f, _)| self.res.has_typeface(f));
+            // Only where the typeface here has the glyph (GitHub issue #385: macOS's Symbol has no U+F0B7); else the character that stands in for it, which the label is.
+            let symbol = self.doc.styles.numbering.level(list.num_id, list.level).and_then(|l| l.symbol.clone()).filter(|(f, c)| matches!(self.res.symbol_bullet(f, *c), ibis_office_render::symbol_glyph::SymbolBullet::Own(_)));
             // (The text presentation selector the reader adds to a stand-in that is an emoji by default is no glyph of the typeface.)
             let glyphs = label.chars().filter(|&c| c != '\u{fe0e}').count();
             for c in label.chars().filter(|&c| picture.is_none() && !(symbol.is_some() && c == '\u{fe0e}')) {
@@ -3409,12 +3812,11 @@ impl<'r> Layouter<'r> {
                     _ => (c, stand_in_font.clone(), self.res.text_width(&c.to_string(), &stand_in_font, size)),
                 };
                 let (mut ascent, mut line) = self.line_metrics(name, &stand_in_font, size);
-                if is_hangul(c) && line < size * HANGUL_LINE {
-                    let extra = size * HANGUL_LINE - line;
-                    ascent += extra * HANGUL_ASCENT_SHARE;
-                    line += extra;
+                let mut lead_name = name;
+                if is_hangul(c) && !name.is_some_and(korean_office_typeface) {
+                    (ascent, line, lead_name) = self.hangul_fallback_line(ascent, line, lead_name, None, &stand_in_font, size);
                 }
-                out.push(Unit::Char { c: drawn, width, inset: 0.0, font, size, style: LABEL, line, plain_line: line, ascent, lead: self.lead_in(p, name) * size, auto_space: 0.0, squeeze: 1.0, squeezed: false, metric: size });
+                out.push(Unit::Char { c: drawn, width, inset: 0.0, font, size, style: LABEL, line, plain_line: line, ascent, lead: self.lead_in(p, lead_name) * size, auto_space: 0.0, squeeze: 1.0, squeezed: false, metric: size });
                 positions.push((0, false));
             }
             let suffix = self.doc.styles.numbering.level(list.num_id, list.level).map(|l| l.suffix).unwrap_or_default();
@@ -3580,7 +3982,10 @@ impl<'r> Layouter<'r> {
                         features.push(("hwid".into(), 1));
                         font.features = FontFeatures(Arc::new(features));
                     }
-                    let mut actual = self.res.text_width(&c.to_string(), &font, char_size);
+                    // An emoji's first character is measured with the emoji selector U+FE0F after it, when there is one: ⏱ with it is the colour emoji, one em, without it
+                    // the text glyph of another typeface (#66).
+                    let measured: String = if emoji && all.get(at + 1) == Some(&'\u{fe0f}') { [c, '\u{fe0f}'].iter().collect() } else { c.to_string() };
+                    let mut actual = self.res.text_width(&measured, &font, char_size);
                                         if matches!(c, '☐' | '☑' | '☒') && actual < char_size * 0.85 {
                         let box_w = self.res.text_width("□", &font, char_size);
                         if box_w >= char_size * 0.9 {
@@ -3651,6 +4056,13 @@ impl<'r> Layouter<'r> {
                             let face = crate::render::font_metrics::yumin_face(n, style.bold);
                             (face.and_then(|f| crate::render::font_metrics::yumin_advance_em(f, c)).map_or(actual, |em| em * char_size), 0.0)
                         }
+                        // A Hangul syllable or jamo of a Korean typeface of Office (Malgun Gothic, Gulim, Dotum, Batang, Gungsuh, HCR Dotum, HCR Batang; the typeface the stand-in draws for it, Apple
+                        // SD Gothic Neo's 0.865 em): Word sets it an em wide whichever of them is installed (#297, Word's PDFs of the 12 probe files), so the cell is the em, and the
+                        // glyph of the stand-in is drawn as it is, from the cell's start where Word's glyph starts (no horizontal scaling, no centring: a line's first word is where Word's is).
+                        Some(n) if !emoji && crate::render::font_metrics::korean_office_advance_em(n, c).is_some() => {
+                            let cell = crate::render::font_metrics::korean_office_advance_em(n, c).map_or(actual, |em| em * char_size);
+                            (cell, 0.0)
+                        }
                         _ => (actual, 0.0),
                     };
                     // U+2002..U+2006 take the advance of the typeface's EN DASH / EM DASH (`dash_space_em`), in an installed typeface and in a stand-in alike.
@@ -3706,12 +4118,15 @@ impl<'r> Layouter<'r> {
                     };
                     // A character that stands in vertical text takes a whole em, except the few that go by the face's own width (`upright_keeps_face_width`) and, in ＭＳ Ｐ明朝 and
                     // ＭＳ Ｐゴシック, those whose glyph's vertical advance (`vmtx`) is not an em (`ms_p_vertical_advance_em`: ぁ..ん 0.74 to 0.98 em, 「」（） 0.5 em, 、。 0.664 em).
+                    // (Whether the cell is the glyph's vertical advance, `vmtx`: then it is not the room across the column the glyph's width would have to fit in, below.)
+                    let mut by_vertical_advance = false;
                     let cell = if self.vertical.get() && crate::render::vertical_text::upright(c) && !upright_keeps_face_width(name, c) {
                         let by_vmtx = name.filter(|n| proportional_ms(n)).and_then(|n| crate::render::font_metrics::ms_p_vertical_advance_em(n.contains("ゴシック") || n.contains("Gothic"), c)); // i18n-ok（フォント名の判定。訳さない）
                         // A character that stands in a typeface the run did not ask for (the one Word's font linking gives a symbol its typeface lacks: ⁕ ⁋ ⁜ in Times New Roman or Segoe UI
                         // Symbol) takes that typeface's `sTypoAscender - sTypoDescender`, not an em (Windows Word's PDFs, 10.5, 20 and 40 pt, hAnsi ＭＳ 明朝 / Calibri / Arial / メイリオ,
                         // GitHub issue #188 D1b: 0.9088 and 0.9388 em; the same characters in the East Asian typeface that has them, ⁑ in ＭＳ 明朝, are an em).
                         let by_typo = if style.font_for(c).map(str::trim) != name.map(str::trim) { name.and_then(upright_typo_advance_em) } else { None };
+                        by_vertical_advance = by_vmtx.is_some();
                         by_vmtx.map(|em| em * char_size).or(by_typo.map(|em| em * char_size)).unwrap_or(char_size)
                     } else {
                         cell
@@ -3721,18 +4136,19 @@ impl<'r> Layouter<'r> {
                     let width = if c == '\u{200b}' || c == '\u{ad}' || zero_tone_mark || (in_cluster && !own_cell_mark) { 0.0 } else { cell * style.scale as f32 / 100.0 + pt(style.spacing) * grid_spacing_factor + grid_added };
                     // A substitute's glyph wider than the cell Word's font gives it is squeezed into it (it would
                     // overlap its neighbour); a space has no ink to overlap (and a squeezed one is drawn as nothing: GitHub issue #188, U+202F).
-                    let fits = if !emoji && !c.is_whitespace() && name.is_some_and(|n| fixed_width(n) || proportional_ms(n)) && actual > cell + 0.05 && cell > 0.0 { cell / actual } else { 1.0 };
+                    // A character standing in a column whose cell is its vertical advance (ＭＳ Ｐ明朝's kana, `ms_p_vertical_advance_em`) is not squeezed by its horizontal width: that goes
+                    // across the column (Windows Word's PDF of GitHub issue #188's `n5-vertical.docx`, D4b and D4c, ＭＳ Ｐ明朝 10.5 pt: the い after & and after ‘’“” is drawn at 10.56 pt
+                    // in the column's middle as the あ before them, where its 0.885 em advance squeezed it to 9.29 pt).
+                    let fits = if !emoji && !by_vertical_advance && !c.is_whitespace() && name.is_some_and(|n| fixed_width(n) || proportional_ms(n)) && actual > cell + 0.05 && cell > 0.0 { cell / actual } else { 1.0 };
                     // A superscript or subscript takes the room of its full size on the line, not of the smaller size it is drawn in (Word's PDFs of 2026-11-26, ＭＳ 明朝 in a
                     // column and in a line: after 9 pt text a superscript of sz 24 makes the line as thick as 12 pt text, 21 as 10.5 pt text, and one of 18 changes nothing, the
                     // same for a subscript: 16.1, 14.1 and 12.1 pt of a column. A footnote of 9 pt text after a 10.5 pt reference mark is 14.1 pt thick, not 12.1, #188).
                     let metric_size = if style.position == VerticalPosition::Baseline { base_size } else { char_style_size as f32 / 100.0 };
                     let (mut ascent, mut line) = self.line_metrics(name, &font, metric_size);
-                    // A line with Hangul is 1.72 em high in Word (18.1 pt of 10.5 pt text, DNUM: its fallback font for
-                    // Hangul), the text sitting low in it.
-                    if is_hangul(c) && line < base_size * HANGUL_LINE {
-                        let extra = base_size * HANGUL_LINE - line;
-                        ascent += extra * HANGUL_ASCENT_SHARE;
-                        line += extra;
+                    // A line with Hangul is 1.72 em high in Word (18.1 pt of 10.5 pt text, DNUM) when a typeface that has none of it is named: Word draws the Hangul with Malgun Gothic.
+                    let mut lead_name = name;
+                    if is_hangul(c) && !name.is_some_and(korean_office_typeface) {
+                        (ascent, line, lead_name) = self.hangul_fallback_line(ascent, line, lead_name, style.east_asian_font.as_deref(), &font, base_size);
                     }
                     // `w:position`: the text is raised (lowered) by half the value in points. In a line that is not of exact height the line grows above the
                     // raised text and below the lowered text by that much (Word's PDFs of GitHub issue #192, `S5a`/`S5b`: +12 pt above and +12 pt below for 12 pt);
@@ -3766,7 +4182,7 @@ impl<'r> Layouter<'r> {
                     // An optional hyphen (`w:softHyphen`) takes no room and is not shown, unless a line ends after it: then it is a hyphen. Its `auto_space` is the
                     // hyphen's width, negative: taking the gap off the width at the end of a line (`end_of_line`) adds it.
                     let auto_space = if c == '\u{00ad}' { -self.res.text_width("-", &font, char_size) } else { 0.0 };
-                    out.push(Unit::Char { c, width, inset, font, size: char_size, style: index, line, plain_line, ascent, lead: self.lead_in(p, name) * metric_size, auto_space, squeeze: style.scale as f32 / 100.0 * fits, squeezed: false, metric: metric_size });
+                    out.push(Unit::Char { c, width, inset, font, size: char_size, style: index, line, plain_line, ascent, lead: self.lead_in(p, lead_name) * metric_size, auto_space, squeeze: style.scale as f32 / 100.0 * fits, squeezed: false, metric: metric_size });
                 }
             };
             // Tracked changes visibility: All shows both; Simple and None hide deleted text; Original hides inserted text.
@@ -3951,7 +4367,8 @@ impl<'r> Layouter<'r> {
                         kind: ibis_doc_model::ShapeKind::Picture(picture),
                         floating: None,
                     };
-                    out.push(Unit::Shape { shape: Box::new(shape), w: w * cos + h * sin, h: w * sin + h * cos });
+                    let ee = if look.rotation == 0 { (look.effect_extent[1] as f32 / 12700.0, look.effect_extent[3] as f32 / 12700.0) } else { (0.0, 0.0) };
+                    out.push(Unit::Shape { shape: Box::new(shape), w: w * cos + h * sin, h: w * sin + h * cos, ee });
                 }
                 FlowRunKind::Math { math, display } => out.push(self.math_unit(math, *display, style, size)),
                 FlowRunKind::Shape(shape) => {
@@ -3961,7 +4378,7 @@ impl<'r> Layouter<'r> {
                         self.fit_unwrapped_text_box(&mut shape);
                     }
                     let (w, h) = if is_floating { (0.0, 0.0) } else { (pt(shape.frame.width), pt(shape.frame.height)) };
-                    out.push(Unit::Shape { shape, w, h });
+                    out.push(Unit::Shape { shape, w, h, ee: (0.0, 0.0) });
                 }
             }
             // 組み文字: the run's room is its two half-size lines' (and
@@ -3978,9 +4395,9 @@ impl<'r> Layouter<'r> {
                     }
                 }
             }
-            // A ruby longer than its base: the box is the ruby's width and the base stands in the middle of it (Word's PDFs of GitHub issue #180: a base of 1
-            // character (10.5 pt) under a ruby of 4 characters (5 pt each) is a box of 20 pt, the base 4.7 pt from its left, the text after it 20 pt on). The
-            // ruby is drawn over the box from its left (`ruby_items`), so the room is shared by the first and the last character of the base.
+            // A ruby longer than its base: the box is the ruby's width and the base stands in it by the ruby's alignment (Word's PDFs of GitHub issue #180: a base
+            // of 1 character (10.5 pt) under a ruby of 4 characters (5 pt each) is a box of 20 pt, the base 4.7 pt from its left, the text after it 20 pt on; #380).
+            // The ruby is drawn over the box from its left (`ruby_items`).
             // A ruby at the base's right (`rubyAlign="rightVertical"`, across a line): the base's characters are 0.9 em apart and the column of the ruby's stacked characters
             // (`right_vertical_column`) follows the last (Word's XPS, many-patterns-3: the base's advance 0.8955 to 0.9000 of its size in 6 typefaces at 8 to 24 pt).
             if let FlowRunKind::Ruby { size: ruby_size, align: ibis_doc_model::RubyAlign::RightVertical, .. } = &run.kind
@@ -3996,18 +4413,29 @@ impl<'r> Layouter<'r> {
                 if let Some(Unit::Char { width, .. }) = out.last_mut() {
                     *width += column;
                 }
-            } else if let FlowRunKind::Ruby { text, size: ruby_size, .. } = &run.kind
+            } else if let FlowRunKind::Ruby { text, size: ruby_size, align, .. } = &run.kind
                 && out.len() > before
             {
                 let base: f32 = out[before..].iter().map(unit_width).sum();
                 let pad = self.ruby_text_width(style, text, *ruby_size) - base;
                 if pad > 0.0 {
-                    if let Some(Unit::Char { width, inset, .. }) = out.get_mut(before) {
-                        *width += pad / 2.0;
-                        *inset += pad / 2.0;
-                    }
-                    if let Some(Unit::Char { width, .. }) = out.last_mut() {
-                        *width += pad / 2.0;
+                    // The base set under the longer ruby as the ruby is set over a longer base (GitHub issue #380 T58, Word 16.0.20625's PDF of
+                    // 漢字 under かんじかんじ at 5 and 8 pt): centred; at the left or the right; 均等割り付け 1 (0:1:0) its characters spread from the
+                    // box's left to its right; 均等割り付け 2 (1:2:1) the room shared out, half of a share before the first and after the last.
+                    let n = out[before..].iter().filter(|u| matches!(u, Unit::Char { .. })).count();
+                    let (lead, gap) = ruby_base_spread(*align, n, pad);
+                    let chars: Vec<usize> = (before..out.len()).filter(|&i| matches!(out[i], Unit::Char { .. })).collect();
+                    for (k, &i) in chars.iter().enumerate() {
+                        let Unit::Char { width, inset, .. } = &mut out[i] else { continue };
+                        if k == 0 {
+                            *width += lead;
+                            *inset += lead;
+                        }
+                        if k + 1 < chars.len() {
+                            *width += gap;
+                        } else {
+                            *width += pad - lead - gap * (chars.len() as f32 - 1.0);
+                        }
                     }
                 }
             }
@@ -4067,7 +4495,8 @@ impl<'r> Layouter<'r> {
                     }
                 }
             }
-            let text = matches!(run.kind, FlowRunKind::Text(_));
+            // A ruby's base is a position for each of its characters, as text (K0211 R49, D24 A): the caret stops between them.
+            let text = matches!(run.kind, FlowRunKind::Text(_) | FlowRunKind::Ruby { .. });
             for k in 0..out.len() - before {
                 if text {
                     positions.push((position + k, true));
@@ -4094,6 +4523,7 @@ impl<'r> Layouter<'r> {
                 *width += self.res.pair_kerning(font, *size, *a, *b) * run.style.scale as f32 / 100.0;
             }
         }
+        self.join_arabic(p, &mut out);
         // A quarter em between Japanese and Latin letters or digits.
         if p.auto_space_letters || p.auto_space_digits {
             let spaced = |c: char| (p.auto_space_letters && is_western_letter(c)) || (p.auto_space_digits && c.is_ascii_digit());
@@ -4318,6 +4748,50 @@ impl<'r> Layouter<'r> {
                 && *font != new_font
             {
                 (*font, *width, *inset, *line, *ascent, *lead, *squeeze) = (new_font, new_width, new_inset, new_line, new_ascent, new_lead, new_squeeze);
+            }
+        }
+    }
+
+    /// A justified or distributed line below mode 15 that took in its last character by squeezing its stops and brackets (each its half em, in `break_segment`) squeezes
+    /// what it needs and no more: the room it has left is given back to them, in proportion to what each gave, instead of being spread over its characters. Only where the
+    /// line breaks differs from mode 15; the squeeze is shared as there (`justify_choice`; Word.md §5.1 「要る量だけを詰めます」, JIS X 4051:2004 4.19 a). Windows Word's PDFs
+    /// of `justify-squeeze-or-break-compat14.docx` and `justify-squeeze-or-break.docx` (GitHub issue #164 reopened, DrK-Labo): the first lines that break at the same
+    /// character in both modes (paragraphs 1, 4, 5, 7, 8) have every character at the same x; 、→ぬ is 6.48 pt where the line needs 4.0 pt of the stop's 5.25, and the
+    /// 。 before a 」 that hangs gives the 1.0 pt the hanging leaves (。→」 9.48), the other characters keeping their advances.
+    fn give_back_unneeded_squeeze(&self, p: &FlowParagraph, units: &mut [Unit], seg: (usize, usize, bool, usize), room: f32, state: &mut BreakState) {
+        let (s, e, forced, hang_at) = seg;
+        if state.given.0 != s {
+            return;
+        }
+        let given = std::mem::take(&mut state.given.1);
+        state.given.0 = usize::MAX;
+        let spread = match p.align {
+            FlowAlign::Justify => !forced && e < units.len() && !self.snap_chars_spread_off(p),
+            FlowAlign::Distribute => true,
+            _ => false,
+        };
+        if !spread || units[s..e].iter().any(|u| matches!(u, Unit::Tab | Unit::PositionalTab { .. } | Unit::ListTab)) {
+            return;
+        }
+        // The line as its drawing counts it: up to the characters that hang past the edge, without its trailing spaces.
+        let visible_end = units[s..hang_at.min(e)].iter().rposition(|u| unit_char(u).is_none_or(|c| c != ' ')).map_or(s, |q| s + q + 1);
+        let used: f32 = units[s..visible_end].iter().map(unit_width).sum();
+        let given: Vec<(usize, f32)> = given.into_iter().filter(|&(k, g)| k >= s && k < visible_end && g > 0.0).collect();
+        let total: f32 = given.iter().map(|g| g.1).sum();
+        let slack = room - used;
+        if slack <= 0.01 || total <= 0.0 {
+            return;
+        }
+        let back = slack.min(total);
+        for (k, g) in given {
+            let r = back * g / total;
+            if let Unit::Char { c, width, inset, .. } = &mut units[k] {
+                *width += r;
+                if "（「『【〔〈《［｛".contains(*c) { // i18n-ok（始め括弧の文字の集合。文字の並び）
+                    *inset += r;
+                } else if "・：；".contains(*c) { // i18n-ok（中点・コロン・セミコロンの文字の集合。文字の並び）
+                    *inset += r / 2.0;
+                }
             }
         }
     }
@@ -4561,12 +5035,17 @@ impl<'r> Layouter<'r> {
                     }
                     // What does not fit is the unit that goes to the next line with the closing brackets that must stay with it, a Latin word whole (Word's XPS of
                     // `（1時間休憩）ABC`: the line takes in the whole of ABC by squeezing, not only its first letter).
+                    // (The automatic space after the last character the line would take, before what goes to the next line, is not on the line: Word's PDFs of
+                    // `gen_164_compat14_variants.py`, mode 14, Yu Gothic 10.5 pt: `…あいうnn` and `…すnnnあいう` take in the kana or the Latin word whose quarter em
+                    // after it is past the edge, the spaces inside the line giving what the line needs.)
+                    let space_after = |k: usize| if let Unit::Char { auto_space, .. } = &units[k] { *auto_space } else { 0.0 };
                     let word_rest: f32 = if unit_char(&units[i]).is_some_and(|c| c.is_ascii_alphanumeric()) {
-                        (i..units.len()).take_while(|&k| unit_char(&units[k]).is_some_and(|c| c.is_ascii_alphanumeric())).map(|k| unit_width(&units[k])).sum()
+                        let last = (i..units.len()).take_while(|&k| unit_char(&units[k]).is_some_and(|c| c.is_ascii_alphanumeric())).last().unwrap_or(i);
+                        (i..=last).map(|k| unit_width(&units[k])).sum::<f32>() - space_after(last)
                     } else {
                         0.0
                     };
-                    let tail = (i..=end).map(|k| unit_width(&units[k])).sum::<f32>().max(box_width_from(p, &units, i) - trailing_space).max(word_rest);
+                    let tail = ((i..=end).map(|k| unit_width(&units[k])).sum::<f32>() - space_after(end)).max(box_width_from(p, &units, i) - trailing_space).max(word_rest);
                     // A closing character that follows hangs past the edge (below mode 15, or in a justified paragraph of mode 15, in the body, with `w:overflowPunct`): the unit
                     // does not have to make room for it (Word's `（1時間休憩）`: the quarter em between 1 and 時 is squeezed to take 憩 in, and the bracket hangs).
                     let hang_w = if end > i
@@ -4650,7 +5129,7 @@ impl<'r> Layouter<'r> {
                                 while last + 1 < units.len() && word(last + 1) {
                                     last += 1;
                                 }
-                                let width: f32 = (first..=last).map(|k| unit_width(&units[k])).sum();
+                                let width: f32 = (first..=last).map(|k| unit_width(&units[k])).sum::<f32>() - space_after(last);
                                 let space_before = if first > start { if let Unit::Char { auto_space, .. } = &units[first - 1] { *auto_space / 2.0 } else { 0.0 } } else { 0.0 };
                                 if n_open > 0 && after_opener(first) { em / 2.0 + width } else { (em / 2.0 + space_before).max(width - unit_width(&units[first])) }
                             }
@@ -4709,6 +5188,12 @@ impl<'r> Layouter<'r> {
                                 // paragraphs 5, 7 and 8, GitHub issue #164: the line needs 2.04 pt and the ： gives 1.02 pt on each side, the other characters keep their widths).
                                 let half = if below_15 && "：；\u{3000}".contains(*c) { full_half.min(left) } else { full_half }; // i18n-ok（コロン・セミコロンの文字の集合）
                                 *width -= half;
+                                if below_15 {
+                                    if state.given.0 != start {
+                                        state.given = (start, Vec::new());
+                                    }
+                                    state.given.1.push((k, half));
+                                }
                                 *squeezed = true;
                                 squeezed_any = true;
                                 if "（「『【〔〈《［｛".contains(*c) { // i18n-ok（始め括弧の文字の集合。文字の並び）
@@ -5046,10 +5531,10 @@ impl<'r> Layouter<'r> {
 
         let mark_size = p.mark.size as f32 / 100.0;
         let mark_metrics = {
-            // A header's or a footer's paragraphs are laid out as a cell's (`in_table`), but an empty one of them is as high as in the body (Word's PDFs of
-            // `footer-trailing-empty-probe.docx`: a footer's empty ＭＳ 明朝 10.5 pt line takes 13.6 pt, as its text line does).
-            let in_cell = in_table && self.current_cell.get().is_some();
-            let name = p.mark.font_for(if in_cell { 'あ' } else { 'A' });
+            // The paragraph mark's Latin (`w:rFonts/@w:ascii`) typeface, in the body, a header or a footer and a table's cell alike (GitHub issue #400 G7,
+            // `tasks/doc/test-design/issue-400-tables.md` R-A: Word's PDFs of e01-e15, an empty cell paragraph whose mark has ＭＳ 明朝, 游明朝 or Calibri for
+            // East Asian text and another Latin face is as high as a line of the Latin face, with ja-JP and `w:hint="eastAsia"` too; 11 bench documents).
+            let name = p.mark.font_for('A');
             let font = self.font(&p.mark, name);
             let (ascent, line) = self.line_metrics(name, &font, mark_size);
             // An empty paragraph is as high as a line of text, in a cell too (Word's PDFs of `emptycell-mincho-w41453.docx` and
@@ -5238,7 +5723,7 @@ impl<'r> Layouter<'r> {
                 let (text_line, lead) = { let (l, _, t) = phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).filter_map(|u| if let Unit::Char { c, line, lead, .. } = u { if !c.is_whitespace() { Some((*line, *lead)) } else { None } } else { None }).fold((0.0f32, 0.0f32, 0.0f32), |(l, d, t), (l2, d2)| (l.max(l2), d.max(d2), t.max(l2 + d2))); (l, room_beyond(l, t)) };
                 let (text_line, lead) = if text_line > 0.0 { (text_line, lead) } else { (mark_metrics.0, mark_metrics.2) };
                 let picture = phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).filter_map(|u| match u { Unit::Math { h, .. } => Some(*h), _ => None }).fold(0.0, f32::max);
-                let pictures = phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).filter_map(|u| match u { Unit::Picture { h, ee_top, ee_bottom, .. } => Some(h + ee_top + ee_bottom), Unit::Shape { h, .. } => Some(*h), _ => None }).fold(0.0, f32::max);
+                let pictures = phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).filter_map(|u| match u { Unit::Picture { h, ee_top, ee_bottom, .. } => Some(h + ee_top + ee_bottom), Unit::Shape { h, ee, .. } => Some(h + ee.0 + ee.1), _ => None }).fold(0.0, f32::max);
                 let mut cut = 0.0;
                 let growth = if picture > text_line || pictures <= 0.0 {
                     None
@@ -5278,17 +5763,22 @@ impl<'r> Layouter<'r> {
                 let (text_line, text_ascent, lead) = self.text_metrics(p, phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]));
             // A line with raised or lowered text (`w:position`): its room below is the largest of the runs' own, not the largest line less the largest ascent (a raised run's
             // is short of its raise, the line's others' are not): Word's `D' = max(D - r)`.
-            let (text_line, text_ascent) = if phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).any(|u| matches!(u, Unit::Char { style, .. } if *style != LABEL && p.runs.get(*style).is_some_and(|r| r.style.raise != 0))) {
+            // (Its lead, the room the faces' lines have beyond the text, is what `text_metrics` found less what this text height has more than the tallest run's line there: the raised
+            // run's line is not the line's text, and `text_metrics` would count the others' room below the baseline as lead, under the raised run's. Word's PDF of
+            // `n3-text-decoration.docx` S5j, GitHub issue #192 reopened, and of 游ゴシック, 游明朝 and メイリオ 10.5 pt raised 2 to 12 pt: the line's room above grows by the raise, no
+            // more; before, by the raise and the face's room below, 3.24 pt.)
+            let (text_line, text_ascent, lead) = if phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).any(|u| matches!(u, Unit::Char { style, .. } if *style != LABEL && p.runs.get(*style).is_some_and(|r| r.style.raise != 0))) {
                 let rooms = || phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).filter_map(|u| if let Unit::Char { c, line, ascent, style, size, .. } = u { if c.is_whitespace() { return None; } let (line, ascent) = self.mark_room(p, *c, *style, *size, *line, *ascent); Some((ascent, line - ascent)) } else { None });
                 // (A line's room above can be under 0 here: a lowered run's, which Word clamps to 0 at the run and puts its text by the lowering from there.)
                 let above = rooms().map(|r| r.0).fold(f32::NEG_INFINITY, f32::max);
-                (above + rooms().map(|r| r.1).fold(0.0f32, f32::max), above)
+                let line = above + rooms().map(|r| r.1).fold(0.0f32, f32::max);
+                (line, above, if lead > 0.0 { (lead + text_line - line).max(0.0) } else { 0.0 })
             } else {
-                (text_line, self.ms_mixed_ascent(p, phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]), text_line, text_ascent))
+                (text_line, self.ms_mixed_ascent(p, phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]), text_line, text_ascent), lead)
             };
                 let (text_line, text_ascent, lead) = if text_line > 0.0 { (text_line, text_ascent, lead) } else { mark_metrics };
                 let picture = phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).filter_map(|u| match u { Unit::Math { h, .. } => Some(*h), _ => None }).fold(0.0, f32::max);
-                let pictures = phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).filter_map(|u| match u { Unit::Picture { h, ee_top, ee_bottom, .. } => Some(h + ee_top + ee_bottom), Unit::Shape { h, .. } => Some(*h), _ => None }).fold(0.0, f32::max);
+                let pictures = phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]).filter_map(|u| match u { Unit::Picture { h, ee_top, ee_bottom, .. } => Some(h + ee_top + ee_bottom), Unit::Shape { h, ee, .. } => Some(h + ee.0 + ee.1), _ => None }).fold(0.0, f32::max);
                 let mut cut = 0.0;
                 let growth = if picture > text_line || pictures <= 0.0 {
                     None
@@ -5350,7 +5840,7 @@ impl<'r> Layouter<'r> {
                         }
                     }
                 }
-                let mut line = LineBox { height, baseline, text_dy: if picture > text_line { 0.0 } else { self.text_dy(p, natural, lead, in_table) }, grid_below: if picture > text_line { 0.0 } else { self.grid_room_below(p, natural, lead, in_table, height, baseline, text_line, text_ascent) }, items: Vec::new(), page_break, column_break, has_revision, comment_marks };
+                let mut line = LineBox { height, baseline, text_dy: if picture > text_line { 0.0 } else { self.text_dy(p, natural, lead, in_table) }, grid_below: if picture > text_line { 0.0 } else { self.grid_room_below(p, natural, lead, in_table, height, baseline, text_line, text_ascent) }, word_below: if picture > text_line || growth != 0.0 { None } else { self.word_pixel_below(p, phys_line.iter().flat_map(|seg| &units[seg.s..seg.e]), natural, lead, in_table, height) }, items: Vec::new(), page_break, column_break, has_revision, comment_marks };
 
                 if n == 0 {
                     for obs in &effective_obs {
@@ -5400,12 +5890,29 @@ impl<'r> Layouter<'r> {
                             _ => 0.0,
                         }
                     };
-                    let mut x = seg.slot_x + shift;
+                    // K0129: a right to left paragraph's line is the mirror image of its left to right layout (`logical_advances`): in the column, or in its gap where objects split it.
+                    let mirror = (p.bidi).then(|| {
+                        let shift = if has_ptab {
+                            0.0
+                        } else {
+                            match align {
+                                FlowAlign::Center => ((room - used) / 2.0).max(0.0),
+                                FlowAlign::Right => (room - if last { slice.iter().map(unit_width).sum::<f32>() } else { used }).max(0.0),
+                                _ => 0.0,
+                            }
+                        };
+                        let axis = if phys_line.len() == 1 { width } else { 2.0 * seg.slot_x + seg.slot_w };
+                        let (end, advances) = logical_advances(slice, &extras, &p.tabs, seg.slot_x + shift, tab_default, left, &|a, r| seg.edges.span(a, r));
+                        (axis - end, advances)
+                    });
+                    let mut x = mirror.as_ref().map_or(seg.slot_x + shift, |m| m.0);
                     let line_x = x;
                     let mut stops: Vec<(usize, f32)> = Vec::new();
                     let mut list_tab: Option<(f32, f32)> = None;
                     let mut run: Option<OpenRun> = None;
                     let mut dec = LineDecorations::default();
+                    // K0129: the run being gathered is of a right to left level (UAX #9), its characters in the order they are drawn from the left.
+                    let run_odd = std::cell::Cell::new(false);
                     let flush = |run: &mut Option<OpenRun>, line: &mut LineBox, dec: &mut LineDecorations| {
                         if let Some((x0, text, offsets, font, size, style, squeeze)) = run.take() {
                             let s = if style == LABEL { &p.list_style } else { &p.runs[style].style };
@@ -5608,7 +6115,14 @@ impl<'r> Layouter<'r> {
                             offsets.pop();
                             if combined.is_none() && !is_tate {
                                 let before = line.items.len();
-                                push_styled_text_items(self.res, &mut line.items, s, x0, y_base, text, offsets, font, size, color);
+                                // K0129: Arabic letters of a right to left level join: the stretch is drawn whole in the order it is written (the text system shapes and orders it), as wide as its
+                                // characters' joined advances (`join_arabic`), not one letter at a time in their alone forms.
+                                if run_odd.get() && squeeze == 1.0 && s.effects.is_none() && text.chars().any(joins_in_words) {
+                                    let written: String = text.chars().rev().map(crate::render::rich_text::mirrored).collect();
+                                    line.items.push(Item::Scaled { x: x0, y: y_base, text: written.into(), font, size, color, xscale: 1.0 });
+                                } else {
+                                    push_styled_text_items(self.res, &mut line.items, s, x0, y_base, text, offsets, font, size, self.line_above(font_name, run_ascent, s_size), color);
+                                }
                                 squeeze_items(&mut line.items, before, squeeze);
                             }
                         }
@@ -5626,10 +6140,11 @@ impl<'r> Layouter<'r> {
                                 let tate_run = *style != LABEL && p.runs.get(*style).is_some_and(|r| r.style.tate_chu_yoko);
                                 // A combining mark with a cell of its own (`own_cell_mark`) is its own item, drawn where its cell is, not with its base.
                                 let own_cell = *width > 0.0 && crate::render::rich_text::is_font_spaced_mark(*c);
-                                let same = !own_cell && run.as_ref().is_some_and(|r| r.5 == *style && (tate_run || (r.3 == *font && r.4 == *size && r.6 == *squeeze)));
+                                let same = !own_cell && run_odd.get() == odd[k] && run.as_ref().is_some_and(|r| r.5 == *style && (tate_run || (r.3 == *font && r.4 == *size && r.6 == *squeeze)));
                                 if !same {
                                     flush(&mut run, &mut line, &mut dec);
                                     run = Some((x, String::new(), vec![0.0], font.clone(), *size, *style, *squeeze));
+                                    run_odd.set(odd[k]);
                                 }
                                 let r = run.as_mut().expect("a run");
                                 r.1.push(if odd[k] { crate::render::rich_text::mirrored(*c) } else { *c });
@@ -5639,7 +6154,7 @@ impl<'r> Layouter<'r> {
                                 x += width + if *c != '\u{200b}' && *style != LABEL { extras.get(k).copied().unwrap_or(0.0) } else { 0.0 };
                                 r.2.push(x - r.0);
                             }
-                            Unit::ListTab if left > x + 0.01 => {
+                            Unit::ListTab if mirror.is_none() && left > x + 0.01 => {
                                 flush(&mut run, &mut line, &mut dec);
                                 list_tab = Some((x - line_x, left - line_x));
                                 x = left;
@@ -5657,10 +6172,13 @@ impl<'r> Layouter<'r> {
                                     Some(t) => x = pt(t.position),
                                     None => x = ((x / tab_default).floor() + 1.0) * tab_default,
                                 }
+                                if let Some((_, advances)) = &mirror {
+                                    x = from + advances[k].0;
+                                }
                                 if matches!(u, Unit::ListTab) {
                                     list_tab = Some((from - line_x, x - line_x));
                                 }
-                                if stop_list.first().is_some_and(|t| t.leader.is_some()) {
+                                if mirror.as_ref().map_or(stop_list.first().is_some_and(|t| t.leader.is_some()), |(_, advances)| advances[k].1) {
                                     let size = p.runs.first().map_or(10.5, |r| r.style.size as f32 / 100.0);
                                     let (step, dot) = (size * 0.3, (size * 0.08).max(0.5));
                                     let color = hsla(ibis_doc_model::Color::opaque(p.runs.first().map_or(ibis_doc_model::Rgb::BLACK, |r| r.style.color)));
@@ -5682,6 +6200,9 @@ impl<'r> Layouter<'r> {
                                     _ => span_l,
                                 };
                                 x = target.max(x);
+                                if let Some((_, advances)) = &mirror {
+                                    x = from + advances[k].0;
+                                }
                                 if *leader {
                                     let size = p.runs.first().map_or(10.5, |r| r.style.size as f32 / 100.0);
                                     let (step, dot) = (size * 0.3, (size * 0.08).max(0.5));
@@ -5704,13 +6225,13 @@ impl<'r> Layouter<'r> {
                                 line.items.extend(items);
                                 x += w;
                             }
-                            Unit::Shape { shape, w, h } => {
+                            Unit::Shape { shape, w, h, ee } => {
                                 flush(&mut run, &mut line, &mut dec);
                                 // A shape the text goes round is drawn once, with the paragraph's first line (`shape_to_emit`); drawing it here as
                                 // well put it on the page twice (GitHub issue #191).
                                 let drawn_with_paragraph = shape.floating.is_some() && effective_obs.iter().any(|o| o.shape_to_emit.as_ref().is_some_and(|(s, ..)| s.id == shape.id));
                                 if !drawn_with_paragraph {
-                                    self.emit_unit_shape(shape, w, h, &mut x, width, &mut line, page_number);
+                                    self.emit_unit_shape(shape, w, h, ee.1, &mut x, width, &mut line, page_number);
                                 }
                             }
                             Unit::LineBreak | Unit::PageBreak | Unit::ColumnBreak => {}
@@ -5724,10 +6245,11 @@ impl<'r> Layouter<'r> {
                             stops.push((position, stop_x(&edges, &odd, k, bidi.is_some(), p.bidi)));
                         }
                     }
+                    let boxes: Option<Arc<[(usize, f32, f32)]>> = bidi.is_some().then(|| (0..slice.len()).filter_map(|k| positions.get(seg.s + k).map(|&(position, _)| (position, edges[k].0, edges[k].1))).collect());
                     let end = positions.get(seg.e).map_or(p.len(), |&(position, _)| position);
                     let avail = (seg.slot_x + seg.slot_w - line_x).max(0.0);
                     stops.push((end, if matches!(slice.last(), Some(Unit::PageBreak | Unit::ColumnBreak)) { avail.max(x - line_x) } else if bidi.is_some() && p.bidi { 0.0 } else { x - line_x }));
-                    line.items.push(Item::Line { para: p.id, x: line_x, y: 0.0, h: line.height, stops: stops.into(), vertical: false, list_tab, base: line.baseline + line.text_dy, avail, pad: (0.0, 0.0), largest: slice.iter().filter_map(|u| if let Unit::Char { c, metric, .. } = u { (!c.is_whitespace()).then_some(*metric) } else { None }).fold(0.0, f32::max) });
+                    line.items.push(Item::Line { para: p.id, x: line_x, y: 0.0, h: line.height, stops: stops.into(), vertical: false, list_tab, base: line.baseline + line.text_dy, avail, pad: (0.0, 0.0), largest: slice.iter().filter_map(|u| if let Unit::Char { c, metric, .. } = u { (!c.is_whitespace()).then_some(*metric) } else { None }).fold(0.0, f32::max), boxes, word_below: line.word_below });
                 }
                 out.push(line);
             }
@@ -5746,6 +6268,7 @@ impl<'r> Layouter<'r> {
             let line_end = width - right;
             let edges = SegmentEdges::new(width, left, right, origin, line_end - origin, origin, line_end);
             let seg = self.break_segment(p, &mut units, &mut i, &edges, left, tab_default, &mut state);
+            self.give_back_unneeded_squeeze(p, &mut units, seg, line_end - origin, &mut state);
             lines.push(seg);
         }
         let start = i;
@@ -5769,10 +6292,10 @@ impl<'r> Layouter<'r> {
 
         let mark_size = p.mark.size as f32 / 100.0;
         let mark_metrics = {
-            // A header's or a footer's paragraphs are laid out as a cell's (`in_table`), but an empty one of them is as high as in the body (Word's PDFs of
-            // `footer-trailing-empty-probe.docx`: a footer's empty ＭＳ 明朝 10.5 pt line takes 13.6 pt, as its text line does).
-            let in_cell = in_table && self.current_cell.get().is_some();
-            let name = p.mark.font_for(if in_cell { 'あ' } else { 'A' });
+            // The paragraph mark's Latin (`w:rFonts/@w:ascii`) typeface, in the body, a header or a footer and a table's cell alike (GitHub issue #400 G7,
+            // `tasks/doc/test-design/issue-400-tables.md` R-A: Word's PDFs of e01-e15, an empty cell paragraph whose mark has ＭＳ 明朝, 游明朝 or Calibri for
+            // East Asian text and another Latin face is as high as a line of the Latin face, with ja-JP and `w:hint="eastAsia"` too; 11 bench documents).
+            let name = p.mark.font_for('A');
             let font = self.font(&p.mark, name);
             let (ascent, line) = self.line_metrics(name, &font, mark_size);
             // An empty paragraph is as high as a line of text, in a cell too (Word's PDFs of `emptycell-mincho-w41453.docx` and
@@ -5791,17 +6314,22 @@ impl<'r> Layouter<'r> {
             let (text_line, text_ascent, lead) = self.text_metrics(p, slice.iter());
             // A line with raised or lowered text (`w:position`): its room below is the largest of the runs' own, not the largest line less the largest ascent (a raised run's
             // is short of its raise, the line's others' are not): Word's `D' = max(D - r)`.
-            let (text_line, text_ascent) = if slice.iter().any(|u| matches!(u, Unit::Char { style, .. } if *style != LABEL && p.runs.get(*style).is_some_and(|r| r.style.raise != 0))) {
+            // (Its lead, the room the faces' lines have beyond the text, is what `text_metrics` found less what this text height has more than the tallest run's line there: the raised
+            // run's line is not the line's text, and `text_metrics` would count the others' room below the baseline as lead, under the raised run's. Word's PDF of
+            // `n3-text-decoration.docx` S5j, GitHub issue #192 reopened, and of 游ゴシック, 游明朝 and メイリオ 10.5 pt raised 2 to 12 pt: the line's room above grows by the raise, no
+            // more; before, by the raise and the face's room below, 3.24 pt.)
+            let (text_line, text_ascent, lead) = if slice.iter().any(|u| matches!(u, Unit::Char { style, .. } if *style != LABEL && p.runs.get(*style).is_some_and(|r| r.style.raise != 0))) {
                 let rooms = || slice.iter().filter_map(|u| if let Unit::Char { c, line, ascent, style, size, .. } = u { if c.is_whitespace() { return None; } let (line, ascent) = self.mark_room(p, *c, *style, *size, *line, *ascent); Some((ascent, line - ascent)) } else { None });
                 // (A line's room above can be under 0 here: a lowered run's, which Word clamps to 0 at the run and puts its text by the lowering from there.)
                 let above = rooms().map(|r| r.0).fold(f32::NEG_INFINITY, f32::max);
-                (above + rooms().map(|r| r.1).fold(0.0f32, f32::max), above)
+                let line = above + rooms().map(|r| r.1).fold(0.0f32, f32::max);
+                (line, above, if lead > 0.0 { (lead + text_line - line).max(0.0) } else { 0.0 })
             } else {
-                (text_line, self.ms_mixed_ascent(p, slice.iter(), text_line, text_ascent))
+                (text_line, self.ms_mixed_ascent(p, slice.iter(), text_line, text_ascent), lead)
             };
             let (text_line, text_ascent, lead) = if text_line > 0.0 { (text_line, text_ascent, lead) } else { mark_metrics };
             let picture = slice.iter().filter_map(|u| match u { Unit::Math { h, .. } => Some(*h), _ => None }).fold(0.0, f32::max);
-            let pictures = slice.iter().filter_map(|u| match u { Unit::Picture { h, ee_top, ee_bottom, .. } => Some(h + ee_top + ee_bottom), Unit::Shape { h, .. } => Some(*h), _ => None }).fold(0.0, f32::max);
+            let pictures = slice.iter().filter_map(|u| match u { Unit::Picture { h, ee_top, ee_bottom, .. } => Some(h + ee_top + ee_bottom), Unit::Shape { h, ee, .. } => Some(h + ee.0 + ee.1), _ => None }).fold(0.0, f32::max);
             let mut cut = 0.0;
             let growth = if picture > text_line || pictures <= 0.0 {
                 None
@@ -5894,14 +6422,30 @@ impl<'r> Layouter<'r> {
                     }
                 }
             }
-            let mut line = LineBox { height, baseline, text_dy: if picture > text_line { 0.0 } else { self.text_dy(p, natural, lead, in_table) }, grid_below: if picture > text_line { 0.0 } else { self.grid_room_below(p, natural, lead, in_table, height, baseline, text_line, text_ascent) }, items: Vec::new(), page_break: slice.iter().any(|u| matches!(u, Unit::PageBreak)), column_break: slice.iter().any(|u| matches!(u, Unit::ColumnBreak)), has_revision, comment_marks };
-            let mut x = start_x + shift;
+            let mut line = LineBox { height, baseline, text_dy: if picture > text_line { 0.0 } else { self.text_dy(p, natural, lead, in_table) }, grid_below: if picture > text_line { 0.0 } else { self.grid_room_below(p, natural, lead, in_table, height, baseline, text_line, text_ascent) }, word_below: if picture > text_line || growth != 0.0 { None } else { self.word_pixel_below(p, slice.iter(), natural, lead, in_table, height) }, items: Vec::new(), page_break: slice.iter().any(|u| matches!(u, Unit::PageBreak)), column_break: slice.iter().any(|u| matches!(u, Unit::ColumnBreak)), has_revision, comment_marks };
+            // K0129: a right to left paragraph's line is the mirror image of its left to right layout (`logical_advances`).
+            let mirror = (p.bidi).then(|| {
+                let shift = if has_ptab {
+                    0.0
+                } else {
+                    match align {
+                        FlowAlign::Center => ((room - used) / 2.0).max(0.0),
+                        FlowAlign::Right => (room - if last { slice.iter().map(unit_width).sum::<f32>() } else { used }).max(0.0),
+                        _ => 0.0,
+                    }
+                };
+                let (end, advances) = logical_advances(slice, &extras, &p.tabs, start_x + shift, tab_default, left, &|a, r| SegmentEdges::new(width, left, right, start_x, room, start_x, width - right).span(a, r));
+                (width - end, advances)
+            });
+            let mut x = mirror.as_ref().map_or(start_x + shift, |m| m.0);
             let line_x = x;
             let mut stops: Vec<(usize, f32)> = Vec::new();
             let mut list_tab: Option<(f32, f32)> = None;
             let mut run: Option<OpenRun> = None;
             let mut dec = LineDecorations::default();
             let is_all_markup = self.markup_mode() == MarkupDisplayMode::All;
+            // K0129: the run being gathered is of a right to left level (UAX #9), its characters in the order they are drawn from the left.
+            let run_odd = std::cell::Cell::new(false);
             let flush = |run: &mut Option<OpenRun>, line: &mut LineBox, dec: &mut LineDecorations| {
                 if let Some((x0, text, offsets, font, size, style, squeeze)) = run.take() {
                     let s = if style == LABEL { &p.list_style } else { &p.runs[style].style };
@@ -6117,7 +6661,14 @@ impl<'r> Layouter<'r> {
                     offsets.pop();
                     if combined.is_none() && !is_tate {
                         let before = line.items.len();
-                        push_styled_text_items(self.res, &mut line.items, s, x0, y_base, text, offsets, font, size, color);
+                        // K0129: Arabic letters of a right to left level join: the stretch is drawn whole in the order it is written (the text system shapes and orders it), as wide as its
+                        // characters' joined advances (`join_arabic`), not one letter at a time in their alone forms.
+                        if run_odd.get() && squeeze == 1.0 && s.effects.is_none() && text.chars().any(joins_in_words) {
+                            let written: String = text.chars().rev().map(crate::render::rich_text::mirrored).collect();
+                            line.items.push(Item::Scaled { x: x0, y: y_base, text: written.into(), font, size, color, xscale: 1.0 });
+                        } else {
+                            push_styled_text_items(self.res, &mut line.items, s, x0, y_base, text, offsets, font, size, self.line_above(font_name, run_ascent, s_size), color);
+                        }
                         squeeze_items(&mut line.items, before, squeeze);
                     }
                 }
@@ -6134,10 +6685,11 @@ impl<'r> Layouter<'r> {
                 // A 縦中横 run is drawn whole, centred as one (its digits may be squeezed one by one to their cell, which would split it).
                         let tate_run = *style != LABEL && p.runs.get(*style).is_some_and(|r| r.style.tate_chu_yoko);
                         let own_cell = *width > 0.0 && crate::render::rich_text::is_font_spaced_mark(*c);
-                        let same = !own_cell && run.as_ref().is_some_and(|r| r.5 == *style && (tate_run || (r.3 == *font && r.4 == *size && r.6 == *squeeze)));
+                        let same = !own_cell && run_odd.get() == odd[k] && run.as_ref().is_some_and(|r| r.5 == *style && (tate_run || (r.3 == *font && r.4 == *size && r.6 == *squeeze)));
                         if !same {
                             flush(&mut run, &mut line, &mut dec);
                             run = Some((x, String::new(), vec![0.0], font.clone(), *size, *style, *squeeze));
+                            run_odd.set(odd[k]);
                         }
                         let r = run.as_mut().expect("a run");
                         // A glyph wider than its fixed-width cell is centred
@@ -6150,7 +6702,7 @@ impl<'r> Layouter<'r> {
                         x += width + if *c != '\u{200b}' && *style != LABEL { extras.get(k).copied().unwrap_or(0.0) } else { 0.0 };
                         r.2.push(x - r.0);
                     }
-                    Unit::ListTab if left > x + 0.01 => {
+                    Unit::ListTab if mirror.is_none() && left > x + 0.01 => {
                         flush(&mut run, &mut line, &mut dec);
                         list_tab = Some((x - line_x, left - line_x));
                         x = left;
@@ -6169,11 +6721,14 @@ impl<'r> Layouter<'r> {
                             Some(t) => x = pt(t.position),
                             None => x = ((x / tab_default).floor() + 1.0) * tab_default,
                         }
+                        if let Some((_, advances)) = &mirror {
+                            x = from + advances[k].0;
+                        }
                         if matches!(u, Unit::ListTab) {
                             list_tab = Some((from - line_x, x - line_x));
                         }
                         // A leader: dots from the text before to the text after.
-                        if stop_list.first().is_some_and(|t| t.leader.is_some()) {
+                        if mirror.as_ref().map_or(stop_list.first().is_some_and(|t| t.leader.is_some()), |(_, advances)| advances[k].1) {
                             let size = p.runs.first().map_or(10.5, |r| r.style.size as f32 / 100.0);
                             let (step, dot) = (size * 0.3, (size * 0.08).max(0.5));
                             let color = hsla(ibis_doc_model::Color::opaque(p.runs.first().map_or(ibis_doc_model::Rgb::BLACK, |r| r.style.color)));
@@ -6195,6 +6750,9 @@ impl<'r> Layouter<'r> {
                             _ => span_l,
                         };
                         x = target.max(x);
+                        if let Some((_, advances)) = &mirror {
+                            x = from + advances[k].0;
+                        }
                         if *leader {
                             let size = p.runs.first().map_or(10.5, |r| r.style.size as f32 / 100.0);
                             let (step, dot) = (size * 0.3, (size * 0.08).max(0.5));
@@ -6217,9 +6775,9 @@ impl<'r> Layouter<'r> {
                         line.items.extend(items);
                         x += w;
                     }
-                    Unit::Shape { shape, w, h } => {
+                    Unit::Shape { shape, w, h, ee } => {
                         flush(&mut run, &mut line, &mut dec);
-                        self.emit_unit_shape(shape, w, h, &mut x, width, &mut line, page_number);
+                        self.emit_unit_shape(shape, w, h, ee.1, &mut x, width, &mut line, page_number);
                     }
                     Unit::LineBreak | Unit::PageBreak | Unit::ColumnBreak => {}
                 }
@@ -6232,15 +6790,90 @@ impl<'r> Layouter<'r> {
                     stops.push((position, stop_x(&edges, &odd, k, bidi.is_some(), p.bidi)));
                 }
             }
+            let boxes: Option<Arc<[(usize, f32, f32)]>> = bidi.is_some().then(|| (0..slice.len()).filter_map(|k| positions.get(s + k).map(|&(position, _)| (position, edges[k].0, edges[k].1))).collect());
             // Where the line's text ends: the next line's first position.
             let end = positions.get(e).map_or(p.len(), |&(position, _)| position);
             // The caret after a page or column break stands where its dashes end (Word: the break's mark is the line's last, with the paragraph's end after it).
             let avail = (width - right - line_x).max(0.0);
             stops.push((end, if matches!(slice.last(), Some(Unit::PageBreak | Unit::ColumnBreak)) { avail.max(x - line_x) } else if bidi.is_some() && p.bidi { 0.0 } else { x - line_x }));
-            line.items.push(Item::Line { para: p.id, x: line_x, y: 0.0, h: line.height, stops: stops.into(), vertical: false, list_tab, base: line.baseline + line.text_dy, avail, pad: (0.0, 0.0), largest: slice.iter().filter_map(|u| if let Unit::Char { c, metric, .. } = u { (!c.is_whitespace()).then_some(*metric) } else { None }).fold(0.0, f32::max) });
+            line.items.push(Item::Line { para: p.id, x: line_x, y: 0.0, h: line.height, stops: stops.into(), vertical: false, list_tab, base: line.baseline + line.text_dy, avail, pad: (0.0, 0.0), largest: slice.iter().filter_map(|u| if let Unit::Char { c, metric, .. } = u { (!c.is_whitespace()).then_some(*metric) } else { None }).fold(0.0, f32::max), boxes, word_below: line.word_below });
             out.push(line);
         }
         out
+    }
+}
+
+/// How a paragraph joins the paragraphs beside it in one box of borders (GitHub issue #400 G2, `tasks/doc/test-design/issue-400-paragraph-borders.md` R-A).
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+struct BorderJoin {
+    /// In the box of the paragraph before: no top border and no top space; the between border, if any, over it.
+    after_previous: bool,
+    /// In the box of the paragraph after: no bottom border and no bottom space (the between border's space, if any, under it).
+    before_next: bool,
+    /// The paragraph before has another between border than this one (one has none): this one's own top border and its space over it, in place of the
+    /// between border (Word's PDF of b17: Para02 with a between border, Para03 without, one line 1.56 pt over Para03, not two).
+    own_top: bool,
+    /// The paragraph after has another between border than this one: no space under it (the next one's top border comes with its own).
+    no_between_below: bool,
+}
+
+/// Whether paragraph `b` goes on in the box of borders of paragraph `a` just before it (Word: ECMA-376 Part 1 §17.3.1.4 `between`, "If the border information
+/// on those two paragraphs is identical for all possible paragraphs borders"): the same top, left, bottom and right borders (line, width, space, colour)
+/// and the same left and right indents (not in the standard: Word's PDFs of b07 and b08 make three boxes when only the middle paragraph's indent differs; the
+/// first line's indent, the shading and the spacing do not part them, b09, b11, b12, b23). Another between border does not part them either: the box goes on,
+/// with the second paragraph's top border between them (`BorderJoin::own_top`, b17). A paragraph with a page break before it starts a box of its own (b14),
+/// and so does the paragraph after a section's end or a frame.
+fn same_border_group(a: &FlowParagraph, b: &FlowParagraph) -> bool {
+    (a.borders.iter().any(Option::is_some) || a.border_between.is_some())
+        && a.borders == b.borders
+        && (a.left, a.right, a.left_chars, a.right_chars) == (b.left, b.right, b.left_chars, b.right_chars)
+        && !b.page_break_before
+        && a.section.is_none()
+        && !a.framed
+        && !b.framed
+}
+
+/// The paragraphs of `doc`'s body and its tables' cells that are in one box of borders with a neighbour (`same_border_group`), by paragraph.
+fn border_joins(doc: &FlowDocument) -> std::collections::HashMap<u32, BorderJoin> {
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
+    fn walk(blocks: &[Block], out: &mut std::collections::HashMap<u32, BorderJoin>) {
+        for pair in blocks.windows(2) {
+            if let [Block::Paragraph(a), Block::Paragraph(b)] = pair
+                && same_border_group(a, b)
+            {
+                let other_between = a.border_between != b.border_between;
+                let above = out.entry(a.id).or_default();
+                above.before_next = true;
+                above.no_between_below = other_between;
+                let below = out.entry(b.id).or_default();
+                below.after_previous = true;
+                below.own_top = other_between;
+            }
+        }
+        for block in blocks {
+            match block {
+                Block::Table(t) => {
+                    for cell in t.rows.iter().flat_map(|r| &r.cells) {
+                        walk(&cell.blocks, out);
+                    }
+                }
+                // A text box's paragraphs join one another as the body's do (#402).
+                Block::Paragraph(p) => p.text_box_blocks().for_each(|inside| walk(inside, out)),
+            }
+        }
+    }
+    let mut out = std::collections::HashMap::new();
+    walk(&doc.body, &mut out);
+    out
+}
+
+impl Layouter<'_> {
+    /// How a block (a paragraph) joins the paragraphs beside it in a box of borders (none for a table).
+    fn border_join(&self, block: &Block) -> BorderJoin {
+        match block {
+            Block::Paragraph(p) => self.border_joins.get(&p.id).copied().unwrap_or_default(),
+            Block::Table(_) => BorderJoin::default(),
+        }
     }
 }
 
@@ -6251,6 +6884,8 @@ struct CachedPieces {
     styles: std::sync::Weak<ibis_doc_model::FlowStyles>,
     block: Block,
     labels: Vec<(u32, String)>,
+    /// How the block (a paragraph) joins the paragraphs beside it in a box of borders: it is laid out from its neighbours too.
+    join: BorderJoin,
     page: u32,
     counts: Option<(u32, u32, u32)>,
     pieces: Vec<Piece>,
@@ -6276,6 +6911,23 @@ struct LineSettings {
     default_tab_stop: Option<Emu>,
     char_grid: bool,
     char_space: Option<Emu>,
+    /// 禁則処理 (GitHub issue #388: a switch kept the lines of the old setting until the paragraph was edited): the mode and the document's lists
+    /// (each by its hash: the key is copied for every block).
+    strict_first_and_last_chars: bool,
+    no_line_start: Option<u64>,
+    no_line_end: Option<u64>,
+    compress_kana: bool,
+    ul_trail_space: bool,
+}
+
+/// The hash of one of the document's lists of 禁則処理 (`LineSettings`).
+fn list_hash(list: &Option<String>) -> Option<u64> {
+    use std::hash::{Hash, Hasher};
+    list.as_ref().map(|l| {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        l.hash(&mut h);
+        h.finish()
+    })
 }
 
 impl Layouter<'_> {
@@ -6291,6 +6943,11 @@ impl Layouter<'_> {
             default_tab_stop: self.doc.default_tab_stop,
             char_grid: self.char_grid.get(),
             char_space: self.char_space.get(),
+            strict_first_and_last_chars: self.doc.strict_first_and_last_chars,
+            no_line_start: list_hash(&self.doc.no_line_start),
+            no_line_end: list_hash(&self.doc.no_line_end),
+            compress_kana: self.doc.compress_kana,
+            ul_trail_space: self.doc.ul_trail_space,
         }
     }
 }
@@ -6589,6 +7246,7 @@ impl Layouter<'_> {
         if let Some(FlowRunKind::Ruby { size: rs, raise, align, .. }) = p.runs.get(style).map(|r| &r.kind)
             && size > 0.0
         {
+            let raise = &ibis_doc_model::ruby_drawn_raise(*raise);
             let vertical = self.vertical.get();
             // A ruby at the base's right (`rightVertical`, across a line) is no higher than its base: the line keeps the base's own (Word's XPS, many-patterns-3).
             if !vertical && *align == ibis_doc_model::RubyAlign::RightVertical {
@@ -6617,6 +7275,13 @@ pub(crate) fn may_break(before: Option<char>, after: Option<char>, kinsoku: bool
     use crate::render::line_break::{self, Kinsoku, LatinBreaks};
     let (Some(b), Some(a)) = (before, after) else { return true };
     if b == '-' && !word_wrap && !line_break::is_ideographic(a) {
+        return false;
+    }
+    // Word keeps a Korean word (어절) whole as a Latin word: no break between two Hangul letters, whatever the language and the typeface (Word 365's PDFs
+    // of the issue's `korean-font-repro` with ko-KR, ja-JP, en-US and no language, Malgun Gothic and Yu Gothic: `열렸습니다.` goes whole to the next line;
+    // `scripts/corpus/make_hangul_break_probe.py`: 12 sentences after 30 to 41 kana, every line ends at a space; a word longer than the line is cut where the line
+    // ends, as a Latin one is). PowerPoint and Excel break between them (the same probe's .pptx and .xlsx), so this is Word's (#297).
+    if is_hangul(b) && is_hangul(a) {
         return false;
     }
     let no_start = doc.no_line_start.as_deref().unwrap_or(if doc.strict_first_and_last_chars { STRICT_NO_LINE_START } else { NORMAL_NO_LINE_START });
@@ -6670,6 +7335,14 @@ fn place_anchored_on_one_page(pieces: &mut [Piece]) {
             pieces[i].items.extend(items);
         }
     }
+}
+
+/// How far a cell's across text starts from the middle of its left border: its left margin, or half the border where that is more (Word's PDFs, K0145:
+/// with no margin the text is 0.24 pt in from a border of 0.5 pt, and with the 0.48 pt of a table without a style it is 0.72, 1.56 and 3.0 pt in from
+/// borders of 1.5, 3 and 6 pt, as the 600 dpi pixels round them; with a margin of 5.4 pt the text is 5.4 pt in for borders of 3, 1 and 0.5 pt, GitHub
+/// issue #178). The right side is the margin alone (the text of a cell with a right margin of 0 runs to the edge).
+fn text_inset_left(cell: &ibis_doc_model::FlowCell) -> f32 {
+    pt(cell.margins[3]).max(cell.borders[3].map_or(0.0, |b| pt(b.total()) / 2.0))
 }
 
 /// A cell merged down over several rows with its text centred, at the foot or turned: where the text goes depends on how many of its rows are on the page it starts on
@@ -6759,7 +7432,39 @@ struct SplitCell {
 /// alignment is across the lines (Word's PDF of DCTD: 上 is right for
 /// `TbRl` and `TbRlV`, left for the others).
 fn turn_cell_text(items: &[Item], direction: ibis_doc_model::CellDirection, anchor: CellAnchor, (bx, by, bw, bh): (f32, f32, f32, f32), across: f32, advance: &dyn Fn(char, &Font, f32) -> f32) -> Vec<Item> {
-    turn_cell_text_in_lines(items, &|_, _| None, direction, anchor, (bx, by, bw, bh), across, advance)
+    use ibis_doc_model::CellDirection;
+    // A column that begins past the far side of the room is not drawn: Word wraps a vertical cell's text at its row's height and the columns that do not fit go
+    // on across the cell, where Word cuts them at its edge; a column that begins beyond the room is left out of its PDF (K0145 X1: 縦書き表 in 14 pt, in a cell
+    // 70 pt wide and a row of one line, puts 縦, 書 and き in three columns and leaves 表 out, for tbRl, btLr and tbRlV alike). Its line (where the caret goes)
+    // stays. Both directions start the columns at `y + shift` from the room's near side (`turn_cell_text_in_lines`); tbLrV puts them otherwise and keeps all.
+    let shift = cell_text_shift(anchor, bw, across);
+    // A character belongs to the last line that begins before its baseline (a baseline can stand below its line's box: ＭＳ ゴシック's).
+    let mut tops: Vec<f32> = items.iter().filter_map(|it| if let Item::Line { y, .. } = it { Some(*y) } else { None }).collect();
+    tops.sort_by(f32::total_cmp);
+    let beyond = |baseline: f32| tops.iter().rev().find(|top| **top < baseline).is_some_and(|top| top + shift >= bw);
+    if !matches!(direction, CellDirection::TbRl | CellDirection::TbRlV | CellDirection::BtLr) || !tops.iter().any(|top| top + shift >= bw) {
+        return turn_cell_text_in_lines(items, &|_, _| None, direction, anchor, (bx, by, bw, bh), across, advance);
+    }
+    let shown: Vec<Item> = items
+        .iter()
+        .filter(|it| match it {
+            Item::Text { y, .. } | Item::Scaled { y, .. } => !beyond(*y),
+            _ => true,
+        })
+        .cloned()
+        .collect();
+    turn_cell_text_in_lines(&shown, &|_, _| None, direction, anchor, (bx, by, bw, bh), across, advance)
+}
+
+/// How far from the room's near side a vertical cell's columns (`across` thick in all, in a room `bw` wide) begin, by its alignment: lines that are thicker than
+/// the room are still centred, so they stand out on both sides (Word's PDF of the issue #271 form: two columns of 10 pt in a room of 17 pt are centred on the
+/// room's middle, 50.17 pt; they were put against the edge, 2.0 pt off).
+fn cell_text_shift(anchor: CellAnchor, bw: f32, across: f32) -> f32 {
+    match anchor {
+        CellAnchor::Top => 0.0,
+        CellAnchor::Center => (bw - across) / 2.0,
+        CellAnchor::Bottom => (bw - across).max(0.0),
+    }
 }
 
 /// `turn_cell_text` where `largest(u, v)` may give the largest size of the line the text at (`u` along, baseline `v`) is the main text of, which the upright characters of the
@@ -6767,14 +7472,7 @@ fn turn_cell_text(items: &[Item], direction: ibis_doc_model::CellDirection, anch
 #[allow(clippy::too_many_arguments)]
 fn turn_cell_text_in_lines(items: &[Item], largest: &dyn Fn(f32, f32) -> Option<f32>, direction: ibis_doc_model::CellDirection, anchor: CellAnchor, (bx, by, bw, bh): (f32, f32, f32, f32), across: f32, advance: &dyn Fn(char, &Font, f32) -> f32) -> Vec<Item> {
     use ibis_doc_model::CellDirection;
-    let room = (bw - across).max(0.0);
-    let shift = match anchor {
-        CellAnchor::Top => 0.0,
-        // Lines that are thicker than the room are still centred, so they stand out on both sides (Word's PDF of the issue #271 form: two columns of 10 pt in a
-        // room of 17 pt are centred on the room's middle, 50.17 pt; they were put against the edge, 2.0 pt off).
-        CellAnchor::Center => (bw - across) / 2.0,
-        CellAnchor::Bottom => room,
-    };
+    let shift = cell_text_shift(anchor, bw, across);
     let mut out = Vec::new();
     let single_offset = [0.0f32];
     for it in items {
@@ -6783,13 +7481,13 @@ fn turn_cell_text_in_lines(items: &[Item], largest: &dyn Fn(f32, f32) -> Option<
         if let Item::Line { para, y, x, h: lh, stops, avail, list_tab, largest, .. } = it {
             let out_line = if direction == CellDirection::BtLr {
                 let stops: Arc<[(usize, f32)]> = stops.iter().map(|(o, d)| (*o, -d)).collect();
-                Item::Line { para: *para, x: bx + shift + y, y: by + bh - x, h: *lh, stops, vertical: true, list_tab: *list_tab, base: 0.0, avail: *avail, pad: (0.0, 0.0), largest: *largest }
+                Item::Line { para: *para, x: bx + shift + y, y: by + bh - x, h: *lh, stops, vertical: true, list_tab: *list_tab, base: 0.0, avail: *avail, pad: (0.0, 0.0), largest: *largest, boxes: None, word_below: None }
             } else {
                 let line_x = match direction {
                     CellDirection::TbRl | CellDirection::TbRlV => bx + bw - shift - (y + lh),
                     _ => bx + shift + (across - (y + lh)),
                 };
-                Item::Line { para: *para, x: line_x, y: by + x, h: *lh, stops: stops.clone(), vertical: true, list_tab: *list_tab, base: 0.0, avail: *avail, pad: (0.0, 0.0), largest: *largest }
+                Item::Line { para: *para, x: line_x, y: by + x, h: *lh, stops: stops.clone(), vertical: true, list_tab: *list_tab, base: 0.0, avail: *avail, pad: (0.0, 0.0), largest: *largest, boxes: None, word_below: None }
             };
             out.push(out_line);
             continue;
@@ -6899,8 +7597,8 @@ fn turn_japanese(items: impl Iterator<Item = Item>) -> Vec<Item> {
 /// Where an item starts, downward (a character's top, from its baseline).
 fn item_top(item: &Item) -> f32 {
     match item {
-        Item::Text { y, size, .. } | Item::Turned { y, size, .. } | Item::Scaled { y, size, .. } => y - size * 0.8,
-        Item::Rect { y, .. } | Item::Art { y, .. } | Item::Picture { y, .. } | Item::Shape { y, .. } | Item::Line { y, .. } | Item::Shading { y, .. } | Item::CommentBubble { y, .. } | Item::Cell { y, .. } => *y,
+        Item::Text { y, size, .. } | Item::Turned { y, size, .. } | Item::Scaled { y, size, .. } | Item::Glyph { y, size, .. } => y - size * 0.8,
+        Item::Rect { y, .. } | Item::Art { y, .. } | Item::Picture { y, .. } | Item::Shape { y, .. } | Item::Line { y, .. } | Item::Shading { y, .. } | Item::CommentBubble { y, .. } | Item::Cell { y, .. } | Item::RoundBox { y, .. } => *y,
         Item::Stroke { y, y2, .. } => y.min(*y2),
     }
 }
@@ -7034,12 +7732,13 @@ impl<'r> Layouter<'r> {
         {
             label.push((u32::MAX, self.current_note.borrow().clone()));
         }
+        let join = self.border_join(block);
         let fields = has_fields(block);
         let styles = Arc::as_ptr(&self.doc.styles) as usize;
         let key = (id, width.to_bits(), styles, in_table, self.line_pitch.get(), self.res.print, self.res.print_hidden_text, self.res.print_markup, self.res.markup_view.clone(), self.line_settings());
         let hit = PIECES.with(|cache| {
             let cache = cache.borrow();
-            cache.get(&key).filter(|c| c.block == *block && c.labels == label && (!fields || (c.page == page_number && c.counts == self.counts()))).map(|c| c.pieces.clone())
+            cache.get(&key).filter(|c| c.block == *block && c.labels == label && c.join == join && (!fields || (c.page == page_number && c.counts == self.counts()))).map(|c| c.pieces.clone())
         });
         if let Some(pieces) = hit {
             return pieces;
@@ -7050,7 +7749,7 @@ impl<'r> Layouter<'r> {
             if cache.len() > 200_000 {
                 cache.clear();
             }
-            cache.insert(key, CachedPieces { styles: Arc::downgrade(&self.doc.styles), block: block.clone(), labels: label, page: page_number, counts: self.counts(), pieces: pieces.clone() });
+            cache.insert(key, CachedPieces { styles: Arc::downgrade(&self.doc.styles), block: block.clone(), labels: label, join, page: page_number, counts: self.counts(), pieces: pieces.clone() });
         });
         pieces
     }
@@ -7123,8 +7822,14 @@ impl<'r> Layouter<'r> {
                 // `space` away from it (outside the indents, and inside the
                 // spacing before and after).
                 let [top, right, bottom, left] = p.borders;
+                // In a group of paragraphs with the same borders (`border_joins`), one box: the top border only over the first, the bottom one only under
+                // the last, and between them the between border (`w:between`) with its space on both sides of its line, or nothing.
+                let join = self.border_join(block);
+                let top = if join.after_previous && !join.own_top { p.border_between } else { top };
+                let bottom = if join.before_next { None } else { bottom };
                 let pad = |b: Option<FlowBorder>| b.map_or(0.0, |b| pt(b.space) + pt(b.total()));
-                let (pad_top, pad_bottom) = (pad(top), pad(bottom));
+                let pad_top = pad(top);
+                let pad_bottom = if join.before_next { p.border_between.filter(|_| !join.no_between_below).map_or(0.0, |b| pt(b.space)) } else { pad(bottom) };
                 let boxed = p.shading.is_some() || p.shading_pattern.is_some() || p.borders.iter().any(Option::is_some);
                 let text_left = pt(p.left.min(p.left + p.first_line));
                 let text_right = width - pt(p.right);
@@ -7154,11 +7859,13 @@ impl<'r> Layouter<'r> {
                             let mut items: Vec<Item> = Vec::new();
                             if boxed {
                                 // This line's band of the box, from `y0` to `y1`.
-                                let y0 = before + if i == 0 { top.map_or(0.0, |b| pt(b.total())) } else { 0.0 };
+                                // In a group the box goes on over the spacing between its paragraphs.
+                                let y0 = if i == 0 && join.after_previous { 0.0 } else { before + if i == 0 { top.map_or(0.0, |b| pt(b.total())) } else { 0.0 } };
                                 let y1 = before + above + l.height + below - if i + 1 == count { bottom.map_or(0.0, |b| pt(b.total())) } else { 0.0 };
+                                let shade_end = if i + 1 == count && join.before_next { y1 + after } else { y1 };
                                 if p.shading.is_some() || p.shading_pattern.is_some() {
                                     let bg = if p.shading_pattern.is_some() { p.shading_fill } else { p.shading };
-                                    items.extend(shading_items(p.shading_pattern, bg, p.shading_color, inner_left, y0, inner_right - inner_left, y1 - y0));
+                                    items.extend(shading_items(p.shading_pattern, bg, p.shading_color, inner_left, y0, inner_right - inner_left, shade_end - y0));
                                 }
                                 let lx = inner_left - left.map_or(0.0, |b| pt(b.total()) / 2.0);
                                 let rx = inner_right + right.map_or(0.0, |b| pt(b.total()) / 2.0);
@@ -7171,7 +7878,7 @@ impl<'r> Layouter<'r> {
                                 // The side borders go over the space before and after
                                 // when no top or bottom border bounds it (Word's PDF of
                                 // DWID: one rectangle per paragraph, end to end).
-                                let ty = if i == 0 { if top.is_none() { 0.0 } else { before } } else { 0.0 };
+                                let ty = if i == 0 { if top.is_none() || join.after_previous { 0.0 } else { before } } else { 0.0 };
                                 let by = if i + 1 == count { y1 + bottom.map_or(after, |b| pt(b.total())) } else { before + above + l.height };
                                 if let Some(b) = left {
                                     items.extend(border_items(&b, false, true, lx, ty, by, false, false, false));
@@ -7215,8 +7922,8 @@ impl<'r> Layouter<'r> {
                             }
                             let page_break = l.page_break || (matches!(p.section_break, SectionBreak::NextPage | SectionBreak::OddPage | SectionBreak::EvenPage) && i + 1 == count);
                             let column_break = l.column_break || (p.section_break == SectionBreak::NextColumn && i + 1 == count);
-                            // An empty paragraph whose mark is hidden takes no room (Word joins it to the next one when hidden text is not shown).
-                            let hidden_mark = p.runs.is_empty() && p.mark.hidden && !(if self.res.print { self.res.print_hidden_text } else { self.res.markup_view.show_hidden_text });
+                            // A paragraph that is empty or only hidden text, whose mark is hidden, takes no room (Word joins it to the next one when hidden text is not shown; a Markdown comment is one, K0188).
+                            let hidden_mark = (p.runs.is_empty() || p.runs.iter().all(|r| r.style.hidden)) && p.mark.hidden && !(if self.res.print { self.res.print_hidden_text } else { self.res.markup_view.show_hidden_text });
                             let height = if hidden_mark || (p.framed && in_table && self.current_cell.get().is_none()) { 0.0 } else { before + above + l.height + below + after };
                             let (before, after) = if hidden_mark { (0.0, 0.0) } else { (before, after) };
                             Piece { height, items, page_break, column_break, keep_with_next: p.keep_with_next && i + 1 == count, header: false, split: None, table_bounds: None, anchored: Vec::new(), space_before: before, space_after: after, grid_below: if below > 0.0 || hidden_mark { 0.0 } else { l.grid_below } }
@@ -7242,7 +7949,8 @@ impl<'r> Layouter<'r> {
                         "insideMargin" => if is_even { (page_w - margin_r, margin_r) } else { (0.0, margin_l) },
                         "outsideMargin" => if is_even { (0.0, margin_l) } else { (page_w - margin_r, margin_r) },
                         "character" => (margin_l, width),
-                        _ /* "column" | "margin" */ => (margin_l, width),
+                        "margin" => (margin_l, margins_width(&self.doc.page)),
+                        _ /* "column" */ => (margin_l, width),
                     };
 
                     let abs_x = match f.align_h.as_deref() {
@@ -7468,13 +8176,21 @@ impl<'r> Layouter<'r> {
                                 }
                 }
                 Block::Table(t) => {
-                    let w: f32 = match self.fitted_columns(t, f32::MAX / 4.0, page_number) {
-                        Some(c) => c.iter().sum(),
-                        None => t.columns.iter().map(|c| pt(*c)).sum(),
+                    // A table in the cell is as wide as its text unbroken at most, and as narrow as its columns go down to (their longest words) at least: an
+                    // automatic table wraps its text inside the outer column rather than widening it (GitHub issue #400 G7, `tasks/doc/test-design/issue-400-tables.md`
+                    // R-B: Word's PDF of n01, the outer column keeps its 182.79 pt and the inner sentence is on 4 lines; a table of set widths keeps them, n03).
+                    let measured = std::cell::OnceCell::new();
+                    let width = |room: f32| -> f32 {
+                        let fits = t.autofit.as_ref().is_some_and(|fit| fit.cells.len() == t.rows.len() && fit.cells.iter().zip(&t.rows).all(|(w, r)| w.len() == r.cells.len()));
+                        match fits.then(|| self.fitted_columns_of(t, room, measured.get_or_init(|| self.cell_content_widths(t, page_number)))).flatten() {
+                            Some(c) => c.iter().sum(),
+                            None => t.columns.iter().map(|c| pt(*c)).sum(),
+                        }
                     };
-                    least = least.max(w);
-                    held = held.max(w);
-                    most = most.max(w);
+                    let (narrowest, widest) = (width(0.0), width(f32::MAX / 4.0));
+                    least = least.max(narrowest);
+                    held = held.max(narrowest);
+                    most = most.max(widest);
                 }
             }
         }
@@ -7489,6 +8205,53 @@ impl<'r> Layouter<'r> {
     /// to fit. `None` to use the grid.
     // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     fn fitted_columns(&self, t: &FlowTable, available: f32, page_number: u32) -> Option<Vec<f32>> {
+        let fit = t.autofit.as_ref()?;
+        if fit.cells.len() != t.rows.len() || fit.cells.iter().zip(&t.rows).any(|(w, r)| w.len() != r.cells.len()) {
+            return None;
+        }
+        self.fitted_columns_of(t, available, &self.cell_content_widths(t, page_number))
+    }
+
+    /// What each cell of the table asks for before its margins (`content_widths`; a cell of vertical text its thickness; a cell merged on from above none): by row, by
+    /// cell. They do not depend on the room the table is given, so a table fitted for more than one room (`content_widths`' least and most) measures its cells once: a
+    /// table nested in a cell measures the table in its cells for each, and twice at each level is twice as long for every level down.
+    // limit-ok: sized by the rows and the cells the table already holds, not by a number in the file
+    fn cell_content_widths(&self, t: &FlowTable, page_number: u32) -> Vec<Vec<(f32, f32, f32)>> {
+        self.cell_measures.set(self.cell_measures.get() + 1);
+        // (The cell the table is in, if it is nested, is the cell again when the cells are measured: a table in a cell does not reach out over its margins, `table_outdent`.)
+        let outer = self.current_cell.get();
+        let n = t.columns.len();
+        let mut out = Vec::with_capacity(t.rows.len());
+        for (r_idx, row) in t.rows.iter().enumerate() {
+            let mut col = 0;
+            let mut cells = Vec::with_capacity(row.cells.len());
+            for cell in &row.cells {
+                let span = (cell.span.max(1) as usize).min(n.saturating_sub(col)).max(1);
+                if col >= n {
+                    break;
+                }
+                self.current_cell.set(Some((t.id, r_idx, col)));
+                cells.push(if cell.merge == VerticalMerge::Continue {
+                    (0.0, 0.0, 0.0)
+                } else if cell.direction.vertical() {
+                    // A cell of vertical text is as wide as its lines are thick, not as long as its text (Word's PDF of the issue #271 form: a column of 22.2 pt
+                    // holds a cell of nine characters, `noWrap`, in one line of 12 pt; the text's length is the height's).
+                    let thickness = self.vertical_thickness(&cell.blocks, page_number);
+                    (thickness, thickness, thickness)
+                } else {
+                    self.content_widths(&cell.blocks, page_number)
+                });
+                self.current_cell.set(outer);
+                col += span;
+            }
+            out.push(cells);
+        }
+        out
+    }
+
+    /// `fitted_columns` for the room `available`, with the cells' widths (`cell_content_widths`) already measured.
+    // limit-ok: sized by the columns the table already holds, not by a number in the file
+    fn fitted_columns_of(&self, t: &FlowTable, available: f32, measured: &[Vec<(f32, f32, f32)>]) -> Option<Vec<f32>> {
         let fit = t.autofit.as_ref()?;
         if fit.cells.len() != t.rows.len() || fit.cells.iter().zip(&t.rows).any(|(w, r)| w.len() != r.cells.len()) {
             return None;
@@ -7523,24 +8286,13 @@ impl<'r> Layouter<'r> {
         let mut spanning = Vec::new();
         for (r_idx, (row, widths)) in t.rows.iter().zip(&fit.cells).enumerate() {
             let mut col = 0;
-            for (cell, w) in row.cells.iter().zip(widths) {
+            for (c_idx, (cell, w)) in row.cells.iter().zip(widths).enumerate() {
                 let span = (cell.span.max(1) as usize).min(n.saturating_sub(col)).max(1);
                 if col >= n {
                     break;
                 }
                 let margins = pt(cell.margins[1]) + pt(cell.margins[3]);
-                self.current_cell.set(Some((t.id, r_idx, col)));
-                let (lo, hi, held) = if cell.merge == VerticalMerge::Continue {
-                    (0.0, 0.0, 0.0)
-                } else if cell.direction.vertical() {
-                    // A cell of vertical text is as wide as its lines are thick, not as long as its text (Word's PDF of the issue #271 form: a column of 22.2 pt
-                    // holds a cell of nine characters, `noWrap`, in one line of 12 pt; the text's length is the height's).
-                    let thickness = self.vertical_thickness(&cell.blocks, page_number);
-                    (thickness, thickness, thickness)
-                } else {
-                    self.content_widths(&cell.blocks, page_number)
-                };
-                self.current_cell.set(None);
+                let (lo, hi, held) = measured[r_idx][c_idx];
                 // Per ECMA-376 §17.4.42 (`w:noWrap`), a cell with an explicit width (`Fixed` / `Percent`) wraps at that width.
                 let lo = if cell.no_wrap && matches!(*w, PreferredWidth::Auto) { hi } else { lo };
                 let (lo, hi, held) = (lo + margins, hi + margins, held + margins);
@@ -7694,6 +8446,124 @@ impl<'r> Layouter<'r> {
 
     /// A table's rows as pieces. Vertically merged cells are drawn in the
     /// row they start, as high as the rows they cover.
+    /// Blocks set one under another `inner` wide, as a table's cell holds them (`in_table`) and a Word text box does (#402: its lines are on the line grid,
+    /// as the body's are): the one place that stacks them. The space after a paragraph and before the next is the larger of the two, a floating table sits
+    /// where it says with the text round it, and (in a cell) the empty paragraph after a nested table takes no room. `natural`: a vertical cell's blocks,
+    /// left aligned, to measure their natural length. The items from the top of the first block, how far down the blocks reach, and how low a floating
+    /// table among them reaches.
+    fn stack_blocks(&self, blocks: &[Block], inner: f32, page_number: u32, natural: bool, in_table: bool) -> (Vec<Item>, f32, f32) {
+        let mut y = 0.0;
+        let mut items = Vec::new();
+        // A floating table among them: (top, bottom, left, right) of what the text keeps off, and how low it reaches.
+        let mut float_obs: Option<(f32, f32, f32, f32)> = None;
+        let mut float_bottom = 0.0f32;
+        let mut float_top = 0.0f32;
+        // The space after a paragraph that the next one's space before takes in (the larger of the two, as in the body).
+        let mut prev_after = 0.0f32;
+        for (b, block) in blocks.iter().enumerate() {
+            // The empty paragraph that ends a cell after a
+            // nested table takes no room (as Word prints it).
+            let after_table = in_table && b > 0 && b + 1 == blocks.len() && matches!(blocks[b - 1], Block::Table(_));
+            if after_table && matches!(block, Block::Paragraph(p) if p.runs.is_empty()) {
+                continue;
+            }
+            let left_aligned;
+            let block = match block {
+                Block::Paragraph(p) if natural && p.align != FlowAlign::Left => {
+                    let mut p = p.clone();
+                    p.align = FlowAlign::Left;
+                    left_aligned = Block::Paragraph(p);
+                    &left_aligned
+                }
+                _ => block,
+            };
+            // A floating table in the cell sits where it says, the text round it (Word: the cell is as high as the
+            // text or the table's bottom, whichever is lower; the lines it leaves no room for go below it).
+            if let Block::Table(inner_table) = block
+                && let Some(f) = inner_table.floating
+            {
+                use ibis_doc_model::TableAlign;
+                let mut pieces = self.pieces(block, inner, page_number, &[], in_table);
+                place_anchored_on_one_page(&mut pieces);
+                let h: f32 = pieces.iter().map(|q| q.height).sum();
+                let (mut lo, mut hi) = (f32::MAX, f32::MIN);
+                for (a, b) in pieces.iter().filter_map(|q| q.table_bounds) {
+                    lo = lo.min(a);
+                    hi = hi.max(b);
+                }
+                for it in pieces.iter().flat_map(|q| &q.items) {
+                    let (x0, x1) = match it {
+                        Item::Rect { x, w, .. } | Item::Shading { x, w, .. } => (*x, x + w),
+                        Item::Stroke { x, x2, w, .. } => (x.min(*x2) - w / 2.0, x.max(*x2) + w / 2.0),
+                        _ => continue,
+                    };
+                    lo = lo.min(x0);
+                    hi = hi.max(x1);
+                }
+                if lo > hi {
+                    (lo, hi) = (0.0, 0.0);
+                }
+                let w = hi - lo;
+                let left = match f.x_align {
+                    Some(TableAlign::Center) => (inner - w) / 2.0,
+                    Some(TableAlign::End) => inner - w,
+                    Some(TableAlign::Start) => 0.0,
+                    _ => pt(f.x),
+                };
+                let mut top = y + pt(f.y);
+                let [dl, dr, dt, db] = f.distance.map(pt);
+                // Under a floating table it would overlap (Word stacks them).
+                if let Some((_, bottom, l, r)) = float_obs
+                    && top < bottom
+                    && top + h > float_top
+                    && left < r
+                    && left + w > l
+                {
+                    top = bottom + dt;
+                }
+                let mut at = top;
+                for piece in pieces {
+                    items.extend(piece.items.into_iter().map(|it| offset(it, left - lo, at)));
+                    at += piece.height;
+                }
+                float_obs = Some((top - dt, top + h + db, left - dl, left + w + dr));
+                float_top = top;
+                float_bottom = float_bottom.max(top + h);
+                continue;
+            }
+            let obstacle = float_obs.filter(|(_, bottom, _, _)| *bottom > y + 0.01).map(|(top, bottom, l, r)| WrapObstacleInPara {
+                shape_left: l,
+                shape_right: r,
+                rel_top: top - y,
+                rel_bottom: bottom - y,
+                wrap_text: "bothSides".into(),
+                wrap_polygon: None,
+                shape_to_emit: None,
+                        });
+            let mut pieces = if natural || obstacle.is_some() { self.lay_out_block(block, inner, page_number, obstacle.as_slice(), in_table) } else { self.pieces(block, inner, page_number, &[], in_table) };
+            // (A table of a text box is on one page too: `lay_out_block` places the text of its cells merged down only in a cell.)
+            place_anchored_on_one_page(&mut pieces);
+            for mut piece in pieces {
+                let own = matches!(block, Block::Paragraph(_));
+                // Between two paragraphs of a cell too, Windows Word takes the larger of the space after one and before the next, not both: 27 pt between lines of 18 pt
+                // with 9 pt before and after, on a grid or off one (its XPS of Meiryo 11 pt cells, `tasks/doc/requests/2026-11-16-54-acc-result.md`).
+                if !self.doc.do_not_use_html_paragraph_auto_spacing && prev_after > 0.0 && piece.space_before > 0.0 {
+                    let taken = prev_after.min(piece.space_before);
+                    y -= taken;
+                    for it in piece.items.iter_mut() {
+                        if let Item::Line { pad, .. } = it {
+                            pad.0 = (pad.0 - taken).max(0.0);
+                        }
+                    }
+                }
+                prev_after = piece.space_after;
+                items.extend(piece.items.into_iter().map(|it| if own && in_table { in_cell_shape(offset(it, 0.0, y)) } else { offset(it, 0.0, y) }));
+                y += piece.height;
+            }
+        }
+        (items, y, float_bottom)
+    }
+
     fn table(&self, t: &FlowTable, width: f32, page_number: u32) -> Vec<Piece> {
         // The columns' edges from the table's left edge, rounded to Word's
         // 1/300 inch (measured on its PDF of DTBB: edges at 160, 280 and
@@ -7754,117 +8624,22 @@ impl<'r> Layouter<'r> {
         // A cell's blocks laid out `inner` wide (a vertical cell's: with
         // its paragraphs left aligned, to measure its natural length).
         let lay_cell = |cell: &ibis_doc_model::FlowCell, r_idx: usize, col: usize, inner: f32, natural: bool| -> (Vec<Item>, f32) {
-            let mut y = 0.0;
-            let mut items = Vec::new();
-            // A floating table in the cell: (top, bottom, left, right) of what the text keeps off, and how low it reaches.
-            let mut float_obs: Option<(f32, f32, f32, f32)> = None;
-            let mut float_bottom = 0.0f32;
-            let mut float_top = 0.0f32;
-            if cell.merge != VerticalMerge::Continue {
+            let was_vertical_cell = self.vertical_cell.replace(cell.direction.vertical());
+            let (items, y, float_bottom) = if cell.merge != VerticalMerge::Continue {
                 self.current_cell.set(Some((t.id, r_idx, col)));
-                // The space after a paragraph of the cell that the next one's space before takes in (the larger of the two, as in the body).
-                let mut prev_after = 0.0f32;
-                for (b, block) in cell.blocks.iter().enumerate() {
-                    // The empty paragraph that ends a cell after a
-                    // nested table takes no room (as Word prints it).
-                    let after_table = b > 0 && b + 1 == cell.blocks.len() && matches!(cell.blocks[b - 1], Block::Table(_));
-                    if after_table && matches!(block, Block::Paragraph(p) if p.runs.is_empty()) {
-                        continue;
-                    }
-                    let left_aligned;
-                    let block = match block {
-                        Block::Paragraph(p) if natural && p.align != FlowAlign::Left => {
-                            let mut p = p.clone();
-                            p.align = FlowAlign::Left;
-                            left_aligned = Block::Paragraph(p);
-                            &left_aligned
-                        }
-                        _ => block,
-                    };
-                    // A floating table in the cell sits where it says, the text round it (Word: the cell is as high as the
-                    // text or the table's bottom, whichever is lower; the lines it leaves no room for go below it).
-                    if let Block::Table(inner_table) = block
-                        && let Some(f) = inner_table.floating
-                    {
-                        use ibis_doc_model::TableAlign;
-                        let pieces = self.pieces(block, inner, page_number, &[], true);
-                        let h: f32 = pieces.iter().map(|q| q.height).sum();
-                        let (mut lo, mut hi) = (f32::MAX, f32::MIN);
-                        for (a, b) in pieces.iter().filter_map(|q| q.table_bounds) {
-                            lo = lo.min(a);
-                            hi = hi.max(b);
-                        }
-                        for it in pieces.iter().flat_map(|q| &q.items) {
-                            let (x0, x1) = match it {
-                                Item::Rect { x, w, .. } | Item::Shading { x, w, .. } => (*x, x + w),
-                                Item::Stroke { x, x2, w, .. } => (x.min(*x2) - w / 2.0, x.max(*x2) + w / 2.0),
-                                _ => continue,
-                            };
-                            lo = lo.min(x0);
-                            hi = hi.max(x1);
-                        }
-                        if lo > hi {
-                            (lo, hi) = (0.0, 0.0);
-                        }
-                        let w = hi - lo;
-                        let left = match f.x_align {
-                            Some(TableAlign::Center) => (inner - w) / 2.0,
-                            Some(TableAlign::End) => inner - w,
-                            Some(TableAlign::Start) => 0.0,
-                            _ => pt(f.x),
-                        };
-                        let mut top = y + pt(f.y);
-                        let [dl, dr, dt, db] = f.distance.map(pt);
-                        // Under a floating table it would overlap (Word stacks them).
-                        if let Some((_, bottom, l, r)) = float_obs
-                            && top < bottom
-                            && top + h > float_top
-                            && left < r
-                            && left + w > l
-                        {
-                            top = bottom + dt;
-                        }
-                        let mut at = top;
-                        for piece in pieces {
-                            items.extend(piece.items.into_iter().map(|it| offset(it, left - lo, at)));
-                            at += piece.height;
-                        }
-                        float_obs = Some((top - dt, top + h + db, left - dl, left + w + dr));
-                        float_top = top;
-                        float_bottom = float_bottom.max(top + h);
-                        continue;
-                    }
-                    let obstacle = float_obs.filter(|(_, bottom, _, _)| *bottom > y + 0.01).map(|(top, bottom, l, r)| WrapObstacleInPara {
-                        shape_left: l,
-                        shape_right: r,
-                        rel_top: top - y,
-                        rel_bottom: bottom - y,
-                        wrap_text: "bothSides".into(),
-                        wrap_polygon: None,
-                        shape_to_emit: None,
-                                });
-                    let pieces = if natural || obstacle.is_some() { self.lay_out_block(block, inner, page_number, obstacle.as_slice(), true) } else { self.pieces(block, inner, page_number, &[], true) };
-                    for mut piece in pieces {
-                        let own = matches!(block, Block::Paragraph(_));
-                        // Between two paragraphs of a cell too, Windows Word takes the larger of the space after one and before the next, not both: 27 pt between lines of 18 pt
-                        // with 9 pt before and after, on a grid or off one (its XPS of Meiryo 11 pt cells, `tasks/doc/requests/2026-11-16-54-acc-result.md`).
-                        if !self.doc.do_not_use_html_paragraph_auto_spacing && prev_after > 0.0 && piece.space_before > 0.0 {
-                            let taken = prev_after.min(piece.space_before);
-                            y -= taken;
-                            for it in piece.items.iter_mut() {
-                                if let Item::Line { pad, .. } = it {
-                                    pad.0 = (pad.0 - taken).max(0.0);
-                                }
-                            }
-                        }
-                        prev_after = piece.space_after;
-                        items.extend(piece.items.into_iter().map(|it| if own { in_cell_shape(offset(it, 0.0, y)) } else { offset(it, 0.0, y) }));
-                        y += piece.height;
-                    }
-                }
+                let laid = self.stack_blocks(&cell.blocks, inner, page_number, natural, true);
                 self.current_cell.set(None);
-            }
-            (items, y.max(float_bottom))
+                laid
+            } else {
+                (Vec::new(), 0.0, 0.0)
+            };
+            // The last column's room is on its far side, not part of the text's extent (`column_room`).
+            let room = match cell.blocks.last() {
+                Some(Block::Paragraph(p)) if cell.direction.vertical() => self.column_room(p),
+                _ => 0.0,
+            };
+            self.vertical_cell.set(was_vertical_cell);
+            (items, (y - room).max(0.0).max(float_bottom))
         };
         let mut grid: Vec<Vec<Laid>> = Vec::new();
         for (r_idx, row) in t.rows.iter().enumerate() {
@@ -7873,6 +8648,8 @@ impl<'r> Layouter<'r> {
             for cell in &row.cells {
                 let span = cell.span.max(1) as usize;
                 let (l, r) = (exact[col.min(exact.len() - 1)], exact[(col + span).min(exact.len() - 1)]);
+                // The lines are as long as the cell less its margins, even where half the left border pushes the text in further (`text_inset_left`):
+                // Word's PDF of fitText labels of 90 pt in a column of 90 pt with no margins and borders of 0.5 pt, each on one line from 0.25 pt in.
                 let inner = (r - l - pt(cell.margins[1]) - pt(cell.margins[3])).max(1.0);
                 // Vertical text's lines run the row's height; which is not
                 // known yet, so it is laid out at its natural length (left
@@ -7880,13 +8657,13 @@ impl<'r> Layouter<'r> {
                 let vertical = cell.direction.vertical();
                 let inner = if vertical { 10_000.0 } else { inner };
                 let (items, y) = lay_cell(cell, r_idx, col, inner, vertical);
-                // Vertical text: its length is its height in the row.
+                // Vertical text does not make its row taller: Word wraps it at the row's height (laid out again below) and cuts what does not fit
+                // across the cell; the row is as high as the other cells, or as one line of the cell's own (Word's PDF of K0145 X1,
+                // `scripts/corpus/gen_k0145_table_vertical_cells.py --per-direction`: tbRl, btLr and tbRlV cells of 1 to 24 characters of 游明朝 and
+                // ＭＳ ゴシック 10.5 pt beside an empty cell all stay 18 pt high, as PowerPoint keeps its rows, K0145 X2).
                 let (content, across) = if vertical {
-                    let length = items.iter().filter_map(|it| match it {
-                        Item::Text { x, offsets, size, .. } => Some(x + offsets.last().copied().unwrap_or(0.0) + size),
-                        _ => None,
-                    }).fold(0.0f32, f32::max);
-                    (length, y)
+                    let lines = cell.blocks.len().max(1) as f32;
+                    (y / lines, y)
                 } else {
                     (y, 0.0)
                 };
@@ -8059,7 +8836,7 @@ impl<'r> Layouter<'r> {
                         };
                     // The text starts a margin from the middle of the cell's left border (not from the border's inner edge: GitHub issue #178,
                     // Word's PDFs: 5.4 pt from the middle for borders of 3, 1 and 0.5 pt).
-                    let dx = left + pt(cell.margins[3]);
+                    let dx = left + text_inset_left(cell);
                     // A row of an exact height shows only the lines that
                     // begin in it (Word cuts the rest off; DTST's wrapped
                     // cells).
@@ -8077,7 +8854,7 @@ impl<'r> Layouter<'r> {
                             cell_top,
                             border,
                             side_borders: if cell.direction.vertical() { [cell.borders[3].map_or(0.0, |b| pt(b.total()) / 2.0), cell.borders[1].map_or(0.0, |b| pt(b.total()) / 2.0)] } else { [0.0; 2] },
-                            margins: [pt(cell.margins[0]), pt(cell.margins[1]), pt(cell.margins[2]), pt(cell.margins[3])],
+                            margins: [pt(cell.margins[0]), pt(cell.margins[1]), pt(cell.margins[2]), if cell.direction.vertical() { pt(cell.margins[3]) } else { text_inset_left(cell) }],
                             spacing,
                             rows: heights[r..(r + n).min(heights.len())].to_vec(),
                         }));
@@ -8275,6 +9052,8 @@ impl<'r> Layouter<'r> {
             page.borders = [None; 4];
             page.gutter = 0;
         }
+        // The margins as set (turned with a vertical page), before a header or footer moves the body: the text boundaries' corners (#381).
+        let margin_pages: Vec<ibis_doc_model::PageSetup> = setups.iter().map(|s| s.page).collect();
         let parts: Vec<[Vec<Block>; 6]> = ids.iter().map(|id| std::array::from_fn(|k| flow_command::resolved_part(self.doc, *id, ibis_doc_model::PartKind::ALL[k]))).collect();
         // A header taller than the top margin (or a footer than the bottom
         // one) pushes the body down (up), as Word does: the body starts at
@@ -8369,12 +9148,16 @@ impl<'r> Layouter<'r> {
             let page = &setups[s].page;
             if page.gutter_at_top { (0, page.gutter) } else { (page.gutter, 0) }
         };
-        let text_frame = |s: usize| {
-            let page = &setups[s].page;
+        // The frame inside a page's margins (the gutter on the left or at the top).
+        let frame_in = |page: &ibis_doc_model::PageSetup| {
             let (w, h) = (pt(page.size.width), pt(page.size.height));
-            let (gl, gt) = gutters(s);
+            let (gl, gt) = if page.gutter_at_top { (0, page.gutter) } else { (page.gutter, 0) };
             Frame { left: pt(page.left + gl), top: pt(page.top + gt), width: w - pt(page.left + gl) - pt(page.right), bottom: h - pt(page.bottom) }
         };
+        // The body's frame (a header or footer taller than its margin moves it).
+        let text_frame = |s: usize| frame_in(&setups[s].page);
+        // The margins' frame as set, whatever a header or footer does to the body (#381: Word's crop marks).
+        let margin_frame = |s: usize| frame_in(&margin_pages[s]);
         let columns_of = |s: usize| -> Vec<(f32, f32)> {
             let page = &setups[s].page;
             page.columns.layout(page.size.width - page.left - gutters(s).0 - page.right).into_iter().map(|(x, w)| (pt(x), pt(w))).collect()
@@ -8416,10 +9199,20 @@ impl<'r> Layouter<'r> {
             notes: Vec::new(),
             carry_in: Vec::new(),
             split_take: None,
+            // The page's margins (#381): Word 365 draws the marks at the margins' four corners whatever the columns (not at the first column's
+            // edges), and where a first page header pushes the body down (the marks stay at the top margin).
             text_area: {
-                let (f, dx) = (frame_for(s, first, number), mirror_dx(s, number));
-                [f.left + dx, f.top, f.left + dx + f.width, text_frame(s).bottom]
+                let (f, dx) = (margin_frame(s), mirror_dx(s, number));
+                [f.left + dx, f.top, f.left + dx + f.width, f.bottom]
             },
+            columns: if directions[s].vertical() {
+                Vec::new()
+            } else {
+                let (left, dx) = (text_frame(s).left, mirror_dx(s, number));
+                columns_of(s).into_iter().map(|(x, w)| [left + dx + x, left + dx + x + w]).collect()
+            },
+            markup_pane: None,
+            shape_texts: Default::default(),
         };
         // The section each body block is in.
         let mut section = 0usize;
@@ -8657,6 +9450,17 @@ impl<'r> Layouter<'r> {
             found
         };
         let place_item = |it: Item, y_cursor: f32, s_idx: usize, pg_num: u32, frame_left: f32| -> Item {
+            // A floating shape placed from the page, the margins or the paper's edges (not from its column or its character) is where it is whatever
+            // column its anchor is in: the column's offset from the first is taken off again (Word's PDF of `#381`'s boxes in the second of two columns:
+            // `page`, `margin`, `leftMargin` and `rightMargin` at the same x as in the first column, `column` from the second column's left).
+            let it = match it {
+                Item::Shape { shape, x, y, w, h }
+                    if columns_of(s_idx).len() > 1 && shape.floating.as_ref().is_some_and(|f| !matches!(f.relative_h.as_str(), "column" | "character")) =>
+                {
+                    Item::Shape { shape, x: x - (frame_left - column_frame(s_idx, 0).left).max(0.0), y, w, h }
+                }
+                other => other,
+            };
             if let Item::Shape { shape, x, y: _, w, h } = &it
                 && let Some(f) = &shape.floating
                 && matches!(f.relative_v.as_str(), "page" | "margin" | "topMargin" | "bottomMargin" | "insideMargin" | "outsideMargin")
@@ -8734,6 +9538,10 @@ impl<'r> Layouter<'r> {
         }
         // Pieces are laid out with the number of the page they start on.
         for (b, block) in self.doc.body.iter().enumerate() {
+            // Where the host bounds the memory (a Quick Look extension on iOS, killed at about 120 MB): what is laid out so far is the document, the rest is left out rather than the process lost.
+            if ibis_ooxml::memory_guard::stop_layout(pages.len()) {
+                break;
+            }
             let s = sections_of[b];
             self.line_pitch.set(setups[s].page.line_pitch);
             self.char_space.set(char_space_of(&setups[s].page));
@@ -8817,7 +9625,8 @@ impl<'r> Layouter<'r> {
                 new_page!(s);
                 active_obstacle = find_page_obstacle(s, number, &frame, pages.len() - 1);
             }
-            let obstacles_for_block: Vec<WrapObstacleInPara> = if let Block::Paragraph(p) = block {
+            // (`own_from`: where the paragraph's own floating shapes begin in the list; the ones before are what earlier paragraphs left.)
+            let (obstacles_for_block, own_from): (Vec<WrapObstacleInPara>, usize) = if let Block::Paragraph(p) = block {
                 let pad = |b: Option<FlowBorder>| b.map_or(0.0, |b| pt(b.space) + pt(b.total()));
                 let before_pad = self.space_before(p) + pad(p.borders[0]);
                 let shapes: Vec<&ibis_doc_model::Shape> = square_shapes(p).collect();
@@ -8825,7 +9634,9 @@ impl<'r> Layouter<'r> {
                     // What an earlier paragraph's shape or table leaves on the page, as far as it reaches this one.
                     let para_top = y + before_pad;
                     active_obstacle.retain(|obs| obs.y_bottom - para_top > 0.01);
-                    active_obstacle.iter().map(|obs| obs.in_paragraph(para_top)).collect()
+                    let list: Vec<WrapObstacleInPara> = active_obstacle.iter().map(|obs| obs.in_paragraph(para_top)).collect();
+                    let own_from = list.len();
+                    (list, own_from)
                 } else {
                     let mark_size = p.mark.size as f32 / 100.0;
                     let mark_metrics = {
@@ -8857,16 +9668,17 @@ impl<'r> Layouter<'r> {
                     let same = |a: &WrapObstacle, b: &WrapObstacle| (a.shape_left - b.shape_left).abs() < 0.01 && (a.shape_right - b.shape_right).abs() < 0.01 && (a.y_top - b.y_top).abs() < 0.01 && (a.y_bottom - b.y_bottom).abs() < 0.01;
                     active_obstacle.retain(|obs| !own.iter().any(|n| same(obs, n)) && obs.y_bottom - para_top > 0.01);
                     let mut list: Vec<WrapObstacleInPara> = active_obstacle.iter().map(|obs| obs.in_paragraph(para_top)).collect();
+                    let own_from = list.len();
                     list.extend(boxes.iter().map(|bx| bx.in_paragraph(para_top)));
                     active_obstacle.extend(own);
                     if shapes.iter().any(|shape| is_page_shape(shape)) {
                         // Where this paragraph is put is noted as its pieces are placed (below).
                         self.page_anchors.borrow_mut().entry(b).or_insert(usize::MAX);
                     }
-                    list
+                    (list, own_from)
                 }
             } else {
-                Vec::new()
+                (Vec::new(), 0)
             };
             // 浮動の表: placed on the page from its anchor (not in the
             // text's flow), the text after it round it.
@@ -9124,6 +9936,26 @@ impl<'r> Layouter<'r> {
             let mut queue: std::collections::VecDeque<Piece> = pieces.into();
             let mut popped = 0usize;
             let mut relaid = false;
+            // A paragraph at the top of its column whose only line is a page break, which its own floating shapes (text square round
+            // them, or above and below them) send below the page's end: on the next page they would do the same, so it stays on this
+            // page with its shapes and the break goes on from there; Word does not make a page of the break alone (Word 365's PDFs of
+            // test/fixtures/issue400-regress p01, p02, p04, p06: a picture as big as the paper, or as high as the text, with the break
+            // in its paragraph make one page). Another paragraph's shape (p10) or a full page of text (p07, #234 W8) still sends the
+            // break on: laid with only what earlier paragraphs left, the line has to fit.
+            let own_shapes_keep = |y: f32, col_top: f32, bottom: f32, width: f32, number: u32, queue: &std::collections::VecDeque<Piece>, others: &[WrapObstacleInPara]| -> bool {
+                (y - col_top).abs() < 0.01
+                    && matches!(block, Block::Paragraph(p) if own_from < obstacles_for_block.len() || p.runs.iter().any(|r| matches!(&r.kind, FlowRunKind::Shape(shape) if shape.floating.as_ref().is_some_and(|f| f.wrap == "topAndBottom"))))
+                    && y + queue.iter().map(|q| q.height).sum::<f32>() > bottom + 0.01
+                    && {
+                        let plain = self.pieces(block, width, number, others, false);
+                        let mut lines = plain.iter().filter(|q| !q.items.iter().all(|it| matches!(it, Item::Shape { .. })));
+                        match (lines.next(), lines.next()) {
+                            (Some(line), None) => line.page_break && y + line.height <= bottom + 0.01,
+                            _ => false,
+                        }
+                    }
+            };
+            let mut kept_by_own_shapes = own_shapes_keep(y, col_top, frame.bottom, frame.width, number, &queue, &obstacles_for_block[..own_from]);
             // Where each piece of the block was put (page, top, height), and the cells merged down whose text waits for that: (their first row's index, page, top, cell).
             let mut block_rows: Vec<(usize, f32, f32)> = Vec::new();
             let mut waiting: Vec<(usize, usize, f32, Arc<AnchoredCell>)> = Vec::new();
@@ -9253,7 +10085,7 @@ impl<'r> Layouter<'r> {
                 let foot = page_foot(y, piece.height, piece.space_after, piece.grid_below, kept);
                 let page_full = page.split_take.is_some();
                 let overflow = page_full || (foot > frame.bottom - need_full + 0.01 && (new_notes.is_empty() || foot > frame.bottom - need_least + 0.01));
-                if overflow && !break_only && (y > col_top + 0.01 || col_top > frame.top + 0.01 || col + 1 < columns_of(s).len()) {
+                if overflow && !break_only && !kept_by_own_shapes && (y > col_top + 0.01 || col_top > frame.top + 0.01 || col + 1 < columns_of(s).len()) {
                     active_obstacle.clear();
                     advance!(s);
                     // The first piece of a paragraph that was laid beside (or below) an obstacle of the page it leaves:
@@ -9263,6 +10095,8 @@ impl<'r> Layouter<'r> {
                         relaid = true;
                         queue = self.pieces(block, frame.width, number, &[], false).into();
                         popped = 0;
+                        // (A paragraph that came on from the page before is now at the top of the new one: T14 of issue400_regress.)
+                        kept_by_own_shapes = own_shapes_keep(y, col_top, frame.bottom, frame.width, number, &queue, &[]);
                         continue;
                     }
                     // A table's heading rows start the new page.
@@ -9952,7 +10786,7 @@ impl<'r> Layouter<'r> {
                 }
             }
         }
-        Pagination { pages }
+        Pagination { pages, cell_measures: self.cell_measures.get() }
     }
 }
 
@@ -10246,7 +11080,7 @@ fn split_over_rows(items: Vec<Item>, bounds: &[(f32, f32)], text_by_row: bool) -
             other if !text_by_row => parts[0].push(other),
             other => {
                 let y = match &other {
-                    Item::Text { y, .. } | Item::Turned { y, .. } | Item::Scaled { y, .. } | Item::Line { y, .. } | Item::Picture { y, .. } | Item::Shape { y, .. } | Item::Stroke { y, .. } | Item::Art { y, .. } | Item::CommentBubble { y, .. } | Item::Cell { y, .. } => *y,
+                    Item::Text { y, .. } | Item::Turned { y, .. } | Item::Scaled { y, .. } | Item::Glyph { y, .. } | Item::Line { y, .. } | Item::Picture { y, .. } | Item::Shape { y, .. } | Item::Stroke { y, .. } | Item::Art { y, .. } | Item::CommentBubble { y, .. } | Item::Cell { y, .. } | Item::RoundBox { y, .. } => *y,
                     Item::Rect { .. } | Item::Shading { .. } => unreachable!(),
                 };
                 let k = row_of(y);
@@ -10262,14 +11096,16 @@ fn offset(item: Item, dx: f32, dy: f32) -> Item {
         Item::Text { x, y, text, offsets, font, size, color } => Item::Text { x: x + dx, y: y + dy, text, offsets, font, size, color },
         Item::Turned { x, y, text, font, size, color, turns, xscale } => Item::Turned { x: x + dx, y: y + dy, text, font, size, color, turns, xscale },
         Item::Scaled { x, y, text, font, size, color, xscale } => Item::Scaled { x: x + dx, y: y + dy, text, font, size, color, xscale },
+        Item::Glyph { x, y, glyph, family, count, fallback, font, size, color } => Item::Glyph { x: x + dx, y: y + dy, glyph, family, count, fallback, font, size, color },
         Item::Rect { x, y, w, h, color } => Item::Rect { x: x + dx, y: y + dy, w, h, color },
         Item::Art { art, part, x, y, w, h, image_w, image_h, tint } => Item::Art { art, part, x: x + dx, y: y + dy, w, h, image_w, image_h, tint },
         Item::Picture { media, x, y, w, h } => Item::Picture { media, x: x + dx, y: y + dy, w, h },
         Item::Shape { shape, x, y, w, h } => Item::Shape { shape, x: x + dx, y: y + dy, w, h },
-        Item::Line { para, x, y, h, stops, vertical, list_tab, base, avail, pad, largest } => Item::Line { para, x: x + dx, y: y + dy, h, stops, vertical, list_tab, base, avail, pad, largest },
+        Item::Line { para, x, y, h, stops, vertical, list_tab, base, avail, pad, largest, boxes, word_below } => Item::Line { para, x: x + dx, y: y + dy, h, stops, vertical, list_tab, base, avail, pad, largest, boxes, word_below },
         Item::Stroke { x, y, x2, y2, w, color } => Item::Stroke { x: x + dx, y: y + dy, x2: x2 + dx, y2: y2 + dy, w, color },
         Item::Shading { pattern, color, x, y, w, h } => Item::Shading { pattern, color, x: x + dx, y: y + dy, w, h },
         Item::CommentBubble { x, y, size } => Item::CommentBubble { x: x + dx, y: y + dy, size },
+        Item::RoundBox { x, y, w, h, radius, fill, line, line_w } => Item::RoundBox { x: x + dx, y: y + dy, w, h, radius, fill, line, line_w },
         Item::Cell { table, row, col, span, x, y, w, h, down, bare } => Item::Cell { table, row, col, span, x: x + dx, y: y + dy, w, h, down, bare },
     }
 }
@@ -10358,6 +11194,10 @@ fn contextual_spacing(doc: &FlowDocument) -> std::collections::HashMap<u32, (boo
                     if before || after {
                         out.insert(p.id, (before, after));
                     }
+                    // A text box's paragraphs (#402): its own text, a paragraph before them is not one of them.
+                    for inside in p.text_box_blocks() {
+                        visit(inside, false, &mut None, out);
+                    }
                 }
                 Block::Table(t) => {
                     for cell in t.rows.iter().flat_map(|r| &r.cells) {
@@ -10442,9 +11282,12 @@ fn with_deleted_marks_joined(doc: &FlowDocument, res: &Resources) -> Option<Flow
         })
     }
     let mode = if res.print && !res.print_markup { MarkupDisplayMode::None } else { res.markup_view.mode };
+    // A mark deleted joins where the final text shows (and for a reviewer not shown, whose changes read as accepted); a mark inserted (Enter
+    // with the changes recorded, #396 S2) joins in the original.
     let joins = |p: &ibis_doc_model::FlowParagraph| -> bool {
         match p.mark_revision.as_ref() {
             Some(r) if r.kind.is_delete() => !res.markup_view.is_reviewer_shown(&r.author) || matches!(mode, MarkupDisplayMode::Simple | MarkupDisplayMode::None),
+            Some(r) if r.kind.is_insert() => res.markup_view.is_reviewer_shown(&r.author) && mode == MarkupDisplayMode::Original,
             _ => false,
         }
     };
@@ -10499,13 +11342,34 @@ fn with_deleted_marks_joined(doc: &FlowDocument, res: &Resources) -> Option<Flow
     (view.body != doc.body).then_some(view)
 }
 
-/// The document with the text the input method is composing typed in (`Resources::ime_marked`), in the formatting it will have; `None` when
-/// nothing is being composed. Only the layout sees it.
+/// The document with the text the input method is composing typed in (`Resources::ime_marked`), in the formatting it will have and
+/// underlined clause by clause as the input method says (`render::ime_text`); `None` when nothing is being composed. Only the layout
+/// sees it, and the page draws the composing text from it, the one place it is drawn: in the squares of 原稿用紙, on the grid, wrapped
+/// and in the size the typed text will have (GitHub #383: a second copy drawn over the line showed it twice).
 fn with_ime_text(doc: &FlowDocument, res: &Resources) -> Option<FlowDocument> {
-    let (para, offset, text) = res.ime_marked.as_ref()?;
+    use ibis_doc_model::flow_command;
+    let (para, offset, text, spans) = res.ime_marked.as_ref()?;
     let mut view = doc.clone();
     let at = ibis_doc_model::FlowPos::new(*para, *offset);
-    ibis_doc_model::flow_command::apply_to(&mut view, ibis_doc_model::FlowCommand::InsertText { at, text: text.to_string(), format: None }).ok()?;
+    flow_command::apply_to(&mut view, ibis_doc_model::FlowCommand::InsertText { at, text: text.to_string(), format: None }).ok()?;
+    if let Some((container, index)) = flow_command::locate(&view, *para) {
+        let styles = view.styles.clone();
+        if let Some(Block::Paragraph(p)) = flow_command::blocks_mut(&mut view, container).and_then(|list| list.get_mut(index)) {
+            // From the last clause back, so the offsets before it stay as they are.
+            for span in spans.iter().rev() {
+                let after = p.split_off_runs(offset + span.range.end);
+                let mut composed = p.split_off_runs(offset + span.range.start);
+                for run in &mut composed {
+                    run.format.underline = Some(true);
+                    run.format.underline_style = Some(span.style());
+                }
+                p.runs.extend(composed);
+                p.runs.extend(after);
+            }
+            p.resolve(&styles);
+            p.normalize();
+        }
+    }
     Some(view)
 }
 
@@ -10516,11 +11380,160 @@ fn paginate_collapsed(doc: &FlowDocument, res: &Resources) -> Pagination {
     paginate_collapsed_marks(doc, res)
 }
 
+/// Where the `n` characters of a ruby's base stand under a ruby `pad` points longer than it: the room before the first and between each two
+/// (GitHub issue #380 T58, Word 16.0.20625's PDF of 漢字 under かんじかんじ at 5 and 8 pt): the base set as the ruby is set over a longer base:
+/// centred; at the left or the right; 均等割り付け 1 (0:1:0) its characters spread from the box's left to its right; 均等割り付け 2 (1:2:1) the room
+/// shared out, half of a share before the first and after the last.
+pub(crate) fn ruby_base_spread(align: ibis_doc_model::RubyAlign, n: usize, pad: f32) -> (f32, f32) {
+    use ibis_doc_model::RubyAlign;
+    let n = n.max(1) as f32;
+    match align {
+        RubyAlign::Left => (0.0, 0.0),
+        RubyAlign::Right => (pad, 0.0),
+        RubyAlign::DistributeLetter if n > 1.0 => (0.0, pad / (n - 1.0)),
+        RubyAlign::DistributeSpace => (pad / n / 2.0, pad / n),
+        _ => (pad / 2.0, 0.0),
+    }
+}
+
+/// A pair of the ルビ dialog's preview (GitHub issue #380, R13), laid out as the page lays out a ruby run: the base's characters in `style` from x 0 on the baseline
+/// `y` (points), and the ruby over them from the page's own `Layouter::ruby_items` (its alignment, its raise, its typeface). Returns the items and the base's width.
+pub(crate) fn ruby_preview_items(res: &Resources, style: &FlowRunStyle, kind: &FlowRunKind, y: f32, color: Hsla) -> (Vec<Item>, f32) {
+    let FlowRunKind::Ruby { base, text, size: ruby_size, align, .. } = kind else { return (Vec::new(), 0.0) };
+    let doc = FlowDocument::default();
+    let layouter = Layouter {
+        res,
+        doc: &doc,
+        labels: Default::default(),
+        border_joins: Default::default(),
+        page_format: std::cell::RefCell::new(None),
+        chapter_prefix: std::cell::RefCell::new(String::new()),
+        line_pitch: std::cell::Cell::new(None),
+        char_space: std::cell::Cell::new(None),
+        snap_chars: std::cell::Cell::new(false),
+        char_grid: std::cell::Cell::new(false),
+        vertical: std::cell::Cell::new(false),
+        vertical_cell: std::cell::Cell::new(false),
+        line_room: std::cell::Cell::new(f32::MAX),
+        line_px: std::cell::Cell::new(None),
+        page_counts: std::cell::Cell::new(None),
+        known_pages: None,
+        anchor_pages: None,
+        page_anchors: std::cell::RefCell::new(std::collections::HashMap::new()),
+        body_section: std::cell::Cell::new(0),
+        note_numbers: Default::default(),
+        current_note: std::cell::RefCell::new(String::new()),
+        contextual: Default::default(),
+        current_cell: std::cell::Cell::new(None),
+        cell_measures: std::cell::Cell::new(0),
+        field_paragraph: std::cell::Cell::new(None),
+        comment_runs: Default::default(),
+    };
+    let size = style.size as f32 / 100.0;
+    let font = layouter.font(style, style.font_for(base.chars().next().unwrap_or('あ')));
+    // limit-ok: sized by the base of one ruby the document already holds, not by a number in the file
+    let mut offsets = Vec::with_capacity(base.chars().count() + 1);
+    let mut at = 0.0;
+    for c in base.chars() {
+        offsets.push(at);
+        at += res.text_width(&c.to_string(), &font, size);
+    }
+    // Under a longer ruby, the base stands in the ruby's box as on the page (`ruby_base_spread`).
+    let pad = if text.is_empty() || *align == ibis_doc_model::RubyAlign::RightVertical { 0.0 } else { layouter.ruby_text_width(style, text, *ruby_size) - at };
+    if pad > 0.0 {
+        let (lead, gap) = ruby_base_spread(*align, offsets.len(), pad);
+        for (k, o) in offsets.iter_mut().enumerate() {
+            *o += lead + gap * k as f32;
+        }
+        at += pad;
+    }
+    let mut items = vec![Item::Text { x: 0.0, y, text: base.clone().into(), offsets: offsets.into(), font, size, color }];
+    items.extend(layouter.ruby_items(style, kind, 0.0, y, at, color));
+    (items, at)
+}
+
 fn paginate_collapsed_marks(doc: &FlowDocument, res: &Resources) -> Pagination {
+    let rows = with_tracked_rows_hidden(doc, res);
+    let doc = rows.as_ref().unwrap_or(doc);
+    let formats = with_original_formats(doc, res);
+    let doc = formats.as_ref().unwrap_or(doc);
     if let Some(view) = with_deleted_marks_joined(doc, res) {
         return paginate_collapsed_view(&view, res);
     }
     paginate_collapsed_view(doc, res)
+}
+
+/// The document as 元の文書 shows the paragraphs, tables and sections whose formatting changed as tracked changes (#396 S3, S4, S6, as Word
+/// shows them): with the formatting before, for a reviewer shown. `None` in the other modes, or when no paragraph changed.
+fn with_original_formats(doc: &FlowDocument, res: &Resources) -> Option<FlowDocument> {
+    // limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+    fn restore(blocks: &mut [Block], styles: &ibis_doc_model::flow::FlowStyles, shown: &dyn Fn(&str) -> bool) -> bool {
+        let mut changed = false;
+        for block in blocks {
+            match block {
+                Block::Paragraph(p) => {
+                    if let Some(section) = p.section.as_mut()
+                        && let Some(before) = section.page_revision.as_ref().filter(|r| shown(&r.author)).map(|r| r.before)
+                    {
+                        std::sync::Arc::make_mut(section).page = before;
+                        changed = true;
+                    }
+                    if let Some(r) = p.format_revision.as_ref().filter(|r| shown(&r.author)) {
+                        p.style = r.style.clone();
+                        p.direct = r.direct.clone();
+                        p.resolve(styles);
+                        changed = true;
+                    }
+                }
+                Block::Table(t) => {
+                    if let Some(r) = t.format_revision.clone().filter(|r| shown(&r.author)) {
+                        t.restore_format(&r.before);
+                        changed = true;
+                    }
+                    for cell in t.rows.iter_mut().flat_map(|r| r.cells.iter_mut()) {
+                        changed |= restore(&mut cell.blocks, styles, shown);
+                    }
+                }
+            }
+        }
+        changed
+    }
+    let mode = if res.print && !res.print_markup { MarkupDisplayMode::None } else { res.markup_view.mode };
+    if mode != MarkupDisplayMode::Original {
+        return None;
+    }
+    let mut view = doc.clone();
+    let styles = view.styles.clone();
+    let shown = |author: &str| res.markup_view.is_reviewer_shown(author);
+    let mut changed = restore(&mut view.body, &styles, &shown);
+    if let Some(r) = doc.page_revision.as_ref().filter(|r| shown(&r.author)) {
+        view.page = r.before;
+        changed = true;
+    }
+    changed.then_some(view)
+}
+
+/// The document as the markup mode shows its table rows inserted or deleted as tracked changes (#393, as Word shows them): a deleted row is
+/// not there where the final text is shown (シンプルな変更履歴, 変更履歴なし, and for a reviewer not shown, whose changes read as accepted), an
+/// inserted one where the original is (元の文書); a table with no row left is not there at all. All markup shows every row. `None` when no row
+/// is left out.
+fn with_tracked_rows_hidden(doc: &FlowDocument, res: &Resources) -> Option<FlowDocument> {
+    if !ibis_doc_model::flow_command::has_row_revisions(&doc.body) {
+        return None;
+    }
+    let mode = if res.print && !res.print_markup { MarkupDisplayMode::None } else { res.markup_view.mode };
+    let gone = |row: &ibis_doc_model::FlowRow| match row.revision.as_ref() {
+        Some(r) if res.markup_view.is_reviewer_shown(&r.author) => match mode {
+            MarkupDisplayMode::All => false,
+            MarkupDisplayMode::Simple | MarkupDisplayMode::None => r.kind.is_delete(),
+            MarkupDisplayMode::Original => r.kind.is_insert(),
+        },
+        Some(r) => r.kind.is_delete(),
+        None => false,
+    };
+    let mut view = doc.clone();
+    ibis_doc_model::flow_command::drop_rows(&mut view.body, &gone);
+    (view.body != doc.body).then_some(view)
 }
 
 fn paginate_collapsed_view(doc: &FlowDocument, res: &Resources) -> Pagination {
@@ -10542,6 +11555,7 @@ fn paginate_whole(doc: &FlowDocument, res: &Resources) -> Pagination {
             res,
             doc,
             labels: ibis_doc_model::list_labels(doc),
+            border_joins: border_joins(doc),
             page_format: std::cell::RefCell::new(doc.page_number_format.clone()),
             chapter_prefix: std::cell::RefCell::new(String::new()),
             line_pitch: std::cell::Cell::new(first_pitch),
@@ -10549,6 +11563,7 @@ fn paginate_whole(doc: &FlowDocument, res: &Resources) -> Pagination {
             snap_chars: std::cell::Cell::new(ids.first().and_then(|id| ibis_doc_model::flow_command::section_setup(doc, *id)).is_some_and(|s| s.page.doc_grid_type == ibis_doc_model::DocGridType::SnapToChars)),
             char_grid: std::cell::Cell::new(ids.first().and_then(|id| ibis_doc_model::flow_command::section_setup(doc, *id)).is_some_and(|s| char_grid_of(&s.page))),
             vertical: std::cell::Cell::new(ids.first().and_then(|id| ibis_doc_model::flow_command::section_setup(doc, *id)).map_or(doc.page.direction.vertical(), |s| s.page.direction.vertical())),
+            vertical_cell: std::cell::Cell::new(false),
             line_room: std::cell::Cell::new(f32::MAX),
             line_px: std::cell::Cell::new(None),
             page_counts: std::cell::Cell::new(None),
@@ -10560,6 +11575,7 @@ fn paginate_whole(doc: &FlowDocument, res: &Resources) -> Pagination {
             current_note: std::cell::RefCell::new(String::new()),
             contextual: contextual_spacing(doc),
             current_cell: std::cell::Cell::new(None),
+            cell_measures: std::cell::Cell::new(0),
             field_paragraph: std::cell::Cell::new(None),
             comment_runs: map_comment_runs(doc),
         };
@@ -10567,6 +11583,8 @@ fn paginate_whole(doc: &FlowDocument, res: &Resources) -> Pagination {
         layouter.inline_diagram_members(&mut pagination);
         layouter.grid_text_boxes(&mut pagination);
         layouter.fit_text_boxes(&mut pagination);
+        layouter.lay_out_text_boxes(&mut pagination);
+        layouter.add_markup_balloons(&mut pagination);
         (pagination, layouter.page_anchors.take())
     };
     let (first, page_anchors) = lay_out(None, None, None);
@@ -10610,7 +11628,7 @@ thread_local! {
     /// Pagination of the documents open, by the document (held so its
     /// address is not reused).
     #[allow(clippy::type_complexity)]
-    static PAGINATIONS: std::cell::RefCell<Vec<(Arc<FlowDocument>, Arc<Pagination>, u64, bool, bool, bool, Arc<std::collections::BTreeSet<u32>>, Option<Arc<std::collections::HashMap<String, String>>>, MarkupView, Option<(u32, usize, Arc<str>)>, Option<(ibis_doc_model::ShapeId, ibis_doc_model::TextBody)>)>> = const { std::cell::RefCell::new(Vec::new()) };
+    static PAGINATIONS: std::cell::RefCell<Vec<(Arc<FlowDocument>, Arc<Pagination>, u64, bool, bool, bool, Arc<std::collections::BTreeSet<u32>>, Option<Arc<std::collections::HashMap<String, String>>>, MarkupView, Option<(u32, usize, Arc<str>, Arc<[crate::render::ime_text::ImeSpan]>)>, Option<(ibis_doc_model::ShapeId, ibis_doc_model::TextBody)>)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// How many laid-out blocks the cache holds (for the scenarios).
@@ -10651,6 +11669,9 @@ pub fn pages(doc: &Arc<FlowDocument>, res: &Resources) -> Arc<Pagination> {
         order_floating_shapes(&mut p);
         add_watermark(doc, &mut p);
         add_genko(doc, &mut p);
+        if res.print {
+            snap_baselines_to_pixels(&mut p);
+        }
         let p = Arc::new(p);
         crate::debug_timing::report(&format!("paginate ({} pages)", p.pages.len()), started);
         if cache.len() >= 4 {
@@ -10660,6 +11681,45 @@ pub fn pages(doc: &Arc<FlowDocument>, res: &Resources) -> Arc<Pagination> {
         cache.push((doc.clone(), p.clone(), generation, res.print, res.print_hidden_text, res.print_markup, res.collapsed_headings.clone(), res.merge_values.clone(), res.markup_view.clone(), res.ime_marked.clone(), edited_owned));
         p
     })
+}
+
+/// Word lays a page out on a 600 dpi device (`PIXEL`, 0.12 pt) and puts the baseline of every horizontal line of text on a whole pixel from the page's top: the line's top
+/// rounded and its `base` rounded, or for a line of a multiple spacing off a grid the line's top rounded and its height rounded (a single line whose height rounds up: its
+/// unrounded bottom rounded) less Word's part of it below the baseline (`word_pixel_below`; that part, a multiple's extra room included, is why the baseline is a pixel lower or not as the line's height rounds). The line heights keep their
+/// fractions, so the lines go on from where the unrounded tops are. Measured on Windows Word 16.0.20625's PDFs, its PDF writer undone (`scripts/corpus/baseline_pixel_grid.py`:
+/// it writes the pixel row `t` at `t H / (N - 1)`): the 2171 baselines of `test/editing/issue66` (five typefaces, 10.5 to 24 pt, with and without a line grid, single, multiple,
+/// exact and at-least lines), the 378 of `test/editing/issue66/multiples` and the pages of single lines of `test/editing/issue66/single` (GitHub issues #66 and #297;
+/// `tasks/doc/handoff-docx.md`, 2026-12-07).
+/// The text drawn on the line (characters and the strokes of their underlines: the items between its top and bottom and its start and end) moves with it.
+fn snap_baselines_to_pixels(pagination: &mut Pagination) {
+    let px = |v: f32| (v / PIXEL).round() * PIXEL;
+    let snapped = |y: f32, h: f32, base: f32, word_below: Option<(f32, bool)>| match word_below {
+        Some((below, true)) => px(y + h) - px(below) - y,
+        Some((below, false)) => px(y) + px(h) - px(below) - y,
+        None => px(y) + px(base) - y,
+    };
+    for page in &mut pagination.pages {
+        let lines: Vec<(f32, f32, f32, f32, f32)> = page.items.iter().filter_map(|it| match it {
+            Item::Line { x, y, h, base, avail, word_below, vertical: false, .. } => Some((*x, *x + *avail, *y, *y + *h, snapped(*y, *h, *base, *word_below) - *base)),
+            _ => None,
+        }).collect();
+        if lines.is_empty() {
+            continue;
+        }
+        let shift_at = |x: f32, y: f32| lines.iter().find(|(x0, x1, y0, y1, _)| y >= *y0 - 0.01 && y <= *y1 + 0.01 && x >= *x0 - 0.5 && x <= *x1 + 0.5).map_or(0.0, |l| l.4);
+        for item in &mut page.items {
+            match item {
+                Item::Text { x, y, .. } | Item::Scaled { x, y, .. } => *y += shift_at(*x, *y),
+                Item::Stroke { x, y, y2, .. } if (*y - *y2).abs() < 0.01 => {
+                    let d = shift_at(*x, *y);
+                    *y += d;
+                    *y2 += d;
+                }
+                Item::Line { y, h, base, word_below, vertical: false, .. } => *base = snapped(*y, *h, *base, *word_below),
+                _ => {}
+            }
+        }
+    }
 }
 
 /// Floating shapes are drawn in `relativeHeight` order (a larger one in front),
@@ -10685,6 +11745,370 @@ fn order_floating_shapes(pagination: &mut Pagination) {
             page.items[n] = item;
         }
     }
+}
+
+// ---- #400: a document printed with its comments (変更履歴とコメントを印刷する) ----
+//
+// Word prints each page smaller beside a grey markup pane on its right, the comments in balloons in the pane beside their lines. Except the pane's width (Word's
+// own setting) and the text size (Word's style), the numbers below are Word's fixed drawing of its balloons, constants Office decides (AGENTS.md: 規格や Office が
+// 決めている定数), not fitted to documents: measured in the page's own points (the PDF's points divided by the page's scale) on Word's PDFs, Microsoft 365 Word on
+// Windows (a development PC, 2026-12-08, `scripts/corpus/office_truth_win.ps1 -SaveAs revisions`, `wdExportDocumentWithMarkup`) of `test/fixtures/issue400-comments` c01-c16
+// (`target/c400-design/fx-win*`) and, where said, Word for Mac's PDFs of the bench (`test/neurotic_docx_bench`) and this PC's of 8 of its documents
+// (`target/c400-design/bench-win`). Each says which documents, which scales and how far apart they were. The design: `tasks/doc/test-design/issue-400-comments-print.md`.
+
+/// The pane's right edge from the text's right edge (the right margin): 3.7 in., Word's default preferred width of the balloons (変更履歴オプション > 吹き出しの幅,
+/// Track Changes Options > Preferred width 3.7"). Measured as well: c01-c05 and the bench's 8, Windows and Mac, within 0.2 pt.
+const MARKUP_PANE_REACH: f32 = 3.7 * 72.0;
+/// The pane's left edge from the text's right edge: c01-c05 (Letter, A4, landscape, right margins 0.25 to 2 in., scales 0.711 to 0.833) and the bench's 8 (Windows
+/// and Mac, scales 0.730 to 0.812), within 0.2 pt of 9.1 (the design's 1.3).
+const MARKUP_PANE_GAP: f32 = 9.1;
+/// The pane's colour: every pane of the PDFs above fills 0.949 grey (#F2F2F2; Mac's bench PDFs 0.94902 exactly).
+const MARKUP_PANE_COLOR: Rgb = Rgb(0xF2F2F2);
+/// A balloon's left edge from the pane's left, its right edge from the pane's right: c01-c09, c12-c16 (scales 0.711 to 0.833), 22.4 to 22.6 and 4.6 to 4.7 pt
+/// (the design's 1.3).
+const BALLOON_FROM_LEFT: f32 = 22.5;
+const BALLOON_FROM_RIGHT: f32 = 4.6;
+/// The room in a balloon round its text. Left (and right, taken to be the same; not measurable apart from the wrapping): the text starts 4.43 pt in, c01, c03, c04,
+/// c05 (scales 0.711 to 0.833), within 0.02 pt. Top and bottom: a balloon of n lines of 9 pt Calibri is 17.39 + (n - 1) 10.99 pt tall, its first baseline 12.94 pt
+/// down (the line's ascent 8.57 and 4.4 above it; its descent 2.42 and 2.0 under the last line): c01, c06, c07, c14 (one to three lines) and c08 (58 lines),
+/// scale 0.759, within 0.1 pt.
+const BALLOON_INSET_X: f32 = 4.43;
+const BALLOON_INSET_TOP: f32 = 4.4;
+const BALLOON_INSET_BOTTOM: f32 = 2.0;
+/// The room between two balloons one under the other: c14's 19 gaps (scale 0.759) are 1.07 to 1.21 pt, 1.12 on average (Word puts its balloons on its own pixels).
+const BALLOON_GAP: f32 = 1.12;
+/// A balloon's corners and outline: corner curves of 3.0 pt (c01, c08, scale 0.759, within 0.05 pt); an outline 0.47 to 0.49 pt wide (c01, c03, c04, c05,
+/// scales 0.711 to 0.833).
+const BALLOON_RADIUS: f32 = 3.0;
+const BALLOON_LINE: f32 = 0.48;
+/// The text size of a balloon (hundredths of a point): Word's built-in Balloon Text style (吹き出し), 9 pt; measured 8.98 to 9.02 pt in c01, c03, c04, c05, c14 (scales
+/// 0.711 to 0.833), the comment's 10 pt CommentText shown at 9 pt in its own typeface (Calibri).
+const BALLOON_TEXT_SIZE: u32 = 900;
+/// The lines a balloon is cut to at the least when the balloons below need its room: c14, Word cuts the sixth to the twentieth to two lines and marks them.
+const BALLOON_MIN_LINES: usize = 2;
+/// The mark of a cut balloon (Word's 「…」 button at its bottom right corner): width, height, corners, outline (15.0, 11.74, 1.2 and 0.18 pt), its dots 4.43 pt from its
+/// left and their baseline 2.75 pt above its bottom: c08 and c14's 15 marks, scale 0.759, within 0.05 pt.
+const BALLOON_MORE: [f32; 4] = [15.0, 11.74, 1.2, 0.18];
+const BALLOON_MORE_TEXT: (f32, f32) = (4.43, 2.75);
+/// The balloons' outline and fill colours by author, in the order the authors come in the document: c06 (two authors) red #D13438 on #F8DCDD for the first and blue
+/// #0078D4 on #D5EDFF for the second, the colours exact in the PDF (c01-c16, one author: all red). The colours of more authors are not measured: they take these again.
+const BALLOON_COLORS: [(Rgb, Rgb); 2] = [(Rgb(0xD13438), Rgb(0xF8DCDD)), (Rgb(0x0078D4), Rgb(0xD5EDFF))];
+
+/// The typefaces of a balloon's heading (「コメントの追加 [IT1]:」), for its East Asian characters and for the others: Word's built-in Balloon Text style (吹き出し), as
+/// the user interface's language makes it. On a Japanese Word it is the theme's major (heading) typefaces: the document's theme's where it names them (Word's PDF
+/// of the bench's 485599b4e9: 「コメントの追加」 in 游ゴシック Light, 「 [AS1]: 」 in the theme's Aptos Display), else the Japanese Office theme's 游ゴシック Light (c01,
+/// which has no theme: all of it YuGothic-Light). On an English Word the style names Segoe UI.
+fn balloon_label_typefaces(doc: &FlowDocument) -> (String, String) {
+    if crate::shell::i18n::language() != crate::shell::i18n::Language::Japanese {
+        return ("Segoe UI".into(), "Segoe UI".into());
+    }
+    let major = doc.theme_fonts.as_ref().map(|t| &t.major);
+    let named = |f: Option<&String>| f.filter(|s| !s.trim().is_empty()).cloned().unwrap_or_else(|| "Yu Gothic Light".into());
+    (named(major.and_then(|m| m.east_asian.as_ref())), named(major.and_then(|m| m.latin.as_ref())))
+}
+
+/// A comment printed in the markup pane: where its range ends (the paragraph and the offset of its last character), its mark (`IT1`, a reply `IT2R1`), its author's
+/// place among the authors and its text.
+struct PrintedComment<'d> {
+    end: (u32, usize),
+    mark: String,
+    author: usize,
+    blocks: &'d [Block],
+}
+
+/// The comments printed with the document (#400): those whose range or reference is in the body (a comment nothing refers to is not printed, Word's PDF of c11),
+/// of the reviewers shown, in the order their marks come, numbered through the document whoever wrote them (Word: [IT1], [RV2], [IT3]). A reply is numbered as
+/// any other and names the comment it answers (Word for Windows: [AS2R1]).
+fn printed_comments<'d>(doc: &'d FlowDocument, view: &MarkupView) -> Vec<PrintedComment<'d>> {
+    // Numbered in the order of their references (Word's PDFs, Windows and Mac, of the bench's 485599b4e9: two comments over the same text whose starts come
+    // in one order and references in the other are numbered as the references come), one without a reference where it starts.
+    let mut first_start: std::collections::HashMap<u32, usize> = std::collections::HashMap::new();
+    let mut first_ref: std::collections::HashMap<u32, usize> = std::collections::HashMap::new();
+    let mut seen = 0usize;
+    let mut ends: std::collections::HashMap<u32, (u32, usize, bool)> = std::collections::HashMap::new();
+    for p in ibis_doc_model::all_paragraphs(doc) {
+        let mut at = 0;
+        for r in &p.runs {
+            seen += 1;
+            match r.kind {
+                FlowRunKind::CommentStart(id) => {
+                    first_start.entry(id).or_insert(seen);
+                    ends.entry(id).or_insert((p.id, at, false));
+                }
+                FlowRunKind::CommentRef(id) => {
+                    first_ref.entry(id).or_insert(seen);
+                    ends.entry(id).and_modify(|e| if !e.2 { *e = (p.id, at, false) }).or_insert((p.id, at, false));
+                }
+                FlowRunKind::CommentEnd(id) => {
+                    ends.insert(id, (p.id, at, true));
+                }
+                _ => {}
+            }
+            at += r.len();
+        }
+    }
+    let mut order: Vec<(usize, u32)> = first_start.keys().chain(first_ref.keys()).map(|&id| (first_ref.get(&id).or(first_start.get(&id)).copied().unwrap_or(0), id)).collect();
+    order.sort_unstable();
+    order.dedup();
+    let mut order: Vec<u32> = order.into_iter().map(|(_, id)| id).collect();
+    // A reply that has no marks of its own goes after the comment it answers, at its place.
+    for c in &doc.comments {
+        if let Some(parent) = c.parent
+            && !order.contains(&c.id)
+            && let Some(at) = order.iter().position(|&id| id == parent)
+        {
+            let after = order[at + 1..].iter().take_while(|id| doc.comments.iter().any(|o| o.id == **id && o.parent == Some(parent))).count();
+            order.insert(at + 1 + after, c.id);
+            if let Some(&e) = ends.get(&parent) {
+                ends.insert(c.id, e);
+            }
+        }
+    }
+    let shown: Vec<&ibis_doc_model::Comment> = order.iter().filter_map(|id| doc.comments.iter().find(|c| c.id == *id)).filter(|c| view.is_reviewer_shown(&c.author)).collect();
+    let mut authors: Vec<&str> = Vec::new();
+    let number = |id: u32| shown.iter().position(|c| c.id == id).map(|n| n + 1);
+    shown
+        .iter()
+        .enumerate()
+        .filter_map(|(n, c)| {
+            let &(para, at, ranged) = ends.get(&c.id)?;
+            let author = authors.iter().position(|a| *a == c.author).unwrap_or_else(|| {
+                authors.push(&c.author);
+                authors.len() - 1
+            });
+            let mark = match c.parent.and_then(number) {
+                Some(parent) => format!("{}{}R{}", c.initials, n + 1, parent),
+                None => format!("{}{}", c.initials, n + 1),
+            };
+            // The range's last character is the one before its end; a reference alone is its own place.
+            Some(PrintedComment { end: (para, if ranged { at.saturating_sub(1) } else { at }), mark, author, blocks: &c.blocks })
+        })
+        .collect()
+}
+
+/// The page and the top of the line where offset `at` of paragraph `para` is, as laid out in `pagination` (the line whose first position is the last at or before it).
+fn line_of(pagination: &Pagination, (para, at): (u32, usize)) -> Option<(usize, f32)> {
+    let mut best: Option<(usize, usize, f32)> = None;
+    for (n, page) in pagination.pages.iter().enumerate() {
+        for item in &page.items {
+            if let Item::Line { para: q, y, stops, vertical: false, .. } = item
+                && *q == para
+            {
+                let first = stops.first().map_or(0, |s| s.0);
+                if first <= at && best.is_none_or(|b| first >= b.1) {
+                    best = Some((n, first, *y));
+                }
+            }
+        }
+    }
+    best.map(|(n, _, y)| (n, y))
+}
+
+/// How a page with a markup pane (`Page::markup_pane`) is printed on its paper: drawn at `scale` of its size, its left at the paper's left and `dy` points down
+/// (centred from top to bottom).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MarkupFit {
+    pub scale: f32,
+    pub dy: f32,
+}
+
+/// The one place the scale of a page printed with its markup pane is decided (#400). Word for Windows takes the page and its pane in on the paper's width: the
+/// paper's width over the pane's right edge (Letter with 1 in. margins 612 / 806.4 = 0.7589; Word's PDF 0.7585, and A4, landscape and the other margins of the
+/// fixtures within 0.001). Word for Mac, which made the bench's PDFs, makes the page about 1.5 % smaller than that, by a rule not known here (the design's 1.3 and
+/// 5): following it instead would be done here.
+pub fn markup_fit(page: &Page) -> Option<MarkupFit> {
+    let [_, right] = page.markup_pane?;
+    let scale = (page.width / right).min(1.0);
+    Some(MarkupFit { scale, dy: page.height * (1.0 - scale) / 2.0 })
+}
+
+impl Layouter<'_> {
+    /// #400: printed with the markup (変更履歴とコメントを印刷する), a document with comments gets Word's markup pane right of every page (Word's PDFs: every page,
+    /// those without a comment as well, c01 and c13) and each comment a balloon in it beside the line where its range ends (the top of that line, c15), its text
+    /// headed 「コメントの追加 [IT1]:」. The balloons of a page go down in the document's order without overlapping; when those below would not fit above the text's
+    /// bottom, a balloon is cut to what leaves them room, to two lines at the least, and marked (Word's PDF of c14: the first five whole, the rest two lines; of c08:
+    /// one balloon cut at the text's bottom). The page itself is laid out as without the pane (the same pages) and drawn smaller (`markup_fit`).
+    fn add_markup_balloons(&self, pagination: &mut Pagination) {
+        if !self.res.print || !self.res.print_markup || matches!(self.markup_mode(), MarkupDisplayMode::None | MarkupDisplayMode::Original) {
+            return;
+        }
+        let comments = printed_comments(self.doc, &self.res.markup_view);
+        if comments.is_empty() {
+            return;
+        }
+        for page in &mut pagination.pages {
+            let edge = page.text_area[2];
+            let (left, right) = (edge + MARKUP_PANE_GAP, edge + MARKUP_PANE_REACH);
+            page.markup_pane = Some([left, right]);
+            // Under everything the page draws.
+            page.items.insert(0, Item::Rect { x: left, y: 0.0, w: right - left, h: page.height, color: hsla(ibis_doc_model::Color::opaque(MARKUP_PANE_COLOR)) });
+            page.body_items_count += 1;
+        }
+        // limit-ok: one list per page already laid out, not a number read from the file
+        let mut on_page: Vec<Vec<(f32, usize)>> = vec![Vec::new(); pagination.pages.len()];
+        for (n, c) in comments.iter().enumerate() {
+            if let Some((page, y)) = line_of(pagination, c.end) {
+                on_page[page].push((y, n));
+            }
+        }
+        // The balloons' text is laid out as a paragraph off any grid, across.
+        let saved = (self.line_pitch.replace(None), self.char_space.replace(None), self.char_grid.replace(false), self.snap_chars.replace(false), self.vertical.replace(false));
+        for (index, mut list) in on_page.into_iter().enumerate() {
+            if list.is_empty() {
+                continue;
+            }
+            list.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            let page = &pagination.pages[index];
+            let [pane_left, pane_right] = page.markup_pane.expect("set above");
+            let (x0, x1) = (pane_left + BALLOON_FROM_LEFT, pane_right - BALLOON_FROM_RIGHT);
+            let balloons: Vec<Balloon> = list.iter().map(|&(top, n)| self.balloon(&comments[n], x1 - x0 - 2.0 * BALLOON_INSET_X, page.number, top, comments[n].author)).collect();
+            let placed = place_balloons(&balloons, page.text_area[3]);
+            let mut items = Vec::new();
+            for (b, (top, lines)) in balloons.iter().zip(placed) {
+                items.extend(b.items(x0, x1, top, lines));
+            }
+            pagination.pages[index].items.extend(items);
+        }
+        self.line_pitch.set(saved.0);
+        self.char_space.set(saved.1);
+        self.char_grid.set(saved.2);
+        self.snap_chars.set(saved.3);
+        self.vertical.set(saved.4);
+    }
+
+    /// Comment `c`'s balloon, its text laid out `width` wide: its heading in the Balloon Text typeface (bold) and the comment's paragraphs at the balloon's size, with
+    /// no room before or after them (Word's PDF of c08: twelve paragraphs a line apart), the first going on after the heading.
+    fn balloon(&self, c: &PrintedComment, width: f32, page_number: u32, anchor: f32, author: usize) -> Balloon {
+        let label = format!("{} ", crate::shell::i18n::format("docx.print.comment-balloon", &[("mark", &c.mark)]));
+        let size = BALLOON_TEXT_SIZE as f32 / 100.0;
+        let (east, latin) = balloon_label_typefaces(self.doc);
+        let font_of = |name: &str| self.res.font(&TextStyle { font_size: BALLOON_TEXT_SIZE, bold: true, font: Some(name.to_string()), ..TextStyle::default() });
+        let (east, latin) = (font_of(&east), font_of(&latin));
+        let black = hsla(ibis_doc_model::Color::opaque(Rgb(0)));
+        // Characters drawn one after another from `x` on the baseline `y` in `font`, and how wide they are.
+        let text = |s: &str, x: f32, y: f32, font: &Font| {
+            // limit-ok: one offset per character of a comment's text already in memory
+            let mut offsets = Vec::with_capacity(s.chars().count());
+            let mut w = 0.0;
+            for ch in s.chars() {
+                offsets.push(w);
+                w += self.res.text_width(&ch.to_string(), font, size);
+            }
+            (Item::Text { x, y, text: SharedString::from(s.to_string()), offsets: offsets.into(), font: font.clone(), size, color: black }, w)
+        };
+        // The heading in runs of East Asian characters and of the others, each in its typeface, on the baseline 0.
+        let mut label_items = Vec::new();
+        let mut label_w = 0.0;
+        let chars: Vec<char> = label.chars().collect();
+        for run in chars.chunk_by(|a, b| ibis_doc_model::text::is_east_asian(*a) == ibis_doc_model::text::is_east_asian(*b)) {
+            let font = if ibis_doc_model::text::is_east_asian(run[0]) { &east } else { &latin };
+            let (item, w) = text(&run.iter().collect::<String>(), label_w, 0.0, font);
+            label_items.push(item);
+            label_w += w;
+        }
+        let mut lines: Vec<Piece> = Vec::new();
+        let mut first = true;
+        for (n, block) in c.blocks.iter().enumerate() {
+            let block = match block {
+                Block::Paragraph(p) => {
+                    let mut p = p.clone();
+                    // Its own id, apart from the body's (which the layout's comment ranges and the caches go by).
+                    p.id = u32::MAX - n as u32;
+                    (p.space_before, p.space_after, p.space_before_lines, p.space_after_lines, p.auto_before, p.auto_after) = (0, 0, None, None, false, false);
+                    (p.left, p.right, p.left_chars, p.right_chars, p.first_line_chars) = (0, 0, None, None, None);
+                    p.first_line = if first { (label_w * EMU_PER_POINT as f32).round() as Emu } else { 0 };
+                    (p.line, p.snap_to_grid, p.list, p.section, p.frame, p.framed, p.drop_cap) = (LineHeight::Auto(240), false, None, None, None, false, None);
+                    (p.page_break_before, p.borders, p.shading, p.shading_fill, p.shading_pattern) = (false, [None, None, None, None], None, None, None);
+                    for style in p.runs.iter_mut().map(|r| &mut r.style).chain([&mut p.mark]) {
+                        style.size = BALLOON_TEXT_SIZE;
+                        style.cs_size = style.cs_size.map(|_| BALLOON_TEXT_SIZE);
+                    }
+                    Block::Paragraph(p)
+                }
+                table => table.clone(),
+            };
+            first = false;
+            lines.extend(self.lay_out_block(&block, width, page_number, &[], false));
+        }
+        // The first line's baseline, for the heading.
+        let baseline = lines
+            .first()
+            .and_then(|l| l.items.iter().find_map(|it| match it { Item::Line { y, base, .. } => Some(y + base), _ => None }))
+            .unwrap_or(size);
+        let (outline, fill) = BALLOON_COLORS[author % BALLOON_COLORS.len()];
+        Balloon {
+            anchor,
+            label: label_items.into_iter().map(|it| offset(it, 0.0, baseline)).collect(),
+            // i18n-ok（Word's mark of a cut balloon: three dots, not a text of any language）
+            more: text("...", 0.0, 0.0, &east).0,
+            lines: lines.into_iter().map(|l| (l.height, l.items.into_iter().filter(|it| !matches!(it, Item::Line { .. })).collect())).collect(),
+            outline: hsla(ibis_doc_model::Color::opaque(outline)),
+            fill: hsla(ibis_doc_model::Color::opaque(fill)),
+        }
+    }
+}
+
+/// A comment's balloon laid out: the top of the line it stands beside, its heading (at the text's top left), its text's lines (each one's height and items, from the
+/// text's top left) and its colours.
+struct Balloon {
+    anchor: f32,
+    label: Vec<Item>,
+    /// The dots of the mark of a cut balloon, on the baseline 0.
+    more: Item,
+    lines: Vec<(f32, Vec<Item>)>,
+    outline: Hsla,
+    fill: Hsla,
+}
+
+impl Balloon {
+    /// The height of the balloon with its first `lines` lines.
+    fn height(&self, lines: usize) -> f32 {
+        BALLOON_INSET_TOP + self.lines.iter().take(lines).map(|l| l.0).sum::<f32>() + BALLOON_INSET_BOTTOM
+    }
+
+    /// The lines it is cut to at the least.
+    fn fewest(&self) -> usize {
+        self.lines.len().min(BALLOON_MIN_LINES)
+    }
+
+    /// The balloon from `x0` to `x1` with its top at `top`, of its first `lines` lines (and the mark of a cut one).
+    fn items(&self, x0: f32, x1: f32, top: f32, lines: usize) -> Vec<Item> {
+        let black = hsla(ibis_doc_model::Color::opaque(Rgb(0)));
+        let h = self.height(lines);
+        let mut out = vec![Item::RoundBox { x: x0, y: top, w: x1 - x0, h, radius: BALLOON_RADIUS, fill: self.fill, line: self.outline, line_w: BALLOON_LINE }];
+        let (tx, ty) = (x0 + BALLOON_INSET_X, top + BALLOON_INSET_TOP);
+        out.extend(self.label.iter().cloned().map(|it| offset(it, tx, ty)));
+        let mut y = ty;
+        for (height, items) in self.lines.iter().take(lines) {
+            out.extend(items.iter().cloned().map(|it| offset(it, tx, y)));
+            y += height;
+        }
+        if lines < self.lines.len() {
+            let [w, mh, radius, line_w] = BALLOON_MORE;
+            let (bx, by) = (x1 - w, top + h - mh);
+            out.push(Item::RoundBox { x: bx, y: by, w, h: mh, radius, fill: hsla(ibis_doc_model::Color::opaque(Rgb(0xFFFFFF))), line: black, line_w });
+            out.push(offset(self.more.clone(), bx + BALLOON_MORE_TEXT.0, by + mh - BALLOON_MORE_TEXT.1));
+        }
+        out
+    }
+}
+
+/// Where the balloons of a page go (`balloons` in the order they come down the page): each one's top and how many of its lines it keeps. Each stands beside its line
+/// or under the one before; it keeps all its lines if those below, at their fewest, still end above `bottom` (the text's bottom), else as many as leave them that
+/// room, and at the least its fewest (Word's PDFs of c14 and c08).
+fn place_balloons(balloons: &[Balloon], bottom: f32) -> Vec<(f32, usize)> {
+    // Where the balloons from `from` end, at their fewest lines, when the one before ends at `after`.
+    let rest_end = |from: usize, after: f32| balloons[from..].iter().fold(after, |end, b| b.anchor.max(end + BALLOON_GAP) + b.height(b.fewest()));
+    // limit-ok: one place per balloon already built
+    let mut out = Vec::with_capacity(balloons.len());
+    let mut end = f32::MIN;
+    for (n, b) in balloons.iter().enumerate() {
+        let top = b.anchor.max(end + BALLOON_GAP);
+        let lines = (b.fewest()..=b.lines.len()).rev().find(|&k| rest_end(n + 1, top + b.height(k)) <= bottom).unwrap_or(b.fewest());
+        end = top + b.height(lines);
+        out.push((top, lines));
+    }
+    out
 }
 
 /// 原稿用紙設定 (K0063): the squares, underlines or frame of the document's 原稿用紙, behind every page's text, at the corner of the
@@ -11092,6 +12516,13 @@ pub fn page_links(doc: &Arc<FlowDocument>, res: &Resources) -> Vec<Vec<PageLinkR
                     {
                         Some((*x, *y, *w, *h))
                     }
+                    // A picture drawn as a shape (turned, cut, recoloured, with a shadow...: `PictureLook::is_visual_default`), by the line it stands in as well.
+                    (FlowRunKind::Picture { media, .. }, Item::Shape { shape: placed, x, y, w, h })
+                        if matches!(&placed.kind, ibis_doc_model::ShapeKind::Picture(p) if p.media == *media) && placed.floating.is_none()
+                            && pg.items.iter().any(|l| matches!(l, Item::Line { para: q, x: lx, y: ly, h: lh, vertical: false, .. } if q == para && *x + w / 2.0 >= *lx && (*y + h / 2.0 >= *ly - 0.5) && (*y + h / 2.0) <= ly + lh + 0.5)) =>
+                    {
+                        Some((*x, *y, *w, *h))
+                    }
                     _ => None,
                 };
                 if let Some((x, y, w, h)) = rect {
@@ -11110,6 +12541,21 @@ pub fn page_links(doc: &Arc<FlowDocument>, res: &Resources) -> Vec<Vec<PageLinkR
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+    // A page printed with its markup pane is drawn smaller on its paper (#400): its links and the places they go to are where it is drawn.
+    let fits: Vec<Option<MarkupFit>> = pagination.pages.iter().map(markup_fit).collect();
+    if fits.iter().any(Option::is_some) {
+        let on_paper = |page: usize, x: f32, y: f32| fits.get(page).copied().flatten().map_or((x, y), |f| (x * f.scale, y * f.scale + f.dy));
+        for (page, rects) in out.iter_mut().enumerate() {
+            let scale = fits.get(page).copied().flatten().map_or(1.0, |f| f.scale);
+            for r in rects.iter_mut() {
+                (r.x, r.y) = on_paper(page, r.x, r.y);
+                (r.w, r.h) = (r.w * scale, r.h * scale);
+                if let PageLinkTarget::Place { page, x, y } = &mut r.target {
+                    (*x, *y) = on_paper(*page, *x, *y);
                 }
             }
         }
@@ -11554,9 +13000,9 @@ fn turn_page_items(items: Vec<Item>, direction: ibis_doc_model::CellDirection, w
             }
             Item::Line { para, x, y, h: lh, stops, avail, list_tab, largest, .. } => {
                 if tb {
-                    out.push(Item::Line { para, x: w - y - lh, y: x, h: lh, stops, vertical: true, list_tab, base: 0.0, avail, pad: (0.0, 0.0), largest });
+                    out.push(Item::Line { para, x: w - y - lh, y: x, h: lh, stops, vertical: true, list_tab, base: 0.0, avail, pad: (0.0, 0.0), largest, boxes: None, word_below: None });
                 } else {
-                    out.push(Item::Line { para, x: y, y: h - x - lh, h: lh, stops, vertical: false, list_tab, base: 0.0, avail, pad: (0.0, 0.0), largest });
+                    out.push(Item::Line { para, x: y, y: h - x - lh, h: lh, stops, vertical: false, list_tab, base: 0.0, avail, pad: (0.0, 0.0), largest, boxes: None, word_below: None });
                 }
             }
             other => out.push(other),
@@ -11620,6 +13066,7 @@ mod turn_japanese_tests {
             margin_t: r,
             margin_b: l,
             content_w: paper_h - t - b,
+            margins_w: paper_h - t - b,
             even: false,
             turned: true,
         };
@@ -11685,7 +13132,7 @@ mod table_border_thickness_tests {
 
     fn thickness(sz: i64, table: bool) -> f32 {
         // `w:sz` is in eighths of a point: 1/8 pt = 1587.5 EMU.
-        let b = FlowBorder { width: sz * 12_700 / 8, color: Rgb(0), style: BorderStyle::Single, space: 0, art: None };
+        let b = FlowBorder { width: sz * 12_700 / 8, color: Rgb(0), style: BorderStyle::Single, space: 0, art: None, auto: false, theme: None };
         match border_items(&b, true, true, 10.0, 0.0, 100.0, false, false, table).as_slice() {
             [Item::Rect { h, .. }] => *h,
             other => panic!("one rectangle: {}", other.len()),

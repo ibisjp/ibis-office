@@ -8,18 +8,35 @@ use ibis_doc_model::flow_command;
 use crate::shell::editor::BaseEditor;
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
 
-pub(super) const BORDERS: &[(&str, BorderStyle)] = &[
-    ("single", BorderStyle::Single), ("thick", BorderStyle::Thick), ("double", BorderStyle::Double),
-    ("triple", BorderStyle::Triple), ("dotted", BorderStyle::Dotted), ("dashed", BorderStyle::Dashed),
-    ("dotDash", BorderStyle::DotDash), ("dotDotDash", BorderStyle::DotDotDash),
-    ("dashSmallGap", BorderStyle::DashSmallGap), ("dashDotStroked", BorderStyle::DashDotStroked),
-    ("thinThickSmallGap", BorderStyle::ThinThickSmallGap), ("thickThinSmallGap", BorderStyle::ThickThinSmallGap),
-    ("thinThickThinSmallGap", BorderStyle::ThinThickThinSmallGap), ("thinThickMediumGap", BorderStyle::ThinThickMediumGap),
-    ("thickThinMediumGap", BorderStyle::ThickThinMediumGap), ("thinThickThinMediumGap", BorderStyle::ThinThickThinMediumGap),
-    ("thinThickLargeGap", BorderStyle::ThinThickLargeGap), ("thickThinLargeGap", BorderStyle::ThickThinLargeGap),
-    ("thinThickThinLargeGap", BorderStyle::ThinThickThinLargeGap), ("wave", BorderStyle::Wave),
-    ("doubleWave", BorderStyle::DoubleWave), ("threeDEmboss", BorderStyle::ThreeDEmboss),
-    ("threeDEngrave", BorderStyle::ThreeDEngrave), ("outset", BorderStyle::Outset), ("inset", BorderStyle::Inset),
+/// The line styles of the borders lists and of 線種と網かけ (one list, K0151 T34), with the widths Word's dialog takes for each (eighths of
+/// a point; this PC's Word, `Border.LineStyle` 1 to 24 and `LineWidth` set through COM: `widths.tsv` of `k0151_word_truth.ps1`). `Thick`
+/// is not in Word's dialog (no widths: not in the panel).
+pub(super) const BORDERS: &[(&str, BorderStyle, &[i64])] = &[
+    ("single", BorderStyle::Single, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("thick", BorderStyle::Thick, &[]),
+    ("double", BorderStyle::Double, &[2, 4, 6, 12, 18, 24]),
+    ("triple", BorderStyle::Triple, &[2, 4, 6, 12, 18, 24]),
+    ("dotted", BorderStyle::Dotted, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("dashed", BorderStyle::Dashed, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("dotDash", BorderStyle::DotDash, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("dotDotDash", BorderStyle::DotDotDash, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("dashSmallGap", BorderStyle::DashSmallGap, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("dashDotStroked", BorderStyle::DashDotStroked, &[24]),
+    ("thinThickSmallGap", BorderStyle::ThinThickSmallGap, &[12, 18, 24, 36, 48]),
+    ("thickThinSmallGap", BorderStyle::ThickThinSmallGap, &[12, 18, 24, 36, 48]),
+    ("thinThickThinSmallGap", BorderStyle::ThinThickThinSmallGap, &[12, 18, 24, 36, 48]),
+    ("thinThickMediumGap", BorderStyle::ThinThickMediumGap, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("thickThinMediumGap", BorderStyle::ThickThinMediumGap, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("thinThickThinMediumGap", BorderStyle::ThinThickThinMediumGap, &[2, 4, 6, 8, 12, 18, 24, 36]),
+    ("thinThickLargeGap", BorderStyle::ThinThickLargeGap, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("thickThinLargeGap", BorderStyle::ThickThinLargeGap, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("thinThickThinLargeGap", BorderStyle::ThinThickThinLargeGap, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("wave", BorderStyle::Wave, &[6, 12]),
+    ("doubleWave", BorderStyle::DoubleWave, &[6]),
+    ("threeDEmboss", BorderStyle::ThreeDEmboss, &[6, 12, 18, 24, 36, 48]),
+    ("threeDEngrave", BorderStyle::ThreeDEngrave, &[6, 12, 18, 24, 36, 48]),
+    ("outset", BorderStyle::Outset, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
+    ("inset", BorderStyle::Inset, &[2, 4, 6, 8, 12, 18, 24, 36, 48]),
 ];
 
 const BORDER_IDS: &[&str] = &[
@@ -80,7 +97,7 @@ impl BaseEditor {
         self.apply_paragraph_decoration(|d,p| {
             for i in 0..4 {
                 if edge.is_some_and(|edge|edge!=i) {continue;}
-                let border=style.map(|style| FlowBorder {style,..p.borders[i].unwrap_or(FlowBorder {width:9525,color:Rgb(0),style:BorderStyle::Single,space:0,art:None})});
+                let border=style.map(|style| FlowBorder {style,..p.borders[i].unwrap_or(FlowBorder {width:9525,color:Rgb(0),style:BorderStyle::Single,space:0,art:None, auto: false, theme: None})});
                 d.borders[i]=Some(border);
             }
         },cx);
@@ -90,7 +107,7 @@ impl BaseEditor {
         self.apply_paragraph_decoration(|d,p| {
             for i in 0..4 {
                 if edge.is_some_and(|edge|edge!=i) {continue;}
-                let b=p.borders[i].unwrap_or(FlowBorder {width,color:Rgb(0),style:BorderStyle::Single,space:0,art:None});
+                let b=p.borders[i].unwrap_or(FlowBorder {width,color:Rgb(0),style:BorderStyle::Single,space:0,art:None, auto: false, theme: None});
                 d.borders[i]=Some(Some(FlowBorder {width,..b}));
             }
         },cx);
@@ -100,8 +117,8 @@ impl BaseEditor {
         self.apply_paragraph_decoration(|d,p| {
             for i in 0..4 {
                 if edge.is_some_and(|edge|edge!=i) {continue;}
-                let b=p.borders[i].unwrap_or(FlowBorder {width:9525,color,style:BorderStyle::Single,space:0,art:None});
-                d.borders[i]=Some(Some(FlowBorder {color,..b}));
+                let b=p.borders[i].unwrap_or(FlowBorder {width:9525,color,style:BorderStyle::Single,space:0,art:None, auto: false, theme: None});
+                d.borders[i]=Some(Some(FlowBorder {color,auto:false,theme:None,..b}));
             }
         },cx);
     }
@@ -173,7 +190,7 @@ pub(super) fn menu(editor:&BaseEditor)->Vec<MenuEntry> {
             button: None, current:None,
         })]
     };
-    let mut types:Vec<MenuEntry>=BORDERS.iter().zip(BORDER_IDS).map(|(&(_,style),&id)|MenuItem::new(id,crate::shell::i18n::text(border_label(style))).disabled(!enabled)
+    let mut types:Vec<MenuEntry>=BORDERS.iter().zip(BORDER_IDS).map(|(&(_,style,_),&id)|MenuItem::new(id,crate::shell::i18n::text(border_label(style))).disabled(!enabled)
         .checked(!borders.is_empty() && borders.iter().all(|b|b.is_some_and(|b|b.style==style))).on(move|this,_,cx|this.set_paragraph_border_style(Some(style),cx)).into()).collect();
     types.push(MenuItem::tr("docx.paragraph.border.none").disabled(!enabled).checked(!borders.is_empty() && borders.iter().all(Option::is_none)).on(|this,_,cx|this.set_paragraph_border_style(None,cx)).into());
     let widths:Vec<MenuEntry>=[("docx.paragraph.border-width.half","0.5 pt",6350),("docx.paragraph.border-width.one","1 pt",12700),("docx.paragraph.border-width.one-half","1.5 pt",19050),("docx.paragraph.border-width.three","3 pt",38100)].into_iter()
@@ -224,7 +241,10 @@ pub(super) fn menu(editor:&BaseEditor)->Vec<MenuEntry> {
         Submenu::tr("docx.paragraph.fill", "format_color_fill",fills).into(),
         Submenu::tr("docx.paragraph.border", "border_style",types).into(),
         Submenu::tr("docx.paragraph.border-width", "line_weight",widths).into(),
-        Submenu::tr("docx.paragraph.border-color", "format_color_text",colors).into()]
+        Submenu::tr("docx.paragraph.border-color", "format_color_text",colors).into(),
+        // K0151 D2: the paragraph borders list's last line opens 線種と網かけ too (outside a table, for the paragraphs).
+        MenuEntry::Separator,
+        super::borders_shading::menu_item(editor)]
 }
 
 /// The exact line height (EMU) of a drop cap that spans `lines` lines of `pitch` points each.

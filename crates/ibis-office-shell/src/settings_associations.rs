@@ -6,10 +6,14 @@
 //! command, and the extension's `OpenWithProgids`). A change is written to the user's registry at once (HKCU; `ibis-office-shellext`) and to the
 //! settings (`app.file-association.extensions`, `app.explorer.thumbnail`, `app.explorer.preview`). The default program is not taken over
 //! (Windows keeps that for the user): a button opens Windows' own settings for it.
+use std::rc::Rc;
+
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
+use crate::chrome::data_table::DataTable;
+use crate::chrome::virtual_table::{TableColumn, TableRow, TableState};
 use crate::chrome::{action_button, panel_note};
 use crate::editor::BaseEditor;
 use crate::i18n::text;
@@ -17,24 +21,33 @@ pub use crate::default_app::{ANDROID_PACKAGE, IntentSpec, Platform, available_on
 
 /// The extensions ibisOffice draws in Explorer, by the format they belong to (the key of the format's name, and its extensions).
 pub const FORMATS: &[(&str, &[&str])] = &[
-    ("settings.assoc.docx", &["docx", "docm", "dotx"]),
-    ("settings.assoc.odt", &["odt"]),
+    ("settings.assoc.docx", &["docx", "docm", "dotx", "dotm", "doc", "dot"]),
+    ("settings.assoc.odt", &["odt", "ott"]),
     ("settings.assoc.rtf", &["rtf"]),
     ("settings.assoc.markdown", &["md", "markdown"]),
     ("settings.assoc.text", &["txt"]),
-    ("settings.assoc.xlsx", &["xlsx", "xlsm", "xltx"]),
-    ("settings.assoc.ods", &["ods"]),
-    ("settings.assoc.csv", &["csv", "tsv"]),
-    ("settings.assoc.pptx", &["pptx", "pptm", "potx", "ppsx"]),
-    ("settings.assoc.odp", &["odp"]),
+    ("settings.assoc.xlsx", &["xlsx", "xlsm", "xlsb", "xls", "xltx", "xltm", "xlk"]),
+    ("settings.assoc.ods", &["ods", "ots"]),
+    ("settings.assoc.csv", &["csv", "tsv", "tab"]),
+    ("settings.assoc.pptx", &["pptx", "pptm", "ppsx", "ppsm", "potx", "potm", "ppt", "pps", "pot"]),
+    ("settings.assoc.odp", &["odp", "otp"]),
     ("settings.assoc.pdf", &["pdf"]),
     ("settings.assoc.xps", &["xps", "oxps"]),
     ("settings.assoc.ofd", &["ofd"]),
-    ("settings.assoc.xdw", &["xdw"]),
+    ("settings.assoc.xdw", &["xdw", "xbd"]),
+    ("settings.assoc.hangul", &["hwp", "hwpx"]),
+    ("settings.assoc.epub", &["epub"]),
+    ("settings.assoc.ichitaro", &["jtd", "jtt", "jttc"]),
+    ("settings.assoc.oasys", &["oas", "oa2"]),
+    ("settings.assoc.visio", &["vsdx"]),
 ];
 
 /// The width of the table's check columns (the mock's 68 px).
 pub const TABLE_COLUMN_WIDTH: f32 = 68.0;
+/// The Mac table's columns: who opens the format now, and the buttons (both, side by side; one above the other in a narrow dialog).
+const MAC_CURRENT: f32 = 130.0;
+/// The buttons column's first width (the table makes it as wide as the widest button of the language: `fit_column`): the two buttons stand one above the other (two side by side do not leave the format's name room in the 720 px dialog).
+const MAC_ACTIONS: f32 = 180.0;
 
 /// The settings' keys (`commandNamingRule.md`, D).
 pub const EXTENSIONS_KEY: &str = "app.file-association.extensions";
@@ -106,6 +119,19 @@ mod windows_part {
     pub fn finish_test_branch(name: &str) {
         use_test_branch(None);
         Store::remove_test_branch(name);
+    }
+
+    /// The start's "Open with" (the app's `open_with.rs`, K0185): each kind and extension of the one list (`ibis_formats::document_types`: the program IDs and the
+    /// extensions) added for `exe` in `store()` where it is not there yet or not what it should be. Other programs' entries stay. Returns the number of writes.
+    pub fn add_open_with_all(exe: &std::path::Path) -> usize {
+        let store = store();
+        let mut writes = 0;
+        for (_, extensions) in ibis_formats::document_types::windows_kinds() {
+            for extension in extensions {
+                writes += register::add_open_with(&store, exe, &extension).unwrap_or(0);
+            }
+        }
+        writes
     }
 
     /// `ibisOffice.exe` (this program) and its DLL.
@@ -206,7 +232,7 @@ mod windows_part {
         let moved = register::registered_exe_with(&store).is_some_and(|registered| registered != exe);
         let mut writes = 0;
         for id in assoc_model::ids() {
-            for column in Column::ALL {
+            for column in Column::ALL.into_iter().filter(|c| assoc_model::has_column(id, *c)) {
                 let want = assoc_model::value(id, column, &other_has_handler);
                 if want && column != Column::Open && !dll_there {
                     continue;
@@ -248,6 +274,10 @@ mod windows_part {
 pub use windows_part::*;
 #[cfg(windows)]
 pub use ibis_office_shellext::register::{Kind, State};
+/// For the app's scenarios (K0185, `k0106_associations.rs`): the entries of a scenario's branch of the registry, read and set as an older version left them. The app
+/// reaches the handler's crate through the shell only (tests/crate_layering.rs).
+#[cfg(all(windows, feature = "scenarios"))]
+pub use ibis_office_shellext::register as shellext_register;
 use crate::assoc_model::{self, All, Column};
 
 /// Whether ibisOffice's own entry of the cell is registered now (the migration keeps the replaced handlers of the Office formats).
@@ -287,7 +317,7 @@ pub fn set_cell(id: &str, column: Column, on: bool) {
 /// A column's "すべて" check was pressed: every row of the column (Office's too).
 #[cfg(windows)]
 pub fn set_column(column: Column, on: bool) {
-    for id in assoc_model::ids() {
+    for id in assoc_model::ids().into_iter().filter(|id| assoc_model::has_column(id, column)) {
         assoc_model::set_value(id, column, on);
         for ext in assoc_model::extensions_of(id) {
             let _ = windows_part::apply_cell(ext, column, on);
@@ -513,7 +543,7 @@ mod linux_part {
 
     /// The formats whose cell of `column` is on now: the settings, else the default.
     fn on(column: Column) -> Vec<String> {
-        assoc_model::ids().into_iter().filter(|id| assoc_model::value(id, column, &super::other_has)).map(str::to_string).collect()
+        assoc_model::ids().into_iter().filter(|id| assoc_model::has_column(id, column) && assoc_model::value(id, column, &super::other_has)).map(str::to_string).collect()
     }
 
     /// Make the user's files what the settings say; the number of files written or removed.
@@ -554,85 +584,179 @@ pub(crate) fn linux_press(id: &str, column: Column, on: bool) -> Result<(), Stri
 /// The columns of the Linux table: the file manager has no preview pane to give a preview to.
 pub(crate) const LINUX_COLUMNS: [Column; 2] = [Column::Open, Column::Thumbnail];
 
+/// What the check table (Windows and Linux) differs in: its columns, which rows carry the ※, the state of a column's "すべて", and what a press does.
+pub(crate) struct CheckPage {
+    columns: &'static [Column],
+    /// Another program has the thumbnail (or preview) of the Office format: the row says so (※) and its cell is off by default.
+    other_in_row: fn(&str) -> bool,
+    all_state: fn(Column) -> All,
+    /// A cell of a format's row was pressed to `on`.
+    press_cell: fn(&Entity<BaseEditor>, &'static str, Column, bool, &mut App),
+    /// A column's "すべて" was pressed (its state when it was).
+    press_all: fn(&Entity<BaseEditor>, Column, All, &mut App),
+}
+
+/// The Windows page's table (the registry; `set_cell`, `set_column`).
+#[cfg(windows)]
+pub(crate) const WINDOWS_PAGE: CheckPage = CheckPage {
+    columns: &Column::ALL,
+    other_in_row: |id| other_has(id, Column::Thumbnail) || other_has(id, Column::Preview),
+    all_state: |column| assoc_model::all_of(column, &other_has),
+    press_cell: |this, id, column, _, app| {
+        let now = assoc_model::value(id, column, &other_has);
+        set_cell(id, column, !now);
+        this.update(app, |_, cx| cx.notify());
+    },
+    press_all: |this, column, state, app| {
+        set_column(column, all_press_target(state));
+        this.update(app, |_, cx| cx.notify());
+    },
+};
+
+/// The Linux page's table (the launcher, `mimeapps.list` and the thumbnailer; `linux_press`).
+pub(crate) const LINUX_PAGE: CheckPage = CheckPage {
+    columns: &LINUX_COLUMNS,
+    other_in_row: |id| other_has(id, Column::Thumbnail),
+    all_state: |column| {
+        let values: Vec<bool> = assoc_model::ids().into_iter().map(|id| assoc_model::value(id, column, &other_has)).collect();
+        if values.iter().all(|v| *v) {
+            All::On
+        } else if values.iter().all(|v| !*v) {
+            All::Off
+        } else {
+            All::Some
+        }
+    },
+    press_cell: |this, id, column, on, app| {
+        if let Err(error) = linux_press(id, column, on) {
+            this.update(app, |editor, cx| editor.set_status(crate::i18n::format("settings.assoc.linux-failure", &[("error", &error)]), cx));
+        }
+        this.update(app, |_, cx| cx.notify());
+    },
+    press_all: |this, column, state, app| {
+        let on = all_press_target(state);
+        for id in assoc_model::ids().into_iter().filter(|id| assoc_model::has_column(id, column)) {
+            if let Err(error) = linux_press(id, column, on) {
+                this.update(app, |editor, cx| editor.set_status(crate::i18n::format("settings.assoc.linux-failure", &[("error", &error)]), cx));
+                break;
+            }
+        }
+        this.update(app, |_, cx| cx.notify());
+    },
+};
+
+/// One row of the page's table: the elements of its cells, one for each column (made when the row is drawn).
+type RowCells = Rc<dyn Fn() -> Vec<AnyElement>>;
+
+/// The table of the three pages (Windows, Linux, Mac): the shared `DataTable`, as high as its rows (the page scrolls, as the AI page's table does), with the heading row of `TABLE_HEADER_BG`.
+/// The pages give the columns, the heading's elements, the rows and, when a row is higher than the table's own height, that.
+fn associations_table(id: &'static str, columns: Vec<TableColumn>, header: Vec<AnyElement>, rows: Vec<RowCells>, row_height: Option<f32>, cx: &Context<BaseEditor>) -> DataTable {
+    let count = rows.len();
+    let build = move |range: std::ops::Range<usize>, _: &mut Window, _: &mut App| -> Vec<TableRow> { range.filter_map(|i| rows.get(i)).map(|row| TableRow::new(row()).parts_hit()).collect() };
+    let table = DataTable::virtualized(id, columns, header, TableState::default(), count, build, cx).auto_height();
+    match row_height {
+        Some(height) => table.row_height(height),
+        None => table,
+    }
+}
+
+/// The box a row's button takes in the layout (the button's own probe is inside its padding), measured by the scenario tests: `<key>-box`.
+fn measured(key: String, button: gpui_kit::component::button::Button) -> AnyElement {
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    {
+        return div().relative().flex_none().child(button).child(canvas(|_, _, _| (), move |b, _, _, _| crate::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0()).into_any_element();
+    }
+    #[allow(unreachable_code)]
+    {
+        let _ = key;
+        button.into_any_element()
+    }
+}
+
+/// A heading cell of a column of checks (centred, small) and of the format column.
+fn heading(key: &str, centred: bool) -> AnyElement {
+    let cell = div().text_color(crate::chrome::text_secondary()).child(text(key));
+    if centred { cell.w_full().text_xs().text_center().into_any_element() } else { cell.text_sm().into_any_element() }
+}
+
 impl BaseEditor {
-    /// The Linux page (K0111, K0114): the table of 設定 > 拡張子の関連付け with two columns (プログラムから開く, サムネイル), the "すべて" row and the formats' rows, the same
-    /// cells as Windows'. Compiled on every OS (so that it is checked everywhere), shown on Linux.
-    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-    fn settings_associations_linux(&self, cx: &mut Context<Self>) -> gpui_kit::Div {
-        let secondary = crate::chrome::text_secondary();
+    /// The check table of the Windows page and the Linux page (K0106, K0111, K0114): the format column, then a column of checks for each of `page.columns`; the first row is
+    /// "すべて" (each column's check is every row of it at once). Compiled on every OS (so that it is checked everywhere); shown on Windows and Linux.
+    #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
+    fn check_table(&self, page: &'static CheckPage, cx: &mut Context<Self>) -> (DataTable, bool) {
         let width = TABLE_COLUMN_WIDTH;
-        // A cell's state: "プログラムから開く" is what the launcher lists (every extension of the format); the thumbnail is the setting.
-        let state_of = |id: &str, column: Column| -> bool { assoc_model::value(id, column, &other_has) };
-        let mut body = v_flex().gap_2().child(panel_note(text("settings.assoc.linux-note")));
-        let mut head = h_flex().items_center().border_b_1().border_color(rgb(0xdddddd)).child(div().flex_1().px(px(4.)).text_sm().child(text("settings.assoc.col-format")));
-        for column in LINUX_COLUMNS {
-            head = head.child(div().w(px(width)).flex_none().text_xs().text_center().text_color(secondary).child(text(&format!("settings.assoc.col-{}", column.name()))));
+        let secondary = crate::chrome::text_secondary();
+        let mut columns = vec![TableColumn::flex("format")];
+        let mut header = vec![heading("settings.assoc.col-format", false)];
+        for column in page.columns {
+            columns.push(TableColumn::fixed(column.name(), width));
+            header.push(heading(&format!("settings.assoc.col-{}", column.name()), true));
         }
-        body = body.child(head);
+        let this = cx.entity();
+        let mut rows: Vec<RowCells> = Vec::new();
         // The "すべて" row.
-        let mut all_row = h_flex().items_center().border_b_1().border_color(rgb(0xdddddd)).child(div().flex_1().px(px(4.)).text_sm().child(text("settings.assoc.all")));
-        for column in LINUX_COLUMNS {
-            let values: Vec<bool> = assoc_model::ids().into_iter().map(|id| state_of(id, column)).collect();
-            let state = if values.iter().all(|v| *v) {
-                All::On
-            } else if values.iter().all(|v| !*v) {
-                All::Off
-            } else {
-                All::Some
-            };
-            all_row = all_row.child(table_cell(
-                SharedString::from(format!("settings-assoc-all-{}", column.name())),
-                text(&format!("settings.assoc.aria-all-{}", column.name())),
-                state,
-                width,
-                {
-                    let this = cx.entity();
-                    move |_, app: &mut App| {
-                        let on = all_press_target(state);
-                        for id in assoc_model::ids() {
-                            if let Err(error) = linux_press(id, column, on) {
-                                this.update(app, |editor, cx| editor.set_status(crate::i18n::format("settings.assoc.linux-failure", &[("error", &error)]), cx));
-                                break;
-                            }
-                        }
-                        this.update(app, |_, cx| cx.notify());
-                    }
-                },
-            ));
+        {
+            let this = this.clone();
+            rows.push(Rc::new(move || {
+                let mut cells = vec![div().px(px(4.)).text_sm().child(text("settings.assoc.all")).into_any_element()];
+                for &column in page.columns {
+                    let state = (page.all_state)(column);
+                    let this = this.clone();
+                    cells.push(
+                        table_cell(
+                            SharedString::from(format!("settings-assoc-all-{}", column.name())),
+                            text(&format!("settings.assoc.aria-all-{}", column.name())),
+                            state,
+                            width,
+                            move |_, app: &mut App| (page.press_all)(&this, column, state, app),
+                        )
+                        .into_any_element(),
+                    );
+                }
+                cells
+            }));
         }
-        body = body.child(all_row);
         let mut any_other = false;
         for (name, exts) in FORMATS {
-            let id = assoc_model::id_of(name);
-            // H03: another program's thumbnailer draws the Office format: the thumbnail cell is off by default, and the row says so (※).
-            let other = assoc_model::is_office(id) && other_has(id, Column::Thumbnail);
+            let id: &'static str = assoc_model::id_of(name);
+            // H03: another program's thumbnailer (Office's own handlers) has the Office format: the cell is off by default, and the row says so (※).
+            let other = assoc_model::is_office(id) && (page.other_in_row)(id);
             any_other |= other;
-            let title = if other { format!("{} ※", text(name)) } else { text(name).to_string() };
             let extensions = exts.iter().map(|e| format!(".{e}")).collect::<Vec<_>>().join(" ");
-            let mut row = h_flex().items_center().border_b_1().border_color(rgb(0xeeeeee)).child(
-                v_flex().flex_1().px(px(4.)).py(px(2.)).child(div().text_sm().child(title)).child(div().text_xs().text_color(secondary).child(extensions)),
-            );
-            for column in LINUX_COLUMNS {
-                let on = state_of(id, column);
-                row = row.child(table_cell(
-                    SharedString::from(format!("settings-assoc-{id}-{}", column.name())),
-                    crate::i18n::format(&format!("settings.assoc.aria-{}", column.name()), &[("format", &text(name))]),
-                    if on { All::On } else { All::Off },
-                    width,
-                    {
-                        let this = cx.entity();
-                        move |_, app: &mut App| {
-                            if let Err(error) = linux_press(id, column, !on) {
-                                this.update(app, |editor, cx| editor.set_status(crate::i18n::format("settings.assoc.linux-failure", &[("error", &error)]), cx));
-                            }
-                            this.update(app, |_, cx| cx.notify());
-                        }
-                    },
-                ));
-            }
-            body = body.child(row);
+            let this = this.clone();
+            rows.push(Rc::new(move || {
+                let title = if other { format!("{} ※", text(name)) } else { text(name).to_string() };
+                let mut cells = vec![v_flex().px(px(4.)).child(div().text_sm().child(title)).child(div().text_xs().text_color(secondary).child(extensions.clone())).into_any_element()];
+                for &column in page.columns {
+                    if !assoc_model::has_column(id, column) {
+                        cells.push(div().into_any_element());
+                        continue;
+                    }
+                    let on = assoc_model::value(id, column, &other_has);
+                    let this = this.clone();
+                    cells.push(
+                        table_cell(
+                            SharedString::from(format!("settings-assoc-{id}-{}", column.name())),
+                            crate::i18n::format(&format!("settings.assoc.aria-{}", column.name()), &[("format", &text(name))]),
+                            if on { All::On } else { All::Off },
+                            width,
+                            move |_, app: &mut App| (page.press_cell)(&this, id, column, !on, app),
+                        )
+                        .into_any_element(),
+                    );
+                }
+                cells
+            }));
         }
-                if any_other {
+        (associations_table("settings-assoc-table", columns, header, rows, None, cx), any_other)
+    }
+
+    /// The Linux page (K0111, K0114): the table with two columns (プログラムから開く, サムネイル). Compiled on every OS, shown on Linux.
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    fn settings_associations_linux(&self, cx: &mut Context<Self>) -> gpui_kit::Div {
+        let (table, any_other) = self.check_table(&LINUX_PAGE, cx);
+        let mut body = v_flex().gap_2().child(panel_note(text("settings.assoc.linux-note"))).child(table);
+        if any_other {
             body = body.child(panel_note(text("settings.assoc.footnote-linux")));
         }
         body.child(panel_note(text("settings.assoc.thumbnail-linux-note")))
@@ -649,7 +773,7 @@ impl BaseEditor {
         }
     }
 
-    /// The Mac's page (K0111): for each declared format who opens it now, and a button to make ibisOffice the default (and one to put the previous one back).
+    /// The Mac's page (K0111): for each declared format who opens it now, and the buttons to make ibisOffice the default (and to put the previous one back): the same table as the other pages'.
     fn mac_associations(&self, cx: &mut Context<Self>) -> gpui_kit::Div {
         use crate::default_app::{self as da, SetOutcome};
         let can_set = da::mac_os().can_set();
@@ -661,34 +785,75 @@ impl BaseEditor {
         if !can_set {
             return body.child(panel_note(text("settings.assoc.mac-old-os")));
         }
-        for (name, id, types) in da::mac_formats() {
+        let narrow = self.settings_is_narrow();
+        let secondary = crate::chrome::text_secondary();
+        let report = |outcome: SetOutcome, this: &mut Self, cx: &mut Context<Self>| {
+            if let SetOutcome::Failed(message) = outcome {
+                this.show_alert(text("settings.associations"), message.into(), cx);
+            }
+            cx.notify();
+        };
+        // The format, who opens it now, the buttons (one above the other); in a narrow dialog (`settings_is_narrow`, K0061) who opens it goes under the format's name (two columns).
+        let (columns, header) = if narrow {
+            (vec![TableColumn::flex("format"), TableColumn::fixed("actions", MAC_ACTIONS)], vec![heading("settings.assoc.col-format", false), heading("settings.assoc.col-actions", false)])
+        } else {
+            (
+                vec![TableColumn::flex("format"), TableColumn::fixed("current", MAC_CURRENT), TableColumn::fixed("actions", MAC_ACTIONS)],
+                vec![heading("settings.assoc.col-format", false), heading("settings.assoc.col-current", false), heading("settings.assoc.col-actions", false)],
+            )
+        };
+        let mut rows: Vec<RowCells> = Vec::new();
+        for &(name, id, types) in da::mac_formats() {
             let state = da::row_state(types);
-            let current = match &state.current {
-                Some(app) => format!("{}{}", text("settings.assoc.mac-current"), app.name),
-                None => text("settings.assoc.mac-none").to_string(),
+            let current: SharedString = match &state.current {
+                Some(app) => format!("{}{}", text("settings.assoc.mac-current"), app.name).into(),
+                None => text("settings.assoc.mac-none"),
             };
-            let mut row = h_flex().gap_3().items_center().flex_wrap().child(div().w(px(190.)).flex_none().child(text(name))).child(div().w(px(200.)).flex_none().child(current));
-            let report = |outcome: SetOutcome, this: &mut Self, cx: &mut Context<Self>| {
-                if let SetOutcome::Failed(message) = outcome {
-                    this.show_alert(text("settings.associations"), message.into(), cx);
-                }
-                cx.notify();
-            };
-            if !state.is_own {
-                row = row.child(action_button(SharedString::from(format!("settings-assoc-default-set-{id}"))).label(text("settings.assoc.mac-set-default")).on_click(cx.listener(move |this, _, _, cx| {
+            let set: Rc<dyn Fn(&mut Window, &mut App)> = Rc::new({
+                let this = cx.entity();
+                move |_, app: &mut App| {
                     let outcome = da::set_row_default(types);
-                    report(outcome, this, cx);
-                })));
-            }
-            if state.can_restore {
-                row = row.child(action_button(SharedString::from(format!("settings-assoc-default-restore-{id}"))).label(text("settings.assoc.mac-restore")).on_click(cx.listener(move |this, _, _, cx| {
+                    this.update(app, |this, cx| report(outcome, this, cx));
+                }
+            });
+            let restore: Rc<dyn Fn(&mut Window, &mut App)> = Rc::new({
+                let this = cx.entity();
+                move |_, app: &mut App| {
                     let outcome = da::restore_row_default(types);
-                    report(outcome, this, cx);
-                })));
-            }
-            body = body.child(row);
+                    this.update(app, |this, cx| report(outcome, this, cx));
+                }
+            });
+            let (is_own, can_restore) = (state.is_own, state.can_restore);
+            rows.push(Rc::new(move || {
+                let buttons = |stacked: bool| {
+                    let mut buttons = if stacked { v_flex().gap_1().items_start() } else { h_flex().gap_2().items_center() };
+                    if !is_own {
+                        let set = set.clone();
+                        buttons = buttons.child(measured(format!("settings-assoc-default-set-{id}-box"), action_button(SharedString::from(format!("settings-assoc-default-set-{id}"))).label(text("settings.assoc.mac-set-default")).on_click(move |_, w, cx| set(w, cx))));
+                    }
+                    if can_restore {
+                        let restore = restore.clone();
+                        buttons = buttons.child(measured(format!("settings-assoc-default-restore-{id}-box"), action_button(SharedString::from(format!("settings-assoc-default-restore-{id}"))).label(text("settings.assoc.mac-restore")).on_click(move |_, w, cx| restore(w, cx))));
+                    }
+                    buttons.into_any_element()
+                };
+                if narrow {
+                    let name = v_flex().min_w_0().px(px(4.)).child(div().text_sm().child(text(name))).child(div().text_xs().text_color(secondary).child(current.clone())).into_any_element();
+                    vec![name, buttons(true)]
+                } else {
+                    vec![div().min_w_0().px(px(4.)).text_sm().child(text(name)).into_any_element(), div().min_w_0().truncate().text_sm().child(current.clone()).into_any_element(), buttons(true)]
+                }
+            }));
         }
-        body
+        // Two buttons one above the other: two of the shared table's rows high.
+        let row_height = crate::chrome::data_table::table_row_height() * 2.;
+        // The buttons column is as wide as the widest button of the language (`fit_button_column`), not a width written here.
+        let table = associations_table("settings-assoc-table", columns, header, rows, Some(row_height), cx).fit_button_column("actions", vec![text("settings.assoc.mac-set-default"), text("settings.assoc.mac-restore")]);
+        body = body.child(table);
+        // K0183: the system's page where the Quick Look extension is turned on (opened only: no setting is changed).
+        body.child(panel_note(text("settings.assoc.mac-quicklook-note"))).child(action_button("settings-assoc-open-quicklook").label(text("settings.assoc.mac-quicklook")).on_click(cx.listener(|_, _, _, _| {
+            da::open_quick_look_settings(&mut da::open_url_with_system);
+        })))
     }
 
     /// Android's page (K0111): the system's "Open by default" screen of the app (an association is undone only there).
@@ -707,63 +872,8 @@ impl BaseEditor {
     fn windows_associations(&self, cx: &mut Context<Self>) -> gpui_kit::Div {
         #[cfg(windows)]
         {
-            let mut body = v_flex().gap_2().child(panel_note(text("settings.assoc.table-note")));
-            let secondary = crate::chrome::text_secondary();
-            let width = TABLE_COLUMN_WIDTH;
-            // The header: the format, then the three columns.
-            let mut head = h_flex().items_center().border_b_1().border_color(rgb(0xdddddd)).child(div().flex_1().px(px(4.)).text_sm().child(text("settings.assoc.col-format")));
-            for column in Column::ALL {
-                head = head.child(div().w(px(width)).flex_none().text_xs().text_center().text_color(secondary).child(text(&format!("settings.assoc.col-{}", column.name()))));
-            }
-            body = body.child(head);
-            // The "すべて" row: each column's check is every row of it at once.
-            let mut all_row = h_flex().items_center().border_b_1().border_color(rgb(0xdddddd)).child(div().flex_1().px(px(4.)).text_sm().child(text("settings.assoc.all")));
-            for column in Column::ALL {
-                let state = assoc_model::all_of(column, &other_has);
-                all_row = all_row.child(table_cell(
-                    SharedString::from(format!("settings-assoc-all-{}", column.name())),
-                    text(&format!("settings.assoc.aria-all-{}", column.name())),
-                    state,
-                    width,
-                    {
-                        let this = cx.entity();
-                        move |_, app: &mut App| {
-                            set_column(column, all_press_target(state));
-                            this.update(app, |_, cx| cx.notify());
-                        }
-                    },
-                ));
-            }
-            body = body.child(all_row);
-            let mut any_other = false;
-            for (name, exts) in FORMATS {
-                let id = assoc_model::id_of(name);
-                let other = assoc_model::is_office(id) && (other_has(id, Column::Thumbnail) || other_has(id, Column::Preview));
-                any_other |= other;
-                let title = if other { format!("{} ※", text(name)) } else { text(name).to_string() };
-                let extensions = exts.iter().map(|e| format!(".{e}")).collect::<Vec<_>>().join(" ");
-                let mut row = h_flex().items_center().border_b_1().border_color(rgb(0xeeeeee)).child(
-                    v_flex().flex_1().px(px(4.)).py(px(2.)).child(div().text_sm().child(title)).child(div().text_xs().text_color(secondary).child(extensions)),
-                );
-                for column in Column::ALL {
-                    let on = assoc_model::value(id, column, &other_has);
-                    row = row.child(table_cell(
-                        SharedString::from(format!("settings-assoc-{id}-{}", column.name())),
-                        crate::i18n::format(&format!("settings.assoc.aria-{}", column.name()), &[("format", &text(name))]),
-                        if on { All::On } else { All::Off },
-                        width,
-                        {
-                            let this = cx.entity();
-                            move |_, app: &mut App| {
-                                let now = assoc_model::value(id, column, &other_has);
-                                set_cell(id, column, !now);
-                                this.update(app, |_, cx| cx.notify());
-                            }
-                        },
-                    ));
-                }
-                body = body.child(row);
-            }
+            let (table, any_other) = self.check_table(&WINDOWS_PAGE, cx);
+            let mut body = v_flex().gap_2().child(panel_note(text("settings.assoc.table-note"))).child(table);
             if any_other {
                 body = body.child(panel_note(text("settings.assoc.footnote")));
             }

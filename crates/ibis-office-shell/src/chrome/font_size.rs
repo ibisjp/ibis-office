@@ -1,16 +1,129 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! One editable size control for all three document formats.
+//! One editable size control for all three document formats: the main toolbar's, and any other size field (the ruby dialog's, GitHub issue #380),
+//! with its own candidates, its own field and what a size chosen does ([`FontSizeTarget`]). The pulldown's state (open, filter, highlighted row, scroll) is the
+//! editor's, shared: one pulldown is open at a time, the one of `BaseEditor::font_size_menu_target`.
 use super::*;
+use std::cell::Cell;
+use gpui_kit::component::input::{InputEvent, InputState};
+use crate::editor::parse_font_size;
+
+/// What a size control is for: the id of its elements, its candidates (`small`: 4 and 5 pt before the toolbar's), its field on the editor, and what a size
+/// chosen or typed does. `in_dialog`: the field sits in a dialog (leaving it keeps what was typed, Enter and Escape leave the focus in the dialog).
+#[derive(Clone, Copy)]
+pub struct FontSizeTarget {
+    pub id: &'static str,
+    pub small: bool,
+    pub edit: fn(&BaseEditor) -> Option<&FontSizeEdit>,
+    pub set: fn(&mut BaseEditor, f32, &mut Window, &mut Context<BaseEditor>),
+    pub in_dialog: bool,
+}
+
+/// The main toolbar's size (the selection's font size, in the three formats).
+pub const TOOLBAR_FONT_SIZE: FontSizeTarget = FontSizeTarget { id: "font-size", small: false, edit: |e| Some(&e.font_size_edit), set: |e, pt, w, cx| e.set_toolbar_font_size(pt, w, cx), in_dialog: false };
+
+impl FontSizeTarget {
+    /// The sizes the pulldown lists: [`FONT_SIZE_CANDIDATES`], after 4 and 5 for a small target.
+    pub fn candidates(&self) -> Vec<f32> {
+        let small: &[f32] = if self.small { &[4.0, 5.0] } else { &[] };
+        small.iter().chain(FONT_SIZE_CANDIDATES).copied().collect()
+    }
+    /// The candidates matching `query` while the user filters, all of them otherwise.
+    pub fn matching(&self, query: &str, filtering: bool) -> Vec<f32> {
+        font_size_candidates_matching(&self.candidates(), query, filtering)
+    }
+}
+
+/// The candidates of `all` whose label holds `query` while filtering (all of them when it is empty or not filtering).
+pub fn font_size_candidates_matching(all: &[f32], query: &str, filtering: bool) -> Vec<f32> {
+    let q = query.trim().to_lowercase();
+    if !filtering || q.is_empty() {
+        return all.to_vec();
+    }
+    all.iter().copied().filter(|&pt| font_size_candidate_label(pt).to_lowercase().contains(&q)).collect()
+}
+
+/// A size control's field: the text typed in it, and whether it was typed in since it showed the value.
+pub struct FontSizeEdit {
+    pub input: Entity<InputState>,
+    dirty: Rc<Cell<bool>>,
+    _subscription: Subscription,
+}
+
+impl FontSizeEdit {
+    /// The field of `target`: typing marks it, Enter applies it (and leaving it applies it too in a dialog; on the toolbar leaving it drops what was typed).
+    pub fn new(target: FontSizeTarget, window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
+        let input = cx.new(|cx| InputState::new(window, cx));
+        let dirty = Rc::new(Cell::new(false));
+        let marked = dirty.clone();
+        let subscription = cx.subscribe_in(&input, window, move |e, input, event: &InputEvent, w, cx| match event {
+            InputEvent::Change if input.read(cx).focus_handle(cx).is_focused(w) => marked.set(true),
+            InputEvent::PressEnter { .. } => commit_font_size(e, target, w, cx),
+            InputEvent::Blur => {
+                if target.in_dialog {
+                    apply_typed_font_size(e, target, w, cx);
+                }
+                marked.set(false);
+                cx.notify();
+            }
+            _ => {}
+        });
+        Self { input, dirty, _subscription: subscription }
+    }
+}
+
+/// Apply the size typed in `target`'s field, if it was typed in and is a size.
+fn apply_typed_font_size(e: &mut BaseEditor, target: FontSizeTarget, window: &mut Window, cx: &mut Context<BaseEditor>) {
+    let Some((input, dirty)) = (target.edit)(e).map(|f| (f.input.clone(), f.dirty.clone())) else { return };
+    if dirty.get() && let Some(pt) = parse_font_size(input.read(cx).value().as_str()) {
+        dirty.set(false);
+        (target.set)(e, pt, window, cx);
+    }
+}
+
+/// Enter (or Tab) in `target`'s field: the size typed is applied; on the toolbar the keyboard goes back to the document.
+pub fn commit_font_size(e: &mut BaseEditor, target: FontSizeTarget, window: &mut Window, cx: &mut Context<BaseEditor>) {
+    apply_typed_font_size(e, target, window, cx);
+    if !target.in_dialog {
+        e.focus_handle.focus(window, cx);
+    }
+    cx.notify();
+}
+
+/// A size chosen in `target`'s pulldown (or typed in its filter): applied, the pulldown closed, the keyboard back where the field is.
+pub(crate) fn pick_font_size(e: &mut BaseEditor, target: FontSizeTarget, pt: f32, window: &mut Window, cx: &mut Context<BaseEditor>) {
+    e.font_size_menu_open = false;
+    e.font_size_filtering = false;
+    e.font_size_selected = None;
+    (target.set)(e, pt, window, cx);
+    cx.notify();
+}
+
+/// The control of `target` with `value` shown, its − and + going to the next candidate down and up (a size field of a dialog; the toolbar's own − and + follow
+/// Word's steps).
+pub fn font_size_control(target: FontSizeTarget, value: Option<SharedString>, editor: WeakEntity<BaseEditor>) -> FontSizeControl {
+    let current = value.as_ref().and_then(|v| parse_font_size(v.trim_end_matches('+')));
+    let step = move |up: bool| -> Option<Handler> {
+        let pt = current?;
+        let all = target.candidates();
+        let next = if up { all.iter().copied().find(|&c| c > pt + 1e-4) } else { all.iter().rev().copied().find(|&c| c < pt - 1e-4) }?;
+        Some(Rc::new(move |e: &mut BaseEditor, w: &mut Window, cx: &mut Context<BaseEditor>| (target.set)(e, next, w, cx)))
+    };
+    FontSizeControl { value, search: false, smaller: step(false), larger: step(true), index: 0, editor, target, disabled: false }
+}
+
 #[derive(IntoElement)]
-pub(crate) struct FontSizeControl {
+pub struct FontSizeControl {
     pub value: Option<SharedString>,
     pub search: bool,
     pub smaller: Option<Handler>,
     pub larger: Option<Handler>,
     pub index: usize,
     pub editor: WeakEntity<BaseEditor>,
+    pub target: FontSizeTarget,
+    /// Greyed with its value shown (no field, no list, no − +).
+    pub disabled: bool,
 }
 impl RenderOnce for FontSizeControl {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
@@ -20,11 +133,12 @@ impl RenderOnce for FontSizeControl {
         let larger = &self.larger;
         let index = self.index;
         let editor = &self.editor;
-        let enabled = value.is_some();
+        let enabled = value.is_some() && !self.disabled;
         let current_text = value.clone().unwrap_or_default();
         let init_val = current_text.to_string();
+        let target = self.target;
         let owner = editor.upgrade().expect("font size owner");
-        let input = owner.read(cx).font_size_edit_input.clone();
+        let Some(input) = (target.edit)(owner.read(cx)).map(|f| f.input.clone()) else { return div().into_any_element() };
         if !input.read(cx).focus_handle(cx).is_focused(window)
             && input.read(cx).value().as_str() != current_text.as_ref()
         {
@@ -35,10 +149,11 @@ impl RenderOnce for FontSizeControl {
         let popup: Option<StepperPopup> = enabled.then(|| {
             let editor_open = editor.clone();
             let editor_content = editor.clone();
-            let is_open = owner.read(cx).font_size_menu_open;
+            let is_open = owner.read(cx).font_size_menu_open && owner.read(cx).font_size_menu_target.id == target.id;
             let toggle: Rc<dyn Fn(&mut Window, &mut App)> = Rc::new(move |w, cx| {
                 let _ = editor_click.update(cx, |e, cx| {
-                    e.font_size_menu_open = !e.font_size_menu_open;
+                    e.font_size_menu_open = !(e.font_size_menu_open && e.font_size_menu_target.id == target.id);
+                    e.font_size_menu_target = target;
                     e.toolbar_search_open = None;
                     e.font_size_filtering = false;
                     e.font_size_selected = None;
@@ -56,7 +171,11 @@ impl RenderOnce for FontSizeControl {
                     let init_val = init_val.clone();
                     editor_open
                         .update(cx, |this, cx| {
+                            if !open && this.font_size_menu_target.id != target.id {
+                                return;
+                            }
                             this.font_size_menu_open = open;
+                            this.font_size_menu_target = target;
                             this.font_size_filtering = false;
                             this.font_size_selected = None;
                             if open {
@@ -72,6 +191,7 @@ impl RenderOnce for FontSizeControl {
                         })
                         .ok();
             });
+            let current_shown = current_text.clone();
             let content: Rc<dyn Fn(&mut Window, &mut App) -> AnyElement> = Rc::new(move |window: &mut Window, cx: &mut App| {
                     let Some(ed) = editor_content.upgrade() else {
                         return div().into_any_element();
@@ -85,20 +205,12 @@ impl RenderOnce for FontSizeControl {
                             r.font_size_filtering,
                         )
                     };
-                    let current_str = ed
-                        .read(cx)
-                        .toolbar_items()
-                        .into_iter()
-                        .find_map(|it| match it {
-                            ToolItem::FontSize { value: Some(v), .. } => Some(v.to_string()),
-                            _ => None,
-                        })
-                        .unwrap_or_default();
+                    let current_str = current_shown.to_string();
                     let query = if search {input.read(cx).value().to_string()} else {String::new()};
-                    let candidates = filtered_font_size_candidates(&query, filtering && search);
+                    let candidates = target.matching(&query, filtering && search);
                     let total_candidates = candidates.len();
                     let row_h = 24.0;
-                    let full_h = (FONT_SIZE_CANDIDATES.len() as f32) * row_h;
+                    let full_h = (target.candidates().len() as f32) * row_h;
                     let avail_h = (f32::from(window.viewport_size().height) - 160.0).max(144.0);
                     let list_h = full_h.min((avail_h / row_h).floor().max(4.0) * row_h);
                     let visible_rows = (list_h / row_h).round().max(1.0) as usize;
@@ -133,7 +245,10 @@ impl RenderOnce for FontSizeControl {
                                                         this.font_size_menu_open = false;
                                                         this.font_size_filtering = false;
                                                         this.font_size_selected = None;
-                                                        this.focus_handle.focus(window, cx);
+                                                        match (target.edit)(this).map(|f| f.input.clone()) {
+                                                            Some(field) if target.in_dialog => field.update(cx, |i, cx| i.focus(window, cx)),
+                                                            _ => this.focus_handle.focus(window, cx),
+                                                        }
                                                         cx.notify();
                                                     })
                                                     .ok();
@@ -252,15 +367,7 @@ impl RenderOnce for FontSizeControl {
                                                     .on_mouse_down_stop()
                                                     .on_click(move |_, window, cx| {
                                                         ed_click
-                                                            .update(cx, |this, cx| {
-                                                                this.font_size_menu_open = false;
-                                                                this.font_size_filtering = false;
-                                                                this.font_size_selected = None;
-                                                                this.set_toolbar_font_size(
-                                                                    pt, window, cx,
-                                                                );
-                                                                cx.notify();
-                                                            })
+                                                            .update(cx, |this, cx| pick_font_size(this, target, pt, window, cx))
                                                             .ok();
                                                     })
                                                     .into_any_element()
@@ -279,11 +386,11 @@ impl RenderOnce for FontSizeControl {
             StepperPopup { open: is_open, toggle, open_changed, content }
         });
         let (minus, plus) = (smaller.clone(), larger.clone());
-        let mut stepper = bound_number_stepper("font-size", &input, editor).disabled(!enabled)
+        let mut stepper = bound_number_stepper(target.id, &input, editor).disabled(!enabled)
             .value_width(px(48.))
             .tooltips(crate::i18n::text("_shell.decrease-font-size"), crate::i18n::text("_shell.increase-font-size"))
             .on_step(minus, plus)
-            .on_commit(Rc::new(move |e, w, cx| e.commit_toolbar_font_size(w, cx)));
+            .on_commit(Rc::new(move |e, w, cx| commit_font_size(e, target, w, cx)));
         if let Some(popup) = popup { stepper = stepper.popup(popup); }
         let _ = index;
         stepper.into_any_element()

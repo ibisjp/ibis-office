@@ -28,11 +28,84 @@ pub(crate) const PAPERS: &[(&str, (i64, i64))] = &[
 /// Header and footer presets (Excel's list, in the centre): label and code.
 pub(crate) const HEADER_PRESETS: &[(&str, Option<&str>)] = &[("_shell.none", None), ("docx.page-number", Some("&C&P")), ("_xlsx.page-1-of", Some("@_xlsx.header-page-of")), ("_xlsx.sheet-name", Some("&C&A")), ("docx.field.filename", Some("&C&F"))];
 
-/// Excel's margin presets (inches; left, right, top, bottom), as the page layout tab's Margins menu of Excel sets them:
-/// Normal 0.7 / 0.7 / 0.75 / 0.75, Narrow 0.25 / 0.25 / 0.75 / 0.75, Wide 1 / 1 / 1 / 1 (the header and footer margins,
-/// 0.3 / 0.3 / 0.5 in Excel, are not part of this model). The dialog's segments and the Margins menu both use this table
-/// (Excel's menu lists them as Normal, Wide, Narrow; the menu orders them so).
-pub(crate) const MARGINS: &[(&str, [f64; 4])] = &[("_xlsx.normal", [0.7, 0.7, 0.75, 0.75]), ("_xlsx.narrow", [0.25, 0.25, 0.75, 0.75]), ("_xlsx.wide", [1.0, 1.0, 1.0, 1.0])];
+/// One of Excel's margin presets (the page layout tab's 余白 list): its name, its menu item, and the six margins in inches.
+pub(crate) struct MarginPreset {
+    /// The name in the page setup dialog's segments.
+    pub label: &'static str,
+    /// The item of the 余白 menu.
+    pub menu: &'static str,
+    /// Left, right, top, bottom, header, footer (inches, as `pageMargins` holds them).
+    pub inches: [f64; 6],
+}
+
+/// Excel's margin presets (#406): Normal is what Excel writes in a new workbook (`<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>`, the
+/// model's default in `ibis-doc-model`'s `SheetPrint`); Wide 1 in round with the header and footer 0.5 in, Narrow 0.25 in at the sides with the rest as Normal (the values Excel's 余白 list
+/// shows and sets, Microsoft 365). The order is the dialog's; Excel's menu lists Normal, Wide, Narrow (`MARGIN_MENU_ORDER`).
+pub(crate) const MARGINS: &[MarginPreset] = &[
+    MarginPreset { label: "_xlsx.normal", menu: "xlsx.margins-normal", inches: [0.7, 0.7, 0.75, 0.75, 0.3, 0.3] },
+    MarginPreset { label: "_xlsx.narrow", menu: "xlsx.margins-narrow", inches: [0.25, 0.25, 0.75, 0.75, 0.3, 0.3] },
+    MarginPreset { label: "_xlsx.wide", menu: "xlsx.margins-wide", inches: [1.0, 1.0, 1.0, 1.0, 0.5, 0.5] },
+];
+
+/// The presets in the order of Excel's 余白 menu: Normal, Wide, Narrow.
+pub(crate) const MARGIN_MENU_ORDER: [usize; 3] = [0, 2, 1];
+
+impl MarginPreset {
+    /// The six margins in EMU (left, right, top, bottom, header, footer).
+    fn emu(&self) -> [i64; 6] {
+        self.inches.map(|v| (v * ibis_doc_model::EMU_PER_INCH as f64).round() as i64)
+    }
+
+    /// Whether `print` has all six of this preset's margins (#406 P4: the header and the footer too).
+    pub(crate) fn is_in(&self, print: &SheetPrint) -> bool {
+        margins_of(print) == self.emu()
+    }
+
+    /// The six margins in `unit`, as Excel's 余白 list shows them under the name (#406): 「上: 1.91 cm 下: 1.91 cm 左: 1.78 cm 右: 1.78 cm ヘッダー: 0.76 cm フッター: 0.76 cm」.
+    pub(crate) fn values_text(&self, unit: crate::shell::editor::RulerUnit) -> String {
+        let m = self.emu();
+        MARGIN_SIDES.iter().map(|&(_, key, i)| margin_value_text(key, m[i], unit)).collect::<Vec<_>>().join(" ")
+    }
+
+    /// The menu item's words: the name and, after it, the six margins in `unit`.
+    pub(crate) fn menu_text(&self, unit: crate::shell::editor::RulerUnit) -> String {
+        format!("{} ({})", crate::shell::i18n::text(self.menu), self.values_text(unit))
+    }
+}
+
+/// The six margins in the order Excel's page setup lists them (top, bottom, left, right, header, footer): the field's id, its label and its
+/// place in [`margins_of`].
+pub(crate) const MARGIN_SIDES: [(&str, &str, usize); 6] = [("top", "_shell.top", 2), ("bottom", "_shell.bottom", 3), ("left", "_shell.left", 0), ("right", "_shell.right", 1), ("header", "_shell.header", 4), ("footer", "_shell.footer", 5)];
+
+/// A sheet's six margins: left, right, top, bottom, header, footer (EMU).
+pub(crate) fn margins_of(print: &SheetPrint) -> [i64; 6] {
+    [print.margins[0], print.margins[1], print.margins[2], print.margins[3], print.header_margin, print.footer_margin]
+}
+
+fn put_margins(print: &mut SheetPrint, m: [i64; 6]) {
+    print.margins = [m[0], m[1], m[2], m[3]];
+    print.header_margin = m[4];
+    print.footer_margin = m[5];
+}
+
+/// A length of a margin in `unit` with its unit's mark (the shared length field's number: cm and inches to 2 decimals, mm, pt and picas to 1).
+pub(crate) fn margin_length_text(emu: i64, unit: crate::shell::editor::RulerUnit) -> String {
+    format!("{} {}", crate::shell::chrome::length_text(emu, unit), unit.abbreviation())
+}
+
+/// 「上: 1.91 cm」: a side's name and its length.
+fn margin_value_text(key: &str, emu: i64, unit: crate::shell::editor::RulerUnit) -> String {
+    crate::shell::i18n::format("xlsx.margin-value", &[("side", &crate::shell::i18n::text(key)), ("length", &margin_length_text(emu, unit))])
+}
+
+/// The sheet's margin `i` of [`margins_of`] (for the fields, which read the document at every drawing).
+fn current_margin(e: &BaseEditor, i: usize) -> i64 {
+    e.current_print().map_or(0, |p| margins_of(&p)[i])
+}
+
+/// What the margin fields read: one plain function per side (the length field keeps it past a drawing).
+const MARGIN_READ: [fn(&BaseEditor) -> i64; 6] = [|e| current_margin(e, 0), |e| current_margin(e, 1), |e| current_margin(e, 2), |e| current_margin(e, 3), |e| current_margin(e, 4), |e| current_margin(e, 5)];
+
 
 /// 印刷およびPDF書き出しの対象 (Print What: XLSX-SEC-019)
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -48,6 +121,45 @@ pub enum PrintWhat {
 
 #[ibis_office_macros::editor_ext(PrintExt)]
 impl BaseEditor {
+    /// Put the margin preset `index` of [`MARGINS`] on the sheet (one step): every way in (the 余白 menu, the dialog's segments) goes here.
+    pub(crate) fn set_margin_preset(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.set_margins(MARGINS[index].emu(), cx);
+    }
+
+    /// Put one margin (`i` of [`margins_of`]) typed or stepped in the page setup dialog. A length that shows as the one the dialog opened with is
+    /// that length (▲ then ▼ gives 0.7 in back, not 1.78 cm).
+    pub(crate) fn set_margin(&mut self, i: usize, emu: i64, cx: &mut Context<Self>) {
+        let Some(print) = self.current_print() else { return };
+        let unit = self.ruler_unit;
+        let opened = self.sheet_state().and_then(|s| s.margins_opened).map(|m| m[i]);
+        let emu = opened.filter(|&o| crate::shell::chrome::length_text(o, unit) == crate::shell::chrome::length_text(emu, unit)).unwrap_or(emu);
+        let mut m = margins_of(&print);
+        m[i] = emu;
+        self.set_margins(m, cx);
+    }
+
+    /// Put six margins on the sheet (one step), or say why they cannot be (the page setup dialog's message): every way of setting the margins
+    /// of a sheet in the editor (the fields, the presets) comes here; the check is the model's, MCP's too (`SheetPrint::margins_problem`).
+    pub(crate) fn set_margins(&mut self, m: [i64; 6], cx: &mut Context<Self>) {
+        let Some(mut print) = self.current_print() else { return };
+        put_margins(&mut print, m);
+        let message = print.margins_problem().map(|problem| match problem {
+            ibis_doc_model::MarginProblem::Negative => crate::shell::i18n::text("xlsx.page-setup.margin-negative").to_string(),
+            ibis_doc_model::MarginProblem::LargerThanPaper => crate::shell::i18n::text("fix.help-panels.margins-too-large-paper").to_string(),
+        });
+        if let Some(s) = self.sheet_state_mut() {
+            s.margin_message = message.clone();
+        }
+        if message.is_some() {
+            cx.notify();
+            return;
+        }
+        if self.current_print().is_some_and(|p| margins_of(&p) == m) {
+            return;
+        }
+        self.set_print(|p| put_margins(p, m), None, cx);
+    }
+
     /// 現在の印刷対象（作業中のシート / ブック全体 / 選択した部分）
     pub fn print_what(&self) -> PrintWhat {
         self.wb().print_what
@@ -245,6 +357,12 @@ impl BaseEditor {
             s.link = None;
             s.page_setup = true;
             s.header_footer_edit = None;
+            s.margin_message = None;
+        }
+        // The margins as the dialog opens: a length shown as one of these stays it (`set_margin`).
+        let opened = self.current_print().map(|p| margins_of(&p));
+        if let Some(s) = self.sheet_state_mut() {
+            s.margins_opened = opened;
         }
         if let Some(s) = self.sheet_state_mut() {
             s.custom_format = None;
@@ -271,11 +389,11 @@ impl BaseEditor {
         self.open_page_setup(cx);
     }
 
-    pub fn close_xlsx_print_panel(&mut self, cx: &mut Context<Self>) {
+    pub fn close_xlsx_print_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.sheet_state_mut() {
             s.print_panel = false;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn xlsx_print_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -304,6 +422,12 @@ impl BaseEditor {
             ]))
             .child(section("_shell.paper-size"))
             .child(crate::shell::chrome::radio_group_row("", papers))
+            .child(section("_shell.margins"))
+            .child(crate::shell::chrome::radio_group_row("", MARGIN_MENU_ORDER.map(|i| {
+                let preset = &MARGINS[i];
+                let label = format!("{} ({})", crate::shell::i18n::text(preset.label), preset.values_text(self.ruler_unit));
+                crate::shell::chrome::radio_button(SharedString::from(format!("xlsx-print-margins-{i}")), preset.is_in(&print), false, label, cx.listener(move |this, _, _, cx| this.set_margin_preset(i, cx))).into_any_element()
+            })))
             .child(section("_xlsx.scale"))
             .child(crate::shell::chrome::radio_group_row("", [
                 radio("xlsx-print-scale-100", "xlsx.print-panel.scale-100", print.fit_to.is_none() && print.scale == 100, Box::new(|this, cx| this.set_print_scale_percent(100, cx))),
@@ -320,11 +444,11 @@ impl BaseEditor {
             crate::shell::i18n::text("docx.print-panel.print"),
             cx.listener(|this, _, window, cx| {
                 this.keep_print_cmyk();
-                this.close_xlsx_print_panel(cx);
+                this.close_xlsx_print_panel(window, cx);
                 this.print_now(window, cx);
             }),
-            cx.listener(|this, _, _, cx| { this.keep_print_cmyk(); this.close_xlsx_print_panel(cx) }),
-            cx.listener(|this, _, _, cx| { this.cancel_print_cmyk(cx); this.close_xlsx_print_panel(cx) }),
+            cx.listener(|this, _, window, cx| { this.keep_print_cmyk(); this.close_xlsx_print_panel(window, cx) }),
+            cx.listener(|this, _, window, cx| { this.cancel_print_cmyk(cx); this.close_xlsx_print_panel(window, cx) }),
         );
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("xlsx.print-panel.title"), body.into_any_element(), footer))
     }
@@ -360,12 +484,16 @@ impl BaseEditor {
             MARGINS
                 .iter()
                 .enumerate()
-                .map(|(i, &(name, m))| {
-                    let emu = margins_emu(m);
-                    seg(format!("page-margins-{i}").into(), text(name), print.margins == emu, Box::new(move |e, cx| e.set_print(|p| p.margins = emu, None, cx)))
-                })
+                .map(|(i, preset)| seg(format!("page-margins-{i}").into(), text(preset.label), preset.is_in(&print), Box::new(move |e, cx| e.set_margin_preset(i, cx))))
                 .collect(),
         );
+        // The six margins in the ruler's unit (#406), and the presets' values as Excel's 余白 list shows them.
+        let margin_fields: Vec<_> = MARGIN_SIDES
+            .iter()
+            .map(|&(id, label, i)| (text(label), crate::shell::chrome::length_field(format!("page-setup-margin-{id}"), self, MARGIN_READ[i], cx, move |e, emu, _, cx| e.set_margin(i, emu, cx))))
+            .collect();
+        let margin_message = self.sheet_state().and_then(|s| s.margin_message.clone());
+        let preset_notes: Vec<_> = MARGIN_MENU_ORDER.iter().map(|&i| note(format!("{}: {}", text(MARGINS[i].label), MARGINS[i].values_text(self.ruler_unit)).into())).collect();
         let centre = crate::shell::chrome::inline_row("", [check("center-horizontal", "fix.print.horizontal", print.centered.0, Box::new(|e, cx| e.set_print(|p| p.centered.0 = !p.centered.0, None, cx))), check("center-vertical", "fix.print.vertical", print.centered.1, Box::new(|e, cx| e.set_print(|p| p.centered.1 = !p.centered.1, None, cx)))]);
         let scale_pct = |pct: u32| seg(format!("scale-{pct}").into(), format!("{pct}%").into(), print.fit_to.is_none() && print.scale == pct, Box::new(move |e, cx| e.set_print_scale_percent(pct, cx)));
         let scale = segments(vec![
@@ -456,10 +584,17 @@ impl BaseEditor {
             check("print-draft", "xlsx.print.draft", print.draft, Box::new(|e, cx| e.set_print(|p| p.draft = !p.draft, None, cx))),
         ]);
 
-        let body = label_form("page-setup")
-            .row(text("_xlsx.orientation"), orientation)
-            .row(text("_shell.paper-size"), papers)
-            .row(text("_shell.margins"), margins)
+        let mut body = label_form("page-setup").row(text("_xlsx.orientation"), orientation).row(text("_shell.paper-size"), papers).row(text("_shell.margins"), margins);
+        for n in preset_notes {
+            body = body.note(n);
+        }
+        for (label, field) in margin_fields {
+            body = body.row(label, field);
+        }
+        if let Some(m) = margin_message {
+            body = body.note(div().text_sm().child(m));
+        }
+        let body = body
             .row(text("fix.print.center-page"), centre)
             .row(text("_xlsx.scale"), scale)
             .row(text("xlsx.print-what"), print_what)
@@ -484,8 +619,3 @@ impl BaseEditor {
 
 /// The indent of a line that belongs to the one above (one full-width character at the 14 px text size).
 const INDENT: f32 = 14.;
-
-/// Margins in inches (left, right, top, bottom) as EMU.
-pub(crate) fn margins_emu(m: [f64; 4]) -> [i64; 4] {
-    m.map(|v| (v * ibis_doc_model::EMU_PER_INCH as f64).round() as i64)
-}

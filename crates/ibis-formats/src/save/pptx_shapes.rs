@@ -188,6 +188,16 @@ pub(crate) fn write_slide(
     for shape in slide.shapes.iter().filter(|s| !old_ids.contains(&s.id)) {
         let ShapeKind::Chart(after) = &shape.kind else { continue };
         let entry = new_charts.get(&shape.id).ok_or_else(|| unsupported("グラフの複製・貼り付け"))?;
+        if let Some(foreign) = &entry.foreign {
+            // A chart of another file (GitHub issue #367): its part copied from there, with the changes made to the copy since.
+            let part = super::pptx_foreign::foreign_chart_part(package, foreign, "ppt")?;
+            if foreign.chart != **after {
+                write_chart_changes(package, &part, &foreign.chart, after, None)?;
+            }
+            let rel = package.add_relationship(&target.part, super::pptx_new_chart::REL_CHART, &super::pptx::relative(&target.part, &part), false)?;
+            chart_rels.insert(shape.id, rel);
+            continue;
+        }
         let (rel, part) = super::pptx_new_chart::add_chart_part(package, &target.part, entry.kind)?;
         if let Some(template) = &entry.template {
             write_chart_changes(package, &part, template, after, super::pptx_chart_data::matching(chart_data, shape.id, after))?;
@@ -1216,7 +1226,7 @@ fn write_picture_clear(doc: &mut XmlDocument, node: NodeId, clear: Option<ibis_d
     if let Some(color) = clear {
         let x = Prefixes::at(doc, blip);
         let from_xml = new::color_xml(&x, ibis_doc_model::Color::opaque(color));
-        let to_xml = new::color_xml(&x, ibis_doc_model::Color { rgb: color, alpha: 0, theme: None });
+        let to_xml = new::color_xml(&x, ibis_doc_model::Color { rgb: color, alpha: ibis_doc_model::Alpha::CLEAR, theme: None });
         let change = x.import(doc, &format!("<{}clrChange><{}clrFrom>{from_xml}</{}clrFrom><{}clrTo>{to_xml}</{}clrTo></{}clrChange>", x.a, x.a, x.a, x.a, x.a, x.a))?;
         doc.insert(blip, 0, change);
     }
@@ -1692,7 +1702,7 @@ fn write_fill_colour(doc: &mut XmlDocument, container: NodeId, old: ibis_doc_mod
     }
     if old.alpha!=new.alpha {
         let mut absolute=false;
-        let value=((new.alpha as f64/255.0*100_000.0).round() as i64).to_string();
+        let value=new.alpha.ooxml().to_string();
         for node in transforms {
             match doc.local_name(node) {
                 "alpha"=>{absolute=true;doc.set_attr(node,"val",&value);},
@@ -1701,7 +1711,7 @@ fn write_fill_colour(doc: &mut XmlDocument, container: NodeId, old: ibis_doc_mod
                 _=>{},
             }
         }
-        if !absolute && new.alpha!=255 {
+        if !absolute && !new.alpha.is_opaque() {
             let x=Prefixes::at(doc,colour);let node=x.import(doc,&format!("<{}alpha val=\"{value}\"/>",x.a))?;
             let position=doc.children(colour).len();doc.insert(colour,position,node);
         }

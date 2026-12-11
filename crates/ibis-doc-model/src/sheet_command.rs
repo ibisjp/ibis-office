@@ -29,6 +29,7 @@ pub use ibis_calc::formula::Axis;
 use crate::model::{Presentation, Shape, ShapeId, ShapeKind, Slide, SlideId};
 use crate::sheet::{Border, CellUnderline, CellAlign, CellKind, CellRange, CellStyle, CellValue, CellVerticalAlign, CustomCellStyle, CalcMode, Sheet, SheetCell, Sparkline, SparklineGroup, SubtotalParams, Workbook, cell_name};
 use crate::sheet_calc::BookView;
+use ibis_calc::recalc::CellId;
 use crate::sheet_ops::{StructureEdit, apply_structure};
 
 /// What is put in a cell.
@@ -3278,8 +3279,9 @@ fn set_auto_filter(presentation: &mut Presentation, slide: SlideId, filter: Opti
     let d1904 = date1904(presentation);
     {
         let sheet = sheet_mut(presentation, slide)?;
+        let old = sheet.auto_filter.as_ref().map(|f| f.range);
         sheet.auto_filter = filter;
-        refilter(sheet, d1904);
+        refilter_one(sheet, d1904, FilterOf::Sheet, old);
     }
     fit_frame(presentation, slide);
     // SUBTOTAL and AGGREGATE leave hidden rows out: every formula again.
@@ -3481,13 +3483,69 @@ fn set_table_filter(presentation: &mut Presentation, slide: SlideId, index: usiz
     {
         let sheet = sheet_mut(presentation, slide)?;
         let table = sheet.tables.get_mut(index).ok_or(EditError::IndexOutOfRange)?;
+        let old = table.filter.as_ref().map(|f| f.range);
         table.filter = filter;
-        refilter(sheet, d1904);
+        refilter_one(sheet, d1904, FilterOf::Table(index), old);
     }
     fit_frame(presentation, slide);
     let all = crate::sheet_calc::BookView::new(presentation).formula_cells();
     recalculate_cells(presentation, &all)?;
     Ok(inverse)
+}
+
+/// One filter of a sheet: its own (the auto filter) or a table's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FilterOf {
+    Sheet,
+    Table(usize),
+}
+
+/// The filter `which` of `sheet` (`None`: it has none).
+fn filter_of(sheet: &Sheet, which: FilterOf) -> Option<&crate::sheet::AutoFilter> {
+    match which {
+        FilterOf::Sheet => sheet.auto_filter.as_ref(),
+        FilterOf::Table(i) => sheet.tables.get(i).and_then(|t| t.filter.as_ref()),
+    }
+}
+
+/// The rows `sheet` hides when the filter `which` is worked out again from the cells as they are now (Excel's 再適用, K0187 OK): the rows
+/// of its range are those it leaves out now; the rows the other filters hid stay as they were (another filter is not worked out again).
+/// `old`: the range the filter had before it changed, whose rows it may have hidden.
+pub fn refiltered_rows(sheet: &Sheet, date1904: bool, which: FilterOf, old: Option<CellRange>) -> std::collections::BTreeSet<u32> {
+    let now = filter_of(sheet, which);
+    let spans: Vec<CellRange> = old.into_iter().chain(now.map(|f| f.range)).collect();
+    let others: Vec<CellRange> = sheet
+        .auto_filter
+        .iter()
+        .filter(|_| which != FilterOf::Sheet)
+        .map(|f| f.range)
+        .chain(sheet.tables.iter().enumerate().filter(|(i, _)| which != FilterOf::Table(*i)).filter_map(|(_, t)| t.filter.as_ref().map(|f| f.range)))
+        .collect();
+    let in_rows = |ranges: &[CellRange], row: u32| ranges.iter().any(|r| r.first_row < row && row <= r.last_row);
+    let mut out: std::collections::BTreeSet<u32> = sheet.filtered_rows.iter().copied().filter(|&r| !in_rows(&spans, r) || in_rows(&others, r)).collect();
+    if let Some(f) = now {
+        out.extend(filtered_rows(sheet, f, date1904));
+    }
+    out
+}
+
+/// Work the filter `which` out again (`refiltered_rows`): the rows it no longer leaves out are shown with their height, the new ones hidden.
+pub fn refilter_one(sheet: &mut Sheet, date1904: bool, which: FilterOf, old: Option<CellRange>) {
+    let out = refiltered_rows(sheet, date1904, which, old);
+    let shown: Vec<u32> = sheet.filtered_rows.difference(&out).copied().collect();
+    for row in shown {
+        if sheet.rows.get(row as usize) == Some(&0) {
+            let size = sheet.hidden_rows.remove(&row).filter(|&s| s > 0).unwrap_or(if sheet.default_row > 0 { sheet.default_row } else { EMPTY_ROW });
+            sheet.rows[row as usize] = size;
+        }
+    }
+    for row in out.iter().copied() {
+        if !sheet.filtered_rows.contains(&row) && sheet.rows.get(row as usize).is_some_and(|&r| r > 0) {
+            sheet.hidden_rows.insert(row, sheet.rows[row as usize]);
+            sheet.rows[row as usize] = 0;
+        }
+    }
+    sheet.filtered_rows = out;
 }
 
 /// Hide the rows the sheet's filter and its tables' filters leave out,
@@ -6240,13 +6298,36 @@ pub fn sync_sheet_book_context(presentation: &mut Presentation) {
 /// Calculate the formula cells that have no value (a file written by a
 /// program that does not calculate has none cached), and what they feed.
 pub fn calculate_missing_values(presentation: &mut Presentation) -> Result<(), EditError> {
+    for chunk in missing_values_plan(presentation, usize::MAX) {
+        calculate_cells_only(presentation, &chunk)?;
+    }
+    Ok(())
+}
+
+/// The cells `calculate_missing_values` calculates, in the pieces it can be calculated in one after another (`calculate_cells_only`, each
+/// before the next): a cell comes after the cells it refers to, a cycle is not cut, and a piece holds about `size` cells.
+pub fn missing_values_plan(presentation: &mut Presentation, size: usize) -> Vec<Vec<CellId>> {
     sync_sheet_book_context(presentation);
     let view = crate::sheet_calc::BookView::new(presentation);
     let mut missing = view.formula_cells_without_value();
     let images: Vec<_> = view.image_formula_cells().into_iter().filter(|c| !missing.contains(c)).collect();
     missing.extend(images);
-    drop(view);
-    let res = recalculate_cells_deep(presentation, &missing, 0, true);
+    if missing.is_empty() {
+        return Vec::new();
+    }
+    let mut chunks: Vec<Vec<CellId>> = vec![Vec::new()];
+    for group in view.calculation_groups(&missing) {
+        if chunks.last().is_some_and(|c| c.len() >= size) {
+            chunks.push(Vec::new());
+        }
+        chunks.last_mut().expect("a piece").extend(group);
+    }
+    chunks
+}
+
+/// Calculate exactly `cells` (a piece of `missing_values_plan`).
+pub fn calculate_cells_only(presentation: &mut Presentation, cells: &[CellId]) -> Result<(), EditError> {
+    let res = recalculate_cells_deep(presentation, cells, 0, true);
     sync_sheet_book_context(presentation);
     res
 }

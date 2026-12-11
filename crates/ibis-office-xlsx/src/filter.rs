@@ -11,7 +11,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use crate::shell::chrome::{ActionButtonKind, ActionDefinition, Checkbox, Dropdown, DropdownItem, SidebarPanel, radio_button};
+use crate::shell::chrome::{ActionButtonKind, ActionDefinition, Dropdown, DropdownItem, SidebarPanel, checkbox_button, radio_button};
 use crate::shell::dialog::SubmitType;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme as _, v_flex};
@@ -19,7 +19,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_doc_model::sheet_command::SortBy;
-use ibis_doc_model::{AutoFilter, CellRange, CellValue, ColumnFilter, Command, Rgb, SheetCommand};
+use ibis_doc_model::{AutoFilter, CellRange, CellValue, ColumnFilter, Command, GestureMark, Rgb, SheetCommand, SlideId};
 
 use crate::shell::editor::BaseEditor;
 use crate::ext::*;
@@ -27,6 +27,26 @@ use crate::ext::*;
 /// The keys of the two filter dialogs in the shared dialog host (`shell/dialog.rs` closes and sizes them by key).
 pub(crate) const FILTER_CONDITION_DIALOG: &str = "autofilter_condition_dialog";
 pub(crate) const FILTER_TOP_DIALOG: &str = "autofilter_top_dialog";
+
+/// The settings key of the ▼ panel's リアルタイム更新 (K0187): `1` on (the default), `0` off; one for every workbook and window.
+pub(crate) const LIVE_UPDATE_KEY: &str = "xlsx.filter.live-update";
+const LIVE_UPDATE: crate::shell::chrome::LiveUpdate = crate::shell::chrome::LiveUpdate::new(LIVE_UPDATE_KEY);
+
+/// Whether the ▼ panel's リアルタイム更新 is on: anything but `0` is (none yet, or a value it cannot read).
+pub(crate) fn live_update_setting() -> bool {
+    LIVE_UPDATE.is_on()
+}
+
+/// How the ▼ panel closes (`finish_filter_panel`, the one way it does, K0187).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PanelClose {
+    /// OK, Enter: what the panel set becomes the sheet's (one undo step).
+    Ok,
+    /// キャンセル, Esc: the sheet as it was when the panel opened.
+    Cancel,
+    /// A click outside the panel: OK with リアルタイム更新 on, キャンセル with it off (K0187).
+    Outside,
+}
 
 /// What a column holds, for which filters its panel offers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -162,6 +182,20 @@ pub struct FilterPanel {
     pub(crate) fonts: Vec<Rgb>,
     pub(crate) icons: Vec<(String, u32)>,
     _search: Subscription,
+    /// リアルタイム更新 (K0187): what the panel sets shows on the sheet at once. The setting when it opened, or as clicked since.
+    pub(crate) live: bool,
+    /// The column's filter when the panel opened.
+    opened: Option<ColumnFilter>,
+    /// The condition an item of the panel set (a colour, a period, the average, a dialog's), used while `by_list` is false.
+    condition: Option<ColumnFilter>,
+    /// Whether the list (its ticks and the search) sets the column's condition, as OK has always taken it.
+    by_list: bool,
+    /// The condition the panel would give the column now: the last one it could be OK'ed with (nothing ticked leaves it, K0187 D6).
+    pub(crate) valid: Option<ColumnFilter>,
+    /// The sorts asked for since it opened, in order (made on OK, or shown at once with リアルタイム更新).
+    sorts: Vec<SortBy>,
+    /// What is shown on the sheet while it is open (リアルタイム更新): taken back by キャンセル, made one undo step by OK.
+    shown: Option<(GestureMark, SlideId, std::sync::Arc<ibis_doc_model::Sheet>)>,
 }
 
 impl FilterPanel {
@@ -222,6 +256,7 @@ impl BaseEditor {
         if self.protection_refuses(super::protection::Guarded::AutoFilter, cx) {
             return;
         }
+        self.finish_filter_panel(PanelClose::Cancel, cx);
         self.commit_cell_edit(cx);
         let Some((_, sheet)) = self.current_sheet() else { return };
         let slide = self.current_slide;
@@ -237,7 +272,6 @@ impl BaseEditor {
             if let Err(err) = self.document.execute(vec![Command::Sheet(SheetCommand::SetTableFilter { sheet: slide, index, filter })]) {
                 log::warn!("filter rejected: {err}");
             }
-            self.wb_mut().filter_panel = None;
             return cx.notify();
         }
         let filter = match sheet.auto_filter {
@@ -256,7 +290,6 @@ impl BaseEditor {
         if let Err(err) = self.document.execute(vec![Command::Sheet(SheetCommand::SetAutoFilter { sheet: slide, filter })]) {
             log::warn!("filter rejected: {err}");
         }
-        self.wb_mut().filter_panel = None;
         cx.notify();
     }
 
@@ -266,24 +299,50 @@ impl BaseEditor {
         if self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return;
         }
-        let slide = self.current_slide;
+        self.finish_filter_panel(PanelClose::Cancel, cx);
         let Some((_, sheet)) = self.current_sheet() else { return };
-        let command = if let Some(f) = sheet.auto_filter.clone() {
-            Some(SheetCommand::SetAutoFilter { sheet: slide, filter: Some(f) })
-        } else if let Some((idx, t)) = sheet.tables.iter().enumerate().find(|(_, t)| t.filter.is_some()) {
-            Some(SheetCommand::SetTableFilter { sheet: slide, index: idx, filter: t.filter.clone() })
+        let target = if sheet.auto_filter.is_some() {
+            Some(FilterTarget::Sheet)
         } else {
-            None
+            sheet.tables.iter().position(|t| t.filter.is_some()).map(FilterTarget::Table)
         };
-        if let Some(cmd) = command {
-            if let Err(err) = self.document.execute(vec![Command::Sheet(cmd)]) {
-                log::warn!("reapply filter rejected: {err}");
-            }
+        if let Some(target) = target {
+            self.reapply_filter(target);
             if let Some(s) = self.sheet_state_mut() {
                 s.list_popup = None;
-                s.filter_panel = None;
             }
             cx.notify();
+        }
+    }
+
+    /// Work `target`'s filter out again from the cells as they are now (データ > 再適用, and the ▼ panel's OK: K0187 A1): one edit. The one
+    /// place both go through.
+    fn reapply_filter(&mut self, target: FilterTarget) {
+        if let Some(f) = self.target_filter(target) {
+            self.run_filter_command(target, f);
+        }
+    }
+
+    /// Whether working `target`'s filter out again would show or hide a row (a cell changed since it was worked out).
+    fn filter_is_stale(&self, target: FilterTarget) -> bool {
+        let Some((_, sheet)) = self.current_sheet() else { return false };
+        let which = match target {
+            FilterTarget::Sheet => ibis_doc_model::sheet_command::FilterOf::Sheet,
+            FilterTarget::Table(i) => ibis_doc_model::sheet_command::FilterOf::Table(i),
+        };
+        let range = self.target_filter(target).map(|f| f.range);
+        ibis_doc_model::sheet_command::refiltered_rows(sheet, self.book_date1904(), which, range) != sheet.filtered_rows
+    }
+
+    /// `target`'s filter made `f` (and worked out again), one edit.
+    fn run_filter_command(&mut self, target: FilterTarget, f: AutoFilter) {
+        let slide = self.current_slide;
+        let command = match target {
+            FilterTarget::Sheet => SheetCommand::SetAutoFilter { sheet: slide, filter: Some(f) },
+            FilterTarget::Table(index) => SheetCommand::SetTableFilter { sheet: slide, index, filter: Some(f) },
+        };
+        if let Err(err) = self.document.execute(vec![Command::Sheet(command)]) {
+            log::warn!("filter rejected: {err}");
         }
     }
 
@@ -293,6 +352,7 @@ impl BaseEditor {
         if self.protection_refuses(super::protection::Guarded::AutoFilter, cx) {
             return;
         }
+        self.finish_filter_panel(PanelClose::Cancel, cx);
         self.commit_cell_edit(cx);
         let Some((_, sheet)) = self.current_sheet() else { return };
         let slide = self.current_slide;
@@ -317,7 +377,6 @@ impl BaseEditor {
             }
             if let Some(s) = self.sheet_state_mut() {
                 s.list_popup = None;
-                s.filter_panel = None;
             }
             cx.notify();
         }
@@ -340,24 +399,22 @@ impl BaseEditor {
     /// Filter column `column` of `target`'s filter by `filter` (`None`: all
     /// rows of it again).
     pub(crate) fn filter_column_in(&mut self, target: FilterTarget, column: u32, filter: Option<ColumnFilter>, cx: &mut Context<Self>) {
+        self.finish_filter_panel(PanelClose::Cancel, cx);
+        self.set_column_filter(target, column, filter);
+        if let Some(s) = self.sheet_state_mut() {
+            s.list_popup = None;
+        }
+        cx.notify();
+    }
+
+    /// Give column `column` of `target`'s filter `filter` (`None`: none), one undo step.
+    fn set_column_filter(&mut self, target: FilterTarget, column: u32, filter: Option<ColumnFilter>) {
         let Some(mut f) = self.target_filter(target) else { return };
         f.columns.retain(|(c, _)| *c != column);
         if let Some(x) = filter {
             f.columns.push((column, x));
         }
-        let slide = self.current_slide;
-        let command = match target {
-            FilterTarget::Sheet => SheetCommand::SetAutoFilter { sheet: slide, filter: Some(f) },
-            FilterTarget::Table(index) => SheetCommand::SetTableFilter { sheet: slide, index, filter: Some(f) },
-        };
-        if let Err(err) = self.document.execute(vec![Command::Sheet(command)]) {
-            log::warn!("filter rejected: {err}");
-        }
-        if let Some(s) = self.sheet_state_mut() {
-            s.list_popup = None;
-            s.filter_panel = None;
-        }
-        cx.notify();
+        self.run_filter_command(target, f);
     }
 
     fn book_date1904(&self) -> bool {
@@ -372,6 +429,8 @@ impl BaseEditor {
 
     /// The ▼ of `target`'s heading `column`: its panel.
     pub(crate) fn open_filter_menu_in(&mut self, target: FilterTarget, column: u32, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        // Another ▼'s panel open: it closes as a click outside it does (K0187 T36), before this one lists what is left.
+        self.finish_filter_panel(PanelClose::Outside, cx);
         self.commit_cell_edit(cx);
         let d1904 = self.book_date1904();
         let Some(f) = self.target_filter(target) else { return };
@@ -454,22 +513,183 @@ impl BaseEditor {
         }
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("_xlsx.search")));
         search.update(cx, |i, cx| i.focus(window, cx));
-        let subscription = cx.subscribe_in(&search, window, |this, _, event: &InputEvent, _window, cx| match event {
-            InputEvent::Change => cx.notify(),
-            InputEvent::PressEnter { .. } => this.filter_panel_ok(cx),
-            _ => {}
-        });
+        let subscription = Subscription::join(
+            cx.subscribe_in(&search, window, |this, _, event: &InputEvent, _, cx| {
+                if matches!(event, InputEvent::Change) {
+                    this.filter_panel_searched(cx);
+                }
+            }),
+            crate::shell::dialog::on_field_enter(&search, window, cx, |this, _, window, cx| this.finish_filter_panel_in(PanelClose::Ok, window, cx)),
+        );
         let s = self.wb_mut();
         s.list_popup = None;
-        s.filter_panel = Some(FilterPanel { target, column, position, heading, kind, search, values: Rc::new(values), ticked, section: None, fills, fonts, icons, _search: subscription });
+        let live = live_update_setting();
+        s.filter_panel = Some(FilterPanel { target, column, position, heading, kind, search, values: Rc::new(values), ticked, section: None, fills, fonts, icons, _search: subscription, live, opened: current.clone(), condition: current.clone(), by_list: false, valid: current, sorts: Vec::new(), shown: None });
+        // リアルタイム更新: the sheet is what OK would make it from the start, the filter worked out again from the cells as they are (K0187 A3, E1).
+        if live {
+            self.filter_panel_show();
+        }
         cx.notify();
     }
 
+    /// キャンセル of the ▼ panel.
     pub(crate) fn close_filter_panel(&mut self, cx: &mut Context<Self>) {
+        self.finish_filter_panel(PanelClose::Cancel, cx);
+    }
+
+    /// `finish_filter_panel` where the window is known: the keys go back to the sheet, not to a box or button of the panel that went with it
+    /// (an Undo after OK went nowhere, K0187 T45).
+    pub(crate) fn finish_filter_panel_in(&mut self, how: PanelClose, window: &mut Window, cx: &mut Context<Self>) {
+        let open = self.wb().filter_panel.is_some();
+        self.finish_filter_panel(how, cx);
+        if open {
+            self.focus_handle.focus(window, cx);
+        }
+    }
+
+    /// Close the ▼ panel `how` (K0187): every way it closes comes here. OK makes the panel's sorts and condition the sheet's, worked out
+    /// again now (a period, the average, what the cells hold now), as one undo step and none when nothing changed; キャンセル leaves the
+    /// sheet as it was when it opened (what リアルタイム更新 showed is taken back, not redoable).
+    pub(crate) fn finish_filter_panel(&mut self, how: PanelClose, cx: &mut Context<Self>) {
+        let Some(p) = self.sheet_state_mut().and_then(|s| s.filter_panel.take()) else { return };
+        if let Some((mark, _, _)) = p.shown {
+            self.document.rollback_gesture(mark);
+        }
+        let ok = match how {
+            PanelClose::Ok => true,
+            PanelClose::Cancel => false,
+            PanelClose::Outside => p.live,
+        };
+        if ok && let Some(mark) = self.run_filter_panel(p.target, p.column, &p.sorts, &p.valid, &p.opened) {
+            self.document.commit_gesture(mark);
+        }
         if let Some(s) = self.sheet_state_mut() {
-            s.filter_panel = None;
+            s.list_popup = None;
         }
         cx.notify();
+    }
+
+    /// Make the panel's sorts, then its condition (where it is not the one the column had), as edits of an open gesture; `None` when there
+    /// is nothing to make.
+    /// The filter is worked out again from the cells as they are now whatever the panel changed (K0187 A1: Excel's OK, as データ > 再適用);
+    /// nothing changed and no row would come or go: nothing is made (no undo step, A5).
+    fn run_filter_panel(&mut self, target: FilterTarget, column: u32, sorts: &[SortBy], valid: &Option<ColumnFilter>, opened: &Option<ColumnFilter>) -> Option<GestureMark> {
+        if sorts.is_empty() && valid == opened {
+            if !self.filter_is_stale(target) {
+                return None;
+            }
+            let mark = self.document.begin_gesture();
+            self.reapply_filter(target);
+            return Some(mark);
+        }
+        let range = self.target_filter(target)?.range;
+        let mark = self.document.begin_gesture();
+        let slide = self.current_slide;
+        for by in sorts {
+            if let Err(err) = self.document.execute(vec![Command::Sheet(SheetCommand::SortByKeys { sheet: slide, range, keys: vec![(column, by.clone())], header: true, match_case: false })]) {
+                log::warn!("sort rejected: {err}");
+            }
+        }
+        if valid != opened {
+            self.set_column_filter(target, column, valid.clone());
+        } else {
+            // Sorted only: the rows the sort moved are filtered as they are now (A2).
+            self.reapply_filter(target);
+        }
+        Some(mark)
+    }
+
+    /// The panel's condition or sorts changed: what OK would give is worked out (`valid`), the list ticks the values it keeps, and with
+    /// リアルタイム更新 the sheet shows it at once (`filter_panel_show`).
+    fn filter_panel_changed(&mut self, cx: &mut Context<Self>) {
+        let query = self.wb().filter_panel.as_ref().map(|p| p.search.read(cx).value().to_string()).unwrap_or_default();
+        let Some(p) = self.wb_mut().filter_panel.as_mut() else { return };
+        if p.by_list {
+            let keep: Vec<String> = p.shown(&query).into_iter().filter(|v| p.ticked.contains(v)).collect();
+            // Nothing ticked: OK cannot be pressed, and the condition stays the last one it could (D6).
+            if !keep.is_empty() {
+                p.valid = if query.trim().is_empty() && keep.len() == p.values.len() { None } else { Some(ColumnFilter::Values(keep)) };
+            }
+        } else {
+            p.valid = p.condition.clone();
+            let (target, column, condition) = (p.target, p.column, p.condition.clone());
+            let left = self.filter_panel_values_left(target, column, condition.as_ref());
+            if let Some(p) = self.wb_mut().filter_panel.as_mut() {
+                p.ticked = left;
+            }
+        }
+        if self.wb().filter_panel.as_ref().is_some_and(|p| p.live) {
+            self.filter_panel_show();
+        }
+        cx.notify();
+    }
+
+    /// The values of the rows `condition` leaves of those the column's other filters leave (the list ticks them when an item sets the condition).
+    fn filter_panel_values_left(&self, target: FilterTarget, column: u32, condition: Option<&ColumnFilter>) -> HashSet<String> {
+        let (Some(f), Some((_, sheet))) = (self.target_filter(target), self.current_sheet()) else { return HashSet::new() };
+        let mut columns: Vec<(u32, ColumnFilter)> = f.columns.iter().filter(|(c, _)| *c != column).cloned().collect();
+        columns.extend(condition.map(|x| (column, x.clone())));
+        let hidden = ibis_doc_model::sheet_command::filtered_rows(sheet, &AutoFilter { range: f.range, columns }, self.book_date1904());
+        let last = f.range.last_row.min(sheet.rows.len().saturating_sub(1) as u32);
+        ((f.range.first_row + 1)..=last).filter(|r| !hidden.contains(r)).map(|r| sheet.cell(r, column).map_or(String::new(), |c| c.text.clone())).collect()
+    }
+
+    /// リアルタイム更新: what the sheet showed for the panel is taken back and the panel's sorts and condition shown again, as an open gesture
+    /// that `finish_filter_panel` takes back or makes final (K0187 R0: the sheet is always what OK would make it).
+    fn filter_panel_show(&mut self) {
+        let Some(p) = self.wb_mut().filter_panel.as_mut() else { return };
+        let shown = p.shown.take();
+        let (target, column, sorts, valid, opened) = (p.target, p.column, p.sorts.clone(), p.valid.clone(), p.opened.clone());
+        let before = match shown {
+            Some((mark, slide, sheet)) => {
+                self.document.rollback_gesture(mark);
+                Some((slide, sheet))
+            }
+            None => self.current_sheet().map(|(_, sheet)| (self.current_slide, sheet.clone())),
+        };
+        let mark = self.run_filter_panel(target, column, &sorts, &valid, &opened);
+        if let (Some(mark), Some((slide, sheet)), Some(p)) = (mark, before, self.wb_mut().filter_panel.as_mut()) {
+            p.shown = Some((mark, slide, sheet));
+        }
+    }
+
+    /// The sheet as the ▼ panel found it, while リアルタイム更新 shows what the panel has not made final: a save writes it (K0187 D7).
+    pub(crate) fn filter_panel_unshown_sheet(&self) -> Option<(SlideId, std::sync::Arc<ibis_doc_model::Sheet>)> {
+        self.sheet_state()?.filter_panel.as_ref()?.shown.as_ref().map(|(_, slide, sheet)| (*slide, sheet.clone()))
+    }
+
+    /// The ▼ panel's リアルタイム更新 clicked: kept in the settings at once (a preference, not a condition: キャンセル keeps it, D4). Turned
+    /// on, what the panel has set shows at once; turned off, what it showed stays and what follows waits for OK (D3).
+    pub(crate) fn filter_panel_set_live(&mut self, on: bool, cx: &mut Context<Self>) {
+        LIVE_UPDATE.set(on);
+        let Some(p) = self.wb_mut().filter_panel.as_mut() else { return };
+        p.live = on;
+        if on {
+            self.filter_panel_show();
+        }
+        cx.notify();
+    }
+
+    /// Esc and Enter while the ▼ panel is open and its dialog is not: キャンセル and OK (K0187 R10, as Excel's popup).
+    pub(crate) fn filter_panel_key(&mut self, key: &Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(state) = self.sheet_state() else { return false };
+        if state.filter_panel.is_none() || state.panels.filter_dialog.is_some() || key.modifiers.modified() {
+            return false;
+        }
+        match key.key.as_str() {
+            "escape" => self.finish_filter_panel_in(PanelClose::Cancel, window, cx),
+            "enter" => self.finish_filter_panel_in(PanelClose::Ok, window, cx),
+            _ => return false,
+        }
+        true
+    }
+
+    /// The search box changed: the list (what it shows and ticks) sets the condition, as OK takes it.
+    fn filter_panel_searched(&mut self, cx: &mut Context<Self>) {
+        if let Some(p) = self.wb_mut().filter_panel.as_mut() {
+            p.by_list = true;
+        }
+        self.filter_panel_changed(cx);
     }
 
     /// Tick or untick a value of the list (`None`: (すべて選択), or
@@ -488,20 +708,13 @@ impl BaseEditor {
                 p.ticked.remove(&v);
             }
         }
-        cx.notify();
+        p.by_list = true;
+        self.filter_panel_changed(cx);
     }
 
-    /// OK: keep the ticked values (of those the search shows, while searching).
+    /// OK: the panel's sorts and condition (the ticked values of those the search shows, or what an item set) become the sheet's.
     pub fn filter_panel_ok(&mut self, cx: &mut Context<Self>) {
-        let Some(p) = self.wb().filter_panel.as_ref() else { return };
-        let query = p.search.read(cx).value().to_string();
-        let keep: Vec<String> = p.shown(&query).into_iter().filter(|v| p.ticked.contains(v)).collect();
-        if keep.is_empty() {
-            return;
-        }
-        let (target, column) = (p.target, p.column);
-        let filter = if query.trim().is_empty() && keep.len() == p.values.len() { None } else { Some(ColumnFilter::Values(keep)) };
-        self.filter_column_in(target, column, filter, cx);
+        self.finish_filter_panel(PanelClose::Ok, cx);
     }
 
     /// Open or close a part of the panel.
@@ -513,21 +726,19 @@ impl BaseEditor {
     }
 
     /// 昇順・降順・色で並べ替え: the filter's rows by the column.
+    /// The panel stays open (K0187 D1): the sort is made with OK, or at once with リアルタイム更新.
     pub(crate) fn filter_panel_sort(&mut self, by: SortBy, cx: &mut Context<Self>) {
-        let Some((target, column)) = self.wb().filter_panel.as_ref().map(|p| (p.target, p.column)) else { return };
-        let Some(range) = self.target_filter(target).map(|f| f.range) else { return };
-        let slide = self.current_slide;
-        if let Err(err) = self.document.execute(vec![Command::Sheet(SheetCommand::SortByKeys { sheet: slide, range, keys: vec![(column, by)], header: true, match_case: false })]) {
-            log::warn!("sort rejected: {err}");
-        }
-        self.close_filter_panel(cx);
+        let Some(p) = self.wb_mut().filter_panel.as_mut() else { return };
+        p.sorts.push(by);
+        self.filter_panel_changed(cx);
     }
 
-    /// The column's filter set straight from the panel (a period, the
-    /// average, a colour; `None`: clear).
+    /// The column's condition set from the panel (a period, the average, a colour, a dialog's; `None`: clear). The panel stays open (K0187 D1).
     pub(crate) fn filter_panel_apply(&mut self, filter: Option<ColumnFilter>, cx: &mut Context<Self>) {
-        let Some((target, column)) = self.wb().filter_panel.as_ref().map(|p| (p.target, p.column)) else { return };
-        self.filter_column_in(target, column, filter, cx);
+        let Some(p) = self.wb_mut().filter_panel.as_mut() else { return };
+        p.condition = filter;
+        p.by_list = false;
+        self.filter_panel_changed(cx);
     }
 
     /// Open オートフィルター オプション with the comparisons `ops` (both
@@ -569,10 +780,10 @@ impl BaseEditor {
         self.open_filter_dialog(FilterDialogPanel { target, column, heading, kind, dialog: FilterDialog::Top(TopDialog { top: true, percent: false, count, error: None }) }, cx);
     }
 
-    /// Show `dialog` in place of the ▼ panel (Excel closes the popup when its dialog opens; キャンセル does not bring it back).
+    /// Open `dialog` from the ▼ panel, its child (K0187 D2): the panel waits under it, its OK gives the panel the condition and its キャンセル
+    /// goes back to the panel as it was.
     fn open_filter_dialog(&mut self, dialog: FilterDialogPanel, cx: &mut Context<Self>) {
         let state = self.wb_mut();
-        state.filter_panel = None;
         state.list_popup = None;
         state.close_settings();
         state.panels.filter_dialog = Some(dialog);
@@ -581,7 +792,7 @@ impl BaseEditor {
     }
 
     /// The open dialog's OK.
-    pub(crate) fn filter_dialog_ok(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn filter_dialog_ok(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let d1904 = self.book_date1904();
         let Some(p) = self.sheet_state().and_then(|s| s.panels.filter_dialog.as_ref()) else { return };
         let kind = p.kind;
@@ -619,8 +830,12 @@ impl BaseEditor {
             Ok(filter) => {
                 let (target, column) = (p.target, p.column);
                 self.wb_mut().panels.filter_dialog = None;
-                self.sidebar_open = false;
-                self.filter_column_in(target, column, Some(filter), cx);
+                self.close_dialog(window, cx);
+                if self.wb().filter_panel.as_ref().is_some_and(|q| q.target == target && q.column == column) {
+                    self.filter_panel_apply(Some(filter), cx);
+                } else {
+                    self.filter_column_in(target, column, Some(filter), cx);
+                }
             }
             Err(message) => {
                 if let Some(p) = self.wb_mut().panels.filter_dialog.as_mut() {
@@ -650,7 +865,12 @@ impl BaseEditor {
 
     /// The open panel, drawn where its ▼ was clicked.
     pub(crate) fn render_filter_panel(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let p = self.sheet_state()?.filter_panel.as_ref()?;
+        let state = self.sheet_state()?;
+        // Its dialog open (ユーザー設定, トップテン): the panel waits under it, not drawn (K0187 D2).
+        if state.panels.filter_dialog.is_some() {
+            return None;
+        }
+        let p = state.filter_panel.as_ref()?;
         let theme = cx.theme().clone();
         let body = self.render_filter_menu(p, cx);
         let panel = v_flex()
@@ -665,7 +885,13 @@ impl BaseEditor {
             .shadow_lg()
             .text_size(px(12.))
             .occlude()
-            .on_mouse_down_out(cx.listener(|this, _, window, cx| {gpui_kit::component::popup_guard::note_outside_dismiss(window);this.close_filter_panel(cx)}))
+            .on_mouse_down_out(cx.listener(|this, e: &MouseDownEvent, window, cx| {
+                // A press on another ▼ closes this panel and goes on to open that one's; anywhere else it only closes the panel (popup_guard).
+                if !this.on_filter_arrow(e.position) {
+                    gpui_kit::component::popup_guard::note_outside_dismiss(window);
+                }
+                this.finish_filter_panel_in(PanelClose::Outside, window, cx)
+            }))
             .child(body);
         Some(deferred(anchored().position(p.position).snap_to_window_with_margin(px(8.)).child(panel)).with_priority(2).into_any_element())
     }
@@ -673,8 +899,9 @@ impl BaseEditor {
     /// One clickable line of the panel.
     pub(crate) fn panel_row(&self, id: impl Into<SharedString>, text: impl Into<SharedString>, enabled: bool, action: Action, cx: &mut Context<Self>) -> Stateful<Div> {
         let theme = cx.theme().clone();
-        div()
-            .id(ElementId::Name(id.into()))
+        let id: SharedString = id.into();
+        // Where it is drawn, for the scenarios that click it (K0187).
+        probed(div().id(ElementId::Name(id.clone())), ElementId::Name(id))
             .px_2()
             .py(px(2.))
             .rounded_sm()
@@ -731,22 +958,31 @@ impl BaseEditor {
                         let on = ticked.contains(&v);
                         (label(&v), Some(v), on)
                     };
-                    div().h(px(22.)).px_1().flex().items_center().child(crate::shell::chrome::checkbox_row("", [Checkbox::new(("filter-value", i)).label(text).checked(checked).on_click(move |on: &bool, _, cx| {
-                        let on = *on;
+                    let next = !checked;
+                    let row = div().id(ElementId::Name(format!("filter-value-{i}").into()));
+                    probed(row, ElementId::Name(format!("filter-value-{i}").into())).h(px(22.)).px_1().flex().items_center().child(crate::shell::chrome::checkbox_row("", [checkbox_button(("filter-value", i), text, checked, false, move |_, _, cx| {
                         let value = value.clone();
-                        editor.update(cx, |this, cx| this.filter_panel_tick(value.as_deref(), on, cx)).ok();
+                        editor.update(cx, |this, cx| this.filter_panel_tick(value.as_deref(), next, cx)).ok();
                     })]))
                 })
                 .collect()
         })
         .h_full();
         menu.child(div().h(px(1.)).my_1().bg(theme.border))
+            // ui-row-ok: the search box of the filter menu, over its list of values
             .child(crate::shell::chrome::text_field(&p.search).full_width())
-            .child(div().h(px(200.)).border_1().border_color(theme.border).rounded_sm().child(list))
+            .child(probed(div().id("filter-values-box"), "filter-values-box".into()).h(px(200.)).border_1().border_color(theme.border).rounded_sm().child(list))
+            // リアルタイム更新 (K0187): under the list, over OK.
+            .child({
+                let editor = cx.entity().downgrade();
+                LIVE_UPDATE.row("filter-live-update", p.live, move |on, _, cx| {
+                    editor.update(cx, |this, cx| this.filter_panel_set_live(on, cx)).ok();
+                })
+            })
             .child(
                 crate::shell::chrome::action_bar_host(crate::shell::chrome::action_bar()
-                    .action(crate::shell::chrome::ActionDefinition::new("filter-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").disabled(none_ticked).on_click(cx.listener(|this, _, _, cx| this.filter_panel_ok(cx))))
-                    .action(crate::shell::chrome::ActionDefinition::new("filter-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(crate::shell::i18n::text("_shell.cancel")).on_click(cx.listener(|this, _, _, cx| this.close_filter_panel(cx))))),
+                    .action(crate::shell::chrome::ActionDefinition::new("filter-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").disabled(none_ticked).on_click(cx.listener(|this, _, window, cx| this.finish_filter_panel_in(PanelClose::Ok, window, cx))))
+                    .action(crate::shell::chrome::ActionDefinition::new("filter-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(crate::shell::i18n::text("_shell.cancel")).on_click(cx.listener(|this, _, window, cx| this.finish_filter_panel_in(PanelClose::Cancel, window, cx))))),
             )
             .into_any_element()
     }
@@ -919,54 +1155,69 @@ impl BaseEditor {
     /// OK and キャンセル of both dialogs (キャンセル closes the shared dialog).
     fn filter_dialog_actions(&self, cx: &mut Context<Self>) -> crate::shell::chrome::ActionBar {
         crate::shell::chrome::action_bar()
-            .action(ActionDefinition::new("filter-dialog-ok", crate::shell::i18n::text("shell.action.ok"), ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.filter_dialog_ok(cx))))
+            .action(ActionDefinition::new("filter-dialog-ok", crate::shell::i18n::text("shell.action.ok"), ActionButtonKind::Primary).on_click(cx.listener(|this, _, window, cx| this.filter_dialog_ok(window, cx))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx))
+    }
+
+    /// Where the ▼ buttons of the filter's headings are, in the window (from where the headers were painted): (its filter, its column, its box, filtered).
+    pub(crate) fn filter_arrows(&self) -> Vec<(FilterTarget, u32, Bounds<Pixels>, bool)> {
+        let Some((_, sheet)) = self.current_sheet() else { return Vec::new() };
+        let Some(g) = self.sheet_state().map(|s| s.header_geometry.borrow().clone()) else { return Vec::new() };
+        let mut filters: Vec<(FilterTarget, AutoFilter)> = sheet.auto_filter.clone().map(|f| (FilterTarget::Sheet, f)).into_iter().collect();
+        filters.extend(sheet.tables.iter().enumerate().filter_map(|(i, t)| t.filter.clone().filter(|_| t.header_rows > 0).map(|f| (FilterTarget::Table(i), f))));
+        let mut out = Vec::new();
+        for (target, f) in filters {
+            let Some(&(_, top, bottom)) = g.rows.iter().find(|r| r.0 == f.range.first_row) else { continue };
+            let side = (bottom - top).clamp(12.0, 18.0);
+            for &(column, left, right) in g.columns.iter().filter(|(c, _, _)| (f.range.first_column..=f.range.last_column).contains(c)) {
+                // At the end of the cell: the left one in a right to left sheet (Excel 365, measured 2026-12-02).
+                let button_left = if g.flipped { left + 2.0 } else { right - side - 2.0 };
+                let filtered = f.columns.iter().any(|(c, _)| *c == column);
+                out.push((target, column, Bounds::new(point(px(button_left), px(bottom - side - 2.0)), size(px(side), px(side))), filtered));
+            }
+        }
+        out
+    }
+
+    /// Whether `position` (in the window) is on a ▼ of the filter's headings: a press there that closes the panel goes on to open that ▼'s (K0187 T35, T36).
+    fn on_filter_arrow(&self, position: Point<Pixels>) -> bool {
+        self.filter_arrows().iter().any(|(_, _, b, _)| b.contains(&position))
     }
 
     /// The ▼ buttons of the filter's headings, laid over the headers' area
     /// (window positions from where the headers were painted).
     pub(crate) fn filter_buttons(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let Some((_, sheet)) = self.current_sheet() else { return Vec::new() };
-        let Some(g) = self.sheet_state().map(|s| s.header_geometry.borrow().clone()) else { return Vec::new() };
-        let mut filters: Vec<(FilterTarget, AutoFilter)> = sheet.auto_filter.clone().map(|f| (FilterTarget::Sheet, f)).into_iter().collect();
-        filters.extend(sheet.tables.iter().enumerate().filter_map(|(i, t)| t.filter.clone().filter(|_| t.header_rows > 0).map(|f| (FilterTarget::Table(i), f))));
-        let (ox, oy) = g.origin;
+        let Some((ox, oy)) = self.sheet_state().map(|s| s.header_geometry.borrow().origin) else { return Vec::new() };
         let mut out = Vec::new();
-        for (target, f) in filters {
-            let Some(&(_, top, bottom)) = g.rows.iter().find(|r| r.0 == f.range.first_row) else { continue };
-            let side = (bottom - top).clamp(12.0, 18.0);
+        for (target, column, b, filtered) in self.filter_arrows() {
             let key = match target {
                 FilterTarget::Sheet => 0,
                 FilterTarget::Table(i) => i + 1,
             };
-            for &(column, left, right) in g.columns.iter().filter(|(c, _, _)| (f.range.first_column..=f.range.last_column).contains(c)) {
-                // At the end of the cell: the left one in a right to left sheet (Excel 365, measured 2026-12-02).
-                let button_left = if g.flipped { left - ox + 2.0 } else { right - ox - side - 2.0 };
-                let filtered = f.columns.iter().any(|(c, _)| *c == column);
-                out.push(
-                    div()
-                        .id(SharedString::from(format!("filter-button-{key}-{column}")))
-                        .absolute()
-                        .left(px(button_left))
-                        .top(px(bottom - oy - side - 2.0))
-                        .size(px(side))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .bg(rgb(0xFFFFFF))
-                        .border_1()
-                        .border_color(rgb(0xA6A6A6))
-                        .text_size(px(side * 0.55))
-                        .text_color(if filtered { rgb(0x217346) } else { rgb(0x404040) })
-                        .cursor_pointer()
-                        .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
-                            cx.stop_propagation();
-                            this.open_filter_menu_in(target, column, e.position, window, cx);
-                        }))
-                        .child(if filtered { "▼●" } else { "▼" })
-                        .into_any_element(),
-                );
-            }
+            let side = f32::from(b.size.width);
+            out.push(
+                div()
+                    .id(SharedString::from(format!("filter-button-{key}-{column}")))
+                    .absolute()
+                    .left(px(f32::from(b.origin.x) - ox))
+                    .top(px(f32::from(b.origin.y) - oy))
+                    .size(px(side))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(rgb(0xFFFFFF))
+                    .border_1()
+                    .border_color(rgb(0xA6A6A6))
+                    .text_size(px(side * 0.55))
+                    .text_color(if filtered { rgb(0x217346) } else { rgb(0x404040) })
+                    .cursor_pointer()
+                    .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
+                        cx.stop_propagation();
+                        this.open_filter_menu_in(target, column, e.position, window, cx);
+                    }))
+                    .child(if filtered { "▼●" } else { "▼" })
+                    .into_any_element(),
+            );
         }
         out
     }
@@ -1032,5 +1283,16 @@ mod tests {
         assert_eq!(decode_condition("equal", "駅*", ColumnKind::Text, false), (6, "駅".into()));
         assert!(encode_condition(13, "あした", ColumnKind::Date, false).is_none());
         assert!(encode_condition(2, "", ColumnKind::Number, false).is_none());
+    }
+}
+
+/// The scenarios' probe sees `control` as `id`; nothing in a build without the probe (the app, the browser's).
+fn probed(control: Stateful<Div>, id: ElementId) -> Stateful<Div> {
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    return crate::shell::scenario::button_probe::observe_control(control, id);
+    #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
+    {
+        let _ = id;
+        control
     }
 }

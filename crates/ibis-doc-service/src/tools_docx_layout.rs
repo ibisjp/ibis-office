@@ -149,6 +149,7 @@ pub(crate) fn workbook_of(rows: &[Vec<Value>], scatter: bool, series_in: Option<
         .or_else(|| ibis_formats::refs_for_range(&book, &quoted, range, !by_columns))
         .filter(|r| !r.is_empty())
         .ok_or_else(|| ToolError::invalid("data has no numbers to chart: the first row names the series, the first column the categories, the rest are numbers"))?;
+    // save-bytes-ok: a workbook embedded in the document (no file of a name).
     let workbook = opened.source.save(&book, SaveOptions::default()).map_err(|e| ToolError::new("edit_rejected", e.to_string()))?;
     let chart = ibis_formats::chart_from_data(sample, &book, &refs);
     Ok((chart, ChartData { workbook, series: refs }))

@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "playwright-core": "1.65.1",
+    "puppeteer-core": "25.18.1",
     "typescript": "7.0.2"
   }
 }

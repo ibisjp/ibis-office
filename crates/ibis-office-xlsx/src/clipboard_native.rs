@@ -188,6 +188,7 @@ pub(crate) fn write(clip: &Clip, merges: &[CellRange]) -> Option<Vec<u8>> {
     }
     let mut document = Document::new(opened.presentation.clone());
     document.execute(commands).ok()?;
+    // save-bytes-ok: the workbook put on the clipboard (no file of a name).
     let xlsx = opened.source.save(document.presentation(), ibis_formats::SaveOptions::default()).ok()?;
     Some(embed_source(&xlsx))
 }

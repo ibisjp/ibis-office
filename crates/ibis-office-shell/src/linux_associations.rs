@@ -24,6 +24,11 @@ pub const THUMBNAILER_NAME: &str = "ibisoffice.thumbnailer";
 
 /// The types of an extension (the first is the one the shared MIME database gives; the others are what other tools and Office call it), for the extensions the page lists.
 pub fn mime_types(ext: &str) -> &'static [&'static str] {
+    // K0185: the openable extensions' types come from the one list (`ibis_formats::document_types`); the rest (rtf, txt) are below.
+    let listed = ibis_formats::document_types::linux_mimes(ext);
+    if !listed.is_empty() {
+        return listed;
+    }
     match ext {
         "docx" => &["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
         "docm" => &["application/vnd.ms-word.document.macroEnabled.12"],

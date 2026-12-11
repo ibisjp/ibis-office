@@ -23,7 +23,7 @@ QUICK=
 # The distribution keeps the release defaults (no incremental, default LTO); Cargo.toml's release profile is for development.
 source scripts/dist-profile.sh
 # --quick builds the everyday target/release, with the development profile (Cargo.toml) and the planned menu lines shown.
-[[ -z $QUICK ]] || unset CARGO_PROFILE_RELEASE_INCREMENTAL CARGO_PROFILE_RELEASE_LTO IBIS_OFFICE_DIST
+[[ -z $QUICK ]] || unset CARGO_PROFILE_RELEASE_INCREMENTAL CARGO_PROFILE_RELEASE_LTO CARGO_PROFILE_RELEASE_STRIP IBIS_OFFICE_DIST
 
 PROFILE=debug
 FLAGS=()
@@ -33,12 +33,31 @@ if [[ "${1:-}" == "--release" || -n $QUICK ]]; then PROFILE=release; FLAGS=(--re
 # into the executable (Rust keeps source paths for panics and the like): they
 # are rewritten to short relative ones, in a target directory of its own so
 # that the everyday builds (target/debug, target/release) are not rebuilt by the flags.
-REMAP="--remap-path-prefix=$HOME/.cargo/registry/src=crates.io --remap-path-prefix=$HOME/.cargo/git/checkouts=git --remap-path-prefix=$HOME/.rustup=rustup --remap-path-prefix=$(pwd)=."
+# CARGO_HOME and RUSTUP_HOME may be elsewhere than under $HOME (a build with another HOME, a CI machine): the prefixes come from them (GitHub #357, the debug symbols of a release).
+# The last remap that matches wins: the repository's own prefix comes first, so that a CARGO_HOME inside the repository (a test build with its own CARGO_HOME) is still named crates.io, not ./<where it is>.
+# One table of path-prefix pairs feeds both rustc (--remap-path-prefix) and C/C++/Objective-C/ASM via cc / clang (-ffile-prefix-map):
+# both rustc and Apple clang apply the last matching mapping, so the repository prefix comes first and CARGO_HOME/RUSTUP_HOME follow
+# (a CARGO_HOME inside the repository still maps to crates.io, not ./...).
+REMAP_PAIRS=(
+  "$(pwd)=."
+  "${CARGO_HOME:-$HOME/.cargo}/registry/src=crates.io"
+  "${CARGO_HOME:-$HOME/.cargo}/git/checkouts=git"
+  "${RUSTUP_HOME:-$HOME/.rustup}=rustup"
+)
+REMAP=""
+C_REMAP=""
+for pair in "${REMAP_PAIRS[@]}"; do
+  REMAP+="${REMAP:+ }--remap-path-prefix=$pair"
+  C_REMAP+="${C_REMAP:+ }-ffile-prefix-map=$pair"
+done
 if [[ -n $QUICK ]]; then
   cargo build --release --locked -p ibis-office-app -p ibis-office-updater
   BIN_DIR=target/release
 elif [[ "$PROFILE" == release ]]; then
-  RUSTFLAGS="$REMAP" CARGO_TARGET_DIR=target/dist cargo build --release --locked -p ibis-office-app -p ibis-office-updater
+  # The symbol table is dropped from what is distributed (dist-profile.sh, GitHub #357); the line tables and the function names go to a .dSYM beside the executable
+  # (rustc runs dsymutil: split-debuginfo=packed), which is kept in work/dsym/<version>/ below for reading a crash log. The machine code does not change.
+  # C/C++/ASM crates built via `cc` (e.g. ring) also receive C_REMAP via CFLAGS/CXXFLAGS/ASMFLAGS so their DWARF entries in the .dSYM carry no machine paths.
+  RUSTFLAGS="$REMAP" CFLAGS="$C_REMAP" CXXFLAGS="$C_REMAP" ASMFLAGS="$C_REMAP" CARGO_TARGET_DIR=target/dist CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO=packed cargo build --release --locked -p ibis-office-app -p ibis-office-updater
   BIN_DIR=target/dist/release
 else
   cargo build --locked -p ibis-office-app -p ibis-office-updater
@@ -49,6 +68,17 @@ fi
 # version, per line).
 VERSION=$(awk -F'\t' '$1 == "macOS" { sub(/\r$/, "", $2); print $2 }' crates/build-version.txt)
 [[ -n $VERSION ]] || { echo "build-version.txt has no macOS line" >&2; exit 1; }
+
+# GitHub #357: keep the .dSYM of the distribution's executables (outside the repository's tracked files and outside the .app).
+if [[ "$PROFILE" == release && -z $QUICK ]]; then
+  DSYM_DIR="work/dsym/$VERSION"
+  mkdir -p "$DSYM_DIR"
+  for d in "$BIN_DIR"/ibisOffice.dSYM "$BIN_DIR"/ibisOfficeUpdater.dSYM; do
+    # cp -RL: cargo's file in target/dist/release is a link into deps/, which would be dangling once target/dist is cleaned. Relocations/*.yml (dsymutil's record of the
+    # binary it read, with its absolute path) is not needed to read a crash log, and it holds the path of this machine: it is not kept.
+    if [[ -d $d ]]; then rm -rf "$DSYM_DIR/$(basename "$d")"; cp -RL "$d" "$DSYM_DIR/"; rm -rf "$DSYM_DIR/$(basename "$d")/Contents/Resources/Relocations"; else echo "warning: $d was not made (no .dSYM kept for it)" >&2; fi
+  done
+fi
 
 APP=target/$PROFILE/ibisOffice.app
 rm -rf "$APP"
@@ -103,190 +133,28 @@ cat > "$APP/Contents/Info.plist" <<EOF
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>ファイル &gt; 印刷… で、プレビューの印刷のダイアログを開くために使います。 / Used to open Preview's print dialog for File &gt; Print.</string>
-	<key>CFBundleDocumentTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeName</key><string>OFD document</string>
-			<key>CFBundleTypeRole</key><string>Viewer</string>
-			<key>LSHandlerRank</key><string>Alternate</string>
-			<key>CFBundleTypeExtensions</key><array><string>ofd</string></array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key><string>XPS document</string>
-			<key>CFBundleTypeRole</key><string>Viewer</string>
-			<key>LSHandlerRank</key><string>Alternate</string>
-			<key>CFBundleTypeExtensions</key><array><string>xps</string><string>oxps</string></array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key><string>DocuWorks document</string>
-			<key>CFBundleTypeRole</key><string>Viewer</string>
-			<key>LSHandlerRank</key><string>Alternate</string>
-			<key>CFBundleTypeExtensions</key><array><string>xdw</string></array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>Document (Word, OpenDocument text)</string>
-			<key>CFBundleTypeIconFile</key>
-			<string>DocIcon</string>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>LSHandlerRank</key>
-			<string>Alternate</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>org.openxmlformats.wordprocessingml.document</string>
-				<string>com.microsoft.word.doc</string>
-				<string>com.microsoft.word.dot</string>
-				<string>org.oasis-open.opendocument.text</string>
-				<string>org.oasis-open.opendocument.text-template</string>
-			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>docx</string>
-				<string>docm</string>
-				<string>doc</string>
-				<string>dot</string>
-				<string>odt</string>
-				<string>ott</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>Spreadsheet (Excel, OpenDocument spreadsheet)</string>
-			<key>CFBundleTypeIconFile</key>
-			<string>SheetIcon</string>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>LSHandlerRank</key>
-			<string>Alternate</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>org.openxmlformats.spreadsheetml.sheet</string>
-				<string>com.microsoft.excel.xls</string>
-				<string>com.microsoft.excel.xlt</string>
-				<string>org.oasis-open.opendocument.spreadsheet</string>
-				<string>org.oasis-open.opendocument.spreadsheet-template</string>
-			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>xlsx</string>
-				<string>xlsm</string>
-				<string>xls</string>
-				<string>xlt</string>
-				<string>ods</string>
-				<string>ots</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>CSV / TSV text table</string>
-			<key>CFBundleTypeIconFile</key>
-			<string>SheetIcon</string>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>LSHandlerRank</key>
-			<string>Alternate</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>public.comma-separated-values-text</string>
-				<string>public.tab-separated-values-text</string>
-			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>csv</string>
-				<string>tsv</string>
-				<string>tab</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>Presentation (PowerPoint, OpenDocument presentation)</string>
-			<key>CFBundleTypeIconFile</key>
-			<string>SlideIcon</string>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>LSHandlerRank</key>
-			<string>Alternate</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>org.openxmlformats.presentationml.presentation</string>
-				<string>com.microsoft.powerpoint.ppt</string>
-				<string>com.microsoft.powerpoint.pps</string>
-				<string>com.microsoft.powerpoint.pot</string>
-				<string>org.oasis-open.opendocument.presentation</string>
-				<string>org.oasis-open.opendocument.presentation-template</string>
-			</array>
-			<key>CFBundleTypeExtensions</key>
-			<array>
-				<string>pptx</string>
-				<string>pptm</string>
-				<string>ppt</string>
-				<string>pps</string>
-				<string>pot</string>
-				<string>odp</string>
-				<string>otp</string>
-			</array>
-		</dict>
-	</array>
-	<key>UTExportedTypeDeclarations</key>
-	<array>
-		<dict>
-			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.xps</string>
-			<key>UTTypeDescription</key><string>XPS document</string>
-			<key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key><array><string>xps</string></array>
-				<key>public.mime-type</key>
-				<array><string>application/vnd.ms-xpsdocument</string></array>
-			</dict>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.oxps</string>
-			<key>UTTypeDescription</key><string>OpenXPS document</string>
-			<key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key><array><string>oxps</string></array>
-				<key>public.mime-type</key>
-				<array><string>application/oxps</string></array>
-			</dict>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.xdw</string>
-			<key>UTTypeDescription</key><string>DocuWorks document</string>
-			<key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key><array><string>xdw</string></array>
-				<key>public.mime-type</key>
-				<array><string>application/vnd.fujixerox.docuworks</string></array>
-			</dict>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.xbd</string>
-			<key>UTTypeDescription</key><string>DocuWorks binder</string>
-			<key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key><array><string>xbd</string></array>
-				<key>public.mime-type</key>
-				<array><string>application/vnd.fujixerox.docuworks.binder</string></array>
-			</dict>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.tab</string>
-			<key>UTTypeDescription</key><string>Tab-separated text</string>
-			<key>UTTypeConformsTo</key><array><string>public.tab-separated-values-text</string></array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key><array><string>tab</string></array>
-			</dict>
-		</dict>
-	</array>
-</dict>
-</plist>
 EOF
+# The document types (CFBundleDocumentTypes: Finder's Open With and the Dock) and the types the app owns come from the one list of what the app opens
+# (ibis_formats::Kind::OPENABLE_EXTENSIONS, crates/ibis-formats/src/document_types.rs), not from a list typed here: a new openable extension is declared by being in the list.
+# (Run with the environment of the build above, so that it reuses what that build made: the distribution's own target directory and flags, the everyday build's plain one.)
+if [[ -n $QUICK ]]; then
+  cargo run --release --locked -q -p ibis-formats --bin ibis-document-types -- macos >> "$APP/Contents/Info.plist"
+elif [[ "$PROFILE" == release ]]; then
+  RUSTFLAGS="$REMAP" CFLAGS="$C_REMAP" CXXFLAGS="$C_REMAP" ASMFLAGS="$C_REMAP" CARGO_TARGET_DIR=target/dist CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO=packed cargo run --release --locked -q -p ibis-formats --bin ibis-document-types -- macos >> "$APP/Contents/Info.plist"
+else
+  cargo run --locked -q -p ibis-formats --bin ibis-document-types -- macos >> "$APP/Contents/Info.plist"
+fi
+printf '</dict>\n</plist>\n' >> "$APP/Contents/Info.plist"
+
+# K0176: the Quick Look preview and thumbnail extensions (Contents/PlugIns, ids jp.ne.ibis.office.quicklook and jp.ne.ibis.office.quicklook.thumbnail, the app's version): the one script that puts them in is
+# also the test copy's (scripts/build-macos-quicklook.sh). The distribution's library is built like its executable (its own target directory, the paths of this machine remapped).
+if [[ "$PROFILE" == release ]]; then
+  if [[ -n $QUICK ]]; then
+    scripts/macos-quicklook-appex.sh "$APP" jp.ne.ibis.office
+  else
+    RUSTFLAGS="$REMAP" CFLAGS="$C_REMAP" CXXFLAGS="$C_REMAP" ASMFLAGS="$C_REMAP" CARGO_TARGET_DIR=target/dist scripts/macos-quicklook-appex.sh "$APP" jp.ne.ibis.office
+  fi
+fi
 
 # Ad-hoc signature so Apple Silicon runs the copied executables (the updater is
 # signed on its own first, then the app seals it).
@@ -296,6 +164,10 @@ codesign --force --sign - "$APP"
 # Tell Finder and the Dock the app changed, so they show the current icon
 # instead of a cached (or blank) one after a rebuild in the same place.
 touch "$APP"
+# GitHub #357: what is distributed (the .app and the .dSYMs kept for the release) has none of this machine's paths or names in it: the build fails if it has.
+if [[ "$PROFILE" == release && -z $QUICK ]]; then
+  scripts/check-symbol-paths.sh "$APP" "$DSYM_DIR"/ibisOffice.dSYM "$DSYM_DIR"/ibisOfficeUpdater.dSYM
+fi
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP" || true
 
 echo "Built $APP. Open it from Finder or with: open $APP"

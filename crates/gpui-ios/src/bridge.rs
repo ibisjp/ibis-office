@@ -20,8 +20,13 @@ unsafe extern "C" {
     fn ibis_ios_free_c_string(ptr: *mut c_char);
     fn ibis_ios_set_clipboard_text(text: *const c_char);
     fn ibis_ios_pick_file_for_open(request_id: i64);
+    fn ibis_ios_pick_photo_for_open(request_id: i64);
+    fn ibis_ios_pick_image_file_for_open(request_id: i64);
     fn ibis_ios_pick_path_for_save(request_id: i64, suggested_name: *const c_char);
     fn ibis_ios_sync_saved_file(path: *const c_char) -> bool;
+    fn ibis_ios_has_original(path: *const c_char) -> bool;
+    fn ibis_ios_refresh_from_original(path: *const c_char) -> i32;
+    fn ibis_ios_release_working_copy(path: *const c_char);
 }
 
 #[derive(Debug)]
@@ -158,6 +163,24 @@ pub fn pick_file_for_open() -> oneshot::Receiver<anyhow::Result<Option<Vec<PathB
     rx
 }
 
+/// K0163: the system photo picker. The answer comes through `ibis_ios_on_file_picked`, like the file pick.
+pub fn pick_photo_for_open() -> oneshot::Receiver<anyhow::Result<Option<Vec<PathBuf>>>> {
+    let (tx, rx) = oneshot::channel();
+    let req_id = state().next_request_id.fetch_add(1, Ordering::Relaxed);
+    state().open_waiters.lock().insert(req_id, tx);
+    unsafe { ibis_ios_pick_photo_for_open(req_id) };
+    rx
+}
+
+/// K0163: the file picker limited to pictures (HEIC / HEIF come back as JPEG).
+pub fn pick_image_file_for_open() -> oneshot::Receiver<anyhow::Result<Option<Vec<PathBuf>>>> {
+    let (tx, rx) = oneshot::channel();
+    let req_id = state().next_request_id.fetch_add(1, Ordering::Relaxed);
+    state().open_waiters.lock().insert(req_id, tx);
+    unsafe { ibis_ios_pick_image_file_for_open(req_id) };
+    rx
+}
+
 pub fn pick_path_for_save(
     suggested_name: Option<&str>,
 ) -> oneshot::Receiver<anyhow::Result<Option<PathBuf>>> {
@@ -179,6 +202,29 @@ pub fn sync_saved_file(path: &std::path::Path) -> bool {
         return false;
     };
     unsafe { ibis_ios_sync_saved_file(c.as_ptr()) }
+}
+
+/// K0170: whether an original (a bookmark) is known for the working copy at `path`.
+pub fn has_original(path: &std::path::Path) -> bool {
+    let Some(c) = path.to_str().and_then(|p| CString::new(p).ok()) else { return false };
+    unsafe { ibis_ios_has_original(c.as_ptr()) }
+}
+
+/// K0170: make the working copy again from the original. `Ok(false)`: no original for this path; `Ok(true)`: made; `Err(())`: the original cannot be read (the old copy is gone).
+pub fn refresh_from_original(path: &std::path::Path) -> Result<bool, ()> {
+    let Some(c) = path.to_str().and_then(|p| CString::new(p).ok()) else { return Ok(false) };
+    match unsafe { ibis_ios_refresh_from_original(c.as_ptr()) } {
+        0 => Ok(true),
+        1 => Ok(false),
+        _ => Err(()),
+    }
+}
+
+/// K0170: the document is closed: delete the working copy.
+pub fn release_working_copy(path: &std::path::Path) {
+    if let Some(c) = path.to_str().and_then(|p| CString::new(p).ok()) {
+        unsafe { ibis_ios_release_working_copy(c.as_ptr()) }
+    }
 }
 
 pub fn drain_ime_events() -> Vec<ImeBridgeEvent> {

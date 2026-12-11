@@ -83,7 +83,7 @@ impl BaseEditor {
     }
 
     /// Apply the settings selected in the Paste Special dialog and close the panel.
-    pub(crate) fn apply_paste_special_dialog(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_paste_special_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(d) = self.sheet_state().and_then(|s| s.panels.paste_special_dialog.as_ref()) else { return };
         let options = PasteSpecialOptions {
             paste_type: d.paste_type,
@@ -94,6 +94,7 @@ impl BaseEditor {
         if let Some(state) = self.sheet_state_mut() {
             state.panels.paste_special_dialog = None;
         }
+        self.close_dialog(window, cx);
         self.apply_paste_special_options(options, cx);
     }
 
@@ -237,14 +238,15 @@ impl BaseEditor {
         let panel_terminal_actions = crate::shell::chrome::action_bar()
                 .action(mark_action("ok".into(), crate::shell::chrome::ActionDefinition::new("paste-special-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                         .label(crate::shell::i18n::text("query.ok"))
-                        .on_click(cx.listener(|this, _, _, cx| this.apply_paste_special_dialog(cx)))))
+                        .on_click(cx.listener(|this, _, window, cx| this.apply_paste_special_dialog(window, cx)))))
                 .action(crate::shell::chrome::dialog_cancel_definition(cx))
                 .action(mark_action("paste-link".into(), crate::shell::chrome::ActionDefinition::new("paste-special-link", "", crate::shell::chrome::ActionButtonKind::Normal)
                         .label(crate::shell::i18n::text("_xlsx.paste-link"))
-                        .on_click(cx.listener(|this, _, _, cx| {
+                        .on_click(cx.listener(|this, _, window, cx| {
                             if let Some(state) = this.sheet_state_mut() {
                                 state.panels.paste_special_dialog = None;
                             }
+                            this.close_dialog(window, cx);
                             this.paste_link_special(cx);
                         }))));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("xlsx.paste-special"), body.into_any_element(), panel_terminal_actions))

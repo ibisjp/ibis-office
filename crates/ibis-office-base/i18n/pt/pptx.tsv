@@ -228,6 +228,7 @@ pptx.normal-view	Modo Normal
 pptx.grid-view	Classificador de Slides
 pptx.reading-view	Modo de Leitura
 pptx.reading.slide-count	Slide {current} de {total}
+pptx.thumbnails-pane	Miniaturas
 pptx.notes	Mostrar Anotações do Apresentador
 pptx.new-slide	Novo Slide
 pptx.duplicate-slide	Duplicar Slide
@@ -862,7 +863,8 @@ fill.path.rect	Azul para Branco no Centro, Retângulo
 fill.path.shape	Azul para Branco no Centro, Forma
 pptx.chrome.clear-all-formatting	Limpar Toda a Formatação (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} s
-pptx.chrome.count-shapes-selected	{count} formas selecionadas
+pptx.chrome.count-shapes-selected#one	{count} forma selecionada
+pptx.chrome.count-shapes-selected#other	{count} formas selecionadas
 pptx.chrome.pattern-preset	Padrão ({preset})
 pptx.chrome.slide-index	Slide {index}
 pptx.grid-view.slide-n	Slide {n}
@@ -1012,14 +1014,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	As formas são dimensionadas para cab
 pptx.theme-colors	Cores e Fontes do Tema…
 pptx.theme.palette	Paleta de Cores do Tema
 pptx.theme.palette-selected	Aplicar Cores do Tema aos Slides Selecionados
-pptx.theme.palette.office	Office (Padrão)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspecto
-pptx.theme.palette.apex	Ápice
-pptx.theme.palette.slate	Ardósia
-pptx.theme.palette.median	Mediana
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Azul II
 pptx.theme.save-theme	Salvar Tema Atual...
 pptx.theme.effects	Efeitos do Tema
 pptx.theme.effects.office	Office (Padrão)
@@ -1144,7 +1138,8 @@ pptx.replace-fonts	Substituir Fontes…
 pptx.replace-fonts.with	Com
 pptx.replace-fonts.replace	Substituir por
 pptx.replace-fonts.fonts-used-presentation	Fontes usadas na apresentação
-pptx.replace-fonts.replaced-fonts-n-location-s	Fontes substituídas em {n} local(is)
+pptx.replace-fonts.replaced-fonts-n-location-s#one	Fontes substituídas em {n} local
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Fontes substituídas em {n} locais
 pptx.replace-fonts.font-replace-was-not-found	A fonte a substituir não foi encontrada
 pptx.table-style-options	Opções de Estilo de Tabela
 pptx.table-style	Estilo de Tabela
@@ -1246,7 +1241,8 @@ pptx.misc.clear-all-ink-slide	Limpar Toda a Tinta do Slide
 pptx.slideshow.see-all-slides	Ver Todos os Slides
 pptx.misc.see-all-slides	Ver Todos os Slides
 pptx.grid-view.slide-sorter	Classificador de Slides
-pptx.grid-view.n-slides	{n} slides
+pptx.grid-view.n-slides#one	{n} slide
+pptx.grid-view.n-slides#other	{n} slides
 pptx.gridlines	Linhas de Grade
 pptx.guides	Guias
 pptx.snap-to-grid	Alinhar à Grade
@@ -1594,7 +1590,8 @@ pptx.print-panel.current-slide	Slide Atual
 pptx.print-panel.custom-range	Intervalo Personalizado
 pptx.print-panel.slides-placeholder	ex.: 1,3,5-8
 pptx.print-panel.full-page-slides	Slides em Página Inteira
-pptx.print-panel.handouts-n-slides-per-page	Folhetos ({n} Slides por Página)
+pptx.print-panel.handouts-n-slides-per-page#one	Folhetos ({n} Slide por Página)
+pptx.print-panel.handouts-n-slides-per-page#other	Folhetos ({n} Slides por Página)
 pptx.print-panel.color	Cor
 pptx.print-panel.grayscale	Escala de Cinza
 pptx.print-panel.pure-black-white	Preto e Branco Puro
@@ -1620,7 +1617,8 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	E-mail (96 ppi)
 pptx.compress.compress-pictures	Compactar Imagens
 pptx.compress.no-pictures-can-made-smaller	Nenhuma imagem pode ser reduzida
-pptx.compress.compressed-n-picture-s-before	{n} imagem(ns) compactada(s) ({before} KB para {after} KB)
+pptx.compress.compressed-n-picture-s-before#one	{n} imagem compactada ({before} KB para {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	{n} imagens compactadas ({before} KB para {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objetos
 transition.dir.by-word	Palavras
@@ -1751,15 +1749,20 @@ _pptx.company-value	Empresa: {value}
 _pptx.last-modified-by-value	Última Modificação por: {value}
 _pptx.custom-properties-count	Propriedades Personalizadas ({count})
 _pptx.found-details	Encontrado: {details}
-_pptx.count-comments-found	{count} comentários encontrados
-_pptx.speaker-notes-found-on-count-slides	Anotações do apresentador encontradas em {count} slides
-_pptx.count-hidden-slides-found	{count} slides ocultos encontrados
+_pptx.count-comments-found#one	{count} comentário encontrado
+_pptx.count-comments-found#other	{count} comentários encontrados
+_pptx.speaker-notes-found-on-count-slides#one	Anotações do apresentador encontradas em {count} slide
+_pptx.speaker-notes-found-on-count-slides#other	Anotações do apresentador encontradas em {count} slides
+_pptx.count-hidden-slides-found#one	{count} slide oculto encontrado
+_pptx.count-hidden-slides-found#other	{count} slides ocultos encontrados
 _pptx.count-off-slide-objects-found	{count} objetos fora do slide encontrados
 _pptx.series-number	Série {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} slides)
+_pptx.count-slides#one	({count} slide)
+_pptx.count-slides#other	({count} slides)
 _pptx.shape-n	Forma {n}
-_pptx.n-times	🔁{n} vezes
+_pptx.n-times#one	🔁{n} vez
+_pptx.n-times#other	🔁{n} vezes
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ Ao Clicar: {name}
@@ -1774,7 +1777,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slide {slide_num}: o cont
 _pptx.the-contrast-between-the-text-color-text-and-the	O contraste entre a cor do texto (#{text}) e a cor do plano de fundo (#{background}) é baixo ({ratio}:1; recomendado {recommended}:1 ou mais), por isso o texto pode ser difícil de ler. Ajuste a cor do texto ou do plano de fundo.
 _pptx.slide-slide-num-check-the-reading-order	Slide {slide_num}: verifique a ordem de leitura
 _pptx.slide-slide-num-duplicate-slide-title-title	Slide {slide_num}: título de slide duplicado ({title})
-_pptx.checked-again-count-issues	Verificado novamente: {count} problemas
+_pptx.checked-again-count-issues#one	Verificado novamente: {count} problema
+_pptx.checked-again-count-issues#other	Verificado novamente: {count} problemas
 _pptx.slide-slide-num-shape-name	Slide {slide_num} - {shape_name}
 _pptx.group-n	Grupo {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1853,12 @@ _pptx.poster-image	Imagem de Visualização
 _pptx.kind-background	Plano de Fundo {kind}
 _pptx.slide-n-of-total	Slide {n} de {total}
 _pptx.left-indent-pt	Recuo à esquerda
-_pptx.outer-shadow-count-shapes	Sombra Externa ({count} formas)
+_pptx.outer-shadow-count-shapes#one	Sombra Externa ({count} forma)
+_pptx.outer-shadow-count-shapes#other	Sombra Externa ({count} formas)
 _pptx.100	100%
 _pptx.items	itens
-_pptx.kind-count-shapes	{kind} ({count} formas)
+_pptx.kind-count-shapes#one	{kind} ({count} forma)
+_pptx.kind-count-shapes#other	{kind} ({count} formas)
 _pptx.return-to-normal-view	Voltar à Exibição Normal
 _pptx.first-line-indent-pt	Recuo da primeira linha
 _pptx.custom-show	Apresentação Personalizada
@@ -1861,7 +1867,8 @@ _pptx.n-of-total	{n} de {total}
 _pptx.speaker-notes	Anotações do Apresentador
 _pptx.paragraph-line-spacing-spacing-indentation	Parágrafo (Espaçamento entre Linhas, Espaçamento, Recuo)
 _pptx.this-file-is-not-a-picture	Este arquivo não é uma imagem.
-_pptx.glow-count-shapes	Brilho ({count} formas)
+_pptx.glow-count-shapes#one	Brilho ({count} forma)
+_pptx.glow-count-shapes#other	Brilho ({count} formas)
 _pptx.can-t-save	Não é possível salvar.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Digite valores válidos em pontos para o espaçamento entre linhas, o espaçamento do parágrafo ou o recuo.
 _pptx.replace-fonts	Substituir Fontes
@@ -2035,7 +2042,8 @@ pptx.audio.insert-to-slide	Inserir no Slide
 pptx.audio.recorded-inserted	Áudio "{name}" inserido
 pptx.audio-record	Gravar Áudio…
 pptx.media.section-title	Compactar Mídia e Compatibilidade
-pptx.media.media-count	{count} arquivos de mídia
+pptx.media.media-count#one	{count} arquivo de mídia
+pptx.media.media-count#other	{count} arquivos de mídia
 pptx.media.compress	Compactar Mídia
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2147,8 @@ pptx.compare.kind.line	Linha
 pptx.compare.kind.shape	Forma
 pptx.compare.kind.table	Tabela
 pptx.compare.kind.object	Objeto
-pptx.compare.title-count	{title} ({n} alterações)
+pptx.compare.title-count#one	{title} ({n} alteração)
+pptx.compare.title-count#other	{title} ({n} alterações)
 pptx.compare.slide-added	➕ [Slide adicionado] Slide {n}: {title}
 pptx.compare.slide-deleted	➖ [Slide excluído] Slide {n}: {title}
 pptx.compare.slide-modified	📝 Slide {n}: {title}
@@ -2714,3 +2723,7 @@ pptx.grid-guides-panel.show-guides	Exibir guias de desenho na tela
 pptx.grid-guides-panel.smart-guides	Exibir guias inteligentes ao alinhar formas
 pptx.grid-guides-panel.spacing-error	Digite o espaçamento da grade como um número de 0,03 cm a 14,2 cm
 pptx.links.enter-address	Digite o endereço do link ou escolha um lugar neste documento.
+pptx.marp-theme	Tema do Marp…
+pptx.marp-theme.title	Tema do Marp
+pptx.marp-theme.theme	Tema
+pptx.marp-theme.custom	(Cores personalizadas)

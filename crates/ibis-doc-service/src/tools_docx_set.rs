@@ -9,11 +9,11 @@ use ibis_doc_model::flow_command::{FlowCommand, ParaChange};
 use ibis_doc_model::{Command, Rgb};
 use serde_json::{Value, json};
 
-use crate::catalog::{Access, Tool, boolean, document_id, integer, object};
+use crate::catalog::{Access, Tool, boolean, document_id, integer, object, string};
 use crate::edit::{ColorArg, edited, execute, only_known, parse_bool, parse_color};
 use crate::error::ToolError;
 use crate::service::{Args, Service};
-use crate::tools_docx::{body_paragraphs, flow_of, range_of, range_schema};
+use crate::tools_docx::{body_paragraphs, flow_of, range_of, range_schema, tracked_format_changes, tracking};
 
 const EMU_PER_POINT: f64 = 12_700.0;
 const EMU_PER_MM: f64 = 36_000.0;
@@ -42,6 +42,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("keep_together", boolean("Keep the lines of the paragraph together.")),
                         ("page_break_before", boolean("Start a new page before the paragraph.")),
                         ("widow_control", boolean("Widow and orphan control.")),
+                        ("author", string("Who a tracked change is written by while changes are tracked (default Assistant).")),
                     ],
                     &["document_id", "paragraphs"],
                 )
@@ -66,6 +67,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("columns", json!({ "type": "object", "properties": { "count": { "type": "integer", "minimum": 1, "maximum": 12 }, "space": { "type": "number", "minimum": 0 }, "separator": { "type": "boolean" } } })),
                         ("text_direction", json!({ "enum": ["horizontal", "vertical"] })),
                         ("grid", json!({ "type": "object", "properties": { "type": { "enum": ["none", "lines", "lines_and_chars", "chars"] }, "line_pitch": { "type": "number", "exclusiveMinimum": 0 }, "char_space": { "type": "number" } } })),
+                        ("author", string("Who a tracked change is written by while changes are tracked (default Assistant).")),
                     ],
                     &["document_id"],
                 )
@@ -123,7 +125,7 @@ fn points(args: &Value, name: &str) -> Result<Option<i64>, ToolError> {
 }
 
 fn set_paragraph_format(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "paragraphs", "alignment", "indent_left", "indent_right", "indent_first_line", "space_before", "space_after", "line_spacing", "keep_with_next", "keep_together", "page_break_before", "widow_control", "right_to_left"])?;
+    only_known(args, &["document_id", "paragraphs", "alignment", "indent_left", "indent_right", "indent_first_line", "space_before", "space_after", "line_spacing", "keep_with_next", "keep_together", "page_break_before", "widow_control", "right_to_left", "author"])?;
     let id = args.str_arg("document_id")?;
     let list = args.get("paragraphs").and_then(Value::as_array).filter(|l| !l.is_empty()).ok_or_else(|| ToolError::invalid("paragraphs is a list of paragraph numbers"))?;
     let mut changes = Vec::new();
@@ -188,6 +190,7 @@ fn set_paragraph_format(service: &mut Service, args: &Value) -> Result<Value, To
     }
     let open = service.open_document(id)?;
     let flow = flow_of(open)?;
+    let who = tracking(flow, args)?;
     let paragraphs = body_paragraphs(flow);
     let mut commands = Vec::new();
     for item in list {
@@ -198,6 +201,7 @@ fn set_paragraph_format(service: &mut Service, args: &Value) -> Result<Value, To
         }
     }
     let count = list.len();
+    let commands = tracked_format_changes(flow_of(open)?, commands, &who);
     execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({ "paragraphs": count }), Vec::new()))
 }
@@ -217,7 +221,7 @@ fn paper_mm(name: &str) -> Option<(f64, f64)> {
 }
 
 fn set_page_setup(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "section", "paper", "orientation", "margins", "header_distance", "footer_distance", "columns", "text_direction", "grid"])?;
+    only_known(args, &["document_id", "section", "paper", "orientation", "margins", "header_distance", "footer_distance", "columns", "text_direction", "grid", "author"])?;
     let id = args.str_arg("document_id")?;
     let open = service.open_document(id)?;
     let flow = flow_of(open)?;
@@ -324,7 +328,8 @@ fn set_page_setup(service: &mut Service, args: &Value) -> Result<Value, ToolErro
     if page == flow.page {
         return Ok(edited(id, open, json!({ "changed": false }), Vec::new()));
     }
-    execute(open, vec![Command::Flow(FlowCommand::SetPage { page })])?;
+    let commands = tracked_format_changes(flow, vec![FlowCommand::SetPage { page }], &tracking(flow, args)?);
+    execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({ "changed": true }), Vec::new()))
 }
 

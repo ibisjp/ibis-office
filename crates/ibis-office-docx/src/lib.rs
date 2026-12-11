@@ -32,6 +32,7 @@ pub(crate) mod menu_items;
 pub(crate) mod sidebars;
 pub(crate) mod editing;
 pub(crate) mod shape_selection;
+pub(crate) mod group_selection;
 pub(crate) mod text_format;
 pub(crate) mod text_effect_shape;
 pub(crate) mod block_tree;
@@ -59,6 +60,8 @@ pub(crate) mod form_fill_panel;
 pub(crate) mod draw_table;
 pub(crate) mod table_border;
 pub(crate) mod ruby_panel;
+pub mod ruby_pairs;
+pub mod ruby_reading;
 pub(crate) mod fit_text_panel;
 pub(crate) mod tate_chu_yoko_panel;
 pub(crate) mod text_box_panel;
@@ -72,6 +75,7 @@ pub(crate) mod paragraph_decorations;
 mod caret_backdrop;
 pub(crate) mod picture_panel;
 pub(crate) mod table_size_panel;
+pub(crate) mod borders_shading;
 pub(crate) mod table_formula_panel;
 pub mod help_panels;
 pub mod page_setup;
@@ -100,6 +104,9 @@ pub(crate) mod fallback_carry;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/crop_mode.rs"]
 pub(crate) mod crop_mode;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue402_ole.rs"]
+pub(crate) mod issue402_ole;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/tate_chu_yoko_layout_tests.rs"]
 pub(crate) mod tate_chu_yoko_layout_tests;
@@ -161,14 +168,32 @@ pub(crate) mod issue271_tests;
 #[path = "tests/scenario_k0063.rs"]
 pub(crate) mod k0063_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0215.rs"]
+pub(crate) mod k0215_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue329.rs"]
 pub(crate) mod issue329_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue328.rs"]
 pub(crate) mod issue328_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue383.rs"]
+pub(crate) mod issue383_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue387.rs"]
+pub(crate) mod issue387_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue385.rs"]
+pub(crate) mod issue385_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue388.rs"]
+pub(crate) mod issue388_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue327.rs"]
 pub(crate) mod issue327_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue366.rs"]
+pub(crate) mod issue366_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue326.rs"]
 pub(crate) mod issue326_tests;
@@ -215,11 +240,17 @@ pub(crate) mod issue200_tests;
 #[path = "tests/scenario_issue290r.rs"]
 pub(crate) mod issue290r_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue389.rs"]
+pub(crate) mod issue389_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue330.rs"]
 pub(crate) mod issue330_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue355.rs"]
 pub(crate) mod issue355_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0151.rs"]
+pub(crate) mod k0151_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_k0116.rs"]
 pub(crate) mod k0116_tests;
@@ -242,6 +273,9 @@ pub(crate) mod issue54_mark_room_tests;
 #[path = "tests/scenario_issue54_meiryo.rs"]
 pub(crate) mod issue54_meiryo_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue297.rs"]
+pub(crate) mod issue297_hangul_em_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/issue179_tests.rs"]
 pub(crate) mod issue179_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -250,6 +284,30 @@ pub(crate) mod issue223_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/issue309_tests.rs"]
 pub(crate) mod issue309_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue381_tests.rs"]
+pub(crate) mod issue381_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue380_tests.rs"]
+pub(crate) mod issue380_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0211_tests.rs"]
+pub(crate) mod k0211_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0218_tests.rs"]
+pub(crate) mod k0218_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0224.rs"]
+pub(crate) mod k0224_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0223.rs"]
+pub(crate) mod k0223_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0228.rs"]
+pub(crate) mod k0228_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue381_page_box_tests.rs"]
+pub(crate) mod issue381_page_box_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/k0121_layout_tests.rs"]
 pub(crate) mod k0121_layout_tests;
@@ -265,6 +323,21 @@ pub(crate) mod issue179_multiple_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/deleted_marks_tests.rs"]
 pub(crate) mod deleted_marks_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue393_tests.rs"]
+pub(crate) mod issue393_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue396_tests.rs"]
+pub(crate) mod issue396_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue396_word_tests.rs"]
+pub(crate) mod issue396_word_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue402_word_tests.rs"]
+pub(crate) mod issue402_word_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue402_text_box_tests.rs"]
+pub(crate) mod issue402_text_box_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/ivs_tests.rs"]
 pub(crate) mod ivs_tests;
@@ -370,8 +443,12 @@ pub struct State {
     pub marked_clauses: Vec<ImeClause>,
     /// The document the pages were last laid out from.
     pub(crate) laid_out: Option<Arc<FlowDocument>>,
+    /// The document the selected shapes were named in (`shape_selection.rs`): when the document is another one, the names are looked up again (K0141).
+    pub(crate) shapes_named_on: Option<Arc<FlowDocument>>,
     /// A drag selecting text is in progress.
     pub(crate) dragging: bool,
+    /// K0224: the drag has gone past the end mark of the caret's cell (or out of the table's last column); valid while the selection is the one it was made for.
+    pub(crate) cell_end: Option<editing::CellEnd>,
     /// 検索と置換's panel, once opened (and while it is the one shown).
     pub find: Option<find::FindState>,
     /// The link panel, while it is the one shown.
@@ -387,6 +464,8 @@ pub struct State {
     pub(crate) picture_edit: Option<picture_panel::PictureEditState>,
     pub compress_panel: Option<compress_panel::DocxCompressState>,
     pub(crate) table_size: Option<table_size_panel::TableSizeState>,
+    /// 線種と網かけ's panel (K0151), while it is the one shown.
+    pub(crate) borders_shading: Option<borders_shading::BordersShadingState>,
     pub(crate) table_formula: Option<table_formula_panel::TableFormulaState>,
     /// The comments' panel, while it is the one shown.
     pub(crate) comments: Option<comments::CommentState>,
@@ -406,6 +485,9 @@ pub struct State {
     pub box_edit: Option<text_box_panel::BoxEdit>,
     /// A floating text box being dragged.
     pub shape_drag: Option<text_box_panel::BoxDrag>,
+    /// What the press on a floating shape does if the mouse goes up without moving (`shape_click::decide_shape_click`, asked at the press,
+    /// before the press selects: GitHub issue #366): the shape, the answer and the page's point pressed (points).
+    pub(crate) shape_click: Option<(ibis_doc_model::FlowPos, crate::shell::shape_click::ClickAnswer, (f32, f32))>,
     /// 数式 (Math) panel, while it is the one shown.
     pub docx_math: Option<math_panel::DocxMathState>,
     /// クイックパーツ (Quick Parts) panel, while it is the one shown.
@@ -515,6 +597,7 @@ impl crate::shell::format::GestureView for State {
             draw_box,
             border_drag,
             border_hover: _,
+            cell_end: _,
             flow_cells_cache: _,
             autocorrect: _,
             characters: _,
@@ -529,6 +612,7 @@ impl crate::shell::format::GestureView for State {
             marked: _,
             marked_clauses: _,
             laid_out: _,
+            shapes_named_on: _,
             dragging,
             find: _,
             link: _,
@@ -542,6 +626,7 @@ impl crate::shell::format::GestureView for State {
             picture_edit: _,
             compress_panel: _,
             table_size: _,
+            borders_shading: _,
             table_formula: _,
             comments: _,
             ruby: _,
@@ -552,6 +637,7 @@ impl crate::shell::format::GestureView for State {
             merge: _,
             box_edit,
             shape_drag,
+            shape_click: _,
             docx_math: _,
             quick_parts: _,
             inspect_panel: _,
@@ -656,6 +742,10 @@ fn outer_contexts(state: &crate::shell::menu_context::ContextState) -> Vec<crate
 }
 
 impl FormatEditor for Document {
+    /// The body (and the text of a shape in it) is a place text is typed into: the Emacs keys are its keys (`emacs_keys.rs`).
+    fn text_keys_here(_editor: &BaseEditor, window: &Window, _cx: &App) -> bool {
+        window.context_stack().iter().any(|c| c.contains(editing::TEXT_CONTEXT) || c.contains(editing::BOX_CONTEXT))
+    }
     fn note_open_failed(path: &std::path::Path) {
         repair::note_open_failed(path);
     }
@@ -777,10 +867,6 @@ impl FormatEditor for Document {
         editor.apply_docx_theme_panel(window, cx)
     }
 
-    fn theme_palettes() -> Vec<(&'static str, &'static str, Vec<(&'static str, ibis_doc_model::Rgb)>)> {
-        editing::DOCX_THEME_COLORS_PRESETS.iter().map(|p| (p.id, p.label_key, p.colors.to_vec())).collect()
-    }
-
     fn theme_palette_apply(editor: &mut BaseEditor, id: &str, _window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.apply_docx_theme_colors(id, cx)
     }
@@ -821,59 +907,6 @@ impl FormatEditor for Document {
         let names: Vec<String> = ibis_odf::odt_unkept(doc).into_iter().map(|key| crate::shell::i18n::text(&format!("docx.odt-unkept.{key}")).to_string()).collect();
         // Nothing left out: no question before the file is written.
         if names.is_empty() { None } else { Some(names.join(", ")) }
-    }
-
-    /// A document as .odt (OpenDocument) and as a template (.dotx, .dotm).
-    #[cfg(not(target_family = "wasm"))]
-    fn bytes_for_path(editor: &BaseEditor, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
-        use crate::shell::format::FileBytes;
-        let extension = path.extension()?;
-        if extension.eq_ignore_ascii_case("odt") {
-            // Saved, the file's password encrypts it; a copy is left as it is (as the shell did before the formats were cut apart).
-            return Some(ibis_odf::export_docx_to_odt(editor.presentation()).map(|bytes| FileBytes { bytes, protect: !copy, note: None }).map_err(|e| e.to_string()));
-        }
-        if extension.eq_ignore_ascii_case("md") || extension.eq_ignore_ascii_case("markdown") {
-            return Some(
-                ibis_formats::docx_convert::export_docx_format(editor.presentation(), ibis_formats::docx_convert::DocxConvertFormat::Markdown)
-                    .map(|bytes| FileBytes { bytes, protect: false, note: None })
-                    .map_err(|e| e.to_string()),
-            );
-        }
-        if extension.eq_ignore_ascii_case("xml") {
-            return Some(
-                ibis_formats::lawtext::export_presentation_to_law_xml(editor.presentation())
-                    .map(|xml| FileBytes { bytes: xml.into_bytes(), protect: false, note: None })
-                    .map_err(|e| e.to_string()),
-            );
-        }
-        if extension.eq_ignore_ascii_case("lawtext") {
-            return Some(
-                ibis_formats::lawtext::export_presentation_to_lawtext(editor.presentation())
-                    .map(|lt| FileBytes { bytes: lt.into_bytes(), protect: false, note: None })
-                    .map_err(|e| e.to_string()),
-            );
-        }
-        if extension.eq_ignore_ascii_case("dotx") || extension.eq_ignore_ascii_case("dotm") {
-            return Some(source.save_template(editor.presentation(), ibis_formats::SaveOptions::default()).map(|bytes| FileBytes { bytes, protect: true, note: None }).map_err(|e| e.to_string()));
-        }
-        // A document that was made from another kind of file (Markdown, text...) has the blank document as its source: what is written to a Word file is the model on a blank
-        // document, when the source cannot place a paragraph of the model in itself (名前を付けて保存 of an edited .md as .docx wrote nothing: "元の場所が分からない段落の変更").
-        if extension.eq_ignore_ascii_case("docx") || extension.eq_ignore_ascii_case("docm") {
-            let own = source.save(editor.presentation(), ibis_formats::SaveOptions::default());
-            // Only a document that has no package of its own (made from a .md, .txt...: its source is the blank document) is written on the blank document. A refusal for a file that
-            // is a Word package is the answer: the file is not replaced by a blank document with the model (the original's parts would be lost), and the save fails with the reason.
-            let has_package = !source.is_blank_package();
-            return Some(
-                if has_package {
-                    own
-                } else {
-                    own.or_else(|_| ibis_formats::open(ibis_formats::blank_file(ibis_formats::Kind::Document)?).and_then(|blank| blank.source.save(editor.presentation(), ibis_formats::SaveOptions::default())))
-                }
-                .map(|bytes| FileBytes { bytes, protect: true, note: None })
-                .map_err(|e| e.to_string()),
-            );
-        }
-        None
     }
 
     fn pdf_job(editor: &BaseEditor, printing: bool) -> Result<crate::shell::format::PdfJob, String> {
@@ -1061,6 +1094,7 @@ impl FormatEditor for Document {
         state.paragraph_edit = None;
         state.picture_edit = None;
         state.table_size = None;
+        state.borders_shading = None;
         state.comments = None;
         state.ruby = None;
         state.text_box = None;
@@ -1206,16 +1240,17 @@ impl FormatEditor for Document {
     }
 
     /// Pasted shapes go into the text at the caret.
-    fn paste_shapes_in_text(editor: &mut BaseEditor, shapes: Vec<ibis_doc_model::Shape>, cx: &mut Context<BaseEditor>) -> bool {
-        editor.paste_shapes_at_caret(shapes, cx)
+    fn paste_shapes_in_text(editor: &mut BaseEditor, shapes: Vec<ibis_doc_model::Shape>, groups: Vec<ibis_doc_model::ShapeGroup>, cx: &mut Context<BaseEditor>) -> bool {
+        editor.paste_shapes_at_caret(shapes, groups, cx)
     }
 
     /// フォント… and 段落… of the right-click menu of the text: the panels the Home toolbar's font and line-spacing menus reach.
-    fn body_popup_lines(_: &BaseEditor) -> Vec<crate::shell::chrome::MenuEntry> {
+    fn body_popup_lines(editor: &BaseEditor) -> Vec<crate::shell::chrome::MenuEntry> {
         use crate::shell::chrome::MenuItem;
+        let genko = editor.genko_fixes_text_size();
         vec![
-            MenuItem::tr("docx.context.font").icon("text_format").on(|e, w, cx| e.open_font_edit(w, cx)).into(),
-            MenuItem::tr("docx.context.paragraph").icon("format_line_spacing").on(|e, w, cx| e.open_paragraph_edit(None, w, cx)).into(),
+            MenuItem::tr("docx.context.font").icon("text_format").disabled(genko).on(|e, w, cx| e.open_font_edit(w, cx)).into(),
+            MenuItem::tr("docx.context.paragraph").icon("format_line_spacing").disabled(genko).on(|e, w, cx| e.open_paragraph_edit(None, w, cx)).into(),
         ]
     }
 
@@ -1505,7 +1540,7 @@ impl FormatEditor for Document {
                     let count_text = if nav_query.is_empty() {
                         crate::shell::i18n::text("docx.navigation.search-prompt").to_string()
                     } else {
-                        crate::shell::i18n::format("_docx.count-results", &[("count", &matches.len().to_string())])
+                        crate::shell::i18n::plural("_docx.count-results", Some(matches.len() as u64), &[("count", &matches.len().to_string())])
                     };
 
                     let result_cards: Vec<AnyElement> = matches
@@ -1601,17 +1636,10 @@ impl FormatEditor for Document {
                                 .child(crate::shell::i18n::text("docx.navigation.title"))
                         )
                         .child(
-                            div()
-                                .id("docx-nav-close")
-                                .text_size(px(12.))
-                                .cursor_pointer()
-                                .text_color(rgb(0x888888))
-                                .hover(|s| s.text_color(rgb(0x000000)))
-                                .child("✕")
-                                .on_click(cx.listener(|this, _, _, cx| {
-                                    this.outline_open = false;
-                                    cx.notify();
-                                }))
+                            crate::shell::chrome::panel_close_button(&cx.weak_entity(), crate::shell::chrome::PanelPlace::Navigation, Some(std::rc::Rc::new(|this: &mut BaseEditor, _, cx| {
+                                this.outline_open = false;
+                                cx.notify();
+                            })))
                         )
                 )
                 .child(tabs)
@@ -1727,6 +1755,7 @@ impl FormatEditor for Document {
         let mut out = typeset68::ignored();
         out.extend(issue188_rest_tests::ignored());
         out.extend(justify_squeeze_tests::ignored());
+        out.extend(issue402_word_tests::ignored());
         out.extend(k0116_tests::ignored());
         out.push(("docx::fallback_carry_count_corpus", fallback_carry::count_corpus));
         out.push(("docx::issue54_page_counts", issue54_mark_room_tests::page_counts));
@@ -1739,7 +1768,9 @@ impl FormatEditor for Document {
     fn sidebar(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
         // The merge panel comes last: it is shown only when no other panel is open, and any other panel that opens takes it away (issue #204).
         editor.form_fill_sync(window, cx);
-        let others = editor.font_panel(cx).map(|panel| panel.modal_named("font_panel")).or_else(|| editor.color_panel(cx).map(|panel| panel.modal_named("color_panel"))).or_else(|| editor.table_size_panel(cx).map(|panel| panel.modal_named("table_size_panel"))).or_else(|| editor.table_formula_panel(cx).map(|panel| panel.modal_named("table_formula_panel"))).or_else(|| editor.docx_compress_panel(cx).map(|panel| panel.modal_named("docx_compress_panel"))).or_else(|| editor.picture_panel(cx)).or_else(|| editor.tab_row_child_panel(cx)).or_else(|| editor.tab_child_panel(cx)).or_else(|| editor.paragraph_panel(cx).map(|panel| panel.modal_named("paragraph_panel"))).or_else(|| editor.tab_panel(cx)).or_else(|| editor.comments_panel(cx)).or_else(|| editor.style_panel(cx).map(|panel| panel.modal_named("style_panel"))).or_else(|| editor.link_panel(cx).map(|panel| panel.modal_named("link_panel"))).or_else(|| editor.find_panel(cx)).or_else(|| editor.tate_chu_yoko_panel(cx).map(|panel| panel.modal_named("tate_chu_yoko_panel"))).or_else(|| editor.ruby_panel(cx).map(|panel| panel.modal_named("ruby_panel")).or_else(||editor.fit_text_panel(cx).map(|p|p.modal_named("fit_text_panel")))).or_else(|| editor.text_box_panel(cx)).or_else(|| editor.doc_page_setup_panel(cx).map(|panel| panel.modal_named("doc_page_setup_panel"))).or_else(|| editor.notes_panel(cx).map(|panel| panel.modal_named("notes_panel"))).or_else(|| editor.bookmark_panel(cx).map(|panel| panel.modal_named("bookmark_panel"))).or_else(|| editor.watermark_panel(cx).map(|panel| panel.modal_named("watermark_panel"))).or_else(|| editor.new_style_panel(cx).map(|panel| panel.modal_named("new_style_panel"))).or_else(|| editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel"))).or_else(|| editor.word_count_panel(cx)).or_else(|| editor.field_panel(cx).map(|panel| panel.modal_named("field_panel"))).or_else(|| editor.caption_panel(cx).map(|panel| panel.modal_named("caption_panel"))).or_else(|| editor.doc_properties_panel(cx).map(|panel| panel.modal_named("doc_properties_panel"))).or_else(|| editor.cross_reference_panel(cx).map(|panel| panel.modal_named("cross_reference_panel"))).or_else(|| editor.selection_pane_panel(cx)).or_else(|| editor.accessibility_panel(cx)).or_else(|| editor.update_toc_panel(cx).map(|panel| panel.modal_named("update_toc_panel"))).or_else(|| editor.user_info_panel(cx).map(|panel| panel.modal_named("user_info_panel"))).or_else(|| editor.kinsoku_panel(cx).map(|panel| panel.modal_named("kinsoku_panel"))).or_else(|| editor.go_to_panel(cx).map(|panel| panel.modeless_named("go_to_panel"))).or_else(|| editor.doc_spelling_panel(cx)).or_else(|| editor.doc_chart_panel(cx)).or_else(|| editor.control_panel(cx).map(|panel| panel.modal_named("control_panel"))).or_else(|| editor.doc_autocorrect_panel(cx).map(|panel| panel.modal_named(crate::shell::autocorrect::dialog_key(editor.doc_state().and_then(|s| s.autocorrect.as_ref()).is_some_and(|p| p.entry_open), "doc_autocorrect_panel")))).or_else(|| editor.autorecover_settings_panel(cx).map(|panel| panel.modal_named("autorecover_settings_panel"))).or_else(|| editor.recover_unsaved_panel(cx).map(|panel| panel.modal_named("recover_unsaved_panel"))).or_else(|| editor.docx_math_panel(cx).map(|panel| panel.modal_named("docx_math_panel"))).or_else(|| editor.quick_parts_panel(cx)).or_else(|| editor.doc_inspect_panel(cx).map(|panel| panel.modal_named("doc_inspect_panel"))).or_else(|| editor.doc_compatibility_panel(cx).map(|panel| panel.modal_named("doc_compatibility_panel"))).or_else(|| editor.doc_print_panel(cx).map(|panel| panel.modal_named("doc_print_panel"))).or_else(|| editor.doc_source_manager_panel(cx).map(|panel| panel.modal_named("doc_source_manager_panel"))).or_else(|| editor.doc_thesaurus_panel(cx)).or_else(|| editor.doc_repair_panel(cx).map(|panel| panel.modal_named("doc_repair_panel"))).or_else(|| editor.doc_template_panel(cx).map(|panel| panel.modal_named("doc_template_panel"))).or_else(|| editor.list_style_panel(cx).map(|panel| panel.modal_named("list_style_panel"))).or_else(|| editor.docx_theme_panel(cx).map(|panel| panel.modal_named("docx_theme_panel"))).or_else(|| editor.master_doc_panel(cx)).or_else(|| editor.docx_ink_panel(cx)).or_else(|| editor.docx_screen_reader_panel(cx)).or_else(|| editor.docx_read_aloud_panel(cx)).or_else(|| editor.form_fill_panel(cx));
+        editor.picture_pane_sync(window, cx);
+        editor.sync_text_box_panel(window, cx);
+        let others = editor.font_panel(cx).map(|panel| panel.modal_named("font_panel")).or_else(|| editor.color_panel(cx).map(|panel| panel.modal_named("color_panel"))).or_else(|| editor.table_size_panel(cx).map(|panel| panel.modal_named("table_size_panel"))).or_else(|| editor.table_formula_panel(cx).map(|panel| panel.modal_named("table_formula_panel"))).or_else(|| editor.docx_compress_panel(cx).map(|panel| panel.modal_named("docx_compress_panel"))).or_else(|| editor.picture_panel(cx)).or_else(|| editor.tab_row_child_panel(cx)).or_else(|| editor.tab_child_panel(cx)).or_else(|| editor.paragraph_panel(cx).map(|panel| panel.modal_named("paragraph_panel"))).or_else(|| editor.tab_panel(cx)).or_else(|| editor.comments_panel(cx)).or_else(|| editor.style_panel(cx).map(|panel| panel.modal_named("style_panel"))).or_else(|| editor.link_panel(cx).map(|panel| panel.modal_named("link_panel"))).or_else(|| editor.find_panel(cx)).or_else(|| editor.tate_chu_yoko_panel(cx).map(|panel| panel.modal_named("tate_chu_yoko_panel"))).or_else(|| editor.ruby_panel(cx).map(|panel| panel.modal_named("ruby_panel").submit_type(crate::shell::dialog::SubmitType::Enter)).or_else(||editor.fit_text_panel(cx).map(|p|p.modal_named("fit_text_panel")))).or_else(|| editor.text_box_panel(cx)).or_else(|| editor.doc_page_setup_panel(cx).map(|panel| panel.modal_named("doc_page_setup_panel"))).or_else(|| editor.notes_panel(cx).map(|panel| panel.modal_named("notes_panel"))).or_else(|| editor.bookmark_panel(cx).map(|panel| panel.modal_named("bookmark_panel"))).or_else(|| editor.watermark_panel(cx).map(|panel| panel.modal_named("watermark_panel"))).or_else(|| editor.new_style_panel(cx).map(|panel| panel.modal_named("new_style_panel"))).or_else(|| editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel"))).or_else(|| editor.word_count_panel(cx)).or_else(|| editor.field_panel(cx).map(|panel| panel.modal_named("field_panel"))).or_else(|| editor.caption_panel(cx).map(|panel| panel.modal_named("caption_panel"))).or_else(|| editor.doc_properties_panel(cx).map(|panel| panel.modal_named("doc_properties_panel"))).or_else(|| editor.cross_reference_panel(cx).map(|panel| panel.modal_named("cross_reference_panel"))).or_else(|| editor.selection_pane_panel(cx)).or_else(|| editor.accessibility_panel(cx)).or_else(|| editor.update_toc_panel(cx).map(|panel| panel.modal_named("update_toc_panel"))).or_else(|| editor.user_info_panel(cx).map(|panel| panel.modal_named("user_info_panel"))).or_else(|| editor.kinsoku_panel(cx).map(|panel| panel.modal_named("kinsoku_panel"))).or_else(|| editor.go_to_panel(cx).map(|panel| panel.modeless_named("go_to_panel"))).or_else(|| editor.doc_spelling_panel(cx)).or_else(|| editor.doc_chart_panel(cx)).or_else(|| editor.control_panel(cx).map(|panel| panel.modal_named("control_panel"))).or_else(|| editor.doc_autocorrect_panel(cx).map(|panel| panel.modal_named(crate::shell::autocorrect::dialog_key(editor.doc_state().and_then(|s| s.autocorrect.as_ref()).is_some_and(|p| p.entry_open), "doc_autocorrect_panel")))).or_else(|| editor.autorecover_settings_panel(cx).map(|panel| panel.modal_named("autorecover_settings_panel"))).or_else(|| editor.recover_unsaved_panel(cx).map(|panel| panel.modal_named("recover_unsaved_panel"))).or_else(|| editor.docx_math_panel(cx).map(|panel| panel.modal_named("docx_math_panel"))).or_else(|| editor.quick_parts_panel(cx)).or_else(|| editor.doc_inspect_panel(cx).map(|panel| panel.modal_named("doc_inspect_panel"))).or_else(|| editor.doc_compatibility_panel(cx).map(|panel| panel.modal_named("doc_compatibility_panel"))).or_else(|| editor.doc_print_panel(cx).map(|panel| panel.modal_named("doc_print_panel"))).or_else(|| editor.doc_source_manager_panel(cx).map(|panel| panel.modal_named("doc_source_manager_panel"))).or_else(|| editor.doc_thesaurus_panel(cx)).or_else(|| editor.doc_repair_panel(cx).map(|panel| panel.modal_named("doc_repair_panel"))).or_else(|| editor.doc_template_panel(cx).map(|panel| panel.modal_named("doc_template_panel"))).or_else(|| editor.list_style_panel(cx).map(|panel| panel.modal_named("list_style_panel"))).or_else(|| editor.docx_theme_panel(cx).map(|panel| panel.modal_named("docx_theme_panel"))).or_else(|| editor.master_doc_panel(cx)).or_else(|| editor.docx_ink_panel(cx)).or_else(|| editor.docx_screen_reader_panel(cx)).or_else(|| editor.docx_read_aloud_panel(cx)).or_else(|| editor.form_fill_panel(cx)).or_else(|| editor.borders_shading_panel(cx));
         if others.is_none() { return editor.merge_panel(cx); }
         if let Some(merge) = editor.doc_state_mut().and_then(|s| s.merge.as_mut()) { merge.visible = false; }
         others
@@ -1750,13 +1781,15 @@ impl FormatEditor for Document {
         Some(std::rc::Rc::new(|this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| this.add_new_comment(window, cx)))
     }
 
-    /// The title bar's navigation pane button (ナビゲーション ウィンドウ), filled while the pane is open.
+    /// The title bar's navigation pane button (ナビゲーション ウィンドウ), filled while the pane is open; its tip says what a click does, as the presentation's
+    /// slide list's and notes pane's do (#356).
     fn title_buttons(editor: &BaseEditor) -> Vec<crate::shell::format::TitleButton> {
         vec![crate::shell::format::TitleButton {
             id: "outline",
             icon: "dock_to_right",
             on: editor.outline_open,
-            tooltip: "docx.navigation.title",
+            enabled: true,
+            tooltip: if editor.outline_open { "_shell.hide-navigation-pane" } else { "_shell.show-navigation-pane" },
             handler: std::rc::Rc::new(|this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| {
                 this.outline_open = !this.outline_open;
                 cx.notify();
@@ -1834,7 +1867,7 @@ impl FormatEditor for Document {
             crate::shell::i18n::text("docx.status.insert")
         };
         let mut items = vec![
-            crate::shell::i18n::format("docx.mod.n-characters", &[("n", &crate::shell::ribbon::thousands(characters))]).into(),
+            crate::shell::i18n::plural("docx.mod.n-characters", Some(characters as u64), &[("n", &crate::shell::ribbon::thousands(characters))]).into(),
             mode,
         ];
         match editor.interaction_mode() {
@@ -1905,15 +1938,22 @@ impl BaseEditor {
             Some(FlowPos::new(pos.para, pos.offset.min(p.len())))
         };
         let first = flow.body.iter().find_map(|b| if let ibis_doc_model::Block::Paragraph(p) = b { Some(FlowPos::new(p.id, 0)) } else { None });
+        let before = self.doc_state().and_then(|s| s.shapes_named_on.clone());
         if let Some(state) = self.doc_state_mut() {
             state.laid_out = Some(flow.clone());
             state.characters = characters;
             state.caret = valid(state.caret).or(first);
             state.anchor = valid(state.anchor);
         }
-        // The selected shapes follow their anchors when the text before them changed (K0141).
-        let kept: Vec<FlowPos> = self.selected_flow_shapes().into_iter().filter_map(|p| valid(Some(p))).collect();
-        self.select_flow_shapes(&kept);
+        // The selected shapes follow their anchors when the text or the shapes before them changed (K0141).
+        match before {
+            Some(before) if Arc::ptr_eq(&before, &flow) => {}
+            Some(before) => self.follow_selected_shapes(&before, &flow),
+            None => {
+                let kept: Vec<FlowPos> = self.selected_flow_shapes().into_iter().filter_map(|p| valid(Some(p))).collect();
+                self.select_flow_shapes(&kept);
+            }
+        }
         self.normalize_visible_selection();
     }
 

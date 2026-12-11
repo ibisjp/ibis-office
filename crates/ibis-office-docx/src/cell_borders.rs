@@ -78,7 +78,7 @@ impl BaseEditor {
         let edge=self.doc_state().and_then(|s|s.cell_border_edge);
         self.change_cell_border(|cell|{
             for i in 0..4 {
-                if edge.is_some_and(|edge|edge!=i) {continue;}cell.own_borders[i]=Some(Some(FlowBorder {color,..cell.borders[i].unwrap_or(default_border())}));}
+                if edge.is_some_and(|edge|edge!=i) {continue;}cell.own_borders[i]=Some(Some(FlowBorder {color,auto:false,theme:None,..cell.borders[i].unwrap_or(default_border())}));}
         },cx);
     }
     pub(crate) fn toggle_cell_diagonal(&mut self,index:usize,cx:&mut Context<Self>) {
@@ -88,13 +88,13 @@ impl BaseEditor {
         },cx);
     }
 }
-fn default_border()->FlowBorder {FlowBorder {width:9525,color:Rgb(0),style:BorderStyle::Single,space:0,art:None}}
+fn default_border()->FlowBorder {FlowBorder {width:9525,color:Rgb(0),style:BorderStyle::Single,space:0,art:None, auto: false, theme: None}}
 pub(super) fn menu(editor:&BaseEditor)->Vec<MenuEntry> {
     let cell=editor.border_cell();let enabled=cell.is_some();let scope=editor.doc_state().and_then(|s|s.cell_border_edge);let edges:Vec<_>=cell.map(|c|match scope {Some(i)=>vec![c.borders[i]],None=>c.borders.to_vec()}).unwrap_or_default();
     let scopes:Vec<MenuEntry>=[("docx.cell.border-edge.all","docx.cell-borders.all-borders",None),("docx.cell.border-edge.top","_shell.top",Some(0)),("docx.cell.border-edge.right","_shell.right",Some(1)),("docx.cell.border-edge.bottom","_shell.bottom",Some(2)),("docx.cell.border-edge.left","_shell.left",Some(3))].into_iter()
         .map(|(id,label,value)|MenuItem::new(id,crate::shell::i18n::text(label)).disabled(!enabled).checked(scope==value).on(move|this,_,cx|this.choose_cell_border_edge(value,cx)).into()).collect();
     let mut styles:Vec<MenuEntry>=super::paragraph_decorations::BORDERS.iter().zip(STYLE_IDS)
-        .map(|(&(_,style),&id)|MenuItem::new(id,crate::shell::i18n::text(super::paragraph_decorations::border_label(style))).disabled(!enabled).checked(!edges.is_empty() && edges.iter().all(|b|b.is_some_and(|b|b.style==style)))
+        .map(|(&(_,style,_),&id)|MenuItem::new(id,crate::shell::i18n::text(super::paragraph_decorations::border_label(style))).disabled(!enabled).checked(!edges.is_empty() && edges.iter().all(|b|b.is_some_and(|b|b.style==style)))
         .on(move|this,_,cx|this.set_cell_border_style(Some(style),cx)).into()).collect();
     styles.push(MenuItem::tr("docx.cell.border.none").disabled(!enabled).checked(!edges.is_empty() && edges.iter().all(Option::is_none)).on(|this,_,cx|this.set_cell_border_style(None,cx)).into());
     let widths:Vec<MenuEntry>=[("docx.cell.border-width.half","0.5 pt",6350),("docx.cell.border-width.one","1 pt",12700),("docx.cell.border-width.one-half","1.5 pt",19050),("docx.cell.border-width.three","3 pt",38100)].into_iter()
@@ -145,5 +145,8 @@ pub(super) fn menu(editor:&BaseEditor)->Vec<MenuEntry> {
         Submenu::tr("docx.cell.border.width", "line_weight",widths).into(),
         Submenu::tr("docx.cell.border.color", "format_color_text",colors).into(),
         MenuItem::tr("docx.cell.diagonal.down").disabled(!enabled).checked(cell.is_some_and(|c|c.diagonals[0].is_some())).on(|this,_,cx|this.toggle_cell_diagonal(0,cx)).into(),
-        MenuItem::tr("docx.cell.diagonal.up").disabled(!enabled).checked(cell.is_some_and(|c|c.diagonals[1].is_some())).on(|this,_,cx|this.toggle_cell_diagonal(1,cx)).into()]
+        MenuItem::tr("docx.cell.diagonal.up").disabled(!enabled).checked(cell.is_some_and(|c|c.diagonals[1].is_some())).on(|this,_,cx|this.toggle_cell_diagonal(1,cx)).into(),
+        // K0151 T4: the list's last line opens 線種と網かけ (Word's 線種とページ罫線と網かけの設定…).
+        MenuEntry::Separator,
+        super::borders_shading::menu_item(editor)]
 }

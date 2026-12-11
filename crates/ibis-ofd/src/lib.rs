@@ -327,23 +327,17 @@ impl OfdContainer {
         let Ok(raw) = read_entry_bytes(&self.archive, &media.path) else {
             return;
         };
-        let Ok(img) = image::load_from_memory(&raw) else {
+        // Only the header is read here (its size, inside the one limit); the picture is read when it is drawn, at the size it is drawn at (`DrawPicture`).
+        let Some((width, height)) = ibis_ooxml::image_limit::declared_size(&raw).filter(|&(w, h)| ibis_ooxml::image_limit::within(w, h)) else {
             return;
         };
-        let rgba_img = img.to_rgba8();
-        let (width, height) = rgba_img.dimensions();
         let bounds = PdfRect {
             x0: boundary[0] * PT_PER_MM,
             y0: boundary[1] * PT_PER_MM,
             x1: (boundary[0] + boundary[2]) * PT_PER_MM,
             y1: (boundary[1] + boundary[3]) * PT_PER_MM,
         };
-        display_list.push(DisplayCmd::DrawImage {
-            bounds,
-            width,
-            height,
-            rgba: rgba_img.into_raw(),
-        });
+        display_list.push(DisplayCmd::picture(bounds, width, height, 0, false, false, raw.into()));
     }
 }
 

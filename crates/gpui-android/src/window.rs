@@ -65,6 +65,10 @@ pub struct AndroidWindowInner {
     // Drop the renderer before releasing the handle it uses.
     native_window: RefCell<Option<NativeWindow>>,
     surface_active: Cell<bool>,
+    /// How many frames drawn so far had a scene that was not empty (the logo over the surface goes after one: `splash`).
+    content_frames: Arc<std::sync::atomic::AtomicU32>,
+    /// How many frames with content were asked to tell when the GPU is done with them (a few are enough).
+    content_asked: Cell<u32>,
     pub atlas: RefCell<Option<Arc<dyn PlatformAtlas>>>,
     pub callbacks: RefCell<WindowCallbacks>,
     pub input_handler: RefCell<Option<PlatformInputHandler>>,
@@ -96,6 +100,8 @@ impl AndroidWindowInner {
             handle,
             display_state,
             surface_active: Cell::new(native_window.is_some()),
+            content_frames: Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            content_asked: Cell::new(0),
             native_window: RefCell::new(native_window),
             gpu_context,
             renderer: RefCell::new(renderer),
@@ -204,9 +210,20 @@ impl AndroidWindowInner {
         self.waker.wake();
     }
 
-    pub fn dispatch_frame(&self) {
+    /// How many frames with something in the scene the GPU has finished (so that they are ready to be shown, not only submitted).
+    pub fn content_frames(&self) -> u32 {
+        self.content_frames.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    /// Whether the surface can be drawn on (it is not between a surface lost and the next one).
+    pub fn is_surface_active(&self) -> bool {
+        self.surface_active.get()
+    }
+
+    /// Draws a frame when one was asked for and the surface is active; whether it did (the main loop's splash condition counts frames, not turns).
+    pub fn dispatch_frame(&self) -> bool {
         if !self.surface_active.get() {
-            return;
+            return false;
         }
         let should_draw = {
             let mut flag = self.frame_requested.lock();
@@ -215,7 +232,7 @@ impl AndroidWindowInner {
             was
         };
         if !should_draw {
-            return;
+            return false;
         }
         let mut cb = self.callbacks.borrow_mut().request_frame.take();
         if let Some(ref mut callback) = cb {
@@ -228,6 +245,7 @@ impl AndroidWindowInner {
         if slot.request_frame.is_none() {
             slot.request_frame = cb;
         }
+        true
     }
 
     pub fn dispatch_input(&self, input: PlatformInput) -> DispatchEventResult {
@@ -305,6 +323,8 @@ impl PlatformWindow for AndroidWindow {
     }
 
     fn resize(&mut self, _size: Size<Pixels>) {}
+
+    fn move_to(&mut self, _origin: Point<Pixels>) {}
 
     fn scale_factor(&self) -> f32 {
         self.inner.display_state.lock().scale_factor.max(1.0)
@@ -447,6 +467,13 @@ impl PlatformWindow for AndroidWindow {
         {
             if !renderer.draw(scene) {
                 log::warn!("WgpuRenderer::draw returned false on Android");
+            } else if scene.len() > 0 && self.inner.content_asked.get() < 4 {
+                // The frame is submitted, not yet on the screen: the surface shows black until the first one is. The GPU says when it has finished it.
+                self.inner.content_asked.set(self.inner.content_asked.get() + 1);
+                let done = Arc::clone(&self.inner.content_frames);
+                renderer.on_submitted_work_done(move || {
+                    done.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                });
             }
         }
     }

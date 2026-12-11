@@ -11,7 +11,7 @@
 //! body's vertical alignment, in millimetres.
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::button::{ButtonVariants as _};
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -345,7 +345,8 @@ impl BaseEditor {
             .child(crate::shell::chrome::radio_group_row("", places))
             .child(h_flex().items_center().gap_2().child(div().w(px(92.)).text_sm().child(text("fix.help-panels.number-format"))).child(div().flex_1().min_w_0().child(crate::shell::chrome::radio_group_row("", formats))))
             // The first note number: applied by the panel's button, so ▲▼ only change the number.
-            .child(h_flex().items_center().gap_2().child(div().w(px(92.)).text_sm().child(text("fix.help-panels.start"))).child(mark("start", crate::shell::chrome::text_field(&p.start).spinner("notes-start", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 32767.0).integer_only(), cx, |_, _, _, _| {}).into_any_element())))
+            // (In an h_flex the mark is as wide as the field and its ▲▼, not the row's whole control column: a press at the mark's middle is on the field.)
+            .child(crate::shell::chrome::control_row(text("fix.help-panels.start"), h_flex().child(mark("start", crate::shell::chrome::text_field(&p.start).spinner("notes-start", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 32767.0).integer_only(), cx, |_, _, _, _| {}).into_any_element()))))
             .child(div().text_sm().child(text("fix.help-panels.numbering")));
         let restarts: Vec<AnyElement> = ([(NoteRestart::Continuous, "fix.help-panels.continuous"), (NoteRestart::EachSection, "fix.help-panels.restart-each-section"), (NoteRestart::EachPage, "fix.help-panels.restart-each-page")].into_iter().enumerate()).into_iter().map(|(i, (restart, label))| {
             (radio(format!("restart-{i}"), set.restart == restart, label, Box::new(move |this, w, cx| this.edit_notes_panel(|s| s.restart = restart, w, cx)))).into_any_element()}).collect();
@@ -463,14 +464,13 @@ impl BaseEditor {
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(div().text_sm().child(text("fix.help-panels.bookmark-name")))
-            .child(mark("name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element()))
+            .p_0().child(crate::shell::chrome::control_row(text("fix.help-panels.bookmark-name"), mark("name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element())))
             .children((!p.message.is_empty()).then(||div().text_sm().child(SharedString::from(p.message.clone()))))
 
             .child(crate::shell::chrome::checkbox_row("", [mark(
                 "hidden",
-                Checkbox::new("bookmark-hidden").checked(p.hidden).label(text("fix.help-panels.hidden-bookmarks"))
-                    .on_click(cx.listener(|this, _, _, cx| {
+                checkbox_button("bookmark-hidden", text("fix.help-panels.hidden-bookmarks"), p.hidden, false,
+                    cx.listener(|this, _, _, cx| {
                         if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.bookmarks.as_mut()) {
                             p.hidden = !p.hidden;
                         }
@@ -623,6 +623,7 @@ impl BaseEditor {
                     cx.notify();
                 })).into_any_element()
         };
+        let semi = p.semitransparent;
         let body = v_flex()
             .gap_2()
             .px(px(18.))
@@ -630,13 +631,14 @@ impl BaseEditor {
 
             .p_0().child(div().text_sm().child(text("_shell.text")))
             .child(crate::shell::chrome::radio_group_row("", presets))
-            .child(mark("text", crate::shell::chrome::text_field(&p.text).full_width().disabled(!p.custom_text).into_any_element()))
+            // The radios above are its label (a preset text or 指定): a row with no label of its own.
+            .child(crate::shell::chrome::control_row(SharedString::default(), mark("text", crate::shell::chrome::text_field(&p.text).full_width().disabled(!p.custom_text).into_any_element())))
             .child(h_flex().items_center().gap_2().child(div().w(px(64.)).text_sm().child(text("_shell.font"))).child(mark("font",crate::shell::chrome::panel_font_dropdown("panel-font-watermark",&p.font,cx))))
             .child(div().text_sm().child(text("docx.common.color")))
             .child(crate::shell::chrome::radio_group_row("", colors))
-            .child(crate::shell::chrome::checkbox_row("", [mark("semi", Checkbox::new("watermark-semi").checked(p.semitransparent).label(text("fix.help-panels.semitransparent"))
-                .on_click(cx.listener(|this, on: &bool, _, cx| {
-                    if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.watermark.as_mut()) { p.semitransparent = *on; }
+            .child(crate::shell::chrome::checkbox_row("", [mark("semi", checkbox_button("watermark-semi", text("fix.help-panels.semitransparent"), semi, false,
+                cx.listener(move |this, _, _, cx| {
+                    if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.watermark.as_mut()) { p.semitransparent = !semi; }
                     cx.notify();
                 })).into_any_element())]))
             .child(div().text_sm().child(text("_shell.layout")))
@@ -677,7 +679,7 @@ use crate::shell::word_count::{count_paragraph, ParagraphCounts};
 pub(crate) fn characters_no_spaces(doc: &ibis_doc_model::FlowDocument) -> usize {
     let mut total = ParagraphCounts::default();
     let mut add = |text: &str| total.add(count_paragraph(text));
-    let mut walk = WordCountWalk::default();
+    let mut walk = WordCountWalk { labels: crate::shell::word_count::list_label_prefixes(doc), ..Default::default() };
     walk_word_count_blocks(&doc.body, true, &mut add, &mut walk);
     for note in doc.footnotes.iter().chain(&doc.endnotes) {
         walk_word_count_blocks(&note.blocks, true, &mut add, &mut walk);
@@ -694,6 +696,8 @@ struct WordCountWalk {
     para_ids: Vec<u32>,
     /// The text of the last paragraph walked.
     last_text: String,
+    /// What Word counts before a list item's text (`word_count::list_label_prefixes`), by paragraph id.
+    labels: std::collections::HashMap<u32, String>,
     /// The lines the text boxes' paragraphs take: one each and one for each line break in them.
     text_box_lines: usize,
     /// What Word's line count adds to the laid-out lines (`line_count_adjust`).
@@ -752,7 +756,8 @@ fn walk_word_count_blocks(blocks: &[ibis_doc_model::Block], include_text_boxes: 
                 }
                 walk.last_text = p.text();
                 walk.line_adjust += line_count_adjust(&walk.last_text, p.section_break != ibis_doc_model::SectionBreak::None);
-                add(&p.text_with_note_marks(true));
+                let label = walk.labels.get(&p.id).map_or("", String::as_str);
+                add(&format!("{label}{}", p.text_with_note_marks(true)));
                 if include_text_boxes {
                     for run in &p.runs {
                         if let ibis_doc_model::FlowRunKind::Shape(shape) = &run.kind {
@@ -797,6 +802,109 @@ pub struct WordCountPanel {
 
 #[ibis_office_macros::editor_ext(HelpPanelsExt5)]
 impl BaseEditor {
+    /// Word's numbers of the selection (校閲 > 文字カウント with text selected; Word for Mac's and Windows' values alike, `test/editing/wc295/word-mac-selection.tsv`), counted by the rule
+    /// the whole document is (`count_paragraph`, `line_count_adjust`): a paragraph is counted when its paragraph mark is in the selection (the one before the position the selection ends at;
+    /// a selection that does not reach a paragraph's end counts none, and an empty paragraph is none), the characters are those selected (a line break is a character with spaces), the lines
+    /// those the selected characters, or the paragraph mark, are on, the text of a note whose mark is selected is counted (with `include_notes`) and the text boxes' never are.
+    fn selection_statistics(&self, include_notes: bool) -> Option<DocStatistics> {
+        let (start, end) = self.ordered_selection()?;
+        let doc = self.flow()?;
+        let order = super::editing::order(doc);
+        let i = order.iter().position(|&p| p == start.para)?;
+        let j = order.iter().position(|&p| p == end.para)?;
+        let labels = crate::shell::word_count::list_label_prefixes(doc);
+        let lines_geom = self.flow_lines_arc();
+        let mut total = ParagraphCounts::default();
+        let mut paras = 0usize;
+        let mut lines = 0i64;
+        let mut section_breaks = 0usize;
+        let mut pages = std::collections::BTreeSet::new();
+        let mut notes: Vec<&ibis_doc_model::Note> = Vec::new();
+        for (k, id) in order[i..=j].iter().enumerate() {
+            let Some(p) = self.paragraph_of(*id) else { continue };
+            let chars: Vec<char> = p.text_with_note_marks(true).chars().collect();
+            let len = chars.len();
+            let a = if k == 0 { start.offset.min(len) } else { 0 };
+            let mark_in = i + k < j;
+            let b = if mark_in { len } else { end.offset.min(len) };
+            if b < a {
+                continue;
+            }
+            let mut text: String = chars[a..b].iter().collect();
+            if a == 0 && (b > 0 || mark_in) {
+                if let Some(label) = labels.get(&p.id) {
+                    text.insert_str(0, label);
+                }
+            }
+            let c = count_paragraph(&text);
+            if mark_in && c.counts_as_paragraph() {
+                paras += 1;
+            }
+            total.add(c);
+            if mark_in && p.section_break != ibis_doc_model::SectionBreak::None {
+                section_breaks += 1;
+            }
+            // The lines: those the selected characters (and the mark, at the paragraph's end) are on.
+            let upto = if mark_in { len + 1 } else { b };
+            let mine: Vec<&super::editing::LineGeom> = lines_geom.iter().filter(|l| l.para == p.id).collect();
+            for (n, l) in mine.iter().enumerate() {
+                let (Some(first), Some(last)) = (l.stops.first(), l.stops.last()) else { continue };
+                let cover_end = if n + 1 == mine.len() { last.0 + 1 } else { last.0 };
+                if first.0.max(a) < cover_end.min(upto) {
+                    lines += 1;
+                    pages.insert(l.page);
+                }
+            }
+            // The pages run from the page the selection starts on to the one it ends on (a selection that ends at the start of a page's paragraph reaches that page).
+            let line_at = |offset: usize| mine.iter().rev().find(|l| l.stops.first().is_some_and(|f| f.0 <= offset)).or(mine.first()).map(|l| l.page);
+            if k == 0 {
+                pages.extend(line_at(a));
+            }
+            if i + k == j {
+                pages.extend(line_at(b));
+            }
+            if mark_in && a == 0 {
+                lines += line_count_adjust(&p.text(), p.section_break != ibis_doc_model::SectionBreak::None);
+            }
+            if include_notes {
+                for (off, run) in p.runs.iter().scan(0usize, |at, r| { let o = *at; *at += r.len(); Some((o, r)) }) {
+                    if let ibis_doc_model::FlowRunKind::NoteRef { endnote, id } = &run.kind {
+                        if off >= a && off < b {
+                            let list = if *endnote { &doc.endnotes } else { &doc.footnotes };
+                            if let Some(n) = list.iter().find(|n| n.id == *id) {
+                                notes.push(n);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut body_notes = WordCountWalk::default();
+        let mut add = |text: &str| {
+            let c = count_paragraph(text);
+            if c.counts_as_paragraph() {
+                paras += 1;
+            }
+            total.add(c);
+        };
+        for n in &notes {
+            walk_word_count_blocks(&n.blocks, false, &mut add, &mut body_notes);
+        }
+        let wanted: std::collections::HashSet<u32> = body_notes.para_ids.iter().copied().collect();
+        lines += lines_geom.iter().filter(|l| wanted.contains(&l.para)).count() as i64 + body_notes.line_adjust;
+        Some(DocStatistics {
+            is_selection: true,
+            pages: pages.last().zip(pages.first()).map_or(1, |(l, f)| l - f + 1),
+            words: total.words,
+            characters_no_spaces: total.no_spaces,
+            characters_with_spaces: total.with_spaces as i64 - (section_breaks + body_notes.section_breaks) as i64,
+            paragraphs: paras,
+            lines: lines.max(0) as usize,
+            half_width_words: total.words - total.far_east,
+            full_width_chars: total.far_east,
+        })
+    }
+
     /// Calculate document or selection statistics (pages, words, characters, paragraphs, lines).
     pub fn document_statistics(&self) -> DocStatistics {
         self.document_statistics_with(true)
@@ -805,47 +913,23 @@ impl BaseEditor {
     /// [`Self::document_statistics`]; `include_notes`: the text boxes', footnotes' and endnotes' text counts (Word's 「テキスト ボックス、脚注、文末脚注を含める」).
     pub fn document_statistics_with(&self, include_notes: bool) -> DocStatistics {
         if self.has_selection() {
+            if let Some(stats) = self.selection_statistics(include_notes) {
+                return stats;
+            }
+            // A selection outside the body (a header, a footer): its text.
             let text = self.selected_text();
-            let (words, characters_no_spaces, characters_with_spaces) = count_words_and_chars(&text);
-            let lines_geom = self.flow_lines_arc();
-            let mut paras = 0;
-            let mut lines_count = 0;
-            let mut pages_set = std::collections::BTreeSet::new();
-
-            if let Some((start, end)) = self.ordered_selection() {
-                if let Some(doc) = self.flow() {
-                    let order = super::editing::order(doc);
-                    if let (Some(i), Some(j)) = (order.iter().position(|&p| p == start.para), order.iter().position(|&p| p == end.para)) {
-                        paras = j.saturating_sub(i) + 1;
-                    } else {
-                        paras = 1;
-                    }
-                }
-                for l in lines_geom.iter() {
-                    if l.para >= start.para.min(end.para) && l.para <= start.para.max(end.para) {
-                        lines_count += 1;
-                        pages_set.insert(l.page);
-                    }
-                }
-            }
-            if paras == 0 && !text.is_empty() {
-                paras = 1;
-            }
-            if lines_count == 0 {
-                lines_count = text.lines().count().max(1);
-            }
-            let pages = pages_set.len().max(1);
-
-            DocStatistics {
+            let counts = count_paragraph(&text);
+            return DocStatistics {
                 is_selection: true,
-                pages,
-                words,
-                characters_no_spaces,
-                characters_with_spaces: characters_with_spaces as i64,
-                paragraphs: paras,
-                lines: lines_count,
-                ..Default::default()
-            }
+                pages: 1,
+                words: counts.words,
+                characters_no_spaces: counts.no_spaces,
+                characters_with_spaces: counts.with_spaces as i64,
+                paragraphs: usize::from(counts.counts_as_paragraph()),
+                lines: text.lines().count().max(1),
+                half_width_words: counts.words - counts.far_east,
+                full_width_chars: counts.far_east,
+            };
         } else {
             let Some(doc) = self.flow() else { return DocStatistics::default() };
             let mut total = ParagraphCounts::default();
@@ -857,7 +941,7 @@ impl BaseEditor {
                 }
                 total.add(c);
             };
-            let mut body = WordCountWalk::default();
+            let mut body = WordCountWalk { labels: crate::shell::word_count::list_label_prefixes(doc), ..Default::default() };
             walk_word_count_blocks(&doc.body, include_notes, &mut add, &mut body);
             let mut notes = WordCountWalk::default();
             if include_notes {
@@ -924,11 +1008,11 @@ impl BaseEditor {
     }
 
     /// Close the Word Count sidebar panel.
-    pub fn close_word_count_panel(&mut self, cx: &mut Context<Self>) {
+    pub fn close_word_count_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.helper.word_count = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Render the Word Count sidebar panel.
@@ -997,8 +1081,8 @@ impl BaseEditor {
             .child(div().h(px(4.)))
             .child(crate::shell::chrome::checkbox_row("", [mark(
                 "include-notes",
-                Checkbox::new("word-count-include-notes").checked(include_notes).label(text("docx.help-panels.include-notes"))
-                    .on_click(cx.listener(|this, _, _, cx| {
+                checkbox_button("word-count-include-notes", text("docx.help-panels.include-notes"), include_notes, false,
+                    cx.listener(|this, _, _, cx| {
                         if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.word_count.as_mut()) {
                             p.include_notes = !p.include_notes;
                         }
@@ -1058,7 +1142,7 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub fn apply_field_panel(&mut self, cx: &mut Context<Self>) {
+    pub fn apply_field_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.doc_state().and_then(|s| s.helper.field.as_ref()) else { return };
         let code_str = p.code.read(cx).value().trim().to_string();
         if code_str.is_empty() {
@@ -1092,14 +1176,13 @@ impl BaseEditor {
         if let Some(s) = self.doc_state_mut() {
             s.helper.field = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn field_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let p = self.doc_state()?.helper.field.as_ref()?;
         let is_edit = p.is_edit;
-        let theme = cx.theme();
+        let _theme = cx.theme();
         let mark = |id: &str, child: AnyElement| {
             let ui = p.ui.clone();
             let id = id.to_string();
@@ -1120,6 +1203,7 @@ impl BaseEditor {
         };
 
         let mut body = crate::shell::chrome::panel_form().size_full().min_h_0().p_0();
+        // ui-row-ok: the search box over the list of fields
         body = body.child(crate::shell::chrome::text_field(&p.query).full_width());
         let query=p.query.read(cx).value().to_lowercase();
         // プリセット一覧
@@ -1147,11 +1231,7 @@ impl BaseEditor {
 
         // コード入力欄
         body = body.child(
-            v_flex()
-                .flex_none()
-                .gap_1()
-                .child(div().text_sm().text_color(theme.muted_foreground).child(text("_docx.field-codes")))
-                .child(mark("field-code",crate::shell::chrome::text_field(&p.code).full_width().into_any_element()))
+            div().flex_none().child(crate::shell::chrome::control_row(text("_docx.field-codes"), mark("field-code",crate::shell::chrome::text_field(&p.code).full_width().into_any_element())))
         );
 
         if !p.message.is_empty() {
@@ -1163,18 +1243,17 @@ impl BaseEditor {
         let footer = crate::shell::chrome::action_bar()
                 .action(
                     mark_action("apply_field", crate::shell::chrome::ActionDefinition::new("apply_field", text(btn_label), crate::shell::chrome::ActionButtonKind::Primary)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.apply_field_panel(cx);
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.apply_field_panel(window, cx);
                             })))
                 )
                 .action(
                     crate::shell::chrome::ActionDefinition::new("close_field", text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
-                        .on_click(cx.listener(|this, _, _, cx| {
+                        .on_click(cx.listener(|this, _, window, cx| {
                             if let Some(s) = this.doc_state_mut() {
                                 s.helper.field = None;
                             }
-                            this.sidebar_open = false;
-                            cx.notify();
+                            this.close_dialog(window, cx);
                         }))
                 );
 
@@ -1235,7 +1314,7 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub fn apply_caption_panel(&mut self, cx: &mut Context<Self>) {
+    pub fn apply_caption_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.doc_state().and_then(|s| s.helper.caption.as_ref()) else { return };
         let label_str = p.label.read(cx).value().trim().to_string();
         let text_str = p.text.read(cx).value().trim().to_string();
@@ -1256,8 +1335,7 @@ impl BaseEditor {
         if let Some(s) = self.doc_state_mut() {
             s.helper.caption = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn caption_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -1286,14 +1364,13 @@ impl BaseEditor {
         let presets: Vec<AnyElement> = vec![(radio_button("caption-custom",p.custom_label,false,text("ui.custom"),cx.listener(|e,_,_,cx|{if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.caption.as_mut()){p.custom_label=true;}cx.notify();}))).into_any_element()].into_iter().chain((p.presets.iter().enumerate()).into_iter().map(|(i,preset)| {
             let value=preset.clone();let input=p.label.clone();let on=!p.custom_label && p.label.read(cx).value().as_ref()==preset;
             (radio_button(("caption-preset",i),on,false,preset.clone(),cx.listener(move |e,_,w,cx|{input.update(cx,|i,cx|i.set_value(value.clone(),w,cx));if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.caption.as_mut()){p.custom_label=false;}cx.notify();}))).into_any_element()})).collect();
-        body=body.child(crate::shell::chrome::radio_group_row("", presets)).child(h_flex().items_center().gap_2().child(div().text_sm().child(text("ui.caption-label"))).child(crate::shell::chrome::text_field(&p.label).width(px(124.)).disabled(!p.custom_label)));
+        body=body.child(crate::shell::chrome::radio_group_row("", presets)).child(crate::shell::chrome::text_field_row(text("ui.caption-label"), crate::shell::chrome::text_field(&p.label).disabled(!p.custom_label)));
 
         // 説明文入力
         body = body.child(
             v_flex()
                 .gap_1()
-                .child(div().text_sm().text_color(theme.muted_foreground).child(text("_docx.caption-text-2")))
-                .child(crate::shell::chrome::text_field(&p.text).full_width())
+                .child(crate::shell::chrome::text_field_row(text("_docx.caption-text-2"), crate::shell::chrome::text_field(&p.text).full_width()))
         );
 
         // 番号書式選択
@@ -1323,8 +1400,8 @@ impl BaseEditor {
         let exclude = p.exclude_label;
         body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                 "exclude_label",
-                Checkbox::new("btn_exclude_label").checked(exclude).label(text("_docx.exclude-label-from-caption"))
-                    .on_click(cx.listener(|this, _, _, cx| {
+                checkbox_button("btn_exclude_label", text("_docx.exclude-label-from-caption"), exclude, false,
+                    cx.listener(|this, _, _, cx| {
                         if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.caption.as_mut()) {
                             p.exclude_label = !p.exclude_label;
                         }
@@ -1337,8 +1414,8 @@ impl BaseEditor {
         let chapter = p.chapter;
         body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                 "chapter_toggle",
-                Checkbox::new("btn_chapter").checked(chapter.is_some()).label(text("_docx.include-chapter-number"))
-                    .on_click(cx.listener(|this, _, _, cx| {
+                checkbox_button("btn_chapter", text("_docx.include-chapter-number"), chapter.is_some(), false,
+                    cx.listener(|this, _, _, cx| {
                         if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.caption.as_mut()) {
                             p.chapter = if p.chapter.is_some() { None } else { Some((1, 0)) };
                         }
@@ -1372,18 +1449,17 @@ impl BaseEditor {
         let footer = crate::shell::chrome::action_bar()
                 .action(
                     mark_action("apply_caption", crate::shell::chrome::ActionDefinition::new("apply_caption", text("_shell.insert"), crate::shell::chrome::ActionButtonKind::Primary)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.apply_caption_panel(cx);
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.apply_caption_panel(window, cx);
                             })))
                 )
                 .action(
                     crate::shell::chrome::ActionDefinition::new("close_caption", text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
-                        .on_click(cx.listener(|this, _, _, cx| {
+                        .on_click(cx.listener(|this, _, window, cx| {
                             if let Some(s) = this.doc_state_mut() {
                                 s.helper.caption = None;
                             }
-                            this.sidebar_open = false;
-                            cx.notify();
+                            this.close_dialog(window, cx);
                         }))
                 );
 
@@ -1663,11 +1739,7 @@ impl BaseEditor {
         };
 
         let field_input = |id: &'static str, label: &'static str, entity: &Entity<InputState>| {
-            v_flex()
-                .gap_1()
-                .py(px(3.))
-                .child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(theme.muted_foreground).child(text(label)))
-                .child(mark(id, crate::shell::chrome::text_field(entity).full_width().into_any_element()))
+            div().py(px(3.)).child(crate::shell::chrome::control_row(text(label), mark(id, crate::shell::chrome::text_field(entity).full_width().into_any_element())))
         };
 
         let mut body = v_flex()
@@ -1749,7 +1821,9 @@ impl BaseEditor {
             .gap_1()
             .items_center()
             .pt(px(2.))
+            // ui-row-ok: the name and the value of a new custom property, side by side as the columns of the list above them
             .child(div().flex_1().child(mark("new_custom_name", crate::shell::chrome::text_field(&p.new_custom_name).full_width().into_any_element())))
+            // ui-row-ok: (the value column of the same new property)
             .child(div().flex_1().child(mark("new_custom_val", crate::shell::chrome::text_field(&p.new_custom_val).full_width().into_any_element())))
             .child(
                 mark(
@@ -1768,6 +1842,9 @@ impl BaseEditor {
         body = body.child(custom_section);
 
         // フォントの埋め込み (DOCX-OPTIONS-013 / DocProperties)
+        let embed_fonts = p.embed_true_type_fonts;
+        let save_subset = p.save_subset_fonts;
+        let embed_system = p.embed_system_fonts;
         let font_embed_section = v_flex()
             .gap_1()
             .py(px(4.))
@@ -1780,33 +1857,25 @@ impl BaseEditor {
             )
             .child(crate::shell::chrome::checkbox_row("", [mark(
                     "embed_fonts",
-                    Checkbox::new("docx-doc-props-embed-fonts")
-                        .label(text("docx.options.font.embed"))
-                        .checked(p.embed_true_type_fonts)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.toggle_doc_properties_embed_fonts(*on, cx);
+                    checkbox_button("docx-doc-props-embed-fonts", text("docx.options.font.embed"), embed_fonts, false,
+                        cx.listener(move |this, _, _, cx| {
+                            this.toggle_doc_properties_embed_fonts(!embed_fonts, cx);
                         }))
                         .into_any_element(),
                 )]))
             .child(crate::shell::chrome::checkbox_row("", [mark(
                     "save_subset_fonts",
-                    Checkbox::new("docx-doc-props-save-subset")
-                        .label(text("docx.options.font.save-subset"))
-                        .checked(p.save_subset_fonts)
-                        .disabled(!p.embed_true_type_fonts)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.toggle_doc_properties_save_subset_fonts(*on, cx);
+                    checkbox_button("docx-doc-props-save-subset", text("docx.options.font.save-subset"), save_subset, !embed_fonts,
+                        cx.listener(move |this, _, _, cx| {
+                            this.toggle_doc_properties_save_subset_fonts(!save_subset, cx);
                         }))
                         .into_any_element(),
                 )]))
             .child(crate::shell::chrome::checkbox_row("", [mark(
                     "embed_system_fonts",
-                    Checkbox::new("docx-doc-props-embed-system")
-                        .label(text("docx.options.font.embed-system"))
-                        .checked(!p.embed_system_fonts)
-                        .disabled(!p.embed_true_type_fonts)
-                        .on_click(cx.listener(|this, do_not_embed: &bool, _, cx| {
-                            this.toggle_doc_properties_embed_system_fonts(!*do_not_embed, cx);
+                    checkbox_button("docx-doc-props-embed-system", text("docx.options.font.embed-system"), !embed_system, !embed_fonts,
+                        cx.listener(move |this, _, _, cx| {
+                            this.toggle_doc_properties_embed_system_fonts(!embed_system, cx);
                         }))
                         .into_any_element(),
                 )]));
@@ -2053,8 +2122,8 @@ impl BaseEditor {
         // 3. ハイパーリンクチェックボックス
         body = body.child(crate::shell::chrome::checkbox_row("", [mark(
             "xref-hyperlink",
-            Checkbox::new("xref-hyperlink").checked(hyperlink).label(text("docx.cross-reference.hyperlink"))
-                .on_click(cx.listener(|this, _, _, cx| {
+            checkbox_button("xref-hyperlink", text("docx.cross-reference.hyperlink"), hyperlink, false,
+                cx.listener(|this, _, _, cx| {
                     this.toggle_cross_reference_hyperlink(cx);
                 }))
                 .into_any_element(),
@@ -2140,12 +2209,11 @@ impl BaseEditor {
     }
 
     /// 目次の更新パネルを閉じる。
-    pub fn close_update_toc_panel(&mut self, cx: &mut Context<Self>) {
+    pub fn close_update_toc_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.helper.update_toc = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 目次の更新パネルのオプション（ページ番号のみ / 目次全体）を設定。
@@ -2162,9 +2230,9 @@ impl BaseEditor {
     }
 
     /// 目次の更新パネルの「OK」実行：選択されたオプションで更新を適用。
-    pub(crate) fn apply_update_toc_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_update_toc_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let kind = self.update_toc_kind().unwrap_or_default();
-        self.close_update_toc_panel(cx);
+        self.close_update_toc_panel(window, cx);
         match kind {
             UpdateTocKind::PageNumbersOnly => {
                 self.update_toc_page_numbers_only(cx);
@@ -2209,14 +2277,14 @@ impl BaseEditor {
         let actions = crate::shell::chrome::action_bar()
             .action(
                 crate::shell::chrome::ActionDefinition::new("toc-update-ok", text("docx.table-of-contents.update-ok"), crate::shell::chrome::ActionButtonKind::Primary)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.apply_update_toc_panel(cx);
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.apply_update_toc_panel(window, cx);
                     }))
             )
             .action(
                 crate::shell::chrome::ActionDefinition::new("toc-update-cancel", text("docx.table-of-contents.update-cancel"), crate::shell::chrome::ActionButtonKind::Normal)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.close_update_toc_panel(cx);
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.close_update_toc_panel(window, cx);
                     }))
             );
 
@@ -2269,16 +2337,15 @@ impl BaseEditor {
     }
 
     /// Close the User Information sidebar panel.
-    pub(crate) fn close_user_info_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_user_info_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.helper.user_info = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Apply custom user name and initials from the panel.
-    pub(crate) fn apply_user_info_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_user_info_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.doc_state().and_then(|s| s.helper.user_info.as_ref()) else { return };
         let name_val = p.name_input.read(cx).value().trim().to_string();
         let inits_val = p.initials_input.read(cx).value().trim().to_string();
@@ -2291,8 +2358,7 @@ impl BaseEditor {
         if let Some(s) = self.doc_state_mut() {
             s.helper.user_info = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Reset user name and initials to system default.
@@ -2326,22 +2392,20 @@ impl BaseEditor {
         body = body.child(
             v_flex()
                 .gap_1()
-                .child(div().text_sm().text_color(theme.muted_foreground).child(text("docx.user-info.name")))
-                .child(crate::shell::chrome::text_field(&p.name_input).full_width())
+                .child(crate::shell::chrome::text_field_row(text("docx.user-info.name"), crate::shell::chrome::text_field(&p.name_input).full_width()))
         );
 
         // 頭文字
         body = body.child(
             v_flex()
                 .gap_1()
-                .child(div().text_sm().text_color(theme.muted_foreground).child(text("docx.user-info.initials")))
-                .child(crate::shell::chrome::text_field(&p.initials_input).full_width())
+                .child(crate::shell::chrome::text_field_row(text("docx.user-info.initials"), crate::shell::chrome::text_field(&p.initials_input).full_width()))
         );
 
         // アクションボタン: 適用 / 既定に戻す / キャンセル
         let actions=crate::shell::chrome::action_bar().flex_nowrap()
-            .action(crate::shell::chrome::ActionDefinition::new("user-info-apply", text("docx.user-info.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,_,cx|e.apply_user_info_panel(cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("user-info-cancel", text("docx.user-info.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,_,cx|e.close_user_info_panel(cx))))
+            .action(crate::shell::chrome::ActionDefinition::new("user-info-apply", text("docx.user-info.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,w,cx|e.apply_user_info_panel(w, cx))))
+            .action(crate::shell::chrome::ActionDefinition::new("user-info-cancel", text("docx.user-info.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,w,cx|e.close_user_info_panel(w, cx))))
             .action(crate::shell::chrome::ActionDefinition::new("user-info-reset", text("docx.user-info.reset-default"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,w,cx|e.reset_user_info_panel(w,cx))));
 
 

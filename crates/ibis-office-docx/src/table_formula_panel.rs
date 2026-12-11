@@ -2,7 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Table formula insertion and edit panel (Word's 表の計算式).
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::{chrome::SidebarPanel, editor::BaseEditor};
@@ -52,11 +52,7 @@ impl BaseEditor {
             f
         });
         let subscriptions = vec![
-            cx.subscribe_in(&formula, window, |this, _, event: &InputEvent, window, cx| {
-                if let InputEvent::PressEnter { .. } = event {
-                    this.apply_table_formula(window, cx);
-                }
-            }),
+            crate::shell::dialog::on_field_enter(&formula, window, cx, |this, _, window, cx| this.apply_table_formula(window, cx)),
         ];
         if let Some(state) = self.doc_state_mut() {
             state.table_formula = Some(TableFormulaState {
@@ -156,8 +152,7 @@ impl BaseEditor {
         if let Some(state) = self.doc_state_mut() {
             state.table_formula = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 「表の計算式」サイドバーパネルの描画要素。
@@ -198,8 +193,7 @@ impl BaseEditor {
             .px(px(18.))
             .py(px(8.))
             .p_0().child(div().text_sm().child(crate::shell::i18n::text("docx.table-formula-panel.insert-formula-into-table-cell")))
-            .child(div().text_sm().child(crate::shell::i18n::text("docx.table-formula-panel.formula-2")))
-            .child(crate::shell::chrome::text_field(&formula_input).full_width())
+            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("docx.table-formula-panel.formula-2"), crate::shell::chrome::text_field(&formula_input).full_width()))
             .child(div().text_sm().child(crate::shell::i18n::text("_shell.format")))
             .child(format_buttons)
             .child(div().text_sm().child(crate::shell::i18n::text("docx.table-formula-panel.paste-function")))
@@ -219,8 +213,7 @@ impl BaseEditor {
                                 if let Some(state) = this.doc_state_mut() {
                                     state.table_formula = None;
                                 }
-                                this.focus_handle.focus(window, cx);
-                                cx.notify();
+                                this.close_dialog(window, cx);
                             })),
                     );
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("docx.table-formula-panel.formula"), body.into_any_element(), panel_actions))

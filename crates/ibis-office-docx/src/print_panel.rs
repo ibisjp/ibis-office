@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -241,8 +241,9 @@ pub(crate) fn parse_docx_page_range(spec: &str, pages: &[PageInfo]) -> Result<Ve
                     if g >= 1 && g <= total {
                         result.push(g);
                     } else {
-                        return Err(i18n_format(
+                        return Err(crate::shell::i18n::plural(
                             "docx.print-panel.page-out-of-range",
+                            Some(total as u64),
                             &[("page", &g.to_string()), ("total", &total.to_string())],
                         ));
                     }
@@ -479,20 +480,20 @@ impl BaseEditor {
     }
 
     /// 設定を保存: the page range typed is kept (nothing printed) and the panel closed.
-    pub(crate) fn save_docx_print_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn save_docx_print_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let custom = self.doc_state().and_then(|s| s.print_panel.as_ref().map(|p| p.custom_input.read(cx).value().to_string()));
         if let (Some(custom), Some(s)) = (custom, self.doc_state_mut()) {
             s.print_settings.custom_range = custom;
         }
-        self.close_doc_print_panel(cx);
+        self.close_doc_print_panel(window, cx);
     }
 
     /// 印刷設定パネルを閉じる
-    pub(crate) fn close_doc_print_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_doc_print_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.print_panel = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 印刷設定を編集する
@@ -563,7 +564,7 @@ impl BaseEditor {
                     return;
                 }
                 // パネルを閉じて即座に印刷実行
-                self.close_doc_print_panel(cx);
+                self.close_doc_print_panel(window, cx);
                 self.print_now(window, cx);
             }
             Err(err) => {
@@ -636,6 +637,7 @@ impl BaseEditor {
                 v_flex()
                     .pl_4()
                     .gap_1()
+                    // ui-row-ok: the pages of the custom range, under its radio button (the radio is its label; indented as Word's)
                     .child(crate::shell::chrome::text_field(&input).full_width())
                     .child(div().text_sm().text_color(cx.theme().muted_foreground).child(text("docx.print-panel.custom-hint").to_string())),
             );
@@ -668,18 +670,17 @@ impl BaseEditor {
                 .gap_1()
                 .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.print-panel.section.copies-duplex").to_string()))
                 .child(
-                    h_flex().items_center().gap_3()
-                        .child(div().text_sm().child(text("docx.print-panel.copies")))
-                        .child(crate::shell::chrome::text_field(&self.doc_state()?.print_panel.as_ref()?.copies_input)
+                    crate::shell::chrome::text_field_row(text("docx.print-panel.copies"), crate::shell::chrome::text_field(&self.doc_state()?.print_panel.as_ref()?.copies_input)
                             .spinner("docx-print-copies",crate::shell::chrome::SpinnerSpec::new(1., 2).range(1.,32767.).integer_only(),cx,
                                 |e,value,_,cx|e.edit_docx_print_settings(|s|s.copies=value as u32,cx)))
                 )
-                .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("docx-print-collate")
-                        .label(text("docx.print-panel.collate"))
-                        .checked(settings.collate)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.edit_docx_print_settings(|s| s.collate = *on, cx);
-                        })),]))
+                .child(crate::shell::chrome::checkbox_row("", [checkbox_button("docx-print-collate", text("docx.print-panel.collate"), settings.collate, false,
+                    cx.listener({
+                        let on = settings.collate;
+                        move |this, _, _, cx| {
+                            this.edit_docx_print_settings(|s| s.collate = !on, cx);
+                        }
+                    }))]))
                 .child(
                     h_flex()
                         .gap_1()
@@ -739,12 +740,13 @@ impl BaseEditor {
                                     this.edit_docx_print_settings(|s| s.pages_per_sheet = Some(16), cx);
                                 }))).into_any_element()])),
                 )
-                .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("docx-print-page-border")
-                        .label(text("docx.print-panel.page-border"))
-                        .checked(settings.page_border)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.edit_docx_print_settings(|s| s.page_border = *on, cx);
-                        })),])),
+                .child(crate::shell::chrome::checkbox_row("", [checkbox_button("docx-print-page-border", text("docx.print-panel.page-border"), settings.page_border, false,
+                    cx.listener({
+                        let on = settings.page_border;
+                        move |this, _, _, cx| {
+                            this.edit_docx_print_settings(|s| s.page_border = !on, cx);
+                        }
+                    }))])),
         );
 
         // --- セクション 4: 印刷オプション (Markup, Backgrounds, Hidden) ---
@@ -756,40 +758,35 @@ impl BaseEditor {
             v_flex()
                 .gap_1()
                 .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.print-panel.section.options").to_string()))
-                .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("docx-print-opt-markup")
-                        .label(text("docx.options.print.markup"))
-                        .checked(print_markup)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.set_print_markup(*on, cx);
-                        })),]))
-                .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("docx-print-opt-bg")
-                        .label(text("docx.options.print.backgrounds"))
-                        .checked(print_bg)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.set_print_backgrounds(*on, cx);
-                        })),]))
-                .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("docx-print-opt-hidden")
-                        .label(text("docx.options.print.hidden-text"))
-                        .checked(print_hidden)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.set_print_hidden_text(*on, cx);
-                        })),])),
+                .child(crate::shell::chrome::checkbox_row("", [checkbox_button("docx-print-opt-markup", text("docx.options.print.markup"), print_markup, false,
+                        cx.listener(move |this, _, _, cx| {
+                            this.set_print_markup(!print_markup, cx);
+                        }))]))
+                .child(crate::shell::chrome::checkbox_row("", [checkbox_button("docx-print-opt-bg", text("docx.options.print.backgrounds"), print_bg, false,
+                        cx.listener(move |this, _, _, cx| {
+                            this.set_print_backgrounds(!print_bg, cx);
+                        }))]))
+                .child(crate::shell::chrome::checkbox_row("", [checkbox_button("docx-print-opt-hidden", text("docx.options.print.hidden-text"), print_hidden, false,
+                        cx.listener(move |this, _, _, cx| {
+                            this.set_print_hidden_text(!print_hidden, cx);
+                        }))])),
         );
 
         // サマリー情報
         let summary_text = if let Some(doc) = self.flow() {
             let sel = self.selected_flow_pages();
             if let Ok(pages) = resolve_print_pages(doc, &self.resources, &settings, current_page, sel.as_deref()) {
-                i18n_format(
+                crate::shell::i18n::plural(
                     "docx.print-panel.summary",
+                    Some(total_pages as u64),
                     &[
                         ("pages", &pages.len().to_string()),
                         ("total", &total_pages.to_string()),
-                        ("copies", &settings.copies.to_string()),
+                        ("copies", &crate::shell::i18n::plural("count.copies", Some(settings.copies as u64), &[])),
                     ],
                 )
             } else {
-                crate::shell::i18n::format("docx.print-panel.pages-of-total", &[("total", &total_pages)])
+                crate::shell::i18n::plural("docx.print-panel.pages-of-total", Some(total_pages as u64), &[("total", &total_pages)])
             }
         } else {
             String::new()
@@ -802,8 +799,8 @@ impl BaseEditor {
             "docx-print",
             text("docx.print-panel.print"),
             cx.listener(|this, _, window, cx| { this.keep_print_cmyk(); this.apply_docx_print_panel(window, cx) }),
-            cx.listener(|this, _, _, cx| { this.keep_print_cmyk(); this.save_docx_print_panel(cx) }),
-            cx.listener(|this, _, _, cx| { this.cancel_print_cmyk(cx); this.close_doc_print_panel(cx) }),
+            cx.listener(|this, _, window, cx| { this.keep_print_cmyk(); this.save_docx_print_panel(window, cx) }),
+            cx.listener(|this, _, window, cx| { this.cancel_print_cmyk(cx); this.close_doc_print_panel(window, cx) }),
         );
 
         let panel_terminal_actions = footer;

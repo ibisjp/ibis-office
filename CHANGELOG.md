@@ -5,6 +5,106 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.12] - 2026-12-12
+
+The large changes of this version:
+
+- **More files in and out**: reflowable EPUB 3 opens as an editable document (#376), Fujitsu OASYS documents open read-only (#375), a Marp deck opens as a presentation (#404), and documents, sheets and slides export as PDF/A-2b and PDF/A-3b (#378).
+- **Tracked changes in Microsoft Word's detail**: inserted and deleted table rows and tables, inserted paragraph marks, and changes of paragraph, table and page formatting are recorded, shown, accepted and rejected (#393, #396). Comments print beside the page as Microsoft Word's markup pane does (#400).
+- **Ruby (phonetic guide) dialog** rebuilt around Microsoft Word's: offset, split and join, a live preview and an Apply button (#380).
+- **Large workbooks open faster in the browser**: the first sheet is drawn first and the others are read in steps (#418); Firefox draws with WebGL2 and the Web version no longer keeps frames' GPU memory (#401).
+- **The AI Assistant and MCP** reach more: web search through the service's own tools, files by full path after you allow them, attached files, and MCP tools grown from 181 to 203, found by categories.
+- **Closer to Microsoft Excel for Windows when printing** rows, turned text and furigana (#189, #305, #364, #407, #104), and to Microsoft Word in Korean, vertical and mixed Japanese and Latin lines (#297, #66, #164, #188, #192).
+
+### Added
+
+#### All apps
+
+- Open reflowable EPUB 3 books as a new editable document, with their pictures (WebP included) (#376).
+- Open Fujitsu OASYS documents (.oas, .oa2) read-only, from every way in, including the recent list (#375).
+- Export PDF/A-2b and PDF/A-3b (`--export pdfa-2b`, `--export pdfa-3b`, and the MCP `app_export_document` tool) with the document's properties in the XMP data and, for PDF/A-3b, the source file embedded; a PDF that cannot be written is never left half-written (#378).
+- AI Assistant: it may use the service's own web search and page reading (Settings > AI), files given by a full path outside the window's folder are allowed or denied by you, files can be attached to a message by drop or button, the length sent is a setting, and text in the panel can be selected and copied.
+- A selected shape, group, picture or chart is selected and moved as one object on all three screens: front and back commands act on the whole selection, a group shows one frame, the move cursor appears over a frame, and a click puts the text box Microsoft Office puts (#366, #367).
+- Copy, cut and paste of charts, groups, a slide's pictures and tables, and shapes between documents, sheets and slides, keeping the theme of the file pasted into (#367).
+- Settings > File associations lists EPUB and OASYS; on macOS a button opens the Quick Look extensions in System Settings, and the Dock icon's menu lists the open windows.
+- macOS: Emacs keys (Ctrl+A, E, F, B, N, P, K) in text fields.
+- Windows: the Alt-then-letter menu keys work as in Windows applications.
+- A picture can be taken from the photo library on a phone or tablet.
+- Medical Image (DICOM) dialog: several blacked-out areas are selected with Ctrl+click (Command+click on macOS) and removed from the right-click menu; the table of areas is gone (#246).
+- Windows: the Open dialog can show all files (`*.*`), for a file whose name has another extension.
+- Saves and exports run on another thread with a progress box; the window stays responsive.
+- The filter panel and the formatting panes update the sheet or document live, and the filter's OK works the filter out again from the cells as they are now.
+
+#### Documents (.docx)
+
+- Ruby dialog: the offset of the ruby from the base (the document's own value when it has one), a preview in which a red line shows where a split would fall, split and join with the menu or long press, copy and paste of rubies as text, and an Apply button that writes without closing (#380).
+- Borders and shading pane for tables and paragraphs, with line styles and Microsoft Word's automatic and theme colours kept in the file (also the line between paragraphs with the same borders).
+- Tables made by the MCP tools and AI follow Microsoft Word's rules for new rows, columns, borders and widths; `docx_set_table_borders` and `pptx_set_table_borders`, and row and column tools for presentations, are new.
+- An embedded OLE object (an equation made by MathType, an Excel worksheet) is drawn by its preview picture and kept as it was on save (#402).
+- Markdown: accents and the extra LaTeX commands, functions, `\mod`, angle brackets and arrows of Microsoft Word's equation input are understood (#397, #398, #399); a Markdown document is left-aligned, headings get GitHub's ids that links go to, and `<a name>` anchors are kept.
+- Word count: one rule for the status bar and the dialog, as Microsoft Word 365 counts words, selections, list numbers and paragraph marks (#295).
+- A text's reflection in WordArt and text effects fades as Microsoft Office draws it (#309).
+- Saving as .odt keeps more of a document: run formatting, paragraph and table settings, document settings, tracked changes, comments, formulas as MathML, table styles, picture looks, picture bullets, watermarks and manuscript paper; the notice before saving names only what is really left out.
+- Tab in the text of a shape or a text box types a tab, as Microsoft Word does.
+
+#### Spreadsheets (.xlsx)
+
+- Page setup shows all six margins (header and footer too) in the ruler's unit (#406).
+- A call with the implicit intersection operator, such as `=(@SUM)(1,2)`, is accepted as Microsoft Excel takes it (#395).
+- The number buttons (percent, comma, currency, decimals) on numbers held as text set the format only and keep the text, as Microsoft Excel does.
+- A selection's touch knob also appears at the top left corner.
+- Verifiable credentials (desktop): a pane makes and keeps keys, and issues, presents, checks and imports credentials (SD-JWT VC, mdoc; PID and mDL templates) with a sheet's cells.
+
+#### Presentations (.pptx)
+
+- A Marp deck (`marp: true` in the front matter) opens as a presentation and can be saved or exported as .pptx, in the browser too (#404).
+- Animation effects by letter play as Microsoft PowerPoint plays them: the letters' own boxes, colours that hold only when set to, text-colour effects and font-size scaling (#89).
+- Notes can be added to a presentation that has no notes master.
+
+#### Drawings (.vsdx)
+
+- The drawing screen has its own File, Edit, Window and Help menus, takes the keyboard, and opens at the zoom it draws at (#292).
+
+#### Web version
+
+- Large workbooks open the sheet they show first, then read the others in steps; a formula whose sheets are not read yet shows "Calculating..." (#418).
+
+#### Command line and MCP
+
+- MCP: 203 tools, 22 more than the 181 of 0.8.11: table rows, columns and borders, hyperlinks and picture properties of presentations; shapes, fills, lines and picture properties of sheets; table borders and the list of hyperlinks of documents; the text of a PDF; and the files of a folder.
+- MCP: tools are found by 10 categories (`app_list_tool_categories`, `app_list_category_tools`; `ibisOffice --mcp --tool-categories` lists only these two); `app_add_document` makes a new .docx, .xlsx, .pptx or .vsdx; `resultType` is in results for clients that need it (#371); transparency tools for every screen (#365).
+- A sheet exported as PNG or PDF in black and white is all black and white (number formats' and conditional formats' colours, rich text) (#372).
+
+### Changed
+
+- Symbols are stripped from the distributed macOS and Windows binaries (#357). The macOS download is larger than 0.8.11 (128 MB, was 70 MB): it now holds the Quick Look extensions and the library they share.
+- The Flatpak build may use the network, so the update check, the font download and AI work (#391).
+- Undo history is kept within a fixed memory budget per document, oldest steps first (#350).
+- Switching the line-breaking rule (禁則処理) lays the text out again at once (#388).
+- The font box shows the typeface of each character's slot (Latin letters and ideographs separately), on all screens, and a typeface's name follows its font file's names by language (#387).
+- Vertical writing from the menu turns the page of any document, as Microsoft Word does, and the manuscript paper page keeps its squares (#383).
+- A bullet of a symbol typeface is drawn in it only where the typeface has the glyph, otherwise as the character it stands for (#385).
+- On touch screens a dialog is placed again when the window resizes, tabs that scroll show a horizontal bar, and a tap with a dialog over the page is not a tap on the text under it.
+
+### Fixed
+
+- All apps: a window keeps its size and place however it is closed, with its close button too, and the next window opens on the display the last one was on; when that display is not there, it opens inside the screen of another (#424).
+- All apps: a new document's window opens at the size of the last one, a little away from it (#353).
+- All apps: a ZIP whose lengths or places point outside the file, or whose entries overlap, is refused when opened (#374); a DICOM image's pixel count is limited before decoding (#369); the window no longer changes to a touch layout when the Mac trackpad is clicked (#382).
+- All apps: PDFs that draw Japanese, Chinese or Korean in fonts they do not embed use a Mincho or Gothic font of the PC, with the variation-sequence kanji (#362); a control character in a PDF no longer copies as U+0000 (#363).
+- All apps: a theme colour on shapes follows the colour scheme on every screen, and the pane's colour fields follow a scheme change and Undo (#389).
+- All apps: Korean text is set an em apart as Microsoft Office does, with Malgun Gothic's own line height, and Microsoft Word keeps a Korean word whole (#297).
+- All apps: a symbol bullet, a wide emoji and a single line's baseline are placed as Microsoft Word places them (#66, #385).
+- .docx: page breaks, a floating picture beside its paragraph, tables in cells, comment markers and paragraph border groups lay out as Microsoft Word does (#400).
+- .docx: text of a manuscript paper document keeps its size, as Microsoft Word does (#326).
+- .docx: an empty cell, a kana in a vertical column, a justified line, a raised or lowered line and a box placed from the page edge are set as Microsoft Word sets them (#164, #188, #192).
+- .xlsx: the dropdown of a validation list closes quietly on a click outside it, also on the menu, tool and status bars (#284); the outline's + and - buttons stay inside their row and column (#291); a chart's value axis follows the number format of its cells (#208); a limited grid ends its lines at the last row and column (#273).
+- .xlsx: Windows and macOS PDF and print: rows, turned text, furigana, text in shapes, the page edges, Letter on A4, fit-to-page and the grid's pixels follow Microsoft Excel for Windows (#104, #189, #305, #364, #407, #372).
+- .pptx: the slide list button stays when the pane is widened (#356); a click on a shape that selects it no longer enters text editing at once (#366); pictures drawn after the first pass show without a click (#384); the slide list builds only the cards near the view, so typing and scrolling use less CPU (#392).
+- .pptx: a picture's transparency, a turned text box's cut text and a turned sheet shape's frame are drawn as Microsoft Office does (#365).
+- Web: a huge file or window no longer grows memory without bound while scrolling (#401).
+- Mobile: a file opened on Android or iOS keeps its original across restarts, and a working copy is made again at each open.
+
 ## [0.8.11] - 2026-12-04
 
 The large changes of this version:

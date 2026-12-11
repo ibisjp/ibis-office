@@ -61,6 +61,8 @@ pub(super) const DOC: &[MenuSpec] = &[
         // 拡張書式 (Word's Asian Layout) first in the document's Edit menu, with 縦中横 in it (the user, K0013, 2026-11-12: the menu
         // redesign had left 縦中横 out of the menus).
         LayoutItem::Sub { id: None, label_key: "menu.group.asian-layout", items: &[
+            // ルビ first (GitHub issue #380, the user, issues F272: 編集 ▸ 拡張書式 ▸ ルビ; the command was reachable from the command search only).
+            LayoutItem::Cmd("docx.text.ruby"),
             LayoutItem::Cmd("docx.text.tate-chu-yoko"),
             LayoutItem::Sub { id: Some("docx.text.combine"), label_key: "docx.toolbar.combine-characters", items: &[] },
             LayoutItem::Cmd("docx.text.fit-text"),
@@ -464,6 +466,9 @@ pub(super) const DOC: &[MenuSpec] = &[
 
 pub(super) const DOC_CONTEXT: &[ContextSpec] = &[
     ContextSpec { id: ContextMenu::TableDesign, items: &[
+        // K0151: 線種と網かけ… first (the user, 12-03; added by hand, as #355's lines).
+        LayoutItem::Cmd("docx.show-borders-and-shading"),
+        LayoutItem::Sep,
         LayoutItem::Sub { id: Some("docx.table.style"), label_key: "docx.table.style", items: &[
         ] },
         LayoutItem::Cmd("table.header-row"),
@@ -537,11 +542,9 @@ pub(super) const DOC_CONTEXT: &[ContextSpec] = &[
         ] },
         LayoutItem::Sub { id: None, label_key: "menu.group.rotate", items: &[
         ] },
+        LayoutItem::Cmd("pptx.format-shape"),
     ] },
     ContextSpec { id: ContextMenu::PictureFormat, items: &[
-        LayoutItem::Sub { id: None, label_key: "menu.group.adjust", items: &[
-            LayoutItem::Cmd("docx.picture.transparency"),
-        ] },
         LayoutItem::Cmd("docx.picture.replace"),
         LayoutItem::Cmd("docx.picture.reset"),
         LayoutItem::Sep,
@@ -577,6 +580,7 @@ pub(super) const DOC_CONTEXT: &[ContextSpec] = &[
             LayoutItem::Cmd("docx.picture.crop-to-shape"),
         ] },
         LayoutItem::Cmd("docx.picture.size"),
+        LayoutItem::Cmd("pptx.format-shape"),
     ] },
     ContextSpec { id: ContextMenu::ChartDesign, items: &[
         LayoutItem::Sub { id: None, label_key: "menu.group.add-chart-element", items: &[
@@ -958,6 +962,7 @@ pub(super) const SHEET: &[MenuSpec] = &[
         ] },
         LayoutItem::Sep,
         LayoutItem::Cmd("xlsx.data-analysis"),
+        LayoutItem::Cmd("xlsx.show-verifiable-credentials"),
     ] },
     MenuSpec { id: MenuId::Review, items: &[
         // K0055: the protection first, then the proofing, then the checks, then the notes.
@@ -1653,6 +1658,7 @@ pub(super) const SLIDE_CONTEXT: &[ContextSpec] = &[
             LayoutItem::Cmd("pptx.rotate.flip-h"),
         ] },
         LayoutItem::Sep,
+        LayoutItem::Cmd("pptx.format-shape"),
         LayoutItem::Cmd("pptx.frame.settings"),
         LayoutItem::Cmd("pptx.wrap.ignore"),
         LayoutItem::Cmd("pptx.chain.menu"),

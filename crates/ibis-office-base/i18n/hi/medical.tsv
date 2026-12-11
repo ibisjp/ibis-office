@@ -19,6 +19,7 @@ medical.dicom.params-heading	इमेजिंग और चित्र मा
 medical.dicom.params-head	| मद | मान |
 medical.dicom.warning.compressed	ट्रांसफ़र सिंटैक्स `{ts_uid}` संपीड़ित है, इसलिए Wasm या लाइट मोड में चित्र डीकोड नहीं हुआ और केवल मेटाडेटा निकाला गया (असंपीड़ित चित्र उपयोग करें या डेस्कटॉप संस्करण पर बदलें)।
 medical.dicom.warning.size	चित्र का आकार समर्थित सीमा से बाहर है, इसलिए पूर्वावलोकन छोड़ा गया।
+medical.dicom.warning.pixels-short	चित्र का डेटा घोषित आकार से छोटा है, इसलिए पूर्वावलोकन छोड़ दिया गया।
 medical.dicom.warning.pixel-format	पिक्सल फ़ॉर्मैट (samples={samples}, bits={bits}) समर्थित नहीं है, इसलिए केवल मेटाडेटा निकाला गया।
 medical.dicom.warning.j2k-unreadable	JPEG 2000 पिक्सल डेटा पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया।
 medical.dicom.warning.jls-unreadable	JPEG-LS पिक्सल डेटा पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया।
@@ -27,15 +28,19 @@ medical.dicom.warning.j2k-decode	JPEG 2000 डीकोडिंग विफल
 medical.dicom.warning.jls-decode	JPEG-LS डीकोडिंग विफल रही, इसलिए केवल मेटाडेटा निकाला गया: {error}
 medical.dicom.warning.jxl-header	JPEG-XL हेडर पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया: {error}
 medical.dicom.warning.jxl-frame	JPEG-XL फ़्रेम रेंडर नहीं हो सका, इसलिए केवल मेटाडेटा निकाला गया: {error}
-medical.dicom.warning.j2k-channels	{count} चैनल वाला JPEG 2000 चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
-medical.dicom.warning.jls-channels	{count} घटकों वाला JPEG-LS चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
-medical.dicom.warning.jxl-channels	{count} चैनल वाला JPEG-XL चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.j2k-channels#one	{count} चैनल वाला JPEG 2000 चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.j2k-channels#other	{count} चैनल वाला JPEG 2000 चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jls-channels#one	{count} घटक वाला JPEG-LS चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jls-channels#other	{count} घटकों वाला JPEG-LS चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jxl-channels#one	{count} चैनल वाला JPEG-XL चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jxl-channels#other	{count} चैनल वाला JPEG-XL चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
 medical.fhir.default-title	HL7 FHIR दस्तावेज़
 medical.fhir.default-title-xml	HL7 FHIR XML दस्तावेज़
 medical.cda.default-title	विशिष्ट स्वास्थ्य जाँच (HL7 CDA) दस्तावेज़
 medical.fhir.default-title-docx	रेफ़रल पत्र
 medical.fhir.notice	यह दृश्य HL7 FHIR डेटा का सटीक संरचित प्रतिलेखन है और निदान या उपचार संबंधी निर्णयों का समर्थन नहीं करता।
-medical.fhir.authenticity	**प्रामाणिकता (Provenance/हस्ताक्षर)**: {provenance} Provenance, {signatures} हस्ताक्षर तत्व (हस्ताक्षरकर्ता: {signers})
+medical.fhir.authenticity#one	**प्रामाणिकता (Provenance/हस्ताक्षर)**: {provenance} Provenance, {signatures} हस्ताक्षर तत्व (हस्ताक्षरकर्ता: {signers})
+medical.fhir.authenticity#other	**प्रामाणिकता (Provenance/हस्ताक्षर)**: {provenance} Provenance, {signatures} हस्ताक्षर तत्व (हस्ताक्षरकर्ता: {signers})
 medical.fhir.patient-heading	रोगी की जानकारी
 medical.fhir.patient-head	| मद | सामग्री |
 medical.fhir.patient-id	रोगी ID
@@ -126,7 +131,8 @@ medical.pii.location.document	दस्तावेज़
 medical.pii.location.paragraph	अनुच्छेद {no}
 medical.pii.detail.hidden-slide	इसमें छिपी स्लाइड है
 medical.pii.detail.notes	स्पीकर नोट्स में टेक्स्ट है
-medical.pii.detail.comments	इसमें {count} टिप्पणियाँ हैं
+medical.pii.detail.comments#one	इसमें {count} टिप्पणी है
+medical.pii.detail.comments#other	इसमें {count} टिप्पणियाँ हैं
 medical.pii.detail.hidden-sheet	इसमें छिपी वर्कशीट है
 medical.pii.detail.personal-number	व्यक्तिगत संख्या (My Number) के रूप में 12 अंकों की स्ट्रिंग मिली
 medical.pii.detail.patient-id	रोगी ID या बीमित व्यक्ति संख्या वाला टेक्स्ट मिला

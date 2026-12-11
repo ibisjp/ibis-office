@@ -328,7 +328,6 @@ fn projected_frame([x0, y0, x1, y1]: [f64; 4], [a, b, tx, c, d, ty]: [f64; 6]) -
 
 pub(super) fn warp_group_picture(
     presentation: &mut ibis_doc_model::Presentation,
-    remaining: &mut usize,
     pic: &Picture,
     original: EmuSize,
     frame: EmuRect,
@@ -336,7 +335,7 @@ pub(super) fn warp_group_picture(
 ) -> Option<MediaId> {
     use image::{ImageEncoder, ImageReader, Rgba, RgbaImage};
     let determinant = a * d - b * c;
-    if *remaining < 128 || determinant.abs() < 1e-9 || pic.crop != Default::default() {
+    if determinant.abs() < 1e-9 || pic.crop != Default::default() {
         return None;
     }
     let media = presentation.media(pic.media)?;
@@ -348,34 +347,27 @@ pub(super) fn warp_group_picture(
     };
     let reader = || ImageReader::with_format(std::io::Cursor::new(media.data.as_ref()), format);
     let (input_w, input_h) = reader().into_dimensions().ok()?;
-    let input_cost: usize = (u64::from(input_w) * u64::from(input_h) * 4)
-        .try_into()
-        .ok()?;
-    if input_w > 4096 || input_h > 4096 || input_cost > *remaining / 2 {
+    // The one limit (a side of 16384) is the only bound: there is no budget of pixels or bytes. A picture turned or sheared is made again here at its own density (its output is the
+    // frame at the file's density, a side of the output no longer than the limit), so it is read whole; one over the limit is refused before anything is read.
+    if !crate::image_limit::within(input_w, input_h) {
         return None;
     }
-    *remaining -= input_cost;
     let mut reader = reader();
     let mut limits = image::Limits::default();
-    limits.max_image_width = Some(4096);
-    limits.max_image_height = Some(4096);
-    limits.max_alloc = Some(32 * 1024 * 1024);
+    limits.max_image_width = Some(crate::image_limit::MAX_SIDE);
+    limits.max_image_height = Some(crate::image_limit::MAX_SIDE);
+    limits.max_alloc = None;
     reader.limits(limits);
     let source = reader.decode().ok()?.to_rgba8();
     let (sw, sh) = (f64::from(source.width()), f64::from(source.height()));
     let (fw, fh) = (frame.width as f64, frame.height as f64);
     let (ow, oh) = (original.width as f64, original.height as f64);
     let density = (sw / (ow * a.hypot(c))).max(sh / (oh * b.hypot(d)));
-    let budget = ((*remaining / 4).min(4 * 1024 * 1024)) as f64;
-    let density = density
-        .min(4096.0 / fw.max(fh))
-        .min((budget / (fw * fh)).sqrt());
+    let density = density.min(f64::from(crate::image_limit::MAX_SIDE) / fw.max(fh));
     let (w, h) = (
         (fw * density).floor().max(1.0) as u32,
         (fh * density).floor().max(1.0) as u32,
     );
-    let output_cost = (w as usize * h as usize * 4).min(*remaining);
-    *remaining -= output_cost;
     let mut output = RgbaImage::new(w, h);
     for (px, py, out) in output.enumerate_pixels_mut() {
         let x = frame.x as f64 + (f64::from(px) + 0.5) * fw / f64::from(w) - tx;
@@ -411,10 +403,6 @@ pub(super) fn warp_group_picture(
     image::codecs::png::PngEncoder::new(&mut encoded)
         .write_image(output.as_raw(), w, h, image::ExtendedColorType::Rgba8)
         .ok()?;
-    if encoded.len() > *remaining {
-        return None;
-    }
-    *remaining -= encoded.len();
     Some(presentation.add_media(ibis_doc_model::MediaFormat::Png, encoded))
 }
 
@@ -682,6 +670,92 @@ mod tests {
         };
         assert_eq!(&segment[..2], ["933", "400"]);
     }
+
+    /// Counts what the heap of the thread holds (the tests of the file run on threads of their own at the same time, so the count is of the thread that runs the picture), to see the most
+    /// a turned picture takes at once (`warp_group_picture`).
+    struct Counting;
+    thread_local! {
+        static HELD: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+        static PEAK: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
+    fn count(add: usize, sub: usize) {
+        let _ = HELD.try_with(|held| {
+            let now = held.get().wrapping_add(add).wrapping_sub(sub);
+            held.set(now);
+            let _ = PEAK.try_with(|peak| peak.set(peak.get().max(now)));
+        });
+    }
+    // SAFETY: forwards to the system allocator and only counts.
+    unsafe impl std::alloc::GlobalAlloc for Counting {
+        unsafe fn alloc(&self, layout: std::alloc::Layout) -> *mut u8 {
+            // SAFETY: the same layout is given to the system allocator.
+            let p = unsafe { std::alloc::System.alloc(layout) };
+            if !p.is_null() {
+                count(layout.size(), 0);
+            }
+            p
+        }
+        unsafe fn dealloc(&self, p: *mut u8, layout: std::alloc::Layout) {
+            count(0, layout.size());
+            // SAFETY: `p` came from `alloc` with this layout.
+            unsafe { std::alloc::System.dealloc(p, layout) }
+        }
+        unsafe fn realloc(&self, p: *mut u8, layout: std::alloc::Layout, new: usize) -> *mut u8 {
+            // SAFETY: `p` came from `alloc` with this layout.
+            let q = unsafe { std::alloc::System.realloc(p, layout, new) };
+            if !q.is_null() {
+                count(new, layout.size());
+            }
+            q
+        }
+    }
+    #[global_allocator]
+    static COUNTING: Counting = Counting;
+
+    /// The most memory a turned picture takes at once, for a file of `side` x `side`: `(peak above what was held before, output side)`.
+    fn warp_peak(side: u32) -> (usize, u32) {
+        let gray = vec![200u8; (side as usize) * (side as usize)];
+        let mut png = Vec::new();
+        image::ImageEncoder::write_image(image::codecs::png::PngEncoder::new(&mut png), &gray, side, side, image::ExtendedColorType::L8).unwrap();
+        drop(gray);
+        let mut presentation = ibis_doc_model::Presentation::new();
+        let media = presentation.add_media(ibis_doc_model::MediaFormat::Png, png);
+        let picture = Picture::new(media);
+        let (angle_sin, angle_cos) = 30f64.to_radians().sin_cos();
+        let before = HELD.with(|h| h.get());
+        PEAK.with(|p| p.set(before));
+        let made = warp_group_picture(
+            &mut presentation,
+            &picture,
+            EmuSize::new(914_400, 914_400),
+            EmuRect::new(0, 0, 1_249_000, 1_249_000),
+            [angle_cos, angle_sin, 0.0, -angle_sin, angle_cos, 0.0],
+        )
+        .expect("a turned picture inside the limit is made");
+        let peak = PEAK.with(|p| p.get()).saturating_sub(before);
+        // (The size from the header only: reading the output back whole is not what is measured.)
+        let (out_width, _) = image::ImageReader::new(std::io::Cursor::new(&presentation.media(made).unwrap().data)).with_guessed_format().unwrap().into_dimensions().unwrap();
+        (peak, out_width)
+    }
+
+    #[test]
+    fn a_turned_picture_has_no_budget_and_its_memory_is_the_source_and_the_output() {
+        let (peak, out_side) = warp_peak(3000);
+        let source = 3000usize * 3000 * 4;
+        let output = out_side as usize * out_side as usize * 4;
+        eprintln!("3000: peak {} MiB, source {} MiB, output {} MiB (side {out_side})", peak >> 20, source >> 20, output >> 20);
+        // The source and the output are held at once, a PNG and some rows besides; never a copy more of either.
+        assert!(peak < source + output + (source + output) / 2, "{} MiB", peak >> 20);
+    }
+
+    /// The most a turned picture takes at the limit (16384 x 16384): run with `--ignored --exact --test-threads=1 --nocapture` to read it.
+    #[test]
+    #[ignore = "16384 x 16384: about 2 GiB and several seconds; run by hand"]
+    fn a_turned_picture_at_the_limit_peak_memory() {
+        let (peak, out_side) = warp_peak(16384);
+        eprintln!("16384: peak {} MiB (output side {out_side})", peak >> 20);
+    }
+
 }
 
 pub(super) fn box_run_style(

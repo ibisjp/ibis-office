@@ -263,29 +263,11 @@ impl BaseEditor {
         if let Some(edit) = self.editing.as_ref()
             && let Some(body) = self.slide().shape(edit.shape).and_then(|s| s.text_body())
         {
+            // Each character's slot, at the caret the character before it (GitHub issue #387: `TextBody::shown_typefaces`, as on slides and in documents).
             let range = edit.edit.range();
-            let char_len = body.text().chars().count();
-            let (start, end) = if range.start < range.end {
-                (range.start, range.end)
-            } else if range.start == range.end {
-                // Caret only: single run at caret
-                return Vec::new();
-            } else {
-                (0, char_len)
-            };
             let body_font = body.style.font.as_deref().unwrap_or(default_font);
-            let mut pos = 0usize;
-            for p in &body.paragraphs {
-                for r in &p.runs {
-                    let n = r.text.chars().count();
-                    if pos < end && start < pos + n && n > 0 {
-                        let f = r.style.font.as_deref().unwrap_or(body_font).to_string();
-                        let sz = r.style.font_size.unwrap_or(body.style.font_size);
-                        out.push((f, sz));
-                    }
-                    pos += n;
-                }
-                pos += 1;
+            for (f, sz) in body.shown_typefaces(Some((range.start, range.end))) {
+                out.push((f.unwrap_or_else(|| body_font.to_string()), sz));
             }
             return out;
         }
@@ -296,19 +278,8 @@ impl BaseEditor {
                 if let Some(body) = self.slide().shape(shape_id).and_then(|s| s.text_body()) {
                     any_body = true;
                     let body_font = body.style.font.as_deref().unwrap_or(default_font);
-                    let mut any_non_empty = false;
-                    for p in &body.paragraphs {
-                        for r in &p.runs {
-                            if !r.text.is_empty() {
-                                let f = r.style.font.as_deref().unwrap_or(body_font).to_string();
-                                let sz = r.style.font_size.unwrap_or(body.style.font_size);
-                                out.push((f, sz));
-                                any_non_empty = true;
-                            }
-                        }
-                    }
-                    if !any_non_empty {
-                        out.push((body_font.to_string(), body.style.font_size));
+                    for (f, sz) in body.shown_typefaces(None) {
+                        out.push((f.unwrap_or_else(|| body_font.to_string()), sz));
                     }
                 } else if self
                     .slide()
@@ -567,12 +538,14 @@ impl BaseEditor {
         }
         let Some(range) = self.selected_range() else { return };
         let slide = self.current_slide;
+        // K0197: a number format of numbers makes numbers of the numbers held as text first (one step with the format).
+        let Some(before) = self.text_numbers_before(&self.selected_ranges(), std::slice::from_ref(&change), cx) else { return };
         let wraps = matches!(change, StyleChange::WrapText(_) | StyleChange::Rotation(_));
         // A larger or smaller font, bold and indent change the lines of the text as turning wrapping on does: the rows fit again, as Excel's.
         let wrap_on = matches!(change, StyleChange::WrapText(true) | StyleChange::Rotation(1..=255) | StyleChange::Font(_) | StyleChange::FontSize(_) | StyleChange::Bold(_) | StyleChange::IndentLevel(_));
         // With the ranges 条件を選択してジャンプ selected with it.
-        let format = Command::Sheet(SheetCommand::SetFormat { sheet: slide, ranges: self.selected_ranges(), change });
-        self.run_sheet(vec![format.clone()], cx);
+        let format: Vec<Command> = before.into_iter().chain([Command::Sheet(SheetCommand::SetFormat { sheet: slide, ranges: self.selected_ranges(), change })]).collect();
+        self.run_sheet(format.clone(), cx);
         // Wrapping turned on or the text's size changed: the rows follow the lines, as Excel's do (in the same step).
         if wrap_on {
             let ts = cx.text_system().clone();
@@ -585,7 +558,7 @@ impl BaseEditor {
                 .collect();
             if !fit.is_empty() {
                 self.document.undo();
-                let mut commands = vec![format];
+                let mut commands = format;
                 commands.extend(fit);
                 self.run_sheet(commands, cx);
             }
@@ -595,6 +568,22 @@ impl BaseEditor {
                 self.fit_wrapped_rows(r, cx);
             }
         }
+    }
+
+    /// K0197: what goes before the format `changes` on `ranges`: the numbers held as text made numbers when a change is a number format of numbers (`number_text::before_format`, the one
+    /// rule of every way in). `None` when the sheet's protection refuses changing those cells' values (the message is shown; nothing is to be done: design D5).
+    pub(crate) fn text_numbers_before(&mut self, ranges: &[ibis_doc_model::CellRange], changes: &[StyleChange], cx: &mut Context<Self>) -> Option<Option<Command>> {
+        let slide = self.current_slide;
+        let Some((_, sheet)) = self.current_sheet() else { return Some(None) };
+        let Some(before) = ibis_doc_model::number_text::before_format(sheet, slide, ranges, changes) else { return Some(None) };
+        self.text_numbers_allowed(&before, cx).then_some(Some(Command::Sheet(before)))
+    }
+
+    /// Whether the cells `cells` (a `SetCells`) may take their new values under the sheet's protection (the message is shown when not).
+    fn text_numbers_allowed(&mut self, cells: &SheetCommand, cx: &mut Context<Self>) -> bool {
+        let SheetCommand::SetCells { edits, .. } = cells else { return true };
+        let each: Vec<ibis_doc_model::CellRange> = edits.iter().map(|e| ibis_doc_model::CellRange { first_row: e.row, last_row: e.row, first_column: e.column, last_column: e.column }).collect();
+        !self.protection_refuses_ranges(super::protection::Guarded::Cells, &each, cx)
     }
 
     pub fn run_sheet(&mut self, commands: Vec<Command>, cx: &mut Context<Self>) {
@@ -1048,8 +1037,15 @@ impl BaseEditor {
 
     /// The sheet shown, as CSV, to `path`.
     pub fn write_csv(&self, path: &std::path::Path) -> std::io::Result<()> {
-        let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
-        std::fs::write(path, ibis_formats::csv::sheet_to_csv(self.presentation(), index))
+        self.write_named(&with_extension(path, "csv")).map(|_| ())
+    }
+
+    /// This workbook written to `path` as its name says, as every save writes it (`BaseEditor::bytes_named`).
+    fn write_named(&self, path: &std::path::Path) -> std::io::Result<Option<ibis_formats::XlsReport>> {
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let saved = self.bytes_named(&name).map_err(std::io::Error::other)?;
+        std::fs::write(path, &saved.bytes)?;
+        Ok(saved.xls_report)
     }
 
     /// Ask where, and write the sheet shown there as Shift_JIS CSV.
@@ -1176,19 +1172,13 @@ impl BaseEditor {
 
     /// The whole workbook, as an OpenDocument spreadsheet, to `path`.
     pub(crate) fn write_ods(&self, path: &std::path::Path) -> std::io::Result<()> {
-        let bytes = match self.source.as_deref() {
-            Some(source) => ibis_odf::write_ods_with_source(self.presentation(), source),
-            None => ibis_odf::write_ods(self.presentation()),
-        }
-        .map_err(|e| std::io::Error::other(e.to_string()))?;
-        std::fs::write(path, bytes)
+        self.write_named(&with_extension(path, "ods")).map(|_| ())
     }
 
     /// The whole workbook, as an old Excel file, to `path`; what was left out.
     pub(crate) fn write_xls(&self, path: &std::path::Path) -> std::io::Result<Option<SharedString>> {
-        let (bytes, report) = ibis_formats::write_xls_report(self.presentation()).map_err(|e| std::io::Error::other(e.to_string()))?;
-        std::fs::write(path, bytes)?;
-        Ok(super::export_xls::note(&report))
+        let report = self.write_named(&with_extension(path, "xls"))?;
+        Ok(report.as_ref().and_then(super::export_xls::note))
     }
 
     /// Ask where, and write the workbook there as an old Excel file (.xls).
@@ -1264,8 +1254,7 @@ impl BaseEditor {
 
     /// The sheet shown, as TSV, to `path`.
     pub fn write_tsv(&self, path: &std::path::Path) -> std::io::Result<()> {
-        let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
-        std::fs::write(path, ibis_formats::csv::sheet_to_tsv(self.presentation(), index))
+        self.write_named(&with_extension(path, "tsv")).map(|_| ())
     }
 
     /// The axis an outline acts on: columns when whole columns are selected, else rows.
@@ -1310,6 +1299,19 @@ impl BaseEditor {
             return;
         }
         let levels = if axis == Axis::Rows { &sheet.outline_rows } else { &sheet.outline_columns };
+        // The summary line selected (the row under its group, or the column right of it, as Excel puts it; the one before where the sheet puts the
+        // totals above or left, `outline_summary_above` / `_left`) shows or hides the group it sums, as Excel's 詳細を表示・詳細を表示しない do; any
+        // other line outside the groups does nothing (#291 X7).
+        let before = if axis == Axis::Rows { sheet.outline_summary_above } else { sheet.outline_summary_left };
+        let at = if levels.contains_key(&at) {
+            at
+        } else if !before && at > 0 && levels.contains_key(&(at - 1)) {
+            at - 1
+        } else if before && levels.contains_key(&(at + 1)) {
+            at + 1
+        } else {
+            return;
+        };
         let Some(&level) = levels.get(&at) else { return };
         let (mut first, mut last) = (at, at);
         while first > 0 && levels.get(&(first - 1)).is_some_and(|&l| l >= level) {
@@ -1553,6 +1555,20 @@ impl BaseEditor {
         let new = step_decimals(&code, more);
         if new != code {
             self.format_cells(StyleChange::NumberFormat(new), cx);
+            return;
+        }
+        // K0197 (D3): the format stays (標準 with fewer decimals), but the numbers held as text become numbers all the same: the button does something.
+        if self.cell_edit_mut().is_some() || self.protection_refuses(super::protection::Guarded::FormatCells, cx) {
+            return;
+        }
+        let Some((_, sheet)) = self.current_sheet() else { return };
+        let edits = ibis_doc_model::number_text::number_edits(sheet, &self.selected_ranges());
+        if edits.is_empty() {
+            return;
+        }
+        let cells = SheetCommand::SetCells { sheet: self.current_slide, edits };
+        if self.text_numbers_allowed(&cells, cx) {
+            self.run_sheet(vec![Command::Sheet(cells)], cx);
         }
     }
 }
@@ -1920,6 +1936,7 @@ pub fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
             value: Some(size_display.into()),
             smaller: Some(handler(|this, _, cx| this.step_font_size_selection(false, cx))),
             larger: Some(handler(|this, _, cx| this.step_font_size_selection(true, cx))),
+            disabled: false,
         },
         sep(),
         ToolButton::new("bold", "format_bold", "_shell.bold-b").on(style.bold).click(format(StyleChange::Bold(!style.bold))).into(),
@@ -2427,18 +2444,20 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     ];
     // 余白 (as Excel's Margins gallery): the presets Normal, Wide, Narrow (the one in force is checked), then
     // 「ユーザー設定の余白…」, which opens the page setup dialog (its margins are on that dialog's Margins row).
-    let current_margins = editor.current_print().map(|p| p.margins);
-    let margin_item = |id: &'static str, preset: usize| -> MenuEntry {
-        let emu = super::print::margins_emu(super::print::MARGINS[preset].1);
-        MenuItem::tr(id).checked(current_margins == Some(emu)).on(move |this, _, cx| this.set_print(|p| p.margins = emu, None, cx)).into()
+    // #406: each item shows its six margins in the ruler's unit, and is checked when all six are the sheet's.
+    let current_print = editor.current_print();
+    let unit = editor.ruler_unit;
+    let margin_item = |preset: usize| -> MenuEntry {
+        let p = &super::print::MARGINS[preset];
+        let mut item = MenuItem::tr(p.menu).checked(current_print.as_ref().is_some_and(|c| p.is_in(c))).on(move |this, _, cx| this.set_margin_preset(preset, cx));
+        item.label = p.menu_text(unit).into();
+        item.into()
     };
-    let margin_items = vec![
-        margin_item("xlsx.margins-normal", 0),
-        margin_item("xlsx.margins-wide", 2),
-        margin_item("xlsx.margins-narrow", 1),
+    let mut margin_items: Vec<MenuEntry> = super::print::MARGIN_MENU_ORDER.iter().map(|&i| margin_item(i)).collect();
+    margin_items.extend([
         MenuEntry::Separator,
         MenuItem::tr("xlsx.margins-custom").on(|this, _, cx| this.open_page_setup(cx)).into(),
-    ];
+    ]);
     let mut margins_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.margins", "crop_portrait", margin_items).into();
     for (_, entries) in menus.menus.iter_mut() {
         match insert_after(entries, "file.page-setup", margins_menu) {
@@ -2748,6 +2767,17 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         }
     }
     menus.connect("xlsx.forecast-sheet", |this, window, cx| this.open_forecast_panel(window, cx));
+    // K0072: the browser has no handler (`NOT_IN_THE_BROWSER`: shown disabled).
+    let vc = MenuItem::tr("xlsx.show-verifiable-credentials").icon("badge");
+    #[cfg(not(target_family = "wasm"))]
+    let vc = vc.on(|this, window, cx| this.open_verifiable_credentials(window, cx));
+    let mut vc: MenuEntry = vc.into();
+    for (_, entries) in menus.menus.iter_mut() {
+        match insert_after(entries, "xlsx.data-analysis", vc) {
+            Ok(()) => break,
+            Err(back) => vc = back,
+        }
+    }
     let mut sort_down: MenuEntry = MenuItem::tr("xlsx.sort-descending").icon("sort").on(|this, _, cx| this.sort_by_selected_column(false, cx)).into();
     for (_, entries) in menus.menus.iter_mut() {
         match insert_after(entries, "xlsx.sort", sort_down) {
@@ -3607,9 +3637,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("xlsx.clear-comments", |this, _, cx| this.delete_threaded_comments_and_notes(cx));
     menus.connect("file.page-setup", |this, _, cx| this.open_page_setup(cx));
     menus.connect("xlsx.margins-custom", |this, _, cx| this.open_page_setup(cx));
-    for (id, preset) in [("xlsx.margins-normal", 0), ("xlsx.margins-wide", 2), ("xlsx.margins-narrow", 1)] {
-        let emu = super::print::margins_emu(super::print::MARGINS[preset].1);
-        menus.connect(id, move |this, _, cx| this.set_print(|p| p.margins = emu, None, cx));
+    for (preset, p) in super::print::MARGINS.iter().enumerate() {
+        menus.connect(p.menu, move |this, _, cx| this.set_margin_preset(preset, cx));
     }
     menus.connect("xlsx.header-footer", |this, window, cx| this.open_header_footer_edit(super::header_footer_edit::HfTarget::Header, window, cx));
     menus.connect("xlsx.spelling.check", |this, window, cx| this.open_sheet_spelling(window, cx));
@@ -3892,19 +3921,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         .map(|preset| {
             let pid = preset.id;
             let active = editor.is_xlsx_theme_palette_active(pid);
-            let menu_id = match pid {
-                "office" => "xlsx.theme-palette.office",
-                // Its own id (it had the submenu's, `xlsx.theme-palette`, as every preset the list below did not name: two lines of one id).
-                "office_2013_2022" => "xlsx.theme-palette.office-2013-2022",
-                "aspect" => "xlsx.theme-palette.aspect",
-                "apex" => "xlsx.theme-palette.apex",
-                "slate" => "xlsx.theme-palette.slate",
-                "median" => "xlsx.theme-palette.median",
-                "orient" => "xlsx.theme-palette.orient",
-                "blue" => "xlsx.theme-palette.blue",
-                _ => "xlsx.theme-palette",
-            };
-            MenuItem::new(menu_id, crate::shell::i18n::text(preset.label_key))
+            MenuItem::new(preset.xlsx_command, crate::shell::i18n::text(preset.label_key))
                 .lead(crate::shell::chrome::lead_marks::accent_chips(&preset.colors))
                 .checked(active)
                 .on(move |this, _, cx| this.apply_xlsx_theme_palette(pid, cx))
@@ -4043,14 +4060,10 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     menus.items_mut(crate::shell::chrome::MenuId::Format).push(
         crate::shell::chrome::Submenu::tr("xlsx.chart-quick-layout", "dashboard_customize", quick_layout_items).into(),
     );
-    menus.connect("xlsx.theme-palette.office", |this, _, cx| this.apply_xlsx_theme_palette("office", cx));
-    menus.connect("xlsx.theme-palette.office-2013-2022", |this, _, cx| this.apply_xlsx_theme_palette("office_2013_2022", cx));
-    menus.connect("xlsx.theme-palette.aspect", |this, _, cx| this.apply_xlsx_theme_palette("aspect", cx));
-    menus.connect("xlsx.theme-palette.apex", |this, _, cx| this.apply_xlsx_theme_palette("apex", cx));
-    menus.connect("xlsx.theme-palette.slate", |this, _, cx| this.apply_xlsx_theme_palette("slate", cx));
-    menus.connect("xlsx.theme-palette.median", |this, _, cx| this.apply_xlsx_theme_palette("median", cx));
-    menus.connect("xlsx.theme-palette.orient", |this, _, cx| this.apply_xlsx_theme_palette("orient", cx));
-    menus.connect("xlsx.theme-palette.blue", |this, _, cx| this.apply_xlsx_theme_palette("blue", cx));
+    for preset in crate::shell::theme_panel::THEME_PALETTES.iter() {
+        let pid = preset.id;
+        menus.connect(preset.xlsx_command, move |this, _, cx| this.apply_xlsx_theme_palette(pid, cx));
+    }
     menus.connect("xlsx.theme-colors", |this, window, cx| this.open_xlsx_theme_panel(window, cx));
     menus.connect("xlsx.theme", |this, window, cx| this.open_xlsx_theme_panel(window, cx));
     menus.connect("xlsx.theme-fonts", |this, window, cx| this.open_xlsx_theme_panel(window, cx));
@@ -4608,7 +4621,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .disabled(!has_shape)
             .on(|this, _, cx| {
                 let shadow = ibis_doc_model::Shadow::simple(
-                    ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 128, theme: None },
+                    ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },
                     0,
                     50_800,
                     2_700_000,
@@ -4620,7 +4633,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .disabled(!has_shape)
             .on(|this, _, cx| {
                 let shadow = ibis_doc_model::Shadow::simple(
-                    ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 128, theme: None },
+                    ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },
                     0,
                     50_800,
                     0,
@@ -4632,7 +4645,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .disabled(!has_shape)
             .on(|this, _, cx| {
                 let shadow = ibis_doc_model::Shadow::simple(
-                    ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 128, theme: None },
+                    ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },
                     50_800,
                     50_800,
                     2_700_000,
@@ -5025,7 +5038,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("xlsx.pivot-calculated-field", |this, window, cx| this.open_pivot_calc_field(window, cx));
     menus.connect("xlsx.pivot-calculated-item", |this, window, cx| this.open_pivot_calc_item(window, cx));
     menus.connect("xlsx.pivot-group", |this, window, cx| this.open_pivot_group(window, cx));
-    menus.connect("xlsx.pivot-ungroup", |this, _, cx| this.pivot_ungroup(cx));
+    menus.connect("xlsx.pivot-ungroup", |this, window, cx| this.pivot_ungroup(window, cx));
     menus.connect("xlsx.pivot-refresh", |this, _, cx| this.refresh_pivots(false, cx));
     menus.connect("xlsx.pivot-refresh-all", |this, _, cx| this.refresh_pivots(true, cx));
     menus.connect("xlsx.pivot-clear-all", |this, _, cx| this.clear_pivot_all(cx));
@@ -5213,15 +5226,15 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
 
     menus.connect("xlsx.shape-effect.shadow-none", |this, _, cx| { this.shadow_sheet_shape(None, cx); });
     menus.connect("xlsx.shape-effect.shadow-bottom-right", |this, _, cx| {
-        let shadow = ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 128, theme: None }, 0, 50_800, 2_700_000);
+        let shadow = ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 0, 50_800, 2_700_000);
         this.shadow_sheet_shape(Some(shadow), cx);
     });
     menus.connect("xlsx.shape-effect.shadow-right", |this, _, cx| {
-        let shadow = ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 128, theme: None }, 0, 50_800, 0);
+        let shadow = ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 0, 50_800, 0);
         this.shadow_sheet_shape(Some(shadow), cx);
     });
     menus.connect("xlsx.shape-effect.shadow-soft", |this, _, cx| {
-        let shadow = ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 128, theme: None }, 50_800, 50_800, 2_700_000);
+        let shadow = ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 50_800, 50_800, 2_700_000);
         this.shadow_sheet_shape(Some(shadow), cx);
     });
 
@@ -5425,12 +5438,17 @@ mod tests {
     }
 }
 
+/// The accounting format of a currency of the ¥ button's list (its symbol and decimals).
+pub(crate) fn currency_code(symbol: &str, decimals: usize) -> String {
+    let places = if decimals == 0 { String::new() } else { format!(".{}", "0".repeat(decimals)) };
+    let dash = if decimals == 0 { "\"-\"".to_string() } else { format!("\"-\"{}", "?".repeat(decimals)) };
+    format!("_ \"{symbol}\"* #,##0{places}_ ;_ \"{symbol}\"* \\-#,##0{places}_ ;_ \"{symbol}\"* {dash}_ ;_ @_ ")
+}
+
 /// An item of the ¥ button's menu: the accounting number format of `symbol` with `decimals` decimal places, checked
 /// when the selected cell (`current`) has it, labelled by its id.
 fn currency_item(id: &'static str, symbol: &str, decimals: usize, current: &str) -> MenuEntry {
-    let places = if decimals == 0 { String::new() } else { format!(".{}", "0".repeat(decimals)) };
-    let dash = if decimals == 0 { "\"-\"".to_string() } else { format!("\"-\"{}", "?".repeat(decimals)) };
-    let code = format!("_ \"{symbol}\"* #,##0{places}_ ;_ \"{symbol}\"* \\-#,##0{places}_ ;_ \"{symbol}\"* {dash}_ ;_ @_ ");
+    let code = currency_code(symbol, decimals);
     MenuItem::tr(id).checked(current == code).on(move |this, _, cx| this.format_cells(StyleChange::NumberFormat(code.clone()), cx)).into()
 }
 
@@ -5455,3 +5473,16 @@ impl BaseEditor {
     }
 }
 
+
+/// `path` as the export writes it: a name without an extension is given the export's (what is written is what the name says, as every save).
+fn with_extension(path: &std::path::Path, extension: &str) -> std::path::PathBuf {
+    match ibis_formats::save_format::extension_of(&path.to_string_lossy()) {
+        Some(_) => path.to_path_buf(),
+        None => {
+            let mut name = path.as_os_str().to_owned();
+            name.push(".");
+            name.push(extension);
+            name.into()
+        }
+    }
+}

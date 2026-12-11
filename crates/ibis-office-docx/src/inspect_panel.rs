@@ -164,12 +164,11 @@ impl BaseEditor {
     }
 
     /// ドキュメント検査パネルを閉じる
-    pub(crate) fn close_doc_inspect_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_doc_inspect_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.inspect_panel = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 検査を再実行
@@ -324,7 +323,7 @@ impl BaseEditor {
             let status_text = if comments_removed {
                 text("docx.inspect-panel.removed-comments").to_string()
             } else if found {
-                crate::shell::i18n::format("_docx.count-comments-found", &[("count", &insp.comment_count)])
+                crate::shell::i18n::plural("_docx.count-comments-found", Some(insp.comment_count as u64), &[("count", &insp.comment_count)])
             } else {
                 text("docx.inspect-panel.no-comments").to_string()
             };
@@ -369,7 +368,7 @@ impl BaseEditor {
             let status_text = if revisions_removed {
                 text("docx.inspect-panel.removed-revisions").to_string()
             } else if found {
-                crate::shell::i18n::format("_docx.count-revisions-found", &[("count", &insp.revision_count)])
+                crate::shell::i18n::plural("_docx.count-revisions-found", Some(insp.revision_count as u64), &[("count", &insp.revision_count)])
             } else {
                 text("docx.inspect-panel.no-revisions").to_string()
             };
@@ -414,7 +413,7 @@ impl BaseEditor {
             let status_text = if headers_removed {
                 text("docx.inspect-panel.removed-headers-footers").to_string()
             } else if found {
-                crate::shell::i18n::format("_docx.count-headers-footers-found", &[("count", &insp.header_footer_count)])
+                crate::shell::i18n::plural("_docx.count-headers-footers-found", Some(insp.header_footer_count as u64), &[("count", &insp.header_footer_count)])
             } else {
                 text("docx.inspect-panel.no-headers-footers").to_string()
             };
@@ -516,7 +515,7 @@ impl BaseEditor {
             )
             .action(
                 crate::shell::chrome::ActionDefinition::new("inspect-close", text("_shell.close"), crate::shell::chrome::ActionButtonKind::Normal)
-                    .on_click(cx.listener(|this, _, _, cx| this.close_doc_inspect_panel(cx))),
+                    .on_click(cx.listener(|this, _, window, cx| this.close_doc_inspect_panel(window, cx))),
             );
 
         let body = v_flex()

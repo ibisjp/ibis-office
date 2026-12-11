@@ -975,7 +975,8 @@ xlsx.chart-3d-depth	Diepte
 xlsx.chart-3d-reset-defaults	Herstellen naar standaardwaarden
 _xlsx.radar-style	Radarstijl
 xlsx.import-text	Van tekst/CSV…
-import-text.done	{rows} rijen geïmporteerd.
+import-text.done#one	{rows} rij geïmporteerd.
+import-text.done#other	{rows} rijen geïmporteerd.
 import-text.file	Bestand: {file}
 import-text.encoding	Bestandsbron: {encoding}
 import-text.delimiter	Scheidingsteken: {delimiter}
@@ -1062,7 +1063,8 @@ _xlsx.hidden-hide-the-formula	Verborgen (formule verbergen)
 xlsx.cf-icons-reverse-menu	Omgekeerde pictogramsets
 _xlsx.unnamed	(Naamloos)
 _xlsx.name-seconds-s	{name}, {seconds} s
-_xlsx.count-shapes-selected	{count} vormen geselecteerd
+_xlsx.count-shapes-selected#one	{count} vorm geselecteerd
+_xlsx.count-shapes-selected#other	{count} vormen geselecteerd
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, gestreept
 _xlsx.general	Standaard
@@ -1087,7 +1089,8 @@ _xlsx.fill-fill-desc	Vulling ({fill_desc})
 _xlsx.protection-protect-desc	Beveiliging ({protect_desc})
 _xlsx.name-custom	{name} (aangepast)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: celbereik overschrijdt de limiet van de oudere versie (65.536 rijen / 256 kolommen) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Dit blad heeft {count} cellen buiten de maximale grootte van Excel 97-2003 (65.536 rijen, 256 kolommen). Bij openen in een oudere versie gaan gegevens buiten het bereik verloren (eerste cel: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	Dit blad heeft {count} cel buiten de maximale grootte van Excel 97-2003 (65.536 rijen, 256 kolommen). Bij openen in een oudere versie gaan gegevens buiten het bereik verloren (eerste cel: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Dit blad heeft {count} cellen buiten de maximale grootte van Excel 97-2003 (65.536 rijen, 256 kolommen). Bij openen in een oudere versie gaan gegevens buiten het bereik verloren (eerste cel: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: bevat niet-ondersteunde functie "{func}"
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	De functie "{func}" wordt niet ondersteund in Excel 97-2003 en geeft bij openen in een oudere versie een #NAAM?-fout.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: vier of meer regels voorwaardelijke opmaak zijn ingesteld
@@ -1097,7 +1100,8 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: tabel "{tbl_name}" wordt omgezet naar een normaal bereik
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: sparklines worden in oudere versies niet getoond ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: verloopvullingen worden omgezet naar volle kleuren ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Dit blad heeft {count} cellen met verloopvullingen. Excel 97-2003 vervangt ze door een benaderde volle kleur (eerste cel: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	Dit blad heeft {count} cel met een verloopvulling. Excel 97-2003 vervangt deze door een benaderde volle kleur (eerste cel: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Dit blad heeft {count} cellen met verloopvullingen. Excel 97-2003 vervangt ze door een benaderde volle kleur (eerste cel: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Naam "{name}": bevat niet-ondersteunde functie "{func}"
 _xlsx.the-function-func-in-this-defined-name-s-formula	De functie "{func}" in de formule van deze gedefinieerde naam wordt niet ondersteund in Excel 97-2003.
 _xlsx.formula-n	Formule{n}
@@ -1152,7 +1156,8 @@ _xlsx.mark-left-column	{mark} Linker kolom
 _xlsx.mark-create-links-to-source-data	{mark} Koppelingen naar brongegevens maken
 _xlsx.this-name-cannot-be-used-name	Deze naam kan niet worden gebruikt: {name}
 _xlsx.cannot-find-query	"{query}" niet gevonden
-_xlsx.replaced-n-occurrence-s	{n} voorkomen(s) vervangen
+_xlsx.replaced-n-occurrence-s#one	{n} voorkomen vervangen
+_xlsx.replaced-n-occurrence-s#other	{n} voorkomens vervangen
 _xlsx.rotate-90-clockwise	90° rechtsom draaien
 _xlsx.rotate-90-counterclockwise	90° linksom draaien
 _xlsx.2-2-table	Tabel 2 × 2
@@ -1359,7 +1364,8 @@ _xlsx.unhide-workbook	Werkmap weergeven
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Om de werkmap weer te geven, kiest u Venster weergeven.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Voer het lijstbereik correct in (bijvoorbeeld A1:C10).
 _xlsx.advanced	Geavanceerd
-_xlsx.min-to-max-arguments	{min} tot {max} argumenten
+_xlsx.min-to-max-arguments#one	{min} tot {max} argument
+_xlsx.min-to-max-arguments#other	{min} tot {max} argumenten
 _xlsx.style-name	Stijlnaam
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Voer een geheel getal van 0 tot 500 in voor de afstand tussen de elementen.
 _xlsx.apply-template	Sjabloon toepassen…
@@ -1439,7 +1445,8 @@ _xlsx.clear-validation-circles	Validatiecirkels wissen
 _xlsx.unhide-window	Venster weergeven
 _xlsx.enter-a-valid-extract-range-for-example-h1	Voer een geldig extractiebereik in (bijvoorbeeld H1).
 _xlsx.criteria-range	Criteriumbereik
-_xlsx.n-arguments	{n} argumenten
+_xlsx.n-arguments#one	{n} argument
+_xlsx.n-arguments#other	{n} argumenten
 _xlsx.enter-a-style-name	Voer een stijlnaam in.
 _xlsx.new-cell-style	Nieuwe celstijl
 _xlsx.marker	Markering
@@ -1897,12 +1904,15 @@ xlsx.slicer-settings.height	Knophoogte
 xlsx.slicer-settings.connections	Rapportverbindingen: draaitabellen die de segmentering filtert
 xlsx.slicer-settings.bad-number	Kolommen: een geheel getal van 1 tot 20; hoogte: 5 tot 200 pt.
 xlsx.slicer-settings.connect-one	Verbind minstens één draaitabel.
-xlsx.links-banner.text	Beveiligingswaarschuwing: deze werkmap is gekoppeld aan {count} andere werkmap(pen). De waarden zijn de laatst opgeslagen waarden.
+xlsx.links-banner.text#one	Beveiligingswaarschuwing: deze werkmap is gekoppeld aan {count} andere werkmap. De waarden zijn de laatst opgeslagen waarden.
+xlsx.links-banner.text#other	Beveiligingswaarschuwing: deze werkmap is gekoppeld aan {count} andere werkmappen. De waarden zijn de laatst opgeslagen waarden.
 xlsx.links-banner.update	Waarden bijwerken
 xlsx.links-banner.edit	Koppelingen bewerken...
 xlsx.links-banner.close	Sluiten
-xlsx.links-banner.updated	De waarden van {count} koppeling(en) zijn bijgewerkt.
-xlsx.links-banner.partly	{count} koppeling(en) bijgewerkt. Bestanden niet gevonden: {missing}
+xlsx.links-banner.updated#one	De waarden van {count} koppeling zijn bijgewerkt.
+xlsx.links-banner.updated#other	De waarden van {count} koppelingen zijn bijgewerkt.
+xlsx.links-banner.partly#one	{count} koppeling bijgewerkt. Bestanden niet gevonden: {missing}
+xlsx.links-banner.partly#other	{count} koppelingen bijgewerkt. Bestanden niet gevonden: {missing}
 xlsx.query-from-table	Uit tabel/bereik…
 xlsx.query-from-sqlite	Uit SQLite-bestand
 query.sqlite-tables	Selecteer een SQLite-tabel
@@ -1925,7 +1935,8 @@ query.refresh	Vernieuwen
 query.delete	Verwijderen
 query.deleted	De query {name} is verwijderd. Het blad waarin hij werd geladen, blijft staan.
 query.refresh-failed	{name} kan niet worden vernieuwd: {error}
-query.refreshed	{name} vernieuwd ({rows} rijen).
+query.refreshed#one	{name} vernieuwd ({rows} rij).
+query.refreshed#other	{name} vernieuwd ({rows} rijen).
 query.queries-title	Query's en verbindingen
 query.editor-title	Query-editor
 query.close-and-load	Sluiten en laden
@@ -1950,7 +1961,7 @@ query.source	Bron
 query.source-blank	Lege query
 query.ok	OK
 query.hint	Kies hierboven een bewerking. Selecteer eerst kolommen op hun kop om ze te gebruiken.
-query.status	{columns} kolommen, {rows} rijen
+query.status	{columns}, {rows}
 query.tab.home	Start
 query.tab.transform	Transformeren
 query.tab.add	Kolom toevoegen
@@ -2155,10 +2166,14 @@ import-text.to-this-sheet	Laden naar: dit blad
 import-text.to-new-sheet	Laden naar: nieuw blad
 xlsx.export-xls	Excel 97-2003-werkmap (.xls, hele werkmap)
 xls.left-out	Opgeslagen. Het oude formaat (.xls) kan deze niet bevatten, daarom zijn ze weggelaten: {items}
-xls.item.drawings	{n} afbeeldingen, grafieken of vormen
-xls.item.other	{n} notities, voorwaardelijke opmaken, validaties of tabellen
-xls.item.formulas	{n} formules als waarden opgeslagen
-xls.item.cells	{n} cellen buiten de rij- en kolomgrenzen
+xls.item.drawings#one	{n} afbeelding, grafiek of vorm
+xls.item.drawings#other	{n} afbeeldingen, grafieken of vormen
+xls.item.other#one	{n} notitie, voorwaardelijke opmaak, validatie of tabel
+xls.item.other#other	{n} notities, voorwaardelijke opmaken, validaties of tabellen
+xls.item.formulas#one	{n} formule als waarde opgeslagen
+xls.item.formulas#other	{n} formules als waarden opgeslagen
+xls.item.cells#one	{n} cel buiten de rij- en kolomgrenzen
+xls.item.cells#other	{n} cellen buiten de rij- en kolomgrenzen
 xls.separator	;
 xlsx.timeline.all-periods	Alle periodes
 xlsx.timeline.level.years	Jaren
@@ -2453,7 +2468,8 @@ _xlsx.pivot-style-applied	Draaitabelstijl "{style}" toegepast
 _xlsx.cannot-use-on-multiple-selections	Deze opdracht kan niet bij meerdere selecties worden gebruikt
 xlsx.match-entire-cell	Volledige celinhoud vergelijken
 xlsx.find-all	Alles zoeken
-_xlsx.find-matches-count	{n} cel(len) gevonden
+_xlsx.find-matches-count#one	{n} cel gevonden
+_xlsx.find-matches-count#other	{n} cellen gevonden
 xlsx.find-results	Zoekresultaten
 xlsx.comment-new	Nieuwe opmerking
 xlsx.comment-reply	Antwoord op opmerking…
@@ -2589,7 +2605,8 @@ xlsx.solver.reset-all	Alles resetten
 xlsx.pivot.sum-of	Som van {name}
 xlsx.pivot.count-of	Aantal van {name}
 xlsx.size.preset-default-row	18,75 pt (standaard)
-xlsx.size.preset-chars	{n} tekens
+xlsx.size.preset-chars#one	{n} teken
+xlsx.size.preset-chars#other	{n} tekens
 xlsx.size.preset-default-column	8,43 tekens (standaard)
 _xlsx.data-validation	Gegevensvalidatie
 _xlsx.clear-all	Alles wissen
@@ -2750,7 +2767,6 @@ xlsx.sort-level.edit	Sorteervoorwaarde bewerken
 
 xlsx.sort.has-header	Eerste rij als kopteksten gebruiken
 
-xlsx.sort-realtime	Realtime bijwerken
 
 text-columns.quote-label	Tekstkwalificatie
 text-columns.column-label	Kolom {n}
@@ -2798,7 +2814,8 @@ xlsx.names.filter.kind-lambda	Type: LAMBDA
 xlsx.names.filter.errors-only	Alleen namen met fouten
 xlsx.names.filter.hide-helpers	Hulpnamen verbergen (beginnend met _ of ¥)
 xlsx.names.filter.clear	Filters wissen
-xlsx.names.count	{total} namen
+xlsx.names.count#one	{total} naam
+xlsx.names.count#other	{total} namen
 xlsx.names.count-filtered	{shown} van {total} getoond
 xlsx.names.col.name	Naam
 xlsx.names.col.value	Waarde
@@ -2819,7 +2836,8 @@ xlsx.names.dialog.current-value	Huidige waarde
 xlsx.names.dialog.lambda-args	Parameters
 xlsx.names.dialog.arg-required	Vereist
 xlsx.names.dialog.arg-optional	Optioneel
-xlsx.names.dialog.length	{n} tekens
+xlsx.names.dialog.length#one	{n} teken
+xlsx.names.dialog.length#other	{n} tekens
 xlsx.names.dialog.error-ref	Het bladnaar of de cel waarnaar verwezen wordt, is verwijderd. Kies een nieuwe verwijzing.
 xlsx.names.action.add	Toevoegen
 xlsx.names.action.update	Bijwerken
@@ -2827,7 +2845,8 @@ xlsx.names.action.cancel	Annuleren
 xlsx.names.action.edit-row	Bewerken: {name}
 xlsx.names.action.delete-row	Verwijderen: {name}
 xlsx.names.action.more	Meer acties
-xlsx.names.menu.paste	Lijst in blad plakken ({n} getoonde namen vanaf {cell})
+xlsx.names.menu.paste#one	Lijst in blad plakken ({n} getoonde naam vanaf {cell})
+xlsx.names.menu.paste#other	Lijst in blad plakken ({n} getoonde namen vanaf {cell})
 xlsx.names.menu.copy	Getoonde namen kopiëren als TSV
 xlsx.names.menu.create-from-selection	Maken op basis van selectie (bovenste rij)
 xlsx.names.menu.create-left	Maken op basis van selectie (linkerkolom)
@@ -2844,9 +2863,12 @@ xlsx.names.status.invalid-name	"{name}" kan niet als naam worden gebruikt
 xlsx.names.toast.added	Naam "{name}" toegevoegd
 xlsx.names.toast.updated	Naam "{name}" bijgewerkt
 xlsx.names.toast.deleted	Naam "{name}" verwijderd (Ongedaan maken herstelt hem)
-xlsx.names.toast.pasted	{n} namen geplakt op {cell} (Ongedaan maken herstelt ze)
-xlsx.names.toast.deleted-errors	{n} namen met fouten verwijderd (Ongedaan maken herstelt ze)
-xlsx.names.toast.copied	{n} namen gekopieerd
+xlsx.names.toast.pasted#one	{n} naam geplakt op {cell} (Ongedaan maken herstelt deze)
+xlsx.names.toast.pasted#other	{n} namen geplakt op {cell} (Ongedaan maken herstelt ze)
+xlsx.names.toast.deleted-errors#one	{n} naam met fouten verwijderd (Ongedaan maken herstelt deze)
+xlsx.names.toast.deleted-errors#other	{n} namen met fouten verwijderd (Ongedaan maken herstelt ze)
+xlsx.names.toast.copied#one	{n} naam gekopieerd
+xlsx.names.toast.copied#other	{n} namen gekopieerd
 xlsx.cf.fill-color	Vulkleur
 xlsx.cf.text-color	Tekstkleur
 xlsx.cf.stop-if-true	Stoppen als waar
@@ -2857,8 +2879,10 @@ xlsx.format-pane.tab-protection	Beveiliging
 xlsx.table-design.tab-design	Ontwerp
 xlsx.table-design.tab-commands	Opdrachten
 xlsx.pivot-fields.search-placeholder	Velden zoeken
-xlsx.pivot-fields.count-all	{n} velden
-xlsx.pivot-fields.count-found	{n} van {total} velden
+xlsx.pivot-fields.count-all#one	{n} veld
+xlsx.pivot-fields.count-all#other	{n} velden
+xlsx.pivot-fields.count-found#one	{n} van {total} veld
+xlsx.pivot-fields.count-found#other	{n} van {total} velden
 xlsx.pivot-fields.hint	Sleep een veld of vink het aan om het te plaatsen
 xlsx.pivot-fields.column-field	Veld
 xlsx.pivot-fields.column-area	Geplaatst in
@@ -2911,7 +2935,6 @@ xlsx.pivot.name-exists	De veldnaam van de draaitabel bestaat al.
 xlsx.pivot.name-null	In een draaitabelrapport kan geen lege waarde als item- of veldnaam worden ingevoerd.
 xlsx.pivot.name-formula	In een draaitabelrapport kan geen formule als item- of veldnaam worden ingevoerd.
 xlsx.pivot.not-an-item	"{item}" is geen item in dit veld.
-xlsx.format-pane.live-update	Live bijwerken
 xlsx.format-pane.rotation-numeric	Numeriek
 xlsx.format-pane.underline	Onderstrepen
 xlsx.format-pane.stop-color	Stopkleur
@@ -2941,13 +2964,12 @@ xlsx.grid.plus-column	Een kolom toevoegen (rechtermuisknop: meerdere)
 xlsx.grid.plus-row	Een rij toevoegen (rechtermuisknop: meerdere)
 xlsx.grid.at-limit-columns	Het raster heeft al het grootste aantal kolommen dat mogelijk is.
 xlsx.grid.at-limit-rows	Het raster heeft al het grootste aantal rijen dat mogelijk is.
-xlsx.grid.paste-trimmed	Het geplakte gebied is groter dan het grootste raster ({columns} kolommen bij {rows} rijen): wat erbuiten valt, is weggelaten.
+xlsx.grid.paste-trimmed	Het geplakte gebied is groter dan het grootste raster ({columns} bij {rows}): wat erbuiten valt, is weggelaten.
 xlsx.machine-readability-check	Digitaal Bureau: machineleesbaarheid controleren…
 xlsx.machine.title	Machineleesbaarheid
 xlsx.machine.desc	Controleert de overeenstemming met de "{rule}" van het Digitaal Bureau. Gelijk aan {tool} versie {version}.
 xlsx.machine.rule-link	Regels voor machineleesbaarheid in administratieve gegevens
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Controle in real time
 xlsx.machine.passed	Geen problemen met machineleesbaarheid gevonden.
 xlsx.machine.passed-sub	Er zijn geen samengevoegde cellen, verborgen rijen of kolommen, formules of objecten gevonden.
 xlsx.machine.scope-note	Alleen onderdelen die aan de inhoud van het blad kunnen worden beoordeeld, worden gecontroleerd. Codelijsten, regiocodes, eenheden en dergelijke niet.
@@ -3071,10 +3093,11 @@ query.sql-alias-twice	De invoernaam "{alias}" wordt twee keer gebruikt
 query.sql-bad-max	Voer de limiet in als geheel getal
 query.sql-unknown-file	"{name}" is geen bestandstype dat gelezen kan worden
 query.sql-web-csv-only	De browserversie kan voor SQL alleen CSV- en TSV-bestanden lezen (de andere soorten vereisen de desktopversie)
-query.sql-too-many	Maximaal {max} invoeren
+query.sql-too-many#one	Maximaal {max} invoer
+query.sql-too-many#other	Maximaal {max} invoeren
 query.sql-file-missing	Het bestand "{name}" voor "{alias}" is niet geselecteerd
 query.sql-check-over	De controle "{name}" is boven de limiet: {value} (limiet {max}). Er wordt niets geladen.
-query.refreshed-change	{name} vernieuwd ({before} rijen -> {rows} rijen).
+query.refreshed-change	{name} vernieuwd ({before} -> {rows}).
 xlsx.refresh-sql-queries	Alle SQL-query's vernieuwen…
 query.sql-none	Deze werkmap heeft geen SQL-query's
 query.sql-refreshed-all	SQL-query's vernieuwd: {done}; niet vernieuwd: {failed}.
@@ -3127,3 +3150,129 @@ xlsx.cell-style.currency0	Valuta [0]
 xlsx.cell-style.percent	Procent
 docname.sheet	Blad{n}
 docname.series	Reeks{n}
+xlsx.show-verifiable-credentials	Verifieerbare referenties…
+xlsx.verifiable-credential.title	Verifieerbare referenties
+xlsx.verifiable-credential.tab-present	Tonen
+xlsx.verifiable-credential.tab-issue	Uitgeven
+xlsx.verifiable-credential.tab-verify	Verifiëren
+xlsx.verifiable-credential.template	Sjabloon
+xlsx.verifiable-credential.template-pid	PID (identiteit)
+xlsx.verifiable-credential.template-mdl	mDL (rijbewijs)
+xlsx.verifiable-credential.template-applied	Het sjabloon staat op het blad.
+xlsx.verifiable-credential.claim-name	Claimnaam
+xlsx.verifiable-credential.bind-selective	Selectie selectief vrijgeven
+xlsx.verifiable-credential.bind-always	Selectie altijd vrijgeven
+xlsx.verifiable-credential.bound	Benoemd als {name}.
+xlsx.verifiable-credential.bind-error	De selectie kan geen claim worden. Typ een claimnaam (letters, cijfers en . _ -) of schrijf een naam in de cel links.
+xlsx.verifiable-credential.issuer	Uitgever (iss)
+xlsx.verifiable-credential.type	Type (vct)
+xlsx.verifiable-credential.include-holder-key	Aan de sleutel van de houder binden (cnf)
+xlsx.verifiable-credential.issuer-key	Sleutel van de uitgever
+xlsx.verifiable-credential.holder-key	Sleutel van de houder
+xlsx.verifiable-credential.no-key	Geen
+xlsx.verifiable-credential.create-key	Maken
+xlsx.verifiable-credential.import-key	Importeren…
+xlsx.verifiable-credential.copy-public-key	Openbare sleutel kopiëren
+xlsx.verifiable-credential.delete-key	Verwijderen
+xlsx.verifiable-credential.key-created	De sleutel is gemaakt.
+xlsx.verifiable-credential.key-imported	De sleutel is geïmporteerd.
+xlsx.verifiable-credential.key-deleted	De sleutel is verwijderd.
+xlsx.verifiable-credential.error.not-a-private-key	Dit is geen persoonlijke EC P-256-sleutel (een JWK met d).
+xlsx.verifiable-credential.error.key-seal-lost	De sleutel kan niet worden geopend (de verzegeling is gewijzigd of verdwenen). Maak of importeer de sleutel opnieuw.
+xlsx.verifiable-credential.error.key-unavailable	De sleutel kan niet worden bewaard (de instellingenmap is niet beschrijfbaar).
+xlsx.verifiable-credential.file-unreadable	Het bestand kan niet worden gelezen.
+xlsx.verifiable-credential.no-issuer-key-guide	Er is geen sleutel van de uitgever. Maak er een of importeer een JWK-bestand.
+xlsx.verifiable-credential.no-holder-key-guide	Er is geen sleutel van de houder. Maak er een of importeer een JWK-bestand.
+xlsx.verifiable-credential.no-claims	Het blad heeft geen claims. Gebruik een sjabloon of maak van een bereik een claim.
+xlsx.verifiable-credential.issue-credential	Uitgeven
+xlsx.verifiable-credential.issued#one	Uitgegeven ({count} claim, waarvan {selective} selectief vrijgegeven).
+xlsx.verifiable-credential.issued#other	Uitgegeven ({count} claims, waarvan {selective} selectief vrijgegeven).
+xlsx.verifiable-credential.copy-sd-jwt	SD-JWT kopiëren
+xlsx.verifiable-credential.copy-mdoc	mdoc kopiëren
+xlsx.verifiable-credential.copied	Gekopieerd.
+xlsx.verifiable-credential.request	OpenID4VP-verzoek
+xlsx.verifiable-credential.read-request	Verzoek lezen
+xlsx.verifiable-credential.request-invalid	Dit kan niet als OpenID4VP-verzoek worden gelezen.
+xlsx.verifiable-credential.request-read#one	Het verzoek van {verifier} is gelezen ({count} claim gevraagd).
+xlsx.verifiable-credential.request-read#other	Het verzoek van {verifier} is gelezen ({count} claims gevraagd).
+xlsx.verifiable-credential.refusal.no-audience	Het verzoek noemt geen verificateur (client_id), dus er wordt geen presentatie gemaakt.
+xlsx.verifiable-credential.refusal.no-nonce	Het verzoek heeft geen nonce, dus er wordt geen presentatie gemaakt (die zou kunnen worden hergebruikt).
+xlsx.verifiable-credential.claims	Vrij te geven claims
+xlsx.verifiable-credential.create-presentation	Presentatie maken
+xlsx.verifiable-credential.presented#one	De presentatie is gemaakt ({count} claim vrijgegeven).
+xlsx.verifiable-credential.presented#other	De presentatie is gemaakt ({count} claims vrijgegeven).
+xlsx.verifiable-credential.copy-vp-token	vp_token kopiëren
+xlsx.verifiable-credential.send	Naar verificateur sturen
+xlsx.verifiable-credential.sending	Bezig met verzenden…
+xlsx.verifiable-credential.sent	Verzonden (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Verzonden (HTTP {status}). De verificateur gaat verder op: {uri}
+xlsx.verifiable-credential.send-refused	De verificateur heeft het niet geaccepteerd (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	Het verzoek heeft geen response_uri. Kopieer het vp_token en geef het door.
+xlsx.verifiable-credential.uri.empty	De response_uri is leeg.
+xlsx.verifiable-credential.uri.too-long	De response_uri is te lang.
+xlsx.verifiable-credential.uri.bad-character	De response_uri bevat een niet-toegestaan teken.
+xlsx.verifiable-credential.uri.bad-host	De host van de response_uri is ongeldig.
+xlsx.verifiable-credential.uri.not-encrypted	Een onversleutelde response_uri (http://) wordt alleen op deze computer gebruikt.
+xlsx.verifiable-credential.uri.not-http	De response_uri moet https:// zijn.
+xlsx.verifiable-credential.net.unreachable	De verificateur is niet bereikbaar.
+xlsx.verifiable-credential.net.timeout	De verificateur heeft niet op tijd geantwoord.
+xlsx.verifiable-credential.net.tls	De versleutelde verbinding met de verificateur is niet te vertrouwen.
+xlsx.verifiable-credential.net.failed	Het kon niet worden verzonden.
+xlsx.verifiable-credential.too-long	Te lang (maximaal 512 KB).
+xlsx.verifiable-credential.credential	Referentie (SD-JWT of mdoc)
+xlsx.verifiable-credential.issuer-public-key	Openbare sleutel van de uitgever (JWK)
+xlsx.verifiable-credential.expected-audience	Ontvanger (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Verifiëren
+xlsx.verifiable-credential.verified	Geverifieerd.
+xlsx.verifiable-credential.not-verified	Het kon niet worden geverifieerd.
+xlsx.verifiable-credential.read-failed	Dit kan niet als SD-JWT of mdoc worden gelezen.
+xlsx.verifiable-credential.import	In het blad importeren
+xlsx.verifiable-credential.import-unverified	Ook niet-geverifieerd importeren
+xlsx.verifiable-credential.imported	In het blad geïmporteerd.
+xlsx.verifiable-credential.failure.no-issuer-key	Er is geen openbare sleutel van de uitgever, dus de handtekening is niet gecontroleerd.
+xlsx.verifiable-credential.failure.issuer-signature	De handtekening van de uitgever klopt niet.
+xlsx.verifiable-credential.failure.hash-algorithm	Het hash-algoritme (_sd_alg) wordt niet ondersteund.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Een vrijgave wordt niet genoemd in de ondertekende inhoud.
+xlsx.verifiable-credential.failure.repeated-disclosure	Een vrijgave komt twee keer voor.
+xlsx.verifiable-credential.failure.expired	Verlopen (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Nog niet geldig (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	De handtekening van de houder (Key Binding JWT) ontbreekt.
+xlsx.verifiable-credential.failure.key-binding-form	De handtekening van de houder (Key Binding JWT) is onjuist gevormd.
+xlsx.verifiable-credential.failure.key-binding-signature	De handtekening van de houder (Key Binding JWT) past niet bij de sleutel in cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	De handtekening van de houder hoort niet bij deze referentie (sd_hash).
+xlsx.verifiable-credential.failure.audience	De ontvanger (aud) wijkt af.
+xlsx.verifiable-credential.failure.nonce	De nonce wijkt af.
+xlsx.verifiable-credential.failure.digests	De hashes van de mdoc-elementen kloppen niet.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Claim (PID)
+xlsx.verifiable-credential.template.header-element	Element (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Waarde
+xlsx.verifiable-credential.template.header-disclose	Vrijgeven
+xlsx.verifiable-credential.template.always	Altijd
+xlsx.verifiable-credential.template.vct	Type referentie
+xlsx.verifiable-credential.template.iss	Uitgever
+xlsx.verifiable-credential.template.family-name	Achternaam
+xlsx.verifiable-credential.template.given-name	Voornaam
+xlsx.verifiable-credential.template.birth-date	Geboortedatum
+xlsx.verifiable-credential.template.country	Landcode
+xlsx.verifiable-credential.template.region	Regio
+xlsx.verifiable-credential.template.locality	Plaats
+xlsx.verifiable-credential.template.postal-code	Postcode
+xlsx.verifiable-credential.template.age-over-20	20 jaar of ouder
+xlsx.verifiable-credential.template.age-over-18	18 jaar of ouder
+xlsx.verifiable-credential.template.nationalities	Nationaliteiten
+xlsx.verifiable-credential.template.issuing-country	Land van afgifte
+xlsx.verifiable-credential.template.issuing-authority	Afgevende instantie
+xlsx.verifiable-credential.template.document-number	Rijbewijsnummer
+xlsx.verifiable-credential.template.issue-date	Datum van afgifte
+xlsx.verifiable-credential.template.expiry-date	Vervaldatum
+xlsx.verifiable-credential.template.driving-privileges	Rijbewijscategorieën
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokio
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Commissie voor openbare veiligheid Tokio
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Voer voor de marges een getal van 0 of meer in.
+xlsx.cell.calculating	Berekenen…

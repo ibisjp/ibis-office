@@ -37,7 +37,7 @@ pub struct TableRow {
     /// text; the shape's frame holds the grown size.
     pub height: Emu,
     pub cells: Vec<TableCell>,
-    /// The row of the table as read this one is (`None` for a new row):
+    /// The row of the table as read this one is, or a new row is made like (`None` for a new row like none):
     /// for writing rows inserted, removed and moved into the file.
     pub source: Option<usize>,
 }
@@ -71,8 +71,8 @@ pub struct Table {
     /// Column widths.
     pub columns: Vec<Emu>,
     pub rows: Vec<TableRow>,
-    /// For each column, the column of the table as read it is (`None` for
-    /// a new one; empty for a table not read from a file).
+    /// For each column, the column of the table as read it is, or a new one is made like (`None` for
+    /// a new one like none; empty for a table not read from a file).
     pub column_sources: Vec<Option<usize>>,
     /// Table style options (`firstRow`, `bandRow`, etc.).
     pub style_options: TableStyleOptions,
@@ -83,14 +83,26 @@ pub struct Table {
     pub right_to_left: bool,
 }
 
+/// The least room PowerPoint leaves between the top and the bottom inset of a cell of vertical writing (vert, vert270, eaVert, wordArtVert and
+/// wordArtVertRtl alike), 2 pt: a row of such cells alone is `marT + marB + 2 pt` high when its `h` is less (PowerPoint's PDFs, K0145: rows of
+/// h 0 to 7.2 pt with insets of 0, 3.6 + 3.6, 7.2 + 7.2 and 4 + 0 pt are 2.0, 9.2, 16.4 and 6.0 pt, the same with text of 7, 14 and 28 pt, empty
+/// cells, and borders of 0 to 6 pt). A constant of PowerPoint's, not a size of the text.
+const VERTICAL_CELL_LEAST_ROOM: Emu = 2 * crate::geometry::EMU_PER_POINT;
+
 impl Table {
     /// Minimum height (in EMU) needed to fit the wrapped text and vertical
-    /// insets of the non-merged, non-row-spanning cells in `row`.
+    /// insets of the non-merged, non-row-spanning cells in `row` (a cell of vertical writing: its insets and `VERTICAL_CELL_LEAST_ROOM`).
     pub fn row_text_height(&self, row: &TableRow) -> Emu {
         const EMU_PER_POINT: f64 = crate::geometry::EMU_PER_POINT as f64;
         let mut max_h: Emu = 0;
         for (c, cell) in row.cells.iter().enumerate() {
             if cell.merged || cell.row_span > 1 {
+                continue;
+            }
+            // Vertical writing wraps across its cell in the row's height and does not make the row taller (PowerPoint, K0145 X2); its insets do, with
+            // the least room PowerPoint leaves a vertical cell's text between them.
+            if cell.text.vertical || cell.text.sideways != 0 {
+                max_h = max_h.max(cell.text.insets.top + cell.text.insets.bottom + VERTICAL_CELL_LEAST_ROOM);
                 continue;
             }
             let span = cell.column_span.max(1) as usize;
@@ -116,14 +128,19 @@ impl Table {
                     None => 1.2 * sz_emu,
                 };
                 let avail_w = (text_w - para.margin_left as f64).max(1.0);
-                let line_w: f64 = para
-                    .runs
-                    .iter()
-                    .flat_map(|r| r.text.chars())
-                    .map(|ch| if (ch as u32) >= 0x2e80 { sz_emu } else { 0.55 * sz_emu })
-                    .sum();
-                let lines = if cell.text.wrap && line_w > avail_w {
-                    (line_w / avail_w).ceil().max(1.0)
+                let widths = para.runs.iter().flat_map(|r| r.text.chars()).map(|ch| if (ch as u32) >= 0x2e80 { sz_emu } else { 0.55 * sz_emu });
+                // The lines a greedy break makes (a character that does not fit starts the next line), not the total width over the line's:
+                // 16 kana of 14 pt in 75.6 pt are 4 lines of 5, not 3.
+                let lines = if cell.text.wrap {
+                    let (mut lines, mut used) = (1.0f64, 0.0f64);
+                    for w in widths {
+                        if used > 0.0 && used + w > avail_w {
+                            lines += 1.0;
+                            used = 0.0;
+                        }
+                        used += w;
+                    }
+                    lines
                 } else {
                     1.0
                 };
@@ -306,66 +323,176 @@ impl Table {
         TableCell { text, ..cell.clone() }
     }
 
-    /// The table with a new row before row `at` (`at` = the number of rows:
-    /// after the last), like the row above it (the first row for a new first
-    /// row); `None` if it has merged cells.
-    pub fn with_row_inserted(&self, at: usize) -> Option<Table> {
-        if self.has_merges() || self.rows.is_empty() || at > self.rows.len() {
-            return None;
+    /// For each cell, the cell whose span covers it (row, column): itself for a cell that is not covered.
+    fn owners(&self) -> Vec<Vec<(usize, usize)>> {
+        let mut owners: Vec<Vec<(usize, usize)>> = self.rows.iter().enumerate().map(|(r, row)| (0..row.cells.len()).map(|c| (r, c)).collect()).collect();
+        for (r, row) in self.rows.iter().enumerate() {
+            for (c, cell) in row.cells.iter().enumerate() {
+                if cell.merged {
+                    continue;
+                }
+                for rr in r..r + cell.row_span.max(1) as usize {
+                    for cc in c..c + cell.column_span.max(1) as usize {
+                        if let Some(owner) = owners.get_mut(rr).and_then(|o| o.get_mut(cc)) {
+                            *owner = (r, c);
+                        }
+                    }
+                }
+            }
         }
-        let like = &self.rows[at.saturating_sub(1).min(self.rows.len() - 1)];
-        let row = TableRow { height: like.height, cells: like.cells.iter().map(Self::empty_like).collect(), source: None };
+        owners
+    }
+
+    /// The table with its rows as columns and its columns as rows (spans, heights and widths, and where each came from, turned with them): so that a column is added and
+    /// removed as a row is.
+    fn transposed(&self) -> Table {
+        let columns = self.columns.len();
+        let column_source = |c: usize| if self.column_sources.is_empty() { Some(c) } else { self.column_sources.get(c).copied().flatten() };
+        Table {
+            columns: self.rows.iter().map(|r| r.height).collect(),
+            rows: (0..columns)
+                .map(|c| TableRow {
+                    height: self.columns[c],
+                    cells: self.rows.iter().filter_map(|r| r.cells.get(c)).map(|cell| TableCell { row_span: cell.column_span, column_span: cell.row_span, ..cell.clone() }).collect(),
+                    source: column_source(c),
+                })
+                .collect(),
+            column_sources: self.rows.iter().map(|r| r.source).collect(),
+            ..self.clone()
+        }
+    }
+
+    /// The table with a new row next to row `row` (below it, or above), like it (PowerPoint's 上に行を挿入・下に行を挿入 and `Rows.Add`: K0158 O3,
+    /// `scripts/corpus/k0158_powerpoint_table_rows_win.ps1`): its cells empty but with its cells' fill, borders and text format, as high, and merged across as it is. A new row
+    /// between two rows of a cell spanning down is in that cell, which spans one row more. `None` when there is no row `row`.
+    pub fn with_row_added(&self, row: usize, below: bool) -> Option<Table> {
+        let rows = self.rows.len();
+        let like = self.rows.get(row)?;
+        let at = row + usize::from(below);
+        let owners = self.owners();
         let mut t = self.clone();
-        t.rows.insert(at, row);
+        let mut grown = std::collections::HashSet::new();
+        let cells = like
+            .cells
+            .iter()
+            .enumerate()
+            .map(|(c, cell)| {
+                let mut new = TableCell { row_span: 1, column_span: 1, merged: true, ..Self::empty_like(cell) };
+                match owners.get(at).and_then(|o| o.get(c)).filter(|&&(r0, _)| at < rows && r0 < at) {
+                    // In a span that goes on over the new row's place.
+                    Some(&owner) => {
+                        if grown.insert(owner) {
+                            t.rows[owner.0].cells[owner.1].row_span += 1;
+                        }
+                    }
+                    None => {
+                        let (r0, c0) = owners[row][c];
+                        if c0 == c {
+                            new.merged = false;
+                            new.column_span = self.rows[r0].cells[c0].column_span.max(1);
+                        }
+                    }
+                }
+                new
+            })
+            .collect();
+        // Made from the row it is like (the writer copies that row's XML: its own fill and borders, not the one above's).
+        t.rows.insert(at, TableRow { height: like.height, cells, source: like.source });
         Some(t)
     }
 
-    /// The table without row `at`; `None` for its only row or merged cells.
+    /// The table without row `at` (PowerPoint's 行の削除, K0158 O3): a cell spanning down over it spans one row less; one spanning down from it leaves its place to the cell
+    /// under it (which keeps its own text, as PowerPoint). `None` for its only row.
     pub fn with_row_removed(&self, at: usize) -> Option<Table> {
-        if self.has_merges() || self.rows.len() <= 1 || at >= self.rows.len() {
+        if self.rows.len() <= 1 || at >= self.rows.len() {
             return None;
         }
+        let owners = self.owners();
         let mut t = self.clone();
+        for c in 0..self.rows[at].cells.len() {
+            let (r0, c0) = owners[at][c];
+            let owner = &self.rows[r0].cells[c0];
+            let span = owner.row_span.max(1);
+            if c0 != c || span <= 1 {
+                continue;
+            }
+            if r0 < at {
+                t.rows[r0].cells[c0].row_span = span - 1;
+            } else if let Some(next) = t.rows.get_mut(at + 1).and_then(|r| r.cells.get_mut(c0)) {
+                next.merged = false;
+                next.row_span = span - 1;
+                next.column_span = owner.column_span;
+            }
+        }
         t.rows.remove(at);
         Some(t)
     }
 
-    /// The table with a new column before column `at`, like the column left
-    /// of it (the first column for a new first one), as wide as it (the
-    /// table grows); `None` with merged cells.
-    pub fn with_column_inserted(&self, at: usize) -> Option<Table> {
-        if self.has_merges() || self.columns.is_empty() || at > self.columns.len() {
-            return None;
-        }
-        let like = at.saturating_sub(1).min(self.columns.len() - 1);
-        let mut t = self.clone();
-        t.columns.insert(at, self.columns[like]);
-        if !t.column_sources.is_empty() {
-            t.column_sources.insert(at, None);
-        }
-        for row in &mut t.rows {
-            let cell = Self::empty_like(&row.cells[like.min(row.cells.len().saturating_sub(1))]);
-            row.cells.insert(at.min(row.cells.len()), cell);
-        }
-        Some(t)
+    /// The table with a new column next to column `column` (right of it, or left), like it and as wide (the table grows; a caller keeping the width narrows the columns), as
+    /// `with_row_added` adds a row.
+    pub fn with_column_added(&self, column: usize, right: bool) -> Option<Table> {
+        Some(self.transposed().with_row_added(column, right)?.transposed())
     }
 
-    /// The table without column `at`; `None` for its only column or merged cells.
+    /// The table without column `at`, as `with_row_removed` removes a row (the table narrows). `None` for its only column.
     pub fn with_column_removed(&self, at: usize) -> Option<Table> {
-        if self.has_merges() || self.columns.len() <= 1 || at >= self.columns.len() {
-            return None;
-        }
+        Some(self.transposed().with_row_removed(at)?.transposed())
+    }
+
+    /// The table with `line` (`None`: no line) on `edges` of the cells of rows `rows` and columns `columns` (first and last, inclusive), and on the facing edge of the cell across
+    /// each outer side (PowerPoint writes both: a cell's top is the cell above's bottom, K0157 O2, `scripts/corpus/k0157_office_table_borders_win.ps1`). The window's 罫線 and
+    /// `pptx_set_table_borders` are this.
+    pub fn with_borders(&self, rows: (usize, usize), columns: (usize, usize), edges: crate::range_edges::RangeEdges, line: Option<Stroke>) -> Table {
         let mut t = self.clone();
-        t.columns.remove(at);
-        if !t.column_sources.is_empty() {
-            t.column_sources.remove(at);
-        }
-        for row in &mut t.rows {
-            if at < row.cells.len() {
-                row.cells.remove(at);
+        let (rows, columns) = ((rows.0, rows.1.min(t.rows.len().saturating_sub(1))), (columns.0, columns.1.min(t.columns.len().saturating_sub(1))));
+        let mut set = |r: usize, c: usize, side: usize| {
+            if let Some(cell) = t.rows.get_mut(r).and_then(|row| row.cells.get_mut(c)) {
+                let b = &mut cell.borders;
+                *[&mut b.top, &mut b.right, &mut b.bottom, &mut b.left, &mut b.tl_to_br, &mut b.bl_to_tr][side] = line.clone();
+            }
+        };
+        for r in rows.0..=rows.1 {
+            for c in columns.0..=columns.1 {
+                for (side, on) in edges.sides_of((r, c), rows, columns).into_iter().chain([edges.diagonal_down, edges.diagonal_up]).enumerate() {
+                    if on {
+                        set(r, c, side);
+                    }
+                }
             }
         }
-        Some(t)
+        for c in columns.0..=columns.1 {
+            if edges.top && rows.0 > 0 {
+                set(rows.0 - 1, c, 2);
+            }
+            if edges.bottom {
+                set(rows.1 + 1, c, 0);
+            }
+        }
+        for r in rows.0..=rows.1 {
+            if edges.left && columns.0 > 0 {
+                set(r, columns.0 - 1, 1);
+            }
+            if edges.right {
+                set(r, columns.1 + 1, 3);
+            }
+        }
+        t
+    }
+
+    /// The table with its columns narrowed or widened in proportion so that they make `width` (PowerPoint's `Columns.Add` keeps the table's width, K0158 O3).
+    pub fn with_width(&self, width: Emu) -> Table {
+        let total: Emu = self.columns.iter().sum();
+        let mut t = self.clone();
+        if total <= 0 || width <= 0 || self.columns.is_empty() {
+            return t;
+        }
+        let mut given = 0;
+        let last = t.columns.len() - 1;
+        for (i, w) in t.columns.iter_mut().enumerate() {
+            *w = if i == last { width - given } else { (*w as i128 * width as i128 / total as i128) as Emu };
+            given += *w;
+        }
+        t
     }
 }
 
@@ -388,6 +515,29 @@ mod tests {
     fn rows_grow_to_the_frame() {
         assert_eq!(table(&[100, 300]).row_heights(800), vec![200, 600]);
         assert_eq!(table(&[100, 100, 100]).row_heights(1000), vec![333, 333, 334]);
+    }
+
+    /// K0145 X2 (PowerPoint's PDF, `scripts/corpus/gen_k0145_pptx_vertical_cells.py`): a cell of vertical writing does not make its row
+    /// taller (its insets and 2 pt count), and an across cell's lines are those a greedy break makes: 16 kana of 14 pt in a column of 90 pt
+    /// less 14.4 pt of insets are 4 lines of 5 (PowerPoint's row: 4 x 16.8 + 7.2 = 74.4 pt), not 3.
+    #[test]
+    fn a_vertical_cell_does_not_grow_its_row_and_lines_break_greedily() {
+        let pt = crate::geometry::EMU_PER_POINT;
+        let cell = |text: &str, vertical: bool| {
+            let mut body = TextBody::plain(text, crate::text::TextStyle { font_size: 1400, ..Default::default() });
+            body.wrap = true;
+            body.insets = crate::text::Insets { left: 91_440, right: 91_440, top: 45_720, bottom: 45_720 };
+            body.vertical = vertical;
+            TableCell { text: body, fill: Fill::default(), borders: CellBorders::default(), column_span: 1, row_span: 1, merged: false }
+        };
+        let kana = "縦".repeat(16);
+        let mut t = table(&[91_440]);
+        t.columns = vec![90 * pt];
+        t.rows[0].cells = vec![cell(&kana, true)];
+        assert_eq!(t.row_text_height(&t.rows[0]), 91_440 + 2 * pt, "a vertical cell: its insets and the 2 pt PowerPoint leaves between them");
+        t.rows[0].cells = vec![cell(&kana, false)];
+        let row = t.row_text_height(&t.rows[0]) as f64 / pt as f64;
+        assert!((row - 74.4).abs() < 0.01, "16 kana across: {row} pt");
     }
 
     #[test]

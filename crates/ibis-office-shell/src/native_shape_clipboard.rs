@@ -698,6 +698,9 @@ pub(crate) fn bmp_as_png(_: &[u8]) -> Option<Vec<u8>> {
 
 #[cfg(headless_export)]
 fn tiff_as_png(bytes: &[u8]) -> Option<Vec<u8>> {
+    if !ibis_formats::image_limit::bytes_within(bytes) {
+        return None;
+    }
     let decoded = image::load_from_memory_with_format(bytes, image::ImageFormat::Tiff).ok()?;
     let mut png = std::io::Cursor::new(Vec::new());
     decoded.write_to(&mut png, image::ImageFormat::Png).ok()?;

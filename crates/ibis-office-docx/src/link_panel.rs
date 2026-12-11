@@ -199,10 +199,10 @@ impl BaseEditor {
         };
         if self.doc_state().is_some_and(|s| s.link.is_none()) {
             let address = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("docx.link-panel.https-start-bookmark")));
-            let subscription = cx.subscribe_in(&address, window, |this, input, event: &InputEvent, _window, cx| {
-                let _=input;cx.notify();
-                if let InputEvent::PressEnter { .. } = event {this.apply_doc_link(_window,cx);}
-            });
+            let subscription = Subscription::join(
+                cx.subscribe_in(&address, window, |_, _, _: &InputEvent, _, cx| cx.notify()),
+                crate::shell::dialog::on_field_enter(&address, window, cx, |this, _, window, cx| this.apply_doc_link(window, cx)),
+            );
             if let Some(state) = self.doc_state_mut() {
                 state.link = Some(LinkState { address, target, _subscription: subscription });
                 state.find = None;
@@ -239,7 +239,7 @@ impl BaseEditor {
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(crate::shell::chrome::text_field(&address).full_width())
+            .p_0().child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("pptx.links.address"), crate::shell::chrome::text_field(&address).full_width()))
             ;
         let panel_actions = crate::shell::chrome::action_bar()
                     .action(crate::shell::chrome::ActionDefinition::new("link-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).disabled(address.read(cx).value().trim().is_empty()).on_click(cx.listener(|this,_,w,cx|this.apply_doc_link(w,cx))))

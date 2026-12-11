@@ -74,9 +74,30 @@ pub fn slideshow_is_round(room: f32, pill: f32, toolbar: Option<f32>, name_min: 
 
 /// Whether the slide list (the thumbnail pane) of a presentation is shown (K0083): the content beside it, `body` (the width of the screen's body,
 /// the window less the right pane) less the list `pane` and its `divider`, keeps at least twice the list's width. Decided from the width of every
-/// frame, so the list comes back when the window is widened; it is not a choice of the user's (there is none for this list).
+/// frame, so the list comes back when the window is widened. The user may hide the list or show it in a window too narrow for it (its button, #356):
+/// `slide_list_shown` of the presentation's editor.
 pub fn slide_list_fits(body: f32, pane: f32, divider: f32) -> bool {
     body - pane - divider >= 2.0 * pane
+}
+
+/// The widest the slide list can be in `body` and still be shown by `slide_list_fits` (#356: its divider stops there, and a list the user showed in a
+/// narrow window is made this narrow): `slide_list_fits(body, w, divider)` is `w <= (body - divider) / 3`, in whole pixels (the third itself may miss the
+/// rule by a rounding of the float).
+pub fn slide_list_widest(body: f32, divider: f32) -> f32 {
+    ((body - divider) / 3.0).floor()
+}
+
+#[cfg(test)]
+mod slide_list_tests {
+    /// `slide_list_widest` is the edge of `slide_list_fits`: the list fits at it and not a pixel wider (#356).
+    #[test]
+    fn the_widest_list_is_the_edge_of_the_rule() {
+        for body in [380.0, 600.0, 652.0, 1000.0, 1444.0, 1470.0, 2000.0] {
+            let w = super::slide_list_widest(body, 4.0);
+            assert!(super::slide_list_fits(body, w, 4.0), "{body}: {w} fits");
+            assert!(!super::slide_list_fits(body, w + 1.0, 4.0), "{body}: {} does not", w + 1.0);
+        }
+    }
 }
 
 impl BaseEditor {
@@ -102,6 +123,13 @@ impl BaseEditor {
         } else {
             Evidence::None
         }
+    }
+
+    /// Whether the right click that comes now is a finger's long press (K0073: the window sends one for a finger held still), for what a long press does more than a right click
+    /// (K0116: with nothing selected the word under the finger is selected, its handles with it). A finger is down, whatever `touch_mode` says: the first long press in a window comes before
+    /// any finger was lifted, which is when `is_touch_device` turns to touch, and a long press after a mouse was used is a finger's too.
+    pub fn right_click_is_a_finger(&self) -> bool {
+        self.finger_press()
     }
 
     /// Whether a mouse event that comes now is a finger's: a finger is down, or was a moment ago (the half second after it: a touch screen's promoted mouse events).
@@ -164,4 +192,26 @@ pub(crate) fn edge_shadows(handle: &ScrollHandle) -> impl IntoElement {
     .top_0()
     .left_0()
     .size_full()
+}
+
+#[cfg(test)]
+mod k0131_k10_tests {
+    /// K0131 K10: where the bars are is the width's and the machine's (`bars_at_bottom`, `has_touch_input`), never the input in use or a time: the two bodies do not read `touch_mode::current`/`now`,
+    /// `is_touch_device`, `touch_seen`, `mouse_seen`, `finger_press` or a clock. (This is what shut the way the first fix of K0131 was about: a mouse event that moved the bars.)
+    #[test]
+    fn k10_the_bars_do_not_read_the_input_history() {
+        let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/narrow_layout.rs")).unwrap();
+        let body = |name: &str| {
+            let at = text.find(name).unwrap_or_else(|| panic!("{name}"));
+            let rest = &text[at..];
+            let end = rest.find("\n}\n").expect("the end of the function");
+            rest[..end].to_string()
+        };
+        for name in ["pub fn bars_at_bottom(", "fn has_touch_input("] {
+            let code: String = body(name).lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
+            for word in ["touch_mode::current", "touch_mode::now", "is_touch_device", "touch_seen", "mouse_seen", "finger_press", "Instant", "clock::"] {
+                assert!(!code.contains(word), "{name} reads {word}: the bars' place must not depend on the input in use");
+            }
+        }
+    }
 }

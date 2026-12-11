@@ -18,3 +18,6 @@ windows-core = "0.61"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 # The picture an Office file carries of its first page (docProps/thumbnail.jpeg: the package and its relationships; no drawing needed when it is big enough).
 ibis-ooxml = { path = "../ibis-ooxml" }
+# The one list of the kinds of file (K0185): the program IDs and the formats whose first page the exe draws (`ibis_formats::document_types`).
+ibis-formats = { path = "../ibis-formats" }
+ibis-pixels = { path = "../ibis-pixels" }

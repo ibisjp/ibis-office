@@ -90,6 +90,8 @@ declare global {
     /** Called from Rust when the close or the download button is pressed. */
     ibisOfficeEmbedAction: (kind: string, name: string, bytes?: Uint8Array) => void;
     ibisOfficeOpenFailed: (name: string, error: string) => void;
+    /** Called from Rust as a document opens (#418): `rendered` (its first view is drawn), `progress` (`done` of `total` parts read), `completed` (all of it read). */
+    ibisOfficeLoadNotice: (kind: string, name: string, format: string, done: number, total: number) => void;
     /** Called from Rust for exports (HTML and the like): the browser saves `bytes` as the file `name`. */
     ibisOfficeSaveFile: (name: string, mime: string, bytes: Uint8Array) => void;
     /** Called from Rust at a print click, before the PDF is made: a blank tab opened while the click still counts (the popup blocker lets it). `null` when the browser refused. */
@@ -674,7 +676,7 @@ async function fetchWasm(): Promise<Response> {
     progress.style.display = 'block';
   }
   const reader = response.body.getReader();
-  const chunks: BlobPart[] = [];
+  const chunks: Uint8Array[] = [];
   let loaded = 0;
   for (;;) {
     const { done, value } = await reader.read();
@@ -701,7 +703,18 @@ async function fetchWasm(): Promise<Response> {
   // Let the browser paint the full bar and the new text before the page
   // gets busy compiling and starting the app.
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  return new Response(new Blob(chunks), { headers: { 'Content-Type': 'application/wasm' } });
+  // Stream the chunks rather than wrapping them in a Blob: WebKit fails `new Response(new Blob(...))` for a 100+ MB wasm ("Blob loading failed").
+  let index = 0;
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (index >= chunks.length) {
+        controller.close();
+        return;
+      }
+      controller.enqueue(chunks[index++]);
+    },
+  });
+  return new Response(body, { headers: { 'Content-Type': 'application/wasm' } });
 }
 
 /** Japanese when the viewer chose it on the playground page, or when the browser prefers it. */
@@ -766,6 +779,23 @@ const testGpuMemory = (wasmApi as unknown as { test_gpu_memory?: () => string })
 if (typeof testGpuMemory === 'function') {
   (window as unknown as { ibisOfficeGpuMemory: () => unknown }).ibisOfficeGpuMemory = () => JSON.parse(testGpuMemory());
 }
+// The same build (#401 H1 H2): the wasm's linear memory and the sheets' layout parts and shaped lines kept.
+const testKeptMemory = (wasmApi as unknown as { test_kept_memory?: () => string }).test_kept_memory;
+if (typeof testKeptMemory === 'function') {
+  (window as unknown as { ibisOfficeKeptMemory: () => unknown }).ibisOfficeKeptMemory = () => JSON.parse(testKeptMemory());
+}
+
+// The same build (#350 T36): a catalog tool on the windows' documents (`name`, the arguments as an object), as `ibisOffice --mcp --running-app` calls it; answers the result or `{ error }`.
+const testCallTool = (wasmApi as unknown as { test_call_tool?: (name: string, args: string) => string }).test_call_tool;
+if (typeof testCallTool === 'function') {
+  (window as unknown as { ibisOfficeCallTool: (name: string, args: unknown) => unknown }).ibisOfficeCallTool = (name, args) => JSON.parse(testCallTool(name, JSON.stringify(args ?? {})));
+}
+
+// The same build (#323 T50): the pictures' limit of graphics memory in bytes (0 leaves it) and whether a picture that does not fit is made smaller (`off`, `cpu`); answers the limit before.
+const testPictureLimit = (wasmApi as unknown as { test_picture_limit?: (bytes: number, downscale: string) => number }).test_picture_limit;
+if (typeof testPictureLimit === 'function') {
+  (window as unknown as { ibisOfficePictureLimit: (bytes: number, downscale: string) => number }).ibisOfficePictureLimit = (bytes, downscale) => testPictureLimit(bytes, downscale);
+}
 
 // The same build: drive the AIアシスタント's panel (K0110; `op`: open, send, stop, apply, reject, state; answers the panel's state as JSON).
 const testAi = (wasmApi as unknown as { test_ai?: (op: string, arg: string) => string }).test_ai;
@@ -818,6 +848,35 @@ function openFailed(name: string, error: string): void {
   }
 }
 window.ibisOfficeOpenFailed = openFailed;
+
+/**
+ * Called from Rust as a document the page gave (or the user opened) is read and drawn (#418): `ibisoffice:rendered` (`detail`: `name`, `kind`)
+ * when its first view is drawn, `ibisoffice:load-progress` (`name`, `done`, `total`, `unit: 'sheet'`) as its parts are read, and
+ * `ibisoffice:load-completed` (`name`) when all of it is read; the same to the parent window, and to a host as `rendered`, `loadProgress`
+ * and `loadCompleted` (the host's `loaded` stays as it was).
+ */
+function loadNotice(kind: string, name: string, format: string, done: number, total: number): void {
+  const notice =
+    kind === 'rendered'
+      ? { type: 'rendered', host: { type: 'rendered' as const, name, kind: format }, detail: { name, kind: format } }
+      : kind === 'progress'
+        ? { type: 'load-progress', host: { type: 'loadProgress' as const, name, done, total, unit: 'sheet' as const }, detail: { name, done, total, unit: 'sheet' } }
+        : { type: 'load-completed', host: { type: 'loadCompleted' as const, name }, detail: { name } };
+  if (hostSession) {
+    hostSession.event(notice.host as IbisOfficeEvent);
+    return;
+  }
+  const options = embedOptions();
+  (options.eventTarget ?? window).dispatchEvent(new CustomEvent(`ibisoffice:${notice.type}`, { detail: notice.detail }));
+  // host-lint-allow: the existing embedding protocol (web-embedding.md), sent only to the origin the page was told
+  if (window.parent !== window) {
+    const origin = parentOrigin(options.targetOrigin);
+    if (origin !== null) {
+      window.parent.postMessage({ source: 'ibisoffice', type: notice.type, ...notice.detail }, origin); // host-lint-allow: the existing embedding protocol, to the named origin
+    }
+  }
+}
+window.ibisOfficeLoadNotice = loadNotice;
 window.ibisOfficeEmbedAction = embedAction;
 window.ibisOfficeSaveFile = saveFile;
 window.ibisOfficeBlankTab = blankTab;

@@ -228,6 +228,7 @@ pptx.normal-view	기본 보기
 pptx.grid-view	슬라이드 정렬기
 pptx.reading-view	읽기 보기
 pptx.reading.slide-count	슬라이드 {current}/{total}
+pptx.thumbnails-pane	축소판 그림
 pptx.notes	발표자 노트 표시
 pptx.new-slide	새 슬라이드
 pptx.duplicate-slide	슬라이드 복제
@@ -862,7 +863,7 @@ fill.path.rect	가운데 파랑에서 흰색, 사각형
 fill.path.shape	가운데 파랑에서 흰색, 도형
 pptx.chrome.clear-all-formatting	모든 서식 지우기(⌘\)
 pptx.chrome.name-sec-s	{name} · {sec}초
-pptx.chrome.count-shapes-selected	도형 {count}개 선택됨
+pptx.chrome.count-shapes-selected#other	도형 {count}개 선택됨
 pptx.chrome.pattern-preset	무늬({preset})
 pptx.chrome.slide-index	슬라이드 {index}
 pptx.grid-view.slide-n	슬라이드 {n}
@@ -1012,14 +1013,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	도형을 새 크기에 맞도록 배
 pptx.theme-colors	테마 색 및 글꼴…
 pptx.theme.palette	테마 색 팔레트
 pptx.theme.palette-selected	선택한 슬라이드에 테마 색 적용
-pptx.theme.palette.office	Office(표준)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	측면
-pptx.theme.palette.apex	정점
-pptx.theme.palette.slate	슬레이트
-pptx.theme.palette.median	중앙값
-pptx.theme.palette.orient	오리엔트
-pptx.theme.palette.blue	파랑 II
 pptx.theme.save-theme	현재 테마 저장...
 pptx.theme.effects	테마 효과
 pptx.theme.effects.office	Office(표준)
@@ -1144,7 +1137,7 @@ pptx.replace-fonts	글꼴 바꾸기…
 pptx.replace-fonts.with	바꿀 글꼴
 pptx.replace-fonts.replace	다음으로 바꾸기
 pptx.replace-fonts.fonts-used-presentation	프레젠테이션에서 사용된 글꼴
-pptx.replace-fonts.replaced-fonts-n-location-s	{n}곳의 글꼴을 바꾸었습니다
+pptx.replace-fonts.replaced-fonts-n-location-s#other	{n}곳의 글꼴을 바꾸었습니다
 pptx.replace-fonts.font-replace-was-not-found	바꿀 글꼴을 찾을 수 없습니다
 pptx.table-style-options	표 스타일 옵션
 pptx.table-style	표 스타일
@@ -1246,7 +1239,7 @@ pptx.misc.clear-all-ink-slide	슬라이드의 모든 잉크 지우기
 pptx.slideshow.see-all-slides	모든 슬라이드 보기
 pptx.misc.see-all-slides	모든 슬라이드 보기
 pptx.grid-view.slide-sorter	슬라이드 정렬기
-pptx.grid-view.n-slides	슬라이드 {n}개
+pptx.grid-view.n-slides#other	슬라이드 {n}개
 pptx.gridlines	눈금선
 pptx.guides	안내선
 pptx.snap-to-grid	눈금에 맞추기
@@ -1594,7 +1587,7 @@ pptx.print-panel.current-slide	현재 슬라이드
 pptx.print-panel.custom-range	사용자 지정 범위
 pptx.print-panel.slides-placeholder	예: 1,3,5-8
 pptx.print-panel.full-page-slides	전체 페이지 슬라이드
-pptx.print-panel.handouts-n-slides-per-page	유인물(페이지당 슬라이드 {n}개)
+pptx.print-panel.handouts-n-slides-per-page#other	유인물(페이지당 슬라이드 {n}개)
 pptx.print-panel.color	색
 pptx.print-panel.grayscale	회색 음영
 pptx.print-panel.pure-black-white	순수 흑백
@@ -1620,7 +1613,7 @@ pptx.compress.web-150-ppi	웹(150ppi)
 pptx.compress.e-mail-96-ppi	이메일(96ppi)
 pptx.compress.compress-pictures	그림 압축
 pptx.compress.no-pictures-can-made-smaller	더 작게 만들 수 있는 그림이 없습니다
-pptx.compress.compressed-n-picture-s-before	그림 {n}개를 압축했습니다({before}KB → {after}KB)
+pptx.compress.compressed-n-picture-s-before#other	그림 {n}개를 압축했습니다({before}KB → {after}KB)
 transition.morph	모프
 transition.dir.by-object	개체
 transition.dir.by-word	단어
@@ -1751,15 +1744,15 @@ _pptx.company-value	회사: {value}
 _pptx.last-modified-by-value	마지막으로 수정한 사람: {value}
 _pptx.custom-properties-count	사용자 지정 속성({count})
 _pptx.found-details	발견: {details}
-_pptx.count-comments-found	메모 {count}개를 찾았습니다
-_pptx.speaker-notes-found-on-count-slides	슬라이드 {count}개에서 발표자 노트를 찾았습니다
-_pptx.count-hidden-slides-found	숨겨진 슬라이드 {count}개를 찾았습니다
+_pptx.count-comments-found#other	메모 {count}개를 찾았습니다
+_pptx.speaker-notes-found-on-count-slides#other	슬라이드 {count}개에서 발표자 노트를 찾았습니다
+_pptx.count-hidden-slides-found#other	숨겨진 슬라이드 {count}개를 찾았습니다
 _pptx.count-off-slide-objects-found	슬라이드 밖 개체 {count}개를 찾았습니다
 _pptx.series-number	계열 {number}
 _pptx.hex-width-pt-dash	#{hex}, {width}pt{dash}
-_pptx.count-slides	(슬라이드 {count}개)
+_pptx.count-slides#other	(슬라이드 {count}개)
 _pptx.shape-n	도형 {n}
-_pptx.n-times	🔁{n}회
+_pptx.n-times#other	🔁{n}회
 _pptx.start-s-end-s	{start}초–{end}초
 _pptx.value-s	{value}초
 _pptx.on-click-name	⚡️ 클릭할 때: {name}
@@ -1774,7 +1767,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	슬라이드 {slide_num}:
 _pptx.the-contrast-between-the-text-color-text-and-the	텍스트 색(#{text})과 배경색(#{background})의 대비가 낮습니다({ratio}:1, 권장 {recommended}:1 이상)이므로 텍스트를 읽기 어려울 수 있습니다. 텍스트 색이나 배경색을 조정하십시오.
 _pptx.slide-slide-num-check-the-reading-order	슬라이드 {slide_num}: 읽기 순서를 확인하십시오
 _pptx.slide-slide-num-duplicate-slide-title-title	슬라이드 {slide_num}: 슬라이드 제목이 중복됨({title})
-_pptx.checked-again-count-issues	다시 검사함: 문제 {count}개
+_pptx.checked-again-count-issues#other	다시 검사함: 문제 {count}개
 _pptx.slide-slide-num-shape-name	슬라이드 {slide_num} - {shape_name}
 _pptx.group-n	그룹 {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1842,10 @@ _pptx.poster-image	포스터 그림
 _pptx.kind-background	{kind} 배경
 _pptx.slide-n-of-total	슬라이드 {n}/{total}
 _pptx.left-indent-pt	왼쪽 들여쓰기
-_pptx.outer-shadow-count-shapes	바깥쪽 그림자(도형 {count}개)
+_pptx.outer-shadow-count-shapes#other	바깥쪽 그림자(도형 {count}개)
 _pptx.100	100%
 _pptx.items	항목
-_pptx.kind-count-shapes	{kind}(도형 {count}개)
+_pptx.kind-count-shapes#other	{kind}(도형 {count}개)
 _pptx.return-to-normal-view	기본 보기로 돌아가기
 _pptx.first-line-indent-pt	첫 줄 들여쓰기
 _pptx.custom-show	사용자 지정 쇼
@@ -1861,7 +1854,7 @@ _pptx.n-of-total	{n}/{total}
 _pptx.speaker-notes	발표자 노트
 _pptx.paragraph-line-spacing-spacing-indentation	단락(줄 간격, 간격, 들여쓰기)
 _pptx.this-file-is-not-a-picture	이 파일은 그림이 아닙니다.
-_pptx.glow-count-shapes	네온(도형 {count}개)
+_pptx.glow-count-shapes#other	네온(도형 {count}개)
 _pptx.can-t-save	저장할 수 없습니다.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	줄 간격, 단락 간격 또는 들여쓰기에 올바른 값을 pt 단위로 입력하십시오.
 _pptx.replace-fonts	글꼴 바꾸기
@@ -2035,7 +2028,7 @@ pptx.audio.insert-to-slide	슬라이드에 삽입
 pptx.audio.recorded-inserted	오디오 "{name}"을(를) 삽입했습니다
 pptx.audio-record	오디오 녹음…
 pptx.media.section-title	미디어 압축 및 호환성
-pptx.media.media-count	미디어 파일 {count}개
+pptx.media.media-count#other	미디어 파일 {count}개
 pptx.media.compress	미디어 압축
 pptx.media.compress-1080p	풀 HD(1080p)
 pptx.media.compress-720p	HD(720p)
@@ -2139,7 +2132,7 @@ pptx.compare.kind.line	선
 pptx.compare.kind.shape	도형
 pptx.compare.kind.table	표
 pptx.compare.kind.object	개체
-pptx.compare.title-count	{title}(변경 {n}건)
+pptx.compare.title-count#other	{title}(변경 {n}건)
 pptx.compare.slide-added	➕ [슬라이드 추가됨] 슬라이드 {n}: {title}
 pptx.compare.slide-deleted	➖ [슬라이드 삭제됨] 슬라이드 {n}: {title}
 pptx.compare.slide-modified	📝 슬라이드 {n}: {title}
@@ -2714,3 +2707,7 @@ pptx.grid-guides-panel.show-guides	화면에 그리기 안내선 표시
 pptx.grid-guides-panel.smart-guides	도형을 맞출 때 스마트 안내선 표시
 pptx.grid-guides-panel.spacing-error	눈금 간격은 0.03~14.2cm 사이의 숫자로 입력하십시오
 pptx.links.enter-address	링크 주소를 입력하거나 이 문서의 위치를 선택하십시오.
+pptx.marp-theme	Marp 테마…
+pptx.marp-theme.title	Marp 테마
+pptx.marp-theme.theme	테마
+pptx.marp-theme.custom	(사용자 지정 색)

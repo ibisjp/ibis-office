@@ -254,13 +254,8 @@ impl BaseEditor {
                 ui.value_tab = 0;
             }
         }
-        self.dialog.active = false;
-        self.dialog.overlay = None;
-        self.dialog.key = None;
-        self.dialog.bounds = None;
-        window.release_pointer();
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        let keep = self.sidebar_open;
+        self.finish_dialog_close(keep, window, cx);
     }
 
     /// A value field's dialog (the pencil of its row, a double click, データ > 値フィールドの設定).
@@ -385,12 +380,13 @@ impl BaseEditor {
 
         // The count under the search.
         let count_text = if lower.is_empty() {
-            format("xlsx.pivot-fields.count-all", &[("n", &total.to_string())])
+            crate::shell::i18n::plural("xlsx.pivot-fields.count-all", Some(total as u64), &[])
         } else {
-            format("xlsx.pivot-fields.count-found", &[("n", &shown.len().to_string()), ("total", &total.to_string())])
+            crate::shell::i18n::plural("xlsx.pivot-fields.count-found", Some(total as u64), &[("n", &shown.len().to_string()), ("total", &total.to_string())])
         };
         let top = v_flex()
             .gap_1()
+            // ui-row-ok: the search box over the list of fields
             .child(chrome::text_field(&search).full_width())
             .child(h_flex().justify_between().text_size(px(12.)).text_color(rgb(TEXT_SECONDARY)).child(count_text).child(text("xlsx.pivot-fields.hint")));
 

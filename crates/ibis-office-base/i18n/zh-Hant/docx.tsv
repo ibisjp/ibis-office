@@ -458,8 +458,8 @@ docx.context-menu.delete-column	刪除欄
 docx.paragraph-panel.align-indent	對齊與縮排
 docx.cell-structure.merging-splitting-cells-can-t	無法在此文件中儲存儲存格的合併或分割：{error}
 docx.find.i-n	第 {i} 筆，共 {n} 筆
-docx.find.n-results	{n} 筆結果
-docx.mod.n-characters	{n} 個字元
+docx.find.n-results#other	{n} 筆結果
+docx.mod.n-characters#other	{n} 個字元
 docx.style-panel.modify-style-name	修改樣式：{name}
 docx.help-panels.heading-n	標題 {n}
 docx.toolbar.toc-n	目錄 {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	注音標示…
 docx.ruby-panel.phonetic-guide	注音標示
 docx.ruby-panel.ruby-text	注音文字
 docx.ruby-panel.remove-ruby	刪除注音
+docx.ruby-panel.unify	將位移、大小等統一套用至整份文件
+docx.ruby-panel.offset	位移
+docx.ruby-panel.font	字型
+docx.ruby-panel.size	大小
+docx.ruby-panel.alignment	對齊方式
+docx.ruby-panel.align-center	置中
+docx.ruby-panel.align-distribute-1	分散對齊 1
+docx.ruby-panel.align-distribute-2	分散對齊 2
+docx.ruby-panel.align-left	靠左對齊
+docx.ruby-panel.align-right	靠右對齊
+docx.ruby-panel.align-right-vertical	右側
+docx.ruby-panel.split	分割
+docx.ruby-panel.join	結合
 docx.ruby-panel.select-text-add-phonetic-guide	請選取要加上注音標示的文字
 xlsx.table-to-range	轉換為範圍
 xlsx.conditional-menu	設定格式化的條件
@@ -676,13 +689,6 @@ docx.picture.saturation.50	飽和度 50%
 docx.picture.saturation.100	飽和度 100%（標準）
 docx.picture.saturation.200	飽和度 200%
 docx.picture.saturation.300	飽和度 300%
-docx.picture.transparency	圖片透明度
-docx.picture.transparency.0	透明度 0%（不透明）
-docx.picture.transparency.15	透明度 15%
-docx.picture.transparency.30	透明度 30%
-docx.picture.transparency.50	透明度 50%
-docx.picture.transparency.65	透明度 65%
-docx.picture.transparency.80	透明度 80%
 docx.picture.soft-edge	柔邊
 docx.picture.soft-edge.none	無
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	沒有收件者清單
 docx.merge-panel.there-no-document	沒有文件
 docx.merge-panel.mail-merge	合併列印
 docx.mail-merge	合併列印…
-merge.done	已儲存 {n} 位收件者的結果
+merge.done#other	已儲存 {n} 位收件者的結果
 docx.picture-panel.picture-corrections	圖片校正
 docx.picture-panel.brightness-10-percent	亮度 −10%
 docx.picture-panel.brightness-plus-10-percent	亮度 +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	已移至{item_name} {idx}
 _docx.moved-to-bookmark-name	已移至書籤「{name}」
 _docx.picture-n	圖片 {n}
 _docx.heading-level	標題 {level}
-_docx.table-rows-rows-columns-columns	表格（{rows} 列 × {columns} 欄）
+_docx.table-rows-rows-columns-columns	表格（{rows} × {columns}）
 _docx.author-text	{author}：{text}
 _docx.merged-result-n	合併結果 {n}
 _docx.style-st	樣式：{st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	項目 2
 _docx.form-item-3	項目 3
 _docx.heading-level-skipped-from-prev-to-curr-title	標題階層從 {prev} 跳至 {curr}（{title}）
 _docx.unclear-link-text-text-use-descriptive-text-that	連結文字不明確（「{text}」）。請使用說明連結目的地的描述性文字。
-_docx.check-results-errors-errors-warnings-warnings-no	檢查結果：{errors} 個錯誤、{warnings} 個警告、{notices} 個提示
+_docx.check-results-errors-errors-warnings-warnings-no	檢查結果：{errors}、{warnings}、{notices}
 _docx.index-heading-symbols	符號
 _docx.no-index-entries-found	找不到索引項目。
 _docx.hyphen	連字號
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	追蹤修訂已鎖定，�
 _docx.enter-a-field-code	請輸入功能變數代碼。
 _docx.caption-text	標號文字
 _docx.caption-text-2	標號文字
-_docx.count-results	{count} 筆結果
+_docx.count-results#other	{count} 筆結果
 _docx.in-line-with-text	與文字排列
 _docx.tab-stop-position-pt	定位點位置
 _docx.distribute-horizontally	水平均分
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	目前收件者
 docx.merge-panel.range-from-to	從 - 到
 docx.merge-panel.print-from	從
 docx.merge-panel.print-to	到
-docx.merge.printed-count	已列印 {n} 份合併文件
-docx.merge.exported-pdf-count	已將 {n} 份合併文件匯出為 PDF
+docx.merge.printed-count#other	已列印 {n} 份合併文件
+docx.merge.exported-pdf-count#other	已將 {n} 份合併文件匯出為 PDF
 docx.merge.print-failed	列印合併文件失敗：{error}
 docx.merge.pdf-failed	匯出合併 PDF 失敗：{error}
 docx.merge.printing	正在處理合併文件…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	列印 (220 ppi)
 docx.compress.web-150-ppi	網頁用（150 ppi）
 docx.compress.email-96-ppi	電子郵件 (96 ppi)
 docx.compress.no-smaller	沒有可縮小的圖片
-docx.compress.compressed-n	已壓縮 {n} 張圖片（{before} KB → {after} KB）
+docx.compress.compressed-n#other	已壓縮 {n} 張圖片（{before} KB → {after} KB）
 docx.options.image-quality	影像大小與品質…
 docx.options.image-quality.heading	影像大小與品質
 docx.options.image.do-not-compress	不壓縮檔案中的影像
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	檢查錯誤
 docx.merge-panel.error-check.no-recipients	未載入收件者清單。
 docx.merge-panel.error-check.no-fields	文件中找不到合併欄位。
 docx.merge-panel.error-check.missing-fields	收件者清單中找不到的欄位：{fields}
-docx.merge-panel.error-check.empty-records	找到 {count} 筆空白記錄。
-docx.merge-panel.error-check.passed	找不到合併列印錯誤（{count} 筆記錄、{field_count} 個欄位）。
+docx.merge-panel.error-check.empty-records#other	找到 {count} 筆空白記錄。
+docx.merge-panel.error-check.passed	找不到合併列印錯誤（{count}、{field_count}）。
 docx.picture.artistic-effects	美術效果
 docx.picture.artistic-effects.applied	已套用美術效果。
 docx.picture.artistic-effects.none	無
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	插入引文
 docx.reference.bibliography	書目
 docx.reference.bibliography.update	更新書目
 docx.reference.citation.inserted	已插入引文「{tag}」。
-docx.reference.bibliography.inserted	已插入書目（{count} 筆）。
-docx.reference.bibliography.updated	已更新書目（{count} 筆）。
+docx.reference.bibliography.inserted#other	已插入書目（{count} 筆）。
+docx.reference.bibliography.updated#other	已更新書目（{count} 筆）。
 docx.reference.bibliography.heading	書目
 docx.reference.bibliography.no-citations	目前文件中沒有來源。
 docx.reference.citation.default-tag	來源
@@ -1796,9 +1802,9 @@ _docx.company-value	公司：{value}
 _docx.last-modified-by-value	最後修改者：{value}
 _docx.custom-properties-count	自訂屬性 ({count})
 _docx.found-details	找到：{details}
-_docx.count-comments-found	找到 {count} 則註解
-_docx.count-revisions-found	找到 {count} 項追蹤修訂
-_docx.count-headers-footers-found	找到 {count} 個頁首及頁尾
+_docx.count-comments-found#other	找到 {count} 則註解
+_docx.count-revisions-found#other	找到 {count} 項追蹤修訂
+_docx.count-headers-footers-found#other	找到 {count} 個頁首及頁尾
 _docx.count-hidden-text-found	找到 {count} 段隱藏文字
 _docx.items	項
 _docx.para-item	段落 {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	每張 8 頁
 docx.print-panel.nup.16	每張 16 頁
 docx.print-panel.page-border	繪製頁面框線
 docx.print-panel.section.options	列印選項
-docx.print-panel.summary	共 {total} 頁中的 {pages} 頁（{copies} 份）
+docx.print-panel.summary#other	共 {total} 頁中的 {pages} 頁（{copies}）
 docx.print-panel.print	列印
 docx.print-panel.no-pages-selected	未選取要列印的頁面。
 docx.print-panel.invalid-range-token	頁面指定無效：'{token}'
 docx.print-panel.section-not-found	找不到指定的區段：'{section}'
 docx.print-panel.page-in-section-not-found	在區段 {section} 中找不到第 {page} 頁
-docx.print-panel.page-out-of-range	指定的第 {page} 頁超出範圍（共 {total} 頁）
+docx.print-panel.page-out-of-range#other	指定的第 {page} 頁超出範圍（共 {total} 頁）
 docx.reference.source-manager	來源管理員…
 docx.source-manager.title	來源管理員
 docx.source-manager.master-list	主要清單
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	編輯佈景主題色彩與字型…
 docx.design.themes.applied	已套用「{name}」佈景主題
 docx.design.theme-colors	色彩
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	灰階
-docx.design.theme-colors.blue_warm	暖藍色
-docx.design.theme-colors.blue	藍色
-docx.design.theme-colors.blue_green	藍綠色
-docx.design.theme-colors.green	綠色
-docx.design.theme-colors.orange	橙色
-docx.design.theme-colors.red_orange	紅橙色
-docx.design.theme-colors.violet	紫羅蘭色
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	自訂色彩…
 docx.design.theme-colors.applied	已套用「{name}」佈景主題色彩
 docx.design.theme-colors.custom-applied	已套用自訂佈景主題色彩與字型
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	清除所有筆跡
 docx.ink.status.drawn	已新增筆跡
 docx.ink.status.converted-shape	已將筆跡轉換為圖案
 docx.ink.status.erased	已清除筆跡
-docx.ink.status.selected-count	已選取 {count} 條筆跡
+docx.ink.status.selected-count#other	已選取 {count} 條筆跡
 docx.ink.status.gesture-delete	手勢：以刪除線刪除文字
 docx.ink.status.gesture-select	手勢：以圈選選取文字
 docx.ink.status.gesture-highlight	手勢：已醒目提示文字
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	已將「{tag}」儲存至目前的文件。
 docx.source-manager.citation-inserted	已插入引文「{tag}」。
 docx.list-style.default-name	自訂清單
 docx.print-panel.range.no-selection	無選取範圍
-docx.print-panel.pages-of-total	共 {total} 頁
+docx.print-panel.pages-of-total#other	共 {total} 頁
 docx.template.parse-error	剖析錯誤：{error}
 docx.template.no-word-data	範本沒有 Word 文件資料。
 docx.template.no-document	未開啟任何文件。
@@ -2211,7 +2204,7 @@ merge.flow.formats	格式：XLSX、CSV、TSV、XLS、XLSM
 merge.flow.equation	收件者清單 + 此文件 → 個人化信函
 merge.flow.edit-recipients	編輯收件者…
 merge.flow.count	已選取 {n} / 共 {total}
-merge.flow.target-count	已選取 {n} 位收件者
+merge.flow.target-count#other	已選取 {n} 位收件者
 merge.flow.new-list	建立收件者清單…
 merge.flow.name	姓名
 merge.flow.company	公司
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	要比對的值
 merge.review.fields-list	要插入的合併欄位
 merge.review.row-number	收件者 {n}
 merge.review.no-issues	找不到合併欄位問題。
-merge.review.issue-count	有 {n} 個項目需要檢閱
+merge.review.issue-count#other	有 {n} 個項目需要檢閱
 merge.review.empty-field	{name}：{field} 為空白
 merge.review.missing-field	收件者清單中找不到欄位「{field}」
 merge.review.more-issues	仍有其他空白欄位。請檢閱收件者清單。
 merge.review.continue-empty	含空白欄位輸出
 merge.review.fix-missing	請選取項目以檢查文件，並更正欄位或收件者清單。
-merge.review.actual-output	此次輸出：{n} 位收件者
+merge.review.actual-output#other	此次輸出：{n} 位收件者
 merge.review.more-recipients	另有 {n} 位
 merge.review.invalid-range	請在所選收件者清單內輸入有效的起始與結束位置。
 merge.review.output-range	要輸出的收件者（目標清單中的位置）
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	選擇性連字號
 docx.view.marks.anchors	物件錨點
 docx.page-setup.tab-other	版面配置
 docx.page-setup.columns	欄
-docx.page-setup.columns-unit	欄
+docx.page-setup.columns-n#other	{n} 欄
+docx.page-setup.chars-unit#other	字元
+docx.page-setup.lines-unit#other	行
 docx.page-setup.grid-spec	格線
 docx.page-setup.grid-default	無格線
 docx.page-setup.grid-lines	只指定行格線
@@ -2408,10 +2403,28 @@ docx.style-panel.theme-body-latin	+本文
 docx.style-panel.theme-heading-latin	+標題
 docx.style-panel.theme-body-east-asian	+本文 亞洲文字
 docx.style-panel.theme-heading-east-asian	+標題 亞洲文字
-docx.odt-unkept.headers	頁首和頁尾
-docx.odt-unkept.notes	註腳和章節附註
-docx.odt-unkept.comments	註解
 docx.odt-unkept.shapes	圖案和文字方塊
-docx.odt-unkept.layout	頁面設定、段落縮排和間距、編號、表格邊框和寬度
-docx.odt-unkept.controls	表單與內容控制項（核取方塊、下拉式清單等；顯示的內容保留為文字）
-docx.odt-unkept.table-styles	表格樣式（標題列與帶狀的格式；表格外觀保持不變）
+docx.odt-unkept.row-lines	表格列內繪製的線條（來自一太郎文件）
+docx.odt-unkept.format-changes	段落、表格與頁面格式的修訂
+docx.print.comment-balloon	註解 [{mark}]:
+docx.show-borders-and-shading	框線及網底…
+docx.borders-shading.title	框線及網底
+docx.borders-shading.setting	設定
+docx.borders-shading.box	方框
+docx.borders-shading.all	全部
+docx.borders-shading.grid	格線
+docx.borders-shading.custom	自訂
+docx.borders-shading.edges	框線
+docx.borders-shading.inside-horizontal	內部水平框線
+docx.borders-shading.inside-vertical	內部垂直框線
+docx.borders-shading.style	樣式
+docx.borders-shading.width	寬度
+docx.borders-shading.color	色彩
+docx.borders-shading.shading	填滿
+docx.borders-shading.no-color	無色彩
+docx.borders-shading.apply-to	套用至
+docx.borders-shading.cell	儲存格
+docx.borders-shading.table	表格
+docx.borders-shading.paragraph	段落
+docx.ruby-panel.help-mouse	在預覽中選取基底文字後，按一下滑鼠右鍵即可合併。顯示紅色垂直線時，按一下滑鼠右鍵即可分割。
+docx.ruby-panel.help-touch	在預覽中選取基底文字後，長按即可合併。顯示紅色垂直線時，長按即可分割。

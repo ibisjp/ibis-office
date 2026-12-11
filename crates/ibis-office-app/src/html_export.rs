@@ -53,7 +53,7 @@ pub(crate) fn rasterize(presentation: &Presentation, shape: &Shape, members: &[S
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     export::export(mini, &options).ok()?;
     std::fs::read(scratch.join("shape-01.png")).ok()

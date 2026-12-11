@@ -73,11 +73,11 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn close_photo_album_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_photo_album_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.photo_album = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 写真アルバムを作成してプレゼンテーションにスライド群を追加する。
@@ -378,7 +378,7 @@ impl BaseEditor {
                 .into(),
             MenuItem::tr("_shell.close")
                 .icon("close")
-                .on(|e, _, cx| e.close_photo_album_panel(cx))
+                .on(|e, w, cx| e.close_photo_album_panel(w, cx))
                 .into(),
         ]
     }

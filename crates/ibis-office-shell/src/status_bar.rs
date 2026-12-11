@@ -188,7 +188,7 @@ impl BaseEditor {
                     .when(!at_min, |d| d.on_click(cx.listener(|this, _, window, cx| this.step_zoom(false, window, cx))));
                 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
                 let out = out.child(probe("status-zoom-out"));
-                let slider = div().relative().w(px(120.)).h(px(ibis_office_base::touch_mode::control_size(24.))).flex().items_center().child(crate::chrome::slider("zoom-slider", &self.zoom_slider));
+                let slider = div().relative().w(px(120.)).h(px(ibis_office_base::touch_mode::control_height(24.))).flex().items_center().child(crate::chrome::slider("zoom-slider", &self.zoom_slider));
                 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
                 let slider = slider.child(probe("status-zoom-slider"));
                 let plus = zoom_step_button("zoom-in", IconName::Plus, "view.zoom-in", at_max)

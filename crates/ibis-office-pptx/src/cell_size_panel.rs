@@ -122,8 +122,7 @@ impl BaseEditor {
         if let Some(s) = self.pptx_mut() {
             s.cell_size_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn cell_size_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {

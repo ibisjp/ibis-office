@@ -96,10 +96,25 @@ fn is_dialect(events: &[Event<'_>], unit: &str, images_load: bool) -> bool {
         "::: ", "{#", "{.", "{width", "{height", "{++", "{--", "{>>", "{~~", "$$", "[[toc]]", "\\newpage", "\\pagebreak", "\\columnbreak",
         "《", "｜", "<!-- pagebreak", "<!-- columnbreak", "<!-- fixed-layout", "[TOC]", "[^", "](data:", "{漢字", "{{form:", "<!-- docx-", "<!-- /docx-", "docx-spacing=", "<!-- vmerge", "<!-- hmerge", "<!-- colspan", "<!-- rowspan",
     ];
-    if MARKERS.iter().any(|m| unit.contains(m)) || has_span(unit, "==") || has_span(unit, "++") {
+    if MARKERS.iter().any(|m| unit.contains(m)) || has_span(unit, "==") || has_span(unit, "++") || has_inline_math(unit) {
         return true;
     }
     images_load && unit.contains("![")
+}
+
+/// Whether `text` holds inline math as the reader reads it (#397): `$ \alpha $` is a formula here, though CommonMark's math (pulldown-cmark) does not take a `$` followed by a space.
+fn has_inline_math(text: &str) -> bool {
+    let mut chars = text.char_indices();
+    while let Some((at, c)) = chars.next() {
+        match c {
+            '\\' => {
+                chars.next();
+            }
+            '$' if super::inline_math_end(&text[at + 1..]).is_some() => return true,
+            _ => {}
+        }
+    }
+    false
 }
 
 /// Whether `text` holds `==highlighted==` or `++underlined++` text: the mark, a character that is not a space or the mark, and the mark again.
@@ -197,7 +212,10 @@ pub(super) fn guard(body: &str, images_load: bool, round_trips: &mut dyn FnMut(&
         for &(from, to, dialect, gap, kind) in &pieces {
             let unit = &body[from..to];
             // A list that follows a list of another marker is a list of its own: the reader would join them.
-            let k = if gap || (matches!(kind, 1 | 5) && matches!(previous_kind, 1 | 5) && (kind == previous_kind || unit.starts_with("  "))) {
+            let k = if !gap && !dialect && kind == 3 && super::hidden::is_hidden_block(unit) {
+                // A comment or a style element is not drawn: kept as written, as a hidden paragraph (K0188).
+                true
+            } else if gap || (matches!(kind, 1 | 5) && matches!(previous_kind, 1 | 5) && (kind == previous_kind || unit.starts_with("  "))) {
                 true
             } else if dialect {
                 false

@@ -19,11 +19,13 @@ pub struct ActionDefinition {
     no_submit: bool,
     /// The keyboard is on this button (Tab moves it, Enter or Space presses it): drawn with a focus ring.
     focused: bool,
+    /// Esc does not press this button: it does something (コピー) rather than leave the box.
+    not_cancel: bool,
 }
 impl gpui_kit::prelude::FluentBuilder for ActionDefinition {}
 impl ActionDefinition {
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>, kind: ActionButtonKind) -> Self {
-        Self { id: id.into(), label: label.into(), kind, disabled: false, icon: None, click: None, observers: Vec::new(), no_submit: false, focused: false }
+        Self { id: id.into(), label: label.into(), kind, disabled: false, icon: None, click: None, observers: Vec::new(), no_submit: false, focused: false, not_cancel: false }
     }
     pub fn label(mut self, label: impl Into<SharedString>) -> Self { self.label = label.into(); self }
     pub fn on_click(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
@@ -32,6 +34,8 @@ impl ActionDefinition {
     pub fn disabled(mut self, disabled: bool) -> Self { self.disabled = disabled; self }
     /// Enter does not press this button even when it is the only plain one (it abandons a mode, such as range picking, instead of finishing the dialog).
     pub fn no_submit(mut self) -> Self { self.no_submit = true; self }
+    /// Esc does not press this button even when it is the last plain one (a message box's コピー: Esc closes the box, it does not copy).
+    pub fn not_cancel(mut self) -> Self { self.not_cancel = true; self }
     /// The keyboard's button of the bar (a focus ring around it).
     pub fn focused(mut self, focused: bool) -> Self { self.focused = focused; self }
     #[allow(dead_code)] // Shared-control option; no action button has an icon yet.
@@ -41,17 +45,18 @@ impl ActionDefinition {
     }
     fn render(self, cx: &App, access: &crate::access_key::Resolved) -> AnyElement {
         let mut button = styled_action_button(self.id, ActionButtonStyle { kind: self.kind }, Some(cx))
-            .small().disabled(self.disabled);
+            .small();
         // The access letter is underlined by the bar (shell/access_key.rs); without one it is the plain label.
         button = if access.underline.is_some() {
             button.accessibility_label(access.text.clone()).child(crate::access_key::label_element(access))
         } else { button.label(access.text.clone()) };
         if let Some(icon) = self.icon { button = button.icon(icon); }
         if let Some(handler) = self.click { button = button.on_click(move |event,w,cx| handler(event,w,cx)); }
+        let button = super::guard_disabled_button(button, self.disabled);
         // The keyboard's button: a ring outside it in the selection colour (macOS draws its focus ring so).
         let button: AnyElement = if self.focused {
             div().flex_none().rounded(px(8.)).border_2().border_color(rgb(crate::chrome::PRIMARY_BUTTON_BG)).p(px(1.)).child(button).into_any_element()
-        } else { button.into_any_element() };
+        } else { button };
         if self.observers.is_empty() { return button; }
         let observers = self.observers;
         div().relative().flex_none().child(button).child(canvas(|_,_,_| (), move |bounds,_,w,cx| {
@@ -79,9 +84,9 @@ impl ActionBar {
         if self.definitions.len()==1 && matches!(self.definitions[0].kind,ActionButtonKind::Normal) && !self.definitions[0].no_submit {let d=&self.definitions[0];return (d.click.clone().filter(|_|!d.disabled),true,true);}
         (None,false,false)
     }
-    /// The buttons as the keyboard sees them (message box: shell/message_box.rs): kind, enabled, what a press runs.
-    pub(crate) fn key_buttons(&self) -> Vec<(ActionButtonKind, bool, Option<ClickHandler>)> {
-        self.definitions.iter().map(|d| (d.kind, !d.disabled, d.click.clone())).collect()
+    /// The buttons as the keyboard sees them (message box: shell/message_box.rs): kind, enabled, what a press runs, whether Esc may press it.
+    pub(crate) fn key_buttons(&self) -> Vec<(ActionButtonKind, bool, Option<ClickHandler>, bool)> {
+        self.definitions.iter().map(|d| (d.kind, !d.disabled, d.click.clone(), !d.not_cancel)).collect()
     }
     /// The keyboard is on button `index` (a ring around it); the others lose it.
     pub(crate) fn focus_button(mut self, index: usize) -> Self {

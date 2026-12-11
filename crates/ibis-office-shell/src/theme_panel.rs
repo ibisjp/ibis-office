@@ -35,118 +35,36 @@ pub const COLORS: [(&'static str, &'static str); 12] = [
 pub struct ThemePalettePreset {
     pub id: &'static str,
     pub label_key: &'static str,
+    /// The commands that give the file the scheme, one per format (the names each format had before the list was Office's: #290).
+    pub docx_command: &'static str,
+    pub xlsx_command: &'static str,
+    pub pptx_command: &'static str,
+    /// The presentation's command that gives the selected slides the scheme.
     pub(crate) selected_action_id: &'static str,
     pub colors: [(&'static str, Rgb); 12],
 }
 
-pub const THEME_PALETTES: [ThemePalettePreset; 8] = [
-    ThemePalettePreset {
-        id: "office",
-        label_key: "pptx.theme.palette.office",
-        selected_action_id: "pptx.theme.palette-selected.office",
-        // The Microsoft 365 default "Office" (2023): tasks/doc/requests/2026-11-24-290-office-colour-scheme-result.md (clrScheme of a new presentation, PowerPoint 16.0.20625).
-        colors: [
-            ("dk1", Rgb(0x000000)), ("lt1", Rgb(0xffffff)),
-            ("dk2", Rgb(0x0e2841)), ("lt2", Rgb(0xe8e8e8)),
-            ("accent1", Rgb(0x156082)), ("accent2", Rgb(0xe97132)),
-            ("accent3", Rgb(0x196b24)), ("accent4", Rgb(0x0f9ed5)),
-            ("accent5", Rgb(0xa02b93)), ("accent6", Rgb(0x4ea72e)),
-            ("hlink", Rgb(0x467886)), ("folHlink", Rgb(0x96607d)),
-        ],
-    },
-    // Office 2013 - 2022: the colours "Office" had before Microsoft 365's 2023 theme (#290).
-    ThemePalettePreset {
-        id: "office_2013_2022",
-        label_key: "pptx.theme.palette.office_2013_2022",
-        selected_action_id: "pptx.theme.palette-selected.office_2013_2022",
-        colors: [
-            ("dk1", Rgb(0x000000)), ("lt1", Rgb(0xffffff)),
-            ("dk2", Rgb(0x44546a)), ("lt2", Rgb(0xe7e6e6)),
-            ("accent1", Rgb(0x4472c4)), ("accent2", Rgb(0xed7d31)),
-            ("accent3", Rgb(0xa5a5a5)), ("accent4", Rgb(0xffc000)),
-            ("accent5", Rgb(0x5b9bd5)), ("accent6", Rgb(0x70ad47)),
-            ("hlink", Rgb(0x0563c1)), ("folHlink", Rgb(0x954f72)),
-        ],
-    },
-    ThemePalettePreset {
-        id: "aspect",
-        label_key: "pptx.theme.palette.aspect",
-        selected_action_id: "pptx.theme.palette-selected.aspect",
-        colors: [
-            ("dk1", Rgb(0x000000)), ("lt1", Rgb(0xffffff)),
-            ("dk2", Rgb(0x242852)), ("lt2", Rgb(0xe3e3e3)),
-            ("accent1", Rgb(0xf0a22e)), ("accent2", Rgb(0xa56110)),
-            ("accent3", Rgb(0x90a437)), ("accent4", Rgb(0x43896a)),
-            ("accent5", Rgb(0x427891)), ("accent6", Rgb(0x4e4273)),
-            ("hlink", Rgb(0xd86a14)), ("folHlink", Rgb(0x745a45)),
-        ],
-    },
-    ThemePalettePreset {
-        id: "apex",
-        label_key: "pptx.theme.palette.apex",
-        selected_action_id: "pptx.theme.palette-selected.apex",
-        colors: [
-            ("dk1", Rgb(0x000000)), ("lt1", Rgb(0xffffff)),
-            ("dk2", Rgb(0x494949)), ("lt2", Rgb(0xc9c9c9)),
-            ("accent1", Rgb(0xce6533)), ("accent2", Rgb(0x925345)),
-            ("accent3", Rgb(0x564e68)), ("accent4", Rgb(0x607b7a)),
-            ("accent5", Rgb(0x538a6a)), ("accent6", Rgb(0x8e8d50)),
-            ("hlink", Rgb(0xbc542b)), ("folHlink", Rgb(0x7a574e)),
-        ],
-    },
-    ThemePalettePreset {
-        id: "slate",
-        label_key: "pptx.theme.palette.slate",
-        selected_action_id: "pptx.theme.palette-selected.slate",
-        colors: [
-            ("dk1", Rgb(0x000000)), ("lt1", Rgb(0xffffff)),
-            ("dk2", Rgb(0x34495e)), ("lt2", Rgb(0xecf0f1)),
-            ("accent1", Rgb(0x5b7085)), ("accent2", Rgb(0x8496a6)),
-            ("accent3", Rgb(0xa9b8c5)), ("accent4", Rgb(0x4a5b6c)),
-            ("accent5", Rgb(0x687d94)), ("accent6", Rgb(0x8d9faf)),
-            ("hlink", Rgb(0x3498db)), ("folHlink", Rgb(0x9b59b6)),
-        ],
-    },
-    ThemePalettePreset {
-        id: "median",
-        label_key: "pptx.theme.palette.median",
-        selected_action_id: "pptx.theme.palette-selected.median",
-        colors: [
-            ("dk1", Rgb(0x000000)), ("lt1", Rgb(0xffffff)),
-            ("dk2", Rgb(0x444444)), ("lt2", Rgb(0xefefef)),
-            ("accent1", Rgb(0x775f55)), ("accent2", Rgb(0x8c786e)),
-            ("accent3", Rgb(0xa19187)), ("accent4", Rgb(0xb6aaa1)),
-            ("accent5", Rgb(0xcbc3bb)), ("accent6", Rgb(0xe0ddd5)),
-            ("hlink", Rgb(0x93381e)), ("folHlink", Rgb(0x5f2e23)),
-        ],
-    },
-    ThemePalettePreset {
-        id: "orient",
-        label_key: "pptx.theme.palette.orient",
-        selected_action_id: "pptx.theme.palette-selected.orient",
-        colors: [
-            ("dk1", Rgb(0x000000)), ("lt1", Rgb(0xffffff)),
-            ("dk2", Rgb(0x424242)), ("lt2", Rgb(0xededed)),
-            ("accent1", Rgb(0x535455)), ("accent2", Rgb(0x687b89)),
-            ("accent3", Rgb(0x9a7b56)), ("accent4", Rgb(0x899573)),
-            ("accent5", Rgb(0xac483b)), ("accent6", Rgb(0x736f6e)),
-            ("hlink", Rgb(0xb4382b)), ("folHlink", Rgb(0x7e4f49)),
-        ],
-    },
-    ThemePalettePreset {
-        id: "blue",
-        label_key: "pptx.theme.palette.blue",
-        selected_action_id: "pptx.theme.palette-selected.blue",
-        colors: [
-            ("dk1", Rgb(0x000000)), ("lt1", Rgb(0xffffff)),
-            ("dk2", Rgb(0x263859)), ("lt2", Rgb(0xe8eef5)),
-            ("accent1", Rgb(0x386fa4)), ("accent2", Rgb(0x59a5d8)),
-            ("accent3", Rgb(0x84d2f6)), ("accent4", Rgb(0x91e5f6)),
-            ("accent5", Rgb(0x133c55)), ("accent6", Rgb(0x588b8b)),
-            ("hlink", Rgb(0x1a759f)), ("folHlink", Rgb(0x184e77)),
-        ],
-    },
-];
+/// The colour schemes of the design tab, in every format (#290): Office's list (`ibis_formats::theme_colors`, read from Office's own files), each with
+/// its name's i18n id (`theme-colors.<id>`) and the command that gives the selected slides the scheme.
+pub static THEME_PALETTES: std::sync::LazyLock<Vec<ThemePalettePreset>> = std::sync::LazyLock::new(|| {
+    ibis_formats::theme_colors::color_schemes()
+        .iter()
+        .map(|scheme| ThemePalettePreset {
+            id: scheme.id,
+            label_key: leak(format!("theme-colors.{}", scheme.id)),
+            docx_command: leak(format!("docx.design.theme-colors.{}", scheme.id)),
+            xlsx_command: leak(format!("xlsx.theme-palette.{}", scheme.id.replace('_', "-"))),
+            pptx_command: leak(format!("pptx.theme.palette.{}", scheme.id)),
+            selected_action_id: leak(format!("pptx.theme.palette-selected.{}", scheme.id)),
+            colors: scheme.colors,
+        })
+        .collect()
+});
+
+/// A name made once for the whole run (the list is made once).
+fn leak(text: String) -> &'static str {
+    Box::leak(text.into_boxed_str())
+}
 
 pub struct ThemePanel {
     /// One input per colour of [`COLORS`] the theme has.
@@ -197,8 +115,7 @@ impl BaseEditor {
         if self.uses_shape_edit() {
             self.shape_edit.theme_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Apply a predefined theme color palette to the presentation.
@@ -334,7 +251,7 @@ impl BaseEditor {
         if let Some(pid) = preset_id {
             if let Some(preset) = THEME_PALETTES.iter().find(|p| p.id == pid) {
                 items.push(
-                    MenuItem::tr(preset.label_key)
+                    MenuItem::new(preset.pptx_command, crate::i18n::text(preset.label_key))
                         .checked(self.is_theme_palette_active(pid))
                         .on(move |e, w, cx| e.apply_theme_palette(pid, w, cx))
                         .into(),
@@ -361,7 +278,7 @@ impl BaseEditor {
             .iter()
             .map(|preset| {
                 let pid = preset.id;
-                MenuItem::tr(preset.label_key)
+                MenuItem::new(preset.pptx_command, crate::i18n::text(preset.label_key))
                     .checked(self.is_theme_palette_active(pid))
                     .on(move |e, w, cx| e.apply_theme_palette(pid, w, cx))
                     .into()
@@ -398,7 +315,7 @@ pub fn theme_palette_items(editor: &BaseEditor) -> Vec<MenuEntry> {
         .map(|preset| {
             let pid = preset.id;
             let active = editor.is_theme_palette_active(pid);
-            MenuItem::tr(preset.label_key)
+            MenuItem::new(preset.pptx_command, crate::i18n::text(preset.label_key))
                 .lead(crate::chrome::lead_marks::accent_chips(&preset.colors))
                 .checked(active)
                 .on(move |e, w, cx| e.apply_theme_palette(pid, w, cx))
@@ -433,4 +350,92 @@ pub fn theme_effects_items(editor: &BaseEditor) -> Vec<MenuEntry> {
                 .into()
         })
         .collect()
+}
+
+#[cfg(test)]
+mod issue290_tests {
+    use super::THEME_PALETTES;
+    use crate::i18n::{Language, lookup_in};
+
+    /// Office's colour scheme files: the install's folder, else a copy in `test/github-issue/290/` (Mac, Linux). `None` where neither is.
+    fn office_scheme_files() -> Option<Vec<(String, String)>> {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let dirs = [
+            std::path::PathBuf::from(r"C:\Program Files\Microsoft Office\root\Document Themes 16\Theme Colors"),
+            root.join("test/github-issue/290"),
+        ];
+        let dir = dirs.iter().find(|d| d.join("Grayscale.xml").is_file())?;
+        let mut files: Vec<(String, String)> = std::fs::read_dir(dir)
+            .ok()?
+            .flatten()
+            .filter(|e| e.path().extension().is_some_and(|x| x == "xml"))
+            .map(|e| (e.path().file_stem().unwrap().to_string_lossy().into_owned(), std::fs::read_to_string(e.path()).unwrap()))
+            .collect();
+        files.sort();
+        Some(files)
+    }
+
+    /// The 12 colours of an `a:clrScheme`, read here on their own (not with the program's reader): `srgbClr/@val`, or `sysClr/@lastClr`.
+    fn colours_of(xml: &str) -> Vec<(String, u32)> {
+        ["dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"]
+            .iter()
+            .map(|name| {
+                let body = xml.split(&format!("<a:{name}>")).nth(1).and_then(|b| b.split(&format!("</a:{name}>")).next()).expect(name);
+                let key = if body.contains("sysClr") { "lastClr=\"" } else { "val=\"" };
+                let hex = &body[body.find(key).unwrap() + key.len()..][..6];
+                (name.to_string(), u32::from_str_radix(hex, 16).unwrap())
+            })
+            .collect()
+    }
+
+    /// The list every format shows (the shell's default hook: the spreadsheet and the presentation; the document uses the same list, see
+    /// `ibis-office-docx`'s `issue290r_docx_uses_the_shared_list`).
+    fn shown() -> Vec<(&'static str, String, Vec<(String, u32)>)> {
+        THEME_PALETTES
+            .iter()
+            .map(|p| (p.id, lookup_in(Language::English, p.label_key).unwrap_or("?").to_string(), p.colors.iter().map(|(n, c)| (n.to_string(), c.0)).collect()))
+            .collect()
+    }
+
+    /// T28: every scheme of the list has the 12 colours of Office's file of the same name (all 23 files).
+    #[test]
+    fn issue290r_t28_presets_match_office_scheme_files() {
+        let Some(files) = office_scheme_files() else {
+            eprintln!("T28: no Office scheme files on this PC (Windows' Office, or test/github-issue/290/): skipped");
+            return;
+        };
+        assert_eq!(files.len(), 23, "Office's Theme Colors folder has 23 schemes");
+        let shown = shown();
+        for (stem, xml) in &files {
+            let entry = shown.iter().find(|(_, name, _)| name == stem).unwrap_or_else(|| panic!("T28: {stem} is not in the list"));
+            assert_eq!(entry.2, colours_of(xml), "T28: the colours of {stem}");
+        }
+    }
+
+    /// T29: the list is Office's: "Office" and the 23 files in Microsoft 365's order, by their names (no Apex, Slate or Orient).
+    #[test]
+    fn issue290r_t29_preset_list_is_microsoft_365s() {
+        let names: Vec<String> = shown().into_iter().map(|(_, n, _)| n).collect();
+        let expected = [
+            "Office", "Office 2013 - 2022", "Office 2007 - 2010", "Grayscale", "Blue Warm", "Blue", "Blue II", "Blue Green", "Green", "Green Yellow", "Yellow",
+            "Yellow Orange", "Orange", "Orange Red", "Red Orange", "Red", "Red Violet", "Violet", "Violet II", "Median", "Paper", "Marquee", "Slipstream", "Aspect",
+        ];
+        assert_eq!(names, expected, "T29: the list and its order");
+        if let Some(files) = office_scheme_files() {
+            let mut stems: Vec<&str> = files.iter().map(|(s, _)| s.as_str()).collect();
+            stems.sort();
+            let mut ours: Vec<&str> = expected[1..].to_vec();
+            ours.sort();
+            assert_eq!(ours, stems, "T29: the names are the files'");
+        }
+        // The Japanese names are Office's Japanese ones (Office's MSOINTL.DLL, language 1041): a few to see the table is the Japanese one.
+        for (id, ja) in [("grayscale", "グレースケール"), ("blue_warm", "暖かみのある青"), ("blue_ii", "青 II"), ("yellow_orange", "黄色がかったオレンジ"), ("red_orange", "赤味がかったオレンジ")] {
+            assert_eq!(lookup_in(Language::Japanese, &format!("theme-colors.{id}")), Some(ja), "T29: {id} in Japanese");
+        }
+        // The first scheme, "Office", is a new document's (#290 R1, R2).
+        let office = &THEME_PALETTES[0];
+        assert_eq!(office.id, "office");
+        let ten = ibis_formats::new_file::theme_365_ten();
+        assert!(office.colors.iter().any(|(n, c)| *n == "accent1" && *c == ten[4]), "Office's accent1 is a new document's");
+    }
 }

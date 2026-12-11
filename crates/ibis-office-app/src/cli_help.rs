@@ -6,7 +6,7 @@
 //! The usage is written here and nowhere else (`USAGE`); the documents `publish/docs/cli-options*.md` say the same options.
 
 /// The formats `--export` takes (the usage and the error for another say this one list).
-pub(crate) const EXPORT_FORMATS: &str = "png, pdf, pdf-image, html, md, txt, row-heights, ui";
+pub(crate) const EXPORT_FORMATS: &str = "png, pdf, pdfa-2b, pdfa-3b, pdf-image, html, md, pptx, txt, row-heights, ui";
 
 /// The usage, with the version at its head.
 pub(crate) fn usage() -> String {
@@ -22,6 +22,7 @@ Usage:\n\
 \n\
 Options for opening:\n\
   --read-only                               open for viewing only\n\
+  --background                              open the windows behind: do not bring the app to the front or take the keyboard focus\n\
   --slide N                                 open a presentation at slide N\n\
 \n\
 Options for --export (the full list: publish/docs/cli-options.md):\n\
@@ -83,7 +84,7 @@ mod tests {
     #[test]
     fn the_usage_names_the_commands() {
         let text = usage();
-        for word in ["--export", "--mcp", "--mcp --help", "--version", "--help", "--read-only", "--slide", "FILE", "--"] {
+        for word in ["--export", "--mcp", "--mcp --help", "--version", "--help", "--read-only", "--background", "--slide", "FILE", "--"] {
             assert!(text.contains(word), "the usage lacks {word}");
         }
         for format in EXPORT_FORMATS.split(", ") {
@@ -97,11 +98,32 @@ mod tests {
     fn the_documents_agree_with_the_usage() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let cli = std::fs::read_to_string(root.join("publish/docs/cli-options.md")).unwrap_or_default();
-        for option in ["--export", "--read-only", "--slide", "--help", "--version"] {
+        for option in ["--export", "--read-only", "--background", "--slide", "--help", "--version"] {
             assert!(cli.contains(option), "publish/docs/cli-options.md does not say {option}");
         }
+        let cli_ja = std::fs::read_to_string(root.join("publish/docs/cli-options-ja.md")).unwrap_or_default();
+        assert!(cli_ja.contains("--background"), "publish/docs/cli-options-ja.md does not say --background");
         let mcp = std::fs::read_to_string(root.join("publish/docs/mcp-ja.md")).unwrap_or_default();
         assert!(mcp.contains("--mcp"), "publish/docs/mcp-ja.md does not say --mcp");
+    }
+
+    /// #378 T04, T91: the PDF/A formats the export takes are in the one list (the usage and the error), and both documents of the options say them.
+    #[test]
+    fn t04_the_pdfa_formats_are_in_the_list_and_the_documents() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let listed: Vec<&str> = EXPORT_FORMATS.split(", ").collect();
+        // What the MCP server's app_export_document offers is the program's own formats (it runs `--export` with them).
+        for name in ibis_doc_service::tools_app::EXPORT_FORMATS {
+            assert!(listed.contains(&name), "the MCP export format {name} is not one --export takes");
+        }
+        for (name, _) in crate::pdf_vector::PdfAPart::FORMATS {
+            assert!(listed.contains(&name), "EXPORT_FORMATS lacks {name}");
+            assert!(ibis_doc_service::tools_app::EXPORT_FORMATS.contains(&name), "the MCP export lacks {name}");
+            for doc in ["publish/docs/cli-options.md", "publish/docs/cli-options-ja.md"] {
+                let text = std::fs::read_to_string(root.join(doc)).unwrap_or_default();
+                assert!(text.contains(&format!("`{name}`")), "{doc} does not say {name}");
+            }
+        }
     }
 
     /// H04: an argument that begins with `-` and is not an option is an error (exit code 2 in `run_native`), not a file name; after `--` it is one; a lone `-` and the old macOS `-psn_` are not options.
@@ -117,5 +139,25 @@ mod tests {
         assert_eq!(plain.path.as_deref(), Some(std::path::Path::new("-")));
         assert!(crate::parse_args_from(args(&["-psn_0_12345", "a.docx"])).expect("the old Finder argument").path.is_some());
         assert!(crate::parse_args_from(args(&["--read-only", "a.docx"])).expect("as before").read_only);
+    }
+
+    /// B01: `--background` is read, with or without a file; without it the flag is off; with `--export` it is no error.
+    #[test]
+    fn b01_background_is_an_option() {
+        let with = crate::parse_args_from(args(&["--background", "a.docx"])).expect("--background and a file");
+        assert!(with.background);
+        assert_eq!(with.path.as_deref(), Some(std::path::Path::new("a.docx")));
+        assert!(!crate::parse_args_from(args(&["a.docx"])).expect("plain").background);
+        assert!(crate::parse_args_from(args(&["--background"])).expect("alone").background);
+        let export = crate::parse_args_from(args(&["--export", "docx", "--background", "a.docx"])).expect("--export takes it without an error");
+        assert_eq!(export.export.as_deref(), Some("docx"));
+    }
+
+    /// B12: the help and the version answer the same with the flag; the flag alone is not answered (it goes on to the window).
+    #[test]
+    fn b12_background_does_not_change_the_answers() {
+        assert_eq!(answer(args(&["--background", "--help"])), Some(0));
+        assert_eq!(answer(args(&["--version", "--background"])), Some(0));
+        assert_eq!(answer(args(&["--background", "a.xlsx"])), None);
     }
 }

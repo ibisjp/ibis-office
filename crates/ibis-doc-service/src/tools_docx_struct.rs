@@ -9,17 +9,14 @@ use ibis_doc_model::flow_command::{FlowCommand, ParaChange, TableEdit};
 use ibis_doc_model::{Command, Rgb};
 use serde_json::{Value, json};
 
-use crate::catalog::{Access, Tool, document_id, integer, object};
+use crate::catalog::{Access, Tool, document_id, integer, object, string};
 use crate::edit::{ColorArg, edited, execute, only_known, parse_bool, parse_color};
 use crate::error::ToolError;
 use crate::service::{Args, Service};
-use crate::tools_docx::{body_paragraphs, body_tables, flow_of};
+use crate::table_args::{Axis, at_count, position};
+use crate::tools_docx::{body_paragraphs, body_tables, flow_of, tracked_format_changes, tracking};
 
 const EMU_PER_POINT: f64 = 12_700.0;
-
-fn at_count(description: &str) -> [(&'static str, Value); 2] {
-    [("at", integer(description)), ("count", json!({ "type": "integer", "minimum": 1, "maximum": 1000, "description": "How many (default 1)." }))]
-}
 
 pub(crate) fn edit_tools() -> Vec<Tool> {
     vec![
@@ -37,6 +34,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("format", json!({ "enum": ["decimal", "lower_letter", "upper_letter", "lower_roman", "upper_roman"] })),
                         ("start", json!({ "type": "integer", "minimum": 0 })),
                         ("level", json!({ "type": "integer", "minimum": 0, "maximum": 8 })),
+                        ("author", string("Who a tracked change is written by while changes are tracked (default Assistant).")),
                     ],
                     &["document_id", "paragraphs", "kind"],
                 )
@@ -50,7 +48,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
             returns_content: false,
             schema: &|| {
                 let [at, count] = at_count("The row (0-based) the new ones are like and next to.");
-                object(&[document_id(), ("table", integer("The table's number (0-based).")), at, count, ("position", json!({ "enum": ["before", "after"] }))], &["document_id", "table", "at"])
+                object(&[document_id(), ("table", integer("The table's number (0-based).")), at, count, position()], &["document_id", "table", "at"])
             },
             run: insert_table_rows,
         },
@@ -67,12 +65,12 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "docx_insert_table_columns",
-            description: "Insert columns like grid column `at` before or after it (position, default after); the columns are narrowed to keep the table's width.",
+            description: "Insert columns like grid column `at` and as wide, before or after it (position, default after); the other columns keep their widths and the table grows, as Word's.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
                 let [at, count] = at_count("The grid column (0-based) the new ones are like and next to.");
-                object(&[document_id(), ("table", integer("The table's number (0-based).")), at, count, ("position", json!({ "enum": ["before", "after"] }))], &["document_id", "table", "at"])
+                object(&[document_id(), ("table", integer("The table's number (0-based).")), at, count, position()], &["document_id", "table", "at"])
             },
             run: insert_table_columns,
         },
@@ -113,7 +111,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "docx_set_table_format",
-            description: "Set the format of a table: alignment (left|center|right), column_widths (points, one per grid column), style_options ({ first_row, last_row, first_column, last_column, banded_rows, banded_columns } booleans of the table style), cell_fill ({ cells: [{ row, cell }], color: \"#RRGGBB\" or null for no fill }; cell is the index in the row). What is not given is not changed.",
+            description: "Set the format of a table: alignment (left|center|right), column_widths (points, one per grid column), style_options ({ first_row, last_row, first_column, last_column, banded_rows, banded_columns } booleans of the table style), cell_fill ({ cells: [{ row, cell }], color: \"#RRGGBB\" or null for no fill }; cell is the index in the row), table_fill (every cell's fill, \"#RRGGBB\" or null). What is not given is not changed. Borders: docx_set_table_borders.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -125,11 +123,25 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("column_widths", json!({ "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "Points, one per grid column." })),
                         ("style_options", json!({ "type": "object", "properties": { "first_row": { "type": "boolean" }, "last_row": { "type": "boolean" }, "first_column": { "type": "boolean" }, "last_column": { "type": "boolean" }, "banded_rows": { "type": "boolean" }, "banded_columns": { "type": "boolean" } } })),
                         ("cell_fill", json!({ "type": "object", "properties": { "cells": { "type": "array", "items": { "type": "object", "properties": { "row": { "type": "integer", "minimum": 0 }, "cell": { "type": "integer", "minimum": 0 } }, "required": ["row", "cell"] } }, "color": { "type": ["string", "null"], "pattern": "^#[0-9A-Fa-f]{6}$" } }, "required": ["cells", "color"] })),
+                        ("table_fill", json!({ "type": ["string", "null"], "pattern": "^#[0-9A-Fa-f]{6}$", "description": "The fill of every cell (\"#RRGGBB\"), or null for none." })),
+                        ("author", string("Who a tracked change is written by while changes are tracked (default Assistant).")),
                     ],
                     &["document_id", "table"],
                 )
             },
             run: set_table_format,
+        },
+        Tool {
+            name: "docx_set_table_borders",
+            description: "Put a line on the edges of a table's cells, or take it away (style none), as Word's 線種とページ罫線と網かけの設定 does: on the whole table, the table's own borders; on some cells, theirs (an outer edge on the cell across it too). range: the cells (default the whole table); edges: top, bottom, left, right, outline, inside_horizontal, inside_vertical, all, diagonal_up, diagonal_down (default all); style: single, dotted, dashed, dash_dot, dash_dot_dot, double, triple, wave, none; width: points (default 0.5); color. Read them back with docx_get_table (borders).",
+            access: Access::Edit,
+            returns_content: false,
+            schema: &|| {
+                let mut props = vec![document_id(), ("table", integer("The table's number (0-based)."))];
+                props.extend(crate::table_args::borders_schema());
+                object(&props, &["document_id", "table"])
+            },
+            run: set_table_borders,
         },
     ]
 }
@@ -146,7 +158,7 @@ fn numbering_format(name: &str) -> Option<&'static str> {
 }
 
 fn set_numbering(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "paragraphs", "kind", "format", "start", "level"])?;
+    only_known(args, &["document_id", "paragraphs", "kind", "format", "start", "level", "author"])?;
     let id = args.str_arg("document_id")?;
     let list = args.get("paragraphs").and_then(Value::as_array).filter(|l| !l.is_empty()).ok_or_else(|| ToolError::invalid("paragraphs is a list of paragraph numbers"))?;
     let kind = args.str_arg("kind")?;
@@ -168,6 +180,7 @@ fn set_numbering(service: &mut Service, args: &Value) -> Result<Value, ToolError
     }
     let open = service.open_document(id)?;
     let flow = flow_of(open)?;
+    let who = tracking(flow, args)?;
     let paragraphs = body_paragraphs(flow);
     let mut targets = Vec::new();
     for item in list {
@@ -210,6 +223,7 @@ fn set_numbering(service: &mut Service, args: &Value) -> Result<Value, ToolError
         }
     }
     let count = targets.len();
+    let commands = tracked_format_changes(flow_of(open)?, commands, &who);
     execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({ "paragraphs": count }), Vec::new()))
 }
@@ -224,10 +238,6 @@ fn table_of(service: &mut Service, args: &Value) -> Result<(u32, usize, usize), 
     Ok((t.id, t.rows.len(), t.columns.len()))
 }
 
-fn count_of(args: &Value) -> Result<usize, ToolError> {
-    Ok(args.opt_usize("count")?.unwrap_or(1).clamp(1, 1000))
-}
-
 fn run_table_edits(service: &mut Service, args: &Value, table: u32, edits: Vec<TableEdit>, extra: Value) -> Result<Value, ToolError> {
     let id = args.str_arg("document_id")?;
     let open = service.open_document(id)?;
@@ -236,58 +246,32 @@ fn run_table_edits(service: &mut Service, args: &Value, table: u32, edits: Vec<T
     Ok(edited(id, open, extra, Vec::new()))
 }
 
-fn position_below(args: &Value) -> Result<bool, ToolError> {
-    match args.opt_str("position")? {
-        None | Some("after") => Ok(true),
-        Some("before") => Ok(false),
-        Some(other) => Err(ToolError::invalid(format!("position {other} is not before or after"))),
-    }
-}
-
 fn insert_table_rows(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     only_known(args, &["document_id", "table", "at", "count", "position"])?;
     let (table, rows, _) = table_of(service, args)?;
-    let (at, count, below) = (args.usize_arg("at")?, count_of(args)?, position_below(args)?);
-    if at >= rows {
-        return Err(ToolError::new("out_of_range", format!("row {at}: the table has {rows} rows")));
-    }
-    // Each insert goes next to the same row, so the new ones come out in a row.
-    run_table_edits(service, args, table, (0..count).map(|_| TableEdit::InsertRow { row: at, below }).collect(), json!({ "inserted": count }))
+    let (at, count, below) = crate::table_args::insert(args, Axis::Rows, rows)?;
+    // Each new row is like row `at` and next to it: below, each goes right under it; above, each goes right over it (where it has moved down to).
+    run_table_edits(service, args, table, (0..count).map(|k| TableEdit::InsertRow { row: if below { at } else { at + k }, below }).collect(), json!({ "inserted": count }))
 }
 
 fn delete_table_rows(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     only_known(args, &["document_id", "table", "at", "count"])?;
     let (table, rows, _) = table_of(service, args)?;
-    let (at, count) = (args.usize_arg("at")?, count_of(args)?);
-    if at >= rows || at + count > rows {
-        return Err(ToolError::new("out_of_range", format!("rows {at} to {}: the table has {rows} rows", at + count - 1)));
-    }
-    if count == rows {
-        return Err(ToolError::invalid("these are every row: use docx_delete_table"));
-    }
+    let (at, count) = crate::table_args::delete(args, Axis::Rows, rows, "docx")?;
     run_table_edits(service, args, table, vec![TableEdit::DeleteRows { first: at, last: at + count - 1 }], json!({ "deleted": count }))
 }
 
 fn insert_table_columns(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     only_known(args, &["document_id", "table", "at", "count", "position"])?;
     let (table, _, columns) = table_of(service, args)?;
-    let (at, count, right) = (args.usize_arg("at")?, count_of(args)?, position_below(args)?);
-    if at >= columns {
-        return Err(ToolError::new("out_of_range", format!("column {at}: the table has {columns} grid columns")));
-    }
-    run_table_edits(service, args, table, (0..count).map(|_| TableEdit::InsertColumn { column: at, right }).collect(), json!({ "inserted": count }))
+    let (at, count, right) = crate::table_args::insert(args, Axis::Columns, columns)?;
+    run_table_edits(service, args, table, (0..count).map(|k| TableEdit::InsertColumn { column: if right { at } else { at + k }, right }).collect(), json!({ "inserted": count }))
 }
 
 fn delete_table_columns(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     only_known(args, &["document_id", "table", "at", "count"])?;
     let (table, _, columns) = table_of(service, args)?;
-    let (at, count) = (args.usize_arg("at")?, count_of(args)?);
-    if at >= columns || at + count > columns {
-        return Err(ToolError::new("out_of_range", format!("columns {at} to {}: the table has {columns} grid columns", at + count - 1)));
-    }
-    if count == columns {
-        return Err(ToolError::invalid("these are every column: use docx_delete_table"));
-    }
+    let (at, count) = crate::table_args::delete(args, Axis::Columns, columns, "docx")?;
     // Each delete takes the column now at `at`.
     run_table_edits(service, args, table, (0..count).map(|_| TableEdit::DeleteColumn { column: at }).collect(), json!({ "deleted": count }))
 }
@@ -302,7 +286,7 @@ fn delete_table(service: &mut Service, args: &Value) -> Result<Value, ToolError>
 }
 
 fn set_table_format(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "table", "alignment", "column_widths", "style_options", "cell_fill"])?;
+    only_known(args, &["document_id", "table", "alignment", "column_widths", "style_options", "cell_fill", "table_fill", "author"])?;
     let n = args.usize_arg("table")?;
     let id = args.str_arg("document_id")?;
     let open = service.open_document(id)?;
@@ -330,7 +314,8 @@ fn set_table_format(service: &mut Service, args: &Value) -> Result<Value, ToolEr
         }
     }
     if let Some(options) = args.get("style_options").filter(|v| !v.is_null()) {
-        let mut look: TableLook = t.style.as_ref().map(|s| s.look).ok_or_else(|| ToolError::new("unsupported_operation", "the table has no table style: style_options are its options"))?;
+        // A table without a style has them too (Word writes them there, K0151).
+        let mut look: TableLook = t.look;
         for (name, slot) in [("first_row", &mut look.first_row), ("last_row", &mut look.last_row), ("first_column", &mut look.first_column), ("last_column", &mut look.last_column)] {
             if let Some(v) = options.get(name) {
                 *slot = parse_bool(&format!("style_options.{name}"), v)?;
@@ -364,10 +349,22 @@ fn set_table_format(service: &mut Service, args: &Value) -> Result<Value, ToolEr
         };
         edits.push(TableEdit::Shading { cells, color });
     }
+    // The whole table's fill: Word's Table.Shading fills every cell (K0157 O1: each `w:tc` gets the `w:shd`).
+    if let Some(v) = args.get("table_fill") {
+        let color: Option<Rgb> = match parse_color("table_fill", v)? {
+            ColorArg::Rgb(c) => Some(c),
+            ColorArg::Inherit => None,
+            ColorArg::Theme { .. } => return Err(ToolError::invalid("table_fill is \"#RRGGBB\" or null")),
+        };
+        let cells = t.rows.iter().enumerate().flat_map(|(r, row)| (0..row.cells.len()).map(move |c| (r, c))).collect();
+        edits.push(TableEdit::Shading { cells, color });
+    }
     if edits.is_empty() {
-        return Err(ToolError::invalid("give at least one of alignment, column_widths, style_options, cell_fill"));
+        return Err(ToolError::invalid("give at least one of alignment, column_widths, style_options, cell_fill, table_fill"));
     }
     let commands: Vec<FlowCommand> = edits.into_iter().map(|edit| FlowCommand::EditTable { table, edit }).collect();
+    let flow = flow_of(open)?;
+    let commands = tracked_format_changes(flow, commands, &tracking(flow, args)?);
     execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({}), Vec::new()))
 }
@@ -420,5 +417,52 @@ fn split_table_cell(service: &mut Service, args: &Value) -> Result<Value, ToolEr
             return Err(ToolError::new("out_of_range", format!("cell {cell}: row {row} has {} cells", r.cells.len())));
         }
         ibis_doc_model::flow_command::split_cell(flow, t, row, cell).map_err(|why| ToolError::new("unsupported_operation", why))
+    })
+}
+
+/// The line `docx_set_table_borders` puts, as Word writes it (K0157 O1: `w:val`, `w:sz` in eighths of a point, `w:color` or `auto`, `w:themeColor`); `None` for none.
+fn docx_line(open: &crate::service::Open, b: &crate::table_args::Borders) -> Result<Option<ibis_doc_model::flow::FlowBorder>, ToolError> {
+    use crate::table_args::LineStyle as L;
+    use ibis_doc_model::flow::{BorderStyle, FlowBorder};
+    let Some(style) = b.style else { return Ok(None) };
+    let style = match style {
+        L::Single => BorderStyle::Single,
+        L::Dotted => BorderStyle::Dotted,
+        L::Dashed => BorderStyle::Dashed,
+        L::DashDot => BorderStyle::DotDash,
+        L::DashDotDot => BorderStyle::DotDotDash,
+        L::Double => BorderStyle::Double,
+        L::Triple => BorderStyle::Triple,
+        L::Wave => BorderStyle::Wave,
+    };
+    let (color, auto, theme) = match &b.color {
+        ColorArg::Inherit => (Rgb::BLACK, true, None),
+        ColorArg::Rgb(rgb) => (*rgb, false, None),
+        ColorArg::Theme { name, brightness } => {
+            let c = crate::tools_pptx::theme_colour(open, name, *brightness)?;
+            (c.rgb, false, c.theme_ref().copied())
+        }
+    };
+    let eighths = (b.width * 8.0).round() as i64;
+    Ok(Some(FlowBorder { width: eighths * 12_700 / 8, color, style, space: 0, art: None, auto, theme }))
+}
+
+fn set_table_borders(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    let mut known = vec!["document_id", "table"];
+    known.extend(crate::table_args::BORDER_ARGS);
+    only_known(args, &known)?;
+    let n = args.usize_arg("table")?;
+    let line = {
+        let open = service.open_document(args.str_arg("document_id")?)?;
+        let tables = body_tables(flow_of(open)?);
+        let t = tables.get(n).ok_or_else(|| ToolError::new("out_of_range", format!("table {n}: the body has {} tables", tables.len())))?;
+        let b = crate::table_args::borders(args, t.rows.len(), t.columns.len())?;
+        (docx_line(open, &b)?, b)
+    };
+    let (line, b) = line;
+    replace_table(service, args, |_, t| {
+        use ibis_doc_model::flow_table_borders::{cells_over, edits_of, with_borders};
+        let cells: Vec<(usize, usize)> = (b.rows.0..=b.rows.1).flat_map(|r| cells_over(t, r, (b.columns.0, b.columns.1 + 1)).into_iter().map(move |c| (r, c))).collect();
+        with_borders(t, &cells, false, &edits_of(b.edges, line), None).ok_or_else(|| ToolError::new("edit_rejected", "the cells are not in the table"))
     })
 }

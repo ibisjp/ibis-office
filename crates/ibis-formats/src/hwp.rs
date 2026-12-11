@@ -304,7 +304,6 @@ struct Importer<'a> {
     pictures: Vec<Option<EmbeddedPicture>>,
     media: HashMap<u16, MediaId>,
     remaining_media: usize,
-    remaining_warp: usize,
     remaining_cells: usize,
     shape_groups: Vec<ShapeGroup>,
 }
@@ -345,7 +344,6 @@ impl<'a> Importer<'a> {
             pictures: Vec::new(),
             media: HashMap::new(),
             remaining_media: BODY_LIMIT,
-            remaining_warp: BODY_LIMIT,
             remaining_cells: 100_000,
             shape_groups: Vec::new(),
         };
@@ -886,7 +884,6 @@ impl<'a> Importer<'a> {
                     |picture, original, frame, matrix| {
                         shared::warp_group_picture(
                             self.presentation,
-                            &mut self.remaining_warp,
                             picture,
                             original,
                             frame,
@@ -1519,7 +1516,7 @@ fn read_borders(bytes: &[u8]) -> Result<[Option<FlowBorder>; 4], Error> {
                 _ => BorderStyle::Single,
             },
             space: 0,
-            art: None,
+            art: None, auto: false, theme: None
         });
     }
     Ok(borders)

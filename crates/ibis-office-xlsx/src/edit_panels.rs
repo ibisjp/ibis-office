@@ -138,6 +138,9 @@ pub struct EditPanels {
     pub accessibility: Option<super::accessibility_panel::AccessibilityPanel>,
     /// ツール > 機械可読性チェック…
     pub machine_readability: Option<super::machine_readability_panel::MachineReadabilityPanel>,
+    /// データ > 検証可能な資格情報… (K0072).
+    #[cfg(not(target_family = "wasm"))]
+    pub verifiable_credentials: Option<super::verifiable_credentials::VerifiableCredentialsPanel>,
     /// ツール > 互換性チェック…
     pub(crate) compatibility: Option<super::compatibility_panel::CompatibilityPanel>,
     /// 表示 > 選択ウィンドウ… (ワークシート上の図形・画像・グラフ一覧).
@@ -230,6 +233,10 @@ impl EditPanels {
         self.threaded_comment = None;
         self.accessibility = None;
         self.machine_readability = None;
+        #[cfg(not(target_family = "wasm"))]
+        {
+            self.verifiable_credentials = None;
+        }
         self.compatibility = None;
         self.selection_pane = None;
         self.frame = None;
@@ -252,6 +259,17 @@ impl EditPanels {
 
 #[ibis_office_macros::editor_ext(EditPanelsExt)]
 impl crate::shell::editor::BaseEditor {
+    /// データ > 検証可能な資格情報… (K0072; the browser has none yet).
+    pub(crate) fn verifiable_credentials_sidebar_panel(&mut self, cx: &mut gpui_kit::Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
+        #[cfg(not(target_family = "wasm"))]
+        return self.verifiable_credentials_panel(cx);
+        #[cfg(target_family = "wasm")]
+        {
+            let _ = cx;
+            None
+        }
+    }
+
     /// The editing basics' panel open, for the sidebar.
     pub(crate) fn edit_panel(&mut self, cx: &mut gpui_kit::Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
         #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
@@ -319,6 +337,7 @@ impl crate::shell::editor::BaseEditor {
             .or_else(|| self.sheet_alt_text_panel(cx).map(|panel|panel.modal_named("sheet_alt_text_panel")))
             .or_else(|| self.xlsx_accessibility_panel(cx))
             .or_else(|| self.machine_readability_panel(cx))
+            .or_else(|| self.verifiable_credentials_sidebar_panel(cx))
             .or_else(|| self.xlsx_compatibility_panel(cx).map(|panel| panel.modal_named("xlsx_compatibility_panel")))
             .or_else(|| self.xlsx_selection_pane_panel(cx))
             .or_else(|| self.sheet_frame_panel(cx))

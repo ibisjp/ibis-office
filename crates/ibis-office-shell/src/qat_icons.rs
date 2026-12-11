@@ -18,6 +18,7 @@ const ICONS: &[(&str, &str)] = &[
     ("edit.go-to", "arrow_forward"),
     // document
     ("docx.options.font.embed", "font_download"),
+    ("docx.text.ruby", "abc"), // the phonetic guide, as xlsx.toggle-phonetic
     ("docx.text.tate-chu-yoko", "format_textdirection_vertical"),
     ("docx.text.fit-text", "text_fields"),
     ("docx.find.next", "arrow_downward"),

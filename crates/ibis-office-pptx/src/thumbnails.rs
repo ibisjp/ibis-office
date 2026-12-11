@@ -9,7 +9,6 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
 
-use crate::render::shape_view::{shape_element, slide_backdrop};
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
 use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
@@ -37,6 +36,19 @@ impl Render for DraggedSlideView {
             .text_xs()
             .child(crate::shell::i18n::format("pptx.grid-view.slide-n", &[("n", &self.0)]))
     }
+}
+
+/// What a card of the slide list shows besides its face: a card is built again only when this changes (`ThumbnailCard`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) struct CardLook {
+    pub(crate) index: usize,
+    pub(crate) chosen: bool,
+    pub(crate) hidden: bool,
+    pub(crate) commented: bool,
+    /// The picture's width and height in pixels (`f32::to_bits`).
+    pub(crate) width: u32,
+    pub(crate) height: u32,
+    pub(crate) pages_are_slides: bool,
 }
 
 pub(crate) const PANE_WIDTH: f32 = 216.0;
@@ -93,7 +105,6 @@ impl BaseEditor {
         visible_bottom: f32,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let theme = cx.theme();
         let size = self.presentation().size_of(slide);
         let thumb_w = self.thumbnail_width();
         let scale = (thumb_w / size.width.max(1) as f32).min(thumb_w / size.height.max(1) as f32);
@@ -109,16 +120,33 @@ impl BaseEditor {
         let in_view = item_bottom >= visible_top && item_top <= visible_bottom;
         let should_render = in_view || current;
 
-        let ready = should_render && self.resources.preload.slide_ready(slide);
-        let shapes: Vec<AnyElement> = if ready {
-            self.resources.set_wrap(slide);
-            slide
-                .shown_shapes()
-                .map(|shape| shape_element(shape, shape.frame, scale, &self.resources, None))
-                .collect()
-        } else {
-            Vec::new()
+        // A card that is not near the view (nor the current slide's) is an empty row of its height: the list's height and the rows' numbers are the same, and what a draw of the window (the caret's
+        // blink asks for one twice a second) builds does not grow with the number of slides (#392 T13: 204 cards built for each blink of a title).
+        if !should_render {
+            return div().w_full().h(px(item_h)).flex_shrink_0().into_any_element();
+        }
+        // A card near the view is a view of its own (`ThumbnailCard`, cached): what a draw that changed nothing of it (the caret's blink) builds is not the card again (#392 T13, Windows: 19 cards a
+        // draw). What the card shows besides its face (a view of its own, told when its slide changes) is in `look`: another look is another card, built in this draw.
+        let look = CardLook {
+            index,
+            chosen,
+            hidden: slide.hidden,
+            commented: !slide.comments.is_empty(),
+            width: width.to_bits(),
+            height: height.to_bits(),
+            pages_are_slides: self.pages_are_slides(),
         };
+        let card = self.thumbnail_card(id, look, scale, cx);
+        div().w_full().h(px(item_h)).flex_shrink_0().child(card.cached(StyleRefinement::default().w_full().h(px(item_h)))).into_any_element()
+    }
+
+    /// The card of slide `id` (what its view `ThumbnailCard` builds): the number, the comment's mark, the frame, the face, and what a click, a right click and a drag do.
+    pub(crate) fn thumbnail_card_body(&self, id: ibis_doc_model::SlideId, look: CardLook, scale: f32, cx: &mut Context<Self>) -> AnyElement {
+        let Some(slide) = self.presentation().slide(id) else { return div().into_any_element() };
+        let CardLook { index, chosen, .. } = look;
+        let (width, height) = (f32::from_bits(look.width), f32::from_bits(look.height));
+        let face = Some(self.thumbnail_face(id, scale, cx));
+        let theme = cx.theme();
 
         // The card is the window's thumbnail whenever its pictures are asked for, built or painted (#323: the body's pictures come first).
         ibis_office_base::body_picture::Thumbnails::new(
@@ -201,8 +229,7 @@ impl BaseEditor {
                     .border_color(if chosen { theme.primary } else { theme.border })
                     .rounded_sm()
                     .bg(gpui_kit::white())
-                    .when(ready, |d| d.child(slide_backdrop(slide, scale, &self.resources)))
-                    .children(shapes)
+                    .children(face)
                     .when(slide.hidden, |d| d.opacity(0.45)),
             ),
         )
@@ -211,7 +238,10 @@ impl BaseEditor {
 
     fn render_thumbnail_items(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         // The pictures of the thumbnails are asked for after the body's (#323).
-        ibis_office_base::body_picture::thumbnails(|| self.render_thumbnail_items_of_list(cx))
+        self.begin_thumbnail_faces();
+        let items = ibis_office_base::body_picture::thumbnails(|| self.render_thumbnail_items_of_list(cx));
+        self.end_thumbnail_faces();
+        items
     }
 
     fn render_thumbnail_items_of_list(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -467,7 +497,7 @@ impl BaseEditor {
                     .mt(px(if title && i > 0 { 4. } else { 0. }))
                     .gap_1p5()
                     .items_start()
-                    .cursor_text()
+                    .cursor(crate::shell::cursor_place::CursorPlace::Text.cursor())
                     .text_size(px(if title { 13. } else { 12. }))
                     .when(title, |d| d.font_weight(FontWeight::BOLD))
                     .text_color(color)
@@ -525,6 +555,9 @@ impl BaseEditor {
 
         let theme = cx.theme();
 
+        // The slide list is a pane: its × is the shared one (`panel_close_button`), in the tab bar (in the master view, which has no tabs, in a row of its own).
+        let weak_editor = cx.weak_entity();
+        let slide_list_close = move || crate::shell::chrome::panel_close_button(&weak_editor, crate::shell::chrome::PanelPlace::SlideList, Some(std::rc::Rc::new(|this: &mut BaseEditor, _, cx| this.toggle_slide_list(cx))));
         let tab_bar = h_flex()
             .w_full()
             .px_2()
@@ -559,7 +592,12 @@ impl BaseEditor {
                     .font_weight(FontWeight::BOLD)
                     .on_click(cx.listener(|this, _, window, cx| this.switch_to_outline_view(window, cx)))
                     .child(crate::shell::i18n::text("pptx.outline-view")),
-            );
+            )
+            .child(div().flex_1())
+            .child(slide_list_close());
+
+        let list_scroll_watch = self.list_scroll.clone();
+        let drawn_scroll_y = (-f32::from(list_scroll_watch.offset().y)).clamp(0.0, f32::from(list_scroll_watch.max_offset().y).max(0.0));
 
         v_flex()
             .relative()
@@ -570,6 +608,7 @@ impl BaseEditor {
             .border_r_1()
             .border_color(theme.sidebar_border)
             .children((!master_view).then_some(tab_bar))
+            .children(master_view.then(|| h_flex().w_full().px_2().justify_end().child(slide_list_close())))
             .child(
                 div()
                     .relative()
@@ -625,7 +664,21 @@ impl BaseEditor {
                             .overflow_y_scroll()
                             .children(items),
                     )
-                    .vertical_scrollbar(&self.list_scroll),
+                    .vertical_scrollbar(&self.list_scroll)
+                    // When `scroll_to_item` moves `list_scroll` during this frame's prepaint (e.g. after a held slide jump, K0217), schedule one follow-up frame so the newly visible thumbnails are built and asked to decode right away.
+                    .child(
+                        canvas(
+                            |_, _, _| {},
+                            move |_, _, window, cx| {
+                                let now_y = (-f32::from(list_scroll_watch.offset().y)).clamp(0.0, f32::from(list_scroll_watch.max_offset().y).max(0.0));
+                                if (now_y - drawn_scroll_y).abs() > 0.5 {
+                                    window.defer(cx, |window, _| window.refresh());
+                                }
+                            },
+                        )
+                        .absolute()
+                        .size_0(),
+                    ),
             )
     }
 
@@ -683,6 +736,7 @@ impl BaseEditor {
                 e.add_hidden_slide_title(s_id, None, cx);
             }).into(),
             MenuItem::tr("insert.comment").icon("add_comment").shortcut("⌥⌘M").on(|e, w, cx| e.open_slide_comments(w, cx)).into(),
+            MenuItem::tr("pptx.thumbnails-pane").icon("dock_to_right").checked(self.slide_list_shown()).on(|e, _, cx| e.toggle_slide_list(cx)).into(),
             MenuItem::tr("pptx.notes").icon("notes").checked(self.notes_shown()).on(|e, w, cx| e.toggle_notes(w, cx)).into(),
             MenuItem::tr("pptx.header-footer").icon("view_quilt").on(|e, w, cx| e.open_header_footer(w, cx)).into(),
             MenuEntry::Separator,

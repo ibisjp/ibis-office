@@ -45,7 +45,7 @@ fn master_view_save() {
 }
 
 /// Every way out of the file (each export, the copy, printing) while the master view is open: told as refused at once, with no
-/// dialog asking where and no print panel, and `bytes_for_path` refuses every extension (a .ppsx made from the master view's
+/// dialog asking where and no print panel, and a save under any name is refused (a .ppsx made from the master view's
 /// page lost the layout's shapes and gained a slide; an .odp held the layout alone).
 fn master_view_exports() {
     let mut s = Scenario::open("test/editing/pptx-menu-states.pptx");
@@ -72,14 +72,12 @@ fn master_view_exports() {
         assert!(status.contains(&refusal), "{name}: the refusal is told at once: {status}");
         assert!(s.with(|e, _| e.pptx().is_some_and(|p| p.print_panel.is_none())), "{name}: no print panel opens");
     }
-    // The shared entry for the bytes of any extension.
+    // The save under any name (the one entry of the bytes of a save, `ibis_doc_service::save_bytes`, after the format's refusal): refused, nothing written.
     for extension in ["odp", "ppsx", "potx", "pptx", "pptm", "pdf"] {
-        let path = std::path::PathBuf::from(format!("target/scenario/m74-refuse.{extension}"));
-        let made = s.with(|e, _| e.source.clone().map(|source| crate::shell::format::with_format!(e, bytes_for_path(e, &path, &source, true))));
-        assert!(matches!(made, Some(Some(Err(_))) | Some(None)), "{extension}: no bytes are made");
-        if extension != "pdf" {
-            assert!(matches!(made, Some(Some(Err(_)))), "{extension}: refused");
-        }
+        let path = crate::shell::scenario::repo_root().join(format!("target/scenario/m74-refuse.{extension}"));
+        let _ = std::fs::remove_file(&path);
+        let made = s.update(|e, window, _| e.save_to(path.clone(), window));
+        assert!(made.is_err(), "{extension}: refused");
         assert!(!path.exists());
     }
 }

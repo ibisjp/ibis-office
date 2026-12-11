@@ -2,9 +2,9 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Every way to write a file under a name the user chose goes through the question of what the file does not keep (`BaseEditor::after_save_loss_confirmed`: a document saved as .odt asks
-//! 続ける / キャンセル before anything is written), or says why it need not (`// save-entry-ok: <reason>` on the call or in the 14 lines before it). The entries are the calls of `save_to` (the save,
-//! as ⌘S, 名前を付けて保存, save and close) and `copy_to` (コピーを作成). The browser's and the host's saves (`host_bytes_named`) write the file's own package whatever the name says, and
-//! refuse a name of another format (`unwritten_extension`); they are not entries of this rule. A plain search of the source, as `body_picture_decode_rule.rs` does.
+//! 続ける / キャンセル before anything is written), or says why it need not (`// save-entry-ok: <reason>` on the call or in the 14 lines before it). The entries are the calls of `save_to` and `save_to_then` (the save,
+//! as ⌘S, 名前を付けて保存, save and close) and `copy_to` and `copy_to_then` (コピーを作成). The browser's and the host's saves (`host_bytes_named`) are not entries of this rule;
+//! what every save writes under a name is chosen in one place (`save_format_rule.rs`). A plain search of the source, as `body_picture_decode_rule.rs` does.
 
 use std::path::{Path, PathBuf};
 
@@ -30,7 +30,10 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
 
 fn is_entry(line: &str) -> bool {
     let code = line.trim_start();
-    !code.starts_with("//") && !code.contains("fn save_to(") && !code.contains("fn copy_to(") && (code.contains(".save_to(") || code.contains(".copy_to("))
+    // K0200: a window's save and copy are `save_to_then` and `copy_to_then` (written on another thread, the box shown meanwhile).
+    let calls = [".save_to(", ".copy_to(", ".save_to_then(", ".copy_to_then("];
+    let definitions = ["fn save_to(", "fn copy_to(", "fn save_to_then(", "fn copy_to_then("];
+    !code.starts_with("//") && !definitions.iter().any(|d| code.contains(d)) && calls.iter().any(|c| code.contains(c))
 }
 
 #[test]
@@ -62,6 +65,9 @@ fn every_way_to_write_a_file_asks_what_it_loses_first() {
 fn the_search_finds_them() {
     assert!(is_entry("    let result = this.save_to(path, window);"));
     assert!(is_entry("    this.copy_to(&path).map(|()| 1)"));
+    assert!(is_entry("    this.save_to_then(path, window, cx, |this, result, _, cx| this.report_save(result, cx));"));
+    assert!(is_entry("    this.copy_to_then(path, window, cx);"));
+    assert!(!is_entry("    pub fn save_to_then(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>, then: F) {"));
     assert!(!is_entry("    pub fn save_to(&mut self, path: PathBuf, window: &mut Window) -> Result<(), String> {"));
     assert!(!is_entry("    // this.save_to(path, window)"));
 }

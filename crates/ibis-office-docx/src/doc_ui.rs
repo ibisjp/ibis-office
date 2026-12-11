@@ -8,6 +8,7 @@
 //! They are drawn in the editor only; a page itself (and what is exported)
 //! is drawn by `page_view.rs`.
 
+use crate::shell::cursor_place::CursorPlace;
 use gpui_kit::component::scroll::{ScrollableElement as _, ScrollbarAxis};
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::prelude::FluentBuilder as _;
@@ -334,7 +335,7 @@ impl BaseEditor {
                         .border_t_1()
                         .border_b_1()
                         .border_color(theme.border)
-                        .cursor_row_resize()
+                        .cursor(crate::shell::cursor_place::CursorPlace::DividerUpDown.cursor())
                         .hover(|s| s.bg(rgb(0xd0d0d0)))
                         .on_mouse_down(
                             MouseButton::Left,
@@ -414,7 +415,7 @@ impl BaseEditor {
 
         div()
             .id("workspace")
-            .when(!self.doc_state().is_some_and(|s| s.box_edit.is_some()), |d| d.key_context(ed::TEXT_CONTEXT))
+            .key_context(if self.doc_state().is_some_and(|s| s.box_edit.is_some()) { ed::BOX_CONTEXT } else { ed::TEXT_CONTEXT })
             .track_focus(&self.focus_handle)
             .capture_key_down(cx.listener(Self::on_text_key))
             .map(|d| Self::text_actions(d, &mut *cx))
@@ -533,21 +534,11 @@ impl BaseEditor {
         let lines = self.flow_lines_arc();
         let selection = self.ordered_selection();
         let caret = self.text_selection().map(|(_, c)| c);
-        let marked = self.doc_state().and_then(|s| s.marked.clone());
-        let marked_spans = self.doc_state().map(|s| crate::render::ime_text::spans(s.marked.as_deref().unwrap_or(""), &s.marked_clauses)).unwrap_or_default();
-        // Text being composed is drawn in the font and size it will be typed in (the installed font standing in for
-        // the typeface, as the page draws it), not the window's: its kanji took a Chinese font where that has none.
-        let marked_font = marked.as_ref().and_then(|text| {
-            let (_, style) = self.current_format()?;
-            let (main, other) = if text.chars().any(|c| !c.is_ascii()) { (&style.east_asian_font, &style.font) } else { (&style.font, &style.east_asian_font) };
-            let font = self.resources.font(&ibis_doc_model::TextStyle {
-                font: main.clone().or_else(|| other.clone()),
-                fallback_font: other.clone(),
-                bold: style.bold,
-                italic: style.italic,
-                ..Default::default()
-            });
-            Some((font, style.size as f32 / 100.0))
+        // The caret while text is being composed: at its end, as Word shows it (the page has the composing text typed in and draws
+        // it: `flow_layout::with_ime_text`).
+        let caret = caret.map(|c| match &self.resources.ime_marked {
+            Some((para, offset, text, _)) if *para == c.para && *offset == c.offset => ibis_doc_model::FlowPos::new(c.para, c.offset + text.chars().count()),
+            _ => c,
         });
         let gridlines = self.gridlines_open;
         let (formatting_marks, formatting_marks_options) = self.marks_state();
@@ -588,6 +579,8 @@ impl BaseEditor {
                 let formatting_marks_element = formatting_marks_options.any_visible(formatting_marks).then(|| {
                     Self::render_page_formatting_marks(&lines, index, flow_doc.as_deref(), formatting_marks, formatting_marks_options, w, h, k)
                 });
+                let insert_mode = self.doc_state().is_some_and(|s| s.draw_table_mode) || self.armed_kind().is_some();
+                let selection_bar = flow_setup.map_or(0.0, |p| (p.left + p.gutter) as f32 * scale);
                 let page_element = div()
                     .id(("page", index))
                     .absolute()
@@ -598,6 +591,10 @@ impl BaseEditor {
                     .bg(crate::shell::palette::doc(if self.resources.dark_page { 0x262626 } else { 0xffffff }))
                     .when(show_white_space, |d| d.shadow_md())
                     .when(!show_white_space, |d| d.border_1().border_color(crate::shell::palette::doc(0xd0d0d0)))
+                    // The page is text to click into (Word's I beam over the body and the margins, K0142 T27); the left margin is the bar that
+                    // selects lines. Shapes, links, a table's borders and the insert mode put their own place over it.
+                    .cursor(CursorPlace::Text.cursor())
+                    .when(!insert_mode, |d| d.child(div().id(("page-selection-bar", index)).absolute().left_0().top_0().h_full().w(px(selection_bar)).cursor(CursorPlace::SelectionBar.cursor())))
                     .children(shapes)
                     .children(gridlines_element)
                     .children(formatting_marks_element)
@@ -610,8 +607,8 @@ impl BaseEditor {
                     .children(caret.filter(|_| !(self.shape_is_selected() || self.doc_state().is_some_and(|s| s.box_edit.is_some()))).and_then(|c| {
                         let line = Self::line_of(&lines, c)?;
                         let b = self.caret_box(&lines, c)?;
-                        Some((line.vertical, b, (line.x, line.y, line.base, line.avail)))
-                    }).filter(|(_, b, _)| b.0 == index).map(|(vertical, (_, x, y, h), (line_x, line_y, base, avail))| {
+                        Some((line.vertical, b))
+                    }).filter(|(_, b)| b.0 == index).map(|(vertical, (_, x, y, h))| {
                         let caret_color = crate::shell::caret::color_over(self.flow().map(|d| crate::caret_backdrop::under_caret(d, caret.map_or(0, |c| c.para), caret.map_or(0, |c| c.offset), self.resources.dark_page)), ibis_doc_model::Rgb::WHITE);
                         let bar = if vertical { caret.and_then(|c| self.tate_chu_yoko_caret(&lines, c)).filter(|b| b.0 == index) } else { None };
                         let caret = if let Some((_, bx, by, bh)) = bar {
@@ -621,40 +618,12 @@ impl BaseEditor {
                         } else {
                             div().absolute().left(px(x * k - 0.5)).top(px(y * k)).w(px(1.5)).h(px(h * k)).bg(caret_color)
                         };
-                        let spans = marked_spans.clone();
-                        match &marked {
-                            // Text being composed, underlined at the caret, on the line's baseline, wrapping at the line's end.
-                            Some(text) if vertical => {
-                                let face = marked_font.as_ref().map(|(font, _)| font.clone()).unwrap_or_else(|| gpui_kit::font("sans-serif"));
-                                let size = marked_font.as_ref().map_or(h, |(_, size)| *size) * k;
-                                div()
-                                    .absolute()
-                                    .left(px(x * k))
-                                    .top(px(y * k))
-                                    .flex()
-                                    .flex_col()
-                                    .items_center()
-                                    .w(px(h * k))
-                                    .bg(crate::shell::palette::doc(0xffffff))
-                                    .child(crate::render::vertical_text::marked(text.clone(), spans.clone(), k, face, size, (line_y + avail - y) * k, avail * k, h * k))
-                                    .into_any_element()
-                            }
-                            Some(text) => {
-                                let (face, size) = marked_font.as_ref().map(|(font, size)| (font.clone(), *size)).unwrap_or_else(|| (gpui_kit::font("sans-serif"), h * 0.7));
-                                div()
-                                    .absolute()
-                                    .left(px(line_x * k))
-                                    .top(px(y * k))
-                                    .child(crate::render::vertical_text::marked_horizontal(text.clone(), spans.clone(), k, face, (size * k).max(8.0), base * k, h * k, (line_x + avail - x) * k, avail * k, (x - line_x) * k))
-                                    .into_any_element()
-                            }
-                            None => crate::shell::caret::element(caret,format!("doc:{index}:{x}:{y}:{h}"),self.focus_handle.clone()).into_any_element(),
-                        }
+                        crate::shell::caret::element(caret,format!("doc:{index}:{x}:{y}:{h}"),self.focus_handle.clone()).into_any_element()
                     }))
-                    .when(self.link_hover,|d|d.cursor_pointer())
+                    .when(self.link_hover,|d|d.cursor(CursorPlace::Link.cursor()))
                     .when_some(self.table_border_cursor(), |d, cursor| d.cursor(cursor))
                     // The insert mode of a shape or a table (the one cursor of the three screens).
-                    .when(self.doc_state().is_some_and(|s| s.draw_table_mode) || self.armed_kind().is_some(), |d| d.cursor(crate::shell::insert_band::insert_cursor()))
+                    .when(insert_mode, |d| d.cursor(crate::shell::insert_band::insert_cursor()))
                     .on_mouse_down(MouseButton::Right,cx.listener(move|e,event:&MouseDownEvent,w,cx|{
                         if let Some(pos)=e.page_point_pane(index,event.position,is_top).and_then(|(x,y)|e.doc_link_position_at_point(index,x,y)){
                             if let Some((a,b,_))=e.doc_link_range(pos){e.set_caret(a,false,cx);e.set_caret(b,true,cx);let entries=e.doc_hyperlink_menu();e.open_hyperlink_context(event.position,entries,w,cx);cx.stop_propagation();return;}
@@ -675,13 +644,23 @@ impl BaseEditor {
                             state.dragging = false;
                         }
                         this.end_docx_ink(cx);
-                        let clicked=this.doc_state().and_then(|s|s.shape_drag.clone()).filter(|d|d.still() && !crate::shell::selection_handles::on_border(d.frame,0,d.start(),crate::shell::selection_handles::BORDER_SLOP_PX)).map(|d|d.at);
+                        // A click (the mouse went up where it went down): what the press asked of the one decision (#366, `shape_click`).
+                        let still=this.doc_state().and_then(|s|s.shape_drag.clone()).is_some_and(|d|d.still());
+                        let clicked=this.doc_state_mut().and_then(|s|s.shape_click.take()).filter(|_|still);
                         // A plain click on the border of the box being edited ends the edit (a drag moves the box, text still in edit).
                         let border_click_exit=this.doc_state().and_then(|s|s.shape_drag.clone().filter(|d|d.is_move()&&d.still()&&s.box_edit.as_ref().is_some_and(|b|b.at==d.at))).is_some();
                         this.end_shape_drag(cx);
                         if border_click_exit {this.commit_box_edit(window,cx);}
-                        // A click on the body of a shape edits its text, with or without text in it (K0132: the same on the three screens); the keys act on the shape after Esc (GitHub issue #327).
-                        if let Some(at)=clicked {this.start_box_edit_at(at,window,cx);}
+                        if let Some((at,answer,point))=clicked {
+                            use crate::shell::shape_click::ClickAnswer;
+                            match answer {
+                                ClickAnswer::Select|ClickAnswer::SelectMember=>{this.set_caret(at,false,cx);this.select_shape(at,&[]);}
+                                ClickAnswer::SelectGroup|ClickAnswer::ToggleSelection=>{}
+                                ClickAnswer::EditText=>{
+                                    if this.start_box_edit_at(at,window,cx) && let Some(edit)=this.doc_state_mut().and_then(|s|s.box_edit.as_mut()) {edit.pending_page_click=Some(point);}
+                                }
+                            }
+                        }
                         this.sync_text_box_panel(window, cx);
                         this.end_draw_table_with(Some(window), cx);
                         this.finish_doc_format_brush(cx);
@@ -696,7 +675,7 @@ impl BaseEditor {
                         .top(px(0.0))
                         .w(px(w))
                         .h(px(gap))
-                        .cursor_row_resize()
+                        .cursor(crate::shell::cursor_place::CursorPlace::DividerUpDown.cursor())
                         .when(!show_white_space, |d| d.bg(rgb(0x9e9e9e)))
                         .on_mouse_down(MouseButton::Left, cx.listener(|this, event: &MouseDownEvent, _, cx| {
                             if event.click_count == 2 {
@@ -714,7 +693,7 @@ impl BaseEditor {
                         .top(px(page_top + h))
                         .w(px(w))
                         .h(px(gap))
-                        .cursor_row_resize()
+                        .cursor(crate::shell::cursor_place::CursorPlace::DividerUpDown.cursor())
                         .when(!show_white_space, |d| d.bg(rgb(0x9e9e9e)))
                         .on_mouse_down(MouseButton::Left, cx.listener(|this, event: &MouseDownEvent, _, cx| {
                             if event.click_count == 2 {
@@ -842,7 +821,7 @@ impl BaseEditor {
         {
             self.set_caret(pos, false, cx);
             // K0116: a long press on a touch screen with nothing selected selects the word under the finger (its knobs come with it) and opens the menu as it does.
-            if self.is_touch_device() {
+            if self.right_click_is_a_finger() {
                 let (a, b) = self.word_at(pos);
                 if a != b {
                     self.set_caret(a, false, cx);
@@ -898,8 +877,15 @@ impl BaseEditor {
         if event.click_count == 1 && self.begin_draw_table(index, x, y, cx) {
             return;
         }
-        // A double click on a floating text box edits its text in place.
-        if event.click_count == 2 && !event.modifiers.platform && !event.modifiers.shift && self.begin_box_edit_or_handle(index, x, y, window, cx) {
+        let additive = crate::shell::selection_handles::additive(event.modifiers);
+        if let Some(state) = self.doc_state_mut() {
+            state.shape_click = None;
+        }
+        // A double click's second press on a floating shape: the one decision of a click on a shape (#366, `shape_click`).
+        if event.click_count >= 2
+            && self.doc_shape_click(index, x, y, event.position, event.click_count, additive).is_some_and(|(_, a)| a == crate::shell::shape_click::ClickAnswer::EditText)
+            && self.begin_box_edit_or_handle(index, x, y, window, cx)
+        {
             self.sync_text_box_panel(window, cx);
             return;
         }
@@ -919,7 +905,12 @@ impl BaseEditor {
                 .flatten()
                 .map(|(_, (fx, fy, fw, fh), _, _)| (x.clamp(fx, fx + fw), y.clamp(fy, fy + fh)));
             let (hx, hy) = inside.unwrap_or((x, y));
+            // What the click does if the mouse goes up without moving, asked before the press selects (#366, `shape_click`).
+            let answer = self.doc_shape_click(index, x, y, event.position, 1, false);
             if self.begin_shape_drag(index, hx, hy, cx) {
+                if let (Some((at, answer)), Some(state)) = (answer, self.doc_state_mut()) {
+                    state.shape_click = Some((at, answer, (x, y)));
+                }
                 if inside.is_some()
                     && let Some(drag) = self.doc_state_mut().and_then(|s| s.shape_drag.as_mut())
                 {
@@ -984,7 +975,9 @@ impl BaseEditor {
         if let Some(state) = self.doc_state_mut() {
             state.dragging = true;
             state.goal_x = None;
+            state.cell_end = None;
         }
+        self.note_cell_end(index, x, true);
     }
 
     fn on_page_move(&mut self, index: usize, event: &MouseMoveEvent, is_top: bool, cx: &mut Context<Self>) {
@@ -1039,13 +1032,29 @@ impl BaseEditor {
         let Some((x, y)) = self.page_point_pane(index, event.position, is_top) else { return };
         if let Some(pos) = self.position_at(index, x, y) {
             self.set_caret(pos, true, cx);
+            self.note_cell_end(index, x, false);
         }
     }
 
     /// The selection's boxes on page `index` (pixels in the page).
     fn selection_rects(&self, lines: &[ed::LineGeom], index: usize, selection: Option<(ibis_doc_model::FlowPos, ibis_doc_model::FlowPos)>, k: f32) -> Vec<AnyElement> {
-        let Some((start, end)) = selection.filter(|(a, b)| a != b) else { return Vec::new() };
-        let Some(doc) = self.flow() else { return Vec::new() };
+        self.selection_boxes(lines, index, selection)
+            .into_iter()
+            .map(|(x, y, w, h)| div().absolute().left(px(x * k)).top(px(y * k)).w(px(w * k)).h(px(h * k)).bg(hsla(0.6, 0.8, 0.5, 0.25)).into_any_element())
+            .collect()
+    }
+
+    /// The selection's boxes on page `index`: x, y, width and height in points from the page's top left.
+    pub(crate) fn selection_boxes(&self, lines: &[ed::LineGeom], index: usize, selection: Option<(ibis_doc_model::FlowPos, ibis_doc_model::FlowPos)>) -> Vec<(f32, f32, f32, f32)> {
+        // K0224: the cells the selection covers are painted whole (`selection_cell_boxes`, the one place that makes them), their text is not painted again.
+        let (mut out, in_cells) = if selection.is_some() && selection == self.ordered_selection() {
+            let (open, options) = self.marks_state();
+            self.selection_cell_boxes(index, options.is_paragraph_marks_visible(open)).unwrap_or_default()
+        } else {
+            (Vec::new(), Vec::new())
+        };
+        let Some((start, end)) = selection.filter(|(a, b)| a != b) else { return out };
+        let Some(doc) = self.flow() else { return out };
         // Paragraphs from the start's to the end's, in reading order.
         let mut ids: Vec<u32> = Vec::new();
         // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
@@ -1060,23 +1069,30 @@ impl BaseEditor {
         walk(&doc.body, &mut ids);
         walk(&doc.header, &mut ids);
         walk(&doc.footer, &mut ids);
-        let (Some(i), Some(j)) = (ids.iter().position(|&p| p == start.para), ids.iter().position(|&p| p == end.para)) else { return Vec::new() };
+        let (Some(i), Some(j)) = (ids.iter().position(|&p| p == start.para), ids.iter().position(|&p| p == end.para)) else { return out };
         let span = &ids[i.min(j)..=i.max(j)];
-        let mut out = Vec::new();
-        for line in lines.iter().filter(|l| l.page == index && span.contains(&l.para)) {
+        for line in lines.iter().filter(|l| l.page == index && span.contains(&l.para) && !in_cells.contains(&l.para)) {
             let lo = if line.para == start.para { start.offset } else { 0 };
             let hi = if line.para == end.para { end.offset } else { usize::MAX };
+            // A line laid out in another order than the text's (K0129: a right to left paragraph, a line of mixed directions): the characters selected may be apart on it, so
+            // the selection is a box over each stretch of them that touch (as Word), not one box from the leftmost stop to the rightmost.
+            if let Some(boxes) = line.boxes.as_ref().filter(|_| !line.vertical) {
+                for (a, b) in selected_stretches(boxes, lo, hi, line.stops.last().map(|s| s.1)) {
+                    out.push((line.x + a, line.y, b - a, line.h));
+                }
+                continue;
+            }
             let inside: Vec<f32> = line.stops.iter().filter(|(o, _)| *o >= lo && *o <= hi).map(|(_, x)| *x).collect();
             let (Some(a), Some(b)) = (inside.iter().copied().reduce(f32::min), inside.iter().copied().reduce(f32::max)) else { continue };
             // A paragraph mark selected shows as a little extra.
-            let b = if hi == usize::MAX || line.para != end.para && line.stops.last().is_some_and(|s| s.1 == b) { b + 4.0 } else { b };
+            let b = if hi == usize::MAX || line.para != end.para && line.stops.last().is_some_and(|s| s.1 == b) { b + ed::CELL_END_MARK } else { b };
             if b - a < 0.1 {
                 continue;
             }
             if line.vertical {
-                out.push(div().absolute().left(px(line.x * k)).top(px((line.y + a) * k)).w(px(line.h * k)).h(px((b - a) * k)).bg(hsla(0.6, 0.8, 0.5, 0.25)).into_any_element());
+                out.push((line.x, line.y + a, line.h, b - a));
             } else {
-                out.push(div().absolute().left(px((line.x + a) * k)).top(px(line.y * k)).w(px((b - a) * k)).h(px(line.h * k)).bg(hsla(0.6, 0.8, 0.5, 0.25)).into_any_element());
+                out.push((line.x + a, line.y, b - a, line.h));
             }
         }
         out
@@ -1188,6 +1204,7 @@ impl BaseEditor {
             .on_action(cx.listener(|this, _: &ed::ConvertCaseKatakana, _, cx| this.convert_case(ibis_doc_model::CaseConversion::Katakana, cx)))
             .on_action(cx.listener(|this, _: &ed::ConvertCaseHiragana, _, cx| this.convert_case(ibis_doc_model::CaseConversion::Hiragana, cx)))
             .on_action(cx.listener(|this, _: &ed::OpenFind, window, cx| this.open_find(window, cx)))
+            .on_action(cx.listener(|this, _: &crate::shell::find::OpenReplace, window, cx| this.open_find_as(true, window, cx)))
             .on_action(cx.listener(|this, _: &ed::FindNext, window, cx| this.find_shortcut(true, window, cx)))
             .on_action(cx.listener(|this, _: &ed::FindPrevious, window, cx| this.find_shortcut(false, window, cx)))
             .on_action(cx.listener(|this, _: &ed::OpenGoTo, window, cx| this.open_go_to_panel(window, cx)))
@@ -1212,12 +1229,34 @@ impl BaseEditor {
             .on_action(cx.listener(|this, _: &ed::OutlineMoveDown, _, cx| { this.move_heading(false, cx); }))
     }
 
+    /// The horizontal ruler's text area, left and right (EMU from the page's left): the first page's text area, the corners of its text
+    /// boundary marks (#381); and the spaces between its columns (段組み), shaded as Word shades them (across text only: down text's
+    /// columns run down the page).
+    pub(crate) fn ruler_margins(&self) -> ((f32, f32), Vec<(f32, f32)>) {
+        let Some(doc) = self.flow() else { return ((0.0, 0.0), Vec::new()) };
+        let Some(([l, _, r, _], s)) = crate::flow_layout::pages(doc, &self.resources).pages.first().map(|p| (p.text_area, p.section)) else {
+            return ((0.0, 0.0), Vec::new());
+        };
+        use ibis_doc_model::flow_command;
+        let setup = flow_command::sections(doc).get(s).and_then(|id| flow_command::section_setup(doc, *id)).map_or(doc.page, |x| x.page);
+        let (l, r) = (l * 12_700.0, r * 12_700.0);
+        let cols = if setup.direction == ibis_doc_model::CellDirection::LrTb { setup.columns.layout((r - l).round() as i64) } else { Vec::new() };
+        let gaps = cols.windows(2).map(|w| (l + (w[0].0 + w[0].1) as f32, l + w[1].0 as f32)).collect();
+        ((l, r), gaps)
+    }
+
+    /// Each page's top and bottom margins on the vertical ruler (EMU): its text area, the corners of its text boundary marks (#381).
+    pub(crate) fn vertical_ruler_margins(&self) -> Vec<(f32, f32)> {
+        self.flow().map_or_else(Vec::new, |doc| crate::flow_layout::pages(doc, &self.resources).pages.iter().map(|p| (p.text_area[1] * 12_700.0, (p.height - p.text_area[3]) * 12_700.0)).collect())
+    }
+
     /// Word's horizontal ruler over the pages: the page's width with its
     /// left and right margins shaded, according to ruler_unit (DOCX-VIEW-011, DOCX-VIEW-013).
     /// It follows the pages as they scroll sideways.
     pub(crate) fn render_ruler(&self, border: Hsla, font_family: SharedString) -> impl IntoElement + 'static {
         let font = font(font_family);
         let setup = self.presentation().flow.as_ref().map(|doc| doc.page);
+        let (margins, gaps) = self.ruler_margins();
         let content = self.workspace_content();
         let scroll = self.workspace_scroll.clone();
         let unit = self.ruler_unit;
@@ -1243,7 +1282,7 @@ impl BaseEditor {
             let x = |emu: f32| left + px(emu * scale);
             let (top, height) = (o.y + px(4.0), px(RULER_HEIGHT - 8.0));
             let width = setup.size.width as f32;
-            let (margin_l, margin_r) = (setup.left as f32, width - setup.right as f32);
+            let (margin_l, margin_r) = margins;
             window.with_content_mask(Some(ContentMask { bounds }), |window| {
                 let bar = |window: &mut Window, from: f32, to: f32, color: u32| {
                     if to > from {
@@ -1253,6 +1292,9 @@ impl BaseEditor {
                 bar(window, 0.0, margin_l, RULER_MARGIN);
                 bar(window, margin_l, margin_r, RULER_TEXT_AREA);
                 bar(window, margin_r, width, RULER_MARGIN);
+                for &(from, to) in &gaps {
+                    bar(window, from, to, RULER_MARGIN);
+                }
                 if !figures.is_empty() {
                     let tick = rgb(RULER_TICK);
                     let mid = top + height / 2.0;
@@ -1333,6 +1375,7 @@ impl BaseEditor {
         let content = self.workspace_content();
         let scroll = self.workspace_scroll.clone();
         let pages = self.page_sizes();
+        let areas = self.vertical_ruler_margins();
         let unit = self.ruler_unit;
         let side_to_side = self.is_page_movement_side_to_side();
 
@@ -1365,8 +1408,7 @@ impl BaseEditor {
                         continue;
                     }
 
-                    let margin_t = setup.top as f32;
-                    let margin_b = setup.bottom as f32;
+                    let (margin_t, margin_b) = areas.get(index).copied().unwrap_or((setup.top as f32, setup.bottom as f32));
                     let text_top = page_top + px(margin_t * scale);
                     let text_bottom = page_bottom - px(margin_b * scale);
 
@@ -1589,12 +1631,14 @@ impl BaseEditor {
                 list_tab: line.list_tab,
                 right: content_right.filter(|_| body_paras.contains(&line.para)),
                 avail: body_paras.contains(&line.para).then_some(line.avail),
+                boxes: line.boxes.clone(),
             });
         }
 
         // Word's marks follow its language: Japanese Word shows a paragraph end as ↵ and a line break as ↓ (Windows and Mac alike), the other
         // languages ¶ and ↵ (#116).
-        let (paragraph_glyph, line_break_glyph) = mark_glyphs(crate::shell::i18n::language() == crate::shell::i18n::Language::Japanese);
+        let japanese = crate::shell::i18n::language() == crate::shell::i18n::Language::Japanese;
+        let (_, line_break_glyph) = mark_glyphs(japanese);
         let page_break_label = crate::shell::i18n::text("docx.marks.page-break");
         let column_break_label = crate::shell::i18n::text("docx.marks.column-break");
         canvas(
@@ -1609,6 +1653,7 @@ impl BaseEditor {
                 let font = Font::default();
 
                 for line in &mark_lines {
+                    let (paragraph_glyph, tab_glyph) = line_mark_glyphs(line.boxes.as_deref(), &line.stops, japanese);
                     let (top, bottom) = if line.vertical {
                         let length = line.stops.last().map_or(0.0, |s| s.1) + line.avail.unwrap_or(0.0).max(0.0);
                         (o.y + px(line.y * k), o.y + px((line.y + length + 24.0) * k))
@@ -1622,7 +1667,7 @@ impl BaseEditor {
                     // 0. 箇条書き・段落番号の後ろのタブ（→）: Word shows the tab that follows a bullet or a number.
                     if let Some((from, to)) = line.list_tab.filter(|_| options.is_tabs_visible(all_open)) {
                         if !line.vertical {
-                            paint_tab_arrow(window, cx, &font, mark_color.into(), o, k, line.x + from, to - from, line.y, line.h);
+                            paint_tab_arrow(window, cx, &font, tab_glyph, mark_color.into(), o, k, line.x + from, to - from, line.y, line.h);
                         } else {
                             paint_tab_arrow_vertical(window, cx, &font, mark_color.into(), o, k, line.x, line.y + from, to - from, line.h);
                         }
@@ -1644,9 +1689,8 @@ impl BaseEditor {
                     // 1. 各文字位置の記号（半角スペース、全角スペース、タブ、改行）
                     let n_stops = line.stops.len();
                     for i in 0..n_stops.saturating_sub(1) {
-                        let (offset, x_offset) = line.stops[i];
-                        let next_x_offset = line.stops[i + 1].1;
-                        let char_w = (next_x_offset - x_offset).max(0.0);
+                        let offset = line.stops[i].0;
+                        let (x_offset, char_w) = line.char_box(i);
 
                         if let Some(&c) = line.chars.get(offset) {
                             match c {
@@ -1700,7 +1744,7 @@ impl BaseEditor {
                                 '\t' if options.is_tabs_visible(all_open) => {
                                     // タブ: 右矢印（→）
                                     if !line.vertical {
-                                        paint_tab_arrow(window, cx, &font, mark_color.into(), o, k, line.x + x_offset, char_w, line.y, line.h);
+                                        paint_tab_arrow(window, cx, &font, tab_glyph, mark_color.into(), o, k, line.x + x_offset, char_w, line.y, line.h);
                                     } else {
                                         paint_tab_arrow_vertical(window, cx, &font, mark_color.into(), o, k, line.x, line.y + x_offset, char_w, line.h);
                                     }
@@ -1798,7 +1842,8 @@ impl BaseEditor {
                         let font_size_px = (line.h * 0.75 * k).clamp(8.0, 16.0);
                         let shaped = shape_mark(window, &font, paragraph_glyph, font_size_px, mark_color.into());
                         let origin = if !line.vertical {
-                            point(o.x + px((line.x + end_x_offset + 1.0) * k), o.y + px(line.y * k + (line.h * k - font_size_px) * 0.5))
+                            let left = paragraph_mark_left(line.boxes.as_deref(), &line.stops, f32::from(shaped.width) / k);
+                            point(o.x + px((line.x + left) * k), o.y + px(line.y * k + (line.h * k - font_size_px) * 0.5))
                         } else {
                             point(o.x + px(line.x * k + (line.h * k - font_size_px) * 0.5), o.y + px((line.y + end_x_offset + 1.0) * k))
                         };
@@ -1820,6 +1865,52 @@ impl BaseEditor {
     }
 }
 
+/// K0129: the stretches of a line laid out in another order than the text's that the selection from `lo` to `hi` (positions in the paragraph) covers, left and right from the line's
+/// start, from the left: each character selected is its box (`boxes`: position, left and right edge), boxes that touch are one. A selection that goes on past the paragraph's end
+/// (`hi` unbounded) has its mark too, a little box beyond the line's end (`end`, the end's stop): on its left where the line ends on the left (a right to left paragraph).
+pub(crate) fn selected_stretches(boxes: &[(usize, f32, f32)], lo: usize, hi: usize, end: Option<f32>) -> Vec<(f32, f32)> {
+    let mut parts: Vec<(f32, f32)> = boxes.iter().filter(|(p, l, r)| *p >= lo && *p < hi && r - l > 0.01).map(|(_, l, r)| (*l, *r)).collect();
+    if hi == usize::MAX && let Some(end) = end {
+        let left = boxes.iter().map(|b| b.1).fold(f32::INFINITY, f32::min);
+        parts.push(if end <= left + 0.01 { (end - 4.0, end) } else { (end, end + 4.0) });
+    }
+    parts.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut out: Vec<(f32, f32)> = Vec::new();
+    for (l, r) in parts {
+        match out.last_mut() {
+            Some(last) if l <= last.1 + 0.01 => last.1 = last.1.max(r),
+            _ => out.push((l, r)),
+        }
+    }
+    out.retain(|(l, r)| r - l >= 0.1);
+    out
+}
+
+/// Where a horizontal line's paragraph mark starts (its left, from the line's `x`), the mark `mark_w` wide: 1 pt after the end's stop, or on a right to left paragraph's line, which
+/// ends at its left (K0129: its end's stop is left of every character, `boxes` on a line laid out in another order than the text's), 1 pt before it, so that it is not drawn over the
+/// paragraph's last character.
+pub(crate) fn paragraph_mark_left(boxes: Option<&[(usize, f32, f32)]>, stops: &[(usize, f32)], mark_w: f32) -> f32 {
+    let end = stops.last().map_or(0.0, |s| s.1);
+    if ends_on_the_left(boxes, stops) { end - 1.0 - mark_w } else { end + 1.0 }
+}
+
+/// Whether a line ends at its left (a right to left paragraph's, K0129): its end's stop is left of every character (`boxes`, on a line laid out in another order than the text's).
+fn ends_on_the_left(boxes: Option<&[(usize, f32, f32)]>, stops: &[(usize, f32)]) -> bool {
+    let end = stops.last().map_or(0.0, |s| s.1);
+    boxes.is_some_and(|b| b.iter().all(|b| end <= b.1 + 0.01) && b.iter().any(|b| b.2 > end + 0.01))
+}
+
+/// The glyphs of a line's paragraph mark and of its tabs (`mark_glyphs` for its language): a right to left paragraph's (its line ends at its left) are their mirror images, ↵ with its
+/// tip to the right (↳) or ⁋, and a tab's ← (K0129; Word 365's window with the marks shown, Japanese: a `w:bidi` paragraph "א, tab, ב" shows ← and the mirrored ↵ at its left end, a
+/// left to right one → and ↵).
+pub(crate) fn line_mark_glyphs(boxes: Option<&[(usize, f32, f32)]>, stops: &[(usize, f32)], japanese: bool) -> (&'static str, &'static str) {
+    let (paragraph, _) = mark_glyphs(japanese);
+    if !ends_on_the_left(boxes, stops) {
+        return (paragraph, "\u{2192}");
+    }
+    (if japanese { "\u{21b3}" } else { "\u{204b}" }, "\u{2190}")
+}
+
 /// The glyphs of a paragraph's end and of a line break: Japanese Word shows ↵ and ↓, the other languages ¶ and ↵ (#116).
 pub(crate) fn mark_glyphs(japanese: bool) -> (&'static str, &'static str) {
     if japanese { ("\u{21b5}", "\u{2193}") } else { ("\u{b6}", "\u{21b5}") }
@@ -1832,9 +1923,9 @@ fn shape_mark(window: &mut Window, font: &Font, glyph: &str, size_px: f32, color
 }
 
 /// A tab's →, centred in the tab (`x`, `width` in points from the page's left), on the line at `y` (`line_h` high).
-fn paint_tab_arrow(window: &mut Window, cx: &mut App, font: &Font, color: Hsla, o: Point<Pixels>, k: f32, x: f32, width: f32, y: f32, line_h: f32) {
+fn paint_tab_arrow(window: &mut Window, cx: &mut App, font: &Font, glyph: &str, color: Hsla, o: Point<Pixels>, k: f32, x: f32, width: f32, y: f32, line_h: f32) {
     let font_size_px = (line_h * 0.65 * k).clamp(8.0, 16.0);
-    let shaped = shape_mark(window, font, "\u{2192}", font_size_px, color);
+    let shaped = shape_mark(window, font, glyph, font_size_px, color);
     let arrow_x = x + (width - f32::from(shaped.width) / k) * 0.5;
     let origin = point(o.x + px(arrow_x.max(x + 1.0) * k), o.y + px(y * k + (line_h * k - font_size_px) * 0.5));
     shaped.paint(origin, px(font_size_px), TextAlign::Left, None, window, cx).ok();
@@ -1888,6 +1979,22 @@ struct MarkLine {
     right: Option<f32>,
     /// How far the text area runs along the line from its start (vertical writing's page break dashes), for a paragraph directly in the body.
     avail: Option<f32>,
+    /// A line laid out in another order than the text's (K0129): each character's position and its left and right edge (`LineGeom::boxes`).
+    boxes: Option<std::sync::Arc<[(usize, f32, f32)]>>,
+}
+
+impl MarkLine {
+    /// Where the character at stop `i` is drawn on the line and how wide: from its stop to the next one, or its own box on a line laid out in another order than the text's
+    /// (K0129: there the next stop can be anywhere on the line).
+    fn char_box(&self, i: usize) -> (f32, f32) {
+        let (offset, at) = self.stops[i];
+        if let Some((_, l, r)) = self.boxes.as_ref().and_then(|b| b.iter().find(|b| b.0 == offset)) {
+            return (*l, r - l);
+        }
+        (at, (self.stops.get(i + 1).map_or(at, |s| s.1) - at).max(0.0))
+    }
+
+
 }
 
 #[cfg(test)]

@@ -10,13 +10,10 @@ use windows::Win32::Foundation::HMODULE;
 use windows::Win32::Graphics::Gdi::{CreateDIBSection, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HBITMAP};
 use windows::Win32::System::LibraryLoader::GetModuleFileNameW;
 
-/// The extensions of the formats the exe draws (without the dot), for the type a stream's name gives.
-pub const KNOWN: &[&str] = &["docx", "docm", "dotx", "xlsx", "xlsm", "xltx", "pptx", "pptm", "potx", "ppsx", "odt", "ods", "odp", "rtf", "md", "markdown", "txt", "csv", "pdf", "xps", "oxps", "ofd", "xdw"];
-
-/// The extension (lower case, no dot) of a file name, when it is one the exe draws.
+/// The extension (lower case, no dot) of a file name, when it is one the exe draws (`ibis_formats::document_types::draws_first_page`, K0185).
 pub fn extension_of(name: &str) -> Option<String> {
     let ext = name.rsplit_once('.')?.1.to_ascii_lowercase();
-    KNOWN.contains(&ext.as_str()).then_some(ext)
+    ibis_formats::document_types::draws_first_page(&ext).then_some(ext)
 }
 
 /// The type of an Office Open XML package without a name: the folder its parts are in.
@@ -86,35 +83,38 @@ pub fn log(message: &str) {
     }
 }
 
-/// OOXML: the package's thumbnail relationship (`docProps/thumbnail.jpeg`).
-fn ooxml_thumbnail(bytes: &[u8]) -> Option<image::RgbaImage> {
+/// The bytes of the picture an Office Open XML package carries of its first page (`docProps/thumbnail.jpeg`, the package's thumbnail relationship).
+fn ooxml_thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
     let package = ibis_ooxml::package::Package::open(bytes.to_vec()).ok()?;
     let relationship = package.relationships("").ok()?.into_iter().find(|r| r.kind.ends_with("/metadata/thumbnail"))?;
     let part = relationship.target_part("")?;
-    image::load_from_memory(&package.read(&part).ok()?).ok().map(|i| i.to_rgba8())
+    package.read(&part).ok()
 }
 
 /// OpenDocument (odt, ods, odp): `Thumbnails/thumbnail.png` of the package (a ZIP; the format's fixed name).
-fn odf_thumbnail(bytes: &[u8]) -> Option<image::RgbaImage> {
+fn odf_thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
     let archive = ibis_ooxml::zip::Archive::new(std::sync::Arc::from(bytes)).ok()?;
     let entry = archive.entries().iter().find(|e| e.name == "Thumbnails/thumbnail.png")?;
-    image::load_from_memory(&archive.read(entry).ok()?).ok().map(|i| i.to_rgba8())
+    archive.read(entry).ok()
 }
 
 /// The picture an Office Open XML or OpenDocument file carries of its first page (the package's thumbnail relationship: `docProps/thumbnail.jpeg`, which PowerPoint saves with "save
-/// preview picture"), for a thumbnail of `width` pixels: it is used when its larger side is at least `width` (shrunk to `width`), else `None` and the page is drawn.
-/// Office's own thumbnail provider hands this over (10 ms against the 0.3 s of the drawing, K0114 Y8).
+/// preview picture"), for a thumbnail of `width` pixels: it is used when its larger side is at least `width`, else `None` and the page is drawn. It is read at the size of the thumbnail (the
+/// app's one way to read a picture: shrunk while it is read, `ibis_pixels::read_at`), after its declared size is inside the one limit. Office's own thumbnail provider hands this over (10 ms
+/// against the 0.3 s of the drawing, K0114 Y8).
 pub fn embedded_thumbnail(bytes: &[u8], width: u32) -> Option<image::RgbaImage> {
     let picture = ooxml_thumbnail(bytes).or_else(|| odf_thumbnail(bytes))?;
-    let longer = picture.width().max(picture.height());
+    let (w, h) = ibis_ooxml::image_limit::declared_size(&picture).filter(|&(w, h)| ibis_ooxml::image_limit::within(w, h))?;
+    let longer = w.max(h);
     if width == 0 || longer < width {
         return None;
     }
     if longer == width {
-        return Some(picture);
+        return ibis_pixels::read_at(&picture, None).ok();
     }
-    let (w, h) = ((picture.width() as u64 * width as u64 / longer as u64).max(1) as u32, (picture.height() as u64 * width as u64 / longer as u64).max(1) as u32);
-    Some(image::imageops::resize(&picture, w, h, image::imageops::FilterType::Triangle))
+    // The longer side becomes `width`, the shape is kept.
+    let target = ((w as u64 * width as u64 / longer as u64).max(1) as u32, (h as u64 * width as u64 / longer as u64).max(1) as u32);
+    ibis_pixels::read_at(&picture, Some(target)).ok()
 }
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);

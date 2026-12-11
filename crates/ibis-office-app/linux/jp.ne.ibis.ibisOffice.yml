@@ -13,6 +13,8 @@ sdk: org.freedesktop.Sdk
 command: ibisOffice
 
 finish-args:
+  # The network: the update check, the fonts' download, AI (a local server on 127.0.0.1 too) and IMAGE() run `curl` (GitHub issue #391).
+  - --share=network
   - --share=ipc
   - --socket=wayland
   - --socket=fallback-x11
@@ -30,6 +32,7 @@ modules:
       - install -Dm755 staged/bin/ibisOffice /app/bin/ibisOffice
       - install -Dm644 staged/share/applications/jp.ne.ibis.ibisOffice.desktop /app/share/applications/jp.ne.ibis.ibisOffice.desktop
       - install -Dm644 staged/share/metainfo/jp.ne.ibis.ibisOffice.metainfo.xml /app/share/metainfo/jp.ne.ibis.ibisOffice.metainfo.xml
+      - install -Dm644 staged/share/mime/packages/jp.ne.ibis.ibisOffice.xml /app/share/mime/packages/jp.ne.ibis.ibisOffice.xml
       - |
         for size in 16 24 32 48 256; do
           install -Dm644 "staged/share/icons/hicolor/${size}x${size}/apps/jp.ne.ibis.ibisOffice.png" \

@@ -228,6 +228,7 @@ pptx.normal-view	Normalansicht
 pptx.grid-view	Foliensortierung
 pptx.reading-view	Lesemodus
 pptx.reading.slide-count	Folie {current} von {total}
+pptx.thumbnails-pane	Miniaturansichten
 pptx.notes	Sprechernotizen anzeigen
 pptx.new-slide	Neue Folie
 pptx.duplicate-slide	Folie duplizieren
@@ -862,7 +863,8 @@ fill.path.rect	Mitte Blau zu Weiß, Rechteck
 fill.path.shape	Mitte Blau zu Weiß, Form
 pptx.chrome.clear-all-formatting	Gesamte Formatierung löschen (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} s
-pptx.chrome.count-shapes-selected	{count} Formen ausgewählt
+pptx.chrome.count-shapes-selected#one	{count} Form ausgewählt
+pptx.chrome.count-shapes-selected#other	{count} Formen ausgewählt
 pptx.chrome.pattern-preset	Muster ({preset})
 pptx.chrome.slide-index	Folie {index}
 pptx.grid-view.slide-n	Folie {n}
@@ -1012,14 +1014,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Formen werden auf die neue Größe sk
 pptx.theme-colors	Designfarben und -schriftarten…
 pptx.theme.palette	Designfarbpalette
 pptx.theme.palette-selected	Designfarben auf ausgewählte Folien anwenden
-pptx.theme.palette.office	Office (Standard)
-pptx.theme.palette.office_2013_2022	Office 2013–2022
-pptx.theme.palette.aspect	Aspekt
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Schiefer
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Ausrichtung
-pptx.theme.palette.blue	Blau II
 pptx.theme.save-theme	Aktuelles Design speichern...
 pptx.theme.effects	Designeffekte
 pptx.theme.effects.office	Office (Standard)
@@ -1144,7 +1138,8 @@ pptx.replace-fonts	Schriftarten ersetzen…
 pptx.replace-fonts.with	Mit
 pptx.replace-fonts.replace	Ersetzen durch
 pptx.replace-fonts.fonts-used-presentation	Schriftarten in der Präsentation
-pptx.replace-fonts.replaced-fonts-n-location-s	Schriftarten an {n} Stelle(n) ersetzt
+pptx.replace-fonts.replaced-fonts-n-location-s#one	Schriftarten an {n} Stelle ersetzt
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Schriftarten an {n} Stellen ersetzt
 pptx.replace-fonts.font-replace-was-not-found	Die zu ersetzende Schriftart wurde nicht gefunden
 pptx.table-style-options	Tabellenformatvorlagenoptionen
 pptx.table-style	Tabellenformatvorlage
@@ -1246,7 +1241,8 @@ pptx.misc.clear-all-ink-slide	Gesamte Tinte auf der Folie löschen
 pptx.slideshow.see-all-slides	Alle Folien anzeigen
 pptx.misc.see-all-slides	Alle Folien anzeigen
 pptx.grid-view.slide-sorter	Foliensortierung
-pptx.grid-view.n-slides	{n} Folien
+pptx.grid-view.n-slides#one	{n} Folie
+pptx.grid-view.n-slides#other	{n} Folien
 pptx.gridlines	Raster
 pptx.guides	Hilfslinien
 pptx.snap-to-grid	An Raster ausrichten
@@ -1594,7 +1590,8 @@ pptx.print-panel.current-slide	Aktuelle Folie
 pptx.print-panel.custom-range	Benutzerdefinierter Bereich
 pptx.print-panel.slides-placeholder	z. B. 1,3,5-8
 pptx.print-panel.full-page-slides	Folien auf ganzer Seite
-pptx.print-panel.handouts-n-slides-per-page	Handzettel ({n} Folien pro Seite)
+pptx.print-panel.handouts-n-slides-per-page#one	Handzettel ({n} Folie pro Seite)
+pptx.print-panel.handouts-n-slides-per-page#other	Handzettel ({n} Folien pro Seite)
 pptx.print-panel.color	Farbe
 pptx.print-panel.grayscale	Graustufen
 pptx.print-panel.pure-black-white	Reines Schwarzweiß
@@ -1620,7 +1617,8 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	E-Mail (96 ppi)
 pptx.compress.compress-pictures	Bilder komprimieren
 pptx.compress.no-pictures-can-made-smaller	Keine Bilder können verkleinert werden
-pptx.compress.compressed-n-picture-s-before	{n} Bild(er) komprimiert ({before} KB auf {after} KB)
+pptx.compress.compressed-n-picture-s-before#one	{n} Bild komprimiert ({before} KB auf {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	{n} Bilder komprimiert ({before} KB auf {after} KB)
 transition.morph	Morphing
 transition.dir.by-object	Objekte
 transition.dir.by-word	Wörter
@@ -1751,15 +1749,20 @@ _pptx.company-value	Unternehmen: {value}
 _pptx.last-modified-by-value	Zuletzt geändert von: {value}
 _pptx.custom-properties-count	Benutzerdefinierte Eigenschaften ({count})
 _pptx.found-details	Gefunden: {details}
-_pptx.count-comments-found	{count} Kommentare gefunden
-_pptx.speaker-notes-found-on-count-slides	Vortragsnotizen auf {count} Folien gefunden
-_pptx.count-hidden-slides-found	{count} ausgeblendete Folien gefunden
+_pptx.count-comments-found#one	{count} Kommentar gefunden
+_pptx.count-comments-found#other	{count} Kommentare gefunden
+_pptx.speaker-notes-found-on-count-slides#one	Vortragsnotizen auf {count} Folie gefunden
+_pptx.speaker-notes-found-on-count-slides#other	Vortragsnotizen auf {count} Folien gefunden
+_pptx.count-hidden-slides-found#one	{count} ausgeblendete Folie gefunden
+_pptx.count-hidden-slides-found#other	{count} ausgeblendete Folien gefunden
 _pptx.count-off-slide-objects-found	{count} Objekte außerhalb der Folie gefunden
 _pptx.series-number	Reihe {number}
 _pptx.hex-width-pt-dash	#{hex}; {width} pt{dash}
-_pptx.count-slides	({count} Folien)
+_pptx.count-slides#one	({count} Folie)
+_pptx.count-slides#other	({count} Folien)
 _pptx.shape-n	Form {n}
-_pptx.n-times	🔁{n} Mal
+_pptx.n-times#one	🔁{n} Mal
+_pptx.n-times#other	🔁{n} Mal
 _pptx.start-s-end-s	{start} s–{end} s
 _pptx.value-s	{value} s
 _pptx.on-click-name	⚡️ Bei Klick: {name}
@@ -1774,7 +1777,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Folie {slide_num}: Der Te
 _pptx.the-contrast-between-the-text-color-text-and-the	Der Kontrast zwischen der Textfarbe (#{text}) und der Hintergrundfarbe (#{background}) ist gering ({ratio}:1; empfohlen {recommended}:1 oder mehr), daher ist der Text möglicherweise schwer lesbar. Passen Sie die Text- oder Hintergrundfarbe an.
 _pptx.slide-slide-num-check-the-reading-order	Folie {slide_num}: Prüfen Sie die Lesereihenfolge
 _pptx.slide-slide-num-duplicate-slide-title-title	Folie {slide_num}: Doppelter Folientitel ({title})
-_pptx.checked-again-count-issues	Erneut geprüft: {count} Probleme
+_pptx.checked-again-count-issues#one	Erneut geprüft: {count} Problem
+_pptx.checked-again-count-issues#other	Erneut geprüft: {count} Probleme
 _pptx.slide-slide-num-shape-name	Folie {slide_num} - {shape_name}
 _pptx.group-n	Gruppe {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1853,12 @@ _pptx.poster-image	Vorschaubild
 _pptx.kind-background	{kind}-Hintergrund
 _pptx.slide-n-of-total	Folie {n} von {total}
 _pptx.left-indent-pt	Linker Einzug
-_pptx.outer-shadow-count-shapes	Äußerer Schatten ({count} Formen)
+_pptx.outer-shadow-count-shapes#one	Äußerer Schatten ({count} Form)
+_pptx.outer-shadow-count-shapes#other	Äußerer Schatten ({count} Formen)
 _pptx.100	100 %
 _pptx.items	Elemente
-_pptx.kind-count-shapes	{kind} ({count} Formen)
+_pptx.kind-count-shapes#one	{kind} ({count} Form)
+_pptx.kind-count-shapes#other	{kind} ({count} Formen)
 _pptx.return-to-normal-view	Zur normalen Ansicht zurückkehren
 _pptx.first-line-indent-pt	Erstzeileneinzug
 _pptx.custom-show	Benutzerdefinierte Bildschirmpräsentation
@@ -1861,7 +1867,8 @@ _pptx.n-of-total	{n} von {total}
 _pptx.speaker-notes	Vortragsnotizen
 _pptx.paragraph-line-spacing-spacing-indentation	Absatz (Zeilenabstand, Abstand, Einzug)
 _pptx.this-file-is-not-a-picture	Diese Datei ist kein Bild.
-_pptx.glow-count-shapes	Leuchten ({count} Formen)
+_pptx.glow-count-shapes#one	Leuchten ({count} Form)
+_pptx.glow-count-shapes#other	Leuchten ({count} Formen)
 _pptx.can-t-save	Speichern nicht möglich.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Geben Sie gültige Werte in Punkt für Zeilenabstand, Absatzabstand oder Einzug ein.
 _pptx.replace-fonts	Schriftarten ersetzen
@@ -2035,7 +2042,8 @@ pptx.audio.insert-to-slide	In Folie einfügen
 pptx.audio.recorded-inserted	Audio „{name}“ eingefügt
 pptx.audio-record	Audio aufnehmen…
 pptx.media.section-title	Medien komprimieren und Kompatibilität
-pptx.media.media-count	{count} Mediendateien
+pptx.media.media-count#one	{count} Mediendatei
+pptx.media.media-count#other	{count} Mediendateien
 pptx.media.compress	Medien komprimieren
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2147,8 @@ pptx.compare.kind.line	Linie
 pptx.compare.kind.shape	Form
 pptx.compare.kind.table	Tabelle
 pptx.compare.kind.object	Objekt
-pptx.compare.title-count	{title} ({n} Änderungen)
+pptx.compare.title-count#one	{title} ({n} Änderung)
+pptx.compare.title-count#other	{title} ({n} Änderungen)
 pptx.compare.slide-added	➕ [Folie hinzugefügt] Folie {n}: {title}
 pptx.compare.slide-deleted	➖ [Folie gelöscht] Folie {n}: {title}
 pptx.compare.slide-modified	📝 Folie {n}: {title}
@@ -2714,3 +2723,7 @@ pptx.grid-guides-panel.show-guides	Zeichenhilfslinien auf dem Bildschirm anzeige
 pptx.grid-guides-panel.smart-guides	Intelligente Hilfslinien anzeigen, wenn Formen ausgerichtet sind
 pptx.grid-guides-panel.spacing-error	Geben Sie den Rasterabstand als Zahl von 0,03 cm bis 14,2 cm ein
 pptx.links.enter-address	Geben Sie die Adresse des Links ein oder wählen Sie eine Stelle in diesem Dokument.
+pptx.marp-theme	Marp-Design…
+pptx.marp-theme.title	Marp-Design
+pptx.marp-theme.theme	Design
+pptx.marp-theme.custom	(Eigene Farben)

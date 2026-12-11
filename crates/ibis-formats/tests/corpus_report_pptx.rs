@@ -174,7 +174,7 @@ fn corpus_report_pptx_p5b_builtin_table_style_fills_cells() {
     let header: Vec<&Fill> = table.rows[0].cells.iter().map(|c| &c.fill).collect();
     assert!(header.iter().all(|f| matches!(f, Fill::Solid(c) if c.rgb == Rgb(0x4f81bd))), "the header row is accent1 (#4F81BD): {header:?}");
     let body: Vec<&Fill> = table.rows[1..].iter().flat_map(|r| r.cells.iter().map(|c| &c.fill)).collect();
-    assert!(body.iter().all(|f| matches!(f, Fill::Solid(c) if c.alpha == 255)), "the other rows are filled, hiding the band behind: {body:?}");
+    assert!(body.iter().all(|f| matches!(f, Fill::Solid(c) if c.alpha.is_opaque())), "the other rows are filled, hiding the band behind: {body:?}");
 }
 
 /// P6b: run の空の `<a:effectLst/>` が、`lstStyle` などから受け継いだ文字の影を

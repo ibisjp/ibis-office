@@ -458,8 +458,10 @@ docx.context-menu.delete-column	Excluir Coluna
 docx.paragraph-panel.align-indent	Alinhamento e Recuo
 docx.cell-structure.merging-splitting-cells-can-t	Não é possível salvar a mesclagem ou a divisão de células neste documento: {error}
 docx.find.i-n	{i} de {n}
-docx.find.n-results	{n} resultados
-docx.mod.n-characters	{n} caracteres
+docx.find.n-results#one	{n} resultado
+docx.find.n-results#other	{n} resultados
+docx.mod.n-characters#one	{n} caractere
+docx.mod.n-characters#other	{n} caracteres
 docx.style-panel.modify-style-name	Modificar Estilo: {name}
 docx.help-panels.heading-n	Título {n}
 docx.toolbar.toc-n	Sumário {n}
@@ -474,6 +476,19 @@ docx.toolbar.phonetic-guide	Guia Fonético…
 docx.ruby-panel.phonetic-guide	Guia Fonético
 docx.ruby-panel.ruby-text	Texto Ruby
 docx.ruby-panel.remove-ruby	Excluir ruby
+docx.ruby-panel.unify	Aplicar deslocamento, tamanho e fonte a todo o documento
+docx.ruby-panel.offset	Deslocamento
+docx.ruby-panel.font	Fonte
+docx.ruby-panel.size	Tamanho
+docx.ruby-panel.alignment	Alinhamento
+docx.ruby-panel.align-center	Centralizado
+docx.ruby-panel.align-distribute-1	Distribuído 1
+docx.ruby-panel.align-distribute-2	Distribuído 2
+docx.ruby-panel.align-left	Esquerda
+docx.ruby-panel.align-right	Direita
+docx.ruby-panel.align-right-vertical	Direita vertical
+docx.ruby-panel.split	Dividir
+docx.ruby-panel.join	Unir
 docx.ruby-panel.select-text-add-phonetic-guide	Selecione o texto ao qual adicionar um guia fonético
 xlsx.table-to-range	Converter em Intervalo
 xlsx.conditional-menu	Formatação Condicional
@@ -676,13 +691,6 @@ docx.picture.saturation.50	Saturação 50%
 docx.picture.saturation.100	Saturação 100% (Normal)
 docx.picture.saturation.200	Saturação 200%
 docx.picture.saturation.300	Saturação 300%
-docx.picture.transparency	Transparência da Imagem
-docx.picture.transparency.0	Transparência 0% (Opaca)
-docx.picture.transparency.15	Transparência 15%
-docx.picture.transparency.30	Transparência 30%
-docx.picture.transparency.50	Transparência 50%
-docx.picture.transparency.65	Transparência 65%
-docx.picture.transparency.80	Transparência 80%
 docx.picture.soft-edge	Bordas Suaves
 docx.picture.soft-edge.none	Nenhuma
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1170,8 @@ docx.merge-panel.there-no-recipient-list	Não há lista de destinatários
 docx.merge-panel.there-no-document	Não há documento
 docx.merge-panel.mail-merge	Mala Direta
 docx.mail-merge	Mala Direta…
-merge.done	Os resultados de {n} destinatários foram salvos
+merge.done#one	Os resultados de {n} destinatário foram salvos
+merge.done#other	Os resultados de {n} destinatários foram salvos
 docx.picture-panel.picture-corrections	Correções de Imagem
 docx.picture-panel.brightness-10-percent	Brilho −10%
 docx.picture-panel.brightness-plus-10-percent	Brilho +10%
@@ -1214,7 +1223,7 @@ _docx.moved-to-item-name-idx	Movido para {item_name} {idx}
 _docx.moved-to-bookmark-name	Movido para o indicador "{name}"
 _docx.picture-n	Imagem {n}
 _docx.heading-level	Título {level}
-_docx.table-rows-rows-columns-columns	Tabela ({rows} linhas × {columns} colunas)
+_docx.table-rows-rows-columns-columns	Tabela ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Resultado Mesclado {n}
 _docx.style-st	Estilo: {st}
@@ -1233,7 +1242,7 @@ _docx.form-item-2	Item 2
 _docx.form-item-3	Item 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Nível de título ignorado de {prev} para {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Texto de hiperlink pouco claro ("{text}"). Use um texto descritivo que indique para onde o link leva.
-_docx.check-results-errors-errors-warnings-warnings-no	Resultados da verificação: {errors} erros, {warnings} avisos, {notices} dicas
+_docx.check-results-errors-errors-warnings-warnings-no	Resultados da verificação: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Símbolos
 _docx.no-index-entries-found	Nenhuma entrada de índice encontrada.
 _docx.hyphen	Hífen
@@ -1281,7 +1290,8 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Não é possível aceitar
 _docx.enter-a-field-code	Digite um código de campo.
 _docx.caption-text	Texto da legenda
 _docx.caption-text-2	Texto da legenda
-_docx.count-results	{count} resultados
+_docx.count-results#one	{count} resultado
+_docx.count-results#other	{count} resultados
 _docx.in-line-with-text	Alinhada com o Texto
 _docx.tab-stop-position-pt	Posição da Parada de Tabulação
 _docx.distribute-horizontally	Distribuir Horizontalmente
@@ -1412,8 +1422,10 @@ docx.merge-panel.range-current	Destinatário Atual
 docx.merge-panel.range-from-to	De - Até
 docx.merge-panel.print-from	De
 docx.merge-panel.print-to	Até
-docx.merge.printed-count	{n} documentos mesclados impressos
-docx.merge.exported-pdf-count	{n} documentos mesclados exportados para PDF
+docx.merge.printed-count#one	{n} documento mesclado impresso
+docx.merge.printed-count#other	{n} documentos mesclados impressos
+docx.merge.exported-pdf-count#one	{n} documento mesclado exportado para PDF
+docx.merge.exported-pdf-count#other	{n} documentos mesclados exportados para PDF
 docx.merge.print-failed	Falha ao imprimir os documentos mesclados: {error}
 docx.merge.pdf-failed	Falha ao exportar o PDF mesclado: {error}
 docx.merge.printing	Processando documentos mesclados…
@@ -1470,7 +1482,8 @@ docx.compress.print-220-ppi	Impressão (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	E-mail (96 ppi)
 docx.compress.no-smaller	Nenhuma imagem pode ser reduzida
-docx.compress.compressed-n	{n} imagem(ns) compactada(s) ({before} KB → {after} KB)
+docx.compress.compressed-n#one	{n} imagem compactada ({before} KB → {after} KB)
+docx.compress.compressed-n#other	{n} imagens compactadas ({before} KB → {after} KB)
 docx.options.image-quality	Tamanho e Qualidade da Imagem…
 docx.options.image-quality.heading	Tamanho e Qualidade da Imagem
 docx.options.image.do-not-compress	Não compactar imagens no arquivo
@@ -1538,8 +1551,9 @@ docx.merge-panel.check-errors	Verificar Erros
 docx.merge-panel.error-check.no-recipients	Nenhuma lista de destinatários carregada.
 docx.merge-panel.error-check.no-fields	Nenhum campo de mala direta encontrado no documento.
 docx.merge-panel.error-check.missing-fields	Campos não encontrados na lista de destinatários: {fields}
-docx.merge-panel.error-check.empty-records	Foram encontrados {count} registros vazios.
-docx.merge-panel.error-check.passed	Nenhum erro de mala direta encontrado ({count} registros, {field_count} campos).
+docx.merge-panel.error-check.empty-records#one	Foi encontrado {count} registro vazio.
+docx.merge-panel.error-check.empty-records#other	Foram encontrados {count} registros vazios.
+docx.merge-panel.error-check.passed	Nenhum erro de mala direta encontrado ({count}, {field_count}).
 docx.picture.artistic-effects	Efeitos Artísticos
 docx.picture.artistic-effects.applied	Efeito artístico aplicado.
 docx.picture.artistic-effects.none	Nenhum
@@ -1634,8 +1648,10 @@ docx.reference.insert-citation	Inserir Citação
 docx.reference.bibliography	Bibliografia
 docx.reference.bibliography.update	Atualizar Bibliografia
 docx.reference.citation.inserted	Citação "{tag}" inserida.
-docx.reference.bibliography.inserted	Bibliografia inserida ({count} entradas).
-docx.reference.bibliography.updated	Bibliografia atualizada ({count} entradas).
+docx.reference.bibliography.inserted#one	Bibliografia inserida ({count} entrada).
+docx.reference.bibliography.inserted#other	Bibliografia inserida ({count} entradas).
+docx.reference.bibliography.updated#one	Bibliografia atualizada ({count} entrada).
+docx.reference.bibliography.updated#other	Bibliografia atualizada ({count} entradas).
 docx.reference.bibliography.heading	Bibliografia
 docx.reference.bibliography.no-citations	Não há fontes no documento atual.
 docx.reference.citation.default-tag	Fonte
@@ -1796,9 +1812,12 @@ _docx.company-value	Empresa: {value}
 _docx.last-modified-by-value	Última Modificação por: {value}
 _docx.custom-properties-count	Propriedades Personalizadas ({count})
 _docx.found-details	Encontrado: {details}
-_docx.count-comments-found	{count} comentários encontrados
-_docx.count-revisions-found	{count} alterações controladas encontradas
-_docx.count-headers-footers-found	{count} cabeçalhos e rodapés encontrados
+_docx.count-comments-found#one	{count} comentário encontrado
+_docx.count-comments-found#other	{count} comentários encontrados
+_docx.count-revisions-found#one	{count} alteração controlada encontrada
+_docx.count-revisions-found#other	{count} alterações controladas encontradas
+_docx.count-headers-footers-found#one	{count} cabeçalho ou rodapé encontrado
+_docx.count-headers-footers-found#other	{count} cabeçalhos e rodapés encontrados
 _docx.count-hidden-text-found	{count} trechos de texto oculto encontrados
 _docx.items	itens
 _docx.para-item	Parágrafo {para}
@@ -1831,13 +1850,15 @@ docx.print-panel.nup.8	8 páginas por folha
 docx.print-panel.nup.16	16 páginas por folha
 docx.print-panel.page-border	Desenhar bordas de página
 docx.print-panel.section.options	Opções de Impressão
-docx.print-panel.summary	{pages} de {total} páginas ({copies} cópias)
+docx.print-panel.summary#one	{pages} de {total} página ({copies})
+docx.print-panel.summary#other	{pages} de {total} páginas ({copies})
 docx.print-panel.print	Imprimir
 docx.print-panel.no-pages-selected	Nenhuma página selecionada para impressão.
 docx.print-panel.invalid-range-token	Especificação de página inválida: '{token}'
 docx.print-panel.section-not-found	Seção especificada não encontrada: '{section}'
 docx.print-panel.page-in-section-not-found	Página {page} não encontrada na seção {section}
-docx.print-panel.page-out-of-range	A página especificada {page} está fora do intervalo ({total} páginas no total)
+docx.print-panel.page-out-of-range#one	A página especificada {page} está fora do intervalo ({total} página no total)
+docx.print-panel.page-out-of-range#other	A página especificada {page} está fora do intervalo ({total} páginas no total)
 docx.reference.source-manager	Gerenciador de Fontes…
 docx.source-manager.title	Gerenciador de Fontes
 docx.source-manager.master-list	Lista Mestra
@@ -2016,19 +2037,6 @@ docx.design.themes.slice	Fatia
 docx.design.themes.customize	Editar Cores e Fontes do Tema…
 docx.design.themes.applied	Tema "{name}" aplicado
 docx.design.theme-colors	Cores
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	Escala de Cinza
-docx.design.theme-colors.blue_warm	Azul Quente
-docx.design.theme-colors.blue	Azul
-docx.design.theme-colors.blue_green	Azul-Esverdeado
-docx.design.theme-colors.green	Verde
-docx.design.theme-colors.orange	Laranja
-docx.design.theme-colors.red_orange	Vermelho-Laranja
-docx.design.theme-colors.violet	Violeta
-docx.design.theme-colors.aspect	Aspecto
-docx.design.theme-colors.median	Mediana
 docx.design.theme-colors.customize	Personalizar Cores…
 docx.design.theme-colors.applied	Cores do tema "{name}" aplicadas
 docx.design.theme-colors.custom-applied	Cores e fontes personalizadas do tema aplicadas
@@ -2084,7 +2092,8 @@ docx.ink.erase-all	Apagar Toda a Tinta
 docx.ink.status.drawn	Traço de tinta adicionado
 docx.ink.status.converted-shape	Tinta convertida em forma
 docx.ink.status.erased	Tinta apagada
-docx.ink.status.selected-count	{count} traço(s) de tinta selecionado(s)
+docx.ink.status.selected-count#one	{count} traço de tinta selecionado
+docx.ink.status.selected-count#other	{count} traços de tinta selecionados
 docx.ink.status.gesture-delete	Gesto: texto excluído com tachado
 docx.ink.status.gesture-select	Gesto: texto selecionado com círculo
 docx.ink.status.gesture-highlight	Gesto: texto realçado
@@ -2173,7 +2182,8 @@ docx.source-manager.saved-current	"{tag}" foi salvo no documento atual.
 docx.source-manager.citation-inserted	A citação "{tag}" foi inserida.
 docx.list-style.default-name	Lista Personalizada
 docx.print-panel.range.no-selection	nenhuma seleção
-docx.print-panel.pages-of-total	de {total} páginas
+docx.print-panel.pages-of-total#one	de {total} página
+docx.print-panel.pages-of-total#other	de {total} páginas
 docx.template.parse-error	Erro de análise: {error}
 docx.template.no-word-data	O modelo não tem dados de documento do Word.
 docx.template.no-document	Nenhum documento está aberto.
@@ -2211,7 +2221,8 @@ merge.flow.formats	Formatos: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Lista de destinatários + este documento → cartas personalizadas
 merge.flow.edit-recipients	Editar destinatários…
 merge.flow.count	{n} selecionados / {total} no total
-merge.flow.target-count	{n} destinatários selecionados
+merge.flow.target-count#one	{n} destinatário selecionado
+merge.flow.target-count#other	{n} destinatários selecionados
 merge.flow.new-list	Criar uma lista de destinatários…
 merge.flow.name	Nome
 merge.flow.company	Empresa
@@ -2267,13 +2278,15 @@ merge.flow.filter-value	Valor a corresponder
 merge.review.fields-list	Campos de mala direta a inserir
 merge.review.row-number	Destinatário {n}
 merge.review.no-issues	Nenhum problema nos campos de mala direta encontrado.
-merge.review.issue-count	{n} itens precisam de revisão
+merge.review.issue-count#one	{n} item precisa de revisão
+merge.review.issue-count#other	{n} itens precisam de revisão
 merge.review.empty-field	{name}: {field} está vazio
 merge.review.missing-field	O campo “{field}” não está na lista de destinatários
 merge.review.more-issues	Ainda há campos vazios. Revise a lista de destinatários.
 merge.review.continue-empty	Gerar com campos vazios
 merge.review.fix-missing	Selecione um item para inspecionar o documento e corrigir o campo ou a lista de destinatários.
-merge.review.actual-output	Esta saída: {n} destinatários
+merge.review.actual-output#one	Esta saída: {n} destinatário
+merge.review.actual-output#other	Esta saída: {n} destinatários
 merge.review.more-recipients	e mais {n}
 merge.review.invalid-range	Digite uma posição inicial e final válidas dentro da lista de destinatários selecionada.
 merge.review.output-range	Destinatários a gerar (posições na lista de destino)
@@ -2371,7 +2384,12 @@ docx.view.marks.optional-hyphens	Hífens opcionais
 docx.view.marks.anchors	Âncoras de objetos
 docx.page-setup.tab-other	Outros
 docx.page-setup.columns	Colunas
-docx.page-setup.columns-unit	colunas
+docx.page-setup.columns-n#one	{n} coluna
+docx.page-setup.columns-n#other	{n} colunas
+docx.page-setup.chars-unit#one	caractere
+docx.page-setup.chars-unit#other	caracteres
+docx.page-setup.lines-unit#one	linha
+docx.page-setup.lines-unit#other	linhas
 docx.page-setup.grid-spec	Grade
 docx.page-setup.grid-default	Sem grade
 docx.page-setup.grid-lines	Especificar somente grade de linhas
@@ -2408,10 +2426,28 @@ docx.style-panel.theme-body-latin	+Corpo
 docx.style-panel.theme-heading-latin	+Títulos
 docx.style-panel.theme-body-east-asian	+Corpo Asiático
 docx.style-panel.theme-heading-east-asian	+Títulos Asiáticos
-docx.odt-unkept.headers	cabeçalhos e rodapés
-docx.odt-unkept.notes	notas de rodapé e notas de fim
-docx.odt-unkept.comments	comentários
 docx.odt-unkept.shapes	formas e caixas de texto
-docx.odt-unkept.layout	configuração de página, recuos e espaçamento de parágrafo, numeração, bordas e larguras de tabela
-docx.odt-unkept.controls	controlos de formulário e de conteúdo (caixas de seleção, listas pendentes, etc.; o que mostram fica como texto)
-docx.odt-unkept.table-styles	estilos de tabela (a formatação das linhas de cabeçalho e das faixas; as tabelas mantêm o aspeto)
+docx.odt-unkept.row-lines	linhas desenhadas dentro das linhas de tabelas (de documentos do Ichitaro)
+docx.odt-unkept.format-changes	alterações controladas da formatação de parágrafos, tabelas e página
+docx.print.comment-balloon	Comentado [{mark}]:
+docx.show-borders-and-shading	Bordas e Sombreamento…
+docx.borders-shading.title	Bordas e Sombreamento
+docx.borders-shading.setting	Definição
+docx.borders-shading.box	Caixa
+docx.borders-shading.all	Todas
+docx.borders-shading.grid	Grade
+docx.borders-shading.custom	Personalizado
+docx.borders-shading.edges	Bordas
+docx.borders-shading.inside-horizontal	Borda Horizontal Interna
+docx.borders-shading.inside-vertical	Borda Vertical Interna
+docx.borders-shading.style	Estilo
+docx.borders-shading.width	Largura
+docx.borders-shading.color	Cor
+docx.borders-shading.shading	Preenchimento
+docx.borders-shading.no-color	Sem Cor
+docx.borders-shading.apply-to	Aplicar a
+docx.borders-shading.cell	Célula
+docx.borders-shading.table	Tabela
+docx.borders-shading.paragraph	Parágrafo
+docx.ruby-panel.help-mouse	Selecione o texto base na visualização e una-o com o clique direito. Quando a linha vertical vermelha for exibida, divida-o com o clique direito.
+docx.ruby-panel.help-touch	Selecione o texto base na visualização e una-o com um toque longo. Quando a linha vertical vermelha for exibida, divida-o com um toque longo.

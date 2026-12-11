@@ -187,8 +187,7 @@ impl BaseEditor {
         if let Some(s) = self.pptx_mut() {
             s.show_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn show_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {

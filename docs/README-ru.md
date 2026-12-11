@@ -28,33 +28,33 @@ ibisOffice — это офисный пакет для просмотра, ре�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Скачать для Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip"><code>ibisOffice-0.8.11-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64-бит)</small><br>
       <small>ARM64: см. ссылку ниже</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Скачать для Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip"><code>ibisOffice-0.8.11-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
       <small>macOS 11 или новее (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Скачать для Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage"><code>ibisOffice-0.8.11-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: скачайте и распакуйте `ibisOffice-0.8.11-Windows.zip`, затем запустите `ibisOffice.exe` из папки `ibisOffice`. На компьютере с Windows on ARM (Snapdragon и других) так же используйте [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: скачайте и распакуйте `ibisOffice-0.8.11-macOS.zip`, затем переместите `ibisOffice.app` в папку «Программы».
-- **Linux**: скачайте `ibisOffice-0.8.11-Linux.AppImage`, разрешите запуск как программы (`chmod +x`) и дважды щёлкните по нему. Работает в основных дистрибутивах Linux для настольных компьютеров (glibc 2.31 или новее: Ubuntu, Debian, Fedora, Arch Linux и др.). Установка и FUSE не требуются.
+- **Windows**: скачайте и распакуйте `ibisOffice-0.8.12-Windows.zip`, затем запустите `ibisOffice.exe` из папки `ibisOffice`. На компьютере с Windows on ARM (Snapdragon и других) так же используйте [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
+- **macOS**: скачайте и распакуйте `ibisOffice-0.8.12-macOS.zip`, затем переместите `ibisOffice.app` в папку «Программы».
+- **Linux**: скачайте `ibisOffice-0.8.12-Linux.AppImage`, разрешите запуск как программы (`chmod +x`) и дважды щёлкните по нему. Работает в основных дистрибутивах Linux для настольных компьютеров (glibc 2.31 или новее: Ubuntu, Debian, Fedora, Arch Linux и др.). Установка и FUSE не требуются.
   Для NixOS см. [ibisOffice on NixOS](nixos.md) (только на английском языке).
 - **Попробуйте веб-версию**: откройте [playground](https://ibisjp.github.io/ibis-office/) в браузере — без установки (нужен браузер с поддержкой WebGPU). Откройте примеры документов Word, Excel и PowerPoint и сразу попробуйте.
 - **Список изменений**: сведения о выпусках и последних обновлениях см. в [CHANGELOG.md](../CHANGELOG.md).
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 Пакет [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) содержит редактор и загрузчик, который импортирует ваша страница. Команда `npx ibis-office-copy public/ibisoffice` копирует редактор в папку, которую обслуживает ваш сервер, а `npm update` устанавливает следующий выпуск. Если npm не используется, воспользуйтесь архивом ниже.
 
-Браузерная версия — это набор статических файлов. Скачайте [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) (браузерная версия [v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11)), проверьте его [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) и разместите на собственном веб-сервере. Ваша страница загружает его в `iframe` и передаёт ibisOffice несколько функций (список, открытие и сохранение файлов); файлы, вход в систему и права доступа остаются в вашей системе, а редактор работает в браузере посетителя.
+Браузерная версия — это набор статических файлов. Скачайте [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) (браузерная версия [v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12)), проверьте его [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) и разместите на собственном веб-сервере. Ваша страница загружает его в `iframe` и передаёт ibisOffice несколько функций (список, открытие и сохранение файлов); файлы, вход в систему и права доступа остаются в вашей системе, а редактор работает в браузере посетителя.
 
 В [Встраивании веб-версии](web-embedding.md) (только на английском языке) описаны загрузка и проверка, минимальная настройка (где разместить файлы, настройки сервера, самая простая страница, открывающая документ) и все параметры, функции и события.
 

@@ -975,7 +975,7 @@ xlsx.chart-3d-depth	Kedalaman
 xlsx.chart-3d-reset-defaults	Atur Ulang ke Default
 _xlsx.radar-style	Gaya Radar
 xlsx.import-text	Dari Teks/CSV…
-import-text.done	Mengimpor {rows} baris.
+import-text.done#other	Mengimpor {rows} baris.
 import-text.file	Berkas: {file}
 import-text.encoding	Asal berkas: {encoding}
 import-text.delimiter	Pemisah: {delimiter}
@@ -1062,7 +1062,7 @@ _xlsx.hidden-hide-the-formula	Tersembunyi (sembunyikan rumus)
 xlsx.cf-icons-reverse-menu	Set Ikon Terbalik
 _xlsx.unnamed	(Tanpa nama)
 _xlsx.name-seconds-s	{name}, {seconds} dtk
-_xlsx.count-shapes-selected	{count} Bentuk Dipilih
+_xlsx.count-shapes-selected#other	{count} Bentuk Dipilih
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, Putus-putus
 _xlsx.general	Umum
@@ -1087,7 +1087,7 @@ _xlsx.fill-fill-desc	Isian ({fill_desc})
 _xlsx.protection-protect-desc	Perlindungan ({protect_desc})
 _xlsx.name-custom	{name} (Kustom)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Rentang sel melebihi batas versi lama (65.536 baris / 256 kolom) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Lembar ini memiliki {count} sel di luar ukuran maksimum Excel 97-2003 (65.536 baris, 256 kolom). Jika dibuka di versi lama, data di luar rentang akan hilang (sel pertama: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Lembar ini memiliki {count} sel di luar ukuran maksimum Excel 97-2003 (65.536 baris, 256 kolom). Jika dibuka di versi lama, data di luar rentang akan hilang (sel pertama: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Berisi fungsi yang tidak didukung “{func}”
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Fungsi “{func}” tidak didukung di Excel 97-2003 dan menyebabkan galat #NAME? saat dibuka di versi lama.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Empat aturan pemformatan bersyarat atau lebih diatur
@@ -1097,7 +1097,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Tabel “{tbl_name}” akan diubah menjadi rentang biasa
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline tidak ditampilkan di versi lama ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Isian gradasi akan diubah menjadi warna solid ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Lembar ini memiliki {count} sel dengan isian gradasi. Excel 97-2003 menggantinya dengan warna solid yang mendekati (sel pertama: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Lembar ini memiliki {count} sel dengan isian gradasi. Excel 97-2003 menggantinya dengan warna solid yang mendekati (sel pertama: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Nama “{name}”: berisi fungsi yang tidak didukung “{func}”
 _xlsx.the-function-func-in-this-defined-name-s-formula	Fungsi “{func}” dalam rumus nama yang ditentukan ini tidak didukung di Excel 97-2003.
 _xlsx.formula-n	Rumus{n}
@@ -1152,7 +1152,7 @@ _xlsx.mark-left-column	{mark} Kolom Kiri
 _xlsx.mark-create-links-to-source-data	{mark} Buat Tautan ke Data Sumber
 _xlsx.this-name-cannot-be-used-name	Nama ini tidak dapat digunakan: {name}
 _xlsx.cannot-find-query	Tidak dapat menemukan "{query}"
-_xlsx.replaced-n-occurrence-s	{n} kemunculan telah diganti
+_xlsx.replaced-n-occurrence-s#other	{n} kemunculan telah diganti
 _xlsx.rotate-90-clockwise	Putar 90° Searah Jarum Jam
 _xlsx.rotate-90-counterclockwise	Putar 90° Berlawanan Arah Jarum Jam
 _xlsx.2-2-table	Tabel 2 × 2
@@ -1359,7 +1359,7 @@ _xlsx.unhide-workbook	Tampilkan buku kerja
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Untuk menampilkan buku kerja lagi, pilih Tampilkan Jendela.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Masukkan rentang daftar dengan benar (misalnya A1:C10).
 _xlsx.advanced	Lanjutan
-_xlsx.min-to-max-arguments	{min} sampai {max} argumen
+_xlsx.min-to-max-arguments#other	{min} sampai {max} argumen
 _xlsx.style-name	Nama Gaya
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Masukkan bilangan bulat dari 0 sampai 500 untuk jarak elemen.
 _xlsx.apply-template	Terapkan Templat…
@@ -1439,7 +1439,7 @@ _xlsx.clear-validation-circles	Hapus Lingkaran Validasi
 _xlsx.unhide-window	Tampilkan Jendela
 _xlsx.enter-a-valid-extract-range-for-example-h1	Masukkan rentang ekstrak yang valid (misalnya H1).
 _xlsx.criteria-range	Rentang kriteria
-_xlsx.n-arguments	{n} argumen
+_xlsx.n-arguments#other	{n} argumen
 _xlsx.enter-a-style-name	Masukkan nama gaya.
 _xlsx.new-cell-style	Gaya Sel Baru
 _xlsx.marker	Penanda
@@ -1897,12 +1897,12 @@ xlsx.slicer-settings.height	Tinggi tombol
 xlsx.slicer-settings.connections	Koneksi laporan: PivotTable yang difilter pengiris
 xlsx.slicer-settings.bad-number	Kolom: bilangan bulat 1 sampai 20; tinggi: 5 sampai 200 pt.
 xlsx.slicer-settings.connect-one	Hubungkan setidaknya satu PivotTable.
-xlsx.links-banner.text	Peringatan keamanan: buku kerja ini tertaut ke {count} buku kerja lain. Nilai yang ditampilkan adalah nilai saat terakhir disimpan.
+xlsx.links-banner.text#other	Peringatan keamanan: buku kerja ini tertaut ke {count} buku kerja lain. Nilai yang ditampilkan adalah nilai saat terakhir disimpan.
 xlsx.links-banner.update	Perbarui Nilai
 xlsx.links-banner.edit	Edit Tautan...
 xlsx.links-banner.close	Tutup
-xlsx.links-banner.updated	Telah memperbarui nilai {count} tautan.
-xlsx.links-banner.partly	Telah memperbarui {count} tautan. Berkas tidak ditemukan: {missing}
+xlsx.links-banner.updated#other	Telah memperbarui nilai {count} tautan.
+xlsx.links-banner.partly#other	Telah memperbarui {count} tautan. Berkas tidak ditemukan: {missing}
 xlsx.query-from-table	Dari Tabel/Rentang…
 xlsx.query-from-sqlite	Dari Berkas SQLite
 query.sqlite-tables	Pilih Tabel SQLite
@@ -1925,7 +1925,7 @@ query.refresh	Segarkan
 query.delete	Hapus
 query.deleted	Kueri {name} telah dihapus. Lembar hasil muatannya tetap ada.
 query.refresh-failed	Tidak dapat menyegarkan {name}: {error}
-query.refreshed	{name} telah disegarkan ({rows} baris).
+query.refreshed#other	{name} telah disegarkan ({rows} baris).
 query.queries-title	Kueri & Koneksi
 query.editor-title	Editor Kueri
 query.close-and-load	Tutup & Muat
@@ -1950,7 +1950,7 @@ query.source	Sumber
 query.source-blank	Kueri Kosong
 query.ok	OK
 query.hint	Pilih operasi di atas. Pilih kolom menurut judulnya terlebih dahulu untuk memakainya.
-query.status	{columns} kolom, {rows} baris
+query.status	{columns}, {rows}
 query.tab.home	Beranda
 query.tab.transform	Transformasi
 query.tab.add	Tambah Kolom
@@ -2155,10 +2155,10 @@ import-text.to-this-sheet	Muat ke: lembar ini
 import-text.to-new-sheet	Muat ke: lembar baru
 xlsx.export-xls	Buku Kerja Excel 97-2003 (.xls, Seluruh Buku Kerja)
 xls.left-out	Tersimpan. Format lama (.xls) tidak dapat menyimpan ini, sehingga dilewati: {items}
-xls.item.drawings	{n} gambar, bagan, atau bentuk
-xls.item.other	{n} catatan, pemformatan bersyarat, validasi, atau tabel
-xls.item.formulas	{n} rumus disimpan sebagai nilainya
-xls.item.cells	{n} sel di luar batas baris dan kolom
+xls.item.drawings#other	{n} gambar, bagan, atau bentuk
+xls.item.other#other	{n} catatan, pemformatan bersyarat, validasi, atau tabel
+xls.item.formulas#other	{n} rumus disimpan sebagai nilainya
+xls.item.cells#other	{n} sel di luar batas baris dan kolom
 xls.separator	;
 xlsx.timeline.all-periods	Semua Periode
 xlsx.timeline.level.years	Tahun
@@ -2453,7 +2453,7 @@ _xlsx.pivot-style-applied	Gaya PivotTable "{style}" diterapkan
 _xlsx.cannot-use-on-multiple-selections	Perintah itu tidak dapat digunakan pada beberapa pilihan
 xlsx.match-entire-cell	Cocokkan seluruh isi sel
 xlsx.find-all	Temukan Semua
-_xlsx.find-matches-count	{n} sel ditemukan
+_xlsx.find-matches-count#other	{n} sel ditemukan
 xlsx.find-results	Hasil Pencarian
 xlsx.comment-new	Komentar Baru
 xlsx.comment-reply	Balas Komentar…
@@ -2589,7 +2589,7 @@ xlsx.solver.reset-all	Atur Ulang Semua
 xlsx.pivot.sum-of	Jumlah {name}
 xlsx.pivot.count-of	Hitungan {name}
 xlsx.size.preset-default-row	18.75 pt (Default)
-xlsx.size.preset-chars	{n} karakter
+xlsx.size.preset-chars#other	{n} karakter
 xlsx.size.preset-default-column	8.43 karakter (Default)
 _xlsx.data-validation	Validasi Data
 _xlsx.clear-all	Hapus Semua
@@ -2750,7 +2750,6 @@ xlsx.sort-level.edit	Edit kondisi pengurutan
 
 xlsx.sort.has-header	Gunakan baris pertama sebagai judul
 
-xlsx.sort-realtime	Perbarui secara real time
 
 text-columns.quote-label	Pembatas teks
 text-columns.column-label	Kolom {n}
@@ -2798,7 +2797,7 @@ xlsx.names.filter.kind-lambda	Jenis: LAMBDA
 xlsx.names.filter.errors-only	Hanya nama dengan galat
 xlsx.names.filter.hide-helpers	Sembunyikan nama bantu (diawali _ atau ¥)
 xlsx.names.filter.clear	Hapus filter
-xlsx.names.count	{total} nama
+xlsx.names.count#other	{total} nama
 xlsx.names.count-filtered	Menampilkan {shown} dari {total}
 xlsx.names.col.name	Nama
 xlsx.names.col.value	Nilai
@@ -2819,7 +2818,7 @@ xlsx.names.dialog.current-value	Nilai saat ini
 xlsx.names.dialog.lambda-args	Parameter
 xlsx.names.dialog.arg-required	Wajib
 xlsx.names.dialog.arg-optional	Opsional
-xlsx.names.dialog.length	{n} karakter
+xlsx.names.dialog.length#other	{n} karakter
 xlsx.names.dialog.error-ref	Lembar atau sel yang dirujuk telah dihapus. Pilih rujukan baru.
 xlsx.names.action.add	Tambah
 xlsx.names.action.update	Perbarui
@@ -2827,7 +2826,7 @@ xlsx.names.action.cancel	Batal
 xlsx.names.action.edit-row	Edit: {name}
 xlsx.names.action.delete-row	Hapus: {name}
 xlsx.names.action.more	Tindakan lainnya
-xlsx.names.menu.paste	Tempel daftar ke lembar ({n} nama yang ditampilkan di {cell})
+xlsx.names.menu.paste#other	Tempel daftar ke lembar ({n} nama yang ditampilkan di {cell})
 xlsx.names.menu.copy	Salin nama yang ditampilkan sebagai TSV
 xlsx.names.menu.create-from-selection	Buat dari pilihan (baris atas)
 xlsx.names.menu.create-left	Buat dari pilihan (kolom kiri)
@@ -2844,9 +2843,9 @@ xlsx.names.status.invalid-name	"{name}" tidak dapat digunakan sebagai nama
 xlsx.names.toast.added	Nama "{name}" telah ditambahkan
 xlsx.names.toast.updated	Nama "{name}" telah diperbarui
 xlsx.names.toast.deleted	Nama "{name}" telah dihapus (Urungkan untuk memulihkan)
-xlsx.names.toast.pasted	{n} nama telah ditempel di {cell} (Urungkan untuk memulihkan)
-xlsx.names.toast.deleted-errors	{n} nama dengan galat telah dihapus (Urungkan untuk memulihkan)
-xlsx.names.toast.copied	{n} nama telah disalin
+xlsx.names.toast.pasted#other	{n} nama telah ditempel di {cell} (Urungkan untuk memulihkan)
+xlsx.names.toast.deleted-errors#other	{n} nama dengan galat telah dihapus (Urungkan untuk memulihkan)
+xlsx.names.toast.copied#other	{n} nama telah disalin
 xlsx.cf.fill-color	Warna isian
 xlsx.cf.text-color	Warna teks
 xlsx.cf.stop-if-true	Berhenti jika benar
@@ -2857,8 +2856,8 @@ xlsx.format-pane.tab-protection	Perlindungan
 xlsx.table-design.tab-design	Desain
 xlsx.table-design.tab-commands	Perintah
 xlsx.pivot-fields.search-placeholder	Cari bidang
-xlsx.pivot-fields.count-all	{n} bidang
-xlsx.pivot-fields.count-found	{n} dari {total} bidang
+xlsx.pivot-fields.count-all#other	{n} bidang
+xlsx.pivot-fields.count-found#other	{n} dari {total} bidang
 xlsx.pivot-fields.hint	Seret bidang, atau centang untuk menempatkannya
 xlsx.pivot-fields.column-field	Bidang
 xlsx.pivot-fields.column-area	Ditempatkan di
@@ -2911,7 +2910,6 @@ xlsx.pivot.name-exists	Nama bidang PivotTable sudah ada.
 xlsx.pivot.name-null	Nilai null tidak dapat dimasukkan sebagai nama item atau bidang dalam laporan PivotTable.
 xlsx.pivot.name-formula	Rumus tidak dapat dimasukkan sebagai nama item atau bidang dalam laporan PivotTable.
 xlsx.pivot.not-an-item	'{item}' bukan item dalam bidang ini.
-xlsx.format-pane.live-update	Pembaruan Langsung
 xlsx.format-pane.rotation-numeric	Numerik
 xlsx.format-pane.underline	Garis Bawah
 xlsx.format-pane.stop-color	Warna Henti
@@ -2941,13 +2939,12 @@ xlsx.grid.plus-column	Tambahkan kolom (klik kanan: beberapa)
 xlsx.grid.plus-row	Tambahkan baris (klik kanan: beberapa)
 xlsx.grid.at-limit-columns	Kisi sudah memiliki jumlah kolom maksimum.
 xlsx.grid.at-limit-rows	Kisi sudah memiliki jumlah baris maksimum.
-xlsx.grid.paste-trimmed	Tempelan lebih besar dari kisi terbesar ({columns} kolom kali {rows} baris): bagian di luarnya tidak disertakan.
+xlsx.grid.paste-trimmed	Tempelan lebih besar dari kisi terbesar ({columns} kali {rows}): bagian di luarnya tidak disertakan.
 xlsx.machine-readability-check	Digital Agency: Periksa Keterbacaan Mesin…
 xlsx.machine.title	Keterbacaan mesin
 xlsx.machine.desc	Memeriksa kesesuaian dengan “{rule}” dari Digital Agency. Setara dengan {tool} ver.{version}.
 xlsx.machine.rule-link	Aturan tentang Keterbacaan Mesin dalam Data Administratif
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Pemeriksaan real-time
 xlsx.machine.passed	Tidak ditemukan masalah keterbacaan mesin.
 xlsx.machine.passed-sub	Tidak ditemukan sel gabungan, baris atau kolom tersembunyi, rumus, atau objek.
 xlsx.machine.scope-note	Hanya item yang dapat dinilai dari isi lembar yang diperiksa. Tabel kode, kode wilayah, satuan, dan sejenisnya tidak diperiksa.
@@ -3071,10 +3068,10 @@ query.sql-alias-twice	Nama masukan "{alias}" dipakai dua kali
 query.sql-bad-max	Masukkan batas sebagai bilangan bulat
 query.sql-unknown-file	"{name}" bukan jenis berkas yang dapat dibaca
 query.sql-web-csv-only	Versi browser dapat membaca berkas CSV dan TSV untuk SQL (jenis lainnya memerlukan versi desktop)
-query.sql-too-many	Paling banyak {max} masukan
+query.sql-too-many#other	Paling banyak {max} masukan
 query.sql-file-missing	Berkas "{name}" untuk "{alias}" belum dipilih
 query.sql-check-over	Pemeriksaan "{name}" melebihi batasnya: {value} (batas {max}). Tidak ada yang dimuat.
-query.refreshed-change	{name} telah disegarkan ({before} baris -> {rows} baris).
+query.refreshed-change	{name} telah disegarkan ({before} -> {rows}).
 xlsx.refresh-sql-queries	Segarkan Semua Kueri SQL…
 query.sql-none	Buku kerja ini tidak memiliki kueri SQL
 query.sql-refreshed-all	Kueri SQL telah disegarkan: {done}; tidak disegarkan: {failed}.
@@ -3127,3 +3124,126 @@ xlsx.cell-style.currency0	Mata Uang [0]
 xlsx.cell-style.percent	Persen
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	Kredensial yang Dapat Diverifikasi…
+xlsx.verifiable-credential.title	Kredensial yang Dapat Diverifikasi
+xlsx.verifiable-credential.tab-present	Sajikan
+xlsx.verifiable-credential.tab-issue	Terbitkan
+xlsx.verifiable-credential.tab-verify	Verifikasi
+xlsx.verifiable-credential.template	Templat
+xlsx.verifiable-credential.template-pid	PID (identitas)
+xlsx.verifiable-credential.template-mdl	mDL (SIM)
+xlsx.verifiable-credential.template-applied	Templat telah ditempatkan di lembar.
+xlsx.verifiable-credential.claim-name	Nama klaim
+xlsx.verifiable-credential.bind-selective	Ungkap pilihan secara selektif
+xlsx.verifiable-credential.bind-always	Selalu ungkap pilihan
+xlsx.verifiable-credential.bound	Dinamai {name}.
+xlsx.verifiable-credential.bind-error	Pilihan tidak dapat dijadikan klaim. Ketik nama klaim (huruf, angka, dan . _ -) atau tulis nama di sel sebelah kiri.
+xlsx.verifiable-credential.issuer	Penerbit (iss)
+xlsx.verifiable-credential.type	Jenis (vct)
+xlsx.verifiable-credential.include-holder-key	Ikat ke kunci pemegang (cnf)
+xlsx.verifiable-credential.issuer-key	Kunci penerbit
+xlsx.verifiable-credential.holder-key	Kunci pemegang
+xlsx.verifiable-credential.no-key	Tidak ada
+xlsx.verifiable-credential.create-key	Buat
+xlsx.verifiable-credential.import-key	Impor…
+xlsx.verifiable-credential.copy-public-key	Salin kunci publik
+xlsx.verifiable-credential.delete-key	Hapus
+xlsx.verifiable-credential.key-created	Kunci telah dibuat.
+xlsx.verifiable-credential.key-imported	Kunci telah diimpor.
+xlsx.verifiable-credential.key-deleted	Kunci telah dihapus.
+xlsx.verifiable-credential.error.not-a-private-key	Ini bukan kunci privat EC P-256 (JWK dengan d).
+xlsx.verifiable-credential.error.key-seal-lost	Kunci tidak dapat dibuka (segelnya berubah atau hilang). Buat atau impor kunci lagi.
+xlsx.verifiable-credential.error.key-unavailable	Kunci tidak dapat disimpan (folder pengaturan tidak dapat ditulis).
+xlsx.verifiable-credential.file-unreadable	Berkas tidak dapat dibaca.
+xlsx.verifiable-credential.no-issuer-key-guide	Tidak ada kunci penerbit. Buat kunci, atau impor berkas JWK.
+xlsx.verifiable-credential.no-holder-key-guide	Tidak ada kunci pemegang. Buat kunci, atau impor berkas JWK.
+xlsx.verifiable-credential.no-claims	Lembar tidak memiliki klaim. Gunakan templat, atau jadikan rentang sebagai klaim.
+xlsx.verifiable-credential.issue-credential	Terbitkan
+xlsx.verifiable-credential.issued#other	Diterbitkan ({count} klaim, {selective} diungkap secara selektif).
+xlsx.verifiable-credential.copy-sd-jwt	Salin SD-JWT
+xlsx.verifiable-credential.copy-mdoc	Salin mdoc
+xlsx.verifiable-credential.copied	Disalin.
+xlsx.verifiable-credential.request	Permintaan OpenID4VP
+xlsx.verifiable-credential.read-request	Baca permintaan
+xlsx.verifiable-credential.request-invalid	Ini tidak dapat dibaca sebagai permintaan OpenID4VP.
+xlsx.verifiable-credential.request-read#other	Permintaan {verifier} telah dibaca ({count} klaim diminta).
+xlsx.verifiable-credential.refusal.no-audience	Permintaan tidak menyebut pemverifikasi (client_id), jadi presentasi tidak dibuat.
+xlsx.verifiable-credential.refusal.no-nonce	Permintaan tidak memiliki nonce, jadi presentasi tidak dibuat (bisa diputar ulang).
+xlsx.verifiable-credential.claims	Klaim yang diungkap
+xlsx.verifiable-credential.create-presentation	Buat presentasi
+xlsx.verifiable-credential.presented#other	Presentasi telah dibuat ({count} klaim diungkap).
+xlsx.verifiable-credential.copy-vp-token	Salin vp_token
+xlsx.verifiable-credential.send	Kirim ke pemverifikasi
+xlsx.verifiable-credential.sending	Mengirim…
+xlsx.verifiable-credential.sent	Terkirim (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Terkirim (HTTP {status}). Pemverifikasi melanjutkan di: {uri}
+xlsx.verifiable-credential.send-refused	Pemverifikasi tidak menerimanya (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	Permintaan tidak memiliki response_uri. Salin vp_token lalu serahkan.
+xlsx.verifiable-credential.uri.empty	response_uri kosong.
+xlsx.verifiable-credential.uri.too-long	response_uri terlalu panjang.
+xlsx.verifiable-credential.uri.bad-character	response_uri berisi karakter yang tidak diizinkan.
+xlsx.verifiable-credential.uri.bad-host	Host response_uri tidak valid.
+xlsx.verifiable-credential.uri.not-encrypted	response_uri tanpa enkripsi (http://) hanya dipakai di komputer ini.
+xlsx.verifiable-credential.uri.not-http	response_uri harus https://.
+xlsx.verifiable-credential.net.unreachable	Pemverifikasi tidak dapat dijangkau.
+xlsx.verifiable-credential.net.timeout	Pemverifikasi tidak menjawab tepat waktu.
+xlsx.verifiable-credential.net.tls	Koneksi terenkripsi ke pemverifikasi tidak dapat dipercaya.
+xlsx.verifiable-credential.net.failed	Tidak dapat dikirim.
+xlsx.verifiable-credential.too-long	Terlalu panjang (maksimal 512 KB).
+xlsx.verifiable-credential.credential	Kredensial (SD-JWT atau mdoc)
+xlsx.verifiable-credential.issuer-public-key	Kunci publik penerbit (JWK)
+xlsx.verifiable-credential.expected-audience	Audiens (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Verifikasi
+xlsx.verifiable-credential.verified	Terverifikasi.
+xlsx.verifiable-credential.not-verified	Tidak dapat diverifikasi.
+xlsx.verifiable-credential.read-failed	Ini tidak dapat dibaca sebagai SD-JWT maupun mdoc.
+xlsx.verifiable-credential.import	Impor ke lembar
+xlsx.verifiable-credential.import-unverified	Impor meskipun tidak terverifikasi
+xlsx.verifiable-credential.imported	Diimpor ke lembar.
+xlsx.verifiable-credential.failure.no-issuer-key	Tidak ada kunci publik penerbit, jadi tanda tangan tidak diperiksa.
+xlsx.verifiable-credential.failure.issuer-signature	Tanda tangan penerbit tidak cocok.
+xlsx.verifiable-credential.failure.hash-algorithm	Algoritma hash (_sd_alg) tidak didukung.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Ada pengungkapan yang tidak dirujuk oleh konten bertanda tangan.
+xlsx.verifiable-credential.failure.repeated-disclosure	Ada pengungkapan yang muncul dua kali.
+xlsx.verifiable-credential.failure.expired	Sudah kedaluwarsa (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Belum berlaku (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Tanda tangan pemegang (Key Binding JWT) tidak ada.
+xlsx.verifiable-credential.failure.key-binding-form	Tanda tangan pemegang (Key Binding JWT) salah bentuk.
+xlsx.verifiable-credential.failure.key-binding-signature	Tanda tangan pemegang (Key Binding JWT) tidak cocok dengan kunci di cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	Tanda tangan pemegang bukan untuk kredensial ini (sd_hash).
+xlsx.verifiable-credential.failure.audience	Audiens (aud) berbeda.
+xlsx.verifiable-credential.failure.nonce	Nonce berbeda.
+xlsx.verifiable-credential.failure.digests	Hash item mdoc tidak cocok.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Klaim (PID)
+xlsx.verifiable-credential.template.header-element	Elemen (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Nilai
+xlsx.verifiable-credential.template.header-disclose	Ungkap
+xlsx.verifiable-credential.template.always	Selalu
+xlsx.verifiable-credential.template.vct	Jenis kredensial
+xlsx.verifiable-credential.template.iss	Penerbit
+xlsx.verifiable-credential.template.family-name	Nama keluarga
+xlsx.verifiable-credential.template.given-name	Nama depan
+xlsx.verifiable-credential.template.birth-date	Tanggal lahir
+xlsx.verifiable-credential.template.country	Kode negara
+xlsx.verifiable-credential.template.region	Wilayah
+xlsx.verifiable-credential.template.locality	Kota
+xlsx.verifiable-credential.template.postal-code	Kode pos
+xlsx.verifiable-credential.template.age-over-20	Usia 20 atau lebih
+xlsx.verifiable-credential.template.age-over-18	Usia 18 atau lebih
+xlsx.verifiable-credential.template.nationalities	Kewarganegaraan
+xlsx.verifiable-credential.template.issuing-country	Negara penerbit
+xlsx.verifiable-credential.template.issuing-authority	Instansi penerbit
+xlsx.verifiable-credential.template.document-number	Nomor SIM
+xlsx.verifiable-credential.template.issue-date	Tanggal terbit
+xlsx.verifiable-credential.template.expiry-date	Tanggal kedaluwarsa
+xlsx.verifiable-credential.template.driving-privileges	Golongan SIM
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokyo
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Komisi Keamanan Publik Tokyo
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Masukkan angka 0 atau lebih untuk margin.
+xlsx.cell.calculating	Menghitung…

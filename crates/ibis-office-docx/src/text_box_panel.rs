@@ -91,8 +91,6 @@ pub struct TextBoxState {
     pub(crate) anchor: ibis_doc_model::VerticalAnchor,
     /// What was shown when the panel opened or last applied: the changes are those from it.
     pub(crate) initial: TextBoxInfo,
-    /// A field is being typed in: its next change joins the step the last one made (one step of undo per edit, not per key).
-    pub(crate) typing: Option<EntityId>,
     pub(crate) _subscriptions: Vec<Subscription>,
 }
 
@@ -120,7 +118,7 @@ fn points(emu: i64) -> String {
 }
 
 fn emu(text: &str) -> Option<i64> {
-    text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && v.abs() < 10_000.0).map(|v| (v * 12_700.0).round() as i64)
+    crate::shell::chrome::half_width_number(text).parse::<f64>().ok().filter(|v| v.is_finite() && v.abs() < 10_000.0).map(|v| (v * 12_700.0).round() as i64)
 }
 
 /// The wrapping a floating shape's panel offers.
@@ -211,6 +209,31 @@ impl BoxDrag {
 
 /// Whether `shape` is how the layout draws the inline picture of `media` that is cut, outlined or recoloured (a shape of its
 /// own, with no id and no anchor).
+/// The laid-out frame of the SmartArt graphic shape `id` is a shape of (the first of its group in `shape_groups`), on the page of `items`.
+fn diagram_frame_of<'a>(doc: &ibis_doc_model::FlowDocument, items: &'a [super::flow_layout::Item], id: ibis_doc_model::ShapeId) -> Option<&'a super::flow_layout::Item> {
+    doc.shape_groups.iter().find_map(|g| match g.children.first() {
+        Some(ibis_doc_model::GroupMember::Shape(frame)) if g.children.iter().skip(1).any(|m| matches!(m, ibis_doc_model::GroupMember::Shape(s) if *s == id)) => {
+            items.iter().find(|i| matches!(i, super::flow_layout::Item::Shape { shape, .. } if shape.id == *frame && is_diagram(shape)))
+        }
+        _ => None,
+    })
+}
+
+/// Whether shape `id` is a shape of a SmartArt graphic laid out on the page of `items`.
+fn diagram_member(doc: &ibis_doc_model::FlowDocument, items: &[super::flow_layout::Item], id: ibis_doc_model::ShapeId) -> bool {
+    diagram_frame_of(doc, items, id).is_some()
+}
+
+/// A SmartArt graphic's frame (its shapes are attached to it).
+fn is_diagram(shape: &ibis_doc_model::Shape) -> bool {
+    matches!(shape.kind, ShapeKind::Placeholder(ibis_doc_model::Placeholder::Diagram))
+}
+
+/// The objects that stand in a line of text as one character and are selected whole: a picture, a chart, a SmartArt graphic (K0142 T16).
+fn is_inline_object(shape: &ibis_doc_model::Shape) -> bool {
+    matches!(shape.kind, ShapeKind::Picture(_) | ShapeKind::Chart(_)) || is_diagram(shape)
+}
+
 fn is_laid_out_inline_picture(shape: &ibis_doc_model::Shape, media: ibis_doc_model::MediaId) -> bool {
     shape.id == ibis_doc_model::ShapeId(0) && shape.floating.is_none() && matches!(&shape.kind, ShapeKind::Picture(p) if p.media == media)
 }
@@ -218,32 +241,38 @@ fn is_laid_out_inline_picture(shape: &ibis_doc_model::Shape, media: ibis_doc_mod
 /// The handles of a selected text box: the corners and the middles of the sides.
 const HANDLES: &[(i8, i8)] = &[(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)];
 
-/// A new text box's size: 6 cm × 3 cm.
-const NEW_SIZE: (i64, i64) = (2_160_000, 1_080_000);
+/// The size of a text box put by a click: Word's, 23.95 x 72 pt (measured in Word 365, 2026-12-01, `tasks/doc/test-design/K0142-office.md`; the box is empty, does not wrap and fits itself to its text, so what
+/// is typed widens it). The same for the document's text in Calibri, Arial and MS Mincho at 11, 24 and 36 pt (five measures): not made of the font as PowerPoint's and Excel's are, but a fixed size Word gives
+/// the box it draws by a click (72 pt is one inch).
+const NEW_SIZE: (i64, i64) = (304_165, 914_400);
 
-/// The shape styles: fill colour, line colour and line width (pt); an empty colour is none.
-pub(crate) const SHAPE_STYLES: [(&str, &str, &str); 8] = [
-    ("FFFFFF", "4472C4", "1"),
-    ("D9E2F3", "4472C4", "1"),
-    ("4472C4", "2F528F", "1"),
-    ("ED7D31", "AE5A21", "1"),
-    ("A5A5A5", "787878", "1"),
-    ("FFC000", "BC8C00", "1"),
-    ("70AD47", "507E32", "1"),
-    ("000000", "000000", "2.25"),
-];
+/// The swatches of 図形のスタイル (DOCX-IMAGE-024) as they are shown and applied: fill, line and the line's width (pt), made from the document's theme by
+/// `ibis_doc_model::shape_styles` (Office's shape styles, GitHub issue #389: they change with the colour scheme, and a shape given one follows it).
+pub(crate) fn shape_style_swatches(editor: &BaseEditor) -> Vec<(Option<ibis_doc_model::Color>, Option<ibis_doc_model::Color>, ibis_doc_model::Emu)> {
+    ibis_doc_model::shape_styles(&ibis_formats::document_theme_colors(&editor.presentation().theme_colors)).iter().map(|&(f, l, w)| (Some(f), Some(l), w)).collect()
+}
 
 #[ibis_office_macros::editor_ext(TextBoxPanel)]
 impl BaseEditor {
     /// The text box (a shape with text) at the caret, or just before it.
     pub fn text_box_at_caret(&self) -> Option<TextBoxInfo> {
         // K0141: while a shape is selected (white handles) it is the one the selection was made on (the primary of `shape_edit.selection`), whatever the caret is next to: what is drawn and what is acted on are the same shape.
+        // A picture named is no text box: the shape before it (`text_box_near`'s fallback for a caret after a shape) is not what was selected (K0180 T9).
         if let Some(named) = self.doc_state().filter(|s| s.box_edit.is_none()).and_then(|_| self.primary_selected_shape())
-            && let Some(info) = self.text_box_near(named)
+            && let Some(info) = self.text_box_near(named).filter(|info| info.at == named)
         {
             return Some(info);
         }
-        let (start, _) = self.ordered_selection()?;
+        // The box whose text is edited (light blue).
+        if let Some(at) = self.doc_state().and_then(|s| s.box_edit.as_ref().map(|b| b.at)) {
+            return self.text_box_near(at);
+        }
+        // K0141: a caret in the text names no shape: the one beside it has no handles, so no key, menu or panel acts on it (the menu's 文字の配置 changed the shape beside the caret after
+        // Esc, Esc). A range of the text that is one object is a selection of it.
+        let (start, end) = self.ordered_selection()?;
+        if start == end {
+            return None;
+        }
         self.text_box_near(start)
     }
 
@@ -369,22 +398,29 @@ impl BaseEditor {
             }
             None
         }
+        // K0142 T16: a shape of a SmartArt graphic is pressed as its graphic (its frame, the first of its group), as on the sheet and the slide; the inside is not edited here.
+        let diagram_of = |id: ibis_doc_model::ShapeId| diagram_frame_of(doc, &page.items, id);
         for item in page.items.iter().rev() {
             match item {
                 super::flow_layout::Item::Shape { shape, x: sx, y: sy, w, h } => {
-                    let selectable = matches!(shape.kind, ShapeKind::Auto(_) | ShapeKind::TextBox(_) | ShapeKind::Line(_) | ShapeKind::Picture(_));
+                    // K0142 T16: a chart and a SmartArt graphic are selected by a press as a picture is (white, the whole rectangle).
+                    let selectable = matches!(shape.kind, ShapeKind::Auto(_) | ShapeKind::TextBox(_) | ShapeKind::Line(_) | ShapeKind::Picture(_) | ShapeKind::Chart(_)) || is_diagram(shape);
                     // A line or ink stroke has little thickness: 4 points about it are on it.
                     let slack = if matches!(shape.kind, ShapeKind::Line(_)) || super::ink::is_docx_ink_shape(shape) { 4.0 } else { 0.0 };
                     if !selectable || x < *sx - slack || x > sx + w + slack || y < *sy - slack || y > sy + h + slack {
                         continue;
                     }
+                    let (shape, sx, sy, w, h) = match diagram_of(shape.id) {
+                        Some(super::flow_layout::Item::Shape { shape, x, y, w, h }) => (shape, x, y, w, h),
+                        _ => (shape, sx, sy, w, h),
+                    };
                     let mut check = |para_id: u32, offset: usize, run: &ibis_doc_model::FlowRun| {
                         if let FlowRunKind::Shape(own) = &run.kind
                             && own.id == shape.id
                         {
                             if let Some(anchor) = own.floating.as_ref() {
                                 return Some((FlowPos::new(para_id, offset), (anchor.offset_x, anchor.offset_y)));
-                            } else if own.floating.is_none() && matches!(own.kind, ShapeKind::Picture(_)) {
+                            } else if own.floating.is_none() && is_inline_object(own) {
                                 return Some((FlowPos::new(para_id, offset), (0, 0)));
                             }
                         }
@@ -444,7 +480,7 @@ impl BaseEditor {
                     FlowRunKind::Shape(shape) => {
                         if let Some(anchor) = shape.floating.as_ref() {
                             found = Some(Target::Shape(shape.id, (anchor.offset_x, anchor.offset_y)));
-                        } else if shape.floating.is_none() && matches!(shape.kind, ShapeKind::Picture(_)) {
+                        } else if shape.floating.is_none() && is_inline_object(shape) {
                             found = Some(Target::Shape(shape.id, (0, 0)));
                         }
                     }
@@ -486,6 +522,8 @@ impl BaseEditor {
                 return match &run.kind {
                     FlowRunKind::Picture { .. } | FlowRunKind::PictureControl { .. } => (true, true),
                     FlowRunKind::Shape(s) if matches!(s.kind, ShapeKind::Picture(_)) => (true, s.floating.is_none()),
+                    // An inline chart or SmartArt graphic is sized and moved as an inline picture is (in the text, `SetPictureSize`).
+                    FlowRunKind::Shape(s) if s.floating.is_none() && is_inline_object(s) => (false, true),
                     _ => (false, false),
                 };
             }
@@ -499,7 +537,10 @@ impl BaseEditor {
     pub fn selected_text_box_frame(&self) -> Option<(usize, (f32, f32, f32, f32), FlowPos, (i64, i64))> {
         // K0141: a selection (white handles) is on the shape it was made on, not on whatever the caret is next to now.
         let named = self.doc_state().filter(|s| s.box_edit.is_none()).and_then(|_| self.primary_selected_shape()).filter(|&p| self.floating_text_box_frame_of(p).is_some());
-        let at = named.or_else(|| self.caret_shape())?;
+        // K0141: the shape selected, else the one whose text is edited, else a range of the text that is one object; never the shape beside a caret (nothing is drawn on it).
+        let at = named
+            .or_else(|| self.doc_state().and_then(|s| s.box_edit.as_ref().map(|b| b.at)))
+            .or_else(|| self.ordered_selection().filter(|(a, b)| a != b).and_then(|_| self.caret_shape()))?;
         let (page, frame, anchor_offset) = self.floating_text_box_frame_of(at)?;
         Some((page, frame, at, anchor_offset))
     }
@@ -565,6 +606,8 @@ impl BaseEditor {
     pub(crate) fn apply_selected_shapes_fill(&mut self, fill: Option<Rgb>, window: &mut Window, cx: &mut Context<Self>) {
         let targets = self.selected_shape_positions();
         let mut commands = Vec::new();
+        // A square of the theme's rows keeps its reference: the fill follows the colour scheme (GitHub issue #389).
+        let fill = fill.map(|c| self.picked_color(c));
         for at in targets {
             if let Some(info) = self.text_box_near(at)
                 && !info.is_line
@@ -591,13 +634,14 @@ impl BaseEditor {
     pub(crate) fn apply_selected_shapes_line_color(&mut self, line_color: Option<Rgb>, window: &mut Window, cx: &mut Context<Self>) {
         let targets = self.selected_shape_positions();
         let mut commands = Vec::new();
+        let line_color = line_color.map(|c| self.picked_color(c));
         for at in targets {
             let Some(info) = self.text_box_near(at) else { continue };
             let line_w = info.stroke.as_ref().map_or(12_700, |s| s.width);
             if info.is_line {
                 let stroke = line_color.map(|c| {
-                    let mut s = info.stroke.clone().unwrap_or_else(|| ibis_doc_model::Stroke::solid(ibis_doc_model::Color::opaque(c), line_w));
-                    s.color = ibis_doc_model::Color::opaque(c);
+                    let mut s = info.stroke.clone().unwrap_or_else(|| ibis_doc_model::Stroke::solid(c, line_w));
+                    s.color = c;
                     s
                 });
                 commands.push(FlowCommand::SetShapeStroke { at: info.at, stroke });
@@ -655,7 +699,7 @@ impl BaseEditor {
         true
     }
 
-    pub(crate) fn shape_at(&self, at: FlowPos) -> Option<&ibis_doc_model::Shape> {
+    pub fn shape_at(&self, at: FlowPos) -> Option<&ibis_doc_model::Shape> {
         let p = self.paragraph_of(at.para)?;
         let mut off = 0;
         for run in &p.runs {
@@ -805,6 +849,9 @@ impl BaseEditor {
 
     /// The box as the drag now has it (points): moved, resized (to the grid, the guides: `gesture_preview`) or as it was.
     pub fn drag_frame_now(&self, drag: &BoxDrag) -> (f32, f32, f32, f32) {
+        if !drag.drag.group_leaves().is_empty() {
+            return self.doc_group_box_now(drag);
+        }
         if drag.is_move() && drag.is_inline_picture {
             return drag.frame;
         }
@@ -849,7 +896,21 @@ impl BaseEditor {
     /// A press on a floating text box or picture: on a handle of the selected one it begins resizing, else it selects the box
     /// (the caret goes before it) and starts moving it. Whether the press was on one.
     pub fn begin_shape_drag(&mut self, page: usize, x: f32, y: f32, cx: &mut Context<Self>) -> bool {
-        if let Some(origin) = self.rotation_handle_hit(page, x, y)
+        // A selected group is one box (K0142, `group_selection`): a press inside it carries the group; its shapes' own handles are not there.
+        let in_group = !self.selected_doc_groups().is_empty();
+        if let Some(g) = self.selected_doc_group_at(page, x, y)
+            && let Some(&(_, at)) = g.at.first()
+            && let Some((_, frame, offset)) = self.floating_text_box_frame_of(at)
+        {
+            // (A click on one of its shapes then selects that shape alone: the release does what `shape_click` answered, #366 D5.)
+            if let Some(state) = self.doc_state_mut() {
+                state.shape_drag = Some(BoxDrag::carry(at, page, frame, offset, false, (x, y)));
+            }
+            cx.notify();
+            return true;
+        }
+        if !in_group
+            && let Some(origin) = self.rotation_handle_hit(page, x, y)
             && let Some((_, frame, at, offset)) = self.rotation_frame()
         {
             if self.doc_state().is_some_and(|s| s.box_edit.is_none()) {
@@ -861,7 +922,8 @@ impl BaseEditor {
             cx.notify();
             return true;
         }
-        if let Some((hx, hy)) = self.text_box_handle_at(page, x, y)
+        if !in_group
+            && let Some((hx, hy)) = self.text_box_handle_at(page, x, y)
             && let Some((_, frame, at, offset)) = self.selected_text_box_frame()
         {
             let (is_picture, is_inline_picture) = self.is_picture_at(at);
@@ -875,7 +937,9 @@ impl BaseEditor {
         }
         let Some((at, offset, frame)) = self.floating_text_box_at(page, x, y) else { return false };
         let (_, is_inline_picture) = self.is_picture_at(at);
-        let keep_multi = Some(self.selected_flow_shapes()).filter(|v| v.contains(&at)).unwrap_or_default();
+        // A shape of a group: the whole group is selected (K0142, as on the sheet and the slide).
+        let mates = if self.selected_flow_shapes().contains(&at) { Vec::new() } else { self.shape_at(at).map(|s| self.group_mates(s.id)).unwrap_or_default() };
+        let keep_multi = if mates.is_empty() { Some(self.selected_flow_shapes()).filter(|v| v.contains(&at)).unwrap_or_default() } else { mates };
         self.set_caret(at, false, cx);
         self.select_shape(at, &keep_multi);
         if let Some(state) = self.doc_state_mut() {
@@ -883,6 +947,28 @@ impl BaseEditor {
         }
         cx.notify();
         true
+    }
+
+    /// A click on the floating shape at the page's point (`x`, `y`) of `page` (the window's point `at`), as it stands before the press
+    /// selects (`clicks`: 1 for a click, 2 for a double click's second press; `additive`: Shift, Ctrl or ⌘): the shape and the one
+    /// decision's answer (GitHub issue #366, `shape_click`).
+    pub(crate) fn doc_shape_click(&self, page: usize, x: f32, y: f32, at: Point<Pixels>, clicks: usize, additive: bool) -> Option<(FlowPos, crate::shell::shape_click::ClickAnswer)> {
+        use crate::shell::shape_click::{ClickKind, InGroup, ShapeClick, click_kind, decide_shape_click, letters_at};
+        let (pos, _, frame) = self.floating_text_box_at(page, x, y)?;
+        let shape = self.shape_at(pos)?;
+        let selected = self.selected_flow_shapes();
+        let mates = self.group_mates(shape.id);
+        let group = if mates.is_empty() { InGroup::No } else { crate::shell::shape_click::in_group(&mates, &selected, &pos) };
+        let k = self.page_origin_pane(page, self.doc_split_active()).map_or(1.0, |(_, k)| k);
+        let answer = decide_shape_click(ShapeClick {
+            kind: if is_inline_object(shape) { ClickKind::NoText } else { click_kind(shape, false) },
+            letters: letters_at(shape, self.resources.drawn_texts.get(shape.id).as_ref(), (f32::from(at.x), f32::from(at.y))),
+            on_border: crate::shell::selection_handles::on_border(frame, shape.rotation, (x, y), crate::shell::selection_handles::BORDER_SLOP_PX / k),
+            additive,
+            clicks,
+            group,
+        });
+        Some((pos, answer))
     }
 
     /// A double click on a floating text box (including near its handle/border): its text is edited in place.
@@ -898,6 +984,10 @@ impl BaseEditor {
         let Some((page, frame, _)) = self.floating_text_box_frame_of(at) else { return false };
         let Some(info) = self.text_box_near(at).filter(|i| i.has_text) else { return false };
         let Some(shape_id) = self.shape_at(at).map(|s| s.id) else { return false };
+        // A picture, a chart and a SmartArt graphic have no text of their own (K0142 T16: their click selects them).
+        if self.shape_at(at).is_some_and(is_inline_object) {
+            return false;
+        }
         self.commit_box_edit_keep_focus(window, cx);
         self.set_caret(at, false, cx);
         let len = info.text.chars().count();
@@ -1111,7 +1201,10 @@ impl BaseEditor {
             ibis_doc_model::RunChange::Size(s) | ibis_doc_model::RunChange::ComplexScriptSize(s) => format.font_size = Some(*s),
             ibis_doc_model::RunChange::Color(c) | ibis_doc_model::RunChange::ThemeColor { color: c, .. } => format.color = Some(*c),
             ibis_doc_model::RunChange::Highlight(c) => format.highlight = Some(*c),
-            ibis_doc_model::RunChange::Font(f) | ibis_doc_model::RunChange::AllFonts(f) | ibis_doc_model::RunChange::EastAsianFont(f) | ibis_doc_model::RunChange::ComplexScriptFont(f) => {
+            // The slots of the font box's change (GitHub issue #387): a Latin typeface for the Latin text only, an East Asian one for both.
+            ibis_doc_model::RunChange::Font(f) => format.latin_font = Some(f.clone()),
+            ibis_doc_model::RunChange::AllFonts(f) => format.script_fonts = Some((Some(f.clone()), Some(f.clone()))),
+            ibis_doc_model::RunChange::EastAsianFont(f) | ibis_doc_model::RunChange::ComplexScriptFont(f) => {
                 format.font = Some(Some(f.clone()));
             }
             ibis_doc_model::RunChange::Spacing(s) => {
@@ -1256,11 +1349,18 @@ impl BaseEditor {
         let entity = cx.entity();
 
         let blue = rgb(0x1a73e8);
-        let points=ibis_doc_model::ResizeHandle::ALL.map(|handle|{let (ax,ay)=handle.anchor();(handle,point(px(ax as f32*w*k/2.),px(ay as f32*h*k/2.)))});
+        // K0142 T17: a turned shape's handles, rotation handle and frame band are turned with it while its text is edited, as when it is selected (white).
+        let rotation = self.shape_at(edit_at).map_or(0, |s| s.rotation);
+        let (sin, cos) = (rotation as f32 / 60_000.0).to_radians().sin_cos();
+        let turned = move |x: f32, y: f32| {
+            let (dx, dy) = (x - w * k / 2., y - h * k / 2.);
+            point(px(w * k / 2. + dx * cos - dy * sin), px(h * k / 2. + dx * sin + dy * cos))
+        };
+        let points=ibis_doc_model::ResizeHandle::ALL.map(|handle|{let (ax,ay)=handle.anchor();(handle,turned(ax as f32*w*k/2.,ay as f32*h*k/2.))});
         // K0142: the rotation handle shows while the text is edited as it does when the shape is selected (the same condition, `shape_turns`).
         let turns = self.shape_turns(edit_at);
-        let rotate = turns.then(|| point(px(w * k / 2.), px(-(crate::shell::interaction::ROTATE_HANDLE_PX as f32))));
-        let handles:Vec<AnyElement>=crate::shell::selection_handles::shape_handles("docx-edit-handles".into(),points,rotate,crate::shell::selection_handles::Options{rotation:turns,angle:0},true).into_iter().map(|(handle,element)|{
+        let rotate = turns.then(|| turned(w * k / 2., -(crate::shell::interaction::ROTATE_HANDLE_PX as f32)));
+        let handles:Vec<AnyElement>=crate::shell::selection_handles::shape_handles("docx-edit-handles".into(),points,rotate,crate::shell::selection_handles::Options{rotation:turns,angle:rotation},true).into_iter().map(|(handle,element)|{
             // The rotation handle (no resize handle): a press on it is found by `rotation_handle_hit` on the page, as with the white state.
             let Some(handle)=handle else { return element.into_any_element() };
             let (ax,ay)=handle.anchor();let (hx,hy)=(ax as i8-1,ay as i8-1);
@@ -1273,7 +1373,7 @@ impl BaseEditor {
                             let Some((_, frame, offset)) = this.floating_text_box_frame_of(edit_at) else { return };
                             let (is_picture, is_inline_picture) = this.is_picture_at(edit_at);
                             if let Some(state) = this.doc_state_mut() {
-                                state.shape_drag = Some(BoxDrag::resize(edit_at, index, frame, offset, is_inline_picture, (hx, hy), is_picture, 0, (px_pt, py_pt)));
+                                state.shape_drag = Some(BoxDrag::resize(edit_at, index, frame, offset, is_inline_picture, (hx, hy), is_picture, rotation, (px_pt, py_pt)));
                             }
                             cx.notify();
                         }),
@@ -1390,7 +1490,7 @@ impl BaseEditor {
                         cx.notify();
                     }),
                 )
-                .child(crate::shell::selection_handles::border_region("docx-edit-frame",Bounds::new(point(px(0.),px(0.)),size(px(w*k),px(h*k))),0,cx.listener(move|this,event:&MouseDownEvent,_window,cx|{
+                .child(crate::shell::selection_handles::border_region("docx-edit-frame",Bounds::new(point(px(0.),px(0.)),size(px(w*k),px(h*k))),rotation,crate::shell::selection_handles::Outline::Rect,cx.listener(move|this,event:&MouseDownEvent,_window,cx|{
                     // Dragging the border moves the box while its text stays in edit (a plain click on it ends the edit: the mouse-up).
                     cx.stop_propagation();
                     let is_top=this.doc_split_active();
@@ -1423,6 +1523,9 @@ impl BaseEditor {
         if drag.still() {
             cx.notify();
             return;
+        }
+        if !drag.drag.group_leaves().is_empty() {
+            return self.end_doc_group_drag(&drag, cx);
         }
         if let Some(rotation) = drag.drag.rotation_now(false) {
             let keep = self.text_selection();
@@ -1494,6 +1597,10 @@ impl BaseEditor {
     /// it is the press on the page (it selects the shape and begins moving it).
     fn shape_hover_bands(&self, index: usize, k: f32, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let Some(doc) = self.flow() else { return Vec::new() };
+        // The insert mode's cross wins over the frames (K0142 T15): no move cursor, and a press there places the shape.
+        if self.armed_kind().is_some() || self.doc_state().is_some_and(|s| s.draw_table_mode) {
+            return Vec::new();
+        }
         let mut skip: Vec<FlowPos> = self.all_selected_shapes().into_iter().map(|(_, _, at, _)| at).collect();
         if let Some(e) = self.doc_state().and_then(|s| s.box_edit.as_ref()) {
             skip.push(e.at);
@@ -1503,13 +1610,15 @@ impl BaseEditor {
         let mut out = Vec::new();
         for item in &page.items {
             let super::flow_layout::Item::Shape { shape, x, y, w, h } = item else { continue };
-            if shape.floating.is_none() || skip.iter().any(|at| self.shape_at(*at).is_some_and(|sh| sh.id == shape.id)) {
+            // A shape of a SmartArt graphic has no band of its own: the graphic's frame is pressed (K0142 T16, as `floating_text_box_at`).
+            if shape.floating.is_none() || skip.iter().any(|at| self.shape_at(*at).is_some_and(|sh| sh.id == shape.id)) || diagram_member(doc, &page.items, shape.id) {
                 continue;
             }
             out.push(crate::shell::selection_handles::border_region(
                 format!("docx-hover-frame-{}", shape.id.0),
                 Bounds::new(point(px(*x * k), px(*y * k)), size(px(*w * k), px(*h * k))),
                 shape.rotation,
+                crate::shell::selection_handles::Outline::of(shape),
                 cx.listener(move |e, event: &MouseDownEvent, w, cx| {
                     let mut event = event.clone();
                     event.click_count = 1;
@@ -1572,11 +1681,43 @@ impl BaseEditor {
         if !self.shape_is_selected() {
             return out;
         }
+        // A group whose shapes are all selected: one box (K0142, `group_selection`), its shapes without frames or handles of their own.
+        let groups = self.selected_doc_groups();
+        for g in groups.iter().filter(|g| g.page == index) {
+            let (x, y, w, h) = g.points();
+            let Some(&(first, _)) = g.at.first() else { continue };
+            let bounds = Bounds::new(point(px(x * k), px(y * k)), size(px(w * k), px(h * k)));
+            out.push(crate::shell::selection_handles::outline(bounds, crate::shell::selection_handles::frame_blue(), false).into_any_element());
+            out.push(crate::shell::selection_handles::selected_region(format!("docx-group-frame-{}", first.0), bounds, 0, crate::shell::selection_handles::Outline::Rect, true, cx.listener(move |e, event: &MouseDownEvent, w, cx| { let mut event = event.clone(); event.click_count = 1; e.on_page_down(index, &event, w, e.doc_split_active(), cx); }), None::<fn(&MouseDownEvent, &mut Window, &mut App)>).into_any_element());
+            let f = g.group.frame;
+            let to_px = |p: crate::shell::interaction::P| point(px(p.x as f32 / 12_700.0 * k), px(p.y as f32 / 12_700.0 * k));
+            let points = ibis_doc_model::ResizeHandle::ALL.map(|handle| (handle, to_px(crate::shell::interaction::handle_point(f, 0, handle))));
+            let leaves: Vec<ibis_doc_model::Shape> = g.at.iter().filter_map(|(_, at)| self.shape_at(*at).cloned()).collect();
+            let turns = crate::shell::shape_items::group_can_turn(leaves.iter().map(|s| &s.kind).collect::<Vec<_>>());
+            let rotate = turns.then(|| to_px(crate::shell::interaction::rotation_handle_point(f, 0, crate::shell::interaction::ROTATE_HANDLE_PX as f64 / k as f64 * 12_700.0)));
+            let all = crate::shell::selection_handles::shape_handles(format!("docx-group-handles-{}", first.0).into(), points, rotate, crate::shell::selection_handles::Options { rotation: turns, angle: 0 }, false);
+            let last = all.len().saturating_sub(1);
+            out.extend(all.into_iter().enumerate().map(|(position, (handle, element))| {
+                let handle = match handle { Some(h) => Some(Some(h)), None if position == last && turns => Some(None), None => None };
+                match handle {
+                    Some(handle) => element.on_mouse_down(MouseButton::Left, cx.listener(move |this, event: &MouseDownEvent, _w, cx| {
+                        cx.stop_propagation();
+                        let is_top = this.doc_split_active();
+                        if let Some(p) = this.page_point_pane(index, event.position, is_top) {
+                            this.begin_doc_group_drag(index, first, handle, p, cx);
+                        }
+                    })).into_any_element(),
+                    None => element.into_any_element(),
+                }
+            }));
+        }
+        let grouped: Vec<ibis_doc_model::FlowPos> = groups.iter().flat_map(|g| g.at.iter().map(|(_, at)| *at)).collect();
         for (page, (x, y, w, h), at, _) in self.all_selected_shapes() {
-            if page != index {
+            if page != index || grouped.contains(&at) {
                 continue;
             }
             let rotation = self.shape_at(at).map_or(0, |s| s.rotation);
+            let outline = self.shape_at(at).map_or(crate::shell::selection_handles::Outline::Rect, crate::shell::selection_handles::Outline::of);
             let emu = |v: f32| (v * 12_700.0) as i64;
             let frame = ibis_doc_model::EmuRect::new(emu(x), emu(y), emu(w), emu(h));
             let to_px = |p: crate::shell::interaction::P| point(px(p.x as f32 / 12_700.0 * k), px(p.y as f32 / 12_700.0 * k));
@@ -1585,7 +1726,8 @@ impl BaseEditor {
             } else {
                 crate::shell::selection_handles::outline_polygon(crate::shell::interaction::corners(frame, rotation).map(to_px), crate::shell::selection_handles::frame_blue(), false).into_any_element()
             });
-            out.push(crate::shell::selection_handles::border_region(format!("docx-frame-{x}-{y}"),Bounds::new(point(px(x*k),px(y*k)),size(px(w*k),px(h*k))),rotation,cx.listener(move|e,event:&MouseDownEvent,w,cx|{if let Some(edit)=e.doc_state_mut().and_then(|s|s.box_edit.as_mut()){edit.edit.is_new=false;}let mut event=event.clone();event.click_count=1;e.on_page_down(index,&event,w,e.doc_split_active(),cx);})).into_any_element());
+            let edits_at = self.shape_at(at).map(|shape| crate::shell::shape_click::body_edits_predicate(shape, false, self.resources.drawn_texts.clone()));
+            out.push(crate::shell::selection_handles::selected_shape_region(format!("docx-frame-{x}-{y}"),Bounds::new(point(px(x*k),px(y*k)),size(px(w*k),px(h*k))),rotation,outline,true,edits_at,cx.listener(move|e,event:&MouseDownEvent,w,cx|{if let Some(edit)=e.doc_state_mut().and_then(|s|s.box_edit.as_mut()){edit.edit.is_new=false;}let mut event=event.clone();event.click_count=1;e.on_page_down(index,&event,w,e.doc_split_active(),cx);}),None::<fn(&MouseDownEvent,&mut Window,&mut App)>).into_any_element());
             let points=ibis_doc_model::ResizeHandle::ALL.map(|handle|(handle,to_px(crate::shell::interaction::handle_point(frame,rotation,handle))));
             let turns = self.shape_turns(at);
             let rotate = turns.then(|| to_px(crate::shell::interaction::rotation_handle_point(frame, rotation, crate::shell::interaction::ROTATE_HANDLE_PX as f64 / k as f64 * 12_700.0)));
@@ -1606,6 +1748,8 @@ impl BaseEditor {
         let mut commands = vec![FlowCommand::InsertTextBox { at: caret, size, text: String::new() }];
         if let Some((size, x, y)) = placed {
             commands.push(FlowCommand::SetShapePagePosition { at: caret, size, x, y });
+        } else {
+            commands.push(FlowCommand::SetShapeTextFit { at: caret });
         }
         if crate::document_values::INSERT_TEXT_BOX.run(self, commands, cx) {
             let Some(window) = window else { self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx); return };
@@ -1618,15 +1762,17 @@ impl BaseEditor {
         }
     }
 
-    /// 挿入 > 図形: a floating shape of preset `preset` at the caret (Word's blue with a darker line), selected.
-    /// The command that inserts a preset shape (`size` in EMU) at `caret`.
-    pub(crate) fn shape_command(preset: &str, caret: FlowPos, size: ibis_doc_model::EmuSize) -> Option<FlowCommand> {
+    /// 挿入 > 図形: a floating shape of preset `preset` at the caret, selected.
+    /// The command that inserts a preset shape (`size` in EMU) at `caret`, in Word's colours of the document's theme `colors` (accent 1 and its darker line, which follow the theme: GitHub issue #389).
+    pub(crate) fn shape_command(preset: &str, caret: FlowPos, size: ibis_doc_model::EmuSize, colors: &[Rgb; 10]) -> Option<FlowCommand> {
         let geometry = ibis_formats::preset_geometry(preset)?;
-        Some(FlowCommand::InsertShape { at: caret, size, geometry, fill: Some(Rgb(0x4472C4)), line: Some((Rgb(0x2F528F), 12_700)) })
+        let (fill, line) = ibis_doc_model::new_shape_colors(colors);
+        Some(FlowCommand::InsertShape { at: caret, size, geometry, fill: Some(fill), line: Some((line, 12_700)) })
     }
     pub fn doc_insert_shape(&mut self, preset: &str, cx: &mut Context<Self>) {
         let Some((_, caret)) = self.text_selection() else { return };
-        let Some(command) = Self::shape_command(preset, caret, ibis_doc_model::EmuSize::new(crate::shell::shape_items::CLICK_SHAPE_SIZE, crate::shell::shape_items::CLICK_SHAPE_SIZE)) else { return };
+        let colors = ibis_formats::document_theme_colors(&self.presentation().theme_colors);
+        let Some(command) = Self::shape_command(preset, caret, ibis_doc_model::EmuSize::new(crate::shell::shape_items::CLICK_SHAPE_SIZE, crate::shell::shape_items::CLICK_SHAPE_SIZE), &colors) else { return };
         if crate::document_values::INSERT_SHAPE.run(self, vec![command], cx) {
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
             if let Some(state) = self.doc_state_mut() {
@@ -1648,7 +1794,8 @@ impl BaseEditor {
     pub(crate) fn doc_insert_connector(&mut self, preset: Option<&str>, arrow: bool, cx: &mut Context<Self>) {
         let Some((_, caret)) = self.text_selection() else { return };
         let geometry = preset.and_then(ibis_formats::preset_geometry);
-        let size = if geometry.is_some() { ibis_doc_model::EmuSize::new(2_160_000, 1_080_000) } else { ibis_doc_model::EmuSize::new(2_160_000, 0) };
+        // 72 x 72 pt, a line as a connector (measured in Word, Excel and PowerPoint 365, 2026-12-01).
+        let size = ibis_doc_model::EmuSize::new(crate::shell::shape_items::CLICK_SHAPE_SIZE, crate::shell::shape_items::CLICK_SHAPE_SIZE);
         let command = Self::connector_command(geometry, arrow, caret, size, false, false, Default::default());
         if crate::document_values::INSERT_CONNECTOR.run(self, vec![command], cx) {
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
@@ -1679,6 +1826,7 @@ impl BaseEditor {
 
     /// The panel open (`focus` puts the caret in its text), already for `info`'s text box.
     pub(crate) fn open_text_box_for(&mut self, info: TextBoxInfo, focus: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.end_typed();
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let text = cx.new(|cx| TextareaState::new(window, cx));
         text.update(cx, |a, cx| {
@@ -1750,7 +1898,6 @@ impl BaseEditor {
                 reflection: info.reflection,
                 anchor: info.anchor,
                 initial: info,
-                typing: None,
                 _subscriptions: subscriptions,
             });
         }
@@ -1758,53 +1905,128 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// The open panel follows the box: after a drag its size and place are the box's now; with
-    /// another box selected (a click on it), it is that box's (GitHub issue #14).
+    /// The open panel follows the box: after a drag, a theme change or an undo its fields are the box's now; with
+    /// another box selected (a click on it), it is that box's (GitHub issue #14, #389).
     pub(crate) fn sync_text_box_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.doc_state().and_then(|s| s.text_box.as_ref()) else { return };
-        let (shown_at, shown_geometry, shown_text, fields, text_input) = (
-            state.initial.at,
-            state.initial.geometry.clone(),
-            state.initial.text.clone(),
+        let (shown, fields, text_input, scalars) = (
+            state.initial.clone(),
             state.geometry.clone(),
             state.text.clone(),
+            [
+                state.fill.clone(),
+                state.line.clone(),
+                state.color.clone(),
+                state.line_width.clone(),
+                state.font_size.clone(),
+                state.fill_transparency.clone(),
+                state.line_transparency.clone(),
+            ],
         );
         let Some(info) = self.text_box_at_caret() else { return };
-        if info.at != shown_at {
+        if info.at != shown.at {
             self.open_text_box_for(info, false, window, cx);
-        } else {
-            let effects_changed=self.doc_state().and_then(|s|s.text_box.as_ref()).is_some_and(|s|s.initial.effects!=info.effects);
-            if effects_changed {
-                let(editor,subs)=super::text_box_effects::new_editor(&info.effects,window,cx);
-                if let Some(s)=self.doc_state_mut().and_then(|s|s.text_box.as_mut()){
-                    let tab=s.effects.tab;let open=s.effects.open;s.effects=editor;s.effects.tab=tab;s.effects.open=open;s._subscriptions.extend(subs);
-                    s.text_enabled=[info.effects.text_outline.is_some(),info.effects.text_shadow.is_some(),info.effects.text_glow.is_some()];s.gradient=info.gradient;s.shadow=info.shadow;s.glow=info.glow;s.soft_edge=info.soft_edge;s.reflection=info.reflection;
+            cx.notify();
+            return;
+        }
+        let effects_changed = shown.effects != info.effects;
+        let scalar_pairs = [
+            (&scalars[0], &info.fill, &shown.fill),
+            (&scalars[1], &info.line, &shown.line),
+            (&scalars[2], &info.color, &shown.color),
+            (&scalars[3], &info.line_width, &shown.line_width),
+            (&scalars[4], &info.font_size, &shown.font_size),
+            (&scalars[5], &info.fill_transparency, &shown.fill_transparency),
+            (&scalars[6], &info.line_transparency, &shown.line_transparency),
+        ];
+        let scalars_changed = scalar_pairs.iter().any(|(_, new, old)| new != old);
+        let flags_changed = (info.bold, info.italic, info.dash, info.gradient, info.shadow, info.glow, info.soft_edge, info.reflection, info.anchor)
+            != (shown.bold, shown.italic, shown.dash, shown.gradient, shown.shadow, shown.glow, shown.soft_edge, shown.reflection, shown.anchor);
+        if !effects_changed && !scalars_changed && !flags_changed && info.geometry == shown.geometry && info.text == shown.text {
+            return;
+        }
+        if effects_changed {
+            // Update the existing EffectEditor inputs in place so focus and subscriptions stay intact across renders (K0180 N6).
+            if let Some(s) = self.doc_state().and_then(|s| s.text_box.as_ref()) {
+                s.effects.show(&info.effects, super::text_box_effects::hooks(), window, cx);
+            }
+            if let Some(s) = self.doc_state_mut().and_then(|s| s.text_box.as_mut()) {
+                s.text_enabled = [info.effects.text_outline.is_some(), info.effects.text_shadow.is_some(), info.effects.text_glow.is_some()];
+            }
+        }
+        if let Some(state) = self.doc_state_mut().and_then(|s| s.text_box.as_mut()) {
+            state.bold = info.bold;
+            state.italic = info.italic;
+            state.dash_ui.dash = info.dash;
+            state.gradient = info.gradient;
+            state.shadow = info.shadow;
+            state.glow = info.glow;
+            state.soft_edge = info.soft_edge;
+            state.reflection = info.reflection;
+            state.anchor = info.anchor;
+            state.initial = info.clone();
+        }
+        if info.geometry != shown.geometry {
+            for (field, (new, old)) in fields.iter().zip(info.geometry.iter().zip(shown.geometry.iter())) {
+                if new != old {
+                    crate::shell::chrome::sync_numeric_input(field, new.clone(), window, cx);
                 }
             }
-            if let Some(state) = self.doc_state_mut().and_then(|s| s.text_box.as_mut()) {
-                state.initial = info.clone();
-            }
-            if info.geometry != shown_geometry {
-                for (field, value) in fields.iter().zip(info.geometry.iter()) {
-                    field.update(cx, |i, cx| i.set_value(value.clone(), window, cx));
-                }
-            }
-            if info.text != shown_text {
-                text_input.update(cx, |i, cx| i.set_value(info.text, window, cx));
+        }
+        if info.text != shown.text {
+            text_input.update(cx, |i, cx| i.set_value(info.text.clone(), window, cx));
+        }
+        for (field, new, old) in scalar_pairs {
+            if new != old {
+                crate::shell::chrome::sync_numeric_input(field, new.clone(), window, cx);
             }
         }
         cx.notify();
     }
 
-    /// A change in one of the panel's fields applies at once; leaving the field ends the step.
+    /// Selects effect tab `tab` and expands effect section `section` in the text-box pane (for scenarios).
+    pub fn open_text_box_effect_tab(&mut self, tab: usize, section: usize) {
+        if let Some(s) = self.doc_state_mut().and_then(|s| s.text_box.as_mut()) {
+            s.effects.tab = tab;
+            if section < s.effects.open.len() {
+                s.effects.open[section] = true;
+            }
+        }
+    }
+
+    /// An input of the text-box / shape pane by name, for scenarios.
+    pub fn text_box_pane_input(&self, name: &str) -> Option<Entity<InputState>> {
+        let state = self.doc_state()?.text_box.as_ref()?;
+        if let Some(key) = name.strip_prefix("effect:") {
+            return state.effects.fields.get(key).cloned();
+        }
+        Some(match name {
+            "width" => state.geometry[0].clone(),
+            "height" => state.geometry[1].clone(),
+            "left" => state.geometry[2].clone(),
+            "top" => state.geometry[3].clone(),
+            "rotation" => state.geometry[4].clone(),
+            "line-width" => state.line_width.clone(),
+            "font-size" => state.font_size.clone(),
+            "fill-transparency" => state.fill_transparency.clone(),
+            "line-transparency" => state.line_transparency.clone(),
+            _ => return None,
+        })
+    }
+
+    /// A change in one of the panel's fields applies through the shared `typed_step` undo mechanism; leaving the field or pressing Enter ends the step (K0180 U6).
     fn text_box_field_event(&mut self, field: EntityId, event: &InputEvent, cx: &mut Context<Self>) {
         match event {
-            InputEvent::Change => self.apply_text_box_typing(field, cx),
-            InputEvent::Blur | InputEvent::PressEnter { .. } => {
-                if let Some(state) = self.doc_state_mut().and_then(|s| s.text_box.as_mut()) {
-                    state.typing = None;
-                }
+            InputEvent::Change => {
+                let at = self.doc_state().and_then(|s| s.text_box.as_ref()).map(|s| s.initial.at);
+                self.typed_step(&format!("docx-text-box|{at:?}|{field:?}"), |e| e.apply_text_box_step(cx));
             }
+            InputEvent::PressEnter { .. } => {
+                let at = self.doc_state().and_then(|s| s.text_box.as_ref()).map(|s| s.initial.at);
+                self.typed_step(&format!("docx-text-box|{at:?}|{field:?}"), |e| e.apply_text_box_step(cx));
+                self.end_typed();
+            }
+            InputEvent::Blur => self.end_typed(),
             _ => {}
         }
     }
@@ -1812,19 +2034,17 @@ impl BaseEditor {
     /// The panel's changes made to its text box, as one step: the text, the size and place, the
     /// text's size, colour, bold and italic.
     pub fn apply_text_box(&mut self, cx: &mut Context<Self>) {
-        if let Some(state) = self.doc_state_mut().and_then(|s| s.text_box.as_mut()) {
-            state.typing = None;
-        }
-        self.apply_text_box_step(false, None, cx);
+        self.apply_text_box_step(cx);
     }
 
-    /// A field's change: a new step the first time, then joined to it while the field is typed in.
-    fn apply_text_box_typing(&mut self, field: EntityId, cx: &mut Context<Self>) {
-        let joins = self.doc_state().and_then(|s| s.text_box.as_ref()).is_some_and(|s| s.typing == Some(field));
-        self.apply_text_box_step(joins, Some(field), cx);
-    }
-
-    fn apply_text_box_step(&mut self, amend: bool, from_field: Option<EntityId>, cx: &mut Context<Self>) {
+    fn apply_text_box_step(&mut self, cx: &mut Context<Self>) {
+        // A square of the theme's rows just picked in a colour field: the colour keeps its reference (GitHub issue #389). It serves one pick.
+        let theme_pick = self.theme_pick.take();
+        let themed = |c: Rgb| {
+            let mut color = ibis_doc_model::Color::opaque(c);
+            color.theme = theme_pick.filter(|t| t.resolved_rgb == c);
+            color
+        };
         let Some(state) = self.doc_state().and_then(|s| s.text_box.as_ref()) else { return };
         let value = |e: &Entity<InputState>| e.read(cx).value().trim().to_string();
         let text = state.text.read(cx).value().to_string();
@@ -1852,7 +2072,7 @@ impl BaseEditor {
         if geometry[4] != initial.geometry[4] && let Typed::Value(raw) = rotation_field.resolve(&geometry[4]) {
             commands.push(FlowCommand::SetShapeRotation { at, rotation: raw.rem_euclid(21_600_000.0) as i32 });
         }
-        let new_size = (font_size != initial.font_size).then(|| font_size.parse::<f32>().ok().filter(|v| (1.0..=1638.0).contains(v)).map(|v| (v * 2.0).round() as u32 * 50)).flatten();
+        let new_size = (font_size != initial.font_size).then(|| crate::shell::chrome::half_width_number(&font_size).parse::<f32>().ok().filter(|v| (1.0..=1638.0).contains(v)).map(|v| (v * 2.0).round() as u32 * 50)).flatten();
         let new_color = (color != initial.color).then(|| u32::from_str_radix(color.trim_start_matches('#'), 16).ok().filter(|_| color.trim_start_matches('#').len() == 6).map(Rgb)).flatten();
         let (new_bold, new_italic) = ((bold != initial.bold).then_some(bold), (italic != initial.italic).then_some(italic));
         // The fill and the line (an empty colour: none).
@@ -1861,13 +2081,13 @@ impl BaseEditor {
         // The transparency of the fill and of the outline (GitHub issue #365): the alpha each has after this step. A colour chosen keeps the transparency the shape has.
         let (fill_t, line_t) = (value(&state.fill_transparency), value(&state.line_transparency));
         let (fill_t_changed, line_t_changed) = (fill_t != initial.fill_transparency, line_t != initial.line_transparency);
-        let initial_fill_alpha = match &initial.effects.fill { ibis_doc_model::Fill::Solid(c) => c.alpha, _ => 255 };
-        let initial_line_alpha = initial.stroke.as_ref().map_or(255, |s| s.color.alpha);
-        let alpha_of = |changed: bool, text: &str, initial: u8| if changed { ibis_doc_model::transparency::percent_of_text(text).and_then(ibis_doc_model::transparency::alpha_of_percent).unwrap_or(initial) } else { initial };
+        let initial_fill_alpha = match &initial.effects.fill { ibis_doc_model::Fill::Solid(c) => c.alpha, _ => ibis_doc_model::Alpha::OPAQUE };
+        let initial_line_alpha = initial.stroke.as_ref().map_or(ibis_doc_model::Alpha::OPAQUE, |s| s.color.alpha);
+        let alpha_of = |changed: bool, text: &str, initial: ibis_doc_model::Alpha| if changed { ibis_doc_model::transparency::percent_of_text(text).and_then(ibis_doc_model::transparency::alpha_of_percent).unwrap_or(initial) } else { initial };
         let (fill_alpha, line_alpha) = (alpha_of(fill_t_changed, &fill_t, initial_fill_alpha), alpha_of(line_t_changed, &line_t, initial_line_alpha));
-        let new_fill = (!state.gradient && fill_now != initial.fill).then(|| if fill_now.is_empty() { Some(None) } else { hex(&fill_now).map(Some) }).flatten();
+        let new_fill = (!state.gradient && fill_now != initial.fill).then(|| if fill_now.is_empty() { Some(None) } else { hex(&fill_now).map(|c| Some(themed(c))) }).flatten();
         let width = emu(&width_now).filter(|w| *w > 0).unwrap_or(12_700);
-        let new_line = (line_now != initial.line || width_now != initial.line_width).then(|| if line_now.is_empty() { Some(None) } else { hex(&line_now).map(|c| Some((c, width))) }).flatten();
+        let new_line = (line_now != initial.line || width_now != initial.line_width).then(|| if line_now.is_empty() { Some(None) } else { hex(&line_now).map(|c| Some((themed(c), width))) }).flatten();
         let (head_now, tail_now) = (state.head, state.tail);
         let ends_before = (initial.stroke.as_ref().is_some_and(|s| s.head != ibis_doc_model::LineEnd::None), initial.stroke.as_ref().is_some_and(|s| s.tail != ibis_doc_model::LineEnd::None));
         if initial.is_line {
@@ -1889,7 +2109,7 @@ impl BaseEditor {
             commands.push(FlowCommand::SetShapeStyle { at, fill: new_fill, line: new_line });
         }
         // The dash pattern of the outline, a gradient fill, a shadow (after the fill and the line, which start them again).
-        let line_alpha_to_write = !initial.is_line && (line_t_changed || (new_line.is_some() && initial_line_alpha < 255));
+        let line_alpha_to_write = !initial.is_line && (line_t_changed || (new_line.is_some() && !initial_line_alpha.is_opaque()));
         if (state.dash_ui.dash != initial.dash || line_alpha_to_write) && let Some(base) = initial.stroke.clone().or_else(|| hex(&line_now).map(|c| ibis_doc_model::Stroke::solid(ibis_doc_model::Color::opaque(c), width))) {
             let mut stroke = base;
             if let Some(c) = hex(&line_now) {
@@ -1899,9 +2119,9 @@ impl BaseEditor {
             commands.push(FlowCommand::SetShapeStroke { at, stroke: Some(stroke.with_dash(state.dash_ui.dash)) });
         }
         // The fill with its transparency: the fill the shape has (or the colour just chosen), after the colour (which starts it opaque again).
-        if !initial.is_line && (fill_t_changed || (new_fill.is_some() && initial_fill_alpha < 255)) {
+        if !initial.is_line && (fill_t_changed || (new_fill.is_some() && !initial_fill_alpha.is_opaque())) {
             let base = match &new_fill {
-                Some(Some(rgb)) => ibis_doc_model::Fill::Solid(ibis_doc_model::Color::opaque(*rgb)),
+                Some(Some(color)) => ibis_doc_model::Fill::Solid(*color),
                 Some(None) => ibis_doc_model::Fill::None,
                 None => initial.effects.fill.clone(),
             };
@@ -1938,15 +2158,7 @@ impl BaseEditor {
             return;
         }
         let keep = self.text_selection();
-        let done = if amend {
-            let result = self.document.amend_last(commands.into_iter().map(ibis_doc_model::Command::Flow).collect());
-            if result.is_ok() {
-                self.sync_peers(cx);
-            }
-            result.is_ok()
-        } else {
-            crate::document_values::APPLY_SHAPE_FORMAT.run(self, commands, cx)
-        };
+        let done = crate::document_values::APPLY_SHAPE_FORMAT.run(self, commands, cx);
         if done {
             if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
                 state.anchor = Some(a);
@@ -1956,7 +2168,6 @@ impl BaseEditor {
                 let updated_frame = self.floating_text_box_frame_of(info.at);
                 if let Some(state) = self.doc_state_mut().and_then(|s| s.text_box.as_mut()) {
                     state.initial = info.clone();
-                    state.typing = from_field;
                 }
                 if let Some(edit) = self.doc_state_mut().and_then(|s| s.box_edit.as_mut())
                     && edit.at == info.at
@@ -2026,13 +2237,12 @@ impl BaseEditor {
     /// 図形のスタイル (DOCX-IMAGE-024): a choice of fill, line colour and line width; given to the panel's fields and applied in
     /// one step.
     pub(crate) fn apply_shape_style(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(&(fill, line, width)) = SHAPE_STYLES.get(index) else { return };
-        let Some(state) = self.doc_state().and_then(|s| s.text_box.as_ref()) else { return };
-        let (fill_input, line_input, width_input) = (state.fill.clone(), state.line.clone(), state.line_width.clone());
-        fill_input.update(cx, |i, cx| i.set_value(fill, window, cx));
-        line_input.update(cx, |i, cx| i.set_value(line, window, cx));
-        width_input.update(cx, |i, cx| i.set_value(width, window, cx));
-        self.apply_text_box(cx);
+        let Some((fill, line, width)) = shape_style_swatches(self).get(index).copied() else { return };
+        let Some(info) = self.text_box_at_caret() else { return };
+        let command = FlowCommand::SetShapeStyle { at: info.at, fill: Some(fill), line: Some(line.map(|c| (c, width))) };
+        if crate::document_values::APPLY_SHAPE_FORMAT.run(self, vec![command], cx) {
+            self.sync_text_box_panel(window, cx);
+        }
     }
 
     /// A right press at page point (`x`, `y`) of page `index`: when it is on a shape, a picture or a text box (the box's body, the hand
@@ -2068,6 +2278,19 @@ impl BaseEditor {
     /// 図形の書式設定… of the context menu: the 図形の書式 pane for the shape or text box at the caret (its text box panel), or for the
     /// selected picture the picture's pane.
     pub fn open_doc_shape_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // K0180 T9: a picture selected with shapes opens the picture's pane (its 画像 tab, and 図形 for them all), whichever was selected first.
+        let selected = self.selected_flow_shapes();
+        if selected.len() > 1
+            && let Some(picture) = selected.iter().copied().find(|&at| self.picture_look_of(at).is_some())
+        {
+            let mut order = vec![picture];
+            order.extend(selected.into_iter().filter(|&at| at != picture));
+            self.set_caret(picture, false, cx);
+            self.set_caret(FlowPos::new(picture.para, picture.offset + 1), true, cx);
+            self.select_flow_shapes(&order);
+            self.open_picture_edit(window, cx);
+            return;
+        }
         if self.text_box_at_caret().is_some() {
             self.open_text_box(window, cx);
         } else if self.picture_at_caret().is_some() {
@@ -2085,6 +2308,7 @@ impl BaseEditor {
             width: state.geometry[0].clone(),
             height: state.geometry[1].clone(),
             rotation: Some(state.geometry[4].clone()),
+            rotation_enabled: true, // a text box or a shape of a document: both turn
             left: floating.then(|| state.geometry[2].clone()),
             top: floating.then(|| state.geometry[3].clone()),
             fill: (!is_line).then(|| state.fill.clone()),
@@ -2101,8 +2325,8 @@ impl BaseEditor {
         let enabled = super::text_box_effects::enabled_flags(state);
         let mut lead: Vec<AnyElement> = Vec::new();
         if !is_line {
-            lead.push(v_flex().gap_1().child(div().text_sm().child(crate::shell::i18n::text("docx.text-box-panel.shape-styles"))).child(h_flex().gap_1().flex_wrap().children(SHAPE_STYLES.iter().enumerate().map(|(i, &(f, l, _))| {
-                let hex = |c: &str| u32::from_str_radix(c, 16).unwrap_or(0);
+            lead.push(v_flex().gap_1().child(div().text_sm().child(crate::shell::i18n::text("docx.text-box-panel.shape-styles"))).child(h_flex().gap_1().flex_wrap().children(shape_style_swatches(self).into_iter().enumerate().map(|(i, (f, l, _))| {
+                let hex = |c: Option<ibis_doc_model::Color>| c.map_or(0xffffff, |c| c.rgb.0);
                 div().id(("shape-style", i)).w(px(26.)).h(px(20.)).rounded_sm().border_2().border_color(rgb(hex(l))).bg(rgb(hex(f))).cursor_pointer().on_click(cx.listener(move |this, _, window, cx| this.apply_shape_style(i, window, cx)))
             }))).into_any_element());
         }
@@ -2137,6 +2361,7 @@ impl BaseEditor {
             after_place,
             after_line,
             tail: Vec::new(),
+            picture: None,
         };
         Some(pane::shape_format_panel(spec, cx))
     }

@@ -941,6 +941,7 @@ impl BaseEditor {
             .h_full()
             .gap_2()
             .child(section_heading(text("toolbar.customize.commands")))
+            // ui-row-ok: the search box over the list of commands
             .child(crate::chrome::text_field(&state.search).full_width())
             .when(state_ext_is_pptx, |d| {
                 d.child(action_button("toolbar-customize-all-scenes").small().label(text("toolbar.customize.all-scenes")).selected(all_scenes_on).on_click(cx.listener(|e, _, _, cx| {
@@ -977,22 +978,18 @@ impl BaseEditor {
         let body = div().relative().size_full().child(body).children(trash);
         let actions = crate::chrome::action_bar()
             .action(
-                ActionDefinition::new("toolbar-customize-ok", text("shell.action.ok"), ActionButtonKind::Primary).on_click(cx.listener(|e, _, _, cx| {
+                ActionDefinition::new("toolbar-customize-ok", text("shell.action.ok"), ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| {
                     if let Some(s) = e.settings.as_mut()
                         && let Some(c) = s.customize.take()
                     {
                         c.save();
                     }
                     cx.refresh_windows();
-                    cx.notify();
+                    e.close_dialog(w, cx);
                 })),
             )
-            .action(ActionDefinition::new("toolbar-customize-cancel", text("_shell.cancel"), ActionButtonKind::Normal).on_click(cx.listener(|e, _, _, cx| {
-                if let Some(s) = e.settings.as_mut() {
-                    s.customize = None;
-                }
-                e.close_child_dialog();
-                cx.notify();
+            .action(ActionDefinition::new("toolbar-customize-cancel", text("_shell.cancel"), ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| {
+                e.close_dialog(w, cx);
             })));
         let _ = changed;
         Some(SidebarPanel::with_footer(text("settings.toolbar.customize"), body.into_any_element(), actions))

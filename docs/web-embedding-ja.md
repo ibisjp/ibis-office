@@ -16,13 +16,13 @@ ibisOffice のブラウザー版は、静的なファイルの集まり（ロー
 
 いちばん手軽なのは `npm install @ibisjp/ibis-office` です（[npm から入れる](#npm-から入れる)）。同じファイルを、各リリースにアーカイブとしても付けています。
 
-リリースごとに、ブラウザー版をアーカイブにして添付しています。[v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11) のブラウザー版は、次の 3 つです。
+リリースごとに、ブラウザー版をアーカイブにして添付しています。[v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12) のブラウザー版は、次の 3 つです。
 
 | ファイル | 内容 |
 |---|---|
-| [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) | ブラウザー版 |
-| [`ibisOffice-0.8.11-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) | アーカイブの SHA-256 |
-| [`ibisOffice-0.8.11-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.files.sha256) | アーカイブの中の各ファイルのパスと SHA-256 |
+| [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) | ブラウザー版 |
+| [`ibisOffice-0.8.12-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) | アーカイブの SHA-256 |
+| [`ibisOffice-0.8.12-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.files.sha256) | アーカイブの中の各ファイルのパスと SHA-256 |
 
 各版のファイルは `https://github.com/ibisjp/ibis-office/releases/download/v<版>/<ファイル名>` にあります。公開したリリースのファイルは、後から変わりません。
 
@@ -75,10 +75,10 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 展開したフォルダーを、Web サーバーが静的ファイルとして配る場所に置き、**中のファイルは動かさずそのまま配ってください**。版ごとにフォルダーを分けるのがいちばん簡単です。
 
 ```text
-/ibisoffice/0.8.11/index.html
-/ibisoffice/0.8.11/main.js
-/ibisoffice/0.8.11/ibisoffice-host.js
-/ibisoffice/0.8.11/pkg/ibis_office_app_bg.wasm
+/ibisoffice/0.8.12/index.html
+/ibisoffice/0.8.12/main.js
+/ibisoffice/0.8.12/ibisoffice-host.js
+/ibisoffice/0.8.12/pkg/ibis_office_app_bg.wasm
 ...
 ```
 
@@ -108,15 +108,15 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 ### 文書を開く最小のページ
 
-ご自身のページがエディターを `iframe` に入れ、`attachIframe` でつなぎ、`load` に文書を渡します。次の例では、ページのサーバーがファイルを `/api/files/42`（例です。どんな保存先でもかまいません）に持ち、エディターは `/ibisoffice/0.8.11/` から配っています。
+ご自身のページがエディターを `iframe` に入れ、`attachIframe` でつなぎ、`load` に文書を渡します。次の例では、ページのサーバーがファイルを `/api/files/42`（例です。どんな保存先でもかまいません）に持ち、エディターは `/ibisoffice/0.8.12/` から配っています。
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<iframe id="office" src="/ibisoffice/0.8.11/index.html?host=1"
+<iframe id="office" src="/ibisoffice/0.8.12/index.html?host=1"
         style="width:100%; height:100vh; border:0"></iframe>
 <script type="module">
-  import { attachIframe } from '/ibisoffice/0.8.11/ibisoffice-host.js';
+  import { attachIframe } from '/ibisoffice/0.8.12/ibisoffice-host.js';
 
   const handle = await attachIframe(document.getElementById('office'), {
     options: { locale: 'ja', user: { name: '山田太郎' }, ui: { closeButton: true, startWindow: false } },
@@ -208,9 +208,10 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 | 関数 | 呼ばれるとき | 受け取るもの | 成功のときの戻り値 |
 |---|---|---|---|
-| `listFolder` | ファイル選択ウィンドウ（開く・名前を付けて保存・書き出し）がフォルダーを表示するとき。`folderId: null` は最上位のフォルダーの一覧。 | `{ folderId, purpose: 'open' \| 'saveAs' \| 'export', include: { folders, files }, extensions?, cursor?, limit }`（`limit` は 200） | `{ folder, folders, files, nextCursor?, deferredCursor? }`（1 ページ） |
+| `listFolder` | ファイル選択ウィンドウ（開く・名前を付けて保存・書き出し）がフォルダーを表示するとき。`folderId: null` は最上位のフォルダーの一覧。 | `{ folderId, purpose: 'open' \| 'saveAs' \| 'export' \| 'ai', include: { folders, files }, extensions?, cursor?, limit }`（`limit` は 200） | `{ folder, folders, files, nextCursor?, deferredCursor? }`（1 ページ） |
 | `checkSaveTarget` | 名前を付けて保存・書き出しの前に、フォルダーに書けるか、同じ名前があるかを尋ねる。無ければ、フォルダーの残りのページを読んで名前を比べます。 | `{ folderId, name, purpose }` | `{ ok: true, canWrite, existing? }` |
 | `openFile` | ファイル選択ウィンドウでファイルが選ばれたとき。ホストが開き、`load` を呼びます。 | `{ fileId }` | `{ ok: true }` |
+| `readFile` | AIアシスタントのフォルダーの道具（`app_list_folder_files`・`app_get_folder_file`）が、開いている文書のフォルダー（`load` の `folderId`。一覧は `listFolder` に `purpose: 'ai'`）のファイルを読むとき。読むだけで、開いている文書の置き換え・ロックの移動・最近使ったファイルへの追加をしません。`maxBytes`（4 MiB）を超えるファイルは送らずに `tooLarge`、読む権限は利用者の権限で判断（`noPermission`）。30 秒待ちます。読んだ中身は残さず、AI に渡すのは文書のフォルダーからの経路と本文だけ（id・フォルダーの名前・人は渡しません）。無いとき（`listFolder`・`folderId` が無いときも）、フォルダーの道具は「読めない」と答えます。 | `{ fileId, maxBytes, purpose: 'ai' }` | `{ ok: true, bytes: ArrayBuffer }` |
 | `saveFile` | 保存（自動のときもあります。`trigger` は `'user'`・`'auto'`・`'close'`）。 | `{ bytes, baseVersion, trigger }` | `{ ok: true, version }` |
 | `saveFileAs` | 名前を付けて保存・書き出し・コピーの保存。`'saveAs'` は文書が新しいファイルに結びつき、`'export'`・`'copy'` は結びつきません。 | `{ kind: 'saveAs' \| 'export' \| 'copy', folderId, name, bytes, overwriteFileId? }` | `{ ok: true, file: { id, name }, version }` |
 | `renameFile` | ファイル名のメニューの「名前の変更」（拡張子は変わりません）。 | `{ name, baseVersion }` | `{ ok: true, name, version }` |
@@ -235,6 +236,9 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 | `documentChanged` | 文書が入れ替わった。 | `source`（`'local'`・`'host'`・`'new'`） |
 | `saved` | 保存が終わった（`saveFile` が `ok` を返した）。 | `trigger`（`'user'`・`'auto'`・`'close'`） |
 | `openFailed` | 渡した文書を開けなかった。 | `name`（渡した名前）、`error`（理由） |
+| `rendered` | 文書の最初の画面が描かれた（ブックは最初のシート）。 | `name`、`kind` |
+| `loadProgress` | 文書の一部を読み終えた。 | `name`、`done`、`total`、`unit`（`'sheet'`） |
+| `loadCompleted` | 文書をすべて読み終えた。 | `name` |
 | `closeRequested` | 「閉じる」が押された（未保存の確認のあと）。ホストの表示を閉じてください。 | |
 | `download` | 「ダウンロード」が押された。 | `name`、`bytes`（今の文書。文書自身の形式） |
 | `error` | 起動や読み込みに失敗した。 | `message` |
@@ -296,7 +300,18 @@ window.addEventListener('ibisoffice:download', (e) => {
 window.addEventListener('ibisoffice:open-failed', (e) => {
   const { name, error } = e.detail; // `run()` に渡した文書を開けなかった：その名前と理由
 });
+window.addEventListener('ibisoffice:rendered', (e) => {
+  const { name, kind } = e.detail; // 文書の最初の画面が描かれた（ブックは最初のシート）
+});
+window.addEventListener('ibisoffice:load-progress', (e) => {
+  const { name, done, total, unit } = e.detail; // total のうち done 個を読み終えた（unit: 'sheet'）
+});
+window.addEventListener('ibisoffice:load-completed', (e) => {
+  const { name } = e.detail; // 文書をすべて読み終えた
+});
 ```
+
+`rendered` と `load-completed` は、開いた文書ごとに 1 回ずつ、この順に届きます（`load-progress` はその間）。`run()` に渡した文書でも、利用者が開いた文書でも同じです。大きなブックは、すべてを読み終える前に描かれることがあります。
 
 `open-failed` は、読めなかった文書ごとに 1 回届きます（最初の 1 回を逃さないよう、ページが起動する前に待ち受けてください）。CSP に `unsafe-eval` は要りません（`'wasm-unsafe-eval'` だけで動きます）。
 
@@ -314,6 +329,9 @@ window.addEventListener('message', (e) => {
   if (m.type === 'close') { /* … */ }
   if (m.type === 'download') { /* m.name: 文字列、m.bytes: ArrayBuffer */ }
   if (m.type === 'open-failed') { /* m.name: 文字列、m.error: 文字列 */ }
+  if (m.type === 'rendered') { /* m.name、m.kind */ }
+  if (m.type === 'load-progress') { /* m.name、m.done、m.total、m.unit */ }
+  if (m.type === 'load-completed') { /* m.name */ }
 });
 ```
 

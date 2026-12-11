@@ -21,7 +21,7 @@ fn set_list(s: &mut crate::shell::scenario::Scenario, cell: &str, source: &str) 
             p.kind = "list";
             p.items.update(cx, |i, cx| i.set_value(source.clone(), window, cx));
         }
-        e.apply_validation_panel(cx);
+        e.apply_validation_panel(Some(window), cx);
     });
 }
 

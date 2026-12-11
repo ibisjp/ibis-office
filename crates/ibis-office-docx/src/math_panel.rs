@@ -139,7 +139,7 @@ impl BaseEditor {
         let existing = self.docx_math_at_caret();
         let initial_text = existing.as_ref().map(|(_, _, _, m, _)| m.linear()).unwrap_or_default();
         let initial_display = existing.as_ref().map_or(false, |(_, _, _, _, d)| *d);
-        let editor = MathEditorState::new(&initial_text, window, cx, |e, _, cx| e.insert_docx_math_from_panel(cx));
+        let editor = MathEditorState::new(&initial_text, window, cx, |e, w, cx| e.insert_docx_math_from_panel(w, cx));
         if let Some(state) = self.doc_state_mut() {
             state.docx_math = Some(DocxMathState {
                 editor,
@@ -179,7 +179,7 @@ impl BaseEditor {
     }
 
     /// サイドバー入力欄の数式文字列をパースして挿入またはその場更新する。
-    pub(crate) fn insert_docx_math_from_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn insert_docx_math_from_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.doc_state().and_then(|s| s.docx_math.as_ref()) else { return };
         let text_val = state.input.read(cx).value().trim().to_string();
         let format = state.format;
@@ -209,7 +209,7 @@ impl BaseEditor {
             if let Some(state) = self.doc_state_mut() {
                 state.docx_math = None;
             }
-            cx.notify();
+            self.close_dialog(window, cx);
         }
     }
 
@@ -359,7 +359,7 @@ impl BaseEditor {
         ];
         let insert = crate::shell::chrome::ActionDefinition::new("btn-insert-math", text("docx.math.insert"), crate::shell::chrome::ActionButtonKind::Primary)
             .disabled(input_field.read(cx).value().trim().is_empty())
-            .on_click(cx.listener(|this, _, _, cx| this.insert_docx_math_from_panel(cx)));
+            .on_click(cx.listener(|this, _, window, cx| this.insert_docx_math_from_panel(window, cx)));
         let commands = vec![
             crate::shell::chrome::ActionDefinition::new("btn-convert-linear", text("docx.math.convert.linear"), crate::shell::chrome::ActionButtonKind::Normal)
                 .on_click(cx.listener(|this, _, _, cx| { this.convert_docx_math_mode(true, cx); })),

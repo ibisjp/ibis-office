@@ -199,7 +199,7 @@ export interface HostFolderListing {
  */
 export type HostStorage = Pick<
   IbisOfficeHost,
-  'listFolder' | 'checkSaveTarget' | 'openFile' | 'saveFile' | 'saveFileAs' | 'renameFile' | 'getFileLocation' | 'listRecentFiles' | 'addRecentFile'
+  'listFolder' | 'checkSaveTarget' | 'openFile' | 'readFile' | 'saveFile' | 'saveFileAs' | 'renameFile' | 'getFileLocation' | 'listRecentFiles' | 'addRecentFile'
 >;
 
 export interface IbisOfficeHost {
@@ -211,7 +211,8 @@ export interface IbisOfficeHost {
    */
   listFolder?(req: {
     folderId: string | null;
-    purpose: 'open' | 'saveAs' | 'export';
+    /** 'ai' (K0212): the AIアシスタント's folder tools list the document's folder, a sub folder at a time (at most 200 calls for one tool call). */
+    purpose: 'open' | 'saveAs' | 'export' | 'ai';
     include: { folders: boolean; files: boolean };
     /** The extensions (lower case, no dot) of the files listed. Absent: all. */
     extensions?: string[];
@@ -232,6 +233,15 @@ export interface IbisOfficeHost {
 
   /** A file was chosen in the file window. The host opens it (closes the current document, moves the lock, and gives the new document with load). */
   openFile?(req: { fileId: string }): Promise<{ ok: true } | HostFailure>;
+
+  /**
+   * K0212: the contents of a file, only read: the open document is not replaced, no lock moves and nothing is written. Used by the AIアシスタント's folder tools
+   * (`app_list_folder_files`, `app_get_folder_file`) on the files of the folder of the open document (`load`'s `folderId`), with `listFolder({ purpose: 'ai' })`.
+   * A file larger than `maxBytes` (4 MiB) is refused with `tooLarge` without being sent. The host judges the user's permission as for opening it (`noPermission`).
+   * ibisOffice waits 30 s. What it reads is not kept after the tool call, and the AI is told only the paths from the document's folder and the text (no id, no folder's name, no person).
+   * Without it (or without listFolder) the folder tools answer that the folder cannot be read.
+   */
+  readFile?(req: { fileId: string; maxBytes: number; purpose: 'ai' }): Promise<{ ok: true; bytes: ArrayBuffer } | HostFailure>;
 
   /** Save (Ctrl+S). bytes: the contents with the edits, in the file's own format. */
   saveFile?(req: { bytes: ArrayBuffer; baseVersion: string; trigger: 'user' | 'auto' | 'close' }): Promise<{ ok: true; version: string } | HostFailure>;
@@ -315,6 +325,9 @@ export type IbisOfficeEvent =
   | { type: 'documentChanged'; source: 'local' | 'host' | 'new' } // the document was replaced (opened from local, a new one)
   | { type: 'saved'; trigger: 'user' | 'auto' | 'close' } // saved (the host's saveFile returned ok)
   | { type: 'openFailed'; name: string; error: string } // a document could not be opened (the name it was given, the reason)
+  | { type: 'rendered'; name: string; kind: string } // the document's first view is drawn (#418)
+  | { type: 'loadProgress'; name: string; done: number; total: number; unit: 'sheet' } // `done` of the `total` parts of the document are read (#418)
+  | { type: 'loadCompleted'; name: string } // all of the document is read (#418)
   | { type: 'closeRequested' } // the close button (the question about unsaved changes is done)
   | { type: 'download'; name: string; bytes: ArrayBuffer } // the download button (existing)
   | { type: 'error'; message: string }; // a failure to start or load
@@ -395,7 +408,7 @@ export function mount(container: HTMLElement, init: IbisOfficeMount): Promise<Ib
 // ---------- The bridge: attachIframe ----------
 
 /** The names of the functions of `IbisOfficeHost`. */
-export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'] as const;
+export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'readFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'] as const;
 export type HostMethod = (typeof HOST_METHODS)[number];
 
 const PRINT_TAB_URL_LIFETIME_MS = 10 * 60 * 1000;

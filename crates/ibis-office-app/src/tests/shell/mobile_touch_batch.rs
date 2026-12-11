@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! touch: every press here is a finger's (`tap`: a press and a release, no move before it), so nothing here needs a hover (testRule.md, section 9).
 //! K0133 (the batch of touch-device and phone items, `tasks/doc/requests/2026-11-30-mobile-touch-batch.md`; the design is `tasks/doc/test-design/mobile-touch-batch.md`, whose numbers T-xx these
 //! scenarios carry). The survey at the top prints what the window is now (run it with `--include-ignored k0133_survey`).
 use crate::docx::scenarios::DocSteps;
@@ -706,7 +707,7 @@ fn t12_back_button() {
     let menu = s.with(|e, _| e.open_menu.as_ref().map(|m| m.popup_entity().clone())).expect("the menu is open");
     let rows = s.with_app(|cx| menu.read(cx).painted_rows());
     if let Some((bounds, _)) = rows.iter().find(|r| r.1) {
-        s.click((f32::from(bounds.center().x), f32::from(bounds.center().y)));
+        s.tap((f32::from(bounds.center().x), f32::from(bounds.center().y)));
         s.settle();
         if s.with_app(|cx| menu.read(cx).shown_submenu().is_some()) {
             assert_eq!(back(&mut s), Consumed, "T-12-03");

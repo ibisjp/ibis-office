@@ -247,6 +247,9 @@ pub(crate) fn write_changes<'a>(package: &mut Package, map: &SourceMap, baseline
     // as it was above); what the user did to the notes pane is written into it.
     let notes_pane = if baseline.notes_pane_save != current.notes_pane_save { current.notes_pane_save } else { None };
     super::pptx_guides::write_notes_pane(package, &map.presentation, notes_pane)?;
+    // And to the slide list (#356).
+    let slide_list = if baseline.slide_list_save != current.slide_list_save { current.slide_list_save } else { None };
+    super::pptx_guides::write_slide_list(package, &map.presentation, slide_list)?;
     // The zoom of the slide pane (GitHub issue #237: the file keeps it, as PowerPoint's does).
     if baseline.view_zoom != current.view_zoom {
         super::pptx_guides::write_view_scale(package, &map.presentation, current.view_zoom)?;
@@ -1257,6 +1260,15 @@ fn copy_slide_part(package: &mut Package, from: &str, to: &str) -> Result<(), Er
     let mut copies: HashMap<String, String> = HashMap::new();
     copies.insert(from.to_string(), to.to_string());
     copy_part(package, from, to, &mut copies)
+}
+
+/// Part `from` copied to a new part named like it, with the parts only it relates to (a chart's style, colors, workbook) copied too.
+pub(crate) fn copy_owned_part(package: &mut Package, from: &str) -> Result<String, Error> {
+    let to = next_part_name(package, from);
+    let mut copies: HashMap<String, String> = HashMap::new();
+    copies.insert(from.to_string(), to.clone());
+    copy_part(package, from, &to, &mut copies)?;
+    Ok(to)
 }
 
 /// Copy part `from` (its bytes, content type and relationships) to `to`.

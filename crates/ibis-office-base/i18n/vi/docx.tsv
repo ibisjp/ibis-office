@@ -458,8 +458,8 @@ docx.context-menu.delete-column	Xóa cột
 docx.paragraph-panel.align-indent	Căn chỉnh & Thụt lề
 docx.cell-structure.merging-splitting-cells-can-t	Không thể lưu việc gộp hoặc tách ô trong tài liệu này: {error}
 docx.find.i-n	{i} trên {n}
-docx.find.n-results	{n} kết quả
-docx.mod.n-characters	{n} ký tự
+docx.find.n-results#other	{n} kết quả
+docx.mod.n-characters#other	{n} ký tự
 docx.style-panel.modify-style-name	Sửa kiểu: {name}
 docx.help-panels.heading-n	Đề mục {n}
 docx.toolbar.toc-n	Mục lục {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	Chú âm…
 docx.ruby-panel.phonetic-guide	Chú âm
 docx.ruby-panel.ruby-text	Văn bản chú âm
 docx.ruby-panel.remove-ruby	Xóa chú âm
+docx.ruby-panel.unify	Áp dụng độ lệch, cỡ và phông cho toàn bộ tài liệu
+docx.ruby-panel.offset	Độ lệch
+docx.ruby-panel.font	Phông
+docx.ruby-panel.size	Cỡ
+docx.ruby-panel.alignment	Căn chỉnh
+docx.ruby-panel.align-center	Giữa
+docx.ruby-panel.align-distribute-1	Phân bố 1
+docx.ruby-panel.align-distribute-2	Phân bố 2
+docx.ruby-panel.align-left	Trái
+docx.ruby-panel.align-right	Phải
+docx.ruby-panel.align-right-vertical	Phải dọc
+docx.ruby-panel.split	Tách
+docx.ruby-panel.join	Nối
 docx.ruby-panel.select-text-add-phonetic-guide	Chọn văn bản cần thêm chú âm
 xlsx.table-to-range	Chuyển thành phạm vi
 xlsx.conditional-menu	Định dạng có điều kiện
@@ -676,13 +689,6 @@ docx.picture.saturation.50	Độ bão hòa 50%
 docx.picture.saturation.100	Độ bão hòa 100% (Bình thường)
 docx.picture.saturation.200	Độ bão hòa 200%
 docx.picture.saturation.300	Độ bão hòa 300%
-docx.picture.transparency	Độ trong suốt của hình ảnh
-docx.picture.transparency.0	Trong suốt 0% (Đục)
-docx.picture.transparency.15	Trong suốt 15%
-docx.picture.transparency.30	Trong suốt 30%
-docx.picture.transparency.50	Trong suốt 50%
-docx.picture.transparency.65	Trong suốt 65%
-docx.picture.transparency.80	Trong suốt 80%
 docx.picture.soft-edge	Cạnh mờ
 docx.picture.soft-edge.none	Không có
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	Không có danh sách người nhận
 docx.merge-panel.there-no-document	Không có tài liệu
 docx.merge-panel.mail-merge	Trộn thư
 docx.mail-merge	Trộn thư…
-merge.done	Đã lưu kết quả cho {n} người nhận
+merge.done#other	Đã lưu kết quả cho {n} người nhận
 docx.picture-panel.picture-corrections	Hiệu chỉnh hình ảnh
 docx.picture-panel.brightness-10-percent	Độ sáng −10%
 docx.picture-panel.brightness-plus-10-percent	Độ sáng +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	Đã chuyển đến {item_name} {idx}
 _docx.moved-to-bookmark-name	Đã chuyển đến dấu trang "{name}"
 _docx.picture-n	Hình ảnh {n}
 _docx.heading-level	Đề mục {level}
-_docx.table-rows-rows-columns-columns	Bảng ({rows} hàng × {columns} cột)
+_docx.table-rows-rows-columns-columns	Bảng ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Kết quả trộn {n}
 _docx.style-st	Kiểu: {st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	Mục 2
 _docx.form-item-3	Mục 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Đã bỏ qua cấp đề mục từ {prev} đến {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Văn bản liên kết không rõ ràng ("{text}"). Hãy dùng văn bản mô tả nơi liên kết dẫn đến.
-_docx.check-results-errors-errors-warnings-warnings-no	Kết quả kiểm tra: {errors} lỗi, {warnings} cảnh báo, {notices} gợi ý
+_docx.check-results-errors-errors-warnings-warnings-no	Kết quả kiểm tra: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Ký hiệu
 _docx.no-index-entries-found	Không tìm thấy mục chỉ mục nào.
 _docx.hyphen	Dấu gạch nối
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Không thể chấp nhậ
 _docx.enter-a-field-code	Nhập mã trường.
 _docx.caption-text	Văn bản chú thích
 _docx.caption-text-2	Văn bản chú thích
-_docx.count-results	{count} kết quả
+_docx.count-results#other	{count} kết quả
 _docx.in-line-with-text	Nằm trong dòng văn bản
 _docx.tab-stop-position-pt	Vị trí điểm dừng tab
 _docx.distribute-horizontally	Phân bổ theo chiều ngang
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	Người nhận hiện tại
 docx.merge-panel.range-from-to	Từ - Đến
 docx.merge-panel.print-from	Từ
 docx.merge-panel.print-to	Đến
-docx.merge.printed-count	Đã in {n} tài liệu đã trộn
-docx.merge.exported-pdf-count	Đã xuất {n} tài liệu đã trộn ra PDF
+docx.merge.printed-count#other	Đã in {n} tài liệu đã trộn
+docx.merge.exported-pdf-count#other	Đã xuất {n} tài liệu đã trộn ra PDF
 docx.merge.print-failed	Không thể in tài liệu đã trộn: {error}
 docx.merge.pdf-failed	Không thể xuất PDF tài liệu đã trộn: {error}
 docx.merge.printing	Đang xử lý tài liệu đã trộn…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	In (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	E-mail (96 ppi)
 docx.compress.no-smaller	Không có hình ảnh nào có thể thu nhỏ hơn
-docx.compress.compressed-n	Đã nén {n} hình ảnh ({before} KB → {after} KB)
+docx.compress.compressed-n#other	Đã nén {n} hình ảnh ({before} KB → {after} KB)
 docx.options.image-quality	Kích thước và chất lượng hình ảnh…
 docx.options.image-quality.heading	Kích thước và chất lượng hình ảnh
 docx.options.image.do-not-compress	Không nén hình ảnh trong tệp
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	Kiểm tra lỗi
 docx.merge-panel.error-check.no-recipients	Chưa tải danh sách người nhận.
 docx.merge-panel.error-check.no-fields	Không tìm thấy trường trộn thư trong tài liệu.
 docx.merge-panel.error-check.missing-fields	Không tìm thấy các trường trong danh sách người nhận: {fields}
-docx.merge-panel.error-check.empty-records	Tìm thấy {count} bản ghi trống.
-docx.merge-panel.error-check.passed	Không tìm thấy lỗi trộn thư ({count} bản ghi, {field_count} trường).
+docx.merge-panel.error-check.empty-records#other	Tìm thấy {count} bản ghi trống.
+docx.merge-panel.error-check.passed	Không tìm thấy lỗi trộn thư ({count}, {field_count}).
 docx.picture.artistic-effects	Hiệu ứng nghệ thuật
 docx.picture.artistic-effects.applied	Đã áp dụng hiệu ứng nghệ thuật.
 docx.picture.artistic-effects.none	Không có
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	Chèn trích dẫn
 docx.reference.bibliography	Thư mục tài liệu tham khảo
 docx.reference.bibliography.update	Cập nhật thư mục tài liệu tham khảo
 docx.reference.citation.inserted	Đã chèn trích dẫn "{tag}".
-docx.reference.bibliography.inserted	Đã chèn thư mục tài liệu tham khảo ({count} mục).
-docx.reference.bibliography.updated	Đã cập nhật thư mục tài liệu tham khảo ({count} mục).
+docx.reference.bibliography.inserted#other	Đã chèn thư mục tài liệu tham khảo ({count} mục).
+docx.reference.bibliography.updated#other	Đã cập nhật thư mục tài liệu tham khảo ({count} mục).
 docx.reference.bibliography.heading	Tài liệu tham khảo
 docx.reference.bibliography.no-citations	Không có nguồn nào trong tài liệu hiện tại.
 docx.reference.citation.default-tag	Nguồn
@@ -1796,9 +1802,9 @@ _docx.company-value	Công ty: {value}
 _docx.last-modified-by-value	Sửa đổi lần cuối bởi: {value}
 _docx.custom-properties-count	Thuộc tính tùy chỉnh ({count})
 _docx.found-details	Tìm thấy: {details}
-_docx.count-comments-found	Đã tìm thấy {count} nhận xét
-_docx.count-revisions-found	Đã tìm thấy {count} thay đổi được theo dõi
-_docx.count-headers-footers-found	Đã tìm thấy {count} đầu trang và chân trang
+_docx.count-comments-found#other	Đã tìm thấy {count} nhận xét
+_docx.count-revisions-found#other	Đã tìm thấy {count} thay đổi được theo dõi
+_docx.count-headers-footers-found#other	Đã tìm thấy {count} đầu trang và chân trang
 _docx.count-hidden-text-found	Đã tìm thấy {count} đoạn văn bản ẩn
 _docx.items	mục
 _docx.para-item	Đoạn văn {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	8 trang trên mỗi tờ
 docx.print-panel.nup.16	16 trang trên mỗi tờ
 docx.print-panel.page-border	Vẽ đường viền trang
 docx.print-panel.section.options	Tùy chọn in
-docx.print-panel.summary	{pages} trên {total} trang ({copies} bản sao)
+docx.print-panel.summary#other	{pages} trên {total} trang ({copies})
 docx.print-panel.print	In
 docx.print-panel.no-pages-selected	Chưa chọn trang nào để in.
 docx.print-panel.invalid-range-token	Đặc tả trang không hợp lệ: '{token}'
 docx.print-panel.section-not-found	Không tìm thấy phân đoạn đã chỉ định: '{section}'
 docx.print-panel.page-in-section-not-found	Không tìm thấy trang {page} trong phân đoạn {section}
-docx.print-panel.page-out-of-range	Trang {page} đã chỉ định nằm ngoài phạm vi (tổng cộng {total} trang)
+docx.print-panel.page-out-of-range#other	Trang {page} đã chỉ định nằm ngoài phạm vi (tổng cộng {total} trang)
 docx.reference.source-manager	Trình quản lý nguồn…
 docx.source-manager.title	Trình quản lý nguồn
 docx.source-manager.master-list	Danh sách gốc
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	Sửa màu và phông chữ chủ đề…
 docx.design.themes.applied	Đã áp dụng chủ đề "{name}"
 docx.design.theme-colors	Màu sắc
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	Thang xám
-docx.design.theme-colors.blue_warm	Xanh dương ấm
-docx.design.theme-colors.blue	Xanh dương
-docx.design.theme-colors.blue_green	Xanh dương lục
-docx.design.theme-colors.green	Xanh lục
-docx.design.theme-colors.orange	Cam
-docx.design.theme-colors.red_orange	Đỏ cam
-docx.design.theme-colors.violet	Tím
-docx.design.theme-colors.aspect	Khía cạnh
-docx.design.theme-colors.median	Trung vị
 docx.design.theme-colors.customize	Tùy chỉnh màu…
 docx.design.theme-colors.applied	Đã áp dụng màu chủ đề "{name}"
 docx.design.theme-colors.custom-applied	Đã áp dụng màu và phông chữ chủ đề tùy chỉnh
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	Xóa tất cả mực
 docx.ink.status.drawn	Đã thêm nét mực
 docx.ink.status.converted-shape	Đã chuyển mực thành hình
 docx.ink.status.erased	Đã xóa mực
-docx.ink.status.selected-count	Đã chọn {count} nét mực
+docx.ink.status.selected-count#other	Đã chọn {count} nét mực
 docx.ink.status.gesture-delete	Cử chỉ: Đã xóa văn bản bằng gạch ngang
 docx.ink.status.gesture-select	Cử chỉ: Đã chọn văn bản bằng vòng tròn
 docx.ink.status.gesture-highlight	Cử chỉ: Đã tô sáng văn bản
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	Đã lưu "{tag}" vào tài liệu hiện tạ
 docx.source-manager.citation-inserted	Đã chèn trích dẫn "{tag}".
 docx.list-style.default-name	Danh sách tùy chỉnh
 docx.print-panel.range.no-selection	không có vùng chọn
-docx.print-panel.pages-of-total	trên {total} trang
+docx.print-panel.pages-of-total#other	trên {total} trang
 docx.template.parse-error	Lỗi phân tích cú pháp: {error}
 docx.template.no-word-data	Mẫu không có dữ liệu tài liệu Word.
 docx.template.no-document	Chưa mở tài liệu nào.
@@ -2211,7 +2204,7 @@ merge.flow.formats	Định dạng: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Danh sách người nhận + tài liệu này → thư được cá nhân hóa
 merge.flow.edit-recipients	Sửa người nhận…
 merge.flow.count	Đã chọn {n} / tổng {total}
-merge.flow.target-count	Đã chọn {n} người nhận
+merge.flow.target-count#other	Đã chọn {n} người nhận
 merge.flow.new-list	Tạo danh sách người nhận…
 merge.flow.name	Tên
 merge.flow.company	Công ty
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	Giá trị cần khớp
 merge.review.fields-list	Trường trộn thư để chèn
 merge.review.row-number	Người nhận {n}
 merge.review.no-issues	Không tìm thấy vấn đề nào với trường trộn thư.
-merge.review.issue-count	{n} mục cần xem lại
+merge.review.issue-count#other	{n} mục cần xem lại
 merge.review.empty-field	{name}: {field} trống
 merge.review.missing-field	Trường “{field}” không có trong danh sách người nhận
 merge.review.more-issues	Vẫn còn trường trống khác. Hãy xem lại danh sách người nhận.
 merge.review.continue-empty	Xuất với các trường trống
 merge.review.fix-missing	Chọn một mục để xem tài liệu và sửa trường hoặc danh sách người nhận.
-merge.review.actual-output	Đầu ra này: {n} người nhận
+merge.review.actual-output#other	Đầu ra này: {n} người nhận
 merge.review.more-recipients	và {n} người khác
 merge.review.invalid-range	Nhập vị trí bắt đầu và kết thúc hợp lệ trong danh sách người nhận đã chọn.
 merge.review.output-range	Người nhận cần xuất (vị trí trong danh sách mục tiêu)
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	Dấu gạch nối tùy chọn
 docx.view.marks.anchors	Neo đối tượng
 docx.page-setup.tab-other	Bố cục
 docx.page-setup.columns	Cột
-docx.page-setup.columns-unit	cột
+docx.page-setup.columns-n#other	{n} cột
+docx.page-setup.chars-unit#other	ký tự
+docx.page-setup.lines-unit#other	dòng
 docx.page-setup.grid-spec	Lưới
 docx.page-setup.grid-default	Không có lưới
 docx.page-setup.grid-lines	Chỉ xác định lưới dòng
@@ -2408,10 +2403,28 @@ docx.style-panel.theme-body-latin	+Nội dung
 docx.style-panel.theme-heading-latin	+Đề mục
 docx.style-panel.theme-body-east-asian	+Nội dung Châu Á
 docx.style-panel.theme-heading-east-asian	+Đề mục Châu Á
-docx.odt-unkept.headers	đầu trang và chân trang
-docx.odt-unkept.notes	chú thích cuối trang và chú thích kết thúc
-docx.odt-unkept.comments	nhận xét
 docx.odt-unkept.shapes	hình và hộp văn bản
-docx.odt-unkept.layout	thiết lập trang, thụt lề và giãn cách đoạn, đánh số, viền và độ rộng của bảng
-docx.odt-unkept.controls	điều khiển biểu mẫu và nội dung (hộp kiểm, danh sách thả xuống, v.v.; nội dung hiển thị vẫn còn dưới dạng văn bản)
-docx.odt-unkept.table-styles	kiểu bảng (định dạng hàng tiêu đề và dải; bảng giữ nguyên hình dạng)
+docx.odt-unkept.row-lines	các đường kẻ bên trong hàng của bảng (từ tài liệu Ichitaro)
+docx.odt-unkept.format-changes	các thay đổi được theo dõi về định dạng đoạn văn, bảng và trang
+docx.print.comment-balloon	Đã nhận xét [{mark}]:
+docx.show-borders-and-shading	Viền và Tô bóng…
+docx.borders-shading.title	Viền và Tô bóng
+docx.borders-shading.setting	Thiết đặt
+docx.borders-shading.box	Hộp
+docx.borders-shading.all	Tất cả
+docx.borders-shading.grid	Lưới
+docx.borders-shading.custom	Tùy chỉnh
+docx.borders-shading.edges	Viền
+docx.borders-shading.inside-horizontal	Viền ngang bên trong
+docx.borders-shading.inside-vertical	Viền dọc bên trong
+docx.borders-shading.style	Kiểu
+docx.borders-shading.width	Độ rộng
+docx.borders-shading.color	Màu
+docx.borders-shading.shading	Tô
+docx.borders-shading.no-color	Không màu
+docx.borders-shading.apply-to	Áp dụng cho
+docx.borders-shading.cell	Ô
+docx.borders-shading.table	Bảng
+docx.borders-shading.paragraph	Đoạn văn
+docx.ruby-panel.help-mouse	Chọn văn bản gốc trong bản xem trước rồi nhấp chuột phải để gộp. Khi hiện đường dọc màu đỏ, nhấp chuột phải để tách.
+docx.ruby-panel.help-touch	Chọn văn bản gốc trong bản xem trước rồi nhấn giữ để gộp. Khi hiện đường dọc màu đỏ, nhấn giữ để tách.

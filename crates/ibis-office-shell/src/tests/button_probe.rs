@@ -15,12 +15,17 @@ thread_local! {
     static ANSWER_PATH:std::cell::RefCell<Option<std::path::PathBuf>>=const{std::cell::RefCell::new(None)};
     static FOCUS:std::cell::RefCell<BTreeMap<String,FocusHandle>>=const{std::cell::RefCell::new(BTreeMap::new())};
     static BOUNDS:std::cell::RefCell<BTreeMap<String,Bounds<Pixels>>>=const{std::cell::RefCell::new(BTreeMap::new())};
+    /// The last `click`: the id asked for, the point pressed, and the ids whose last drawn bounds held that point (`last_click`).
+    static LAST_CLICK:std::cell::RefCell<Option<(String,(f32,f32),Vec<String>)>>=const{std::cell::RefCell::new(None)};
     /// Whether a probed button was hovered when it was last drawn (the window's own answer: `Hitbox::is_hovered`).
     static HOVERED:std::cell::RefCell<BTreeMap<String,bool>>=const{std::cell::RefCell::new(BTreeMap::new())};
     /// The radios and check boxes drawn: key -> (on, disabled), as of the last frame (K0134: every converted control is pressed by one scenario and must change).
     static TOGGLES:std::cell::RefCell<BTreeMap<String,(bool,bool,bool)>>=const{std::cell::RefCell::new(BTreeMap::new())};
     /// What each drawn part is, by the call that recorded it: `button` (`observe`), `control` (`observe_control`), `bounds` (`record_bounds`, `probe_child`: a place, a pane, a handle).
     static PART_KINDS:std::cell::RefCell<BTreeMap<String,&'static str>>=const{std::cell::RefCell::new(BTreeMap::new())};
+    /// Disabled controls drawn in the last frame (K0228 T28/T29).
+    static DISABLED_IDS:std::cell::RefCell<std::collections::BTreeSet<String>>=const{std::cell::RefCell::new(std::collections::BTreeSet::new())};
+    static DISABLED_INPUTS:std::cell::RefCell<Vec<WeakEntity<gpui_kit::component::input::InputState>>>=const{std::cell::RefCell::new(Vec::new())};
 }
 /// What kind of part `id` is, as the call that recorded its bounds says: `button`, `control`, `bounds`, or `toggle` (a radio or check box). `None`: not drawn in the last frame.
 pub fn kind_of(id:&str)->Option<&'static str>{
@@ -76,7 +81,38 @@ pub fn clear() {
     BOUNDS.with(|m| m.borrow_mut().clear());
     TOGGLES.with(|m| m.borrow_mut().clear());
     PART_KINDS.with(|m| m.borrow_mut().clear());
+    DISABLED_IDS.with(|m| m.borrow_mut().clear());
+    DISABLED_INPUTS.with(|m| m.borrow_mut().clear());
 }
+pub fn record_disabled(id: &ElementId) {
+    if !ENABLED.with(|x| x.get()) { return; }
+    let key = match id { ElementId::Name(n) => n.to_string(), other => format!("{other:?}") };
+    DISABLED_IDS.with(|s| { s.borrow_mut().insert(key); });
+}
+pub fn disabled_ids() -> Vec<String> {
+    DISABLED_IDS.with(|s| s.borrow().iter().cloned().collect())
+}
+pub(crate) fn record_disabled_input(input: &Entity<gpui_kit::component::input::InputState>) {
+    if !ENABLED.with(|x| x.get()) { return; }
+    DISABLED_INPUTS.with(|v| {
+        let mut v = v.borrow_mut();
+        if !v.iter().any(|i| i.entity_id() == input.entity_id()) {
+            v.push(input.downgrade());
+        }
+    });
+}
+pub fn disabled_inputs() -> Vec<Entity<gpui_kit::component::input::InputState>> {
+    DISABLED_INPUTS.with(|v| v.borrow().iter().filter_map(|i| i.upgrade()).collect())
+}
+/// The last `click`, for a test's failure message: `"<id> pressed at (x, y), the probes there: [...]"` (the ids whose drawn bounds held the point when it
+/// was pressed: another control or a part over it shows what took the press).
+pub fn last_click() -> String {
+    LAST_CLICK.with(|c| match c.borrow().as_ref() {
+        Some((id, (x, y), there)) => format!("{id} pressed at ({x:.1}, {y:.1}), the probes there: {there:?}"),
+        None => "no click".to_string(),
+    })
+}
+
 pub fn bounds(id: &str) -> Option<Bounds<Pixels>> {
     BOUNDS.with(|m| m.borrow().get(id).copied())
 }
@@ -140,7 +176,7 @@ pub fn click(s: &mut Scenario, id: &str) {
         let dialog = dialog.filter(|d| b.origin.x < d.origin.x + d.size.width && b.origin.x + b.size.width > d.origin.x);
         // An item of a dropdown's list (`searchable-item-…`) lies over the dialog in a popup of its own: the dialog's scrolling does not move it, and it is
         // in reach where it is drawn (a dropdown opened low in a dialog lists its items below the dialog's bottom edge).
-        let dialog = dialog.filter(|_| !id.contains("searchable-item-"));
+        let dialog = dialog.filter(|_| !id.contains("searchable-item-") && !id.starts_with("panel-close"));
         if let Some(d) = dialog {
             // The dialog's footer (its action bar: 閉じる and the like) is over the bottom of its body: a control under it is not reached by a click.
             let footer = s.with(|e, _| e.dialog.footer_height);
@@ -170,17 +206,18 @@ pub fn click(s: &mut Scenario, id: &str) {
         }
         // A right pane (no dialog over it) that scrolls: the control is brought into the workspace the same way.
         // (The keyboard toolbar's buttons `kbd-…` are at the window's bottom over the pane, not in it: a wheel there is a mouse, which ends the touch mode and takes the toolbar away.) (The pane's own close button is in its header, which does not scroll: a workspace that starts below the header, the document screen's, would take it for scrolled out.)
-        if dialog.is_none() && !id.contains("searchable-item-") && id != "sidebar-close" && !id.starts_with("kbd-") {
+        if dialog.is_none() && !id.contains("searchable-item-") && !id.starts_with("panel-close") && !id.starts_with("kbd-") {
             let (open, workspace) = s.with(|e, _| (e.sidebar_open && !e.dialog.active, e.workspace_bounds));
             if let (true, Some(w)) = (open, workspace) {
                 let x = f32::from(b.origin.x + b.size.width / 2.);
                 // Only a control of the pane that scrolls is brought in by scrolling it: one of the title row, above the workspace by design, is not (the AI's button there was scrolled for ever: "could not be brought
                 // into view", 2026-12-01). A control is the pane's when the place it has with the scroll taken off is inside the pane's own length (the title row's is above it).
-                let in_pane = s.with(|e, _| {
+                let (in_pane, pane_top) = s.with(|e, _| {
                     let (pane, offset, max) = (e.sidebar_scroll.bounds(), e.sidebar_scroll.offset(), e.sidebar_scroll.max_offset());
                     let layout_y = f32::from(b.origin.y) - f32::from(offset.y);
                     let (top, bottom) = (f32::from(pane.top()), f32::from(pane.bottom()) + f32::from(max.y));
-                    b.origin.x >= pane.origin.x - px(2.) && b.origin.x + b.size.width <= pane.right() + px(2.) && layout_y >= top - 1.0 && layout_y <= bottom + 1.0
+                    // The pane's scroll starts under its header strip (the tabs the panel pins, K0139): a control scrolled up under the strip is covered by it, so it is brought down to the scroll's own top, not the workspace's.
+                    (b.origin.x >= pane.origin.x - px(2.) && b.origin.x + b.size.width <= pane.right() + px(2.) && layout_y >= top - 1.0 && layout_y <= bottom + 1.0, pane.top())
                 });
                 if in_pane && b.origin.x > w.origin.x + w.size.width / 2. {
                     if b.origin.y + b.size.height > w.origin.y + w.size.height - px(5.) {
@@ -188,7 +225,7 @@ pub fn click(s: &mut Scenario, id: &str) {
                         s.settle();
                         continue;
                     }
-                    if b.origin.y < w.origin.y {
+                    if b.origin.y < w.origin.y.max(pane_top) {
                         s.wheel((x, f32::from(w.origin.y + px(120.))), 180.);
                         s.settle();
                         continue;
@@ -196,10 +233,12 @@ pub fn click(s: &mut Scenario, id: &str) {
                 }
             }
         }
-        s.click((
-            f32::from(b.origin.x + b.size.width / 2.),
-            f32::from(b.origin.y + b.size.height / 2.),
-        ));
+        let point = (f32::from(b.origin.x + b.size.width / 2.), f32::from(b.origin.y + b.size.height / 2.));
+        let there = BOUNDS.with(|m| {
+            m.borrow().iter().filter(|(_, r)| r.contains(&gpui_kit::point(px(point.0), px(point.1)))).map(|(k, _)| k.clone()).collect()
+        });
+        LAST_CLICK.with(|c| *c.borrow_mut() = Some((id.to_string(), point, there)));
+        s.click(point);
         return;
     }
     let (b, d, footer) = (bounds(id), s.with(|e, _| e.dialog.bounds), s.with(|e, _| e.dialog.footer_height));

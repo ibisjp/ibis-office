@@ -67,10 +67,10 @@ fn image_switch() {
     s.update(|e, w, cx| e.open_path(path.clone(), None, w, cx));
     for _ in 0..100 {
         s.wait(50);
-        if s.with(|e, _| e.is_jtd_read_only()) { break; }
+        if s.with(|e, _| e.is_foreign_read_only()) { break; }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert!(s.with(|e, _| e.is_jtd_read_only() && !e.jtd_gallery));
+    assert!(s.with(|e, _| e.is_foreign_read_only() && !e.jtd_gallery));
     assert!(s.with(|e, _| e.write_pdf(path.clone())).is_err());
     assert!(s.with(|e, _| e.write_png(path.clone(), None)).is_err());
     assert!(s.with(|e, _| e.write_gif(path.clone(), None)).is_err());
@@ -91,14 +91,14 @@ fn image_switch() {
         e.open_path(invalid.clone(), None, w, cx);
     });
     s.wait(1000);
-    assert!(s.with(|e, _| e.is_jtd_read_only() && !e.jtd_gallery));
+    assert!(s.with(|e, _| e.is_foreign_read_only() && !e.jtd_gallery));
     assert_eq!(s.with(|e, _| e.path.clone()), Some(path.clone()));
     s.update(|e, w, cx| {
         e.show_jtd_thumbnail(w, cx);
         e.open_path(invalid.clone(), None, w, cx);
     });
     s.wait(1000);
-    assert!(s.with(|e, _| e.is_jtd_read_only() && !e.jtd_thumbnail && !e.jtd_gallery));
+    assert!(s.with(|e, _| e.is_foreign_read_only() && !e.jtd_thumbnail && !e.jtd_gallery));
     assert_eq!(s.with(|e, _| e.path.clone()), Some(path.clone()));
     let old_stamp = s.with(|e, _| e.watch.known.clone());
     // Thumbnail from the body remains read-only, cannot be exported, and returns to the same body.
@@ -110,13 +110,13 @@ fn image_switch() {
         assert_eq!(e.path.as_deref(), Some(path.as_path()));
         assert_eq!(e.watch.known, old_stamp);
         assert!(e.current_bytes().is_err());
-        assert!(e.export_jtd_docx_to(&path.with_extension("docx")).is_err());
+        assert!(e.export_foreign_docx_to(&path.with_extension("docx")).is_err());
         let menu = crate::shell::chrome_defaults::view_menu(e);
         assert!(crate::shell::scenario::find_item(&menu, "view.hide-jtd-thumbnail").is_some());
         assert!(crate::shell::scenario::find_item(&menu, "view.show-jtd-images").is_none());
     });
-    s.update(|e, w, cx| e.edit_jtd_as_docx(w, cx));
-    assert!(s.with(|e, _| e.jtd_thumbnail && e.is_jtd_read_only()));
+    s.update(|e, w, cx| e.edit_foreign_as_docx(w, cx));
+    assert!(s.with(|e, _| e.jtd_thumbnail && e.is_foreign_read_only()));
     s.wait(1000);
     s.screenshot("jtd-thumbnail");
     s.update(|e, w, cx| e.return_from_jtd_thumbnail(w, cx));
@@ -141,7 +141,7 @@ fn image_switch() {
         assert_eq!(e.path.as_deref(), Some(path.as_path()));
         assert_eq!(e.watch.known, old_stamp);
         assert!(e.current_bytes().is_err());
-        assert!(e.export_jtd_docx_to(&path.with_extension("docx")).is_err());
+        assert!(e.export_foreign_docx_to(&path.with_extension("docx")).is_err());
         let menu = crate::shell::chrome_defaults::view_menu(e);
         assert!(crate::shell::scenario::find_item(&menu, "view.show-jtd-body").is_some());
     });
@@ -155,12 +155,12 @@ fn image_switch() {
     assert!(s.with(|e, _| !e.jtd_thumbnail && e.jtd_gallery && e.jtd_gallery_body.is_some()));
     assert_eq!(s.with(|e, _| e.presentation().flow.as_ref().unwrap().body.clone()), gallery_before);
     s.update(|e, w, cx| e.show_jtd_body(w, cx));
-    assert!(s.with(|e, _| e.is_jtd_read_only() && !e.jtd_gallery && e.jtd_gallery_body.is_none()));
+    assert!(s.with(|e, _| e.is_foreign_read_only() && !e.jtd_gallery && e.jtd_gallery_body.is_none()));
     assert!(s.paragraph(0).1.contains("日本語 test"));
     assert_eq!(s.with(|e, _| e.presentation().flow.as_ref().unwrap().body.clone()), body_before);
     assert_eq!(s.with(|e, _| e.path.clone()), Some(path.clone()));
-    s.update(|e, w, cx| e.edit_jtd_as_docx(w, cx));
-    assert!(!s.with(|e, _| e.is_jtd_read_only()));
+    s.update(|e, w, cx| e.edit_foreign_as_docx(w, cx));
+    assert!(!s.with(|e, _| e.is_foreign_read_only()));
     let output = path.with_extension("docx");
     s.update(|e, w, _| e.save_to(output.clone(), w)).unwrap();
     let saved = ibis_formats::read(&std::fs::read(output).unwrap()).unwrap();
@@ -175,25 +175,25 @@ fn html_export() {
     for (extension, source) in [("JTD", bytes), ("JTT", bytes), ("JTTC", compressed), ("html", bytes)] {
         let path = s.screenshot_path("synthetic-html-export").with_extension(extension);
         let output = path.with_file_name(format!("export-{extension}.HTML"));
-        assert!(s.with(|e, _| e.export_jtd_html_to(&output)).is_err());
+        assert!(s.with(|e, _| e.export_foreign_html_to(&output)).is_err());
         std::fs::write(&path, source).unwrap();
         s.update(|e, w, cx| e.open_path(path.clone(), None, w, cx));
         for _ in 0..100 {
             s.wait(50);
-            if s.with(|e, _| e.is_jtd_read_only()) { break; }
+            if s.with(|e, _| e.is_foreign_read_only()) { break; }
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
-        assert!(s.with(|e, _| e.is_jtd_read_only()));
+        assert!(s.with(|e, _| e.is_foreign_read_only()));
         s.with(|e, _| {
             let mut menus = e.menus();
             let item = menus.find_mut("file.export.html").expect("HTML export menu");
             assert_eq!(item.label.as_str(), crate::shell::i18n::text("file.export.html").as_ref());
             assert!(item.handler.is_some());
-            assert!(e.export_jtd_html_to(&path).is_err());
+            assert!(e.export_foreign_html_to(&path).is_err());
             for ext in ["jtd", "JTT", "jttc", "JTDC", "docx", "txt"] {
                 let forbidden = path.with_file_name(format!("forbidden.{ext}"));
                 std::fs::write(&forbidden, b"keep").unwrap();
-                assert!(e.export_jtd_html_to(&forbidden).is_err());
+                assert!(e.export_foreign_html_to(&forbidden).is_err());
                 assert_eq!(std::fs::read(forbidden).unwrap(), b"keep");
             }
         });
@@ -202,16 +202,16 @@ fn html_export() {
             let alias = path.with_file_name("source-alias.html");
             let _ = std::fs::remove_file(&alias);
             std::os::unix::fs::symlink(&path, &alias).unwrap();
-            assert!(s.with(|e, _| e.export_jtd_html_to(&alias)).is_err());
+            assert!(s.with(|e, _| e.export_foreign_html_to(&alias)).is_err());
         }
-        s.with(|e, _| e.export_jtd_html_to(&output)).unwrap();
+        s.with(|e, _| e.export_foreign_html_to(&output)).unwrap();
         let html = std::fs::read_to_string(&output).unwrap();
         assert!(html.starts_with("<!DOCTYPE html>"));
         assert!(html.contains("日本語 test"));
         assert_eq!(std::fs::read(&path).unwrap(), source);
-        assert!(s.with(|e, _| e.is_jtd_read_only() && e.path.as_ref() == Some(&path)));
-        s.update(|e, w, cx| e.edit_jtd_as_docx(w, cx));
-        assert!(s.with(|e, _| e.export_jtd_html_to(&output)).is_err());
+        assert!(s.with(|e, _| e.is_foreign_read_only() && e.path.as_ref() == Some(&path)));
+        s.update(|e, w, cx| e.edit_foreign_as_docx(w, cx));
+        assert!(s.with(|e, _| e.export_foreign_html_to(&output)).is_err());
         assert_eq!(std::fs::read_to_string(output).unwrap(), html);
     }
 }
@@ -249,19 +249,19 @@ fn unplaced_images() {
     s.update(|e, w, cx| e.open_path(path.clone(), None, w, cx));
     for _ in 0..100 {
         s.wait(50);
-        if s.with(|e, _| e.is_jtd_read_only()) { break; }
+        if s.with(|e, _| e.is_foreign_read_only()) { break; }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     s.with(|e, _| {
-        assert!(e.is_jtd_read_only() && e.jtd_gallery);
+        assert!(e.is_foreign_read_only() && e.jtd_gallery);
         assert!(e.status.as_deref().unwrap().contains(&*crate::shell::i18n::text("view.jtd-gallery-notice")));
         assert!(e.current_bytes().is_err());
-        assert!(e.export_jtd_docx_to(&path.with_extension("docx")).is_err());
+        assert!(e.export_foreign_docx_to(&path.with_extension("docx")).is_err());
         let menu = crate::shell::chrome_defaults::view_menu(e);
         assert!(crate::shell::scenario::find_item(&menu, "view.show-jtd-body").is_none());
     });
-    s.update(|e, w, cx| e.edit_jtd_as_docx(w, cx));
-    assert!(s.with(|e, _| e.is_jtd_read_only() && e.jtd_gallery));
+    s.update(|e, w, cx| e.edit_foreign_as_docx(w, cx));
+    assert!(s.with(|e, _| e.is_foreign_read_only() && e.jtd_gallery));
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
     s.screenshot("jtd-unplaced-images");
     // Optional, locally owned sample; never part of a distributable fixture.
@@ -302,13 +302,13 @@ fn compressed_template() {
     s.update(|e, w, cx| e.open_path(path.clone(), None, w, cx));
     for _ in 0..100 {
         s.wait(50);
-        if s.with(|e, _| e.is_jtd_read_only()) { break; }
+        if s.with(|e, _| e.is_foreign_read_only()) { break; }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert!(s.with(|e, _| e.is_jtd_read_only()));
+    assert!(s.with(|e, _| e.is_foreign_read_only()));
     assert!(s.paragraph(0).1.contains("日本語 test"));
-    s.update(|e, w, cx| e.edit_jtd_as_docx(w, cx));
-    assert!(!s.with(|e, _| e.is_jtd_read_only()));
+    s.update(|e, w, cx| e.edit_foreign_as_docx(w, cx));
+    assert!(!s.with(|e, _| e.is_foreign_read_only()));
     assert!(s.update(|e, w, _| e.save_to(path.clone(), w)).is_err());
     assert!(s.update(|e, w, _| e.save_to(path.with_file_name("other.jttc"), w)).is_err());
     assert!(s.update(|e, w, _| e.save_to(path.with_file_name("other.jtdc"), w)).is_err());
@@ -318,7 +318,7 @@ fn compressed_template() {
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
     let renamed = path.with_file_name("renamed-compressed.docx");
     std::fs::write(&renamed, bytes).unwrap();
-    assert!(crate::read_file(&renamed).unwrap().jtd_original.is_some());
+    assert!(crate::read_file(&renamed).unwrap().foreign_original.is_some());
     let invalid = path.with_file_name("invalid.jttc");
     std::fs::write(&invalid, b"not a JTTC").unwrap();
     assert!(crate::read_file(&invalid).is_err());
@@ -334,13 +334,13 @@ fn template() {
     s.update(|e, w, cx| e.open_path(path.clone(), None, w, cx));
     for _ in 0..100 {
         s.wait(50);
-        if s.with(|e, _| e.is_jtd_read_only()) { break; }
+        if s.with(|e, _| e.is_foreign_read_only()) { break; }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert!(s.with(|e, _| e.is_jtd_read_only()));
+    assert!(s.with(|e, _| e.is_foreign_read_only()));
     assert!(s.paragraph(0).1.contains("日本語 test"));
-    s.update(|e, w, cx| e.edit_jtd_as_docx(w, cx));
-    assert!(!s.with(|e, _| e.is_jtd_read_only()));
+    s.update(|e, w, cx| e.edit_foreign_as_docx(w, cx));
+    assert!(!s.with(|e, _| e.is_foreign_read_only()));
     assert!(s.update(|e, w, _| e.save_to(path.clone(), w)).is_err());
     assert!(s.update(|e, w, _| e.save_to(path.with_file_name("other.jtt"), w)).is_err());
     let docx = path.with_extension("docx");
@@ -371,19 +371,19 @@ fn omissions() {
     s.update(|e, w, cx| e.open_path(path, None, w, cx));
     for _ in 0..100 {
         s.wait(50);
-        if s.with(|e, _| e.is_jtd_read_only()) { break; }
+        if s.with(|e, _| e.is_foreign_read_only()) { break; }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     s.with(|e, _| {
         let status = e.status.as_deref().unwrap();
-        assert!(status.contains(&crate::shell::i18n::format("view.jtd-omitted-sheets", &[("count", &1)])));
+        assert!(status.contains(&crate::shell::i18n::plural("view.jtd-omitted-sheets", Some(1), &[("count", &1)])));
         assert!(status.contains(&crate::shell::i18n::format("view.jtd-omitted-objects", &[("count", &1)])));
     });
-    s.update(|e, w, cx| e.edit_jtd_as_docx(w, cx));
+    s.update(|e, w, cx| e.edit_foreign_as_docx(w, cx));
     s.with(|e, _| {
-        assert!(!e.is_jtd_read_only());
+        assert!(!e.is_foreign_read_only());
         let status = e.status.as_deref().unwrap();
-        assert!(status.contains(&crate::shell::i18n::format("view.jtd-omitted-sheets", &[("count", &1)])));
+        assert!(status.contains(&crate::shell::i18n::plural("view.jtd-omitted-sheets", Some(1), &[("count", &1)])));
         assert!(status.contains(&crate::shell::i18n::format("view.jtd-omitted-objects", &[("count", &1)])));
     });
 }
@@ -398,10 +398,10 @@ fn open_read_only() {
     s.update(|e, w, cx| e.open_path(path.clone(), None, w, cx));
     for _ in 0..100 {
         s.wait(50);
-        if s.with(|e, _| e.is_jtd_read_only()) { break; }
+        if s.with(|e, _| e.is_foreign_read_only()) { break; }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert!(s.with(|e, _| e.is_read_only() && e.is_jtd_read_only()));
+    assert!(s.with(|e, _| e.is_read_only() && e.is_foreign_read_only()));
     assert!(s.paragraph(0).1.contains("日本語 test"));
     s.update(|e, w, cx| e.show_jtd_thumbnail(w, cx));
     for _ in 0..100 {
@@ -409,7 +409,7 @@ fn open_read_only() {
         if s.with(|e, _| e.status.as_deref() == Some(&*crate::shell::i18n::text("view.jtd-thumbnail-unavailable"))) { break; }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert!(s.with(|e, _| e.is_jtd_read_only() && !e.jtd_gallery && !e.jtd_thumbnail && e.status.as_deref() == Some(&*crate::shell::i18n::text("view.jtd-thumbnail-unavailable"))));
+    assert!(s.with(|e, _| e.is_foreign_read_only() && !e.jtd_gallery && !e.jtd_thumbnail && e.status.as_deref() == Some(&*crate::shell::i18n::text("view.jtd-thumbnail-unavailable"))));
     // A document without supported images remains on its body preview.
     s.update(|e, w, cx| e.show_jtd_images(w, cx));
     for _ in 0..100 {
@@ -417,7 +417,7 @@ fn open_read_only() {
         if s.with(|e, _| e.status.as_deref() == Some(&*crate::shell::i18n::text("view.jtd-no-embedded-images"))) { break; }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert!(s.with(|e, _| e.is_jtd_read_only() && !e.jtd_gallery && e.status.as_deref() == Some(&*crate::shell::i18n::text("view.jtd-no-embedded-images"))));
+    assert!(s.with(|e, _| e.is_foreign_read_only() && !e.jtd_gallery && e.status.as_deref() == Some(&*crate::shell::i18n::text("view.jtd-no-embedded-images"))));
     let (paragraph, _) = s.paragraph(0);
     s.click_text(ibis_doc_model::FlowPos::new(paragraph, 0));
     s.type_text("forbidden");
@@ -431,29 +431,29 @@ fn open_read_only() {
     assert!(s.with(|e, _| e.write_pdf(path.clone())).is_err());
     assert!(s.with(|e, _| e.write_png(path.clone(), None)).is_err());
     let output = path.with_extension("docx");
-    assert!(s.with(|e, _| e.export_jtd_docx_to(&path)).is_err());
+    assert!(s.with(|e, _| e.export_foreign_docx_to(&path)).is_err());
     #[cfg(unix)]
     {
         let alias = path.with_file_name("alias.docx");
         let _ = std::fs::remove_file(&alias);
         std::os::unix::fs::symlink(&path, &alias).unwrap();
-        assert!(s.with(|e, _| e.export_jtd_docx_to(&alias)).is_err());
+        assert!(s.with(|e, _| e.export_foreign_docx_to(&alias)).is_err());
         let hardlink = path.with_file_name("hardlink.docx");
         let _ = std::fs::remove_file(&hardlink);
         std::fs::hard_link(&path, &hardlink).unwrap();
-        assert!(s.with(|e, _| e.export_jtd_docx_to(&hardlink)).is_err());
+        assert!(s.with(|e, _| e.export_foreign_docx_to(&hardlink)).is_err());
     }
-    s.with(|e, _| e.export_jtd_docx_to(&output)).unwrap();
+    s.with(|e, _| e.export_foreign_docx_to(&output)).unwrap();
     let imported = ibis_formats::read(&std::fs::read(output).unwrap()).unwrap();
     assert!(imported.flow.unwrap().body.iter().any(|b| matches!(b, ibis_doc_model::Block::Paragraph(p) if p.text().contains("日本語 test"))));
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
 
     // Editing begins from a DOCX model, with no path to the original file.
-    s.update(|e, w, cx| { e.read_only = true; e.edit_jtd_as_docx(w, cx); });
-    assert!(s.with(|e, _| e.is_jtd_read_only()));
+    s.update(|e, w, cx| { e.read_only = true; e.edit_foreign_as_docx(w, cx); });
+    assert!(s.with(|e, _| e.is_foreign_read_only()));
     s.update(|e, _, _| e.read_only = false);
-    s.update(|e, w, cx| e.edit_jtd_as_docx(w, cx));
-    assert!(s.with(|e, _| !e.is_read_only() && !e.is_jtd_read_only()));
+    s.update(|e, w, cx| e.edit_foreign_as_docx(w, cx));
+    assert!(s.with(|e, _| !e.is_read_only() && !e.is_foreign_read_only()));
     let (paragraph, _) = s.paragraph(0);
     s.click_text(ibis_doc_model::FlowPos::new(paragraph, 0));
     s.type_text("edited");
@@ -479,7 +479,7 @@ fn open_read_only() {
     let renamed = path.with_extension("docx");
     std::fs::write(&renamed, bytes).unwrap();
     let loaded = crate::read_file(&renamed).unwrap();
-    assert!(loaded.jtd_original.is_some());
+    assert!(loaded.foreign_original.is_some());
     std::fs::write(&renamed, b"not a JTD").unwrap();
     let invalid = path.with_file_name("invalid.jtd");
     std::fs::write(&invalid, b"not a JTD").unwrap();

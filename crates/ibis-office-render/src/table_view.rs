@@ -99,6 +99,8 @@ fn cell_fill_element(div: Div, fill: &Fill, res: &Resources, scale: f32, at: Opt
 fn growing_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edited: Option<((usize, usize), &TextPositions)>,recorded:Option<&std::collections::HashMap<(usize,usize),TextPositions>>) -> Div {
     let px_of = |e: i64| e as f32 * scale;
     let rows = table.rows.iter().enumerate().map(|(r, row)| {
+        // The row's height for its vertical cells: as tall as it says or as its horizontal cells' text (`Table::row_text_height`).
+        let row_h = row.height.max(table.row_text_height(row));
         let cells = row.cells.iter().enumerate().filter_map(|(c, cell)| {
             if cell.merged {
                 return None;
@@ -200,9 +202,19 @@ fn growing_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edi
             } else {
                 None
             };
+            // Vertical writing (`a:tcPr@vert`: vert, vert270, eaVert, the WordArt ones) is laid out turned in the row's height, as in a table whose
+            // rows are laid out (`turned_cell_text`, the shared vertical text): it does not make the row taller (PowerPoint's PDF of K0145 X2, the
+            // rows are the horizontal cells' and the vertical text wraps across its cell).
+            // (WordArt's stacked writing is laid out by the text itself, at the cell's width, as before.)
+            let turned = cell.text.sideways != 0 || (cell.text.vertical && matches!(cell.text.vertical_kind, ibis_doc_model::VerticalKind::EastAsian | ibis_doc_model::VerticalKind::Mongolian));
+            let text = if turned {
+                turned_cell_text(&cell.text, (w / scale) as f64, row_h as f64, scale, res, positions, Some(cell_origin_x))
+            } else {
+                text_body_element(&cell.text, Some((w / scale) as f64), None, scale, res, positions, None, Some(cell_origin_x), None, None)
+            };
             Some(
                 cell_fill_element(div().relative().flex_none().w(px(w)).flex().flex_col(), &cell.fill, res, scale, None)
-                    .child(text_body_element(&cell.text, Some((w / scale) as f64), None, scale, res, positions, None, Some(cell_origin_x), None))
+                    .child(text)
                     // (Turned over, a cell's left border is at its right.)
                     .children([line(&b.top, 0), line(&b.bottom, 1), line(if table.right_to_left { &b.right } else { &b.left }, 2), line(if table.right_to_left { &b.left } else { &b.right }, 3)].into_iter().flatten())
                     .children(diag_canvas),
@@ -269,13 +281,13 @@ fn fixed_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edite
             let cell_text = if cell.text.vertical || cell.text.sideways != 0 {
                 turned_cell_text(&cell.text, (w / scale) as f64, (h / scale) as f64, scale, res, positions, Some(cell_origin_x))
             } else {
-                text_body_element(&cell.text, Some((w / scale) as f64), None, scale, res, positions, None, Some(cell_origin_x), None)
+                text_body_element(&cell.text, Some((w / scale) as f64), None, scale, res, positions, None, Some(cell_origin_x), None, None)
             };
             // A fill reaches one pixel into the next column and row (painted later, so the neighbour's own fill covers it):
             // the device-pixel snapping of the boxes otherwise leaves a hairline of the background between two fills.
             let slide_at = Some((frame.x as f32 * scale + left, frame.y as f32 * scale + top));
             let (ow, oh) = (if c + c_span < num_cols { 1.0 } else { 0.0 }, if r + r_span < num_rows { 1.0 } else { 0.0 });
-            if !matches!(&cell.fill, Fill::None) && !matches!(&cell.fill, Fill::Solid(c) if c.alpha < 255) && (ow > 0.0 || oh > 0.0) {
+            if !matches!(&cell.fill, Fill::None) && !matches!(&cell.fill, Fill::Solid(c) if !c.alpha.is_opaque()) && (ow > 0.0 || oh > 0.0) {
                 cells.push(cell_fill_element(div().absolute().left(px(left)).top(px(top)).w(px(w + ow)).h(px(h + oh)), &cell.fill, res, scale, slide_at));
                 cells.push(div().absolute().left(px(left)).top(px(top)).w(px(w)).h(px(h)).child(cell_text));
             } else {

@@ -19,6 +19,7 @@ medical.dicom.params-heading	Thông số hình ảnh và chụp (không phải t
 medical.dicom.params-head	| Mục | Giá trị |
 medical.dicom.warning.compressed	Cú pháp truyền `{ts_uid}` đã nén nên ảnh không được giải mã ở chế độ Wasm hoặc chế độ nhẹ, chỉ trích xuất siêu dữ liệu (hãy dùng ảnh không nén hoặc chuyển đổi trên phiên bản máy tính).
 medical.dicom.warning.size	Kích thước ảnh nằm ngoài phạm vi hỗ trợ nên đã bỏ qua xem trước.
+medical.dicom.warning.pixels-short	Dữ liệu ảnh ngắn hơn kích thước được khai báo nên đã bỏ qua bản xem trước.
 medical.dicom.warning.pixel-format	Định dạng điểm ảnh (samples={samples}, bits={bits}) không được hỗ trợ nên chỉ trích xuất siêu dữ liệu.
 medical.dicom.warning.j2k-unreadable	Không đọc được dữ liệu điểm ảnh JPEG 2000 nên chỉ trích xuất siêu dữ liệu.
 medical.dicom.warning.jls-unreadable	Không đọc được dữ liệu điểm ảnh JPEG-LS nên chỉ trích xuất siêu dữ liệu.
@@ -27,15 +28,15 @@ medical.dicom.warning.j2k-decode	Giải mã JPEG 2000 thất bại nên chỉ tr
 medical.dicom.warning.jls-decode	Giải mã JPEG-LS thất bại nên chỉ trích xuất siêu dữ liệu: {error}
 medical.dicom.warning.jxl-header	Không đọc được tiêu đề JPEG-XL nên chỉ trích xuất siêu dữ liệu: {error}
 medical.dicom.warning.jxl-frame	Không thể hiển thị khung JPEG-XL nên chỉ trích xuất siêu dữ liệu: {error}
-medical.dicom.warning.j2k-channels	Ảnh JPEG 2000 có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
-medical.dicom.warning.jls-channels	Ảnh JPEG-LS có {count} thành phần không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
-medical.dicom.warning.jxl-channels	Ảnh JPEG-XL có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.j2k-channels#other	Ảnh JPEG 2000 có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.jls-channels#other	Ảnh JPEG-LS có {count} thành phần không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.jxl-channels#other	Ảnh JPEG-XL có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
 medical.fhir.default-title	Tài liệu HL7 FHIR
 medical.fhir.default-title-xml	Tài liệu XML HL7 FHIR
 medical.cda.default-title	Tài liệu khám sức khỏe định kỳ (HL7 CDA)
 medical.fhir.default-title-docx	Thư giới thiệu chuyển tuyến
 medical.fhir.notice	Chế độ xem này là bản chuyển ghi có cấu trúc, trung thực từ dữ liệu HL7 FHIR và không hỗ trợ quyết định về chẩn đoán hay điều trị.
-medical.fhir.authenticity	**Tính xác thực (Nguồn gốc/Chữ ký)**: {provenance} nguồn gốc, {signatures} phần tử chữ ký (ký bởi: {signers})
+medical.fhir.authenticity#other	**Tính xác thực (Nguồn gốc/Chữ ký)**: {provenance} nguồn gốc, {signatures} phần tử chữ ký (ký bởi: {signers})
 medical.fhir.patient-heading	Thông tin bệnh nhân
 medical.fhir.patient-head	| Mục | Nội dung |
 medical.fhir.patient-id	Mã bệnh nhân
@@ -126,7 +127,7 @@ medical.pii.location.document	Tài liệu
 medical.pii.location.paragraph	Đoạn {no}
 medical.pii.detail.hidden-slide	Có chứa slide ẩn
 medical.pii.detail.notes	Ghi chú của người trình bày có chứa văn bản
-medical.pii.detail.comments	Có {count} nhận xét
+medical.pii.detail.comments#other	Có {count} nhận xét
 medical.pii.detail.hidden-sheet	Có chứa trang tính ẩn
 medical.pii.detail.personal-number	Tìm thấy chuỗi 12 chữ số có dạng Mã số cá nhân (My Number)
 medical.pii.detail.patient-id	Tìm thấy văn bản có mã bệnh nhân hoặc số người được bảo hiểm

@@ -92,7 +92,7 @@ fn a_pair_marked_child_goes_through_the_shared_mechanism_and_has_its_scenario() 
 #[test]
 fn the_confirmation_boxes_asked_in_the_source_are_in_the_table() {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-    let patterns = [".ask(", ".ask_yes_no(", ".ask_with_buttons(", ".ask_number(", "show_alert(", "show_panel_message("];
+    let patterns = [".ask(", ".ask_yes_no(", ".ask_with_buttons(", ".ask_count(", "show_alert(", "show_panel_message("];
     fn walk(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).unwrap().flatten() {
             let path = entry.path();

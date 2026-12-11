@@ -193,6 +193,7 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
         presentation: Presentation::empty(size),
         media: HashMap::new(),
         default_text: child(root, "defaultTextStyle"),
+        sheet_text: false,
         table_styles: table_styles_part.as_deref().and_then(|p| docs.get(p)).map(|d| d.root_element()),
         user_shapes: user_shapes.iter().map(|(chart, drawing)| (chart.clone(), (docs[drawing.as_str()].root_element(), rels[drawing.as_str()].clone()))).collect(),
         diagrams: diagram_drawings.iter().map(|(data, drawing)| (data.clone(), (docs[drawing.as_str()].root_element(), rels[drawing.as_str()].clone()))).collect(),
@@ -291,6 +292,7 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
         .find(|r| !r.external && r.kind.ends_with("/relationships/viewProps"))
         .and_then(|r| package.read_xml(&r.target).ok());
     reader.presentation.notes_pane = view_props.as_deref().map(crate::save::pptx_guides::read_notes_pane).unwrap_or_default();
+    reader.presentation.slide_list = view_props.as_deref().map(crate::save::pptx_guides::read_slide_list).unwrap_or_default();
     // The slide view's scale is not read as the zoom: PowerPoint for Windows opens a file in a window fitted to it whatever `varScale` (1, 0 or none) and `scale` (119 %,
     // 60 %) say, in five cases and two window sizes (`tasks/doc/requests/2026-11-17-237-varscale-result.md`). The zoom the user puts on it is written (`write_view_scale`).
     reader.presentation.view_zoom = None;
@@ -814,6 +816,10 @@ struct Reader<'p, 'd, 'i> {
     /// Media already stored, by part name.
     media: HashMap<String, (MediaId, MediaFormat)>,
     default_text: Option<Node<'d, 'i>>,
+    /// The text of a workbook's drawing: a run that names no East Asian typeface has the theme's minor one (`+mn-ea`; its Japanese font when the theme leaves it
+    /// empty and the run is Japanese), as Excel's own default text (Excel 365's PDF of test/editing/issue372/f10-fallback-shapes.xlsx: the kanji of a Calibri and
+    /// an Arial run with no `a:ea` are drawn in the theme's Jpan 游ゴシック and their line is its, where with `a:ea` Calibri they are ＭＳ ゴシック).
+    sheet_text: bool,
     /// `a:tblStyleLst` of the presentation's table styles part.
     table_styles: Option<Node<'d, 'i>>,
     /// The `c:userShapes` of charts, with their relationships, by chart part.
@@ -884,6 +890,7 @@ pub(crate) fn read_diagram_drawing(package: &Package, theme: &Theme, theme_node:
         presentation: std::mem::replace(presentation, Presentation::empty(EmuSize::WIDESCREEN)),
         media: HashMap::new(),
         default_text: None,
+        sheet_text: false,
         table_styles: None,
         user_shapes: HashMap::new(),
         diagrams: HashMap::new(),
@@ -1923,7 +1930,9 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
         let tilt = sp_pr.and_then(|p| tilt(p, &ctx.colors));
         let sp_prs: Vec<Node> = chain().collect();
         let (crate::drawing_props::Effects { shadow, inner_shadow, glow, soft_edge, reflection }, bevel) = crate::drawing_props::shape_effects(&ctx.colors, ctx.theme, &sp_prs, style);
-        Some(shape(ShapeKind::Auto(AutoShape { geometry, fill, stroke, text, tilt, shadow, glow, inner_shadow, soft_edge, reflection, bevel })))
+        // Made as a text box (`p:nvSpPr/p:cNvSpPr/@txBox`, `xdr:nvSpPr/xdr:cNvSpPr` on a sheet): a click anywhere in it edits (GitHub issue #366).
+        let text_box = child(node, "nvSpPr").and_then(|nv| child(nv, "cNvSpPr")).and_then(|c| c.attribute("txBox")).is_some_and(|v| v == "1" || v == "true");
+        Some(shape(ShapeKind::Auto(AutoShape { geometry, fill, stroke, text, tilt, shadow, glow, inner_shadow, soft_edge, reflection, bevel, text_box })))
     }
 
 fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
@@ -2422,6 +2431,15 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
                 if let Some(default) = self.default_text {
                     levels.merge(default, colors);
                 }
+                if self.sheet_text {
+                    let theme = colors.theme();
+                    for level in &mut levels.levels {
+                        if level.run.east_asian.is_none() {
+                            level.run.east_asian = theme.typeface("+mn-ea");
+                            level.run.japanese = theme.empty_east_asian_japanese("+mn-ea");
+                        }
+                    }
+                }
                 // A table cell's text follows the master's otherStyle after the presentation's defaultTextStyle; the text of
                 // a shape that is not a placeholder follows the defaultTextStyle only (PowerPoint's PDFs: a run with no `sz`
                 // is 18 pt where the master's otherStyle says 12 pt).
@@ -2610,6 +2628,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
                 link_tooltip: rpr.and_then(|r| child(r, "hlinkClick")).and_then(|h| attr(h, "tooltip")).filter(|s| !s.is_empty()).map(str::to_string),
                 shadow: run.shadow.flatten(),
                 glow: run.glow.flatten(),
+                reflection: run.reflection.flatten(),
                 lang: run.lang,
                 alt_lang: run.alt_lang,
                 math: None,
@@ -2944,8 +2963,8 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                             base_fill = f.clone();
                         }
                         fill = match (&f, &base_fill) {
-                            (Fill::Solid(top), Fill::Solid(under)) if top.alpha < 255 && under.alpha == 255 => {
-                                let a = top.alpha as f32 / 255.0;
+                            (Fill::Solid(top), Fill::Solid(under)) if !top.alpha.is_opaque() && under.alpha.is_opaque() => {
+                                let a = top.alpha.fraction();
                                 let mix = |t: u8, u: u8| (t as f32 * a + u as f32 * (1.0 - a)) as u8;
                                 Fill::Solid(ibis_doc_model::drawing::Color::opaque(ibis_doc_model::Rgb(
                                     (mix((top.rgb.0 >> 16) as u8, (under.rgb.0 >> 16) as u8) as u32) << 16
@@ -3188,6 +3207,19 @@ pub(crate) fn read_xlsx_with_records(data: &[u8], records: Option<&[Vec<String>]
 
 /// `read_xlsx_with_records` for a package that is already open.
 pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<String>]>) -> Result<(Presentation, crate::save::xlsx::SourceMap), Error> {
+    crate::save::staged::block_on(read_xlsx_core(package, records, None)).map(|(presentation, map, _)| (presentation, map))
+}
+
+/// Reads a workbook: the whole of it at once, or, `staging` given, a sheet at a time (GitHub issue #418, `save::staged`): the sheet the
+/// file shows first (then `Staging::set_first` has the model with the others standing in as empty sheets of their names, `Sheet::unread`),
+/// then the others, each told (`Staging::push`) and followed by a stop (`yield_now`), those asked for (`Staging::next_wanted`) before the
+/// rest. The same code reads every sheet either way; a workbook whose new charts read the cells of every sheet (`chartEx`), one read for a
+/// text file's cells (`records`), or one read where the host bounds the memory, is read whole whatever is asked. Also returns, for each
+/// page, whether the workbook's last steps (after the sheets) changed it.
+/// About how many formula cells with no value a staged reading calculates between two stops (`missing_values_plan`).
+const MISSING_VALUES_PIECE: usize = 2000;
+
+pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<String>]>, staging: Option<&crate::save::staged::Staging>) -> Result<crate::save::staged::BookRead, Error> {
     use crate::xlsx;
 
     let main = package.related("", REL_OFFICE_DOCUMENT)?.ok_or_else(|| Error::new("ブック本体が見つかりません"))?;
@@ -3373,51 +3405,375 @@ pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<St
     if sheets.is_empty() {
         return Err(Error::new("シートがありません"));
     }
+    // The sheet the file shows (`workbookView/@activeTab`, counting every sheet), among those read: the first where it is hidden.
+    let active_tab = xlsx::read_active_tab(root);
+    let active_position = child(root, "sheets")
+        .into_iter()
+        .flat_map(|s| children(s, "sheet"))
+        .enumerate()
+        .filter(|(_, s)| !matches!(attr(*s, "state"), Some("hidden" | "veryHidden")))
+        .filter(|(_, s)| attr_rid(*s).and_then(|rid| main_rels.get(rid)).is_some_and(|rel| rel.kind == REL_WORKSHEET && !rel.external))
+        .position(|(index, _)| index == active_tab)
+        .unwrap_or(0);
+    let has_chart_ex = package.read_xml("[Content_Types].xml").map(|t| t.contains("chartex")).unwrap_or(false);
+    let staging = staging.filter(|_| !has_chart_ex && records.is_none() && !ibis_ooxml::memory_guard::bounded());
 
-    // The sheets' XML unpacked and parsed, and their cells read, on several
-    // threads (most of the time of opening a large workbook); the drawings
-    // follow in order.
-    let xmls = par_map(&sheets, |(_, part, _)| package.read_xml(part));
-    let xmls = xmls.into_iter().collect::<Result<Vec<String>, Error>>()?;
-    // For the progress bar (the shares of a large workbook's time, measured): unpacking, parsing, then the rows.
-    crate::progress::fraction(0.05);
-    crate::progress::rows_begin(xmls.iter().map(|x| x.len() as u64).sum(), 0.18, 0.96);
-    let indexed: Vec<(usize, &String)> = xmls.iter().enumerate().collect();
-    // The biggest sheets first: they are what the threads end on otherwise.
-    let read = par_map_largest_first(&indexed, |(_, xml)| xml.len(), |(i, xml)| {
-        let doc = parse(&sheets[*i].1, xml)?;
-        crate::progress::fraction(0.18);
-        let mut sheet = xlsx::read_sheet(doc.root_element(), &styles, &strings, &phonetics, digit, &sheet_colors, &dynamic_metadata);
+    // What a sheet read from its XML gets after (`read_sheet`): the CSV's cells, and the sparklines that are on the sheet itself.
+    let finish_sheet = |i: usize, sheet: &mut ibis_doc_model::Sheet, root: roxmltree::Node| {
         if let Some(records) = records {
-            xlsx::fill_csv_sheet(&mut sheet, doc.root_element(), &styles, digit, records);
+            xlsx::fill_csv_sheet(sheet, root, &styles, digit, records);
         }
         // Sparkline data on the sheet itself, named or not.
         for sp in sheet.sparklines.iter_mut().flat_map(|g| g.sparklines.iter_mut()) {
-            if sp.sheet.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(&sheets[*i].0)) {
+            if sp.sheet.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(&sheets[i].0)) {
                 sp.sheet = None;
             }
         }
-        Ok::<_, Error>((doc, sheet))
-    });
-    let read = read.into_iter().collect::<Result<Vec<_>, Error>>()?;
+    };
+    // The sheet's cells made from its XML: the document and the sheet.
+    macro_rules! make_sheet {
+        ($i:expr, $xml:expr) => {{
+        let (i, xml): (usize, &String) = ($i, $xml);
+        (|| -> Result<(roxmltree::Document<'_>, ibis_doc_model::Sheet), Error> {
+        let doc = parse(&sheets[i].1, xml)?;
+        crate::progress::fraction(0.18);
+        let mut sheet = xlsx::read_sheet(doc.root_element(), &styles, &strings, &phonetics, digit, &sheet_colors, &dynamic_metadata);
+        finish_sheet(i, &mut sheet, doc.root_element());
+        Ok((doc, sheet))
+        })()
+        }};
+    }
+    // Where a host bounds the memory (a Quick Look extension) the sheets are made one after the other, the biggest first, each unpacked just before it is made, and one is not made when the
+    // room cannot hold what the sheets before it took for each byte (`Meter`): all the sheets unpacked first would take the room the first one's tree needs (the trees of 20 sheets
+    // made side by side took 678 MB of an extension's 120 MB on the iOS simulator). The app, which does not bound itself, unpacks and makes them on several threads as before.
+    let (xmls, texts): (Vec<String>, Vec<std::cell::OnceCell<String>>);
+    // Staged, each sheet is made as its turn comes (below).
+    let read: Vec<(roxmltree::Document<'_>, ibis_doc_model::Sheet)> = if staging.is_some() {
+        Vec::new()
+    } else if ibis_ooxml::memory_guard::bounded() {
+        texts = sheets.iter().map(|_| std::cell::OnceCell::new()).collect();
+        let mut order: Vec<usize> = (0..sheets.len()).collect();
+        order.sort_by_key(|&i| std::cmp::Reverse(package.size_of(&sheets[i].1).unwrap_or(0)));
+        let meter = ibis_ooxml::memory_guard::Meter::new();
+        let mut made: Vec<Option<(roxmltree::Document<'_>, ibis_doc_model::Sheet)>> = (0..sheets.len()).map(|_| None).collect();
+        for i in order {
+            // The unpacking is inside the measure: what a sheet takes is its text and its tree together.
+            let size = package.size_of(&sheets[i].1).unwrap_or(0);
+            let texts = &texts;
+            made[i] = Some(
+                meter
+                    .run(&sheets[i].1, size, || -> Result<_, String> {
+                        let text = package.read_xml(&sheets[i].1).map_err(|e| e.to_string())?;
+                        let xml = texts[i].get_or_init(|| text);
+                        make_sheet!(i, xml).map_err(|e| e.to_string())
+                    })
+                    .map_err(Error::new)?,
+            );
+        }
+        made.into_iter().map(|m| m.expect("each sheet made")).collect()
+    } else {
+        // The sheets' XML unpacked and parsed, and their cells read, on several
+        // threads (most of the time of opening a large workbook); the drawings
+        // follow in order.
+        xmls = par_map(&sheets, |(_, part, _)| package.read_xml(part)).into_iter().collect::<Result<Vec<String>, Error>>()?;
+        // For the progress bar (the shares of a large workbook's time, measured): unpacking, parsing, then the rows.
+        crate::progress::fraction(0.05);
+        crate::progress::rows_begin(xmls.iter().map(|x| x.len() as u64).sum(), 0.18, 0.96);
+        let indexed: Vec<(usize, &String)> = xmls.iter().enumerate().collect();
+        // The biggest sheets first: they are what the threads end on otherwise.
+        par_map_largest_first(&indexed, |(_, xml)| xml.len(), |(i, xml)| make_sheet!(*i, xml)).into_iter().collect::<Result<Vec<_>, Error>>()?
+    };
     // The new chart kinds (chartEx) name their data (`_xlchart.v1.0`): the cells of every sheet to read it from, and the
     // defined names the references are.
-    let has_chart_ex = package.read_xml("[Content_Types].xml").map(|t| t.contains("chartex")).unwrap_or(false);
     let chart_ex_sheets: Vec<(String, ibis_doc_model::Sheet)> = if has_chart_ex { sheets.iter().zip(&read).map(|((name, ..), (_, sheet))| (name.to_lowercase(), sheet.clone())).collect() } else { Vec::new() };
     let chart_ex_names: HashMap<String, String> = if has_chart_ex {
         child(root, "definedNames").into_iter().flat_map(|d| children(d, "definedName")).filter_map(|d| Some((attr(d, "name")?.to_string(), d.text()?.to_string()))).collect()
     } else {
         HashMap::new()
     };
-    let mut read = read.into_iter();
+    let mut premade: Vec<Option<(roxmltree::Document<'_>, ibis_doc_model::Sheet)>> = read.into_iter().map(Some).collect();
 
     let mut presentation = Presentation::empty(EmuSize::WIDESCREEN);
     let mut chart_sources: Vec<crate::save::xlsx::ChartSource> = Vec::new();
     let mut xlsx_shape_sources: Vec<crate::save::xlsx::XlsxShapeSource> = Vec::new();
     let mut media = HashMap::new();
     let mut slide_of_part: HashMap<String, ibis_doc_model::SlideId> = HashMap::new();
-    for (number, (name, part, print_area)) in sheets.iter().enumerate() {
-        let (doc, mut sheet) = read.next().expect("a sheet read for each");
+    // Every sheet's page, standing in (an empty sheet of its name, `Sheet::unread`) until the sheet is read into it.
+    for (name, part, _) in &sheets {
+        let id = presentation.new_slide_id();
+        slide_of_part.insert(part.clone(), id);
+        let mut slide = Slide::new(id);
+        slide.name = Some(name.clone());
+        let mut stand_in = ibis_doc_model::Sheet::default();
+        *stand_in.unread = true;
+        let shape_id = presentation.new_shape_id();
+        slide.shapes.push(Shape { id: shape_id, frame: EmuRect::new(0, 0, 0, 0), rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Sheet(std::sync::Arc::new(stand_in)), floating: None });
+        presentation.slides.push(slide);
+    }
+    if let Some(staging) = staging {
+        staging.set_total(sheets.len());
+    }
+    // The workbook's own things, after its sheets: `whole` when every sheet is read, else (the model opening shows, staged) what needs no
+    // sheet but those read.
+    let assemble = |presentation: &mut Presentation, whole: bool| {
+        // The first sheet's size stands for the workbook's.
+        if let Some(size) = presentation.slides.first().and_then(|s| s.size) {
+            presentation.slide_size = size;
+        }
+
+        // The workbook's own things: every sheet (the hidden worksheets' cells
+        // read for formulas that refer to them), the defined names, the date
+        // system.
+        // Only the registered extension under SpreadsheetML ancestors changes
+        // calculation. Foreign lookalikes and malformed versions stay opaque.
+        const MAIN: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+        const VERSION_NS: &str = "http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion";
+        const VERSION_URI: &str = "{D14903EA-33C4-47F7-8F05-3474C54BE107}";
+        let lists: Vec<_> = elements(root).filter(|n| n.has_tag_name((MAIN, "extLst"))).collect();
+        let versions: Vec<_> = lists.iter().copied().flat_map(elements)
+            .filter(|n| n.has_tag_name((MAIN, "ext")) && xlsx::unqualified_attr(*n, "uri") == Some(VERSION_URI))
+            .flat_map(elements).filter(|n| n.has_tag_name((VERSION_NS, "version"))).collect();
+        // ibisOffice's own features turned on for the file (`write_ibis_features` in save/xlsx.rs).
+        if root.has_tag_name((MAIN, "workbook"))
+            && lists.iter().copied().flat_map(elements).any(|e| {
+                e.has_tag_name((MAIN, "ext")) && xlsx::unqualified_attr(e, "uri") == Some(crate::save::pptx_ibis::URI_FEATURES)
+                    && elements(e).any(|f| f.has_tag_name((crate::save::pptx_ibis::NS_IBIS, "features")))
+            })
+        {
+            presentation.ibis_extensions = true;
+        }
+        if root.has_tag_name((MAIN, "workbook")) {
+            presentation.cmyk = crate::save::pptx_cmyk::read_cmyk_in_workbook(root);
+        }
+        let compatibility_version = if root.has_tag_name((MAIN, "workbook")) && lists.len() == 1 && versions.len() == 1 {
+            let node = versions[0];
+            xlsx::unqualified_attr(node, "setVersion").and_then(xlsx::metadata_index).filter(|&v| v >= 1).filter(|&version| {
+                xlsx::unqualified_attr(node, "warnBelowVersion").is_none_or(|w| xlsx::metadata_index(w).is_some_and(|minimum| minimum >= 1 && minimum <= version))
+            })
+        } else { None };
+        let calc_pr = child(root, "calcPr");
+        let calc_mode = calc_pr.and_then(|p| attr(p, "calcMode"))
+            .and_then(ibis_doc_model::CalcMode::from_str)
+            .unwrap_or_default();
+        let calc_on_save = calc_pr.and_then(|p| attr_bool(p, "calcOnSave")).unwrap_or(true);
+        let full_precision = calc_pr.and_then(|p| attr_bool(p, "fullPrecision")).unwrap_or(true);
+        let iterate = calc_pr.and_then(|p| attr_bool(p, "iterate")).unwrap_or(false);
+        let max_iterations = calc_pr.and_then(|p| attr(p, "maxIterations")).and_then(|s| s.parse::<u32>().ok()).unwrap_or(100);
+        let max_change = calc_pr.and_then(|p| attr(p, "maxChange")).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.001);
+        let mut workbook = ibis_doc_model::Workbook {
+            compatibility_version,
+            date1904: child(root, "workbookPr").and_then(|p| attr_bool(p, "date1904")).unwrap_or(false),
+            default_style: styles.formats.first().map(|f| f.style.clone()),
+            theme_colors: theme.colors(),
+            theme_fonts: Some(theme.fonts()),
+            custom_cell_styles: styles.custom_cell_styles.clone(),
+            calc_mode,
+            calc_on_save,
+            full_precision,
+            iterate,
+            max_iterations,
+            max_change: max_change.into(),
+            protection: xlsx::read_workbook_protection(root),
+            properties: crate::package::read_doc_properties(&package),
+            custom_views: xlsx::read_custom_workbook_views(root),
+            window_hidden: xlsx::read_workbook_window_hidden(root),
+            active_tab: xlsx::read_active_tab(root),
+            external_books: external_books.clone(),
+            queries: queries.clone(),
+            query_parameters: query_parameters.clone(),
+            ..Default::default()
+        };
+        for (name, state, part) in &all_sheets {
+            let slide = part.as_ref().and_then(|p| slide_of_part.get(p)).copied();
+            let hidden = match (slide, part) {
+                (None, Some(part)) if whole => package
+                    .read_xml(part)
+                    .ok()
+                    .and_then(|xml| parse(part, &xml).ok().map(|doc| {
+                        let mut s = xlsx::read_sheet(doc.root_element(), &styles, &strings, &phonetics, digit, &sheet_colors, &dynamic_metadata);
+                        if let Ok(rels) = package.relationships(part) {
+                            for rel in rels.values() {
+                                if rel.kind == crate::package::REL_COMMENTS && !rel.external {
+                                    if let Ok(cxml) = package.read_xml(&rel.target) {
+                                        if let Ok(cdoc) = roxmltree::Document::parse(&cxml) {
+                                            s.comments = xlsx::read_comments(cdoc.root_element(), &sheet_colors);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        name_external_books(&mut s, &book_names);
+                        std::sync::Arc::new(s)
+                    })),
+                _ => None,
+            };
+            workbook.sheets.push(ibis_doc_model::WorkbookSheet { name: name.clone(), state: *state, slide, hidden, other: part.is_none() });
+        }
+        // Sheets selected together (a group, 作業グループ): `tabSelected` on more than one sheet's view (GitHub issue #238). One selected sheet is the
+        // ordinary case (the present sheet), and is not a group.
+        let selected_tabs: Vec<usize> = all_sheets
+            .iter()
+            .enumerate()
+            .filter(|(_, (_, _, part))| {
+                // `sheetView` comes before the rows (the schema's order): the start of the sheet holds it, the rest need not be unpacked.
+                part.as_ref().and_then(|p| package.read_head(p, 1 << 16)).is_some_and(|bytes| {
+                    let text = String::from_utf8_lossy(&bytes);
+                    let at = text.find("<sheetView ");
+                    at.and_then(|at| text[at..].find('>').map(|end| &text[at..at + end])).is_some_and(|tag| tag.contains("tabSelected=\"1\"") || tag.contains("tabSelected=\"true\""))
+                })
+            })
+            .map(|(i, _)| i)
+            .collect();
+        if selected_tabs.len() > 1 {
+            workbook.selected_tabs = selected_tabs;
+        }
+        workbook.names = child(root, "definedNames")
+            .into_iter()
+            .flat_map(|d| children(d, "definedName"))
+            .filter_map(|d| {
+                Some(ibis_doc_model::DefinedName {
+                    name: attr(d, "name")?.to_string(),
+                    sheet: attr_i64(d, "localSheetId").map(|i| i.max(0) as usize),
+                    formula: ibis_calc::formula::books_by_name(&ibis_calc::formula::from_file(d.text().unwrap_or("")), &book_names),
+                    hidden: attr_bool(d, "hidden").unwrap_or(false),
+                })
+            })
+            .collect();
+        presentation.theme_colors = workbook.theme_colors.clone();
+        presentation.theme_fonts = workbook.theme_fonts.clone();
+        for slide in &mut presentation.slides {
+            if let Some(ShapeKind::Sheet(s)) = slide.shapes.iter_mut().map(|sh| &mut sh.kind).find(|k| matches!(k, ShapeKind::Sheet(_))) {
+                let sheet = std::sync::Arc::make_mut(s);
+                for sv in &mut sheet.custom_views {
+                    if sv.name.is_empty() {
+                        if let Some(wb_cv) = workbook.custom_views.iter().find(|w| w.guid == sv.guid) {
+                            sv.name = wb_cv.name.clone();
+                        }
+                    }
+                }
+            }
+        }
+        // 書き込みパスワード（fileSharing）: the salted hash, or the old 16-bit one (`reservationPassword`).
+        if let Some(f) = child(root, "fileSharing") {
+            presentation.modify_verifier = modify_verifier(None, attr(f, "algorithmName"), attr(f, "spinCount"), attr(f, "saltValue"), attr(f, "hashValue"), attr(f, "reservationPassword"));
+        }
+        presentation.workbook = Some(std::sync::Arc::new(workbook));
+        presentation.typeface_traits = xlsx::read_typeface_traits(styles_doc.as_ref().map(|d| d.root_element()), &sheet_colors);
+    };
+    // The workbook's last steps, which need every sheet (formulas, charts and pivot tables that read other sheets): after `assemble`, when
+    // all are read, in turn (`step` 0, 1, 2; a staged reading stops between them).
+    let last_steps = |presentation: &mut Presentation, step: u8| match step {
+        0 => {}
+        // Excel calculates the volatile ones (TODAY, NOW, RAND, ...) again whenever it opens a book.
+        1 => {
+            let _ = ibis_doc_model::calculate_volatile_on_open(presentation);
+        }
+        _ => {
+            let evaluated: Vec<(ibis_doc_model::SlideId, ibis_doc_model::CellRange)> = {
+                let view = ibis_doc_model::BookView::new(presentation);
+                presentation
+                    .workbook
+                    .as_deref()
+                    .map(|wb| {
+                        wb.names
+                            .iter()
+                            .filter(|dn| dn.name.eq_ignore_ascii_case("_xlnm.Print_Area"))
+                            .filter_map(|dn| {
+                                let idx = dn.sheet?;
+                                let slide_id = wb.sheets.get(idx)?.slide?;
+                                let s = presentation.slide(slide_id)?.shapes.iter().find_map(|sh| if let ShapeKind::Sheet(s) = &sh.kind { Some(s) } else { None })?;
+                                if s.print_area.is_some() {
+                                    return None;
+                                }
+                                let expr = ibis_calc::formula::parse(dn.formula.trim().trim_start_matches('=')).ok()?;
+                                let mut ctx = ibis_calc::eval::Ctx::new(&view, &ibis_calc::eval::Stored, idx, 0, 0);
+                                let ibis_calc::eval::Value::Ref(areas) = ctx.eval(&expr) else { return None };
+                                let first = areas.first()?;
+                                let mut r = ibis_doc_model::CellRange {
+                                    first_row: first.first_row,
+                                    first_column: first.first_column,
+                                    last_row: first.last_row,
+                                    last_column: first.last_column,
+                                };
+                                for a in &areas[1..] {
+                                    r.first_row = r.first_row.min(a.first_row);
+                                    r.first_column = r.first_column.min(a.first_column);
+                                    r.last_row = r.last_row.max(a.last_row);
+                                    r.last_column = r.last_column.max(a.last_column);
+                                }
+                                Some((slide_id, r))
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            };
+            for (slide_id, area) in evaluated {
+                if let Some(slide) = presentation.slides.iter_mut().find(|s| s.id == slide_id)
+                    && let Some(ShapeKind::Sheet(s)) = slide.shapes.iter_mut().map(|sh| &mut sh.kind).find(|k| matches!(k, ShapeKind::Sheet(_)))
+                {
+                    std::sync::Arc::make_mut(s).print_area = Some(area);
+                }
+            }
+            ibis_doc_model::chart_refresh::fill_charts_without_data(presentation);
+            ibis_doc_model::chart_refresh::link_charts_axis_formats(presentation);
+            let date1904 = presentation.workbook.as_deref().is_some_and(|w| w.date1904);
+            build_pivots_on_load(presentation, date1904, styles_doc.as_ref().map(|d| d.root_element()), &sheet_colors);
+        }
+    };
+    let make_map = |charts: Vec<crate::save::xlsx::ChartSource>, shapes: Vec<crate::save::xlsx::XlsxShapeSource>| crate::save::xlsx::SourceMap {
+        workbook: main.clone(),
+        styles: styles_xml.as_ref().map(|(p, _)| p.clone()),
+        shared_strings: strings_xml.as_ref().map(|(p, _)| p.clone()),
+        calc_chain: part_of("/calcChain"),
+        sheet_parts: all_sheets.iter().map(|(_, _, p)| p.clone()).collect(),
+        sheet_ids: sheet_ids.clone(),
+        digit,
+        charts,
+        shapes,
+        external_parts: external_parts.clone(),
+    };
+    let mut done = vec![false; sheets.len()];
+    let mut first_told = false;
+    // Read whole, the sheets in order (the ids of their shapes are numbered in that order, as a file saved and read again has them); staged,
+    // the sheet the file shows first, then those asked for, then the rest in order.
+    let first = if staging.is_some() { active_position } else { 0 };
+    while let Some(number) = if done.iter().any(|d| *d) { staging.and_then(|staging| staging.next_wanted(&done)).or_else(|| done.iter().position(|d| !d)) } else { Some(first) } {
+        done[number] = true;
+        let (name, part, print_area) = &sheets[number];
+        let sheet_xml: String;
+        let (doc, mut sheet) = match premade.get_mut(number).and_then(Option::take) {
+            Some(made) => made,
+            None => {
+                // Staged, a sheet that cannot be read is an empty one and is told (`Staging::broke`, T22): the others are still shown.
+                const EMPTY_SHEET: &str = "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"/>";
+                sheet_xml = match package.read_xml_stepped(part, staging.is_some()).await {
+                    Ok(xml) => xml,
+                    Err(err) => match staging {
+                        Some(staging) => {
+                            staging.broke(name, &err);
+                            EMPTY_SHEET.to_string()
+                        }
+                        None => return Err(err),
+                    },
+                };
+                // Staged, a big sheet is read in steps (`read_sheet_staged`), the app drawing and answering between them.
+                let doc = match parse(&sheets[number].1, &sheet_xml) {
+                    Ok(doc) => doc,
+                    Err(err) => match staging {
+                        Some(staging) => {
+                            staging.broke(name, &err);
+                            parse(&sheets[number].1, EMPTY_SHEET)?
+                        }
+                        None => return Err(err),
+                    },
+                };
+                crate::progress::fraction(0.18);
+                let mut sheet = xlsx::read_sheet_staged(doc.root_element(), &styles, &strings, &phonetics, digit, &sheet_colors, &dynamic_metadata, staging.is_some()).await;
+                finish_sheet(number, &mut sheet, doc.root_element());
+                (doc, sheet)
+            }
+        };
+        let media_before = presentation.media.len();
         let sheet_root = doc.root_element();
         sheet.print_area = *print_area;
         name_external_books(&mut sheet, &book_names);
@@ -3666,6 +4022,7 @@ pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<St
             presentation: std::mem::replace(&mut presentation, Presentation::empty(EmuSize::WIDESCREEN)),
             media: std::mem::take(&mut media),
             default_text: None,
+            sheet_text: true,
             table_styles: None,
             user_shapes: chart_drawings.iter().map(|(chart, d)| (chart.clone(), (docs[d.as_str()].root_element(), rels[d.as_str()].clone()))).collect(),
             diagrams: diagram_drawings.iter().map(|(data, d)| (data.clone(), (docs[d.as_str()].root_element(), rels[d.as_str()].clone()))).collect(),
@@ -3697,8 +4054,7 @@ pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<St
             chart_sources: Vec::new(),
             xlsx_shape_sources: Vec::new(),
         };
-        let id = reader.presentation.new_slide_id();
-        slide_of_part.insert(part.clone(), id);
+        let id = slide_of_part[part];
         let mut slide = Slide::new(id);
         slide.name = Some(name.clone());
         let sheet_id = reader.presentation.new_shape_id();
@@ -3715,7 +4071,7 @@ pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<St
         if let Some(drawing) = &drawing {
             let drawing_part = || Part { name: drawing.clone(), root: docs[drawing.as_str()].root_element(), rels: rels[drawing.as_str()].clone() };
             let ctx = SlideCtx {
-                colors: Colors::new(&theme, None, &[]),
+                colors: Colors::new(&theme, None, &[]).keeping_theme_refs(),
                 theme: theme_doc.as_ref().map(|d| d.root_element()),
                 slide: drawing_part(),
                 layout: drawing_part(),
@@ -3783,21 +4139,8 @@ pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<St
                 // Map the shape's own box onto the anchor's.
                 let xfrm = elements(shape).find(|n| matches!(n.tag_name().name(), "spPr" | "grpSpPr")).and_then(|p| child(p, "xfrm"));
                 let (off, ext) = xfrm.map(offset_extent).unwrap_or(((0, 0), (rect.width, rect.height)));
-                // A shape turned nearer a quarter turn than not (45° to 135°,
-                // 225° to 315°) is anchored by its turned box: the anchor's
-                // width is the shape's height and its height the width, about
-                // the same centre (a text box at rot="16200000" with xfrm
-                // 1187537 × 218016 sits in an anchor 218016 wide).
-                let quarter = xfrm.and_then(|x| attr_i64(x, "rot")).is_some_and(|r| {
-                    let d = r.rem_euclid(21_600_000);
-                    (2_700_000..8_100_000).contains(&d) || (13_500_000..18_900_000).contains(&d)
-                });
-                let rect = if quarter {
-                    let (cx, cy) = (rect.x + rect.width / 2, rect.y + rect.height / 2);
-                    EmuRect::new(cx - rect.height / 2, cy - rect.width / 2, rect.height, rect.width)
-                } else {
-                    rect
-                };
+                // A shape turned nearer a quarter turn than not is anchored by its box turned a quarter (`sheet_anchor`, the rule the writers use too).
+                let rect = crate::sheet_anchor::anchor_box(rect, xfrm.and_then(|x| attr_i64(x, "rot")).unwrap_or(0));
                 let scale = |e: i64, c: i64| if c == 0 { 1.0 } else { e as f64 / c as f64 };
                 let (sx, sy) = (scale(rect.width, ext.0), scale(rect.height, ext.1));
                 let transform = Transform { sx, sy, tx: rect.x as f64 - off.0 as f64 * sx, ty: rect.y as f64 - off.1 as f64 * sy, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS] };
@@ -3837,6 +4180,13 @@ pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<St
                     slide.shape_prints.insert(s.id, print);
                     if anchor.tag_name().name() == "twoCellAnchor" {
                         slide.shape_two_cell.insert(s.id);
+                    }
+                }
+                // An anchor's `xdr:grpSp` is a group of the sheet (a click selects it whole, as Excel's), its groups inside it too: the shapes read from it, by where they are.
+                if shape.has_tag_name("grpSp") {
+                    let paths: HashMap<Vec<u32>, ibis_doc_model::ShapeId> = slide.shapes[start_shapes..].iter().filter_map(|s| reader.sources.shapes.get(&s.id).map(|source| (source.path.clone(), s.id))).collect();
+                    if let Some(group) = sheet_group(shape, &paths) {
+                        slide.groups.push(group);
                     }
                 }
                 reader.anchor = None;
@@ -4072,222 +4422,48 @@ pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<St
                 }
             }
         }
-        reader.presentation.slides.push(slide);
+        reader.presentation.slides[number] = slide;
         presentation = reader.presentation;
         media = reader.media;
+        if let Some(staging) = staging {
+            if !first_told {
+                first_told = true;
+                let mut first = presentation.clone();
+                assemble(&mut first, false);
+                crate::save::staged::mark_calc_waiting(&mut first.slides[number]);
+                staging.set_first(first, make_map(chart_sources.clone(), xlsx_shape_sources.clone()));
+            } else {
+                let mut slide = presentation.slides[number].clone();
+                crate::save::staged::mark_calc_waiting(&mut slide);
+                staging.push(crate::save::staged::BookPiece { position: number, slide, media: presentation.media[media_before..].to_vec(), ids_to: presentation.next_free_id() });
+            }
+            crate::save::staged::yield_now().await;
+        }
     }
-    // The first sheet's size stands for the workbook's.
-    if let Some(size) = presentation.slides.first().and_then(|s| s.size) {
-        presentation.slide_size = size;
-    }
-
-    // The workbook's own things: every sheet (the hidden worksheets' cells
-    // read for formulas that refer to them), the defined names, the date
-    // system.
-    // Only the registered extension under SpreadsheetML ancestors changes
-    // calculation. Foreign lookalikes and malformed versions stay opaque.
-    const MAIN: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
-    const VERSION_NS: &str = "http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion";
-    const VERSION_URI: &str = "{D14903EA-33C4-47F7-8F05-3474C54BE107}";
-    let lists: Vec<_> = elements(root).filter(|n| n.has_tag_name((MAIN, "extLst"))).collect();
-    let versions: Vec<_> = lists.iter().copied().flat_map(elements)
-        .filter(|n| n.has_tag_name((MAIN, "ext")) && xlsx::unqualified_attr(*n, "uri") == Some(VERSION_URI))
-        .flat_map(elements).filter(|n| n.has_tag_name((VERSION_NS, "version"))).collect();
-    // ibisOffice's own features turned on for the file (`write_ibis_features` in save/xlsx.rs).
-    if root.has_tag_name((MAIN, "workbook"))
-        && lists.iter().copied().flat_map(elements).any(|e| {
-            e.has_tag_name((MAIN, "ext")) && xlsx::unqualified_attr(e, "uri") == Some(crate::save::pptx_ibis::URI_FEATURES)
-                && elements(e).any(|f| f.has_tag_name((crate::save::pptx_ibis::NS_IBIS, "features")))
-        })
-    {
-        presentation.ibis_extensions = true;
-    }
-    if root.has_tag_name((MAIN, "workbook")) {
-        presentation.cmyk = crate::save::pptx_cmyk::read_cmyk_in_workbook(root);
-    }
-    let compatibility_version = if root.has_tag_name((MAIN, "workbook")) && lists.len() == 1 && versions.len() == 1 {
-        let node = versions[0];
-        xlsx::unqualified_attr(node, "setVersion").and_then(xlsx::metadata_index).filter(|&v| v >= 1).filter(|&version| {
-            xlsx::unqualified_attr(node, "warnBelowVersion").is_none_or(|w| xlsx::metadata_index(w).is_some_and(|minimum| minimum >= 1 && minimum <= version))
-        })
-    } else { None };
-    let calc_pr = child(root, "calcPr");
-    let calc_mode = calc_pr.and_then(|p| attr(p, "calcMode"))
-        .and_then(ibis_doc_model::CalcMode::from_str)
-        .unwrap_or_default();
-    let calc_on_save = calc_pr.and_then(|p| attr_bool(p, "calcOnSave")).unwrap_or(true);
-    let full_precision = calc_pr.and_then(|p| attr_bool(p, "fullPrecision")).unwrap_or(true);
-    let iterate = calc_pr.and_then(|p| attr_bool(p, "iterate")).unwrap_or(false);
-    let max_iterations = calc_pr.and_then(|p| attr(p, "maxIterations")).and_then(|s| s.parse::<u32>().ok()).unwrap_or(100);
-    let max_change = calc_pr.and_then(|p| attr(p, "maxChange")).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.001);
-    let mut workbook = ibis_doc_model::Workbook {
-        compatibility_version,
-        date1904: child(root, "workbookPr").and_then(|p| attr_bool(p, "date1904")).unwrap_or(false),
-        default_style: styles.formats.first().map(|f| f.style.clone()),
-        theme_colors: theme.colors(),
-        theme_fonts: Some(theme.fonts()),
-        custom_cell_styles: styles.custom_cell_styles.clone(),
-        calc_mode,
-        calc_on_save,
-        full_precision,
-        iterate,
-        max_iterations,
-        max_change: max_change.into(),
-        protection: xlsx::read_workbook_protection(root),
-        properties: crate::package::read_doc_properties(&package),
-        custom_views: xlsx::read_custom_workbook_views(root),
-        window_hidden: xlsx::read_workbook_window_hidden(root),
-        active_tab: xlsx::read_active_tab(root),
-        external_books,
-        queries,
-        query_parameters,
-        ..Default::default()
-    };
-    for (name, state, part) in &all_sheets {
-        let slide = part.as_ref().and_then(|p| slide_of_part.get(p)).copied();
-        let hidden = match (slide, part) {
-            (None, Some(part)) => package
-                .read_xml(part)
-                .ok()
-                .and_then(|xml| parse(part, &xml).ok().map(|doc| {
-                    let mut s = xlsx::read_sheet(doc.root_element(), &styles, &strings, &phonetics, digit, &sheet_colors, &dynamic_metadata);
-                    if let Ok(rels) = package.relationships(part) {
-                        for rel in rels.values() {
-                            if rel.kind == crate::package::REL_COMMENTS && !rel.external {
-                                if let Ok(cxml) = package.read_xml(&rel.target) {
-                                    if let Ok(cdoc) = roxmltree::Document::parse(&cxml) {
-                                        s.comments = xlsx::read_comments(cdoc.root_element(), &sheet_colors);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    name_external_books(&mut s, &book_names);
-                    std::sync::Arc::new(s)
-                })),
-            _ => None,
-        };
-        workbook.sheets.push(ibis_doc_model::WorkbookSheet { name: name.clone(), state: *state, slide, hidden, other: part.is_none() });
-    }
-    // Sheets selected together (a group, 作業グループ): `tabSelected` on more than one sheet's view (GitHub issue #238). One selected sheet is the
-    // ordinary case (the present sheet), and is not a group.
-    let selected_tabs: Vec<usize> = all_sheets
-        .iter()
-        .enumerate()
-        .filter(|(_, (_, _, part))| {
-            part.as_ref().and_then(|p| package.read(p).ok()).is_some_and(|bytes| {
-                let text = String::from_utf8_lossy(&bytes);
-                let at = text.find("<sheetView ");
-                at.and_then(|at| text[at..].find('>').map(|end| &text[at..at + end])).is_some_and(|tag| tag.contains("tabSelected=\"1\"") || tag.contains("tabSelected=\"true\""))
-            })
-        })
-        .map(|(i, _)| i)
-        .collect();
-    if selected_tabs.len() > 1 {
-        workbook.selected_tabs = selected_tabs;
-    }
-    workbook.names = child(root, "definedNames")
-        .into_iter()
-        .flat_map(|d| children(d, "definedName"))
-        .filter_map(|d| {
-            Some(ibis_doc_model::DefinedName {
-                name: attr(d, "name")?.to_string(),
-                sheet: attr_i64(d, "localSheetId").map(|i| i.max(0) as usize),
-                formula: ibis_calc::formula::books_by_name(&ibis_calc::formula::from_file(d.text().unwrap_or("")), &book_names),
-                hidden: attr_bool(d, "hidden").unwrap_or(false),
-            })
-        })
-        .collect();
-    let date1904 = workbook.date1904;
-    presentation.theme_colors = workbook.theme_colors.clone();
-    presentation.theme_fonts = workbook.theme_fonts.clone();
-    for slide in &mut presentation.slides {
-        if let Some(ShapeKind::Sheet(s)) = slide.shapes.iter_mut().map(|sh| &mut sh.kind).find(|k| matches!(k, ShapeKind::Sheet(_))) {
-            let sheet = std::sync::Arc::make_mut(s);
-            for sv in &mut sheet.custom_views {
-                if sv.name.is_empty() {
-                    if let Some(wb_cv) = workbook.custom_views.iter().find(|w| w.guid == sv.guid) {
-                        sv.name = wb_cv.name.clone();
-                    }
+    let before = presentation.slides.clone();
+    assemble(&mut presentation, true);
+    for step in 0..3 {
+        if staging.is_some() {
+            crate::save::staged::yield_now().await;
+        }
+        if step == 0 {
+            // Formulas the file has no value for (written by a program that does not calculate): staged, a piece at a time.
+            ibis_doc_model::slicer::refresh_slicers(&mut presentation);
+            ibis_doc_model::form_control::refresh_controls(&mut presentation);
+            let size = if staging.is_some() { MISSING_VALUES_PIECE } else { usize::MAX };
+            for piece in ibis_doc_model::missing_values_plan(&mut presentation, size) {
+                let _ = ibis_doc_model::calculate_cells_only(&mut presentation, &piece);
+                if staging.is_some() {
+                    crate::save::staged::yield_now().await;
                 }
             }
+        } else {
+            last_steps(&mut presentation, step);
         }
     }
-    // 書き込みパスワード（fileSharing）: the salted hash, or the old 16-bit one (`reservationPassword`).
-    if let Some(f) = child(root, "fileSharing") {
-        presentation.modify_verifier = modify_verifier(None, attr(f, "algorithmName"), attr(f, "spinCount"), attr(f, "saltValue"), attr(f, "hashValue"), attr(f, "reservationPassword"));
-    }
-    presentation.workbook = Some(std::sync::Arc::new(workbook));
-    ibis_doc_model::slicer::refresh_slicers(&mut presentation);
-    ibis_doc_model::form_control::refresh_controls(&mut presentation);
-    // Formulas the file has no value for (written by a program that does not calculate).
-    let _ = ibis_doc_model::calculate_missing_values(&mut presentation);
-    // Excel calculates the volatile ones (TODAY, NOW, RAND, ...) again whenever it opens a book.
-    let _ = ibis_doc_model::calculate_volatile_on_open(&mut presentation);
-    {
-        let evaluated: Vec<(ibis_doc_model::SlideId, ibis_doc_model::CellRange)> = {
-            let view = ibis_doc_model::BookView::new(&presentation);
-            presentation
-                .workbook
-                .as_deref()
-                .map(|wb| {
-                    wb.names
-                        .iter()
-                        .filter(|dn| dn.name.eq_ignore_ascii_case("_xlnm.Print_Area"))
-                        .filter_map(|dn| {
-                            let idx = dn.sheet?;
-                            let slide_id = wb.sheets.get(idx)?.slide?;
-                            let s = presentation.slide(slide_id)?.shapes.iter().find_map(|sh| if let ShapeKind::Sheet(s) = &sh.kind { Some(s) } else { None })?;
-                            if s.print_area.is_some() {
-                                return None;
-                            }
-                            let expr = ibis_calc::formula::parse(dn.formula.trim().trim_start_matches('=')).ok()?;
-                            let mut ctx = ibis_calc::eval::Ctx::new(&view, &ibis_calc::eval::Stored, idx, 0, 0);
-                            let ibis_calc::eval::Value::Ref(areas) = ctx.eval(&expr) else { return None };
-                            let first = areas.first()?;
-                            let mut r = ibis_doc_model::CellRange {
-                                first_row: first.first_row,
-                                first_column: first.first_column,
-                                last_row: first.last_row,
-                                last_column: first.last_column,
-                            };
-                            for a in &areas[1..] {
-                                r.first_row = r.first_row.min(a.first_row);
-                                r.first_column = r.first_column.min(a.first_column);
-                                r.last_row = r.last_row.max(a.last_row);
-                                r.last_column = r.last_column.max(a.last_column);
-                            }
-                            Some((slide_id, r))
-                        })
-                        .collect()
-                })
-                .unwrap_or_default()
-        };
-        for (slide_id, area) in evaluated {
-            if let Some(slide) = presentation.slides.iter_mut().find(|s| s.id == slide_id)
-                && let Some(ShapeKind::Sheet(s)) = slide.shapes.iter_mut().map(|sh| &mut sh.kind).find(|k| matches!(k, ShapeKind::Sheet(_)))
-            {
-                std::sync::Arc::make_mut(s).print_area = Some(area);
-            }
-        }
-    }
-    ibis_doc_model::chart_refresh::fill_charts_without_data(&mut presentation);
-    build_pivots_on_load(&mut presentation, date1904, styles_doc.as_ref().map(|d| d.root_element()), &sheet_colors);
-    presentation.typeface_traits = xlsx::read_typeface_traits(styles_doc.as_ref().map(|d| d.root_element()), &sheet_colors);
-
-    let map = crate::save::xlsx::SourceMap {
-        workbook: main.clone(),
-        styles: styles_xml.as_ref().map(|(p, _)| p.clone()),
-        shared_strings: strings_xml.as_ref().map(|(p, _)| p.clone()),
-        calc_chain: part_of("/calcChain"),
-        sheet_parts: all_sheets.iter().map(|(_, _, p)| p.clone()).collect(),
-        sheet_ids,
-        digit,
-        charts: chart_sources,
-        shapes: xlsx_shape_sources,
-        external_parts,
-    };
-    Ok((presentation, map))
+    let changed = presentation.slides.iter().zip(&before).map(|(now, was)| now != was).collect();
+    let map = make_map(chart_sources, xlsx_shape_sources);
+    Ok((presentation, map, changed))
 }
 
 /// The pivot tables the file asks to be built on opening (`refreshOnLoad`,
@@ -4648,23 +4824,29 @@ pub(crate) fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync)
     {
         use std::sync::atomic::{AtomicUsize, Ordering};
         let threads = std::thread::available_parallelism().map_or(1, |n| n.get().saturating_sub(1).max(1)).min(16).min(items.len());
-        if threads <= 1 {
+        // Where a host bounds the memory (a Quick Look extension) the items are done one after the other: what each takes of the room is seen before the next begins, and what several
+        // took side by side is not (the trees of parts parsed together took 678 MB of an extension's 120 MB on the iOS simulator). The app does not bound itself and goes on side by side.
+        if threads <= 1 || ibis_ooxml::memory_guard::bounded() {
             return items.iter().map(f).collect();
         }
         let next = AtomicUsize::new(0);
         let mut out: Vec<Option<R>> = (0..items.len()).map(|_| None).collect();
+        // The window's progress the reading reports to goes with the work to the threads (K0200 R12).
+        let progress = ibis_ooxml::progress::of_this_thread();
         std::thread::scope(|scope| {
             let workers: Vec<_> = (0..threads)
                 .map(|_| {
                     scope.spawn(|| {
                         lower_priority();
-                        let mut done = Vec::new();
-                        loop {
-                            let i = next.fetch_add(1, Ordering::Relaxed);
-                            let Some(item) = items.get(i) else { break };
-                            done.push((i, f(item)));
-                        }
-                        done
+                        progress.run(|| {
+                            let mut done = Vec::new();
+                            loop {
+                                let i = next.fetch_add(1, Ordering::Relaxed);
+                                let Some(item) = items.get(i) else { break };
+                                done.push((i, f(item)));
+                            }
+                            done
+                        })
                     })
                 })
                 .collect();
@@ -4921,4 +5103,42 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
             );
         }
     }
+}
+
+/// A sheet's `xdr:grpSp` as a group of the shapes read from it (`paths`: where each shape's element is), its own groups inside; `None` when fewer than two shapes are in it.
+// limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
+fn sheet_group(node: Node, paths: &HashMap<Vec<u32>, ibis_doc_model::ShapeId>) -> Option<ibis_doc_model::ShapeGroup> {
+    // limit-ok: as `sheet_group`: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs), one call for each `mc:AlternateContent` in it
+    fn members(parent: Node, paths: &HashMap<Vec<u32>, ibis_doc_model::ShapeId>, out: &mut Vec<ibis_doc_model::GroupMember>) {
+        for node in elements(parent) {
+            match node.tag_name().name() {
+                "grpSp" => {
+                    if let Some(group) = sheet_group(node, paths) {
+                        out.push(ibis_doc_model::GroupMember::Group(Box::new(group)));
+                    }
+                }
+                "AlternateContent" => {
+                    if let Some(branch) = child(node, "Choice").or_else(|| child(node, "Fallback")) {
+                        members(branch, paths, out);
+                    }
+                }
+                _ => {
+                    if let Some(&id) = paths.get(&crate::xml::element_path(node)) {
+                        out.push(ibis_doc_model::GroupMember::Shape(id));
+                    }
+                }
+            }
+        }
+    }
+    let properties = child(node, "nvGrpSpPr").and_then(|nv| child(nv, "cNvPr"));
+    let mut children = Vec::new();
+    members(node, paths, &mut children);
+    let group = ibis_doc_model::ShapeGroup {
+        native_id: properties.and_then(|n| unqualified_attribute(n, "id")).unwrap_or("").to_owned(),
+        name: properties.and_then(|n| unqualified_attribute(n, "name")).unwrap_or("").to_owned(),
+        has_unmodelled_children: false,
+        soft_edge: None,
+        children,
+    };
+    (group.leaf_shape_ids().len() >= 2).then_some(group)
 }

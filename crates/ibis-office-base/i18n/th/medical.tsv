@@ -19,6 +19,7 @@ medical.dicom.params-heading	พารามิเตอร์การถ่า
 medical.dicom.params-head	| รายการ | ค่า |
 medical.dicom.warning.compressed	Transfer syntax `{ts_uid}` เป็นแบบบีบอัด จึงไม่ได้ถอดรหัสภาพในโหมด Wasm หรือโหมดเบา ดึงมาเฉพาะข้อมูลเมตาเท่านั้น (ใช้ภาพที่ไม่บีบอัด หรือแปลงในเวอร์ชันเดสก์ท็อป)
 medical.dicom.warning.size	ขนาดภาพอยู่นอกช่วงที่รองรับ จึงข้ามการแสดงตัวอย่าง
+medical.dicom.warning.pixels-short	ข้อมูลภาพสั้นกว่าขนาดที่ระบุไว้ จึงข้ามการแสดงตัวอย่าง
 medical.dicom.warning.pixel-format	รูปแบบพิกเซล (samples={samples}, bits={bits}) ไม่รองรับ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
 medical.dicom.warning.j2k-unreadable	อ่านข้อมูลพิกเซลของ JPEG 2000 ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
 medical.dicom.warning.jls-unreadable	อ่านข้อมูลพิกเซลของ JPEG-LS ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
@@ -27,15 +28,15 @@ medical.dicom.warning.j2k-decode	ถอดรหัส JPEG 2000 ไม่สำ
 medical.dicom.warning.jls-decode	ถอดรหัส JPEG-LS ไม่สำเร็จ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
 medical.dicom.warning.jxl-header	อ่านส่วนหัวของ JPEG-XL ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
 medical.dicom.warning.jxl-frame	แสดงเฟรม JPEG-XL ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
-medical.dicom.warning.j2k-channels	ภาพ JPEG 2000 ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
-medical.dicom.warning.jls-channels	ภาพ JPEG-LS ที่มี {count} ส่วนประกอบ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
-medical.dicom.warning.jxl-channels	ภาพ JPEG-XL ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.j2k-channels#other	ภาพ JPEG 2000 ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.jls-channels#other	ภาพ JPEG-LS ที่มี {count} ส่วนประกอบ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.jxl-channels#other	ภาพ JPEG-XL ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
 medical.fhir.default-title	เอกสาร HL7 FHIR
 medical.fhir.default-title-xml	เอกสาร HL7 FHIR XML
 medical.cda.default-title	เอกสารตรวจสุขภาพเฉพาะ (HL7 CDA)
 medical.fhir.default-title-docx	จดหมายส่งตัว
 medical.fhir.notice	มุมมองนี้เป็นการถ่ายทอดข้อมูล HL7 FHIR ในรูปแบบโครงสร้างอย่างตรงไปตรงมา ไม่ใช่เครื่องมือสนับสนุนการตัดสินใจด้านการวินิจฉัยหรือการรักษา
-medical.fhir.authenticity	**ความถูกต้องแท้จริง (Provenance/ลายเซ็น)**: Provenance {provenance} รายการ, องค์ประกอบลายเซ็น {signatures} รายการ (ลงนามโดย: {signers})
+medical.fhir.authenticity#other	**ความถูกต้องแท้จริง (Provenance/ลายเซ็น)**: Provenance {provenance} รายการ, องค์ประกอบลายเซ็น {signatures} รายการ (ลงนามโดย: {signers})
 medical.fhir.patient-heading	ข้อมูลผู้ป่วย
 medical.fhir.patient-head	| รายการ | เนื้อหา |
 medical.fhir.patient-id	รหัสผู้ป่วย
@@ -126,7 +127,7 @@ medical.pii.location.document	เอกสาร
 medical.pii.location.paragraph	ย่อหน้า {no}
 medical.pii.detail.hidden-slide	มีสไลด์ที่ซ่อนอยู่
 medical.pii.detail.notes	บันทึกย่อของผู้บรรยายมีข้อความ
-medical.pii.detail.comments	มีความคิดเห็น {count} รายการ
+medical.pii.detail.comments#other	มีความคิดเห็น {count} รายการ
 medical.pii.detail.hidden-sheet	มีแผ่นงานที่ซ่อนอยู่
 medical.pii.detail.personal-number	พบสตริง 12 หลักในรูปแบบหมายเลขประจำตัวประชาชน (My Number)
 medical.pii.detail.patient-id	พบข้อความที่มีรหัสผู้ป่วยหรือหมายเลขผู้เอาประกันตน

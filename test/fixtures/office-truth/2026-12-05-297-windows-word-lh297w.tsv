@@ -1,0 +1,527 @@
+# Word 16.0 build 16.0.20625 (COM Range.Information(6) of each paragraph's start, print layout; PDF by ExportAsFixedFormat)
+file	para	page	top_pt	font	size_pt	text
+lh297w-fb-arial	1	1	72	Arial	10.5	종이상자 S10.5_0
+lh297w-fb-arial	2	1	85.65	Arial	10.5	종이상자 S10.5_1
+lh297w-fb-arial	3	1	99.3	Arial	10.5	종이상자 S10.5_2
+lh297w-fb-arial	4	1	112.95	Arial	16	종이상자 S16_0
+lh297w-fb-arial	5	1	133.75	Arial	16	종이상자 S16_1
+lh297w-fb-arial	6	1	154.55	Arial	16	종이상자 S16_2
+lh297w-fb-arial	7	1	175.35	Arial	20	종이상자 S20_0
+lh297w-fb-arial	8	1	201.35	Arial	20	종이상자 S20_1
+lh297w-fb-arial	9	1	227.35	Arial	20	종이상자 S20_2
+lh297w-fb-arial	10	1	253.35	Arial	26	종이상자 S26_0
+lh297w-fb-arial	11	1	287.15	Arial	26	종이상자 S26_1
+lh297w-fb-arial	12	1	320.95	Arial	26	종이상자 S26_2
+lh297w-fb-arial	13	1	354.75	Arial	40	종이상자 S40_0
+lh297w-fb-arial	14	1	406.8	Arial	40	종이상자 S40_1
+lh297w-fb-arial	15	1	458.85	Arial	40	종이상자 S40_2
+lh297w-fb-calibri	1	1	72	Calibri	10.5	종이상자 S10.5_0
+lh297w-fb-calibri	2	1	85.65	Calibri	10.5	종이상자 S10.5_1
+lh297w-fb-calibri	3	1	99.3	Calibri	10.5	종이상자 S10.5_2
+lh297w-fb-calibri	4	1	112.95	Calibri	16	종이상자 S16_0
+lh297w-fb-calibri	5	1	133.75	Calibri	16	종이상자 S16_1
+lh297w-fb-calibri	6	1	154.55	Calibri	16	종이상자 S16_2
+lh297w-fb-calibri	7	1	175.35	Calibri	20	종이상자 S20_0
+lh297w-fb-calibri	8	1	201.35	Calibri	20	종이상자 S20_1
+lh297w-fb-calibri	9	1	227.35	Calibri	20	종이상자 S20_2
+lh297w-fb-calibri	10	1	253.35	Calibri	26	종이상자 S26_0
+lh297w-fb-calibri	11	1	287.15	Calibri	26	종이상자 S26_1
+lh297w-fb-calibri	12	1	320.95	Calibri	26	종이상자 S26_2
+lh297w-fb-calibri	13	1	354.75	Calibri	40	종이상자 S40_0
+lh297w-fb-calibri	14	1	406.8	Calibri	40	종이상자 S40_1
+lh297w-fb-calibri	15	1	458.85	Calibri	40	종이상자 S40_2
+lh297w-fblang-arial-en	1	1	72	Arial	10.5	종이상자 S10.5_0
+lh297w-fblang-arial-en	2	1	85.65	Arial	10.5	종이상자 S10.5_1
+lh297w-fblang-arial-en	3	1	99.3	Arial	10.5	종이상자 S10.5_2
+lh297w-fblang-arial-en	4	1	112.95	Arial	16	종이상자 S16_0
+lh297w-fblang-arial-en	5	1	133.75	Arial	16	종이상자 S16_1
+lh297w-fblang-arial-en	6	1	154.55	Arial	16	종이상자 S16_2
+lh297w-fblang-arial-en	7	1	175.35	Arial	20	종이상자 S20_0
+lh297w-fblang-arial-en	8	1	201.35	Arial	20	종이상자 S20_1
+lh297w-fblang-arial-en	9	1	227.35	Arial	20	종이상자 S20_2
+lh297w-fblang-arial-en	10	1	253.35	Arial	26	종이상자 S26_0
+lh297w-fblang-arial-en	11	1	287.15	Arial	26	종이상자 S26_1
+lh297w-fblang-arial-en	12	1	320.95	Arial	26	종이상자 S26_2
+lh297w-fblang-arial-en	13	1	354.75	Arial	40	종이상자 S40_0
+lh297w-fblang-arial-en	14	1	406.8	Arial	40	종이상자 S40_1
+lh297w-fblang-arial-en	15	1	458.85	Arial	40	종이상자 S40_2
+lh297w-fblang-arial-ja	1	1	72	Arial	10.5	종이상자 S10.5_0
+lh297w-fblang-arial-ja	2	1	85.65	Arial	10.5	종이상자 S10.5_1
+lh297w-fblang-arial-ja	3	1	99.3	Arial	10.5	종이상자 S10.5_2
+lh297w-fblang-arial-ja	4	1	112.95	Arial	16	종이상자 S16_0
+lh297w-fblang-arial-ja	5	1	133.75	Arial	16	종이상자 S16_1
+lh297w-fblang-arial-ja	6	1	154.55	Arial	16	종이상자 S16_2
+lh297w-fblang-arial-ja	7	1	175.35	Arial	20	종이상자 S20_0
+lh297w-fblang-arial-ja	8	1	201.35	Arial	20	종이상자 S20_1
+lh297w-fblang-arial-ja	9	1	227.35	Arial	20	종이상자 S20_2
+lh297w-fblang-arial-ja	10	1	253.35	Arial	26	종이상자 S26_0
+lh297w-fblang-arial-ja	11	1	287.15	Arial	26	종이상자 S26_1
+lh297w-fblang-arial-ja	12	1	320.95	Arial	26	종이상자 S26_2
+lh297w-fblang-arial-ja	13	1	354.75	Arial	40	종이상자 S40_0
+lh297w-fblang-arial-ja	14	1	406.8	Arial	40	종이상자 S40_1
+lh297w-fblang-arial-ja	15	1	458.85	Arial	40	종이상자 S40_2
+lh297w-fblang-arial-ko	1	1	72	Arial	10.5	종이상자 S10.5_0
+lh297w-fblang-arial-ko	2	1	85.65	Arial	10.5	종이상자 S10.5_1
+lh297w-fblang-arial-ko	3	1	99.3	Arial	10.5	종이상자 S10.5_2
+lh297w-fblang-arial-ko	4	1	112.95	Arial	16	종이상자 S16_0
+lh297w-fblang-arial-ko	5	1	133.75	Arial	16	종이상자 S16_1
+lh297w-fblang-arial-ko	6	1	154.55	Arial	16	종이상자 S16_2
+lh297w-fblang-arial-ko	7	1	175.35	Arial	20	종이상자 S20_0
+lh297w-fblang-arial-ko	8	1	201.35	Arial	20	종이상자 S20_1
+lh297w-fblang-arial-ko	9	1	227.35	Arial	20	종이상자 S20_2
+lh297w-fblang-arial-ko	10	1	253.35	Arial	26	종이상자 S26_0
+lh297w-fblang-arial-ko	11	1	287.15	Arial	26	종이상자 S26_1
+lh297w-fblang-arial-ko	12	1	320.95	Arial	26	종이상자 S26_2
+lh297w-fblang-arial-ko	13	1	354.75	Arial	40	종이상자 S40_0
+lh297w-fblang-arial-ko	14	1	406.8	Arial	40	종이상자 S40_1
+lh297w-fblang-arial-ko	15	1	458.85	Arial	40	종이상자 S40_2
+lh297w-fblang-msmincho-en	1	1	72	ＭＳ 明朝	10.5	종이상자 S10.5_0
+lh297w-fblang-msmincho-en	2	1	85.65	ＭＳ 明朝	10.5	종이상자 S10.5_1
+lh297w-fblang-msmincho-en	3	1	99.3	ＭＳ 明朝	10.5	종이상자 S10.5_2
+lh297w-fblang-msmincho-en	4	1	112.95	ＭＳ 明朝	16	종이상자 S16_0
+lh297w-fblang-msmincho-en	5	1	133.75	ＭＳ 明朝	16	종이상자 S16_1
+lh297w-fblang-msmincho-en	6	1	154.55	ＭＳ 明朝	16	종이상자 S16_2
+lh297w-fblang-msmincho-en	7	1	175.35	ＭＳ 明朝	20	종이상자 S20_0
+lh297w-fblang-msmincho-en	8	1	201.35	ＭＳ 明朝	20	종이상자 S20_1
+lh297w-fblang-msmincho-en	9	1	227.35	ＭＳ 明朝	20	종이상자 S20_2
+lh297w-fblang-msmincho-en	10	1	253.35	ＭＳ 明朝	26	종이상자 S26_0
+lh297w-fblang-msmincho-en	11	1	287.15	ＭＳ 明朝	26	종이상자 S26_1
+lh297w-fblang-msmincho-en	12	1	320.95	ＭＳ 明朝	26	종이상자 S26_2
+lh297w-fblang-msmincho-en	13	1	354.75	ＭＳ 明朝	40	종이상자 S40_0
+lh297w-fblang-msmincho-en	14	1	406.8	ＭＳ 明朝	40	종이상자 S40_1
+lh297w-fblang-msmincho-en	15	1	458.85	ＭＳ 明朝	40	종이상자 S40_2
+lh297w-fblang-msmincho-ja	1	1	72	ＭＳ 明朝	10.5	종이상자 S10.5_0
+lh297w-fblang-msmincho-ja	2	1	85.65	ＭＳ 明朝	10.5	종이상자 S10.5_1
+lh297w-fblang-msmincho-ja	3	1	99.3	ＭＳ 明朝	10.5	종이상자 S10.5_2
+lh297w-fblang-msmincho-ja	4	1	112.95	ＭＳ 明朝	16	종이상자 S16_0
+lh297w-fblang-msmincho-ja	5	1	133.75	ＭＳ 明朝	16	종이상자 S16_1
+lh297w-fblang-msmincho-ja	6	1	154.55	ＭＳ 明朝	16	종이상자 S16_2
+lh297w-fblang-msmincho-ja	7	1	175.35	ＭＳ 明朝	20	종이상자 S20_0
+lh297w-fblang-msmincho-ja	8	1	201.35	ＭＳ 明朝	20	종이상자 S20_1
+lh297w-fblang-msmincho-ja	9	1	227.35	ＭＳ 明朝	20	종이상자 S20_2
+lh297w-fblang-msmincho-ja	10	1	253.35	ＭＳ 明朝	26	종이상자 S26_0
+lh297w-fblang-msmincho-ja	11	1	287.15	ＭＳ 明朝	26	종이상자 S26_1
+lh297w-fblang-msmincho-ja	12	1	320.95	ＭＳ 明朝	26	종이상자 S26_2
+lh297w-fblang-msmincho-ja	13	1	354.75	ＭＳ 明朝	40	종이상자 S40_0
+lh297w-fblang-msmincho-ja	14	1	406.8	ＭＳ 明朝	40	종이상자 S40_1
+lh297w-fblang-msmincho-ja	15	1	458.85	ＭＳ 明朝	40	종이상자 S40_2
+lh297w-fblang-msmincho-ko	1	1	72	ＭＳ 明朝	10.5	종이상자 S10.5_0
+lh297w-fblang-msmincho-ko	2	1	85.65	ＭＳ 明朝	10.5	종이상자 S10.5_1
+lh297w-fblang-msmincho-ko	3	1	99.3	ＭＳ 明朝	10.5	종이상자 S10.5_2
+lh297w-fblang-msmincho-ko	4	1	112.95	ＭＳ 明朝	16	종이상자 S16_0
+lh297w-fblang-msmincho-ko	5	1	133.75	ＭＳ 明朝	16	종이상자 S16_1
+lh297w-fblang-msmincho-ko	6	1	154.55	ＭＳ 明朝	16	종이상자 S16_2
+lh297w-fblang-msmincho-ko	7	1	175.35	ＭＳ 明朝	20	종이상자 S20_0
+lh297w-fblang-msmincho-ko	8	1	201.35	ＭＳ 明朝	20	종이상자 S20_1
+lh297w-fblang-msmincho-ko	9	1	227.35	ＭＳ 明朝	20	종이상자 S20_2
+lh297w-fblang-msmincho-ko	10	1	253.35	ＭＳ 明朝	26	종이상자 S26_0
+lh297w-fblang-msmincho-ko	11	1	287.15	ＭＳ 明朝	26	종이상자 S26_1
+lh297w-fblang-msmincho-ko	12	1	320.95	ＭＳ 明朝	26	종이상자 S26_2
+lh297w-fblang-msmincho-ko	13	1	354.75	ＭＳ 明朝	40	종이상자 S40_0
+lh297w-fblang-msmincho-ko	14	1	406.8	ＭＳ 明朝	40	종이상자 S40_1
+lh297w-fblang-msmincho-ko	15	1	458.85	ＭＳ 明朝	40	종이상자 S40_2
+lh297w-fb-meiryo	1	1	72	メイリオ	10.5	종이상자 S10.5_0
+lh297w-fb-meiryo	2	1	92.5	メイリオ	10.5	종이상자 S10.5_1
+lh297w-fb-meiryo	3	1	113	メイリオ	10.5	종이상자 S10.5_2
+lh297w-fb-meiryo	4	1	133.5	メイリオ	16	종이상자 S16_0
+lh297w-fb-meiryo	5	1	164.75	メイリオ	16	종이상자 S16_1
+lh297w-fb-meiryo	6	1	196	メイリオ	16	종이상자 S16_2
+lh297w-fb-meiryo	7	1	227.25	メイリオ	20	종이상자 S20_0
+lh297w-fb-meiryo	8	1	266.3	メイリオ	20	종이상자 S20_1
+lh297w-fb-meiryo	9	1	305.35	メイリオ	20	종이상자 S20_2
+lh297w-fb-meiryo	10	1	344.4	メイリオ	26	종이상자 S26_0
+lh297w-fb-meiryo	11	1	395.2	メイリオ	26	종이상자 S26_1
+lh297w-fb-meiryo	12	1	446	メイリオ	26	종이상자 S26_2
+lh297w-fb-meiryo	13	1	496.8	メイリオ	40	종이상자 S40_0
+lh297w-fb-meiryo	14	1	574.95	メイリオ	40	종이상자 S40_1
+lh297w-fb-meiryo	15	1	653.1	メイリオ	40	종이상자 S40_2
+lh297w-fb-msgothic	1	1	72	ＭＳ ゴシック	10.5	종이상자 S10.5_0
+lh297w-fb-msgothic	2	1	90.15	ＭＳ ゴシック	10.5	종이상자 S10.5_1
+lh297w-fb-msgothic	3	1	108.3	ＭＳ ゴシック	10.5	종이상자 S10.5_2
+lh297w-fb-msgothic	4	1	126.45	ＭＳ ゴシック	16	종이상자 S16_0
+lh297w-fb-msgothic	5	1	154.1	ＭＳ ゴシック	16	종이상자 S16_1
+lh297w-fb-msgothic	6	1	181.75	ＭＳ ゴシック	16	종이상자 S16_2
+lh297w-fb-msgothic	7	1	209.4	ＭＳ ゴシック	20	종이상자 S20_0
+lh297w-fb-msgothic	8	1	244	ＭＳ ゴシック	20	종이상자 S20_1
+lh297w-fb-msgothic	9	1	278.6	ＭＳ ゴシック	20	종이상자 S20_2
+lh297w-fb-msgothic	10	1	313.2	ＭＳ ゴシック	26	종이상자 S26_0
+lh297w-fb-msgothic	11	1	358.15	ＭＳ ゴシック	26	종이상자 S26_1
+lh297w-fb-msgothic	12	1	403.1	ＭＳ ゴシック	26	종이상자 S26_2
+lh297w-fb-msgothic	13	1	448.05	ＭＳ ゴシック	40	종이상자 S40_0
+lh297w-fb-msgothic	14	1	517.25	ＭＳ ゴシック	40	종이상자 S40_1
+lh297w-fb-msgothic	15	1	586.45	ＭＳ ゴシック	40	종이상자 S40_2
+lh297w-fb-msmincho	1	1	72	ＭＳ 明朝	10.5	종이상자 S10.5_0
+lh297w-fb-msmincho	2	1	85.65	ＭＳ 明朝	10.5	종이상자 S10.5_1
+lh297w-fb-msmincho	3	1	99.3	ＭＳ 明朝	10.5	종이상자 S10.5_2
+lh297w-fb-msmincho	4	1	112.95	ＭＳ 明朝	16	종이상자 S16_0
+lh297w-fb-msmincho	5	1	133.75	ＭＳ 明朝	16	종이상자 S16_1
+lh297w-fb-msmincho	6	1	154.55	ＭＳ 明朝	16	종이상자 S16_2
+lh297w-fb-msmincho	7	1	175.35	ＭＳ 明朝	20	종이상자 S20_0
+lh297w-fb-msmincho	8	1	201.35	ＭＳ 明朝	20	종이상자 S20_1
+lh297w-fb-msmincho	9	1	227.35	ＭＳ 明朝	20	종이상자 S20_2
+lh297w-fb-msmincho	10	1	253.35	ＭＳ 明朝	26	종이상자 S26_0
+lh297w-fb-msmincho	11	1	287.15	ＭＳ 明朝	26	종이상자 S26_1
+lh297w-fb-msmincho	12	1	320.95	ＭＳ 明朝	26	종이상자 S26_2
+lh297w-fb-msmincho	13	1	354.75	ＭＳ 明朝	40	종이상자 S40_0
+lh297w-fb-msmincho	14	1	406.8	ＭＳ 明朝	40	종이상자 S40_1
+lh297w-fb-msmincho	15	1	458.85	ＭＳ 明朝	40	종이상자 S40_2
+lh297w-fb-mspgothic	1	1	72	ＭＳ Ｐゴシック	10.5	종이상자 S10.5_0
+lh297w-fb-mspgothic	2	1	90.15	ＭＳ Ｐゴシック	10.5	종이상자 S10.5_1
+lh297w-fb-mspgothic	3	1	108.3	ＭＳ Ｐゴシック	10.5	종이상자 S10.5_2
+lh297w-fb-mspgothic	4	1	126.45	ＭＳ Ｐゴシック	16	종이상자 S16_0
+lh297w-fb-mspgothic	5	1	154.1	ＭＳ Ｐゴシック	16	종이상자 S16_1
+lh297w-fb-mspgothic	6	1	181.75	ＭＳ Ｐゴシック	16	종이상자 S16_2
+lh297w-fb-mspgothic	7	1	209.4	ＭＳ Ｐゴシック	20	종이상자 S20_0
+lh297w-fb-mspgothic	8	1	244	ＭＳ Ｐゴシック	20	종이상자 S20_1
+lh297w-fb-mspgothic	9	1	278.6	ＭＳ Ｐゴシック	20	종이상자 S20_2
+lh297w-fb-mspgothic	10	1	313.2	ＭＳ Ｐゴシック	26	종이상자 S26_0
+lh297w-fb-mspgothic	11	1	358.15	ＭＳ Ｐゴシック	26	종이상자 S26_1
+lh297w-fb-mspgothic	12	1	403.1	ＭＳ Ｐゴシック	26	종이상자 S26_2
+lh297w-fb-mspgothic	13	1	448.05	ＭＳ Ｐゴシック	40	종이상자 S40_0
+lh297w-fb-mspgothic	14	1	517.25	ＭＳ Ｐゴシック	40	종이상자 S40_1
+lh297w-fb-mspgothic	15	1	586.45	ＭＳ Ｐゴシック	40	종이상자 S40_2
+lh297w-fb-segoeui	1	1	72	Segoe UI	10.5	종이상자 S10.5_0
+lh297w-fb-segoeui	2	1	86.4	Segoe UI	10.5	종이상자 S10.5_1
+lh297w-fb-segoeui	3	1	100.8	Segoe UI	10.5	종이상자 S10.5_2
+lh297w-fb-segoeui	4	1	115.2	Segoe UI	16	종이상자 S16_0
+lh297w-fb-segoeui	5	1	137.15	Segoe UI	16	종이상자 S16_1
+lh297w-fb-segoeui	6	1	159.1	Segoe UI	16	종이상자 S16_2
+lh297w-fb-segoeui	7	1	181.05	Segoe UI	20	종이상자 S20_0
+lh297w-fb-segoeui	8	1	208.45	Segoe UI	20	종이상자 S20_1
+lh297w-fb-segoeui	9	1	235.85	Segoe UI	20	종이상자 S20_2
+lh297w-fb-segoeui	10	1	263.25	Segoe UI	26	종이상자 S26_0
+lh297w-fb-segoeui	11	1	298.9	Segoe UI	26	종이상자 S26_1
+lh297w-fb-segoeui	12	1	334.55	Segoe UI	26	종이상자 S26_2
+lh297w-fb-segoeui	13	1	370.2	Segoe UI	40	종이상자 S40_0
+lh297w-fb-segoeui	14	1	425.05	Segoe UI	40	종이상자 S40_1
+lh297w-fb-segoeui	15	1	479.9	Segoe UI	40	종이상자 S40_2
+lh297w-fb-simsun	1	1	72	SimSun	10.5	종이상자 S10.5_0
+lh297w-fb-simsun	2	1	85.65	SimSun	10.5	종이상자 S10.5_1
+lh297w-fb-simsun	3	1	99.3	SimSun	10.5	종이상자 S10.5_2
+lh297w-fb-simsun	4	1	112.95	SimSun	16	종이상자 S16_0
+lh297w-fb-simsun	5	1	133.75	SimSun	16	종이상자 S16_1
+lh297w-fb-simsun	6	1	154.55	SimSun	16	종이상자 S16_2
+lh297w-fb-simsun	7	1	175.35	SimSun	20	종이상자 S20_0
+lh297w-fb-simsun	8	1	201.35	SimSun	20	종이상자 S20_1
+lh297w-fb-simsun	9	1	227.35	SimSun	20	종이상자 S20_2
+lh297w-fb-simsun	10	1	253.35	SimSun	26	종이상자 S26_0
+lh297w-fb-simsun	11	1	287.15	SimSun	26	종이상자 S26_1
+lh297w-fb-simsun	12	1	320.95	SimSun	26	종이상자 S26_2
+lh297w-fb-simsun	13	1	354.75	SimSun	40	종이상자 S40_0
+lh297w-fb-simsun	14	1	406.8	SimSun	40	종이상자 S40_1
+lh297w-fb-simsun	15	1	458.85	SimSun	40	종이상자 S40_2
+lh297w-fb-tnr	1	1	72	Times New Roman	10.5	종이상자 S10.5_0
+lh297w-fb-tnr	2	1	90.15	Times New Roman	10.5	종이상자 S10.5_1
+lh297w-fb-tnr	3	1	108.3	Times New Roman	10.5	종이상자 S10.5_2
+lh297w-fb-tnr	4	1	126.45	Times New Roman	16	종이상자 S16_0
+lh297w-fb-tnr	5	1	154.1	Times New Roman	16	종이상자 S16_1
+lh297w-fb-tnr	6	1	181.75	Times New Roman	16	종이상자 S16_2
+lh297w-fb-tnr	7	1	209.4	Times New Roman	20	종이상자 S20_0
+lh297w-fb-tnr	8	1	244	Times New Roman	20	종이상자 S20_1
+lh297w-fb-tnr	9	1	278.6	Times New Roman	20	종이상자 S20_2
+lh297w-fb-tnr	10	1	313.2	Times New Roman	26	종이상자 S26_0
+lh297w-fb-tnr	11	1	358.15	Times New Roman	26	종이상자 S26_1
+lh297w-fb-tnr	12	1	403.1	Times New Roman	26	종이상자 S26_2
+lh297w-fb-tnr	13	1	448.05	Times New Roman	40	종이상자 S40_0
+lh297w-fb-tnr	14	1	517.25	Times New Roman	40	종이상자 S40_1
+lh297w-fb-tnr	15	1	586.45	Times New Roman	40	종이상자 S40_2
+lh297w-fb-yugothic	1	1	72	游ゴシック	10.5	종이상자 S10.5_0
+lh297w-fb-yugothic	2	1	90.7	游ゴシック	10.5	종이상자 S10.5_1
+lh297w-fb-yugothic	3	1	109.4	游ゴシック	10.5	종이상자 S10.5_2
+lh297w-fb-yugothic	4	1	128.1	游ゴシック	16	종이상자 S16_0
+lh297w-fb-yugothic	5	1	156.65	游ゴシック	16	종이상자 S16_1
+lh297w-fb-yugothic	6	1	185.2	游ゴシック	16	종이상자 S16_2
+lh297w-fb-yugothic	7	1	213.75	游ゴシック	20	종이상자 S20_0
+lh297w-fb-yugothic	8	1	249.4	游ゴシック	20	종이상자 S20_1
+lh297w-fb-yugothic	9	1	285.05	游ゴシック	20	종이상자 S20_2
+lh297w-fb-yugothic	10	1	320.7	游ゴシック	26	종이상자 S26_0
+lh297w-fb-yugothic	11	1	367.05	游ゴシック	26	종이상자 S26_1
+lh297w-fb-yugothic	12	1	413.4	游ゴシック	26	종이상자 S26_2
+lh297w-fb-yugothic	13	1	459.75	游ゴシック	40	종이상자 S40_0
+lh297w-fb-yugothic	14	1	531.1	游ゴシック	40	종이상자 S40_1
+lh297w-fb-yugothic	15	1	602.45	游ゴシック	40	종이상자 S40_2
+lh297w-first-batang	1	1	72	Batang	10.5	종이상자 S10.5_0
+lh297w-first-batang	2	1	85.65	Batang	10.5	종이상자 S10.5_1
+lh297w-first-batang	3	1	99.3	Batang	10.5	종이상자 S10.5_2
+lh297w-first-batang	4	1	112.95	Batang	16	종이상자 S16_0
+lh297w-first-batang	5	1	133.75	Batang	16	종이상자 S16_1
+lh297w-first-batang	6	1	154.55	Batang	16	종이상자 S16_2
+lh297w-first-batang	7	1	175.35	Batang	20	종이상자 S20_0
+lh297w-first-batang	8	1	201.35	Batang	20	종이상자 S20_1
+lh297w-first-batang	9	1	227.35	Batang	20	종이상자 S20_2
+lh297w-first-batang	10	1	253.35	Batang	26	종이상자 S26_0
+lh297w-first-batang	11	1	287.15	Batang	26	종이상자 S26_1
+lh297w-first-batang	12	1	320.95	Batang	26	종이상자 S26_2
+lh297w-first-batang	13	1	354.75	Batang	40	종이상자 S40_0
+lh297w-first-batang	14	1	406.8	Batang	40	종이상자 S40_1
+lh297w-first-batang	15	1	458.85	Batang	40	종이상자 S40_2
+lh297w-first-dotum	1	1	72	Dotum	10.5	종이상자 S10.5_0
+lh297w-first-dotum	2	1	85.65	Dotum	10.5	종이상자 S10.5_1
+lh297w-first-dotum	3	1	99.3	Dotum	10.5	종이상자 S10.5_2
+lh297w-first-dotum	4	1	112.95	Dotum	16	종이상자 S16_0
+lh297w-first-dotum	5	1	133.75	Dotum	16	종이상자 S16_1
+lh297w-first-dotum	6	1	154.55	Dotum	16	종이상자 S16_2
+lh297w-first-dotum	7	1	175.35	Dotum	20	종이상자 S20_0
+lh297w-first-dotum	8	1	201.35	Dotum	20	종이상자 S20_1
+lh297w-first-dotum	9	1	227.35	Dotum	20	종이상자 S20_2
+lh297w-first-dotum	10	1	253.35	Dotum	26	종이상자 S26_0
+lh297w-first-dotum	11	1	287.15	Dotum	26	종이상자 S26_1
+lh297w-first-dotum	12	1	320.95	Dotum	26	종이상자 S26_2
+lh297w-first-dotum	13	1	354.75	Dotum	40	종이상자 S40_0
+lh297w-first-dotum	14	1	406.8	Dotum	40	종이상자 S40_1
+lh297w-first-dotum	15	1	458.85	Dotum	40	종이상자 S40_2
+lh297w-first-gulim	1	1	72	Gulim	10.5	종이상자 S10.5_0
+lh297w-first-gulim	2	1	85.65	Gulim	10.5	종이상자 S10.5_1
+lh297w-first-gulim	3	1	99.3	Gulim	10.5	종이상자 S10.5_2
+lh297w-first-gulim	4	1	112.95	Gulim	16	종이상자 S16_0
+lh297w-first-gulim	5	1	133.75	Gulim	16	종이상자 S16_1
+lh297w-first-gulim	6	1	154.55	Gulim	16	종이상자 S16_2
+lh297w-first-gulim	7	1	175.35	Gulim	20	종이상자 S20_0
+lh297w-first-gulim	8	1	201.35	Gulim	20	종이상자 S20_1
+lh297w-first-gulim	9	1	227.35	Gulim	20	종이상자 S20_2
+lh297w-first-gulim	10	1	253.35	Gulim	26	종이상자 S26_0
+lh297w-first-gulim	11	1	287.15	Gulim	26	종이상자 S26_1
+lh297w-first-gulim	12	1	320.95	Gulim	26	종이상자 S26_2
+lh297w-first-gulim	13	1	354.75	Gulim	40	종이상자 S40_0
+lh297w-first-gulim	14	1	406.8	Gulim	40	종이상자 S40_1
+lh297w-first-gulim	15	1	458.85	Gulim	40	종이상자 S40_2
+lh297w-first-gungsuh	1	1	72	Gungsuh	10.5	종이상자 S10.5_0
+lh297w-first-gungsuh	2	1	85.65	Gungsuh	10.5	종이상자 S10.5_1
+lh297w-first-gungsuh	3	1	99.3	Gungsuh	10.5	종이상자 S10.5_2
+lh297w-first-gungsuh	4	1	112.95	Gungsuh	16	종이상자 S16_0
+lh297w-first-gungsuh	5	1	133.75	Gungsuh	16	종이상자 S16_1
+lh297w-first-gungsuh	6	1	154.55	Gungsuh	16	종이상자 S16_2
+lh297w-first-gungsuh	7	1	175.35	Gungsuh	20	종이상자 S20_0
+lh297w-first-gungsuh	8	1	201.35	Gungsuh	20	종이상자 S20_1
+lh297w-first-gungsuh	9	1	227.35	Gungsuh	20	종이상자 S20_2
+lh297w-first-gungsuh	10	1	253.35	Gungsuh	26	종이상자 S26_0
+lh297w-first-gungsuh	11	1	287.15	Gungsuh	26	종이상자 S26_1
+lh297w-first-gungsuh	12	1	320.95	Gungsuh	26	종이상자 S26_2
+lh297w-first-gungsuh	13	1	354.75	Gungsuh	40	종이상자 S40_0
+lh297w-first-gungsuh	14	1	406.8	Gungsuh	40	종이상자 S40_1
+lh297w-first-gungsuh	15	1	458.85	Gungsuh	40	종이상자 S40_2
+lh297w-first-hcrbatang	1	1	72	HCR Batang	10.5	종이상자 S10.5_0
+lh297w-first-hcrbatang	2	1	85.65	HCR Batang	10.5	종이상자 S10.5_1
+lh297w-first-hcrbatang	3	1	99.3	HCR Batang	10.5	종이상자 S10.5_2
+lh297w-first-hcrbatang	4	1	112.95	HCR Batang	16	종이상자 S16_0
+lh297w-first-hcrbatang	5	1	133.75	HCR Batang	16	종이상자 S16_1
+lh297w-first-hcrbatang	6	1	154.55	HCR Batang	16	종이상자 S16_2
+lh297w-first-hcrbatang	7	1	175.35	HCR Batang	20	종이상자 S20_0
+lh297w-first-hcrbatang	8	1	201.35	HCR Batang	20	종이상자 S20_1
+lh297w-first-hcrbatang	9	1	227.35	HCR Batang	20	종이상자 S20_2
+lh297w-first-hcrbatang	10	1	253.35	HCR Batang	26	종이상자 S26_0
+lh297w-first-hcrbatang	11	1	287.15	HCR Batang	26	종이상자 S26_1
+lh297w-first-hcrbatang	12	1	320.95	HCR Batang	26	종이상자 S26_2
+lh297w-first-hcrbatang	13	1	354.75	HCR Batang	40	종이상자 S40_0
+lh297w-first-hcrbatang	14	1	406.8	HCR Batang	40	종이상자 S40_1
+lh297w-first-hcrbatang	15	1	458.85	HCR Batang	40	종이상자 S40_2
+lh297w-first-hcrdotum	1	1	72	HCR Dotum	10.5	종이상자 S10.5_0
+lh297w-first-hcrdotum	2	1	85.65	HCR Dotum	10.5	종이상자 S10.5_1
+lh297w-first-hcrdotum	3	1	99.3	HCR Dotum	10.5	종이상자 S10.5_2
+lh297w-first-hcrdotum	4	1	112.95	HCR Dotum	16	종이상자 S16_0
+lh297w-first-hcrdotum	5	1	133.75	HCR Dotum	16	종이상자 S16_1
+lh297w-first-hcrdotum	6	1	154.55	HCR Dotum	16	종이상자 S16_2
+lh297w-first-hcrdotum	7	1	175.35	HCR Dotum	20	종이상자 S20_0
+lh297w-first-hcrdotum	8	1	201.35	HCR Dotum	20	종이상자 S20_1
+lh297w-first-hcrdotum	9	1	227.35	HCR Dotum	20	종이상자 S20_2
+lh297w-first-hcrdotum	10	1	253.35	HCR Dotum	26	종이상자 S26_0
+lh297w-first-hcrdotum	11	1	287.15	HCR Dotum	26	종이상자 S26_1
+lh297w-first-hcrdotum	12	1	320.95	HCR Dotum	26	종이상자 S26_2
+lh297w-first-hcrdotum	13	1	354.75	HCR Dotum	40	종이상자 S40_0
+lh297w-first-hcrdotum	14	1	406.8	HCR Dotum	40	종이상자 S40_1
+lh297w-first-hcrdotum	15	1	458.85	HCR Dotum	40	종이상자 S40_2
+lh297w-first-malgun	1	1	72	Malgun Gothic	10.5	종이상자 S10.5_0
+lh297w-first-malgun	2	1	90.15	Malgun Gothic	10.5	종이상자 S10.5_1
+lh297w-first-malgun	3	1	108.3	Malgun Gothic	10.5	종이상자 S10.5_2
+lh297w-first-malgun	4	1	126.45	Malgun Gothic	16	종이상자 S16_0
+lh297w-first-malgun	5	1	154.1	Malgun Gothic	16	종이상자 S16_1
+lh297w-first-malgun	6	1	181.75	Malgun Gothic	16	종이상자 S16_2
+lh297w-first-malgun	7	1	209.4	Malgun Gothic	20	종이상자 S20_0
+lh297w-first-malgun	8	1	244	Malgun Gothic	20	종이상자 S20_1
+lh297w-first-malgun	9	1	278.6	Malgun Gothic	20	종이상자 S20_2
+lh297w-first-malgun	10	1	313.2	Malgun Gothic	26	종이상자 S26_0
+lh297w-first-malgun	11	1	358.15	Malgun Gothic	26	종이상자 S26_1
+lh297w-first-malgun	12	1	403.1	Malgun Gothic	26	종이상자 S26_2
+lh297w-first-malgun	13	1	448.05	Malgun Gothic	40	종이상자 S40_0
+lh297w-first-malgun	14	1	517.25	Malgun Gothic	40	종이상자 S40_1
+lh297w-first-malgun	15	1	586.45	Malgun Gothic	40	종이상자 S40_2
+lh297w-first-msmincho	1	1	72	ＭＳ 明朝	10.5	종이상자 S10.5_0
+lh297w-first-msmincho	2	1	85.65	ＭＳ 明朝	10.5	종이상자 S10.5_1
+lh297w-first-msmincho	3	1	99.3	ＭＳ 明朝	10.5	종이상자 S10.5_2
+lh297w-first-msmincho	4	1	112.95	ＭＳ 明朝	16	종이상자 S16_0
+lh297w-first-msmincho	5	1	133.75	ＭＳ 明朝	16	종이상자 S16_1
+lh297w-first-msmincho	6	1	154.55	ＭＳ 明朝	16	종이상자 S16_2
+lh297w-first-msmincho	7	1	175.35	ＭＳ 明朝	20	종이상자 S20_0
+lh297w-first-msmincho	8	1	201.35	ＭＳ 明朝	20	종이상자 S20_1
+lh297w-first-msmincho	9	1	227.35	ＭＳ 明朝	20	종이상자 S20_2
+lh297w-first-msmincho	10	1	253.35	ＭＳ 明朝	26	종이상자 S26_0
+lh297w-first-msmincho	11	1	287.15	ＭＳ 明朝	26	종이상자 S26_1
+lh297w-first-msmincho	12	1	320.95	ＭＳ 明朝	26	종이상자 S26_2
+lh297w-first-msmincho	13	1	354.75	ＭＳ 明朝	40	종이상자 S40_0
+lh297w-first-msmincho	14	1	406.8	ＭＳ 明朝	40	종이상자 S40_1
+lh297w-first-msmincho	15	1	458.85	ＭＳ 明朝	40	종이상자 S40_2
+lh297w-latin-arial	1	1	72	Arial	10.5	ABC abc S10.5_0
+lh297w-latin-arial	2	1	84.05	Arial	10.5	ABC abc S10.5_1
+lh297w-latin-arial	3	1	96.1	Arial	10.5	ABC abc S10.5_2
+lh297w-latin-arial	4	1	108.15	Arial	16	ABC abc S16_0
+lh297w-latin-arial	5	1	126.55	Arial	16	ABC abc S16_1
+lh297w-latin-arial	6	1	144.95	Arial	16	ABC abc S16_2
+lh297w-latin-arial	7	1	163.35	Arial	20	ABC abc S20_0
+lh297w-latin-arial	8	1	186.35	Arial	20	ABC abc S20_1
+lh297w-latin-arial	9	1	209.35	Arial	20	ABC abc S20_2
+lh297w-latin-arial	10	1	232.35	Arial	26	ABC abc S26_0
+lh297w-latin-arial	11	1	262.25	Arial	26	ABC abc S26_1
+lh297w-latin-arial	12	1	292.15	Arial	26	ABC abc S26_2
+lh297w-latin-arial	13	1	322.05	Arial	40	ABC abc S40_0
+lh297w-latin-arial	14	1	368.05	Arial	40	ABC abc S40_1
+lh297w-latin-arial	15	1	414.05	Arial	40	ABC abc S40_2
+lh297w-latin-batang	1	1	72	Batang	10.5	ABC abc S10.5_0
+lh297w-latin-batang	2	1	85.65	Batang	10.5	ABC abc S10.5_1
+lh297w-latin-batang	3	1	99.3	Batang	10.5	ABC abc S10.5_2
+lh297w-latin-batang	4	1	112.95	Batang	16	ABC abc S16_0
+lh297w-latin-batang	5	1	133.75	Batang	16	ABC abc S16_1
+lh297w-latin-batang	6	1	154.55	Batang	16	ABC abc S16_2
+lh297w-latin-batang	7	1	175.35	Batang	20	ABC abc S20_0
+lh297w-latin-batang	8	1	201.35	Batang	20	ABC abc S20_1
+lh297w-latin-batang	9	1	227.35	Batang	20	ABC abc S20_2
+lh297w-latin-batang	10	1	253.35	Batang	26	ABC abc S26_0
+lh297w-latin-batang	11	1	287.15	Batang	26	ABC abc S26_1
+lh297w-latin-batang	12	1	320.95	Batang	26	ABC abc S26_2
+lh297w-latin-batang	13	1	354.75	Batang	40	ABC abc S40_0
+lh297w-latin-batang	14	1	406.8	Batang	40	ABC abc S40_1
+lh297w-latin-batang	15	1	458.85	Batang	40	ABC abc S40_2
+lh297w-latin-gulim	1	1	72	Gulim	10.5	ABC abc S10.5_0
+lh297w-latin-gulim	2	1	85.65	Gulim	10.5	ABC abc S10.5_1
+lh297w-latin-gulim	3	1	99.3	Gulim	10.5	ABC abc S10.5_2
+lh297w-latin-gulim	4	1	112.95	Gulim	16	ABC abc S16_0
+lh297w-latin-gulim	5	1	133.75	Gulim	16	ABC abc S16_1
+lh297w-latin-gulim	6	1	154.55	Gulim	16	ABC abc S16_2
+lh297w-latin-gulim	7	1	175.35	Gulim	20	ABC abc S20_0
+lh297w-latin-gulim	8	1	201.35	Gulim	20	ABC abc S20_1
+lh297w-latin-gulim	9	1	227.35	Gulim	20	ABC abc S20_2
+lh297w-latin-gulim	10	1	253.35	Gulim	26	ABC abc S26_0
+lh297w-latin-gulim	11	1	287.15	Gulim	26	ABC abc S26_1
+lh297w-latin-gulim	12	1	320.95	Gulim	26	ABC abc S26_2
+lh297w-latin-gulim	13	1	354.75	Gulim	40	ABC abc S40_0
+lh297w-latin-gulim	14	1	406.8	Gulim	40	ABC abc S40_1
+lh297w-latin-gulim	15	1	458.85	Gulim	40	ABC abc S40_2
+lh297w-latin-hcrbatang	1	1	72	HCR Batang	10.5	ABC abc S10.5_0
+lh297w-latin-hcrbatang	2	1	84.3	HCR Batang	10.5	ABC abc S10.5_1
+lh297w-latin-hcrbatang	3	1	96.6	HCR Batang	10.5	ABC abc S10.5_2
+lh297w-latin-hcrbatang	4	1	108.9	HCR Batang	16	ABC abc S16_0
+lh297w-latin-hcrbatang	5	1	127.65	HCR Batang	16	ABC abc S16_1
+lh297w-latin-hcrbatang	6	1	146.4	HCR Batang	16	ABC abc S16_2
+lh297w-latin-hcrbatang	7	1	165.15	HCR Batang	20	ABC abc S20_0
+lh297w-latin-hcrbatang	8	1	188.6	HCR Batang	20	ABC abc S20_1
+lh297w-latin-hcrbatang	9	1	212.05	HCR Batang	20	ABC abc S20_2
+lh297w-latin-hcrbatang	10	1	235.5	HCR Batang	26	ABC abc S26_0
+lh297w-latin-hcrbatang	11	1	266	HCR Batang	26	ABC abc S26_1
+lh297w-latin-hcrbatang	12	1	296.5	HCR Batang	26	ABC abc S26_2
+lh297w-latin-hcrbatang	13	1	327	HCR Batang	40	ABC abc S40_0
+lh297w-latin-hcrbatang	14	1	373.9	HCR Batang	40	ABC abc S40_1
+lh297w-latin-hcrbatang	15	1	420.8	HCR Batang	40	ABC abc S40_2
+lh297w-latin-msmincho	1	1	72	ＭＳ 明朝	10.5	ABC abc S10.5_0
+lh297w-latin-msmincho	2	1	85.6	ＭＳ 明朝	10.5	ABC abc S10.5_1
+lh297w-latin-msmincho	3	1	99.2	ＭＳ 明朝	10.5	ABC abc S10.5_2
+lh297w-latin-msmincho	4	1	112.8	ＭＳ 明朝	16	ABC abc S16_0
+lh297w-latin-msmincho	5	1	133.55	ＭＳ 明朝	16	ABC abc S16_1
+lh297w-latin-msmincho	6	1	154.3	ＭＳ 明朝	16	ABC abc S16_2
+lh297w-latin-msmincho	7	1	175.05	ＭＳ 明朝	20	ABC abc S20_0
+lh297w-latin-msmincho	8	1	201	ＭＳ 明朝	20	ABC abc S20_1
+lh297w-latin-msmincho	9	1	226.95	ＭＳ 明朝	20	ABC abc S20_2
+lh297w-latin-msmincho	10	1	252.9	ＭＳ 明朝	26	ABC abc S26_0
+lh297w-latin-msmincho	11	1	286.6	ＭＳ 明朝	26	ABC abc S26_1
+lh297w-latin-msmincho	12	1	320.3	ＭＳ 明朝	26	ABC abc S26_2
+lh297w-latin-msmincho	13	1	354	ＭＳ 明朝	40	ABC abc S40_0
+lh297w-latin-msmincho	14	1	405.9	ＭＳ 明朝	40	ABC abc S40_1
+lh297w-latin-msmincho	15	1	457.8	ＭＳ 明朝	40	ABC abc S40_2
+lh297w-mix-arial-batang	1	1	72		10.5	종이상자 S10.5_0
+lh297w-mix-arial-batang	2	1	85.65		10.5	종이상자 S10.5_1
+lh297w-mix-arial-batang	3	1	99.3		10.5	종이상자 S10.5_2
+lh297w-mix-arial-batang	4	1	112.95		16	종이상자 S16_0
+lh297w-mix-arial-batang	5	1	133.75		16	종이상자 S16_1
+lh297w-mix-arial-batang	6	1	154.55		16	종이상자 S16_2
+lh297w-mix-arial-batang	7	1	175.35		20	종이상자 S20_0
+lh297w-mix-arial-batang	8	1	201.35		20	종이상자 S20_1
+lh297w-mix-arial-batang	9	1	227.35		20	종이상자 S20_2
+lh297w-mix-arial-batang	10	1	253.35		26	종이상자 S26_0
+lh297w-mix-arial-batang	11	1	287.15		26	종이상자 S26_1
+lh297w-mix-arial-batang	12	1	320.95		26	종이상자 S26_2
+lh297w-mix-arial-batang	13	1	354.75		40	종이상자 S40_0
+lh297w-mix-arial-batang	14	1	406.8		40	종이상자 S40_1
+lh297w-mix-arial-batang	15	1	458.85		40	종이상자 S40_2
+lh297w-mix-arial-gulim	1	1	72		10.5	종이상자 S10.5_0
+lh297w-mix-arial-gulim	2	1	85.65		10.5	종이상자 S10.5_1
+lh297w-mix-arial-gulim	3	1	99.3		10.5	종이상자 S10.5_2
+lh297w-mix-arial-gulim	4	1	112.95		16	종이상자 S16_0
+lh297w-mix-arial-gulim	5	1	133.75		16	종이상자 S16_1
+lh297w-mix-arial-gulim	6	1	154.55		16	종이상자 S16_2
+lh297w-mix-arial-gulim	7	1	175.35		20	종이상자 S20_0
+lh297w-mix-arial-gulim	8	1	201.35		20	종이상자 S20_1
+lh297w-mix-arial-gulim	9	1	227.35		20	종이상자 S20_2
+lh297w-mix-arial-gulim	10	1	253.35		26	종이상자 S26_0
+lh297w-mix-arial-gulim	11	1	287.15		26	종이상자 S26_1
+lh297w-mix-arial-gulim	12	1	320.95		26	종이상자 S26_2
+lh297w-mix-arial-gulim	13	1	354.75		40	종이상자 S40_0
+lh297w-mix-arial-gulim	14	1	406.8		40	종이상자 S40_1
+lh297w-mix-arial-gulim	15	1	458.85		40	종이상자 S40_2
+lh297w-mix-arial-malgun	1	1	72		10.5	종이상자 S10.5_0
+lh297w-mix-arial-malgun	2	1	90.15		10.5	종이상자 S10.5_1
+lh297w-mix-arial-malgun	3	1	108.3		10.5	종이상자 S10.5_2
+lh297w-mix-arial-malgun	4	1	126.45		16	종이상자 S16_0
+lh297w-mix-arial-malgun	5	1	154.1		16	종이상자 S16_1
+lh297w-mix-arial-malgun	6	1	181.75		16	종이상자 S16_2
+lh297w-mix-arial-malgun	7	1	209.4		20	종이상자 S20_0
+lh297w-mix-arial-malgun	8	1	244		20	종이상자 S20_1
+lh297w-mix-arial-malgun	9	1	278.6		20	종이상자 S20_2
+lh297w-mix-arial-malgun	10	1	313.2		26	종이상자 S26_0
+lh297w-mix-arial-malgun	11	1	358.15		26	종이상자 S26_1
+lh297w-mix-arial-malgun	12	1	403.1		26	종이상자 S26_2
+lh297w-mix-arial-malgun	13	1	448.05		40	종이상자 S40_0
+lh297w-mix-arial-malgun	14	1	517.25		40	종이상자 S40_1
+lh297w-mix-arial-malgun	15	1	586.45		40	종이상자 S40_2
+lh297w-mix-batang-arial	1	1	72		10.5	종이상자 S10.5_0
+lh297w-mix-batang-arial	2	1	85.65		10.5	종이상자 S10.5_1
+lh297w-mix-batang-arial	3	1	99.3		10.5	종이상자 S10.5_2
+lh297w-mix-batang-arial	4	1	112.95		16	종이상자 S16_0
+lh297w-mix-batang-arial	5	1	133.75		16	종이상자 S16_1
+lh297w-mix-batang-arial	6	1	154.55		16	종이상자 S16_2
+lh297w-mix-batang-arial	7	1	175.35		20	종이상자 S20_0
+lh297w-mix-batang-arial	8	1	201.35		20	종이상자 S20_1
+lh297w-mix-batang-arial	9	1	227.35		20	종이상자 S20_2
+lh297w-mix-batang-arial	10	1	253.35		26	종이상자 S26_0
+lh297w-mix-batang-arial	11	1	287.15		26	종이상자 S26_1
+lh297w-mix-batang-arial	12	1	320.95		26	종이상자 S26_2
+lh297w-mix-batang-arial	13	1	354.75		40	종이상자 S40_0
+lh297w-mix-batang-arial	14	1	406.8		40	종이상자 S40_1
+lh297w-mix-batang-arial	15	1	458.85		40	종이상자 S40_2
+lh297w-mix-gulim-arial	1	1	72		10.5	종이상자 S10.5_0
+lh297w-mix-gulim-arial	2	1	85.65		10.5	종이상자 S10.5_1
+lh297w-mix-gulim-arial	3	1	99.3		10.5	종이상자 S10.5_2
+lh297w-mix-gulim-arial	4	1	112.95		16	종이상자 S16_0
+lh297w-mix-gulim-arial	5	1	133.75		16	종이상자 S16_1
+lh297w-mix-gulim-arial	6	1	154.55		16	종이상자 S16_2
+lh297w-mix-gulim-arial	7	1	175.35		20	종이상자 S20_0
+lh297w-mix-gulim-arial	8	1	201.35		20	종이상자 S20_1
+lh297w-mix-gulim-arial	9	1	227.35		20	종이상자 S20_2
+lh297w-mix-gulim-arial	10	1	253.35		26	종이상자 S26_0
+lh297w-mix-gulim-arial	11	1	287.15		26	종이상자 S26_1
+lh297w-mix-gulim-arial	12	1	320.95		26	종이상자 S26_2
+lh297w-mix-gulim-arial	13	1	354.75		40	종이상자 S40_0
+lh297w-mix-gulim-arial	14	1	406.8		40	종이상자 S40_1
+lh297w-mix-gulim-arial	15	1	458.85		40	종이상자 S40_2
+lh297w-mix-malgun-arial	1	1	72		10.5	종이상자 S10.5_0
+lh297w-mix-malgun-arial	2	1	90.15		10.5	종이상자 S10.5_1
+lh297w-mix-malgun-arial	3	1	108.3		10.5	종이상자 S10.5_2
+lh297w-mix-malgun-arial	4	1	126.45		16	종이상자 S16_0
+lh297w-mix-malgun-arial	5	1	154.1		16	종이상자 S16_1
+lh297w-mix-malgun-arial	6	1	181.75		16	종이상자 S16_2
+lh297w-mix-malgun-arial	7	1	209.4		20	종이상자 S20_0
+lh297w-mix-malgun-arial	8	1	244		20	종이상자 S20_1
+lh297w-mix-malgun-arial	9	1	278.6		20	종이상자 S20_2
+lh297w-mix-malgun-arial	10	1	313.2		26	종이상자 S26_0
+lh297w-mix-malgun-arial	11	1	358.15		26	종이상자 S26_1
+lh297w-mix-malgun-arial	12	1	403.1		26	종이상자 S26_2
+lh297w-mix-malgun-arial	13	1	448.05		40	종이상자 S40_0
+lh297w-mix-malgun-arial	14	1	517.25		40	종이상자 S40_1
+lh297w-mix-malgun-arial	15	1	586.45		40	종이상자 S40_2

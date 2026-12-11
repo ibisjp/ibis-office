@@ -17,6 +17,8 @@ ibis-doc-model.workspace = true
 ibis-formats.workspace = true
 ibis-odf.workspace = true
 gpui-kit.workspace = true
+# Only for the scenarios' switch that makes offscreen passes fail (#324 R12): the feature `fault-injection` of ibisOffice's fork.
+gpui-pre = { version = "=0.3.6", optional = true }
 log = "0.4"
 # The browser version waits for the pictures of the Web page export (`export_html.rs`); the same crate as the shell's.
 futures = { version = "0.3", default-features = false, features = ["std"] }
@@ -27,6 +29,6 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 [features]
 default = ["export"]
 # The scenario tests' accessors and the scenarios of the presentation screen (src/tests/); ibis-office-app's `scenarios` turns it on.
-scenarios = ["export", "ibis-office-shell/scenarios", "ibis-office-base/scenarios", "ibis-office-render/scenarios"]
+scenarios = ["export", "dep:gpui-pre", "gpui-pre/fault-injection", "ibis-office-shell/scenarios", "ibis-office-base/scenarios", "ibis-office-render/scenarios"]
 # As ibis-office-app's: the code that draws or reads pictures without a window (turns the shell's export on).
 export = ["ibis-office-shell/export", "ibis-office-render/export"]

@@ -219,7 +219,6 @@ impl BaseEditor {
 
     #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
     pub(crate) fn parquet_columns_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
-        use gpui_kit::component::checkbox::Checkbox;
         let p = self.sheet_state()?.panels.parquet_selection.as_ref()?;
         let text = crate::shell::i18n::text;
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.));
@@ -233,15 +232,19 @@ impl BaseEditor {
                 .unwrap_or_else(|| text("query.parquet-unsupported"));
             let label = format!("{}  ·  {kind}", column.name);
             if column.ty.is_some() {
-                body = body.child(crate::shell::chrome::checkbox_row("", [Checkbox::new(("parquet-column", index))
-                    .label(label)
-                    .checked(p.selected[index])
-                    .on_change(cx.listener(move |this, checked, _, cx| {
+                let on = p.selected[index];
+                body = body.child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button(
+                    ("parquet-column", index),
+                    label,
+                    on,
+                    false,
+                    cx.listener(move |this, _, _, cx| {
                         if let Some(p) = this.wb_mut().panels.parquet_selection.as_mut() {
-                            p.selected[index] = *checked;
+                            p.selected[index] = !on;
                             cx.notify();
                         }
-                    }))]));
+                    }),
+                )]));
             } else {
                 body = body.child(div().child(label));
             }
@@ -449,23 +452,26 @@ impl BaseEditor {
 
     #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
     pub(crate) fn record_sources_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
-        use gpui_kit::component::radio::{Radio, RadioGroup};
-        use crate::shell::chrome::{ActionButtonKind, ActionDefinition, action_bar};
+        use crate::shell::chrome::{ActionButtonKind, ActionDefinition, action_bar, radio_group};
 
         let selection = self.sheet_state()?.panels.record_source_selection.as_ref()?;
         let text = crate::shell::i18n::text;
-        let choices = RadioGroup::vertical("sqlite-tables")
-            .children(selection.choices.iter().enumerate().map(|(index, (table, _))| {
-                Radio::new(("sqlite-table", index)).label(table.clone())
-            }))
-            .selected_index(Some(selection.selected))
-            .on_change(cx.listener(|this, index, _, cx| {
-                if let Some(selection) = this.wb_mut().panels.record_source_selection.as_mut() {
-                    selection.selected = *index;
-                    cx.notify();
-                }
-            }));
-        let body = v_flex().px(px(18.)).py(px(8.)).child(choices);
+        let body = v_flex().px(px(18.)).py(px(8.)).child(crate::shell::chrome::radio_group_row("", [
+            selection.choices.iter().enumerate().fold(radio_group(), |choices, (index, (table, _))| {
+                choices.choice(
+                    ("sqlite-table", index),
+                    selection.selected == index,
+                    false,
+                    table.clone(),
+                    cx.listener(move |this, _, _, cx| {
+                        if let Some(selection) = this.wb_mut().panels.record_source_selection.as_mut() {
+                            selection.selected = index;
+                            cx.notify();
+                        }
+                    }),
+                )
+            }),
+        ]));
         let actions = action_bar()
             .action(ActionDefinition::new("sqlite-table-cancel", "", ActionButtonKind::Normal)
                 .label(text("_shell.close"))
@@ -482,6 +488,40 @@ impl BaseEditor {
                     cx.notify();
                 })));
         Some(SidebarPanel::with_footer(text(selection.title), body.into_any_element(), actions))
+    }
+
+    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    pub fn open_scenario_parquet_selection(&mut self, cx: &mut Context<Self>) {
+        let cols = vec![
+            query::ParquetColumn { name: "id".to_string(), ty: Some(query::QType::ALL[0]) },
+            query::ParquetColumn { name: "label".to_string(), ty: Some(query::QType::ALL[1]) },
+        ];
+        self.choose_parquet_columns(vec![std::path::PathBuf::from("sample.parquet")], None, cols, cx);
+        self.sidebar_open = true;
+        cx.notify();
+    }
+
+    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    pub fn open_scenario_record_sources(&mut self, cx: &mut Context<Self>) {
+        let choices = ["orders", "customers", "products"]
+            .into_iter()
+            .map(|name| (name.to_string(), Source::Blank))
+            .collect();
+        let state = self.wb_mut();
+        state.close_settings();
+        state.panels.record_source_selection = Some(RecordSourceSelection {
+            path: std::path::PathBuf::from("sample.sqlite"),
+            choices,
+            title: "query.sqlite-tables",
+            selected: 0,
+        });
+        self.sidebar_open = true;
+        cx.notify();
+    }
+
+    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    pub fn scenario_record_source_selected(&self) -> Option<usize> {
+        self.sheet_state()?.panels.record_source_selection.as_ref().map(|s| s.selected)
     }
 
     #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
@@ -933,8 +973,8 @@ impl BaseEditor {
             return self.queries_message(e.to_string(), cx);
         }
         let message = match before {
-            Some(before) => crate::shell::i18n::format("query.refreshed-change", &[("name", &query.name), ("before", &before), ("rows", &rows)]),
-            None => crate::shell::i18n::format("query.refreshed", &[("name", &query.name), ("rows", &rows)]),
+            Some(before) => crate::shell::i18n::format("query.refreshed-change", &[("name", &query.name), ("before", &crate::shell::i18n::plural("count.rows", Some(before as u64), &[])), ("rows", &crate::shell::i18n::plural("count.rows", Some(rows as u64), &[]))]),
+            None => crate::shell::i18n::plural("query.refreshed", Some(rows as u64), &[("name", &query.name), ("rows", &rows)]),
         };
         self.queries_message(message, cx);
     }
@@ -993,9 +1033,9 @@ impl BaseEditor {
         body = body.children(crate::shell::chrome::panel_message(&p.message));
         let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("close".into(), crate::shell::chrome::ActionDefinition::new("queries-close", "", crate::shell::chrome::ActionButtonKind::Normal)
                 .label(crate::shell::i18n::text("_shell.close"))
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(|this, _, window, cx| {
                     this.wb_mut().panels.queries = None;
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 }))));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("query.queries-title"), body.into_any_element(), panel_terminal_actions))
     }
@@ -1035,6 +1075,7 @@ impl BaseEditor {
             .border_b_1()
             .border_color(theme.border)
             .child(div().font_weight(FontWeight::BOLD).child(text("query.editor-title")))
+            // ui-row-ok: the query's name in the editor's title bar, beside the title
             .child(div().w(px(220.)).child(mark("name".into(), crate::shell::chrome::text_field(&ed.name).full_width().into_any_element())))
             .child(div().flex_1())
             .child(mark("load".into(), crate::shell::chrome::primary_button("query-load").small().label(text("query.close-and-load")).on_click(cx.listener(|this, _, window, cx| this.query_close_and_load(window, cx))).into_any_element()))
@@ -1304,7 +1345,7 @@ impl BaseEditor {
             .child(gpui_kit::component::resizable::resizable_panel().size(px(210.)).size_range(px(120.)..px(520.)).flex_none().child(mark_div("steps-pane".into(), steps.into_any_element()).size_full()))
             .child(gpui_kit::component::resizable::resizable_panel().size_range(px(160.)..px(4000.)).child(table))
             .child(gpui_kit::component::resizable::resizable_panel().size(px(300.)).size_range(px(180.)..px(700.)).flex_none().child(mark_div("side-pane".into(), side.into_any_element()).size_full()));
-        let status = div().w_full().px_3().py_1().border_t_1().border_color(theme.border).text_size(px(12.)).child(SharedString::from(if ed.message.is_empty() { crate::shell::i18n::format("query.status", &[("rows", &shown.rows.len()), ("columns", &shown.columns.len())]) } else { ed.message.clone() }));
+        let status = div().w_full().px_3().py_1().border_t_1().border_color(theme.border).text_size(px(12.)).child(SharedString::from(if ed.message.is_empty() { crate::shell::i18n::format("query.status", &[("rows", &crate::shell::i18n::plural("count.rows", Some(shown.rows.len() as u64), &[])), ("columns", &crate::shell::i18n::plural("count.columns", Some(shown.columns.len() as u64), &[]))]) } else { ed.message.clone() }));
         Some(
             v_flex()
                 .size_full()

@@ -118,15 +118,11 @@ pub(crate) fn recent_entries(editor: &BaseEditor) -> Vec<MenuEntry> {
             .take(10)
             .map(|path| {
                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                // The icon of the format that opens the file (by its extension, as opening does); a file of no format's (text, a
+                // The icon of the format that opens the file (by its extension and its start, as opening does: a Marp deck is a presentation); a file of no format's (text, a
                 // web page, a PDF: read as a new document) has the plain page.
-                let icon = path
-                    .extension()
-                    .and_then(|e| e.to_str())
-                    .and_then(ibis_formats::Kind::from_extension)
-                    .map_or(OTHER_FILE_ICON, |kind| crate::format::info(kind).icon);
+                let icon = ibis_formats::Kind::of_path(path).map_or(OTHER_FILE_ICON, |kind| crate::format::info(kind).icon);
                 let path = path.clone();
-                let exists = path.is_file();
+                let exists = crate::working_copy::available(&path);
                 MenuItem::new("file.recent.item", name).icon(icon).disabled(!exists).on(move |this, window, cx| this.open_path_or_raise(path.clone(), window, cx)).into()
             })
             .collect()
@@ -204,11 +200,11 @@ fn file_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
                 item("file.export.gif", "animation").disabled(!crate::host::export_allowed("gif") || crate::chrome::not_in_the_browser("file.export.gif")).on(|this, window, cx| this.export_gif(window, cx)).into(),
                 item("file.export.svg", "draw").disabled(!crate::host::export_allowed("svg") || crate::chrome::not_in_the_browser("file.export.svg")).into(),
             ];
-            if editor.is_jtd_read_only() && !editor.jtd_gallery {
-                entries.push(item("file.export.docx", "description").on(|this, window, cx| this.export_jtd_docx(window, cx)).into());
-                entries.push(item("file.export.html", "code").on(|this, window, cx| this.export_jtd_html(window, cx)).into());
+            if editor.is_foreign_read_only() && !editor.jtd_gallery {
+                entries.push(item("file.export.docx", "description").on(|this, window, cx| this.export_foreign_docx(window, cx)).into());
+                entries.push(item("file.export.html", "code").on(|this, window, cx| this.export_foreign_html(window, cx)).into());
                 if !editor.read_only {
-                    entries.push(item("file.edit-as-docx", "edit").on(|this, window, cx| this.edit_jtd_as_docx(window, cx)).into());
+                    entries.push(item("file.edit-as-docx", "edit").on(|this, window, cx| this.edit_foreign_as_docx(window, cx)).into());
                 }
             }
             // The screen's own kinds of file (a presentation: OpenDocument).
@@ -245,8 +241,8 @@ fn file_close_item() -> MenuEntry {
 }
 
 fn edit_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
-    let can_undo = editor.document.can_undo();
-    let can_redo = editor.document.can_redo();
+    let can_undo = editor.can_undo_now();
+    let can_redo = editor.can_redo_now();
     let mut entries = vec![
         item("edit.undo", "undo").shortcut("⌘Z").disabled(!can_undo).on(|this, window, cx| this.undo(&crate::actions::Undo, window, cx)).into(),
         item("edit.redo", "redo").shortcut("⇧⌘Z").disabled(!can_redo).on(|this, window, cx| this.redo(&crate::actions::Redo, window, cx)).into(),
@@ -260,7 +256,7 @@ fn edit_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
         item("edit.paste-format", "format_paint").shortcut("⌥⌘V").into(),
         SEP,
         item("edit.select-all", "select_all").shortcut("⌘A").into(),
-        item("edit.delete", "delete").shortcut("⌫").disabled(editor.selection.is_none()).on(|this, window, cx| this.delete_selection(&crate::actions::DeleteSelection, window, cx)).into(),
+        item("edit.delete", "delete").shortcut("⌫").disabled(editor.dicom_selection_len().map_or(editor.selected_ids().is_empty(), |n| n == 0)).on(|this, window, cx| this.delete_selection(&crate::actions::DeleteSelection, window, cx)).into(),
         item("edit.duplicate", "control_point_duplicate").shortcut("⌘D").into(),
         SEP,
         item("edit.find-replace", "find_replace").shortcut("⌘F").into(),
@@ -272,7 +268,8 @@ fn edit_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
 pub fn view_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     // The screen's own lines come first: its views and what it shows.
     let mut entries = with_format!(editor, menu_items(editor, MenuPart::ViewStart));
-    if editor.is_jtd_read_only() {
+    // The stored thumbnail and the images not placed are 一太郎's own (an OASYS document has neither).
+    if editor.is_jtd() {
         if editor.jtd_thumbnail {
             entries.push(item("view.hide-jtd-thumbnail", "arrow_back").on(|this, window, cx| this.return_from_jtd_thumbnail(window, cx)).into());
         } else {

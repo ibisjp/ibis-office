@@ -28,33 +28,33 @@ ibisOffice는 Word, Excel, PowerPoint 문서를 보고, 편집하고, 저장하�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Windows용 다운로드" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip"><code>ibisOffice-0.8.11-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64비트)</small><br>
       <small>ARM64: 아래 링크를 참고하세요</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Mac용 다운로드" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip"><code>ibisOffice-0.8.11-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
       <small>macOS 11 이상 (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Linux용 다운로드" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage"><code>ibisOffice-0.8.11-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: `ibisOffice-0.8.11-Windows.zip`을 내려받아 압축을 풀고, `ibisOffice` 폴더의 `ibisOffice.exe`를 실행하세요. Windows on ARM PC(Snapdragon 등)에서는 같은 방법으로 [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip)을 사용하세요.
-- **macOS**: `ibisOffice-0.8.11-macOS.zip`을 내려받아 압축을 풀고, `ibisOffice.app`을 응용 프로그램(Applications) 폴더로 옮기세요.
-- **Linux**: `ibisOffice-0.8.11-Linux.AppImage`를 내려받아 프로그램으로 실행할 수 있도록 허용(`chmod +x`)한 뒤 더블 클릭하세요. 주요 데스크톱 Linux 배포판에서 실행됩니다(glibc 2.31 이상: Ubuntu, Debian, Fedora, Arch Linux 등). 설치나 FUSE는 필요하지 않습니다.
+- **Windows**: `ibisOffice-0.8.12-Windows.zip`을 내려받아 압축을 풀고, `ibisOffice` 폴더의 `ibisOffice.exe`를 실행하세요. Windows on ARM PC(Snapdragon 등)에서는 같은 방법으로 [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip)을 사용하세요.
+- **macOS**: `ibisOffice-0.8.12-macOS.zip`을 내려받아 압축을 풀고, `ibisOffice.app`을 응용 프로그램(Applications) 폴더로 옮기세요.
+- **Linux**: `ibisOffice-0.8.12-Linux.AppImage`를 내려받아 프로그램으로 실행할 수 있도록 허용(`chmod +x`)한 뒤 더블 클릭하세요. 주요 데스크톱 Linux 배포판에서 실행됩니다(glibc 2.31 이상: Ubuntu, Debian, Fedora, Arch Linux 등). 설치나 FUSE는 필요하지 않습니다.
   NixOS에서는 [ibisOffice on NixOS](nixos.md)(영문)를 참고하세요.
 - **웹 버전 사용해 보기**: 브라우저에서 [playground](https://ibisjp.github.io/ibis-office/)를 여세요. 설치가 필요 없습니다(WebGPU를 지원하는 브라우저 필요). 샘플 Word, Excel, PowerPoint 문서를 열어 바로 사용해 볼 수 있습니다.
 - **변경 로그**: 릴리스 노트와 최근 업데이트는 [CHANGELOG.md](../CHANGELOG.md)를 참고하세요.
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) 패키지에는 편집기와, 페이지에서 가져와 사용하는 로더가 들어 있습니다. `npx ibis-office-copy public/ibisoffice`는 편집기를 서버가 제공하는 폴더에 복사하고, `npm update`는 다음 릴리스를 받아옵니다. npm을 쓰지 않는다면 아래의 압축 파일을 사용하세요.
 
-브라우저 버전은 정적 파일 묶음입니다. [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip)([v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11)의 브라우저 버전)을 내려받아 [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256)으로 검증한 뒤, 자신의 웹 서버에 두세요. 페이지는 `iframe`으로 이것을 불러오고, ibisOffice에 몇 가지 함수(파일 목록, 열기, 저장)를 제공합니다. 파일, 로그인, 권한은 시스템이 계속 관리하고, 편집기는 방문자의 브라우저에서 실행됩니다.
+브라우저 버전은 정적 파일 묶음입니다. [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip)([v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12)의 브라우저 버전)을 내려받아 [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256)으로 검증한 뒤, 자신의 웹 서버에 두세요. 페이지는 `iframe`으로 이것을 불러오고, ibisOffice에 몇 가지 함수(파일 목록, 열기, 저장)를 제공합니다. 파일, 로그인, 권한은 시스템이 계속 관리하고, 편집기는 방문자의 브라우저에서 실행됩니다.
 
 [브라우저 버전 삽입](web-embedding.md)(영문)에는 다운로드와 검증, 최소 설정(파일을 둘 위치, 서버 설정, 문서를 여는 가장 작은 페이지), 그리고 모든 옵션, 함수, 이벤트가 나와 있습니다.
 

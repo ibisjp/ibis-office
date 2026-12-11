@@ -228,6 +228,7 @@ pptx.normal-view	العرض العادي
 pptx.grid-view	عرض الشبكة
 pptx.reading-view	عرض القراءة
 pptx.reading.slide-count	الشريحة {current} من {total}
+pptx.thumbnails-pane	الصور المصغرة
 pptx.notes	إظهار ملاحظات المتحدث
 pptx.new-slide	شريحة جديدة
 pptx.duplicate-slide	تكرار الشريحة
@@ -862,7 +863,12 @@ fill.path.rect	من الأزرق إلى الأبيض من المركز، مست�
 fill.path.shape	من الأزرق إلى الأبيض من المركز، شكل
 pptx.chrome.clear-all-formatting	مسح كل التنسيقات (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} ث
-pptx.chrome.count-shapes-selected	تم تحديد {count} شكلًا
+pptx.chrome.count-shapes-selected#zero	تم تحديد {count} شكل
+pptx.chrome.count-shapes-selected#one	تم تحديد شكل واحد
+pptx.chrome.count-shapes-selected#two	تم تحديد شكلين
+pptx.chrome.count-shapes-selected#few	تم تحديد {count} أشكال
+pptx.chrome.count-shapes-selected#many	تم تحديد {count} شكلًا
+pptx.chrome.count-shapes-selected#other	تم تحديد {count} شكل
 pptx.chrome.pattern-preset	نقش ({preset})
 pptx.chrome.slide-index	الشريحة {index}
 pptx.grid-view.slide-n	الشريحة {n}
@@ -1012,14 +1018,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	يتم قياس الأشكال لتل
 pptx.theme-colors	ألوان السمة والخطوط…
 pptx.theme.palette	لوحة ألوان السمة
 pptx.theme.palette-selected	تطبيق ألوان السمة على الشرائح المحددة
-pptx.theme.palette.office	Office (قياسي)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	الجانب
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	الأردواز
-pptx.theme.palette.median	الوسيط
-pptx.theme.palette.orient	أورينت
-pptx.theme.palette.blue	أزرق II
 pptx.theme.save-theme	حفظ السمة الحالية...
 pptx.theme.effects	تأثيرات السمة
 pptx.theme.effects.office	Office (قياسي)
@@ -1144,7 +1142,12 @@ pptx.replace-fonts	استبدال الخطوط…
 pptx.replace-fonts.with	بـ
 pptx.replace-fonts.replace	استبدال بـ
 pptx.replace-fonts.fonts-used-presentation	الخطوط المستخدمة في العرض التقديمي
-pptx.replace-fonts.replaced-fonts-n-location-s	تم استبدال الخطوط في {n} موقعًا
+pptx.replace-fonts.replaced-fonts-n-location-s#zero	تم استبدال الخطوط في {n} موقع
+pptx.replace-fonts.replaced-fonts-n-location-s#one	تم استبدال الخطوط في موقع واحد
+pptx.replace-fonts.replaced-fonts-n-location-s#two	تم استبدال الخطوط في موقعين
+pptx.replace-fonts.replaced-fonts-n-location-s#few	تم استبدال الخطوط في {n} مواقع
+pptx.replace-fonts.replaced-fonts-n-location-s#many	تم استبدال الخطوط في {n} موقعًا
+pptx.replace-fonts.replaced-fonts-n-location-s#other	تم استبدال الخطوط في {n} موقع
 pptx.replace-fonts.font-replace-was-not-found	لم يُعثر على الخط المراد استبداله
 pptx.table-style-options	خيارات نمط الجدول
 pptx.table-style	نمط الجدول
@@ -1246,7 +1249,12 @@ pptx.misc.clear-all-ink-slide	مسح كل الحبر في الشريحة
 pptx.slideshow.see-all-slides	عرض كل الشرائح
 pptx.misc.see-all-slides	عرض كل الشرائح
 pptx.grid-view.slide-sorter	فارز الشرائح
-pptx.grid-view.n-slides	{n} شرائح
+pptx.grid-view.n-slides#zero	{n} شريحة
+pptx.grid-view.n-slides#one	شريحة واحدة
+pptx.grid-view.n-slides#two	شريحتان
+pptx.grid-view.n-slides#few	{n} شرائح
+pptx.grid-view.n-slides#many	{n} شريحةً
+pptx.grid-view.n-slides#other	{n} شريحة
 pptx.gridlines	خطوط الشبكة
 pptx.guides	الأدلة
 pptx.snap-to-grid	المحاذاة إلى الشبكة
@@ -1594,7 +1602,12 @@ pptx.print-panel.current-slide	الشريحة الحالية
 pptx.print-panel.custom-range	نطاق مخصص
 pptx.print-panel.slides-placeholder	مثل 1,3,5-8
 pptx.print-panel.full-page-slides	شرائح بملء الصفحة
-pptx.print-panel.handouts-n-slides-per-page	المطبوعات ({n} شرائح لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#zero	المطبوعات ({n} شريحة لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#one	المطبوعات (شريحة واحدة لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#two	المطبوعات (شريحتان لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#few	المطبوعات ({n} شرائح لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#many	المطبوعات ({n} شريحةً لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#other	المطبوعات ({n} شريحة لكل صفحة)
 pptx.print-panel.color	لون
 pptx.print-panel.grayscale	تدرج الرمادي
 pptx.print-panel.pure-black-white	أبيض وأسود خالص
@@ -1620,7 +1633,12 @@ pptx.compress.web-150-ppi	ويب (150 ppi)
 pptx.compress.e-mail-96-ppi	بريد إلكتروني (96 ppi)
 pptx.compress.compress-pictures	ضغط الصور
 pptx.compress.no-pictures-can-made-smaller	لا يمكن تصغير أي صورة
-pptx.compress.compressed-n-picture-s-before	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#zero	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#one	تم ضغط صورة واحدة ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#two	تم ضغط صورتين ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#few	تم ضغط {n} صور ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#many	تم ضغط {n} صورةً ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#other	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
 transition.morph	تحوّل
 transition.dir.by-object	الكائنات
 transition.dir.by-word	الكلمات
@@ -1751,15 +1769,40 @@ _pptx.company-value	الشركة: {value}
 _pptx.last-modified-by-value	آخر تعديل بواسطة: {value}
 _pptx.custom-properties-count	الخصائص المخصصة ({count})
 _pptx.found-details	تم العثور على: {details}
-_pptx.count-comments-found	تم العثور على {count} تعليقات
-_pptx.speaker-notes-found-on-count-slides	تم العثور على ملاحظات متحدث في {count} شرائح
-_pptx.count-hidden-slides-found	تم العثور على {count} شرائح مخفية
+_pptx.count-comments-found#zero	تم العثور على {count} تعليق
+_pptx.count-comments-found#one	تم العثور على تعليق واحد
+_pptx.count-comments-found#two	تم العثور على تعليقين
+_pptx.count-comments-found#few	تم العثور على {count} تعليقات
+_pptx.count-comments-found#many	تم العثور على {count} تعليقًا
+_pptx.count-comments-found#other	تم العثور على {count} تعليق
+_pptx.speaker-notes-found-on-count-slides#zero	تم العثور على ملاحظات متحدث في {count} شريحة
+_pptx.speaker-notes-found-on-count-slides#one	تم العثور على ملاحظات متحدث في شريحة واحدة
+_pptx.speaker-notes-found-on-count-slides#two	تم العثور على ملاحظات متحدث في شريحتين
+_pptx.speaker-notes-found-on-count-slides#few	تم العثور على ملاحظات متحدث في {count} شرائح
+_pptx.speaker-notes-found-on-count-slides#many	تم العثور على ملاحظات متحدث في {count} شريحةً
+_pptx.speaker-notes-found-on-count-slides#other	تم العثور على ملاحظات متحدث في {count} شريحة
+_pptx.count-hidden-slides-found#zero	تم العثور على {count} شريحة مخفية
+_pptx.count-hidden-slides-found#one	تم العثور على شريحة مخفية واحدة
+_pptx.count-hidden-slides-found#two	تم العثور على شريحتين مخفيتين
+_pptx.count-hidden-slides-found#few	تم العثور على {count} شرائح مخفية
+_pptx.count-hidden-slides-found#many	تم العثور على {count} شريحةً مخفيةً
+_pptx.count-hidden-slides-found#other	تم العثور على {count} شريحة مخفية
 _pptx.count-off-slide-objects-found	تم العثور على {count} كائنات خارج الشريحة
 _pptx.series-number	السلسلة {number}
 _pptx.hex-width-pt-dash	#{hex}، {width} نقطة{dash}
-_pptx.count-slides	({count} شرائح)
+_pptx.count-slides#zero	({count} شريحة)
+_pptx.count-slides#one	(شريحة واحدة)
+_pptx.count-slides#two	(شريحتان)
+_pptx.count-slides#few	({count} شرائح)
+_pptx.count-slides#many	({count} شريحةً)
+_pptx.count-slides#other	({count} شريحة)
 _pptx.shape-n	الشكل {n}
-_pptx.n-times	🔁{n} مرات
+_pptx.n-times#zero	🔁{n} مرة
+_pptx.n-times#one	🔁مرة واحدة
+_pptx.n-times#two	🔁مرتان
+_pptx.n-times#few	🔁{n} مرات
+_pptx.n-times#many	🔁{n} مرةً
+_pptx.n-times#other	🔁{n} مرة
 _pptx.start-s-end-s	{start} ث–{end} ث
 _pptx.value-s	{value} ث
 _pptx.on-click-name	⚡️ عند النقر: {name}
@@ -1774,7 +1817,12 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	الشريحة {slide_num
 _pptx.the-contrast-between-the-text-color-text-and-the	التباين بين لون النص (#{text}) ولون الخلفية (#{background}) منخفض ({ratio}:1؛ يُوصى بـ {recommended}:1 أو أكثر)، لذلك قد يصعب قراءة النص. عدّل لون النص أو الخلفية.
 _pptx.slide-slide-num-check-the-reading-order	الشريحة {slide_num}: تحقّق من ترتيب القراءة
 _pptx.slide-slide-num-duplicate-slide-title-title	الشريحة {slide_num}: عنوان شريحة مكرر ({title})
-_pptx.checked-again-count-issues	تم الفحص مرة أخرى: {count} مشكلة
+_pptx.checked-again-count-issues#zero	تم الفحص مرة أخرى: {count} مشكلة
+_pptx.checked-again-count-issues#one	تم الفحص مرة أخرى: مشكلة واحدة
+_pptx.checked-again-count-issues#two	تم الفحص مرة أخرى: مشكلتان
+_pptx.checked-again-count-issues#few	تم الفحص مرة أخرى: {count} مشكلات
+_pptx.checked-again-count-issues#many	تم الفحص مرة أخرى: {count} مشكلةً
+_pptx.checked-again-count-issues#other	تم الفحص مرة أخرى: {count} مشكلة
 _pptx.slide-slide-num-shape-name	الشريحة {slide_num} - {shape_name}
 _pptx.group-n	المجموعة {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1897,20 @@ _pptx.poster-image	صورة الملصق
 _pptx.kind-background	خلفية {kind}
 _pptx.slide-n-of-total	الشريحة {n} من {total}
 _pptx.left-indent-pt	المسافة البادئة من اليسار
-_pptx.outer-shadow-count-shapes	ظل خارجي ({count} أشكال)
+_pptx.outer-shadow-count-shapes#zero	ظل خارجي ({count} شكل)
+_pptx.outer-shadow-count-shapes#one	ظل خارجي (شكل واحد)
+_pptx.outer-shadow-count-shapes#two	ظل خارجي (شكلان)
+_pptx.outer-shadow-count-shapes#few	ظل خارجي ({count} أشكال)
+_pptx.outer-shadow-count-shapes#many	ظل خارجي ({count} شكلًا)
+_pptx.outer-shadow-count-shapes#other	ظل خارجي ({count} شكل)
 _pptx.100	100%
 _pptx.items	عناصر
-_pptx.kind-count-shapes	{kind} ({count} أشكال)
+_pptx.kind-count-shapes#zero	{kind} ({count} شكل)
+_pptx.kind-count-shapes#one	{kind} (شكل واحد)
+_pptx.kind-count-shapes#two	{kind} (شكلان)
+_pptx.kind-count-shapes#few	{kind} ({count} أشكال)
+_pptx.kind-count-shapes#many	{kind} ({count} شكلًا)
+_pptx.kind-count-shapes#other	{kind} ({count} شكل)
 _pptx.return-to-normal-view	العودة إلى العرض العادي
 _pptx.first-line-indent-pt	المسافة البادئة للسطر الأول
 _pptx.custom-show	عرض مخصص
@@ -1861,7 +1919,12 @@ _pptx.n-of-total	{n} من {total}
 _pptx.speaker-notes	ملاحظات المتحدث
 _pptx.paragraph-line-spacing-spacing-indentation	الفقرة (تباعد الأسطر، التباعد، المسافة البادئة)
 _pptx.this-file-is-not-a-picture	هذا الملف ليس صورة.
-_pptx.glow-count-shapes	توهج ({count} أشكال)
+_pptx.glow-count-shapes#zero	توهج ({count} شكل)
+_pptx.glow-count-shapes#one	توهج (شكل واحد)
+_pptx.glow-count-shapes#two	توهج (شكلان)
+_pptx.glow-count-shapes#few	توهج ({count} أشكال)
+_pptx.glow-count-shapes#many	توهج ({count} شكلًا)
+_pptx.glow-count-shapes#other	توهج ({count} شكل)
 _pptx.can-t-save	تعذّر الحفظ.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	أدخل قيمًا صالحة بالنقاط لتباعد الأسطر أو تباعد الفقرات أو المسافة البادئة.
 _pptx.replace-fonts	استبدال الخطوط
@@ -2035,7 +2098,12 @@ pptx.audio.insert-to-slide	إدراج في الشريحة
 pptx.audio.recorded-inserted	تم إدراج الصوت "{name}"
 pptx.audio-record	تسجيل صوت…
 pptx.media.section-title	ضغط الوسائط والتوافق
-pptx.media.media-count	{count} ملفات وسائط
+pptx.media.media-count#zero	{count} ملف وسائط
+pptx.media.media-count#one	ملف وسائط واحد
+pptx.media.media-count#two	ملفا وسائط
+pptx.media.media-count#few	{count} ملفات وسائط
+pptx.media.media-count#many	{count} ملفَّ وسائط
+pptx.media.media-count#other	{count} ملف وسائط
 pptx.media.compress	ضغط الوسائط
 pptx.media.compress-1080p	عالية الدقة كاملة (1080p)
 pptx.media.compress-720p	عالية الدقة (720p)
@@ -2139,7 +2207,12 @@ pptx.compare.kind.line	خط
 pptx.compare.kind.shape	شكل
 pptx.compare.kind.table	جدول
 pptx.compare.kind.object	كائن
-pptx.compare.title-count	{title} ({n} تغييرات)
+pptx.compare.title-count#zero	{title} ({n} تغيير)
+pptx.compare.title-count#one	{title} (تغيير واحد)
+pptx.compare.title-count#two	{title} (تغييران)
+pptx.compare.title-count#few	{title} ({n} تغييرات)
+pptx.compare.title-count#many	{title} ({n} تغييرًا)
+pptx.compare.title-count#other	{title} ({n} تغيير)
 pptx.compare.slide-added	➕ [تمت إضافة شريحة] الشريحة {n}: {title}
 pptx.compare.slide-deleted	➖ [تم حذف شريحة] الشريحة {n}: {title}
 pptx.compare.slide-modified	📝 الشريحة {n}: {title}
@@ -2714,3 +2787,7 @@ pptx.grid-guides-panel.show-guides	إظهار أدلة الرسم على الش�
 pptx.grid-guides-panel.smart-guides	إظهار الأدلة الذكية عند محاذاة الأشكال
 pptx.grid-guides-panel.spacing-error	أدخل تباعد الشبكة كرقم من 0.03 سم إلى 14.2 سم
 pptx.links.enter-address	أدخل عنوان الارتباط، أو اختر موضعًا في هذا المستند.
+pptx.marp-theme	سمة Marp…
+pptx.marp-theme.title	سمة Marp
+pptx.marp-theme.theme	السمة
+pptx.marp-theme.custom	(ألوان مخصصة)

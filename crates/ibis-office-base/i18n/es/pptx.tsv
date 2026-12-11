@@ -228,6 +228,7 @@ pptx.normal-view	Vista normal
 pptx.grid-view	Vista de clasificador de diapositivas
 pptx.reading-view	Vista de lectura
 pptx.reading.slide-count	Diapositiva {current} de {total}
+pptx.thumbnails-pane	Miniaturas
 pptx.notes	Mostrar notas del orador
 pptx.new-slide	Nueva diapositiva
 pptx.duplicate-slide	Duplicar diapositiva
@@ -862,7 +863,8 @@ fill.path.rect	Azul a blanco desde el centro, rectángulo
 fill.path.shape	Azul a blanco desde el centro, forma
 pptx.chrome.clear-all-formatting	Borrar todo el formato (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} s
-pptx.chrome.count-shapes-selected	{count} formas seleccionadas
+pptx.chrome.count-shapes-selected#one	{count} forma seleccionada
+pptx.chrome.count-shapes-selected#other	{count} formas seleccionadas
 pptx.chrome.pattern-preset	Trama ({preset})
 pptx.chrome.slide-index	Diapositiva {index}
 pptx.grid-view.slide-n	Diapositiva {n}
@@ -1012,14 +1014,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Las formas se escalan para ajustarse 
 pptx.theme-colors	Colores y fuentes del tema…
 pptx.theme.palette	Paleta de colores del tema
 pptx.theme.palette-selected	Aplicar colores del tema a las diapositivas seleccionadas
-pptx.theme.palette.office	Office (estándar)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspecto
-pptx.theme.palette.apex	Ápice
-pptx.theme.palette.slate	Pizarra
-pptx.theme.palette.median	Mediana
-pptx.theme.palette.orient	Oriente
-pptx.theme.palette.blue	Azul II
 pptx.theme.save-theme	Guardar tema actual...
 pptx.theme.effects	Efectos del tema
 pptx.theme.effects.office	Office (estándar)
@@ -1144,7 +1138,8 @@ pptx.replace-fonts	Reemplazar fuentes…
 pptx.replace-fonts.with	Con
 pptx.replace-fonts.replace	Reemplazar con
 pptx.replace-fonts.fonts-used-presentation	Fuentes usadas en la presentación
-pptx.replace-fonts.replaced-fonts-n-location-s	Se reemplazaron fuentes en {n} ubicación(es)
+pptx.replace-fonts.replaced-fonts-n-location-s#one	Se reemplazaron fuentes en {n} ubicación
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Se reemplazaron fuentes en {n} ubicaciones
 pptx.replace-fonts.font-replace-was-not-found	No se encontró la fuente que reemplazar
 pptx.table-style-options	Opciones de estilo de tabla
 pptx.table-style	Estilo de tabla
@@ -1246,7 +1241,8 @@ pptx.misc.clear-all-ink-slide	Borrar toda la tinta de la diapositiva
 pptx.slideshow.see-all-slides	Ver todas las diapositivas
 pptx.misc.see-all-slides	Ver todas las diapositivas
 pptx.grid-view.slide-sorter	Clasificador de diapositivas
-pptx.grid-view.n-slides	{n} diapositivas
+pptx.grid-view.n-slides#one	{n} diapositiva
+pptx.grid-view.n-slides#other	{n} diapositivas
 pptx.gridlines	Líneas de cuadrícula
 pptx.guides	Guías
 pptx.snap-to-grid	Ajustar a la cuadrícula
@@ -1594,7 +1590,8 @@ pptx.print-panel.current-slide	Diapositiva actual
 pptx.print-panel.custom-range	Intervalo personalizado
 pptx.print-panel.slides-placeholder	por ej. 1,3,5-8
 pptx.print-panel.full-page-slides	Diapositivas a página completa
-pptx.print-panel.handouts-n-slides-per-page	Documentos para asistentes ({n} diapositivas por página)
+pptx.print-panel.handouts-n-slides-per-page#one	Documentos para asistentes ({n} diapositiva por página)
+pptx.print-panel.handouts-n-slides-per-page#other	Documentos para asistentes ({n} diapositivas por página)
 pptx.print-panel.color	Color
 pptx.print-panel.grayscale	Escala de grises
 pptx.print-panel.pure-black-white	Blanco y negro puro
@@ -1620,7 +1617,8 @@ pptx.compress.web-150-ppi	Web (150 ppp)
 pptx.compress.e-mail-96-ppi	Correo electrónico (96 ppp)
 pptx.compress.compress-pictures	Comprimir imágenes
 pptx.compress.no-pictures-can-made-smaller	No se pueden reducir las imágenes
-pptx.compress.compressed-n-picture-s-before	Se comprimieron {n} imagen(es) ({before} KB a {after} KB)
+pptx.compress.compressed-n-picture-s-before#one	Se comprimió {n} imagen ({before} KB a {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	Se comprimieron {n} imágenes ({before} KB a {after} KB)
 transition.morph	Morfosis
 transition.dir.by-object	Objetos
 transition.dir.by-word	Palabras
@@ -1751,15 +1749,20 @@ _pptx.company-value	Empresa: {value}
 _pptx.last-modified-by-value	Última modificación por: {value}
 _pptx.custom-properties-count	Propiedades personalizadas ({count})
 _pptx.found-details	Encontrado: {details}
-_pptx.count-comments-found	Se encontraron {count} comentarios
-_pptx.speaker-notes-found-on-count-slides	Se encontraron notas del orador en {count} diapositivas
-_pptx.count-hidden-slides-found	Se encontraron {count} diapositivas ocultas
+_pptx.count-comments-found#one	Se encontró {count} comentario
+_pptx.count-comments-found#other	Se encontraron {count} comentarios
+_pptx.speaker-notes-found-on-count-slides#one	Se encontraron notas del orador en {count} diapositiva
+_pptx.speaker-notes-found-on-count-slides#other	Se encontraron notas del orador en {count} diapositivas
+_pptx.count-hidden-slides-found#one	Se encontró {count} diapositiva oculta
+_pptx.count-hidden-slides-found#other	Se encontraron {count} diapositivas ocultas
 _pptx.count-off-slide-objects-found	Se encontraron {count} objetos fuera de la diapositiva
 _pptx.series-number	Serie {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} diapositivas)
+_pptx.count-slides#one	({count} diapositiva)
+_pptx.count-slides#other	({count} diapositivas)
 _pptx.shape-n	Forma {n}
-_pptx.n-times	🔁{n} veces
+_pptx.n-times#one	🔁{n} vez
+_pptx.n-times#other	🔁{n} veces
 _pptx.start-s-end-s	{start} s–{end} s
 _pptx.value-s	{value} s
 _pptx.on-click-name	⚡️ Al hacer clic: {name}
@@ -1774,7 +1777,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Diapositiva {slide_num}: 
 _pptx.the-contrast-between-the-text-color-text-and-the	El contraste entre el color del texto (#{text}) y el color de fondo (#{background}) es bajo ({ratio}:1; se recomienda {recommended}:1 o más), por lo que el texto puede ser difícil de leer. Ajuste el color del texto o del fondo.
 _pptx.slide-slide-num-check-the-reading-order	Diapositiva {slide_num}: compruebe el orden de lectura
 _pptx.slide-slide-num-duplicate-slide-title-title	Diapositiva {slide_num}: título de diapositiva duplicado ({title})
-_pptx.checked-again-count-issues	Se volvió a comprobar: {count} problemas
+_pptx.checked-again-count-issues#one	Se volvió a comprobar: {count} problema
+_pptx.checked-again-count-issues#other	Se volvió a comprobar: {count} problemas
 _pptx.slide-slide-num-shape-name	Diapositiva {slide_num} - {shape_name}
 _pptx.group-n	Grupo {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1853,12 @@ _pptx.poster-image	Imagen de portada
 _pptx.kind-background	Fondo {kind}
 _pptx.slide-n-of-total	Diapositiva {n} de {total}
 _pptx.left-indent-pt	Sangría izquierda
-_pptx.outer-shadow-count-shapes	Sombra exterior ({count} formas)
+_pptx.outer-shadow-count-shapes#one	Sombra exterior ({count} forma)
+_pptx.outer-shadow-count-shapes#other	Sombra exterior ({count} formas)
 _pptx.100	100 %
 _pptx.items	elementos
-_pptx.kind-count-shapes	{kind} ({count} formas)
+_pptx.kind-count-shapes#one	{kind} ({count} forma)
+_pptx.kind-count-shapes#other	{kind} ({count} formas)
 _pptx.return-to-normal-view	Volver a la vista normal
 _pptx.first-line-indent-pt	Sangría de primera línea
 _pptx.custom-show	Presentación personalizada
@@ -1861,7 +1867,8 @@ _pptx.n-of-total	{n} de {total}
 _pptx.speaker-notes	Notas del orador
 _pptx.paragraph-line-spacing-spacing-indentation	Párrafo (interlineado, espaciado, sangría)
 _pptx.this-file-is-not-a-picture	Este archivo no es una imagen.
-_pptx.glow-count-shapes	Resplandor ({count} formas)
+_pptx.glow-count-shapes#one	Resplandor ({count} forma)
+_pptx.glow-count-shapes#other	Resplandor ({count} formas)
 _pptx.can-t-save	No se puede guardar.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Escriba valores válidos en puntos para el interlineado, el espaciado de párrafo o la sangría.
 _pptx.replace-fonts	Reemplazar fuentes
@@ -2035,7 +2042,8 @@ pptx.audio.insert-to-slide	Insertar en la diapositiva
 pptx.audio.recorded-inserted	Se insertó el audio "{name}"
 pptx.audio-record	Grabar audio…
 pptx.media.section-title	Comprimir contenido multimedia y compatibilidad
-pptx.media.media-count	{count} archivos multimedia
+pptx.media.media-count#one	{count} archivo multimedia
+pptx.media.media-count#other	{count} archivos multimedia
 pptx.media.compress	Comprimir contenido multimedia
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2147,8 @@ pptx.compare.kind.line	Línea
 pptx.compare.kind.shape	Forma
 pptx.compare.kind.table	Tabla
 pptx.compare.kind.object	Objeto
-pptx.compare.title-count	{title} ({n} cambios)
+pptx.compare.title-count#one	{title} ({n} cambio)
+pptx.compare.title-count#other	{title} ({n} cambios)
 pptx.compare.slide-added	➕ [Diapositiva agregada] Diapositiva {n}: {title}
 pptx.compare.slide-deleted	➖ [Diapositiva eliminada] Diapositiva {n}: {title}
 pptx.compare.slide-modified	📝 Diapositiva {n}: {title}
@@ -2714,3 +2723,7 @@ pptx.grid-guides-panel.show-guides	Mostrar las guías de dibujo en pantalla
 pptx.grid-guides-panel.smart-guides	Mostrar guías inteligentes al alinear formas
 pptx.grid-guides-panel.spacing-error	Escriba el espaciado de la cuadrícula como un número de 0,03 cm a 14,2 cm
 pptx.links.enter-address	Escriba la dirección del vínculo o elija un lugar de este documento.
+pptx.marp-theme	Tema de Marp…
+pptx.marp-theme.title	Tema de Marp
+pptx.marp-theme.theme	Tema
+pptx.marp-theme.custom	(Colores personalizados)

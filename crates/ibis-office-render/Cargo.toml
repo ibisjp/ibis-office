@@ -25,6 +25,8 @@ lyon_tessellation = "1.0"
 log = "0.4"
 harfrust = "=0.5.2"
 ttf-parser = "0.25"
+# Pictures read at the size they are shown at (`shrink_decode`, #323 (b)): the code is in ibis-pixels; the browser reads them the same way (one path).
+ibis-pixels.workspace = true
 
 # The same declarations as ibis-office-app's (the `export` feature of the app turns this one's on).
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
@@ -33,11 +35,7 @@ zune-core = { version = "=0.4.12", optional = true }
 # The ICC profile inside a CMYK JPEG (pure Rust, BSD-3-Clause OR Apache-2.0; the same 0.8 as ibis-office-shell).
 moxcms = { version = "0.8", optional = true }
 skrifa = { version = "=0.42.1", optional = true }
-image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff"] }
-# #323 (b): a picture decoded smaller than it is (`shrink_decode.rs`): jpeg-decoder's DCT scaling (MIT OR Apache-2.0) and png's rows one at a time (MIT OR Apache-2.0); both are packages Cargo.lock already has
-# (jpeg-decoder from the platform layer, png 0.17 from `image`). rayon (its default) is left out.
-jpeg-decoder = { version = "0.3.2", default-features = false }
-png = "0.17"
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff", "bmp"] }
 # The frames a picture made small by `shrink_decode` is given to GPUI as (the same package GPUI has).
 smallvec = "1"
 # The downloaded fonts are mapped, not read into the heap (K0068; MIT OR Apache-2.0; the version Cargo.lock already has, from the Linux platform layer).

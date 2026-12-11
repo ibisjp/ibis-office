@@ -228,6 +228,7 @@ pptx.normal-view	Normal View
 pptx.grid-view	Grid View
 pptx.reading-view	Reading View
 pptx.reading.slide-count	Slide {current} of {total}
+pptx.thumbnails-pane	Thumbnails
 pptx.notes	Show Speaker Notes
 pptx.new-slide	New Slide
 pptx.duplicate-slide	Duplicate Slide
@@ -862,7 +863,8 @@ fill.path.rect	Center Blue to White, Rectangle
 fill.path.shape	Center Blue to White, Shape
 pptx.chrome.clear-all-formatting	Clear All Formatting (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} s
-pptx.chrome.count-shapes-selected	{count} shapes selected
+pptx.chrome.count-shapes-selected#one	{count} shape selected
+pptx.chrome.count-shapes-selected#other	{count} shapes selected
 pptx.chrome.pattern-preset	Pattern ({preset})
 pptx.chrome.slide-index	Slide {index}
 pptx.grid-view.slide-n	Slide {n}
@@ -1012,14 +1014,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Shapes are scaled to fit the new size
 pptx.theme-colors	Theme Colors and Fonts…
 pptx.theme.palette	Theme Color Palette
 pptx.theme.palette-selected	Apply Theme Colors to Selected Slides
-pptx.theme.palette.office	Office (Standard)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	Save Current Theme...
 pptx.theme.effects	Theme Effects
 pptx.theme.effects.office	Office (Standard)
@@ -1144,7 +1138,8 @@ pptx.replace-fonts	Replace Fonts…
 pptx.replace-fonts.with	With
 pptx.replace-fonts.replace	Replace with
 pptx.replace-fonts.fonts-used-presentation	Fonts used in presentation
-pptx.replace-fonts.replaced-fonts-n-location-s	Replaced fonts in {n} location(s)
+pptx.replace-fonts.replaced-fonts-n-location-s#one	Replaced fonts in {n} location
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Replaced fonts in {n} locations
 pptx.replace-fonts.font-replace-was-not-found	Font to replace was not found
 pptx.table-style-options	Table Style Options
 pptx.table-style	Table Style
@@ -1246,7 +1241,8 @@ pptx.misc.clear-all-ink-slide	Clear All Ink on Slide
 pptx.slideshow.see-all-slides	See All Slides
 pptx.misc.see-all-slides	See All Slides
 pptx.grid-view.slide-sorter	Slide Sorter
-pptx.grid-view.n-slides	{n} Slides
+pptx.grid-view.n-slides#one	{n} Slide
+pptx.grid-view.n-slides#other	{n} Slides
 pptx.gridlines	Gridlines
 pptx.guides	Guides
 pptx.snap-to-grid	Snap to Grid
@@ -1594,7 +1590,8 @@ pptx.print-panel.current-slide	Current Slide
 pptx.print-panel.custom-range	Custom Range
 pptx.print-panel.slides-placeholder	e.g. 1,3,5-8
 pptx.print-panel.full-page-slides	Full Page Slides
-pptx.print-panel.handouts-n-slides-per-page	Handouts ({n} Slides Per Page)
+pptx.print-panel.handouts-n-slides-per-page#one	Handouts ({n} Slide Per Page)
+pptx.print-panel.handouts-n-slides-per-page#other	Handouts ({n} Slides Per Page)
 pptx.print-panel.color	Color
 pptx.print-panel.grayscale	Grayscale
 pptx.print-panel.pure-black-white	Pure Black and White
@@ -1620,7 +1617,8 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	E-mail (96 ppi)
 pptx.compress.compress-pictures	Compress Pictures
 pptx.compress.no-pictures-can-made-smaller	No pictures can be made smaller
-pptx.compress.compressed-n-picture-s-before	Compressed {n} picture(s) ({before} KB to {after} KB)
+pptx.compress.compressed-n-picture-s-before#one	Compressed {n} picture ({before} KB to {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	Compressed {n} pictures ({before} KB to {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objects
 transition.dir.by-word	Words
@@ -1751,15 +1749,20 @@ _pptx.company-value	Company: {value}
 _pptx.last-modified-by-value	Last Modified By: {value}
 _pptx.custom-properties-count	Custom Properties ({count})
 _pptx.found-details	Found: {details}
-_pptx.count-comments-found	{count} comments found
-_pptx.speaker-notes-found-on-count-slides	Speaker notes found on {count} slides
-_pptx.count-hidden-slides-found	{count} hidden slides found
+_pptx.count-comments-found#one	{count} comment found
+_pptx.count-comments-found#other	{count} comments found
+_pptx.speaker-notes-found-on-count-slides#one	Speaker notes found on {count} slide
+_pptx.speaker-notes-found-on-count-slides#other	Speaker notes found on {count} slides
+_pptx.count-hidden-slides-found#one	{count} hidden slide found
+_pptx.count-hidden-slides-found#other	{count} hidden slides found
 _pptx.count-off-slide-objects-found	{count} off-slide objects found
 _pptx.series-number	Series {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} slides)
+_pptx.count-slides#one	({count} slide)
+_pptx.count-slides#other	({count} slides)
 _pptx.shape-n	Shape {n}
-_pptx.n-times	🔁{n} Times
+_pptx.n-times#one	🔁{n} Time
+_pptx.n-times#other	🔁{n} Times
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ On Click: {name}
@@ -1774,7 +1777,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slide {slide_num}: Text c
 _pptx.the-contrast-between-the-text-color-text-and-the	The contrast between the text color (#{text}) and the background color (#{background}) is low ({ratio}:1; recommended {recommended}:1 or higher), so the text may be hard to read. Adjust the text or background color.
 _pptx.slide-slide-num-check-the-reading-order	Slide {slide_num}: Check the reading order
 _pptx.slide-slide-num-duplicate-slide-title-title	Slide {slide_num}: Duplicate slide title ({title})
-_pptx.checked-again-count-issues	Checked again: {count} issues
+_pptx.checked-again-count-issues#one	Checked again: {count} issue
+_pptx.checked-again-count-issues#other	Checked again: {count} issues
 _pptx.slide-slide-num-shape-name	Slide {slide_num} - {shape_name}
 _pptx.group-n	Group {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1853,12 @@ _pptx.poster-image	Poster Image
 _pptx.kind-background	{kind} Background
 _pptx.slide-n-of-total	Slide {n} of {total}
 _pptx.left-indent-pt	Left indent
-_pptx.outer-shadow-count-shapes	Outer Shadow ({count} shapes)
+_pptx.outer-shadow-count-shapes#one	Outer Shadow ({count} shape)
+_pptx.outer-shadow-count-shapes#other	Outer Shadow ({count} shapes)
 _pptx.100	100%
 _pptx.items	items
-_pptx.kind-count-shapes	{kind} ({count} shapes)
+_pptx.kind-count-shapes#one	{kind} ({count} shape)
+_pptx.kind-count-shapes#other	{kind} ({count} shapes)
 _pptx.return-to-normal-view	Return to Normal View
 _pptx.first-line-indent-pt	First line indent
 _pptx.custom-show	Custom Show
@@ -1861,7 +1867,8 @@ _pptx.n-of-total	{n} of {total}
 _pptx.speaker-notes	Speaker Notes
 _pptx.paragraph-line-spacing-spacing-indentation	Paragraph (Line Spacing, Spacing, Indentation)
 _pptx.this-file-is-not-a-picture	This file is not a picture.
-_pptx.glow-count-shapes	Glow ({count} shapes)
+_pptx.glow-count-shapes#one	Glow ({count} shape)
+_pptx.glow-count-shapes#other	Glow ({count} shapes)
 _pptx.can-t-save	Can't save.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Enter valid values in points for line spacing, paragraph spacing, or indentation.
 _pptx.replace-fonts	Replace Fonts
@@ -2035,7 +2042,8 @@ pptx.audio.insert-to-slide	Insert to Slide
 pptx.audio.recorded-inserted	Inserted audio "{name}"
 pptx.audio-record	Record Audio…
 pptx.media.section-title	Compress Media & Compatibility
-pptx.media.media-count	{count} media files
+pptx.media.media-count#one	{count} media file
+pptx.media.media-count#other	{count} media files
 pptx.media.compress	Compress Media
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2147,8 @@ pptx.compare.kind.line	Line
 pptx.compare.kind.shape	Shape
 pptx.compare.kind.table	Table
 pptx.compare.kind.object	Object
-pptx.compare.title-count	{title} ({n} changes)
+pptx.compare.title-count#one	{title} ({n} change)
+pptx.compare.title-count#other	{title} ({n} changes)
 pptx.compare.slide-added	➕ [Slide added] Slide {n}: {title}
 pptx.compare.slide-deleted	➖ [Slide deleted] Slide {n}: {title}
 pptx.compare.slide-modified	📝 Slide {n}: {title}
@@ -2714,3 +2723,7 @@ pptx.grid-guides-panel.show-guides	Display drawing guides on screen
 pptx.grid-guides-panel.smart-guides	Display smart guides when shapes are aligned
 pptx.grid-guides-panel.spacing-error	Enter the grid spacing as a number from 0.03 cm to 14.2 cm
 pptx.links.enter-address	Enter the address of the link, or choose a place in this document.
+pptx.marp-theme	Marp Theme…
+pptx.marp-theme.title	Marp Theme
+pptx.marp-theme.theme	Theme
+pptx.marp-theme.custom	(Custom colors)

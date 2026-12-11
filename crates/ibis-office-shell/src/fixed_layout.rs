@@ -25,11 +25,13 @@ pub fn readable(error: &str) -> String {
         return crate::i18n::text("_shell.this-file-is-protected-with-a-password").to_string();
     }
     // What the readers of protected files say is English (the command line prints it as it is): the window says it in its language.
-    const WHOLE: [(&str, &str); 4] = [
+    const WHOLE: [(&str, &str); 6] = [
         ("a password-protected OpenDocument file", "_shell.odf-protected-unsupported"),
         ("an encrypted, distribution-only or DRM-protected HWP 5.0 file", "_shell.hwp-protected-unsupported"),
         ("a password-protected PowerPoint 97-2003 (.ppt)", "_shell.ppt-protected"),
         ("a password-protected Excel 97-2003 (.xls)", "_shell.xls-protected"),
+        (ibis_formats::epub::FIXED_LAYOUT_ERROR, "_shell.epub-fixed-layout"),
+        (ibis_formats::epub::ENCRYPTED_ERROR, "_shell.epub-encrypted"),
     ];
     if let Some((_, key)) = WHOLE.iter().find(|(start, _)| error.starts_with(start)) {
         return crate::i18n::text(key).to_string();
@@ -117,6 +119,20 @@ pub fn open_fixed_layout(raw: std::sync::Arc<[u8]>, password: Option<&str>) -> R
 }
 
 /// `ibis_odf::open` for any file, the page formats included (the web's opening and the host's `load`).
+/// Whether a file of this name is a workbook a window reads a sheet at a time (GitHub issue #418): an .xlsx, .xlsm, .xltx or .xltm.
+pub fn is_staged_workbook_name(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(_, e)| matches!(e.to_ascii_lowercase().as_str(), "xlsx" | "xlsm" | "xltx" | "xltm"))
+}
+
+/// As `open_any`, for a window: a workbook named so (`is_staged_workbook_name`) is read a sheet at a time, and the rest is returned
+/// for the window to read (`BaseEditor::set_book_rest`, GitHub issue #418).
+pub fn open_any_staged(name: &str, data: Vec<u8>) -> Result<(ibis_formats::Opened, Option<ibis_formats::BookRest>), String> {
+    if is_staged_workbook_name(name) && !ibis_formats::is_encrypted(&data) && ibis_formats::can_open_staged(&data) {
+        return ibis_formats::open_staged(data).map_err(|e| e.to_string());
+    }
+    open_any(name, data).map(|opened| (opened, None))
+}
+
 pub fn open_any(name: &str, data: Vec<u8>) -> Result<ibis_formats::Opened, String> {
     let extension = name.rsplit_once('.').map(|(_, e)| e);
     if is_fixed_layout(extension, &data) {
@@ -125,6 +141,11 @@ pub fn open_any(name: &str, data: Vec<u8>) -> Result<ibis_formats::Opened, Strin
     // A Hancom document (HWP 5.0, HWPX) opens as a converted Word document, which is saved as a new .docx.
     if let Some(format) = ibis_formats::hwp::Format::detect(extension, &data) {
         return format.open(&data).map_err(|e| e.to_string());
+    }
+    // A statute (.lawtext, .law.txt, the 法令標準 XML) opens as the desktop's 開く opens it (`read_file`): as a document of its law Markdown, which saving can write
+    // back as Lawtext or 法令標準 XML.
+    if let Some(law) = ibis_formats::lawtext::path_input_to_markdown(std::path::Path::new(name), &data).map_err(|e| e.to_string())? {
+        return ibis_formats::markdown::open_markdown_with_base_dir(law.into_bytes(), None).map_err(|e| e.to_string());
     }
     // A file named as a table (`.csv`, `.tsv`, `.tab`) is a table whatever its text looks like (#368).
     if extension.is_some_and(ibis_formats::Kind::is_text_table_extension) {

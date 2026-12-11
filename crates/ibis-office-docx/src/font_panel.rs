@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Independent Latin, East Asian, and Complex Script fonts, using the toolbar's searchable font list.
 use gpui_kit::*;
-use gpui_kit::component::input::{InputEvent,InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use ibis_doc_model::{FlowPos,RunFormat,FlowDocument,Block,RevisionKind};
 use ibis_doc_model::flow_command;
@@ -53,13 +53,12 @@ impl BaseEditor {
         fonts.map(|values|values.map(Option::unwrap_or_default))
     }
     pub fn open_font_edit(&mut self,window:&mut Window,cx:&mut Context<Self>) {
+        if self.genko_fixes_text_size() {return;}
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let Some(target)=self.ordered_selection() else{return};let Some(document)=self.flow().cloned() else{return};
         let Some(initial)=self.selected_font_names() else{return};
         let fields=initial.clone().map(|value|cx.new(|cx| {let mut input=InputState::new(window,cx);input.set_value(value,window,cx);input}));
-        let subscriptions=fields.iter().map(|field|cx.subscribe_in(field,window,|this,_,event:&InputEvent,window,cx| {
-            if let InputEvent::PressEnter {..}=event {this.apply_font_edit(window,cx);}
-        })).collect();
+        let subscriptions=fields.iter().map(|field|crate::shell::dialog::on_field_enter(field,window,cx,|this,_,window,cx| this.apply_font_edit(window,cx))).collect();
         if let Some(state)=self.doc_state_mut() {
             state.font_edit=Some(FontEditState {fields,ui:Default::default(),target,initial,document,error:None,_subscriptions:subscriptions});
             state.color_edit=None;state.paragraph_edit=None;state.picture_edit=None;state.table_size=None;state.style_edit=None;state.link=None;state.find=None;state.comments=None;
@@ -119,9 +118,7 @@ impl BaseEditor {
                     cx.notify();
                 },
             );
-            v_flex().gap_1()
-                .child(div().text_sm().child(crate::shell::i18n::text(label)))
-                .child(div().relative().w(crate::shell::chrome::FONT_DROPDOWN_WIDTH).flex_none()
+            crate::shell::chrome::control_row(crate::shell::i18n::text(label), div().relative().w(crate::shell::chrome::FONT_DROPDOWN_WIDTH).flex_none()
                     .child(crate::shell::chrome::font_dropdown(menu_id, &current, entries, index, &weak))
                     .child(canvas(|_, _, _| {}, {
                         let ui = edit.ui.clone();
@@ -140,9 +137,7 @@ impl BaseEditor {
             .action(crate::shell::chrome::ActionDefinition::new("docx-font-cancel", crate::shell::i18n::text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
                 .on_click(cx.listener(|this, _, window, cx| {
                     if let Some(state) = this.doc_state_mut() { state.font_edit = None; }
-                    this.sidebar_open = false;
-                    this.focus_handle.focus(window, cx);
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 })));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("_shell.font"), body.into_any_element(), footer))
     }

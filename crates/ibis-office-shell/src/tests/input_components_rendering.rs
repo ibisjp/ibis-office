@@ -9,8 +9,8 @@
 use super::{Scenario, button_probe as buttons};
 use crate::chrome::segment_control::{Mode, SegmentControl, SegmentItem};
 use crate::chrome::{
-    self, Checkbox, Dropdown, DropdownItem, FORCED_SIDEBAR, Shown, ShownNumber, ShownText, SidebarPanel, SpinnerSpec,
-    radio_button_shown, slider,
+    self, Dropdown, DropdownItem, FORCED_SIDEBAR, Shown, ShownNumber, ShownText, SidebarPanel, SpinnerSpec,
+    checkbox_button_shown, radio_button_shown, slider,
 };
 use crate::dialog::DialogMode;
 use crate::editor::BaseEditor;
@@ -97,11 +97,11 @@ fn panel(_: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> Op
         .child(recorded("r-mixed", radios(&mixed, false, "rd-m"), r))
         .child(recorded("r-disabled", radios(&one, true, "rd-d"), r))
         .child(caption("5 checkbox"))
-        .child(recorded("c-on", h_flex().child(Checkbox::new("cb-on").label("Shadow").shown(&Shown::One(true))), r))
-        .child(recorded("c-off", h_flex().child(Checkbox::new("cb-off").label("Shadow").shown(&Shown::One(false))), r))
-        .child(recorded("c-mixed", h_flex().child(Checkbox::new("cb-mixed").label("Shadow").shown(&Shown::Mixed)), r))
-        .child(recorded("c-disabled-on", h_flex().child(Checkbox::new("cb-d-on").label("Shadow").shown(&Shown::One(true)).disabled(true)), r))
-        .child(recorded("c-disabled-off", h_flex().child(Checkbox::new("cb-d-off").label("Shadow").shown(&Shown::One(false)).disabled(true)), r))
+        .child(recorded("c-on", h_flex().child(checkbox_button_shown("cb-on", "Shadow", &Shown::One(true), false, |_, _, _| {})), r))
+        .child(recorded("c-off", h_flex().child(checkbox_button_shown("cb-off", "Shadow", &Shown::One(false), false, |_, _, _| {})), r))
+        .child(recorded("c-mixed", h_flex().child(checkbox_button_shown("cb-mixed", "Shadow", &Shown::Mixed, false, |_, _, _| {})), r))
+        .child(recorded("c-disabled-on", h_flex().child(checkbox_button_shown("cb-d-on", "Shadow", &Shown::One(true), true, |_, _, _| {})), r))
+        .child(recorded("c-disabled-off", h_flex().child(checkbox_button_shown("cb-d-off", "Shadow", &Shown::One(false), true, |_, _, _| {})), r))
         .child(caption("6 segment control"))
         .child(recorded("g-normal", h_flex().child(segments(&one, false, "sg-n")), r))
         .child(recorded("g-mixed", h_flex().child(segments(&mixed, false, "sg-m")), r))

@@ -255,7 +255,7 @@ impl BaseEditor {
                     .bg(bar_bg)
                     .border_y_1()
                     .border_color(border_color)
-                    .cursor(CursorStyle::ResizeUpDown)
+                    .cursor(crate::shell::cursor_place::CursorPlace::DividerUpDown.cursor())
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, _, cx| {
                         cx.stop_propagation();
                         this.on_split_down(crate::shell::split_axis::SplitAxis::Horizontal, e, cx);
@@ -277,7 +277,7 @@ impl BaseEditor {
                     .bg(bar_bg)
                     .border_x_1()
                     .border_color(border_color)
-                    .cursor(CursorStyle::ResizeLeftRight)
+                    .cursor(crate::shell::cursor_place::CursorPlace::DividerLeftRight.cursor())
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, _, cx| {
                         cx.stop_propagation();
                         this.on_split_down(crate::shell::split_axis::SplitAxis::Vertical, e, cx);
@@ -297,7 +297,7 @@ impl BaseEditor {
                     .w(px(bar_size))
                     .h(px(bar_size))
                     .bg(bar_bg)
-                    .cursor(CursorStyle::Crosshair)
+                    .cursor(crate::shell::cursor_place::CursorPlace::DividerBoth.cursor())
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, _, cx| {
                         cx.stop_propagation();
                         this.on_split_down(crate::shell::split_axis::SplitAxis::Both, e, cx);

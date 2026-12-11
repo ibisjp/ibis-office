@@ -1,0 +1,24 @@
+# GitHub issue #305, the submitter's pitch-sizes.xlsx (12-02 comment: 19 columns, each a cell of 10 wrapped lines in one typeface and size).
+# Excel: Microsoft 365 on a development PC (Windows 11), 2026-12-07, PDF by scripts/corpus/office_truth_win.ps1 (COM, windowless).
+# pitch_pt: the baseline of line 01 to that of line 10 over 9 (PyMuPDF rawdict origins). The submitter's Excel (build 16.0.20625.20142) has the same values to 0.01 pt.
+# file and index: the face in C:\Windows\Fonts.
+font	file	index	size_pt	pitch_pt
+メイリオ	meiryo.ttc	0	11	18.24
+Meiryo UI	meiryo.ttc	2	11	15.72
+游明朝	yumin.ttf	0	9	15.48
+游明朝	yumin.ttf	0	11	18.60
+游明朝	yumin.ttf	0	14	23.16
+游明朝	yumin.ttf	0	20	32.88
+メイリオ	meiryo.ttc	0	9	15.12
+メイリオ	meiryo.ttc	0	14	22.80
+メイリオ	meiryo.ttc	0	20	32.16
+Calibri	calibri.ttf	0	9	11.88
+Calibri	calibri.ttf	0	11	14.52
+Calibri	calibri.ttf	0	14	18.00
+Calibri	calibri.ttf	0	20	25.44
+ＭＳ 明朝	msmincho.ttc	0	9	10.20
+ＭＳ 明朝	msmincho.ttc	0	11	12.24
+ＭＳ 明朝	msmincho.ttc	0	14	15.24
+ＭＳ 明朝	msmincho.ttc	0	20	21.24
+游ゴシック	YuGothR.ttc	0	11	18.48
+游ゴシック	YuGothR.ttc	0	20	32.52

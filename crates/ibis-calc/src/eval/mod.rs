@@ -788,7 +788,21 @@ impl<'a> Ctx<'a> {
             Expr::Structured { table, spec } => self.resolve_structured(table, spec),
             Expr::Call { name, args } => self.call(name, args),
             Expr::Invoke { callee, args } => {
-                let f = self.eval(callee);
+                // `@` keeps a reference a reference when it is called (`(@A1)(1,2)` calls the cell: #REF!, as Excel gives).
+                let f = match &**callee {
+                    Expr::Implicit(x) => {
+                        let v = self.eval(x);
+                        self.implicit(v, true)
+                    }
+                    _ => self.eval(callee),
+                };
+                // A function itself called with a number of arguments it does not take (`(@SUM)()`, `(@LEN)(1,2)`): #CALC!, as Excel gives.
+                if let Value::Lambda(l) = &f
+                    && let Some(info) = l.eta.as_deref().and_then(crate::functions::table::function_info)
+                    && !crate::functions::table::takes_arguments_as_value(info, args.len())
+                {
+                    return Value::Error(CellError::Calc);
+                }
                 self.invoke(&f, args)
             }
             Expr::Neg(x) => {
@@ -903,11 +917,24 @@ impl<'a> Ctx<'a> {
                 Value::Error(e) => Value::Error(e),
                 _ => Value::Error(CellError::Ref),
             },
-            Expr::Implicit(x) => match self.eval(x) {
-                Value::Ref(r) => self.implicit_ref(&r),
-                Value::Array(a) => a.data.first().cloned().unwrap_or(Value::Empty),
-                v => v,
+            Expr::Implicit(x) => {
+                let v = self.eval(x);
+                self.implicit(v, false)
+            }
+        }
+    }
+
+    /// `@` on a value: a range's cell in the formula's row or column, an array's first element. `called`: what is called
+    /// (`(@A1)(…)`), where the cell stays a reference.
+    fn implicit(&mut self, v: Value, called: bool) -> Value {
+        match v {
+            Value::Ref(r) => match self.implicit_ref(&r) {
+                Value::Error(e) => Value::Error(e),
+                _ if called => Value::Ref(r),
+                cell => cell,
             },
+            Value::Array(a) => a.data.first().cloned().unwrap_or(Value::Empty),
+            v => v,
         }
     }
 
@@ -1101,7 +1128,7 @@ impl<'a> Ctx<'a> {
         let Some(formula) = self.book.defined_name(name, scope) else {
             // A function's name alone is that function, to give to BYROW, GROUPBY and the like.
             let bare = name.trim_start_matches("_xleta.").to_uppercase();
-            if sheet.is_none() && crate::functions::lookup(&bare).is_some() {
+            if sheet.is_none() && crate::functions::table::function_value_info(&bare).is_some() && crate::functions::lookup(&bare).is_some() {
                 return Value::Lambda(Rc::new(Lambda { params: Vec::new(), optional: 0, body: Expr::Missing, captured: Vec::new(), eta: Some(bare) }));
             }
             return Value::Error(CellError::Name);

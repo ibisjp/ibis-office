@@ -22,7 +22,7 @@ use crate::ext::*;
 impl BaseEditor {
     pub fn open_pptx_math_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
-        let editor = MathPanel::new("", window, cx, |e, _, cx| e.apply_pptx_math_panel(false, cx));
+        let editor = MathPanel::new("", window, cx, |e, w, cx| e.apply_pptx_math_panel(false, w, cx));
         self.shape_edit.autocorrect = None;
         if let Some(s) = self.pptx_mut() {
             s.ink = None;
@@ -246,13 +246,13 @@ impl BaseEditor {
         let has_text_shape = self.selected_shapes().iter().any(|s| s.text_body().is_some());
         let insert = crate::shell::chrome::ActionDefinition::new("math-insert", text("pptx.math.insert"), crate::shell::chrome::ActionButtonKind::Primary)
             .disabled(empty)
-            .on_click(cx.listener(|e, _, _, cx| e.apply_pptx_math_panel(false, cx)));
+            .on_click(cx.listener(|e, _, w, cx| e.apply_pptx_math_panel(false, w, cx)));
         let commands = vec![
             crate::shell::chrome::ActionDefinition::new("math-copy-latex", text("pptx.math.copy-latex"), crate::shell::chrome::ActionButtonKind::Normal)
                 .disabled(empty).on_click(cx.listener(|e, _, _, cx| e.copy_pptx_math_panel_latex(cx))),
             crate::shell::chrome::ActionDefinition::new("math-insert-inline", text("pptx.math.insert-inline"), crate::shell::chrome::ActionButtonKind::Normal)
                 .disabled(empty || !has_text_shape)
-                .on_click(cx.listener(|e, _, _, cx| e.apply_pptx_math_panel(true, cx))),
+                .on_click(cx.listener(|e, _, w, cx| e.apply_pptx_math_panel(true, w, cx))),
         ];
         Some(math_dialog(MathDialogSpec {
             input, format,
@@ -263,10 +263,14 @@ impl BaseEditor {
         }, cx))
     }
 
-    fn apply_pptx_math_panel(&mut self, inline: bool, cx: &mut Context<Self>) {
+    fn apply_pptx_math_panel(&mut self, inline: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(value) = self.pptx().and_then(|s| s.math_panel.as_ref()).map(|p| p.input.read(cx).value().to_string()) else { return };
         let inserted = if inline { self.insert_pptx_math_inline(&value, cx) } else { self.insert_pptx_math(&value, cx) };
-        if inserted.is_some() && let Some(s) = self.pptx_mut() { s.math_panel = None; }
-        cx.notify();
+        if inserted.is_some() {
+            if let Some(s) = self.pptx_mut() { s.math_panel = None; }
+            self.close_dialog(window, cx);
+        } else {
+            cx.notify();
+        }
     }
 }

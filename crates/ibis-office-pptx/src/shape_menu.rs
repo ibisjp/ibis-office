@@ -487,6 +487,7 @@ impl BaseEditor {
                     e.add_hidden_slide_title(s_id, None, cx);
                 }).into(),
                 MenuItem::tr("insert.comment").icon("add_comment").shortcut("⌥⌘M").on(|e, w, cx| e.open_slide_comments(w, cx)).into(),
+                MenuItem::tr("pptx.thumbnails-pane").icon("dock_to_right").checked(self.slide_list_shown()).on(|e, _, cx| e.toggle_slide_list(cx)).into(),
                 MenuItem::tr("pptx.notes").icon("notes").checked(self.notes_shown()).on(|e, w, cx| e.toggle_notes(w, cx)).into(),
                 MenuItem::tr("pptx.header-footer").icon("view_quilt").on(|e, w, cx| e.open_header_footer(w, cx)).into(),
                 MenuEntry::Separator,
@@ -684,7 +685,7 @@ impl BaseEditor {
                 ("pptx.shadow.diagonal", Some((2_700_000, 0))),
                 ("pptx.shadow.soft", Some((2_700_000, 50_800))),
             ].into_iter().map(|(id, value)| {
-                let shadow = value.map(|(direction, blur)| ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 128, theme: None }, blur, 50_800, direction));
+                let shadow = value.map(|(direction, blur)| ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, blur, 50_800, direction));
                 MenuItem::tr(id).on(move |e, _, cx| e.set_shape_shadow(shadow, cx)).into()
             }).collect();
             if has_auto {
@@ -711,9 +712,9 @@ impl BaseEditor {
         if has_auto {
             let mut glow_items: Vec<MenuEntry> = [
                 ("pptx.glow.none", None),
-                ("pptx.glow.blue5", Some((ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0x4472C4), alpha: 128, theme: None }, 63_500))),
-                ("pptx.glow.blue10", Some((ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0x4472C4), alpha: 128, theme: None }, 127_000))),
-                ("pptx.glow.yellow10", Some((ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0xFFC000), alpha: 160, theme: None }, 127_000))),
+                ("pptx.glow.blue5", Some((ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0x4472C4), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 63_500))),
+                ("pptx.glow.blue10", Some((ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0x4472C4), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 127_000))),
+                ("pptx.glow.yellow10", Some((ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0xFFC000), alpha: ibis_doc_model::Alpha::from_u8(160), theme: None }, 127_000))),
             ].into_iter().map(|(id, value)| MenuItem::tr(id).on(move |e, _, cx| e.set_shape_glow(value, cx)).into()).collect();
             glow_items.push(MenuEntry::Separator);
             glow_items.push(MenuItem::tr("pptx.glow.custom").on(|e, w, cx| e.open_glow_panel(w, cx)).into());
@@ -914,7 +915,7 @@ impl BaseEditor {
         let hit = band.or_else(|| crate::interaction::hit_test(self.slide(), p, slop));
         let in_edited_text = band.is_none() && hit.is_some_and(|id| self.text_editing().is_some_and(|e| e.shape == id));
         // K0116: a long press on a touch screen on the edited text with no range selects the word under the finger (its handles come with it), and the menu opens as it does.
-        if in_edited_text && self.is_touch_device() && self.text_editing().is_some_and(|e| e.range().is_empty()) {
+        if in_edited_text && self.right_click_is_a_finger() && self.text_editing().is_some_and(|e| e.range().is_empty()) {
             if let Some(i) = self.text_index_at(event.position) {
                 let (a, b) = self.text_unit_around(i, false);
                 if a != b {

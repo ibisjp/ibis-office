@@ -524,9 +524,35 @@ fn paper_code(paper: (i64, i64)) -> u16 {
 
 type Pictures = Vec<(ibis_doc_model::EmuRect, u8, std::sync::Arc<[u8]>)>;
 
-fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pictures, selected: bool, workbook: &ibis_doc_model::Workbook) -> Vec<u8> {
+/// A sheet's records, and where its `INDEX` record points (counted from the sheet's `BOF`): the stream positions
+/// it holds are filled in once the sheet's place in the stream is known ([`SheetStream::place`]).
+struct SheetStream {
+    buf: Vec<u8>,
+    /// The `DEFCOLWIDTH` record.
+    def_col_width: usize,
+    /// The `DBCELL` record of each block of rows.
+    db_cells: Vec<usize>,
+}
+
+/// Where the `INDEX` record's `ibXF` is in a sheet's stream (after the `BOF` record, its header and 12 bytes).
+const INDEX_IB_XF: usize = 20 + 4 + 12;
+
+impl SheetStream {
+    /// The positions in `INDEX` ([MS-XLS] 2.4.144) when the sheet's `BOF` is at stream position `at`.
+    fn place(&mut self, at: usize) {
+        let mut put = |k: usize, v: usize| self.buf[k..k + 4].copy_from_slice(&(v as u32).to_le_bytes());
+        put(INDEX_IB_XF, at + self.def_col_width);
+        for (i, &d) in self.db_cells.iter().enumerate() {
+            put(INDEX_IB_XF + 4 + 4 * i, at + d);
+        }
+    }
+}
+
+fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pictures, selected: bool, workbook: &ibis_doc_model::Workbook) -> SheetStream {
+    // The records after `BOF` and `INDEX` (which is written last, when the blocks of rows are counted).
     let mut o = Out::default();
-    o.rec(0x809, &[0x00, 0x06, 0x10, 0x00, 0xBB, 0x0D, 0xCC, 0x07, 0, 0, 0, 0, 0x06, 0, 0, 0]);
+    // [MS-XLS] 2.1.7.20.5: the worksheet's GLOBALS start with CalcMode and CalcCount (automatic, 100 times).
+    o.rec_u16(0x0D, 1);
     o.rec_u16(0x0C, 100);
     o.rec_u16(0x0F, 1);
     o.rec_u16(0x11, 0);
@@ -548,6 +574,9 @@ fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pict
     o.rec(0x225, &[0, 0, default_height.to_le_bytes()[0], default_height.to_le_bytes()[1]]);
     let fit = sheet.print.fit_to.is_some();
     o.rec_u16(0x81, 0x04C1 | if fit { 0x100 } else { 0 });
+    // PAGESETUP ([MS-XLS] 2.1.7.20.5) starts with Header and Footer (empty: the page has none).
+    o.rec(0x14, &[]);
+    o.rec(0x15, &[]);
     o.rec_u16(0x83, u16::from(sheet.print.centered.0));
     o.rec_u16(0x84, u16::from(sheet.print.centered.1));
     for (id, k) in [(0x26u16, 0usize), (0x27, 1), (0x28, 2), (0x29, 3)] {
@@ -568,16 +597,19 @@ fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pict
     setup.extend((sheet.print.footer_margin as f64 / 914_400.0).to_le_bytes());
     setup.extend(1u16.to_le_bytes());
     o.rec(0xA1, &setup);
-    // The columns' widths are counted in characters of the default font (the maximum digit width, `digit` points, and
-    // 5 points of padding): what the file can say for a width, and the default width it can say.
+    // The columns' widths are counted in characters of the default font (the maximum digit width, `digit` points): what the
+    // file can say for a width, and the default width it can say, a whole number of characters (`DEFCOLWIDTH`) that a reader
+    // widens by the padding as it does a `baseColWidth` (`xlsx::base_column_width`): the number whose width is nearest the sheet's.
     let digit = shared.digit;
     let points = |emu: i64| emu as f64 / 12700.0;
-    // The padding is 5 pixels, a pixel being `pixel` points (the same metrics the reader counts a width in).
+    // A pixel is `pixel` points (the same metrics the reader counts a width in).
     let pixel = crate::xlsx::EXCEL_METRICS.pixel_pt();
-    let padding = 5.0 * pixel;
-    let base_columns = ((points(sheet.default_column) - padding) / digit).round().clamp(1.0, 255.0);
+    let wanted = points(sheet.default_column);
+    let near = ((wanted - crate::font_digit::column_padding_px(digit / pixel) * pixel) / digit).clamp(1.0, 255.0);
+    let base_columns = [near.floor(), near.ceil()].into_iter().min_by(|a, b| (crate::xlsx::base_column_width(*a, digit) - wanted).abs().total_cmp(&(crate::xlsx::base_column_width(*b, digit) - wanted).abs())).unwrap_or(8.0);
+    let def_col_width = o.buf.len();
     o.rec_u16(0x55, base_columns as u16);
-    let represented_default = ((base_columns * digit + padding) / pixel).trunc() * pixel;
+    let represented_default = crate::xlsx::base_column_width(base_columns, digit);
     let width_word = |emu: i64| ((points(emu) * 256.0 / digit - (128.0 / (digit / pixel)).floor()).ceil()).clamp(0.0, 65535.0) as u16;
     let ncols = sheet.columns.len().min(256);
     let mut c = 0;
@@ -638,7 +670,9 @@ fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pict
     dim.extend(0u16.to_le_bytes());
     o.rec(0x200, &dim);
     let row_list: Vec<u32> = rows.into_iter().collect();
+    let mut db_cells = Vec::new();
     for block in row_list.chunks(32) {
+        let first_row_at = o.buf.len();
         for &r in block {
             let cells = by_row.get(&r);
             let (lo, hi) = cells.map_or((0, 0), |cs| (cs.iter().map(|c| c.column).min().unwrap_or(0), cs.iter().map(|c| c.column + 1).max().unwrap_or(0)));
@@ -658,7 +692,12 @@ fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pict
             d.extend(flags.to_le_bytes());
             o.rec(0x208, &d);
         }
+        // DBCell ([MS-XLS] 2.4.78): where the block's first Row is (back from this record), and where each row's first
+        // cell is: the first from the second Row record's place, each next one from the previous row's first cell.
+        // limit-ok: a block holds 32 rows at most (the chunks above)
+        let mut cell_starts = Vec::with_capacity(block.len());
         for &r in block {
+            cell_starts.push(o.buf.len());
             let Some(cells) = by_row.get(&r) else { continue };
             let mut cells = cells.clone();
             cells.sort_by_key(|c| c.column);
@@ -667,6 +706,15 @@ fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pict
                 write_cell(&mut o, shared, number, cell, xf);
             }
         }
+        let at = o.buf.len();
+        let mut d = ((at - first_row_at) as u32).to_le_bytes().to_vec();
+        let mut previous = first_row_at + 20;
+        for start in cell_starts {
+            d.extend(((start - previous) as u16).to_le_bytes());
+            previous = start;
+        }
+        db_cells.push(at);
+        o.rec(0xD7, &d);
     }
     // The notes: their drawing, then the records that tie them to their cells.
     let notes: Vec<&ibis_doc_model::SheetComment> = sheet.comments.iter().filter(|c| c.row <= 65535 && c.column <= 255).collect();
@@ -760,7 +808,19 @@ fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pict
     shared.report.other += sheet.comments.len() - notes.len() + sheet.tables.len();
     let _ = workbook;
     o.rec(0x0A, &[]);
-    o.buf
+    // BOF, then INDEX ([MS-XLS] 2.4.144: the rows, and the positions of DefColWidth and of each DBCell, filled in by `place`).
+    let mut head = Out::default();
+    head.rec(0x809, &[0x00, 0x06, 0x10, 0x00, 0xBB, 0x0D, 0xCC, 0x07, 0, 0, 0, 0, 0x06, 0, 0, 0]);
+    let mut index = vec![0u8; 4];
+    index.extend(first_row.to_le_bytes());
+    index.extend(last_row.to_le_bytes());
+    index.extend([0u8; 4]);
+    index.extend(std::iter::repeat_n(0u8, 4 * db_cells.len()));
+    head.rec(0x20B, &index);
+    let shift = head.buf.len();
+    debug_assert_eq!(shift, INDEX_IB_XF + 4 + 4 * db_cells.len());
+    head.buf.extend(o.buf);
+    SheetStream { buf: head.buf, def_col_width: def_col_width + shift, db_cells: db_cells.into_iter().map(|d| d + shift).collect() }
 }
 
 fn write_cell(o: &mut Out, shared: &mut Shared, sheet_number: u16, cell: &ibis_doc_model::SheetCell, xf: u16) {
@@ -887,7 +947,7 @@ pub fn write_report(presentation: &Presentation) -> Result<(Vec<u8>, Report), Er
     }
     // The cells of each sheet, as streams (the formulas fill in the references the file has).
     let selected = sheets.iter().position(|s| s.1 == SheetState::Visible).unwrap_or(0);
-    let mut streams: Vec<Vec<u8>> = Vec::new();
+    let mut streams: Vec<SheetStream> = Vec::new();
     for (i, (_, _, sheet, _)) in sheets.iter().enumerate() {
         streams.push(sheet_stream(&mut shared, i as u16, sheet, &sheet_pictures[i], i == selected, workbook));
     }
@@ -981,14 +1041,17 @@ pub fn write_report(presentation: &Presentation) -> Result<(Vec<u8>, Report), Er
         g.rec(0x41E, &d);
     }
     // The cell formats: 15 of the styles' (alike), then ours (the first is the default cell format).
+    // An XF is 20 bytes ([MS-XLS] 2.4.353): font, number format, the style flags (a style, its parent 0xFFF), the
+    // alignment (4 bytes), no borders (8 bytes), the fill's colours (automatic).
     let style_xf = {
         let mut x = Vec::new();
         x.extend(0u16.to_le_bytes());
         x.extend(0u16.to_le_bytes());
         x.extend(0xFFF5u16.to_le_bytes());
         x.extend([0x20, 0, 0, 0xF4]);
-        x.extend([0, 0, 0, 0, 0, 0]);
+        x.extend([0u8; 8]);
         x.extend(0x20C0u16.to_le_bytes());
+        debug_assert_eq!(x.len(), 20);
         x
     };
     for _ in 0..15 {
@@ -1049,13 +1112,14 @@ pub fn write_report(presentation: &Presentation) -> Result<(Vec<u8>, Report), Er
     g.rec(0x0A, &[]);
     // The streams follow, each from the position its sheet says.
     let mut at = g.buf.len();
-    for (i, s) in streams.iter().enumerate() {
+    for (i, s) in streams.iter_mut().enumerate() {
         g.buf[position_at[i]..position_at[i] + 4].copy_from_slice(&(at as u32).to_le_bytes());
-        at += s.len();
+        s.place(at);
+        at += s.buf.len();
     }
     let mut bytes = g.buf;
     for s in streams {
-        bytes.extend(s);
+        bytes.extend(s.buf);
     }
     let file = ibis_ooxml::cfb::write(&[ibis_ooxml::cfb::Item::stream("Workbook", bytes)]);
     Ok((file, shared.report))

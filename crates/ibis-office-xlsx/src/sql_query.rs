@@ -224,7 +224,7 @@ impl BaseEditor {
         }
         let Some(panel) = self.sheet_state().and_then(|s| s.panels.sql_query.as_ref()) else { return };
         if panel.inputs.len() >= query::MAX_INPUTS {
-            return self.sql_panel_message(crate::shell::i18n::format("query.sql-too-many", &[("max", &query::MAX_INPUTS.to_string())]), cx);
+            return self.sql_panel_message(crate::shell::i18n::plural("query.sql-too-many", Some(query::MAX_INPUTS as u64), &[("max", &query::MAX_INPUTS.to_string())]), cx);
         }
         let taken: Vec<String> = panel.inputs.iter().map(|i| i.alias.read(cx).value().to_string()).collect();
         let alias = query::alias_for_file(&name, &taken);
@@ -268,7 +268,7 @@ impl BaseEditor {
             for table in tables {
                 let Some(panel) = self.sheet_state().and_then(|s| s.panels.sql_query.as_ref()) else { return };
                 if panel.inputs.len() + added.len() >= query::MAX_INPUTS {
-                    message = crate::shell::i18n::format("query.sql-too-many", &[("max", &query::MAX_INPUTS.to_string())]);
+                    message = crate::shell::i18n::plural("query.sql-too-many", Some(query::MAX_INPUTS as u64), &[("max", &query::MAX_INPUTS.to_string())]);
                     break;
                 }
                 let basis = match &table {
@@ -399,6 +399,7 @@ impl BaseEditor {
                     result => {
                         if from_panel {
                             this.wb_mut().panels.sql_query = None;
+                            this.close_dialog(window, cx);
                         }
                         this.finish_external_query(definition, result, existing, refresh, window, cx);
                     }
@@ -489,6 +490,7 @@ impl BaseEditor {
                     .child(div().text_sm().child(SharedString::from(label)))
                     .child(
                         div().flex().items_center().gap_1()
+                            // ui-row-ok: the table name of an input file of the list, beside its 削除 button (an item of the list of inputs)
                             .child(div().flex_1().child(crate::shell::chrome::text_field(&item.alias).full_width()))
                             .child(
                                 crate::shell::chrome::action_button(("sql-input-remove", index))

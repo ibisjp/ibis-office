@@ -41,7 +41,11 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::menu_audit_static_hidden_pptx", || crate::shell::menu_layout::with_planned(false, static_pptx)),
         // docx and pptx run every item in every state and take about 900 s (the time limit of the run): by hand with `--ignored` (`ignored()`); the fast check that
         // every enabled line has a handler is `menu_audit_static_*` above (2026-11-29, the user's decision).
-        ("shell::menu_every_item_is_bound_and_acts_xlsx", acts_xlsx),
+        // xlsx in three parts (each item in one part by its id, in every state): whole, it took 780 to 890 s and went over the run's 900 s with the PC busy
+        // (2026-12-01, 2026-12-08); every item costs about the same (0.7 s: the window drawn and compared), no one item is slow.
+        ("shell::menu_every_item_is_bound_and_acts_xlsx_1of3", || run_screen_part(&screen_of("xlsx"), 0, 3)),
+        ("shell::menu_every_item_is_bound_and_acts_xlsx_2of3", || run_screen_part(&screen_of("xlsx"), 1, 3)),
+        ("shell::menu_every_item_is_bound_and_acts_xlsx_3of3", || run_screen_part(&screen_of("xlsx"), 2, 3)),
         ("shell::menu_every_item_is_bound_and_acts_pdf", acts_pdf),
         // #261: the primary (coloured) button of every panel dialog the menus open, in a new empty document, does something.
         ("shell::panel_primary_acts_docx", || run_panel_primary("docx", Kind::Document)),
@@ -812,6 +816,17 @@ fn primary_in_state(name: &str, state: &str, fresh: &dyn Fn() -> Scenario, repor
 }
 
 fn run_screen(screen: &Screen) {
+    run_screen_part(screen, 0, 1);
+}
+
+/// The item `id` is in the part `part` of `parts`: the parts split the items, not the states, so an item is still run in every state it is enabled in
+/// and "did nothing in every state" means the same in a part as in the whole.
+fn in_part(id: &str, part: u32, parts: u32) -> bool {
+    id.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32)) % parts == part
+}
+
+/// `run_screen` for the items of the part `part` of `parts` (`in_part`).
+fn run_screen_part(screen: &Screen, part: u32, parts: u32) {
     let mut outcomes: BTreeMap<&'static str, Outcome> = BTreeMap::new();
     let mut disabled_everywhere: BTreeMap<&'static str, (String, String, String)> = BTreeMap::new();
     let mut no_handler: BTreeSet<String> = BTreeSet::new();
@@ -830,7 +845,7 @@ fn run_screen(screen: &Screen) {
                 disabled_everywhere.entry(row.id).or_insert_with(|| (row.label.clone(), row.path.clone(), row.hint.clone()));
                 continue;
             }
-            if seen.insert(row.id) {
+            if in_part(row.id, part, parts) && seen.insert(row.id) {
                 ids.push(row);
             }
         }
@@ -885,7 +900,8 @@ fn run_screen(screen: &Screen) {
     }
     let dir = crate::shell::scenario::repo_root().join("target/menu-audit");
     std::fs::create_dir_all(&dir).ok();
-    std::fs::write(dir.join(format!("{}.tsv", screen.name)), &report).ok();
+    let file = if parts == 1 { format!("{}.tsv", screen.name) } else { format!("{}-{}of{parts}.tsv", screen.name, part + 1) };
+    std::fs::write(dir.join(file), &report).ok();
     let idle_ids: Vec<String> = idle.iter().map(|(id, o)| format!("{id} ({})", o.path)).collect();
     assert!(idle_ids.is_empty(), "{}: enabled items that did nothing in every state they were enabled in:\n{}", screen.name, idle_ids.join("\n"));
     let _ = screen.kind;
@@ -1076,10 +1092,6 @@ fn acts_docx() {
     run_screen(&screen_of("docx"));
 }
 
-fn acts_xlsx() {
-    run_screen(&screen_of("xlsx"));
-}
-
 fn acts_pptx() {
     run_screen(&screen_of("pptx"));
 }
@@ -1182,6 +1194,8 @@ const UNREACHABLE_OK: &[(&str, &str)] = &[
 /// 11/12 review of what the menus no longer show. A new line here (a command that goes from the menus) fails the audit until it is decided.
 const LEFT_OUT: &[(&str, &[&str])] = &[
     ("docx", &[
+        // 図形の書式設定… (#365 T8): the 図形の書式・図の形式 context menus show it when a shape or a picture is selected (`layout_context`), not a static menu.
+        "pptx.format-shape",
         // Taken out of the design by the user (tasks/doc/menu-redesign/removed-from-design.md, 2026-11-10).
         "edit.duplicate",
         "docx.caption.equation",

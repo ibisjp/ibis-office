@@ -1,0 +1,38 @@
+# GlyphWidths (handoff-test.md): Excel 365 (a development PC, 2026-12-09) AutoFit of columns A:J of glyph-widths.xlsx (kana, mixed and full-width Latin in Calibri 11 and 14, ＭＳ ゴシック 11 and 9; Normal Calibri 11), target/k0177x/gw/fit.ps1
+sheet	cell	text	column_width	width_pt
+cal	A1	あ	3.29	21
+cal	B2	ああ	5.57	33
+cal	C3	あああ	7.86	45
+cal	D4	あああああ	12.86	71.25
+cal	E5	ああああああああ	20.57	111.75
+cal	F6	ああああああああああああ	30.86	165.75
+cal	G7	915-01 あいう	14.57	80.25
+cal	H8	abcあいう12	13.29	73.5
+cal	I9	ＡＢＣ	7.86	45
+msg	A1	あ	3.29	21
+msg	B2	ああ	5.57	33
+msg	C3	あああ	7.86	45
+msg	D4	あああああ	12.86	71.25
+msg	E5	ああああああああ	20.57	111.75
+msg	F6	ああああああああああああ	30.86	165.75
+msg	G7	915-01 あいう	16.71	91.5
+msg	H8	abcあいう12	14.14	78
+msg	I9	ＡＢＣ	7.86	45
+cal14	A1	あ	4.14	25.5
+cal14	B2	ああ	7	40.5
+cal14	C3	あああ	9.86	55.5
+cal14	D4	あああああ	16.29	89.25
+cal14	E5	ああああああああ	26	140.25
+cal14	F6	ああああああああああああ	38.86	207.75
+cal14	G7	915-01 あいう	19.57	106.5
+cal14	H8	abcあいう12	17.43	95.25
+cal14	I9	ＡＢＣ	9.86	55.5
+msg9	A1	あ	2.71	18
+msg9	B2	ああ	4.43	27
+msg9	C3	あああ	6.14	36
+msg9	D4	あああああ	9.57	54
+msg9	E5	ああああああああ	15.43	84.75
+msg9	F6	ああああああああああああ	23.14	125.25
+msg9	G7	915-01 あいう	12.43	69
+msg9	H8	abcあいう12	10.57	59.25
+msg9	I9	ＡＢＣ	6.14	36

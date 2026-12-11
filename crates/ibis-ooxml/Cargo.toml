@@ -11,6 +11,8 @@ name = "ibis-ooxml-diff"
 path = "src/bin/ooxml_diff.rs"
 
 [dependencies]
+# The header of a picture is read for its size only (`image_limit`); no codec is enabled here.
+image = { version = "0.25", default-features = false }
 miniz_oxide = "0.8"
 # Password-protected files (MS-OFFCRYPTO Agile encryption): RustCrypto's AES,
 # CBC, SHA-2 and HMAC (MIT OR Apache-2.0), the versions the workspace already has.
@@ -22,3 +24,7 @@ sha1 = "0.10"
 md-5 = "0.10"
 # Checking the RSA signature value of a digital signature (RSASSA-PKCS1-v1_5 verification; no signing, no new crypto crate).
 num-bigint = "0.4"
+
+[dev-dependencies]
+# The test of `image_limit` reads the header of a PNG.
+image = { version = "0.25", default-features = false, features = ["png"] }

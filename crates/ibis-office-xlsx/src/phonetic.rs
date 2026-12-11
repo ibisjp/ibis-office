@@ -55,7 +55,7 @@ impl BaseEditor {
     }
 
     /// ふりがなを適用.
-    pub fn apply_phonetic(&mut self, cx: &mut Context<Self>) {
+    pub fn apply_phonetic(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.phonetic.as_ref()) else { return };
         let (row, column) = p.target_cell;
         let value = p.input.read(cx).value().trim().to_string();
@@ -71,8 +71,7 @@ impl BaseEditor {
         let _ = self.document.execute(vec![Command::Sheet(cmd)]);
         self.fit_phonetic_rows(&[row], cx);
         self.wb_mut().panels.phonetic = None;
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// The rows `rows` fitted again after furigana was set, taken off or shown or hidden, in the undo step of that change: a row gets or gives
@@ -95,7 +94,7 @@ impl BaseEditor {
     }
 
     /// ふりがなを解除.
-    pub(crate) fn clear_phonetic(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn clear_phonetic(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.phonetic.as_ref()) else { return };
         let (row, column) = p.target_cell;
         let slide = self.current_slide;
@@ -109,8 +108,7 @@ impl BaseEditor {
         let _ = self.document.execute(vec![Command::Sheet(cmd)]);
         self.fit_phonetic_rows(&[row], cx);
         self.wb_mut().panels.phonetic = None;
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// ふりがなの表示/非表示トグル.
@@ -146,21 +144,20 @@ impl BaseEditor {
                     .text_sm()
                     .child(format!("{}: {}", text("fix.phonetic.cell"), cell_label)),
             )
-            .child(div().text_sm().child(text("fix.phonetic.furigana")))
-            .child(crate::shell::chrome::text_field(&p.input).full_width())
+            .child(crate::shell::chrome::text_field_row(text("fix.phonetic.furigana"), crate::shell::chrome::text_field(&p.input).full_width()))
             ;
         let panel_actions = crate::shell::chrome::action_bar()
                     .action(
                         crate::shell::chrome::ActionDefinition::new("phonetic-apply", "", crate::shell::chrome::ActionButtonKind::Primary)
                             .label(text("_shell.apply"))
-                            .on_click(cx.listener(|this, _, _, cx| this.apply_phonetic(cx))),
+                            .on_click(cx.listener(|this, _, window, cx| this.apply_phonetic(window, cx))),
                     )
 
             .action(crate::shell::chrome::dialog_cancel_definition(cx))
                     .action(
                         crate::shell::chrome::ActionDefinition::new("phonetic-clear", "", crate::shell::chrome::ActionButtonKind::Destructive)
                             .label(text("_shell.delete"))
-                            .on_click(cx.listener(|this, _, _, cx| this.clear_phonetic(cx))),
+                            .on_click(cx.listener(|this, _, window, cx| this.clear_phonetic(window, cx))),
                     );
         Some(SidebarPanel::with_footer(text("fix.phonetic.edit-furigana").to_string(), body.into_any_element(), panel_actions))
     }

@@ -10,6 +10,7 @@ use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 
 /// `ibis_formats::docx_convert::export_docx_format`; `.odt` is written by `ibis-odf` (which sits above `ibis-formats`).
+// save-bytes-ok: the conversion panel writes formats no save writes (txt, rtf, doc, html), chosen in the panel.
 fn export_docx_format(presentation: &ibis_doc_model::Presentation, format: DocxConvertFormat) -> Result<Vec<u8>, ibis_formats::Error> {
     match format {
         DocxConvertFormat::Odt => ibis_odf::export_docx_to_odt(presentation),
@@ -84,6 +85,7 @@ impl BaseEditor {
                 );
                 return;
             }
+            // save-bytes-ok: the conversion panel's preview (no file is written).
             match export_docx_format(&self.presentation().clone(), format) {
                 Ok(bytes) => {
                     // A host that keeps the files takes the export in its file window; else it is downloaded.
@@ -104,6 +106,7 @@ impl BaseEditor {
         cx: &mut Context<Self>,
     ) -> Result<usize, String> {
         let pres = self.presentation().clone();
+        // save-bytes-ok: the conversion panel writes formats no save writes (txt, rtf, doc, html), chosen in the panel.
         let bytes = export_docx_format(&pres, format).map_err(|e| e.to_string())?;
         let len = bytes.len();
         std::fs::write(path, &bytes).map_err(|e| format!("{}: {}", path.display(), e))?;

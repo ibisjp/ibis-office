@@ -23,6 +23,11 @@ log = "0.4"
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff"], optional = true }
 
+# The verifiable credentials pane (K0072): masanork's SD-JWT VC, mdoc and OpenID4VP code. Not in the browser yet (its keys are to be WebCrypto's).
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+ibis-vc = { path = "../ibis-vc" }
+zeroize = "1"
+
 [features]
 # As ibis-office-shell's (the code that reads and writes pictures through the export's libraries; build.rs sets
 # `cfg(headless_export)` with it, and the page break lines are asked of the app's exporter with it).

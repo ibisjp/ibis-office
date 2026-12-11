@@ -355,8 +355,12 @@ pub fn delete_selection(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) -
 
 /// The outline of a shape as points of the page (points): the polygon the page draws and the pointer hits.
 pub fn outline(shape: &DiagramShape) -> Vec<(f64, f64)> {
-    let (x, y, w, h) = (shape.x, shape.y, shape.width, shape.height);
-    match shape.kind {
+    outline_of(shape.kind, shape.x, shape.y, shape.width, shape.height)
+}
+
+/// The outline of a shape of `kind` at (`x`, `y`), `w` x `h` points: the one place the form of each kind is made (the page's shapes, their hits and the palette's previews).
+pub fn outline_of(kind: DiagramShapeKind, x: f64, y: f64, w: f64, h: f64) -> Vec<(f64, f64)> {
+    match kind {
         DiagramShapeKind::Rectangle => vec![(x, y), (x + w, y), (x + w, y + h), (x, y + h)],
         DiagramShapeKind::Diamond => vec![(x + w / 2.0, y), (x + w, y + h / 2.0), (x + w / 2.0, y + h), (x, y + h / 2.0)],
         DiagramShapeKind::Parallelogram => {
@@ -382,6 +386,32 @@ pub fn outline(shape: &DiagramShape) -> Vec<(f64, f64)> {
             out
         }
     }
+}
+
+/// The box a stencil's preview is drawn in, in its tile (window points; D3: the size of the coloured boxes the tiles had before #292 F16).
+pub const PREVIEW_BOX: (f32, f32) = (30.0, 24.0);
+
+/// A stencil's preview (#292 F16): the outline of the shape the stencil places (points, the shape at 0, 0), drawn `scale` window points a point with its top left at `offset` in the
+/// preview's box; filled and lined as the page draws the shape.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Preview {
+    pub points: Vec<(f64, f64)>,
+    pub scale: f32,
+    pub offset: (f32, f32),
+}
+
+/// The one scale of the previews of `items` (D2: one for all, so that the previews have the shapes' sizes to one another as on the page): the widest of them fills the box's width or
+/// the highest its height, whichever is the less.
+pub fn preview_scale(items: &[StencilItem]) -> f32 {
+    let widest = items.iter().map(|s| s.width).fold(0.0, f64::max);
+    let highest = items.iter().map(|s| s.height).fold(0.0, f64::max);
+    (PREVIEW_BOX.0 / widest.max(1e-6) as f32).min(PREVIEW_BOX.1 / highest.max(1e-6) as f32)
+}
+
+/// The preview of `item` at `scale`: the outline of the shape `stencil::place` puts on the page (its kind, width and height), in the middle of the box.
+pub fn preview(item: &StencilItem, scale: f32) -> Preview {
+    let (w, h) = (item.width as f32 * scale, item.height as f32 * scale);
+    Preview { points: outline_of(item.kind, 0.0, 0.0, item.width, item.height), scale, offset: ((PREVIEW_BOX.0 - w) / 2.0, (PREVIEW_BOX.1 - h) / 2.0) }
 }
 
 /// Whether the point (page points) is inside the outline (the crossing-number rule).
@@ -577,7 +607,8 @@ fn hsla_of(color: [u8; 3]) -> Hsla {
     rgb(((color[0] as u32) << 16) | ((color[1] as u32) << 8) | color[2] as u32).into()
 }
 
-fn darker(color: [u8; 3]) -> [u8; 3] {
+/// The colour of the line of a shape of `color` (the page's shapes and the stencils' previews).
+pub fn line_color(color: [u8; 3]) -> [u8; 3] {
     [(color[0] as f32 * 0.72) as u8, (color[1] as f32 * 0.72) as u8, (color[2] as f32 * 0.72) as u8]
 }
 
@@ -669,7 +700,7 @@ impl FormatEditor for DiagramFormat {
             ContextTone { fg: 0x1d4f87, bg: 0x2563a8, bg_alpha: 0.12 },
             ContextTone { fg: 0x8ab8ea, bg: 0x8ab8ea, bg_alpha: 0.16 },
         ],
-        menus: &ibis_office_shell::menu_layout::DOCUMENT_MENUS,
+        menus: &ibis_office_shell::menu_layout::DRAWING_MENUS,
         fold_order: &[],
         sidebars: &[],
         mask: KindMask::VSDX,
@@ -693,19 +724,10 @@ impl FormatEditor for DiagramFormat {
         Box::new(State { selection: None, auto_connect: true, fill: None, canvas: Arc::new(Mutex::new((0.0, 0.0))), drag: None, tool: Tool::Select, connecting: None, label_edit: None, page_setup: None })
     }
 
-    /// The `.vsdx` is the diagram written: the only file a drawing is saved as.
-    #[cfg(not(target_family = "wasm"))]
-    fn bytes_for_path(editor: &BaseEditor, path: &std::path::Path, _source: &ibis_formats::Source, _copy: bool) -> Option<Result<ibis_office_shell::format::FileBytes, String>> {
-        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("vsdx")) {
-            return Some(Err(text("vsdx.export-extension").to_string()));
-        }
-        let diagram = diagram_of(editor);
-        Some(ibis_vsdx::diagram::to_vsdx(&diagram).map(|bytes| ibis_office_shell::format::FileBytes { bytes, protect: false, note: None }).map_err(|e| e.to_string()))
-    }
-
     /// The PDF is made from the drawing as it is now, written as a .vsdx for the program's `--export pdf` (the page's size is the drawing's).
     #[cfg(not(target_family = "wasm"))]
     fn pdf_job(editor: &BaseEditor, _printing: bool) -> Result<ibis_office_shell::format::PdfJob, String> {
+        // save-bytes-ok: the drawing given to the PDF (no file of a name).
         let bytes = ibis_vsdx::diagram::to_vsdx(&diagram_of(editor)).map_err(|e| e.to_string())?;
         Ok(ibis_office_shell::format::PdfJob { bytes, slides: None, format: "pdf", args: None })
     }
@@ -716,7 +738,9 @@ impl FormatEditor for DiagramFormat {
         let (page_w, page_h) = (diagram.page.0 as f32 * scale, diagram.page.1 as f32 * scale);
         let content_w = (page_w + PAGE_PAD_PX * 2.0).max(f32::from(workspace.width));
         let content_h = (page_h + PAGE_PAD_PX * 2.0).max(f32::from(workspace.height));
-        WorkspaceContent { size: size(px(content_w), px(content_h)), slide_origin: point(px(((content_w - page_w) * 0.5).max(PAGE_PAD_PX)), px(PAGE_PAD_PX)), scale }
+        // The shell's scale is pixels to an EMU (it shows the zoom as `scale * EMU_PER_INCH / px_per_inch_at_100`): a drawing's is in points, so it is given per EMU here (K0205: the points' scale showed 1270000%).
+        let px_per_emu = scale / (ibis_doc_model::EMU_PER_INCH as f32 / 72.0);
+        WorkspaceContent { size: size(px(content_w), px(content_h)), slide_origin: point(px(((content_w - page_w) * 0.5).max(PAGE_PAD_PX)), px(PAGE_PAD_PX)), scale: px_per_emu }
     }
 
     /// Delete and Backspace take the selected shape away.
@@ -895,6 +919,8 @@ impl FormatEditor for DiagramFormat {
             .iter()
             .filter(|s| !s.label.is_empty())
             .map(|s| {
+                // The colour is the shape's (its Character Color: black unless it was given another; the stencils give their shapes white).
+                let [r, g, b] = s.text_color;
                 div()
                     .absolute()
                     .left(page_origin.x + px(s.x as f32 * scale))
@@ -905,7 +931,7 @@ impl FormatEditor for DiagramFormat {
                     .items_center()
                     .justify_center()
                     .overflow_hidden()
-                    .text_color(rgb(0xffffff))
+                    .text_color(rgb(u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b)))
                     .text_size(px(12.0 * scale * 0.75))
                     .child(s.label.clone())
                     .into_any_element()
@@ -920,7 +946,9 @@ impl FormatEditor for DiagramFormat {
             .id("vsdx-page")
             .on_mouse_down(
                 MouseButton::Left,
-                cx.listener(move |editor, event: &MouseDownEvent, _, cx| {
+                cx.listener(move |editor, event: &MouseDownEvent, window, cx| {
+                    // The press takes the keyboard (as the shell's workspace does), so that the keys of the app's table (⌘Z, ⌘+) reach the window.
+                    editor.focus_handle.focus(window, cx);
                     let Some((left, top)) = editor.format_state::<State>().map(|s| *s.canvas.lock().expect("canvas lock")) else { return };
                     let scale = scale_of(editor);
                     let (x, y) = (f64::from((f32::from(event.position.x) - left) / scale), f64::from((f32::from(event.position.y) - top) / scale));
@@ -959,7 +987,7 @@ impl FormatEditor for DiagramFormat {
                         for shape in &paint_diagram.shapes {
                             let points = outline(shape);
                             let selected = selection == Some(shape.id);
-                            paint_polygon(window, origin, scale, &points, Some(hsla_of(shape.fill)), Some((if selected { accent } else { hsla_of(darker(shape.fill)) }, if selected { 2.5 } else { 1.0 })));
+                            paint_polygon(window, origin, scale, &points, Some(hsla_of(shape.fill)), Some((if selected { accent } else { hsla_of(line_color(shape.fill)) }, if selected { 2.5 } else { 1.0 })));
                         }
                         // The connector being drawn: from its side of the shape to the pointer.
                         if let Some(c) = connecting {
@@ -1023,7 +1051,7 @@ impl FormatEditor for DiagramFormat {
                     .min_w_0()
                     .min_h_0()
                     .bg(rgb(0xf2f3f5))
-                    .child(div().id("vsdx-workspace-scroll").size_full().overflow_scroll().track_scroll(&editor.workspace_scroll).child(page))
+                    .child(div().id("vsdx-workspace-scroll").track_focus(&editor.focus_handle).size_full().overflow_scroll().track_scroll(&editor.workspace_scroll).child(page))
                     // What the shell asks of the workspace (where the page is, the zoom) is measured from where this area is.
                     .child(ibis_office_shell::editor::bounds_observer(move |bounds, window, cx| {
                         let changed = entity.update(cx, |this, cx| {
@@ -1072,9 +1100,13 @@ fn palette(auto_connect: bool, fill: Option<u32>, tool: Tool, cx: &mut Context<B
             .border_color(if selected { theme.primary } else { hsla(0.0, 0.0, 0.0, 0.12) })
             .cursor_pointer()
             .on_click(cx.listener(move |editor, _, _, cx| quick_color(editor, color, cx)))
+            .relative()
+            .child(probe(*id))
     }));
     v_flex()
         .id("vsdx-palette")
+        .relative()
+        .child(probe("vsdx-palette"))
         .overflow_y_scroll()
         .w(px(PALETTE_WIDTH_PX))
         .flex_none()
@@ -1114,6 +1146,8 @@ fn palette(auto_connect: bool, fill: Option<u32>, tool: Tool, cx: &mut Context<B
 fn stencil_tile(item: &'static StencilItem, fill: Option<u32>, cx: &mut Context<BaseEditor>) -> AnyElement {
     let theme = cx.theme().clone();
     let id = item.id;
+    let shape = preview(item, preview_scale(&STENCILS));
+    let colour = stencil::rgb(fill.unwrap_or(item.color));
     v_flex()
         .id(id)
         .flex_1()
@@ -1130,7 +1164,41 @@ fn stencil_tile(item: &'static StencilItem, fill: Option<u32>, cx: &mut Context<
         .hover(|s| s.bg(theme.accent).border_color(theme.primary))
         .cursor_pointer()
         .on_click(cx.listener(move |editor, _, _, cx| place_stencil(editor, id, cx)))
-        .child(div().w(px(30.)).h(px(24.)).rounded_sm().bg(rgb(fill.unwrap_or(item.color))))
-        .child(div().text_xs().text_color(theme.foreground).truncate().child(text(item.label_key)))
+        .relative()
+        .child(probe(id))
+        .child(
+            // The shape the stencil places, as the page draws it (its outline, fill and line), at the palette's one scale.
+            div()
+                .relative()
+                .flex_none()
+                .w(px(PREVIEW_BOX.0))
+                .h(px(PREVIEW_BOX.1))
+                .child(
+                    canvas(|_, _, _| (), move |bounds: Bounds<Pixels>, _, window: &mut Window, _| {
+                        let origin = point(bounds.origin.x + px(shape.offset.0), bounds.origin.y + px(shape.offset.1));
+                        paint_polygon(window, origin, shape.scale, &shape.points, Some(hsla_of(colour)), Some((hsla_of(line_color(colour)), 1.0)));
+                    })
+                    .absolute()
+                    .inset_0(),
+                )
+                .child(probe(format!("{id}#preview"))),
+        )
+        .child(div().relative().text_xs().text_color(theme.foreground).truncate().child(text(item.label_key)).child(probe(format!("{id}#label"))))
         .into_any_element()
 }
+
+/// For the scenario tests (#292 F16): a child that records the bounds of its (relative) parent under `key` (a tile `<id>`, its preview box `<id>#preview`, its name `<id>#label`,
+/// a quick colour, the palette), and for the browser test build (`web-test`, F16-30). Nothing in the other builds.
+fn probe(key: impl Into<String>) -> AnyElement {
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    {
+        let key = key.into();
+        canvas(|_, _, _| (), move |b, _, _, _| ibis_office_shell::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0().into_any_element()
+    }
+    #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
+    {
+        let _ = key.into();
+        div().into_any_element()
+    }
+}
+

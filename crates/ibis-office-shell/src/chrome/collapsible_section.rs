@@ -37,12 +37,13 @@ pub fn collapsible_section(
     toggle: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> Div {
     let click_state = state.clone();
+    let id: ElementId = id.into();
     v_flex()
         .w_full()
         .gap_2()
         .child(
-            div()
-                .id(id)
+            super::keyboard::keyboard_part(div()
+                .id(id.clone())
                 .w_full()
                 .h(px(34.))
                 .flex()
@@ -65,7 +66,7 @@ pub fn collapsible_section(
                     click_state.reveal.set(!open);
                     click_state.generation.set(click_state.generation.get() + 1);
                     toggle(event, w, cx);
-                }),
+                }), id, false),
         )
         .when(open, |d| d.child(body))
         .relative()

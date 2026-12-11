@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! touch: every press here is a finger's (`tap`: a press and a release, no move before it), so nothing here needs a hover (testRule.md, section 9).
 //! K0116 (design: `tasks/doc/test-design/K0116.md`; the numbers H1... are that document's): on a touch screen the text selection has a handle at each end
 //! (a bar at the start's left edge with a circle above it, a bar at the end's right edge with a circle below it), a double tap selects a word and shows them.
 //! The document screen's cases only; the sheet's cell editor and the slide's text are for the implementer to add in the same design's numbers.
@@ -21,6 +22,16 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("docx::k0116_h24c_the_handles_of_a_shapes_vertical_text_are_across_the_column", h24c_vertical_shape_text),
         ("docx::k0116_h24d_every_way_into_a_box_on_a_page_off_the_screen_shows_the_page", h24d_entries_show_the_page),
+        ("docx::k0116_j1_the_double_tap_time_and_distance", j1_time_and_distance),
+        ("docx::k0116_j2_a_double_tapped_word_is_widened_by_its_handles", j2_widen),
+        ("docx::k0116_j5_the_handles_cross_over", j5_cross_over),
+        ("docx::k0116_j3_a_long_press_with_a_selection_or_on_a_space", j3_long_press),
+        ("docx::k0116_j4_the_handles_go_with_the_selection", j4_go_with_selection),
+        ("docx::k0116_j6_the_handle_is_taken_within_half_the_target", j6_reach),
+        ("docx::k0116_j7_no_handles_while_composing", j7_composing),
+        ("docx::k0116_j8_the_handles_agree_with_the_selection_after_undo", j8_undo),
+        ("docx::k0116_j9_text_handles_do_not_mix_with_the_shape_handles", j9_shape),
+        ("docx::k0116_j10_the_triple_tap_is_as_it_was", j10_triple),
         ("docx::k0116_h1_the_start_handle_has_its_knob_above_and_the_end_handle_below", h1_knob_sides),
         ("docx::k0116_h3_a_double_tap_on_a_word_selects_it_and_shows_two_handles", h3_double_tap),
         ("docx::k0116_h5_a_mouse_selection_shows_no_handles_and_a_caret_shows_none", h5_no_handles),
@@ -40,15 +51,12 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     Vec::new()
 }
 
-fn touch(phase: TouchPhase, at: Point<Pixels>) -> PlatformInput {
-    PlatformInput::Touch(TouchEvent { id: TouchId(1), phase, position: at, predicted_position: None, force: None })
-}
-
-fn tap(s: &mut Scenario, at: Point<Pixels>) {
-    s.dispatch(vec![touch(TouchPhase::Started, at)]);
-    s.advance_ms(40);
-    s.dispatch(vec![touch(TouchPhase::Ended, at)]);
-    s.advance_ms(60);
+/// The window is used with a finger from now on (the one place that says so: a test that begins with a mouse's click, or opens a document, says it here and not by a call of its own).
+fn touched(s: &mut Scenario) {
+    s.update(|e, _, cx| {
+        e.set_touch_seen(true);
+        cx.notify();
+    });
 }
 
 fn screen_pos(s: &mut Scenario, pos: FlowPos) -> Point<Pixels> {
@@ -66,10 +74,7 @@ fn touch_screen() -> (Scenario, u32, Vec<char>) {
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(1200., 900.);
     s.use_test_clock();
-    s.update(|e, _, cx| {
-        e.set_touch_seen(true);
-        cx.notify();
-    });
+    touched(&mut s);
     let (_, id, text) = super::scenarios::text_paragraph(&mut s, 40);
     (s, id, text.chars().collect())
 }
@@ -78,9 +83,9 @@ fn touch_screen() -> (Scenario, u32, Vec<char>) {
 fn h1_knob_sides() {
     let (mut s, id, _) = touch_screen();
     s.click_text(FlowPos::new(id, 10));
+    touched(&mut s);
     s.update(|e, _, cx| {
         // The mouse's click turned the use of the window to a mouse (K0113): a finger again.
-        e.set_touch_seen(true);
         e.set_caret(FlowPos::new(id, 10), false, cx);
         e.set_caret(FlowPos::new(id, 14), true, cx);
     });
@@ -118,8 +123,8 @@ fn h3_double_tap() {
         to += 1;
     }
     let at = screen_pos(&mut s, FlowPos::new(id, inside));
-    tap(&mut s, at);
-    tap(&mut s, at);
+    s.finger_tap_at(at);
+    s.finger_tap_at(at);
     s.settle();
     let (a, b) = s.with(|e, _| e.ordered_selection()).expect("a double tap selects");
     assert_eq!((a, b), (FlowPos::new(id, from), FlowPos::new(id, to)), "the word [{from}, {to}) is selected");
@@ -138,8 +143,8 @@ fn h5_no_handles() {
     });
     s.settle();
     assert_eq!(s.with(|e, _| e.touch_selection_handles().len()), 0, "no touch has been seen: no handles");
+    touched(&mut s);
     s.update(|e, _, cx| {
-        e.set_touch_seen(true);
         e.set_caret(FlowPos::new(id, 10), false, cx);
         cx.notify();
     });
@@ -174,11 +179,11 @@ fn h12_autoscroll() {
     let before = scrolled(&mut s);
     let bottom = s.with(|e, _| f32::from(e.workspace_bounds.expect("a workspace").bottom()));
     // The finger from the knob to the window's bottom edge and held there for a while.
-    s.dispatch(vec![touch(TouchPhase::Started, knob)]);
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, knob)]);
     let steps = 20;
     for i in 1..=steps {
         let y = f32::from(knob.y) + (bottom - 4.0 - f32::from(knob.y)) * i as f32 / steps as f32;
-        s.dispatch(vec![touch(TouchPhase::Moved, point(knob.x, px(y)))]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Moved, point(knob.x, px(y)))]);
         s.advance_ms(16);
     }
     for _ in 0..60 {
@@ -186,7 +191,7 @@ fn h12_autoscroll() {
     }
     let held = scrolled(&mut s);
     let range = s.with(|e, _| e.ordered_selection().expect("a selection"));
-    s.dispatch(vec![touch(TouchPhase::Ended, point(knob.x, px(bottom - 4.0)))]);
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, point(knob.x, px(bottom - 4.0)))]);
     s.settle();
     assert!(held > before + 20.0, "the text scrolled on while the handle was held at the bottom edge ({before} -> {held})");
     assert!(range.1.para != id || range.1.offset > 20, "and the range widened ({range:?})");
@@ -207,14 +212,11 @@ fn h20_vertical_writing() {
     let mut s = Scenario::open("test/editing/vertical-footnote-base.docx");
     s.size(1200., 900.);
     s.use_test_clock();
-    s.update(|e, _, cx| {
-        e.set_touch_seen(true);
-        cx.notify();
-    });
+    touched(&mut s);
     let (_, id, _) = super::scenarios::text_paragraph(&mut s, 40);
     s.click_text(FlowPos::new(id, 10));
+    touched(&mut s);
     s.update(|e, _, cx| {
-        e.set_touch_seen(true);
         e.set_caret(FlowPos::new(id, 10), false, cx);
         e.set_caret(FlowPos::new(id, 14), true, cx);
     });
@@ -249,8 +251,8 @@ fn h10_clusters() {
     // The borders of the clusters: 0 | 葛 IVS | 2 | 城 | 3 | the family | 8 | e and its mark | 10 | x | 11.
     let border = |at: usize| at >= chars.len() || ibis_office_render::rich_text::cluster_bounds(&chars, at).0 == at;
     for inside in [1usize, 4, 5, 6, 7, 9] {
+        touched(&mut s);
         s.update(|e, _, cx| {
-            e.set_touch_seen(true);
             e.set_caret(FlowPos::new(id, 0), false, cx);
             e.set_caret(FlowPos::new(id, 3), true, cx);
         });
@@ -258,13 +260,13 @@ fn h10_clusters() {
         let end = s.with(|e, _| e.touch_selection_handles().into_iter().find(|h| !h.is_start).expect("an end handle"));
         let target = screen_pos(&mut s, FlowPos::new(id, inside));
         let held = point(target.x, target.y + (end.knob.y - end.line.y));
-        s.dispatch(vec![touch(TouchPhase::Started, end.knob)]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, end.knob)]);
         for i in 1..=10 {
             let t = i as f32 / 10.0;
-            s.dispatch(vec![touch(TouchPhase::Moved, point(end.knob.x + (held.x - end.knob.x) * t, end.knob.y + (held.y - end.knob.y) * t))]);
+            s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Moved, point(end.knob.x + (held.x - end.knob.x) * t, end.knob.y + (held.y - end.knob.y) * t))]);
             s.advance_ms(16);
         }
-        s.dispatch(vec![touch(TouchPhase::Ended, held)]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, held)]);
         s.settle();
         let range = s.selection().expect("a selection");
         assert!(border(range.1.offset), "the handle dragged to {inside} (inside a cluster) leaves the end at {} (not on a cluster's border)", range.1.offset);
@@ -276,8 +278,8 @@ fn h10_clusters() {
 /// with the knobs at its sides): handles are made only for a horizontal line.
 fn h16_vertical() {
     let (mut s, id, _) = touch_screen();
+    touched(&mut s);
     s.update(|e, _, cx| {
-        e.set_touch_seen(true);
         e.set_caret(FlowPos::new(id, 3), false, cx);
         e.set_caret(FlowPos::new(id, 9), true, cx);
     });
@@ -295,8 +297,8 @@ fn h17_pixels() {
     for zoom in [0.5_f32, 1.0, 2.0] {
         s.update(|e, w, cx| e.set_zoom(Some(zoom), w, cx));
         s.settle();
+        touched(&mut s);
         s.update(|e, _, cx| {
-            e.set_touch_seen(true);
             e.set_caret(FlowPos::new(id, 3), false, cx);
             e.set_caret(FlowPos::new(id, 9), true, cx);
         });
@@ -325,10 +327,7 @@ fn h24_shape_text() {
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(1200., 900.);
     s.use_test_clock();
-    s.update(|e, _, cx| {
-        e.set_touch_seen(true);
-        cx.notify();
-    });
+    touched(&mut s);
     let (id, _) = s.paragraph(0);
     s.menu("shape.rect");
     s.click_text(FlowPos::new(id, 3));
@@ -365,13 +364,11 @@ fn h24_shape_text() {
         let (origin, k) = s.with(|e, _| e.page_origin(page)).expect("the page is placed");
         (f32::from(origin.x) + x * k, f32::from(origin.y) + y * k)
     };
-    s.click(c);
-    assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "a click on the shape edits its text");
+    // An empty shape is edited by a double click (one click or tap selects it: GitHub issue #366).
+    s.double_click(c);
+    assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "a double click on the shape edits its text");
     s.type_text("ABCDEFGH");
-    s.update(|e, _, cx| {
-        e.set_touch_seen(true);
-        cx.notify();
-    });
+    touched(&mut s);
     s.key("home");
     for _ in 0..4 {
         s.key("shift-right");
@@ -401,13 +398,10 @@ fn h24b_turned_shape_text() {
         let (page, frame, _, _) = s.with(|e, _| e.selected_text_box_frame()).expect("the frame");
         let (origin, k) = s.with(|e, _| e.page_origin(page)).expect("the page is placed");
         let c = (f32::from(origin.x) + (frame.0 + frame.2 / 2.0) * k, f32::from(origin.y) + (frame.1 + frame.3 / 2.0) * k);
-        s.click(c);
-        assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "{degrees}: a click on the shape edits its text");
+        s.double_click(c);
+        assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "{degrees}: a double click on the shape edits its text (#366)");
         s.type_text("ABCDEFGH");
-        s.update(|e, _, cx| {
-            e.set_touch_seen(true);
-            cx.notify();
-        });
+        touched(&mut s);
         s.key("home");
         for _ in 0..4 {
             s.key("shift-right");
@@ -444,8 +438,8 @@ fn h25_turned_cell() {
     let mut taken: Vec<_> = found.iter().filter(|f| !f.3).take(2).cloned().collect();
     taken.extend(found.iter().filter(|f| f.3).take(2).cloned());
     for (para, from, to, up) in taken {
+        touched(&mut s);
         s.update(|e, _, cx| {
-            e.set_touch_seen(true);
             e.set_caret(FlowPos::new(para, from), false, cx);
             e.set_caret(FlowPos::new(para, to), true, cx);
         });
@@ -492,10 +486,7 @@ fn h24c_vertical_shape_text() {
     s.update(|e, w, cx| assert!(e.start_box_edit_at(at, w, cx), "the text box edits its text"));
     s.settle();
     assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "the text box is being edited");
-    s.update(|e, _, cx| {
-        e.set_touch_seen(true);
-        cx.notify();
-    });
+    touched(&mut s);
     // The keys of vertical text move by its own directions (the column's down is the Down key): the range is set directly, the first three characters.
     s.update(|e, _, cx| {
         if let Some(edit) = e.text_editing_mut() {
@@ -548,8 +539,8 @@ fn h24d_entries_show_the_page() {
         s.settle();
         let after = s.with(|e, _| f32::from(e.doc_pane_scroll().offset().y));
         assert!(after < before - 1.0, "the view scrolled to the page of the box (double click: {double_click}): {before} -> {after}");
+        touched(&mut s);
         s.update(|e, _, cx| {
-            e.set_touch_seen(true);
             if let Some(edit) = e.text_editing_mut() {
                 edit.anchor = 0;
                 edit.caret = 3;
@@ -560,4 +551,206 @@ fn h24d_entries_show_the_page() {
         s.settle();
         assert_eq!(s.with(|e, _| e.touch_text_handles()).len(), 2, "the text has its two handles (double click: {double_click})");
     }
+}
+
+/// The position of the first letter's following character: where the tests tap.
+fn word_at(s: &mut Scenario, chars: &[char], id: u32) -> Point<Pixels> {
+    let inside = chars.iter().position(|c| c.is_alphabetic()).expect("the paragraph has a word") + 1;
+    screen_pos(s, FlowPos::new(id, inside))
+}
+
+/// J1 (H3b, Q1): in the document's body too, a second tap 700 ms later or 30 px away is not a double tap and one 60 ms later and 4 px away is (the system's own numbers are `touch_mode::gesture`).
+fn j1_time_and_distance() {
+    for (gap, dx, double) in [(60u64, 4.0f32, true), (700, 0.0, false), (60, 30.0, false)] {
+        let (mut s, id, chars) = touch_screen();
+        let at = word_at(&mut s, &chars, id);
+        s.finger_tap_at(at);
+        s.advance_ms(gap);
+        s.finger_tap_at(point(at.x + px(dx), at.y));
+        s.settle();
+        let handles = s.with(|e, _| e.touch_selection_handles().len());
+        assert_eq!(handles == 2, double, "a second tap {gap} ms later and {dx} px away: {handles} handles");
+    }
+}
+
+/// J2 (H4, Q1): the word a double tap selected is widened by its handles: the end's to the right, the start's to the left.
+fn j2_widen() {
+    let (mut s, id, chars) = touch_screen();
+    let at = word_at(&mut s, &chars, id);
+    s.finger_tap_at(at);
+    s.finger_tap_at(at);
+    s.settle();
+    let word = s.with(|e, _| e.ordered_selection()).expect("a word is selected");
+    let end = s.with(|e, _| e.touch_selection_handles().into_iter().find(|h| !h.is_start).expect("the end's handle").knob);
+    s.finger_drag_at(end, 40.0, 0.0, 400);
+    let wider = s.with(|e, _| e.ordered_selection()).expect("still a range");
+    assert!(wider.1.offset > word.1.offset && wider.0 == word.0, "the end's handle widened it to the right ({word:?} -> {wider:?})");
+    let start = s.with(|e, _| e.touch_selection_handles().into_iter().find(|h| h.is_start).expect("the start's handle").knob);
+    s.finger_drag_at(start, -25.0, 0.0, 400);
+    let widest = s.with(|e, _| e.ordered_selection()).expect("still a range");
+    assert!(widest.0.offset < wider.0.offset && widest.1 == wider.1, "the start's handle widened it to the left ({wider:?} -> {widest:?})");
+}
+
+/// J5 (H9, Q1): the end's handle taken past the start crosses over: there is a range of at least a character and two handles still (the ends swapped).
+fn j5_cross_over() {
+    let (mut s, id, chars) = touch_screen();
+    let at = word_at(&mut s, &chars, id);
+    s.finger_tap_at(at);
+    s.finger_tap_at(at);
+    s.settle();
+    let (start, end) = s.with(|e, _| {
+        let h = e.touch_selection_handles();
+        (h.iter().find(|h| h.is_start).expect("start").knob, h.iter().find(|h| !h.is_start).expect("end").knob)
+    });
+    let dx = f32::from(start.x - end.x) - 30.0;
+    s.finger_drag_at(end, dx, 0.0, 400);
+    let (a, b) = s.with(|e, _| e.ordered_selection()).expect("a range is kept");
+    assert!(a != b, "the range is not empty ({a:?} {b:?})");
+    assert_eq!(s.with(|e, _| e.touch_selection_handles().len()), 2, "two handles");
+}
+
+/// A range of characters [`a`, `b`) of paragraph `id`, selected the way the person would after the mouse: the caret, then the extension (the window is used with a finger).
+fn select_range(s: &mut Scenario, id: u32, a: usize, b: usize) {
+    touched(s);
+    s.update(|e, _, cx| {
+        e.set_caret(FlowPos::new(id, a), false, cx);
+        e.set_caret(FlowPos::new(id, b), true, cx);
+    });
+    s.settle();
+}
+
+fn handle_count(s: &mut Scenario) -> usize {
+    s.with(|e, _| e.touch_selection_handles().len())
+}
+
+fn menu_open(s: &mut Scenario) -> bool {
+    s.with(|e, _| e.link_popup.is_some())
+}
+
+/// A finger held still on `at` for 600 ms, then lifted.
+fn hold(s: &mut Scenario, at: Point<Pixels>) {
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, at)]);
+    for _ in 0..60 {
+        s.advance_ms(10);
+    }
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, at)]);
+    s.settle();
+}
+
+/// J3 (H6b, H6c, Q1): a long press inside a range keeps it and opens the menu; on a space it selects no word (the menu still opens).
+fn j3_long_press() {
+    let (mut s, id, _) = touch_screen();
+    // A range of 12 characters: the middle is far from both knobs, so the finger is on the text and not on a handle.
+    select_range(&mut s, id, 0, 12);
+    let before = s.with(|e, _| e.ordered_selection()).expect("a range");
+    let (a, b) = {
+        let h = s.with(|e, _| e.touch_selection_handles());
+        (h[0].line, h[1].line)
+    };
+    let inside = point((a.x + b.x) / 2.0, a.y);
+    hold(&mut s, inside);
+    assert_eq!(s.with(|e, _| e.ordered_selection()), Some(before), "a long press inside the range keeps it");
+    assert!(menu_open(&mut s), "and the menu is open");
+    // On a space (a window of its own: the menu of the first press is still open in this one).
+    drop(s);
+    let (mut s, id, chars) = touch_screen();
+    let space = chars.iter().position(|c| *c == ' ').expect("the paragraph has a space");
+    let at = screen_pos(&mut s, FlowPos::new(id, space));
+    hold(&mut s, at);
+    if let Some((a, b)) = s.with(|e, _| e.ordered_selection()) {
+        assert!(b.offset - a.offset <= 1, "no word is selected on a space ({a:?} {b:?})");
+    }
+    assert!(menu_open(&mut s), "the menu is open on a space");
+}
+
+/// J4 (H7, Q1): the handles are gone when the selection is (an arrow key, typing, Escape), and come back with a new range.
+fn j4_go_with_selection() {
+    let (mut s, id, _) = touch_screen();
+    select_range(&mut s, id, 5, 9);
+    assert_eq!(handle_count(&mut s), 2);
+    s.key("right");
+    s.settle();
+    assert_eq!(handle_count(&mut s), 0, "no handles with no range");
+    select_range(&mut s, id, 5, 9);
+    assert_eq!(handle_count(&mut s), 2, "a new range has them");
+    // (Escape does not end a range in the document's body, found by running it: the design's J4 named Esc; the arrow, a new range and a tap are what end it here.)
+    let tap = screen_pos(&mut s, FlowPos::new(id, 20));
+    s.finger_tap_at(tap);
+    s.settle();
+    assert_eq!(handle_count(&mut s), 0, "a tap elsewhere ends the range and the handles");
+}
+
+/// J6 (H11, Q3): the end's handle is taken from half of the system's target away from the middle of its knob (`touch_reach()`) and not from beyond it, for each system's row.
+fn j6_reach() {
+    use ibis_office_base::touch_mode::{Platform, PlatformOverride, touch_reach};
+    for platform in [Platform::Ios, Platform::Android, Platform::Windows, Platform::Macos, Platform::Linux, Platform::Web] {
+        let _table = PlatformOverride::new(platform);
+        let reach = touch_reach();
+        let (mut s, id, _) = touch_screen();
+        select_range(&mut s, id, 10, 14);
+        let before = s.with(|e, _| e.ordered_selection()).expect("a range");
+        let end = |s: &mut Scenario| s.with(|e, _| e.touch_selection_handles().into_iter().find(|h| !h.is_start).expect("the end's handle").knob);
+        let knob = end(&mut s);
+        s.finger_drag_at(point(knob.x + px(reach + 15.0), knob.y), 40.0, 0.0, 400);
+        assert_eq!(s.with(|e, _| e.ordered_selection()), Some(before), "{platform:?}: {} px from the knob does not take it", reach + 15.0);
+        let knob = end(&mut s);
+        s.finger_drag_at(point(knob.x + px(reach - 2.0), knob.y), 60.0, 0.0, 400);
+        let after = s.with(|e, _| e.ordered_selection()).expect("a range");
+        assert!(after.1.offset > before.1.offset && after.0 == before.0, "{platform:?}: {} px from the knob takes it ({before:?} -> {after:?})", reach - 2.0);
+    }
+}
+
+/// J7 (H13, Q1): while the input method composes there are no handles.
+fn j7_composing() {
+    let (mut s, id, _) = touch_screen();
+    select_range(&mut s, id, 5, 9);
+    assert_eq!(handle_count(&mut s), 2);
+    s.ime_compose("に");
+    s.settle();
+    assert_eq!(handle_count(&mut s), 0, "no handles while composing");
+    s.ime_commit("日");
+    s.settle();
+    assert_eq!(handle_count(&mut s), 0, "the range is gone with the typing");
+}
+
+/// J8 (H14, Q1): typing over a range removes the handles; after Undo the handles agree with the selection (two with a range, none without).
+fn j8_undo() {
+    let (mut s, id, _) = touch_screen();
+    select_range(&mut s, id, 5, 9);
+    s.type_text("x");
+    s.settle();
+    assert_eq!(handle_count(&mut s), 0, "typing replaced the range: no handles");
+    s.key("cmd-z");
+    s.settle();
+    let range = s.with(|e, _| e.ordered_selection());
+    let handles = handle_count(&mut s);
+    assert_eq!(handles, if range.is_some_and(|(a, b)| a != b) { 2 } else { 0 }, "the handles agree with the selection after undo ({range:?})");
+}
+
+/// J9 (H15, Q1): a selected shape has the shape's handles and no text handles.
+fn j9_shape() {
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(1200., 900.);
+    s.use_test_clock();
+    touched(&mut s);
+    let (id, _) = s.paragraph(0);
+    s.menu("shape.rect");
+    s.click_text(FlowPos::new(id, 3));
+    touched(&mut s);
+    s.settle();
+    assert_eq!(handle_count(&mut s), 0, "a selected shape (no text edit) has no text handles");
+}
+
+/// J10 (H18, Q1): a third tap right after a double tap is as it was: its range holds the word, with its handles.
+fn j10_triple() {
+    let (mut s, id, chars) = touch_screen();
+    let at = word_at(&mut s, &chars, id);
+    s.finger_tap_at(at);
+    s.finger_tap_at(at);
+    let word = s.with(|e, _| e.ordered_selection()).expect("a word");
+    s.finger_tap_at(at);
+    s.settle();
+    let (a, b) = s.with(|e, _| e.ordered_selection()).expect("a range");
+    assert!(a.offset <= word.0.offset && b.offset >= word.1.offset && a != b, "the range holds the word ({word:?} -> {a:?} {b:?})");
+    assert_eq!(handle_count(&mut s), 2, "and has its handles");
 }

@@ -9,7 +9,7 @@
 //! `message`, else `shell.host.local-save-refused`). With no host, or a host that did not give it, the file is downloaded at once as before.
 //!
 //! Every way a file goes to the user's computer goes through `BaseEditor::download_gated`: the file window's 「ローカルに保存」 (`host_fd_download`), the browser exports
-//! (`browser_export_noted`), コピーを作成 (`save_copy`), the vsdx copy (`save_vsdx_copy`) and the JTD conversions (`export_jtd_docx / html`). Not through it: the download button
+//! (`browser_export_noted`), コピーを作成 (`save_copy`), the vsdx copy (`save_vsdx_copy`) and the JTD conversions (`export_foreign_docx / html`). Not through it: the download button
 //! (`embed_download`, the `download` event the host already has), printing (the file is not saved) and what goes to the host's storage (`saveFile`, `saveFileAs`).
 //! `scripts/tests/k0130-no-ungated-download.test.mjs` finds a new way that does not.
 //!

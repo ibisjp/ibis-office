@@ -5,7 +5,7 @@
 //! Word side has (`docx/thesaurus.rs`), the synonyms listed under their kinds and meanings, as on the .docx and .xlsx
 //! sides. A synonym chosen while text is selected in a shape takes the place of the selection.
 
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 
@@ -40,11 +40,9 @@ impl BaseEditor {
             input.focus(window, cx);
             input
         });
-        let subscription = cx.subscribe_in(&query, window, |this, state, event: &InputEvent, _, cx| {
-            if matches!(event, InputEvent::PressEnter { .. }) {
-                let word = state.read(cx).value().to_string();
-                this.pptx_thesaurus_search(&word, cx);
-            }
+        let subscription = crate::dialog::on_field_enter(&query, window, cx, |this, state, _, cx| {
+            let word = state.read(cx).value().to_string();
+            this.pptx_thesaurus_search(&word, cx);
         });
         let result = if word.is_empty() { None } else { lookup(&word) };
         if self.uses_shape_edit() {
@@ -86,6 +84,7 @@ impl BaseEditor {
         let query = p.query.clone();
         let searched = p.searched.clone();
         let message = p.message.clone();
+        // ui-row-ok: the search box of the pane, the word looked up (the list of results is under it)
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0().child(crate::chrome::text_field(&query).full_width());
         match &p.result {
             None if searched.is_empty() => {

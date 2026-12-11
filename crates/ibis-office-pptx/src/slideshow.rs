@@ -1117,9 +1117,8 @@ impl BaseEditor {
                     show.zoom_anim = ret.card.filter(|(_, d)| *d > 0).map(|(frame, duration_ms)| ZoomAnim { grows: false, other: self.current_slide, frame, duration_ms, changes: show.changes });
                     self.current_slide = return_to;
                     self.enter_slide_animations(true, cx);
-                    self.resources.preload.prioritize(self.slide());
                     self.time_slideshow(window, cx);
-                    return cx.notify();
+                    return self.finish_slide_move(cx);
                 }
             }
         }
@@ -1191,10 +1190,9 @@ impl BaseEditor {
                 None => return,
             },
         }
-        // Its pictures before those still waiting.
-        self.resources.preload.prioritize(self.slide());
+        // Its pictures before those still waiting (hold the previous slide up to 200 ms so the next slide renders whole; K0217).
         self.time_slideshow(window, cx);
-        cx.notify();
+        self.finish_slide_move(cx);
     }
 
     /// スライド上の自動再生クリップを開始: each clip that starts with the slide plays from the start
@@ -1527,9 +1525,8 @@ impl BaseEditor {
         show.drag_start = None;
         self.current_slide = id;
         self.enter_slide_animations(true, cx);
-        self.resources.preload.prioritize(self.slide());
         self.time_slideshow(window, cx);
-        cx.notify();
+        self.finish_slide_move(cx);
     }
 
     /// Zoom in or out during the slide show by a factor (e.g. 1.25 or 0.8).
@@ -1642,9 +1639,8 @@ impl BaseEditor {
         }
         self.current_slide = to;
         self.enter_slide_animations(true, cx);
-        self.resources.preload.prioritize(self.slide());
         self.time_slideshow(window, cx);
-        cx.notify();
+        self.finish_slide_move(cx);
     }
 
     /// The first slide of the slide show, or the last (`last`).
@@ -1661,8 +1657,7 @@ impl BaseEditor {
         let pick = if last { in_range.iter().rev().find(shown) } else { in_range.iter().find(shown) };
         self.current_slide = pick.map_or(if last { in_range[in_range.len() - 1].id } else { in_range[0].id }, |s| s.id);
         self.enter_slide_animations(true, cx);
-        self.resources.preload.prioritize(self.slide());
-        cx.notify();
+        self.finish_slide_move(cx);
     }
 
     /// Black or white out the slide show in `color`, or show the slide again.
@@ -1699,11 +1694,7 @@ impl BaseEditor {
         let _playing = Playing(&self.resources.animate_pictures);
         let show = self.slideshow()?;
         let audience = kind == ShowKind::Audience;
-        let popup = (!audience).then(|| {
-            self.shape_edit.popup.as_ref().map(|p| {
-                deferred(anchored().position(p.position).snap_to_window_with_margin(px(8.)).child(p.menu.clone())).with_priority(2)
-            })
-        }).flatten();
+        let popup = if audience { None } else { self.render_context_popup() };
         let root = div()
             .id("slideshow")
             .when(kind == ShowKind::Main, |d| d.key_context(SLIDESHOW_CONTEXT).track_focus(&self.focus_handle))
@@ -1758,7 +1749,8 @@ impl BaseEditor {
         if show.presenter && !audience {
             return Some(root.child(self.presenter_view(show, window, cx)).into_any_element());
         }
-        let slide = self.slide();
+        let holding = self.is_holding_previous_slide();
+        let slide = self.displayed_slide();
         let size = self.presentation().size_of(slide);
         let view = window.viewport_size();
         let scale = (f32::from(view.width) / size.width.max(1) as f32).min(f32::from(view.height) / size.height.max(1) as f32);
@@ -1793,40 +1785,40 @@ impl BaseEditor {
             // The slide coming in plays its animations; the one before is
             // shown as it was left (all played).
             let step = if slide.id == current_id && !all_shapes { show.step } else { usize::MAX };
-            div()
-                .absolute()
-                .top_0()
-                .left_0()
-                .size_full()
-                .overflow_hidden()
-                .when(backdrop, |d| d.bg(white()).child(slide_backdrop(slide, zoomed_scale, &self.resources)))
-                .children(animated_shapes_timed(slide, size, zoomed_scale, step, show.played, &show.triggered_played, Some((if slide.id == current_id && !all_shapes { elapsed } else { f32::MAX }, &animating)), |shape| {
+            self.resources.with_allowed_pictures(self.allowed_slide_pictures(), || {
+                div()
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .size_full()
+                    .overflow_hidden()
+                    .when(backdrop, |d| d.bg(white()).child(slide_backdrop(slide, zoomed_scale, &self.resources)))
+                    .children(animated_shapes_timed(slide, size, zoomed_scale, step, show.played, &show.triggered_played, Some((if slide.id == current_id && !all_shapes { elapsed } else { f32::MAX }, &animating)), self.document.change_serial(), Some(&self.resources), |shape| {
 
-                    if let ShapeKind::Picture(pic) = &shape.kind {
-                        if let Some(ref clip) = pic.clip {
-                            if clip.audio && clip.options.hide_during_show {
-                                return div().into_any_element();
-                            }
-                            let playing = self.pptx().is_some_and(|st| st.clips.iter().any(|c| c.shape == shape.id));
-                            if !clip.audio && clip.options.hide_while_not_playing && !playing {
-                                return div().into_any_element();
-                            }
-                            if !clip.audio && clip.options.full_screen && playing {
-                                let full_frame = ibis_doc_model::EmuRect::new(0, 0, size.width, size.height);
-                                return shape_element(shape, full_frame, zoomed_scale, &self.resources, None);
+                        if let ShapeKind::Picture(pic) = &shape.kind {
+                            if let Some(ref clip) = pic.clip {
+                                if clip.audio && clip.options.hide_during_show {
+                                    return div().into_any_element();
+                                }
+                                let playing = self.pptx().is_some_and(|st| st.clips.iter().any(|c| c.shape == shape.id));
+                                if !clip.audio && clip.options.hide_while_not_playing && !playing {
+                                    return div().into_any_element();
+                                }
+                                if !clip.audio && clip.options.full_screen && playing {
+                                    let full_frame = ibis_doc_model::EmuRect::new(0, 0, size.width, size.height);
+                                    return shape_element(shape, full_frame, zoomed_scale, &self.resources, None);
+                                }
                             }
                         }
-                    }
-                    shape_element(shape, shape.frame, zoomed_scale, &self.resources, None)
-                }))
+                        shape_element(shape, shape.frame, zoomed_scale, &self.resources, None)
+                    }))
+            })
         };
         let page_at = |slide: &ibis_doc_model::Slide, zoomed_scale: f32| page_layers(slide, zoomed_scale, true, false);
         let page = |slide: &ibis_doc_model::Slide| page_at(slide, zoomed_scale);
         let slide_offscreen = |id: OffscreenId, s: &ibis_doc_model::Slide, backdrop: bool| {
-            use std::hash::{Hash, Hasher};
-            let mut hasher = std::collections::hash_map::DefaultHasher::new();
             let is_current = s.id == current_id;
-            (
+            let key = retained_key((
                 s.id,
                 if is_current { show.step } else { usize::MAX },
                 if is_current { show.played } else { 0 },
@@ -1836,18 +1828,22 @@ impl BaseEditor {
                 zw.to_bits(),
                 zh.to_bits(),
                 backdrop,
-            )
-                .hash(&mut hasher);
+                self.document.change_serial(),
+            ));
             div().absolute().top_0().left_0().w(px(zw)).h(px(zh)).child(
                 offscreen(id, div().relative().w(px(zw)).h(px(zh)).child(page_layers(s, zoomed_scale, backdrop, false)))
-                    .cached(hasher.finish()),
+                    .cached(key),
             )
         };
-        let before = show.came_from.and_then(|id| self.presentation().slide(id));
-        let transition = slide.transition.as_ref().filter(|t| t.played_ms() > 0);
+        let before = (!holding).then(|| show.came_from.and_then(|id| self.presentation().slide(id))).flatten();
+        // A window whose renderer could not make an offscreen texture paints its offscreens in place (`Window::offscreens_painted_in_place`, GitHub issue #324 R12), where a
+        // transition or a ズーム, which draw the slides' textures turned, faded or cut, would show their pieces unturned (a cube a white screen, a fade the new slide at once): the
+        // slide is shown as it is after them, as a slide without a transition is.
+        let offscreens_in_place = window.offscreens_painted_in_place();
+        let transition = (!holding).then(|| slide.transition.as_ref().filter(|t| t.played_ms() > 0 && !offscreens_in_place)).flatten();
         // A ズーム being played: the card's rectangle grows into the slide (or the slide shrinks into it), the slide that is
         // not the card's drawn at its place, over the other one. Its time is counted from when the move on was made.
-        let zoom_playing = show.zoom_anim.as_ref().filter(|z| z.changes == show.changes).and_then(|z| {
+        let zoom_playing = (!holding).then(|| show.zoom_anim.as_ref().filter(|z| z.changes == show.changes && !offscreens_in_place)).flatten().and_then(|z| {
             let other = self.presentation().slide(z.other)?;
             let elapsed = {
                 let mut clock = show.morph_clock.borrow_mut();
@@ -2547,7 +2543,7 @@ impl BaseEditor {
         } else if let Some(color) = show.blank {
             div().w(px(vw * 0.6)).h(px(vw * 0.6 * 9.0 / 16.0)).bg(rgb(color)).into_any_element()
         } else {
-            picture(self.slide(), vw * 0.6).into_any_element()
+            self.resources.with_allowed_pictures(self.allowed_slide_pictures(), || picture(self.displayed_slide(), vw * 0.6).into_any_element())
         };
         let notes = self.slide().notes.clone();
         // The notes start from the top when another slide comes.
@@ -3217,6 +3213,15 @@ pub(crate) fn transformed(shape: &ibis_doc_model::Shape, motion: ShapeMotion) ->
     s
 }
 
+/// What `animated_shapes_timed` keeps of a shape taken in parts (its letters, words): the shape and the animations it was made for, the shape
+/// with the parts transparent and each part alone.
+struct CharsCacheEntry {
+    shape: ibis_doc_model::Shape,
+    animations: Vec<ibis_doc_model::Animation>,
+    base: ibis_doc_model::Shape,
+    unit_shapes: Vec<(Target, ibis_doc_model::Shape)>,
+}
+
 /// The slide's shapes, each as `element` draws it, moved and faded by its
 /// animations: the groups before `step` played, the last of them playing
 /// (`played` keys its animation).
@@ -3229,7 +3234,7 @@ pub(crate) fn animated_shapes<'a>(
     triggered_played: &'a [usize],
     element: impl Fn(&ibis_doc_model::Shape) -> AnyElement + 'a,
 ) -> impl Iterator<Item = AnyElement> + 'a {
-    animated_shapes_timed(slide, size, scale, step, played, triggered_played, None, element)
+    animated_shapes_timed(slide, size, scale, step, played, triggered_played, None, 0, None, element)
 }
 
 /// What a frame of the slide show knows of time: the milliseconds since the group of effects began, and a flag the drawing
@@ -3246,11 +3251,14 @@ pub(crate) fn animated_shapes_timed<'a>(
     played: usize,
     triggered_played: &'a [usize],
     clock: PlayClock<'a>,
+    // The document's change serial (`Document::change_serial`): what the retained paint of a shape was made from changes with every edit (the key of `cached_paint`, built in `animated_view` only).
+    edits: u64,
+    resources: Option<&'a crate::render::shape_view::Resources>,
     element: impl Fn(&ibis_doc_model::Shape) -> AnyElement + 'a,
 ) -> impl Iterator<Item = AnyElement> + 'a {
     thread_local! {
         static GROUPS_CACHE: std::cell::RefCell<Option<((ibis_doc_model::SlideId, Vec<ibis_doc_model::Animation>), std::rc::Rc<Vec<AnimationGroup>>)>> = const { std::cell::RefCell::new(None) };
-        static CHARS_CACHE: std::cell::RefCell<std::collections::HashMap<(ibis_doc_model::SlideId, ibis_doc_model::ShapeId, usize), (ibis_doc_model::Shape, Vec<(Target, ibis_doc_model::Shape)>)>> = std::cell::RefCell::new(std::collections::HashMap::new());
+        static CHARS_CACHE: std::cell::RefCell<std::collections::HashMap<(ibis_doc_model::SlideId, ibis_doc_model::ShapeId), CharsCacheEntry>> = std::cell::RefCell::new(std::collections::HashMap::new());
     }
     let groups = if clock.is_some() {
         GROUPS_CACHE.with(|cache| {
@@ -3300,7 +3308,7 @@ pub(crate) fn animated_shapes_timed<'a>(
                 } else {
                     Target::Whole
                 };
-                return vec![animated_view(slide, shape, target, (size, scale, step, played, triggered_played, clock), &groups, &element)];
+                return vec![animated_view(slide, shape, target, (size, scale, step, played, triggered_played, clock, edits), &groups, &element)];
             }
         }
         let paragraphs = animated_paragraphs(slide, shape.id);
@@ -3311,22 +3319,22 @@ pub(crate) fn animated_shapes_timed<'a>(
                 let bg_shape = chart_element_view(shape, -1, -1);
                 let mut views = Vec::new();
                 if has_bg_anim {
-                    views.push(animated_view(slide, &bg_shape, Target::ChartElement { series_idx: -1, category_idx: -1 }, (size, scale, step, played, triggered_played, clock), &groups, &element));
+                    views.push(animated_view(slide, &bg_shape, Target::ChartElement { series_idx: -1, category_idx: -1 }, (size, scale, step, played, triggered_played, clock, edits), &groups, &element));
                 } else {
-                    views.push(animated_view(slide, &bg_shape, Target::Whole, (size, scale, step, played, triggered_played, clock), &groups, &element));
+                    views.push(animated_view(slide, &bg_shape, Target::Whole, (size, scale, step, played, triggered_played, clock, edits), &groups, &element));
                 }
                 for &(s_idx, c_idx) in &chart_parts {
                     if s_idx == -1 && c_idx == -1 {
                         continue;
                     }
                     let part_shape = chart_element_view(shape, s_idx, c_idx);
-                    views.push(animated_view(slide, &part_shape, Target::ChartElement { series_idx: s_idx, category_idx: c_idx }, (size, scale, step, played, triggered_played, clock), &groups, &element));
+                    views.push(animated_view(slide, &part_shape, Target::ChartElement { series_idx: s_idx, category_idx: c_idx }, (size, scale, step, played, triggered_played, clock, edits), &groups, &element));
                 }
                 return views;
             }
             let parts = animated_parts(slide, shape);
             if parts.is_empty() {
-                return vec![animated_view(slide, shape, Target::Whole, (size, scale, step, played, triggered_played, clock), &groups, &element)];
+                return vec![animated_view(slide, shape, Target::Whole, (size, scale, step, played, triggered_played, clock, edits), &groups, &element)];
             }
             if clock.is_some() {
                 return CHARS_CACHE.with(|cache| {
@@ -3334,18 +3342,21 @@ pub(crate) fn animated_shapes_timed<'a>(
                     if cache.len() > 256 {
                         cache.clear();
                     }
-                    let key = (slide.id, shape.id, slide.animations.len());
-                    let (base, unit_shapes) = cache.entry(key).or_insert_with(|| {
+                    // (The shape and the animations themselves, not their ids and number: another presentation's slide of the same ids, or
+                    // the shape's text edited, has other letters; #89, the second scenario of a process drew the first one's text.)
+                    let key = (slide.id, shape.id);
+                    if cache.get(&key).is_none_or(|e| e.shape != *shape || e.animations != slide.animations) {
                         let base = chars_view(shape, &|c| parts.iter().any(|(_, (first, last))| (*first..=*last).contains(&c)), false);
-                        let unit_shapes = parts
-                            .iter()
-                            .map(|(target, (first, last))| (target.clone(), chars_view(shape, &|c| !(*first..=*last).contains(&c), true)))
+                        let unit_shapes = with_unit_frames(parts.clone(), shape, resources)
+                            .into_iter()
+                            .map(|(target, (first, last))| (target, chars_view(shape, &|c| !(first..=last).contains(&c), true)))
                             .collect();
-                        (base, unit_shapes)
-                    });
-                    let mut views = vec![animated_view(slide, base, Target::Whole, (size, scale, step, played, triggered_played, clock), &groups, &element)];
+                        cache.insert(key, CharsCacheEntry { shape: shape.clone(), animations: slide.animations.clone(), base, unit_shapes });
+                    }
+                    let CharsCacheEntry { base, unit_shapes, .. } = &cache[&key];
+                    let mut views = vec![animated_view(slide, base, Target::Whole, (size, scale, step, played, triggered_played, clock, edits), &groups, &element)];
                     for (target, only) in unit_shapes {
-                        views.push(animated_view(slide, only, target.clone(), (size, scale, step, played, triggered_played, clock), &groups, &element));
+                        views.push(animated_view(slide, only, target.clone(), (size, scale, step, played, triggered_played, clock, edits), &groups, &element));
                     }
                     views
                 });
@@ -3353,10 +3364,10 @@ pub(crate) fn animated_shapes_timed<'a>(
             // The text taken in parts (characters, words, letters): the shape with those characters transparent, and each part over
             // it, alone, with its own effects.
             let base = chars_view(shape, &|c| parts.iter().any(|(_, (first, last))| (*first..=*last).contains(&c)), false);
-            let mut views = vec![animated_view(slide, &base, Target::Whole, (size, scale, step, played, triggered_played, clock), &groups, &element)];
-            for (target, (first, last)) in parts {
+            let mut views = vec![animated_view(slide, &base, Target::Whole, (size, scale, step, played, triggered_played, clock, edits), &groups, &element)];
+            for (target, (first, last)) in with_unit_frames(parts, shape, resources) {
                 let only = chars_view(shape, &|c| !(first..=last).contains(&c), true);
-                views.push(animated_view(slide, &only, target, (size, scale, step, played, triggered_played, clock), &groups, &element));
+                views.push(animated_view(slide, &only, target, (size, scale, step, played, triggered_played, clock, edits), &groups, &element));
             }
             return views;
         }
@@ -3364,10 +3375,10 @@ pub(crate) fn animated_shapes_timed<'a>(
         // with those paragraphs transparent, and each of them over it, alone,
         // with its own effects.
         let base = paragraph_view(shape, &|i| paragraphs.contains(&i), false);
-        let mut views = vec![animated_view(slide, &base, Target::Whole, (size, scale, step, played, triggered_played, clock), &groups, &element)];
+        let mut views = vec![animated_view(slide, &base, Target::Whole, (size, scale, step, played, triggered_played, clock, edits), &groups, &element)];
         for &i in &paragraphs {
             let only = paragraph_view(shape, &|j| j != i, true);
-            views.push(animated_view(slide, &only, Target::Paragraph(i), (size, scale, step, played, triggered_played, clock), &groups, &element));
+            views.push(animated_view(slide, &only, Target::Paragraph(i), (size, scale, step, played, triggered_played, clock, edits), &groups, &element));
         }
         views
     })
@@ -3464,7 +3475,9 @@ enum Target {
     Whole,
     Paragraph(usize),
     Chars(u32, u32),
-    Unit { effect: usize, first: u32, offset: u32 },
+    /// A word or a letter of an effect by words or letters: `frame` is its box on the slide (EMU), the frame its own effect plays in
+    /// (PowerPoint turns and moves each letter about its own middle, by its own size: #89); `None` where the text's places are not known.
+    Unit { effect: usize, first: u32, offset: u32, frame: Option<ibis_doc_model::EmuRect> },
     ChartElement { series_idx: i32, category_idx: i32 },
     DiagramElement { parent_id: ibis_doc_model::ShapeId, element_id: String },
     DiagramWhole { parent_id: ibis_doc_model::ShapeId },
@@ -3573,14 +3586,75 @@ fn animated_parts(slide: &ibis_doc_model::Slide, shape: &ibis_doc_model::Shape) 
                 ibis_doc_model::UnitGap::Percent(v) => (a.duration.max(1) as f32 * v as f32 / 100_000.0).round() as u32,
                 ibis_doc_model::UnitGap::Millis(v) => v,
             };
-            // The shape's own box (its fill and outline) is the first of the parts: the letters follow one gap later.
+            // The shape's own box (its fill and outline) plays the effect first, the whole of it; the text follows after the effect's
+            // delay once more, its first letter (or word) then, each next one a gap later. PowerPoint's videos of the five letter effects
+            // (スウィッシュ・フリップ・ホイップ・展開・カラー表示, #89, tasks/scratch/89-five-effects{f,g,h}.pptx and a copy with the delay
+            // 0, 500 and 3000 ms): the first letter ends at delay + D + delay + D (D the effect's time: 545, 1579, 2000 ms), within a frame,
+            // and the letters a gap (tmPct of D) apart. (Without a box the letters begin at once, as before: not measured.)
             let boxed = iterate_variant() >= 2 && matches!(&shape.kind, ibis_doc_model::ShapeKind::Auto(auto) if auto.fill != ibis_doc_model::Fill::None || auto.stroke.is_some());
+            let text_begins = if boxed { a.span_ms() + a.delay } else { 0 };
             for (k, (first, last)) in text_units(body, unit).into_iter().enumerate() {
-                parts.push((Target::Unit { effect: index, first, offset: gap_ms * (k as u32 + u32::from(boxed)) }, (first, last)));
+                parts.push((Target::Unit { effect: index, first, offset: text_begins + gap_ms * k as u32, frame: None }, (first, last)));
             }
         }
     }
     parts
+}
+
+/// `parts` with each word's or letter's box on the slide (`Target::Unit`'s frame), where the text of `shape` is plain enough to know them
+/// (`crate::morph::plain_body`), from the boxes of its characters other than spaces as the morph finds them (`crate::morph::slide_char_boxes`).
+///
+/// The box PowerPoint gives a letter is not the letter's cell (its advance by the line's height): it is a square whose side is the diagonal
+/// of the advance and twice the font size, its middle across at the middle of the advance and 0.15 of the size above the baseline. What
+/// `#ppt_w` and `#ppt_h` are for the letter (swish's bounce of `#ppt_h/2`, flip's shift of `#ppt_w*0.5`, whip's `#ppt_w+.01`) and where it
+/// turns about. PowerPoint does not publish this; measured (#89, the measured values of implimentationRule.md's exceptions) on PowerPoint's
+/// videos (`CreateVideo`, 720p, 1000/33 fps) of one red letter on the box of `89-five-effectsh.pptx`: スウィッシュ・フリップ・ホイップ of
+/// "A" in 游ゴシック 40 pt, and スウィッシュ of "A" at 80 pt, "i", "W", "あ", "A" at line spacing 200 % and "A" in Arial, ホイップ of
+/// "A" at 80 pt, 22 frames each (the letter's 0.8 to 2.1 s): the ink's centre and size against ibisOffice's are 3.7 px rms at 1280x720
+/// over the 10 (15.2 px with the cell; the side 1.9 to 2.0 sizes and the middle 0.14 to 0.17 of it above the baseline fit within 0.1 px).
+/// The side grows with the advance as the diagonal does (W's bounce 5.5 px higher than i's), not with the line's spacing or the typeface.
+/// Words are given the same box (not measured).
+fn with_unit_frames(parts: Vec<(Target, (u32, u32))>, shape: &ibis_doc_model::Shape, resources: Option<&crate::render::shape_view::Resources>) -> Vec<(Target, (u32, u32))> {
+    let Some((resources, body)) = resources.zip(crate::morph::plain_body(shape)) else { return parts };
+    if !parts.iter().any(|(t, _)| matches!(t, Target::Unit { .. })) {
+        return parts;
+    }
+    // At 10 pixels to a point: the boxes are turned back into EMU.
+    let scale = 10.0 / 12_700.0;
+    let boxes = crate::morph::slide_char_boxes(resources, shape, body, scale);
+    let texts: Vec<Vec<char>> = body.paragraphs.iter().map(|p| p.text().chars().collect()).collect();
+    // limit-ok: sized by the shape's paragraphs already in memory, not by a number read from a file
+    let mut starts = Vec::with_capacity(texts.len());
+    let mut at = 0u32;
+    for t in &texts {
+        starts.push(at);
+        at += t.len() as u32 + 1;
+    }
+    parts
+        .into_iter()
+        .map(|(target, (first, last))| match target {
+            Target::Unit { effect, first: f, offset, .. } => {
+                // The unit's advance (left, right), its baseline and its largest size.
+                let mut unit: Option<(f32, f32, f32, f32)> = None;
+                for b in &boxes {
+                    let Some(&start) = starts.get(b.paragraph) else { continue };
+                    let index = start + b.index as u32;
+                    let blank = texts[b.paragraph].get(b.index).is_none_or(|c| c.is_whitespace());
+                    if (first..=last).contains(&index) && !blank && b.width > 0.0 {
+                        unit = Some(unit.map_or((b.x, b.x + b.width, b.baseline, b.size), |u| (u.0.min(b.x), u.1.max(b.x + b.width), u.2.max(b.baseline), u.3.max(b.size))));
+                    }
+                }
+                let to_emu = |v: f32| (v / scale).round() as i64;
+                let frame = unit.map(|(left, right, baseline, size)| {
+                    let side = (right - left).hypot(2.0 * size);
+                    let (x, y) = ((left + right) / 2.0, baseline - 0.15 * size);
+                    ibis_doc_model::EmuRect::new(to_emu(x - side / 2.0), to_emu(y - side / 2.0), to_emu(side), to_emu(side))
+                });
+                (Target::Unit { effect, first: f, offset, frame }, (first, last))
+            }
+            other => (other, (first, last)),
+        })
+        .collect()
 }
 
 /// `shape` with the characters `hidden` says transparent; with `text_only`, nothing else of the shape drawn (the bullets only of the
@@ -3700,11 +3774,21 @@ pub(crate) fn hidden_before_animation(slide: &ibis_doc_model::Slide) -> std::col
     hidden
 }
 
+/// The key of every retained paint of the slide show (`cached_paint`, `Offscreen::cached`): the one place keys are made. A retained picture is reused only while the key is the same, so the key holds everything that
+/// the picture was made from: the ids, the moment of the animation, the scale, and the document's change serial `edits` (`Document::change_serial`, which every edit, undo and redo moves: the content of a
+/// shape, the slide's size, the theme's colours and the fonts of the document are all changed by commands). Not in it, by design: the window's scale (the window's own check) and time (what moves is not retained).
+fn retained_key(parts: impl std::hash::Hash) -> u64 {
+    use std::hash::Hasher;
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    parts.hash(&mut hasher);
+    hasher.finish()
+}
+
 fn animated_view(
     slide: &ibis_doc_model::Slide,
     shape: &ibis_doc_model::Shape,
     target: Target,
-    (size, scale, step, played, triggered_played, clock): (ibis_doc_model::EmuSize, f32, usize, usize, &[usize], PlayClock<'_>),
+    (size, scale, step, played, triggered_played, clock, edits): (ibis_doc_model::EmuSize, f32, usize, usize, &[usize], PlayClock<'_>, u64),
     groups: &[AnimationGroup],
     element: &dyn Fn(&ibis_doc_model::Shape) -> AnyElement,
 ) -> AnyElement {
@@ -3712,12 +3796,7 @@ fn animated_view(
         let mine: Vec<usize> = slide.animations.iter().enumerate().filter(|(i, a)| target.moves(*i, a, shape.id)).map(|(i, _)| i).collect();
         let can_cache_paint = clock.is_some() && !matches!(shape.kind, ibis_doc_model::ShapeKind::Picture(_));
         let paint_cache_id = ((slide.id.0 as u64) << 32) ^ ((shape.id.0 as u64).wrapping_mul(2_654_435_761) ^ target.key() as u64);
-        let paint_cache_key = || {
-            use std::hash::{Hash, Hasher};
-            let mut hasher = std::collections::hash_map::DefaultHasher::new();
-            (slide.id, shape.id, target.key(), played, step, triggered_played, scale.to_bits()).hash(&mut hasher);
-            hasher.finish()
-        };
+        let paint_cache_key = || retained_key((slide.id, shape.id, target.key(), played, step, triggered_played, scale.to_bits(), edits));
         if mine.is_empty() {
             if can_cache_paint {
                 // The cache is in a holder of the slide's size laid out as the shape's own (absolute) box is: when the painted primitives are replayed the cache's box takes the place the
@@ -3728,8 +3807,14 @@ fn animated_view(
             return element(shape);
         }
         let (w, h) = (size.width as f32 * scale, size.height as f32 * scale);
-        let frame = (shape.frame.x as f32 * scale, shape.frame.y as f32 * scale, shape.frame.width as f32 * scale, shape.frame.height as f32 * scale);
-        let size_pt = (shape.frame.width as f64 / 12_700.0, shape.frame.height as f64 / 12_700.0);
+        let shape_frame = (shape.frame.x as f32 * scale, shape.frame.y as f32 * scale, shape.frame.width as f32 * scale, shape.frame.height as f32 * scale);
+        // A word or a letter plays its effect in its own box: moved by its own size, turned and resized about its own middle (#89).
+        let own = match &target {
+            Target::Unit { frame: Some(f), .. } => *f,
+            _ => shape.frame,
+        };
+        let frame = (own.x as f32 * scale, own.y as f32 * scale, own.width as f32 * scale, own.height as f32 * scale);
+        let size_pt = (own.width as f64 / 12_700.0, own.height as f64 / 12_700.0);
         // Hidden before its first effect if that brings it in.
         // (An effect by words or letters leaves the shape itself shown and where it is: `shape_looks_only`.)
         let whole = matches!(target, Target::Whole);
@@ -3848,7 +3933,7 @@ fn animated_view(
                             let bb = *begin as f32 - off;
                             let pb = a.clock(ms - bb).0;
                             let from = ShapeMotion::at_rest(if a.class == ibis_doc_model::AnimationClass::Entrance { 0.0 } else { 1.0 });
-                            let mb = if ms >= bb { motion_at(a, from, apply_timing_easing(pb, a.accel, a.decel), frame, (w, h)) } else { from };
+                            let mb = if ms >= bb { motion_at(a, from, apply_timing_easing(pb, a.accel, a.decel), shape_frame, (w, h)) } else { from };
                             m.dx += mb.dx;
                             m.dy += mb.dy;
                             m.turn += mb.turn;
@@ -3878,7 +3963,10 @@ fn animated_view(
             if m.opacity <= 0.0 && reveal.is_none() {
                 return div().into_any_element();
             }
-            if reveal.is_some() || m.grow != (1.0, 1.0) || m.turn != 0.0 {
+            // See-through (透過性 and every fade): the shape is painted once and that picture drawn at the opacity, as one: PowerPoint's video of
+            // 透過性 (50 %) has the white text of a blue box white over the white slide and the outline half its colour over the slide; at the
+            // opacity of each part the text let the fill through (a light blue) and the outline the fill under its inner half (#89).
+            if reveal.is_some() || m.grow != (1.0, 1.0) || m.turn != 0.0 || m.opacity < 1.0 {
                 // Resized or uncovered: the shape and its text are painted once, as they are at their own size (nothing is laid out
                 // again at the new size), and that picture is what is scaled (a negative factor turns it over, as the turn effect's
                 // middle does), turned and shown through windows. A resize of the text's frame would break its lines.
@@ -3928,10 +4016,7 @@ fn animated_view(
                     );
                 let mut off = offscreen(id, inner);
                 if styles.is_empty() && shear == 0.0 {
-                    use std::hash::{Hash, Hasher};
-                    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-                    (shape.id, target.key(), played, step, triggered_played, scale.to_bits(), bx.to_bits(), by.to_bits(), bw.to_bits(), bh.to_bits()).hash(&mut hasher);
-                    off = off.cached(hasher.finish());
+                    off = off.cached(retained_key((slide.id, shape.id, target.key(), played, step, triggered_played, scale.to_bits(), bx.to_bits(), by.to_bits(), bw.to_bits(), bh.to_bits(), edits)));
                 }
                 let picture = div()
                     .absolute()
@@ -4108,8 +4193,8 @@ pub(crate) fn styled_shape(shape: &ibis_doc_model::Shape, motion: ShapeMotion, s
                     if let ShapeKind::Auto(auto) = &mut s.kind {
                         let (base, alpha) = match &auto.fill {
                             Fill::Solid(col) => (col.rgb, col.alpha),
-                            Fill::Linear { stops, .. } | Fill::Path { stops, .. } => (stops.first().map_or(Rgb::WHITE, |g| g.color.rgb), 255),
-                            _ => (Rgb::WHITE, 255),
+                            Fill::Linear { stops, .. } | Fill::Path { stops, .. } => (stops.first().map_or(Rgb::WHITE, |g| g.color.rgb), ibis_doc_model::Alpha::OPAQUE),
+                            _ => (Rgb::WHITE, ibis_doc_model::Alpha::OPAQUE),
                         };
                         auto.fill = Fill::Solid(Color { rgb: c.resolve(base, &theme), alpha, theme: None });
                     }
@@ -4137,9 +4222,19 @@ pub(crate) fn styled_shape(shape: &ibis_doc_model::Shape, motion: ShapeMotion, s
                 }
             }
         }
+        // `style.fontSize` (フォント サイズ, `to="1.5"`): the text's sizes times the factor, laid out again at them. Not the shrink of
+        // `normAutofit` (`font_scale`), which only makes text smaller (PowerPoint's video of フォント サイズ, 40 pt to 1.5 times over 2 s: the
+        // text grows; it stood still at its own size, #89).
         if let Some(scale) = st.font_scale {
             if let Some(body) = s.text_body_mut() {
-                body.font_scale = (f64::from(body.font_scale) * scale).round() as u32;
+                let times = |v: u32| ((f64::from(v) * scale).round() as u32).clamp(ibis_doc_model::TextStyle::MIN_FONT_SIZE, ibis_doc_model::TextStyle::MAX_FONT_SIZE);
+                body.style.font_size = times(body.style.font_size);
+                for p in &mut body.paragraphs {
+                    for r in &mut p.runs {
+                        r.style.font_size = r.style.font_size.map(times);
+                    }
+                    p.end_style.font_size = p.end_style.font_size.map(times);
+                }
             }
         }
         if st.bold.is_some() || st.italic.is_some() || st.underline.is_some() || st.font.is_some() {
@@ -4542,7 +4637,7 @@ pub(crate) fn ink_stroke_to_shape(
 
     let color = ibis_doc_model::Color {
         rgb: ibis_doc_model::Rgb(stroke.color & 0x00ffffff),
-        alpha: (stroke.opacity * 255.0).round().clamp(0.0, 255.0) as u8, theme: None };
+        alpha: ibis_doc_model::Alpha::from_fraction(stroke.opacity as f64), theme: None };
     let emu_width = (stroke.width * 9_525.0).round() as i64;
     let mut stroke_style = ibis_doc_model::Stroke::solid(color, emu_width.max(12_700));
     stroke_style.cap = ibis_doc_model::LineCap::Round;
@@ -4571,3 +4666,4 @@ fn notes_button(id: &'static str, text: String, on: bool, listener: impl Fn(&Cli
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .on_click(listener)
 }
+

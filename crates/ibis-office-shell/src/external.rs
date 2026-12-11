@@ -37,6 +37,11 @@ pub(crate) fn is_test_program_name(name: &str) -> bool {
     // not named so: `ibisOffice[.exe]`, the iOS app `IbisOffice`, the Android process `app_process64` (K0087: they were taken for test programs because
     // they are not named `ibisOffice…`, and then the gate never let them open anything).
     let name = name.strip_suffix(".exe").unwrap_or(name);
+    // On Windows cargo-shim starts every test program under a fixed name, `ibis-test-run[-2…-4].exe` (`scripts/cargo-shim/fixed-name-runner.py`): without this the gate
+    // was open in every such run, and a test could have started an app or the browser.
+    if name == "ibis-test-run" || name.strip_prefix("ibis-test-run-").is_some_and(|n| n.len() == 1 && n.as_bytes()[0].is_ascii_digit()) {
+        return true;
+    }
     name.rsplit_once('-').is_some_and(|(_, hash)| hash.len() >= 6 && hash.chars().all(|c| c.is_ascii_hexdigit()))
 }
 
@@ -122,7 +127,7 @@ mod tests {
         for name in ["ibisOffice", "ibisOffice.exe", "IbisOffice", "app_process64", "app_process32", "ibis-office-app"] {
             assert!(!super::is_test_program_name(name), "{name} is the app, not a test program");
         }
-        for name in ["scenarios-1a2b3c", "ibis_office_shell-4d5e6f", "corpus_report-7a8b9c"] {
+        for name in ["scenarios-1a2b3c", "ibis_office_shell-4d5e6f", "corpus_report-7a8b9c", "ibis-test-run.exe", "ibis-test-run-2.exe", "ibis-test-run-4.exe"] {
             assert!(super::is_test_program_name(name), "{name} is a test program");
         }
     }

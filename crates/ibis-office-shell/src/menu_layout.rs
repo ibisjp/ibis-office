@@ -104,12 +104,44 @@ pub fn layout_context(kind: Kind) -> &'static [ContextSpec] {
 pub struct ScreenMenus {
     pub menus: &'static [MenuSpec],
     pub contexts: &'static [ContextSpec],
+    /// The menus of `menus` the bar shows, in the bar's order (the drawing screen shows only four of the document's); `None` shows all of them.
+    /// The other menus' commands still work by their keys and the command search.
+    pub bar: Option<&'static [BarSlot]>,
+}
+
+/// A menu of the bar a screen shows out of its `menus`, and the lines it takes from the menus it does not show (`extra`: put before the line
+/// of the command `before`, or at the end when that is not there).
+pub struct BarSlot {
+    pub id: MenuId,
+    pub extra: &'static [LayoutItem],
+    pub before: &'static str,
+}
+
+/// The menus of the layout that the screen's bar shows, in the order of the bar.
+/// `bar` is the open document's (`BaseEditor::document_bar_slots`): a format that shares its screen with a file that has another bar (the PDF screen with a Visio
+/// drawing opened from its file) names it there.
+pub fn bar_specs(kind: Kind, bar: Option<&'static [BarSlot]>) -> Vec<(&'static MenuSpec, &'static [LayoutItem], &'static str)> {
+    let screen = crate::format::info(kind).menus;
+    match bar {
+        None => screen.menus.iter().map(|s| (s, &[][..], "")).collect(),
+        Some(slots) => slots.iter().filter_map(|slot| screen.menus.iter().find(|s| s.id == slot.id).map(|s| (s, slot.extra, slot.before))).collect(),
+    }
 }
 
 /// The menus of the document screen, the spreadsheet screen and the presentation screen.
-pub const DOCUMENT_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::DOC, contexts: super::menu_layout_data::DOC_CONTEXT };
-pub const SHEET_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::SHEET, contexts: super::menu_layout_data::SHEET_CONTEXT };
-pub const SLIDE_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::SLIDE, contexts: super::menu_layout_data::SLIDE_CONTEXT };
+pub const DOCUMENT_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::DOC, contexts: super::menu_layout_data::DOC_CONTEXT, bar: None };
+pub const SHEET_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::SHEET, contexts: super::menu_layout_data::SHEET_CONTEXT, bar: None };
+/// The drawing screen (.vsdx): the document's File, Edit, Window and Help (the same lines), and no other menu in the bar (K0202).
+pub const DRAWING_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::DOC, contexts: super::menu_layout_data::DOC_CONTEXT, bar: Some(DRAWING_BAR) };
+/// The four menus of a drawing's bar (also the bar of a Visio drawing opened from its file, in the PDF screen: K0202 V9).
+pub const DRAWING_BAR: &[BarSlot] = &[
+    // The page setup is the document's in レイアウト, which the drawing does not show: here it is in ファイル, before 印刷.
+    BarSlot { id: MenuId::File, extra: &[LayoutItem::Cmd("file.page-setup")], before: "file.print" },
+    BarSlot { id: MenuId::Edit, extra: &[], before: "" },
+    BarSlot { id: MenuId::Window, extra: &[], before: "" },
+    BarSlot { id: MenuId::Help, extra: &[], before: "" },
+];
+pub const SLIDE_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::SLIDE, contexts: super::menu_layout_data::SLIDE_CONTEXT, bar: None };
 
 /// A menu that a button of the title row opens (not a menu of the bar): the same definition on the three screens.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -155,12 +187,24 @@ pub(crate) const DOC_BODY_POPUP: &[LayoutItem] = &[
     // Home toolbar's buttons' only.)
     LayoutItem::Cmd("docx.bullet.toggle"),
     LayoutItem::Cmd("docx.list.toggle"),
+    // ルビ… under the numbered list (GitHub issue #380, the user, issues F272).
+    LayoutItem::Cmd("docx.text.ruby"),
     LayoutItem::Sep,
     LayoutItem::Cmd("insert.link"),
     LayoutItem::Cmd("insert.comment"),
     LayoutItem::Sep,
     LayoutItem::Cmd("edit.select-all"),
 ];
+
+/// The ruby dialog's preview, right-clicked over its bases (K0211 R12, R14): under the dialog's own 分割 and 結合 (they take the pair and the place
+/// clicked) and a line, the common copy. The document screen routes `edit.*` to the dialog while it is open.
+pub const RUBY_PREVIEW_BASE_POPUP: &[LayoutItem] = &[LayoutItem::Cmd("edit.copy")];
+
+/// The ruby dialog's preview, right-clicked over its rubies (K0211 R13, R14): the common cut, copy and paste.
+pub const RUBY_PREVIEW_RUBY_POPUP: &[LayoutItem] = &[LayoutItem::Cmd("edit.cut"), LayoutItem::Cmd("edit.copy"), LayoutItem::Cmd("edit.paste")];
+
+/// Put before [`DOC_BODY_POPUP`] when the caret is in a table: 線種と網かけ… is the first line of a table's right-click menu (K0151, the user 12-03).
+pub(crate) const DOC_BODY_POPUP_TABLE_FIRST: &[LayoutItem] = &[LayoutItem::Cmd("docx.show-borders-and-shading"), LayoutItem::Sep];
 
 /// Added to [`DOC_BODY_POPUP`] when the caret is in a table (Word's table lines of the right-click menu).
 pub(crate) const DOC_BODY_POPUP_TABLE: &[LayoutItem] = &[
@@ -474,6 +518,11 @@ impl MenuId {
 }
 
 impl BaseEditor {
+    /// The slots of the menu bar of the open document: its screen's (`ScreenMenus::bar`), or the format's own for this document.
+    pub fn document_bar_slots(&self) -> Option<&'static [BarSlot]> {
+        crate::format::with_format!(self, bar_slots(self))
+    }
+
     /// The menus of the menu bar: the layout of the screen with the commands of the open document in it (empty
     /// submenus and menus are left out). `menus()` still has all the commands (shortcuts and the menu search use it).
     pub fn menu_bar_menus(&self) -> Menus {
@@ -493,26 +542,44 @@ impl BaseEditor {
         }
     }
 
+    /// The lines of a right-click menu of `items` (a table of this file, such as [`RUBY_PREVIEW_RUBY_POPUP`]): each command's words, icon, shortcut and
+    /// what it runs, as the menu bar's line of the command.
+    pub fn layout_popup_entries(&self, items: &[LayoutItem]) -> Vec<MenuEntry> {
+        let reg = CommandRegistry::from_menus(&self.menus_unpruned(), self.kind());
+        let items: Vec<&LayoutItem> = items.iter().collect();
+        prune_entries(self.popup_entries(&reg, &items))
+    }
+
+    fn popup_entries(&self, reg: &CommandRegistry, items: &[&LayoutItem]) -> Vec<MenuEntry> {
+        let mut resolver = Resolver { reg, named: HashSet::new(), placed: HashSet::new(), open_windows: Vec::new(), sidebars: Vec::new(), pane_commands: Vec::new() };
+        let mut entries = Vec::new();
+        for item in items {
+            entries.extend(resolver.resolve(std::slice::from_ref(*item)));
+        }
+        entries
+    }
+
     /// The lines of the right-click menu of a document's text, for what is under the caret (a table, a picture).
     pub fn doc_body_popup_entries(&self) -> Vec<MenuEntry> {
         let kind = self.kind();
         let reg = CommandRegistry::from_menus(&self.menus_unpruned(), kind);
         let state = self.context_state();
-        let mut items: Vec<&'static LayoutItem> = DOC_BODY_POPUP.iter().collect();
+        let mut items: Vec<&'static LayoutItem> = Vec::new();
+        if state.caret_in_table {
+            items.extend(DOC_BODY_POPUP_TABLE_FIRST);
+        }
+        items.extend(DOC_BODY_POPUP);
         if state.caret_in_table {
             items.extend(DOC_BODY_POPUP_TABLE);
         }
         if state.objects.contains(&ObjectKind::Picture) {
             items.extend(DOC_BODY_POPUP_PICTURE);
         }
-        let mut resolver = Resolver { reg: &reg, named: HashSet::new(), placed: HashSet::new(), open_windows: Vec::new(), sidebars: Vec::new(), pane_commands: Vec::new() };
-        let mut entries = Vec::new();
-        for item in items {
-            entries.extend(resolver.resolve(std::slice::from_ref(item)));
-        }
+        let mut entries = self.popup_entries(&reg, &items);
         // The screen's own lines after the first group (フォント… and 段落…: the panels the Home toolbar's font and line-spacing
         // menus reach).
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Separator)).map_or(entries.len(), |i| i + 1);
+        let skip = if state.caret_in_table { 2 } else { 0 };
+        let at = entries.iter().enumerate().skip(skip).find(|(_, e)| matches!(e, MenuEntry::Separator)).map_or(entries.len(), |(i, _)| i + 1);
         entries.splice(at..at, crate::format::with_format!(self, body_popup_lines(self)));
         prune_entries(entries)
     }
@@ -565,8 +632,13 @@ impl BaseEditor {
             pane_commands: crate::sidebars::pane_only_commands(kind),
         };
         let mut menus = Menus::default();
-        for spec in specs {
-            let entries = menu_entries(&mut resolver, spec);
+        for (spec, extra, before) in bar_specs(kind, self.document_bar_slots()) {
+            let mut entries = menu_entries(&mut resolver, spec);
+            if !extra.is_empty() {
+                let added = resolver.resolve(extra);
+                let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == before)).unwrap_or(entries.len());
+                entries.splice(at..at, added);
+            }
             let entries = prune_entries(entries);
             if !entries.is_empty() {
                 menus.menus.push((spec.id, entries));
@@ -789,5 +861,67 @@ mod planned_tests {
             _ => !dist,
         };
         assert_eq!(super::show_planned(), expected, "dist build: {dist}");
+    }
+}
+
+impl BaseEditor {
+    /// The commands the screen puts in its menus (`menus_unpruned`: the screens' builders push them in a menu) that no line of the
+    /// menu bar reaches: not named by the layout of a static menu, of any context menu (whatever is selected) or of the Draw button,
+    /// not inside a submenu the layout takes whole, and not a sidebar's command or a Home toolbar command (those are hidden on purpose;
+    /// the toolbar is their place). Such a command is pushed and then dropped: only the menu search finds it (the document's 表示 and
+    /// 書式, 2026-12-04 and 12-06). The rule test (`menu_layout::pushed_items_are_in_the_bar`) wants none.
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn pushed_commands_not_in_the_bar(&self) -> Vec<(crate::chrome::MenuId, &'static str)> {
+        let kind = self.kind();
+        let mut named = named_ids_of_screen(kind, layout(kind));
+        for spec in layout_context(kind) {
+            named_ids(spec.items, &mut named);
+        }
+        named_ids(title_layout(TitleMenu::Draw), &mut named);
+        for (group, _) in crate::commands::HOME_GROUPS {
+            named.insert(group);
+        }
+        for bar in crate::sidebars::of(kind) {
+            named.insert(bar.id);
+        }
+        // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
+        fn walk(menu: crate::chrome::MenuId, entries: &[MenuEntry], named: &HashSet<&'static str>, out: &mut Vec<(crate::chrome::MenuId, &'static str)>) {
+            for entry in entries {
+                match entry {
+                    MenuEntry::Item(item) if !named.contains(item.id) => out.push((menu, item.id)),
+                    MenuEntry::Submenu(sub) if !named.contains(sub.id) => walk(menu, &sub.items, named, out),
+                    _ => {}
+                }
+            }
+        }
+        let mut out = Vec::new();
+        for (menu, entries) in &self.menus_unpruned().menus {
+            walk(*menu, entries, &named, &mut out);
+        }
+        out
+    }
+}
+
+/// GitHub issue #380 (design `tasks/doc/test-design/issue-380-ruby-dialog.md`): ルビ… is in the document's Edit ▸ 拡張書式 and in the body's right-click menu.
+#[cfg(test)]
+mod issue380_tests {
+    use super::{LayoutItem, MenuId, DOCUMENT_MENUS, DOC_BODY_POPUP};
+
+    /// T1: Edit ▸ 拡張書式 holds `docx.text.ruby`, first.
+    #[test]
+    fn issue380_t1_ruby_first_in_asian_layout() {
+        let edit = DOCUMENT_MENUS.menus.iter().find(|m| m.id == MenuId::Edit).expect("the Edit menu");
+        let group = edit.items.iter().find_map(|i| match i {
+            LayoutItem::Sub { label_key: "menu.group.asian-layout", items, .. } => Some(*items),
+            _ => None,
+        }).expect("拡張書式");
+        assert!(matches!(group.first(), Some(LayoutItem::Cmd("docx.text.ruby"))), "ルビ… first in 拡張書式");
+    }
+
+    /// T3: in the body's right-click menu `docx.text.ruby` comes right after `docx.list.toggle`.
+    #[test]
+    fn issue380_t3_ruby_right_after_the_numbered_list() {
+        let at = DOC_BODY_POPUP.iter().position(|i| matches!(i, LayoutItem::Cmd("docx.list.toggle"))).expect("docx.list.toggle");
+        assert!(matches!(DOC_BODY_POPUP.get(at + 1), Some(LayoutItem::Cmd("docx.text.ruby"))));
     }
 }

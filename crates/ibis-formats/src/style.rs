@@ -51,6 +51,8 @@ pub(crate) struct RunProps {
     pub(crate) shadow: Option<Option<ibis_doc_model::Shadow>>,
     /// `a:effectLst/a:glow` (`Some(None)`: an effect list without one).
     pub(crate) glow: Option<Option<(ibis_doc_model::Color, i64)>>,
+    /// `a:effectLst/a:reflection` (`Some(None)`: an effect list without one).
+    pub(crate) reflection: Option<Option<ibis_doc_model::Reflection>>,
 }
 
 /// Added to a bullet size given in points (see `buSzPts`), to tell it from a percentage.
@@ -186,6 +188,8 @@ impl RunProps {
                 "effectLst" => {
                     // An effect list replaces the inherited one: without a shadow in it, there is none.
                     self.glow = Some(child(n, "glow").and_then(|g| Some((colors.in_parent(g, None)?, attr_i64(g, "rad").unwrap_or(0)))).filter(|(_, rad)| *rad > 0));
+                    // The reflection is read as a shape's is (one reader of DrawingML effects).
+                    self.reflection = Some(crate::drawing_props::effects(colors, Some(n), None).reflection);
                     if let Some(s) = child(n, "outerShdw") {
                         let blur = attr_i64(s, "blurRad").unwrap_or(0);
                         let distance = attr_i64(s, "dist").unwrap_or(0);

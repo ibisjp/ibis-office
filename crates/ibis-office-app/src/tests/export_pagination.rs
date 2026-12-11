@@ -155,3 +155,27 @@ fn a_printed_text_beyond_the_used_range_is_on_a_page_of_the_column_it_reaches_in
     let reached = super::sheet_pages_with_text(&slide, area, (None, None), (0.0, 0.0), &[rect(40, 0, 80, 60)]).unwrap().2;
     assert!(reached.iter().map(EmuRect::right).max().unwrap() >= 120 * U, "the pages take in the column the text reaches into: {reached:?}");
 }
+
+/// GitHub issue #364 T15b (fitToPage): a sheet fitted to one page wide whose `<pageSetup>` names no paper prints on A4 at the scale the same sheet naming A4
+/// does, at a sum of the margins of 1.4 in (95 % in the MapPaperSize table) and 5.0 in (92 %): Excel does not shrink a fitted page
+/// (test/fixtures/office-truth/2026-12-07-364-map-paper-size-fit.tsv: 40.079 % and 19.048 % both). The fit is to a whole percent of Excel's.
+#[test]
+fn a_fitted_letter_page_is_not_shrunk_on_a4() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let drawn = |name: &str| {
+        let bytes = std::fs::read(root.join("test/fixtures/office-truth/364-fit").join(name)).unwrap();
+        let mut p = ibis_formats::read(&bytes).unwrap();
+        super::windows_print_geometry(&mut p, None);
+        let slide = &p.slides[0];
+        let area = super::export_area(&p, slide);
+        let titles = super::print_titles(&p, slide);
+        let (print, scale, _) = super::sheet_pages(slide, area, titles, (0.0, 0.0)).expect("a worksheet");
+        assert!(print.letter_on_a4_factor().is_none(), "{name}: fitted, not laid out as Letter's pages");
+        scale * 100.0
+    };
+    for (sum, excel) in [("1.4", 40.079), ("5.0", 19.048)] {
+        let (letter, a4) = (drawn(&format!("f-{sum}.xlsx")), drawn(&format!("fa4-{sum}.xlsx")));
+        assert_eq!(letter, a4, "{sum} in: the fitted page without a paper size prints at the A4 one's scale");
+        assert!((letter - excel).abs() < 1.0, "{sum} in: {letter} % against Excel's {excel} %");
+    }
+}

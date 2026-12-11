@@ -17,7 +17,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue188_a4_a_paragraph_direction_in_a_head_is_ignored", a4_paragraph_direction),
         ("docx::issue188_a5_cell_directions_in_a_head", a5_cell_directions),
         ("docx::issue188_a6_a_table_in_a_head_starts_a_cell_margin_in", a6_table_in_head),
-        ("docx::issue188_a6b_a_table_in_a_head_has_no_cell_margin_without_the_default_table_style", a6b_table_without_style),
+        ("docx::issue188_a6b_a_table_in_a_head_has_a_cell_margin_of_0_48_pt_without_the_default_table_style", a6b_table_without_style),
         ("docx::issue188_a7_a_document_grid_does_not_move_a_vertical_sections_head", a7_doc_grid),
         ("docx::issue188_a8_two_digit_page_number_moves_by_half_a_digit_across_alignments", a8_two_digit_page_numbers),
         ("docx::issue188_a9_indents_of_the_page_number_paragraph_move_its_box", a9_page_number_indents),
@@ -234,11 +234,12 @@ fn a6_table_in_head() {
     near(start_of_a_near(&d, 46.56).expect("the head's あ on the baseline"), 77.42, 0.3, "the table's text starts a cell margin in");
 }
 
-/// A6b: without Word's default table style in styles.xml a table's cells have no margin (#227, Windows Word): the text starts at the left margin, x 72.00 to 72.02.
+/// A6b: without Word's default table style in styles.xml a table's cells have a margin of 0.48 pt (Word's PDF of this file, K0145; the XPS of #227 gave 0, as it
+/// did not part 0.48 pt from 0): the text starts at x 72.50, the table's edge being at the left margin (no `tblInd`).
 fn a6b_table_without_style() {
     let m = Margins { default_table_style: false, ..Margins::default() };
     let d = drawn(&pages_of(&make_general("a6b", &aligned("漢字", LEFT), true, "ＭＳ 明朝", m, Some(&table_head("")), None)));
-    near(start_of_a_near(&d, 46.56).expect("the head's あ on the baseline"), 72.01, 0.3, "no default table style: the table's text starts at the left margin");
+    near(start_of_a_near(&d, 46.56).expect("the head's あ on the baseline"), 72.50, 0.2, "no default table style: the table's text starts 0.48 pt in from the left margin");
 }
 
 /// Word's advance (pt, 10.5 pt text) of each of the sixteen spaces, vertical and across alike, from the section 3 table of the Word result: columns Meiryo,

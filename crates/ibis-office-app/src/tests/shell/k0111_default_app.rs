@@ -15,6 +15,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0111_mac_page_lists_the_declared_formats_with_a_default_button", mac_page),
         ("shell::k0111_mac_page_open_changes_nothing", mac_page_open_changes_nothing),
         ("shell::k0111_mac_set_default_calls_the_os_once_per_type_of_the_row", mac_set_default_calls_the_os_once_per_type_of_the_row),
+        ("shell::k0111_mac_set_default_for_vsdx", mac_set_default_for_vsdx),
         ("shell::k0111_mac_set_default_success_shows_ibisoffice", mac_set_default_success_shows_ibisoffice),
         ("shell::k0111_mac_set_default_denied_or_failed_keeps_the_display", mac_set_default_denied_or_failed_keeps_the_display),
         ("shell::k0111_mac_restore_sets_the_previous_default_back", mac_restore_sets_the_previous_default_back),
@@ -22,6 +23,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0111_android_page_has_the_note_and_one_button", android_page_has_the_note_and_one_button),
         ("shell::k0111_android_button_fires_one_intent_and_reports_failure", android_button_fires_one_intent_and_reports_failure),
         ("shell::k0111_buttons_are_found_by_id_not_by_position", buttons_are_found_by_id_not_by_position),
+        ("shell::k0203_mac_table_columns_line_up_in_every_row", k0203_mac_table_columns_line_up_in_every_row),
+        ("shell::k0203_mac_table_stays_inside_a_narrow_dialog", k0203_mac_table_stays_inside_a_narrow_dialog),
+        ("shell::k0203_mac_table_in_the_dark_appearance_and_at_two_display_scales", k0203_mac_table_in_dark_and_at_two_scales),
     ]
 }
 
@@ -141,8 +145,12 @@ fn mac_page() {
     assert!(buttons::all().iter().all(|k| !k.contains("settings-assoc-ext-")), "no check boxes on a Mac");
     assert!(buttons::bounds("settings-assoc-default-apps").is_none());
     assert!(buttons::all().iter().all(|k| !k.contains("restore")), "nothing to put back yet");
-    let leaked = ["pdf", "rtf", "md", "txt"].iter().any(|x| buttons::bounds(&format!("settings-assoc-default-set-{x}")).is_some());
-    assert!(!leaked, "no row for pdf, rtf, md and txt");
+    // The rows are the settings table's (K0111 follow-up, the vsdx report): a PDF, Markdown and Visio have one; rich text and text (converted, not declared) have none.
+    for id in ["pdf", "markdown", "visio", "hangul", "ichitaro", "epub", "xdw"] {
+        assert!(buttons::bounds(&format!("settings-assoc-default-set-{id}")).is_some(), "{id}: the button");
+    }
+    let leaked = ["rtf", "text"].iter().any(|x| buttons::bounds(&format!("settings-assoc-default-set-{x}")).is_some());
+    assert!(!leaked, "no row for rtf and txt");
 }
 
 /// T9: opening the page only reads the current defaults.
@@ -172,7 +180,20 @@ fn mac_set_default_calls_the_os_once_per_type_of_the_row() {
     want.sort();
     got.sort();
     assert_eq!(got, want, "once per type of the row, for ibisOffice");
-    assert_eq!(word_types().len(), 5);
+    assert_eq!(word_types().len(), 6, "docx docm dotx dotm doc dot");
+}
+
+/// T2 (the vsdx report): the Visio row's button calls the OS for the vsdx type (the extension: Visio has no identifier of its own, the Mac gives the type its installed programs
+/// declare), with ibisOffice's ID, and nothing else is set.
+fn mac_set_default_for_vsdx() {
+    let _clean = Clean;
+    let os = FakeMac::new(true, "org.libreoffice.LibreOffice");
+    let _forced = ForcedOs::new(Platform::Mac, Some(os.clone()), None);
+    let _probe = buttons::Probe::new();
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    open_page(&mut s);
+    click(&mut s, "settings-assoc-default-set-visio");
+    assert_eq!(os.sets(), vec![("vsdx".to_string(), OWN.to_string())]);
 }
 
 /// T11: the OS says done: the row says ibisOffice and offers to put it back.
@@ -319,5 +340,77 @@ fn buttons_are_found_by_id_not_by_position() {
         drop(s);
         drop(probe);
         drop(forced);
+    }
+}
+
+/// K0203: the Mac page's rows are the shared table's: the buttons stand in one column (the same left edge in every row, also where a row has only "put back"), the rows are one
+/// height apart, and the heading row (`TABLE_HEADER_BG`) is above the first row.
+fn k0203_mac_table_columns_line_up_in_every_row() {
+    let _clean = Clean;
+    let os = FakeMac::new(true, "com.apple.Preview");
+    let _forced = ForcedOs::new(Platform::Mac, Some(os.clone()), None);
+    let _probe = buttons::Probe::new();
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    open_page(&mut s);
+    // Word is made the default: its row has "put back" and no "set" (one button, where the other rows have one too: the first button of every row is in the same column).
+    click(&mut s, "settings-assoc-default-set-docx");
+    let first_button = |id: &str| buttons::bounds(&format!("settings-assoc-default-set-{id}")).or_else(|| buttons::bounds(&format!("settings-assoc-default-restore-{id}"))).unwrap_or_else(|| panic!("{id}: a button; drawn: {:?}", buttons::all()));
+    let ids = mac_ids();
+    let lefts: Vec<f32> = ids.iter().map(|id| f32::from(first_button(id).origin.x)).collect();
+    assert!(lefts.iter().all(|x| (x - lefts[0]).abs() < 0.5), "the buttons' column: {lefts:?}");
+    let tops: Vec<f32> = ids.iter().map(|id| f32::from(first_button(id).origin.y)).collect();
+    let pitch = tops[1] - tops[0];
+    assert!(pitch > 20.0, "rows are apart: {tops:?}");
+    assert!(tops.windows(2).all(|w| (w[1] - w[0] - pitch).abs() < 0.5), "one row height in every row: {tops:?}");
+    // The Word row has "put back" in the same column as the others' "set".
+    let restore = buttons::bounds("settings-assoc-default-restore-docx").expect("put back is offered for the row of Word");
+    assert!((f32::from(restore.origin.x) - lefts[0]).abs() < 0.5, "put back is in the buttons' column: {restore:?} {lefts:?}");
+}
+
+/// K0203 (K0061): in a narrow dialog the table keeps its two columns and no button leaves the dialog.
+fn k0203_mac_table_stays_inside_a_narrow_dialog() {
+    let _clean = Clean;
+    let os = FakeMac::new(true, "com.apple.Preview");
+    let _forced = ForcedOs::new(Platform::Mac, Some(os.clone()), None);
+    let _probe = buttons::Probe::new();
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(560., 900.);
+    s.update(|e, w, cx| e.open_settings(crate::shell::settings_dialog::CATEGORY_ASSOCIATIONS, w, cx));
+    s.settle();
+    s.screenshot("k0203-mac-narrow");
+    let dialog = s.with(|e, _| e.dialog.bounds).expect("the dialog");
+    let right = f32::from(dialog.origin.x + dialog.size.width);
+    let mut lefts = Vec::new();
+    for id in mac_ids() {
+        let Some(b) = buttons::bounds(&format!("settings-assoc-default-set-{id}")) else { continue };
+        assert!(f32::from(b.origin.x + b.size.width) <= right + 0.5, "{id}: the button is inside the dialog: {b:?} {dialog:?}");
+        lefts.push(f32::from(b.origin.x));
+    }
+    assert!(!lefts.is_empty(), "buttons drawn: {:?}", buttons::all());
+    assert!(lefts.iter().all(|x| (x - lefts[0]).abs() < 0.5), "the buttons' column: {lefts:?}");
+}
+
+/// K0203: the same table in the dark appearance and at two display scales (a plain screen, a dense one): the buttons stay in one column, one row height apart, inside the dialog.
+fn k0203_mac_table_in_dark_and_at_two_scales() {
+    for scale in [1.0, 3.0] {
+        crate::shell::scenario::with_window_scale(scale, || {
+            let _clean = Clean;
+            let os = FakeMac::new(true, "com.apple.Preview");
+            let _forced = ForcedOs::new(Platform::Mac, Some(os.clone()), None);
+            let _probe = buttons::Probe::new();
+            let mut s = Scenario::open("test/editing/docx-report.docx");
+            s.with_app(|app| crate::shell::palette::follow(gpui_kit::WindowAppearance::Dark, None, app));
+            assert!(crate::shell::palette::is_dark());
+            open_page(&mut s);
+            s.screenshot(&format!("k0203-mac-dark-scale{scale}"));
+            let dialog = s.with(|e, _| e.dialog.bounds).expect("the dialog");
+            let right = f32::from(dialog.origin.x + dialog.size.width);
+            let bounds: Vec<_> = mac_ids().iter().map(|id| buttons::bounds(&format!("settings-assoc-default-set-{id}")).unwrap_or_else(|| panic!("{id}: scale {scale}: drawn {:?}", buttons::all()))).collect();
+            let lefts: Vec<f32> = bounds.iter().map(|b| f32::from(b.origin.x)).collect();
+            assert!(lefts.iter().all(|x| (x - lefts[0]).abs() < 0.5), "scale {scale}: the buttons' column: {lefts:?}");
+            assert!(bounds.iter().all(|b| f32::from(b.origin.x + b.size.width) <= right + 0.5), "scale {scale}: inside the dialog {dialog:?}: {bounds:?}");
+            let tops: Vec<f32> = bounds.iter().map(|b| f32::from(b.origin.y)).collect();
+            assert!(tops.windows(2).all(|w| (w[1] - w[0] - (tops[1] - tops[0])).abs() < 0.5), "scale {scale}: one row height: {tops:?}");
+        });
     }
 }

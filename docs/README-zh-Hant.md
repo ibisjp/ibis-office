@@ -28,33 +28,33 @@ ibisOffice 是用來檢視、編輯與儲存 Word、Excel 與 PowerPoint 文件�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
         <img src="../asset/download-windows.svg" alt="下載 Windows 版" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip"><code>ibisOffice-0.8.11-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
       <small>Windows 10 / 11（64 位元）</small><br>
       <small>ARM64：見下方連結</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
         <img src="../asset/download-mac.svg" alt="下載 Mac 版" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip"><code>ibisOffice-0.8.11-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
       <small>macOS 11 或更新版本（Apple 晶片）</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="下載 Linux 版" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage"><code>ibisOffice-0.8.11-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**：下載並解壓縮 `ibisOffice-0.8.11-Windows.zip`，然後執行 `ibisOffice` 資料夾中的 `ibisOffice.exe`。在 ARM 版 Windows 電腦（Snapdragon 等）上，請以相同方式使用 [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip)。
-- **macOS**：下載並解壓縮 `ibisOffice-0.8.11-macOS.zip`，然後將 `ibisOffice.app` 移到「應用程式」資料夾。
-- **Linux**：下載 `ibisOffice-0.8.11-Linux.AppImage`，賦予它執行權限（`chmod +x`），然後連按兩下。可在主流的桌面 Linux 發行版上執行（glibc 2.31 或更新版本：Ubuntu、Debian、Fedora、Arch Linux 等）。不需要安裝，也不需要 FUSE。
+- **Windows**：下載並解壓縮 `ibisOffice-0.8.12-Windows.zip`，然後執行 `ibisOffice` 資料夾中的 `ibisOffice.exe`。在 ARM 版 Windows 電腦（Snapdragon 等）上，請以相同方式使用 [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip)。
+- **macOS**：下載並解壓縮 `ibisOffice-0.8.12-macOS.zip`，然後將 `ibisOffice.app` 移到「應用程式」資料夾。
+- **Linux**：下載 `ibisOffice-0.8.12-Linux.AppImage`，賦予它執行權限（`chmod +x`），然後連按兩下。可在主流的桌面 Linux 發行版上執行（glibc 2.31 或更新版本：Ubuntu、Debian、Fedora、Arch Linux 等）。不需要安裝，也不需要 FUSE。
   在 NixOS 上，請參閱 [ibisOffice on NixOS](nixos.md)（英文）。
 - **試用網頁版**：在瀏覽器中開啟 [playground](https://ibisjp.github.io/ibis-office/)——免安裝（需要支援 WebGPU 的瀏覽器）。打開範例 Word、Excel 與 PowerPoint 文件即可立即試用。
 - **更新紀錄**：版本說明與近期更新請見 [CHANGELOG.md](../CHANGELOG.md)。
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 套件 [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) 包含編輯器，以及您的頁面所匯入的載入器。`npx ibis-office-copy public/ibisoffice` 會將編輯器複製到伺服器提供服務的資料夾，`npm update` 則會取得下一個版本。若不使用 npm，請使用下方的壓縮檔。
 
-瀏覽器版本是一組靜態檔案。請下載 [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip)（[v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11) 的瀏覽器版本），以 [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) 校驗後，放到您自己的網頁伺服器上。您的頁面以 `iframe` 載入它，並向 ibisOffice 提供幾個函式（列出、開啟與儲存檔案）；檔案、登入與權限仍由您的系統保管，編輯器在訪客的瀏覽器中執行。
+瀏覽器版本是一組靜態檔案。請下載 [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip)（[v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12) 的瀏覽器版本），以 [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) 校驗後，放到您自己的網頁伺服器上。您的頁面以 `iframe` 載入它，並向 ibisOffice 提供幾個函式（列出、開啟與儲存檔案）；檔案、登入與權限仍由您的系統保管，編輯器在訪客的瀏覽器中執行。
 
 [嵌入網頁版](web-embedding.md) 說明了下載與校驗、最精簡的設定（檔案放在哪裡、伺服器設定、開啟文件的最小頁面），以及所有選項、函式與事件（英文）。
 

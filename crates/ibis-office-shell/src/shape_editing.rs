@@ -31,10 +31,7 @@ pub fn crop_commands(slide: SlideId, shape: &ibis_doc_model::Shape, picture: &ib
 /// The commands that put the transparency `percent` in `target` of each of `shapes` (a shape that has nothing there, or already has it, makes none): GitHub issue #365. The one place the presentation's
 /// and the worksheet's panes and the MCP tools get them from; the arithmetic is `ibis_doc_model::transparency`.
 pub fn transparency_commands(slide: SlideId, shapes: &[&Shape], target: ibis_doc_model::transparency::Target, percent: f64) -> Vec<Command> {
-    shapes
-        .iter()
-        .filter_map(|shape| Some(Command::SetShapeKind { slide, shape: shape.id, kind: Box::new(ibis_doc_model::transparency::shape_with_percent(&shape.kind, target, percent)?) }))
-        .collect()
+    ibis_doc_model::transparency::shape_commands(slide, shapes, target, percent)
 }
 
 impl BaseEditor {
@@ -43,10 +40,12 @@ impl BaseEditor {
         transparency_commands(self.current_slide, &self.selected_shapes(), target, percent)
     }
 
-    /// What the transparency field of `target` shows for the selection: the first selected shape's, in percent; `None` when it has nothing there (the pane leaves the row out).
+    /// What the transparency field of `target` shows for the selection, in percent: the value the selected shapes that have something there share, blank when they differ (mixed, as
+    /// Office's), the shapes with nothing there left out; `None` when none has anything there (the pane leaves the row out). GitHub issue #365 T13, T15.
     pub fn selected_transparency_text(&self, target: ibis_doc_model::transparency::Target) -> Option<String> {
-        let shapes = self.selected_shapes();
-        shapes.first().and_then(|shape| ibis_doc_model::transparency::shape_percent(&shape.kind, target)).map(|p| p.to_string())
+        let mut percents = self.selected_shapes().into_iter().filter_map(|shape| ibis_doc_model::transparency::shape_percent(&shape.kind, target));
+        let first = percents.next()?;
+        Some(if percents.all(|p| p == first) { first.to_string() } else { String::new() })
     }
 }
 
@@ -61,6 +60,24 @@ impl BaseEditor {
         } else {
             Vec::new()
         }
+    }
+
+    /// The shapes whose frame takes the move cursor though they are not selected (K0142 T10, as a press on the frame selects and moves them): those on the sheet or the slide that are
+    /// neither selected nor edited, with their frame and turn; none while an insert mode is on (its cross wins, T15). The document's are `shape_hover_bands` (its shapes are in the text).
+    /// A shape attached to another (a SmartArt graphic's drawn parts, the shapes over a chart) is part of it and has no frame of its own to take a press, as `interaction::hit_test`
+    /// does not hit it (a press on a part's edge selected the part alone: the scenario `pptx::smartart_animation_by_element`).
+    pub fn unselected_frames(&self) -> Vec<(ShapeId, EmuRect, i32, crate::selection_handles::Outline)> {
+        if self.insert_mode_armed() {
+            return Vec::new();
+        }
+        let selected = self.selected_ids();
+        let editing = self.text_editing().map(|e| e.shape);
+        let slide = self.slide();
+        slide
+            .shown_shapes()
+            .filter(|s| !matches!(s.kind, ShapeKind::Sheet(_) | ShapeKind::Page { .. }) && !selected.contains(&s.id) && editing != Some(s.id) && !slide.is_attached(s.id))
+            .map(|s| (s.id, s.frame, s.rotation, crate::selection_handles::Outline::of(s)))
+            .collect()
     }
 
     /// The insert mode that is on (a shape, a line, a text box armed from 挿入), the same question on the three screens (K0142; the slide keeps it in its own shape state).
@@ -103,6 +120,44 @@ impl BaseEditor {
     }
 
     /// Run `commands` as one undo step.
+    /// A change made from a field that applies at each key typed (a transparency field): the keys typed in the same field for the same selection are one
+    /// undo step, as Office takes a typed value as one change (「5」 then 「50」 is one step, not two). A step of something else in between, or `end_typed`
+    /// (Enter, the field left), starts a new one. `field` names the field and what it changes (with the selected shapes; the screens add what the
+    /// selection does not say, such as the slide or the document's caret: the document's page id changes at each edit, so it is not part of the key).
+    pub fn typed_step(&mut self, field: &str, change: impl FnOnce(&mut Self)) {
+        let key = format!("{field}|{:?}", self.shape_edit.selection);
+        let start = match &self.shape_edit.typed {
+            Some((k, start, end)) if *k == key && *end == self.document.undo_len() => Some(*start),
+            _ => None,
+        };
+        let before = self.document.undo_len();
+        change(self);
+        let after = self.document.undo_len();
+        if after <= before {
+            // A draft, invalid value or no-op changed nothing: keep any ongoing session for the same field intact,
+            // and never open an empty session when none was active (K0180 U4).
+            if start.is_none() {
+                self.shape_edit.typed = None;
+            }
+            return;
+        }
+        if let Some(start) = start {
+            self.document.merge_undo_since(start);
+        }
+        self.shape_edit.typed = Some((key, start.unwrap_or(before), self.document.undo_len()));
+    }
+
+    /// `run` through `typed_step`, for the shapes of the slide (or sheet) shown.
+    pub fn run_typed(&mut self, field: &str, commands: Vec<Command>, cx: &mut Context<Self>) {
+        let field = format!("{field}|{:?}", self.current_slide);
+        self.typed_step(&field, |e| e.run(commands, cx));
+    }
+
+    /// The typing in a field ends (Enter, a spinner's step): the next change is an undo step of its own.
+    pub fn end_typed(&mut self) {
+        self.shape_edit.typed = None;
+    }
+
     pub fn run(&mut self, commands: Vec<Command>, cx: &mut Context<Self>) {
         if commands.is_empty() {
             return;
@@ -382,32 +437,7 @@ impl BaseEditor {
         if selected.is_empty() {
             return;
         }
-        let mut units = self.units();
-        let is_selected = |u: &Vec<ShapeId>| selected.contains(&u[0]);
-        match order {
-            Order::Front => {
-                let (sel, rest): (Vec<_>, Vec<_>) = units.into_iter().partition(is_selected);
-                units = rest.into_iter().chain(sel).collect();
-            }
-            Order::Back => {
-                let (sel, rest): (Vec<_>, Vec<_>) = units.into_iter().partition(is_selected);
-                units = sel.into_iter().chain(rest).collect();
-            }
-            Order::Forward => {
-                for i in (0..units.len().saturating_sub(1)).rev() {
-                    if is_selected(&units[i]) && !is_selected(&units[i + 1]) {
-                        units.swap(i, i + 1);
-                    }
-                }
-            }
-            Order::Backward => {
-                for i in 1..units.len() {
-                    if is_selected(&units[i]) && !is_selected(&units[i - 1]) {
-                        units.swap(i, i - 1);
-                    }
-                }
-            }
-        }
+        let units = crate::shape_items::reorder(self.units(), |u: &Vec<ShapeId>| selected.contains(&u[0]), order);
         // Move each unit to its place, front to back of the new order: the
         // units before it are already in place.
         let slide = self.current_slide;
@@ -425,12 +455,18 @@ impl BaseEditor {
         self.run(commands, cx);
     }
 
+    /// Whether the rotate menu has something to turn: a selected shape that is not unturnable (`ShapeKind::is_unturnable`; Office: grey when none is, else only those turn).
+    pub fn can_rotate_selection(&self) -> bool {
+        self.selected_shapes().iter().any(|s| !s.kind.is_unturnable())
+    }
+
     /// 回転: turn the selection by `degrees` (clockwise).
     pub fn rotate_selected(&mut self, degrees: i32, cx: &mut Context<Self>) {
         let slide = self.current_slide;
         let commands = self
             .selected_shapes()
             .into_iter()
+            .filter(|s| !s.kind.is_unturnable()) // Office turns the ones that turn and leaves a chart or the like (K0167)
             .map(|s| Command::SetTransform { slide, shape: s.id, rotation: s.rotation + degrees * 60_000, flip_h: s.flip_h, flip_v: s.flip_v })
             .collect();
         self.run(commands, cx);
@@ -441,6 +477,7 @@ impl BaseEditor {
         let commands = self
             .selected_shapes()
             .into_iter()
+            .filter(|s| !s.kind.is_unturnable())
             .map(|s| Command::SetTransform {
                 slide,
                 shape: s.id,
@@ -673,7 +710,7 @@ impl BaseEditor {
     pub fn set_selected_text_wordart_style(&mut self, style_idx: usize, window: &mut Window, cx: &mut Context<Self>) {
         let preset = WORDART_PRESETS.get(style_idx).copied().unwrap_or(WORDART_PRESETS[0]);
         let shadow = preset.shadow.map(|(dir, dist, blur)| ibis_doc_model::Shadow {
-            color: Color { rgb: Rgb(0), alpha: 102, theme: None },
+            color: Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None },
             blur,
             distance: dist,
             direction: dir,
@@ -780,23 +817,8 @@ impl BaseEditor {
         let Some((new, (dw, dh), next)) = change(table, at) else { return };
         self.end_text_edit(window, cx);
         let slide = self.current_slide;
-        let mut shaped = shape.clone();
-        shaped.kind = ShapeKind::Table(Box::new(new));
-        shaped.frame.width = (shaped.frame.width + dw).max(1);
-        shaped.frame.height = (shaped.frame.height + dh).max(1);
-        if let Some(source) = &self.source {
-            let mut changed = self.presentation().clone();
-            if let Some(i) = changed.slide_index(slide)
-                && let Some(target) = changed.slides[i].shapes.iter_mut().find(|s| s.id == id)
-            {
-                *target = shaped.clone();
-                match source.as_read(&changed, slide, id) {
-                    Ok(read) => shaped.kind = read.kind,
-                    Err(err) => log::warn!("table not read back: {err}"),
-                }
-            }
-        }
-        self.run(vec![Command::SetShapeKind { slide, shape: id, kind: Box::new(shaped.kind) }, Command::SetFrame { slide, frames: vec![(id, shaped.frame)], with_attached: true }], cx);
+        let commands = ibis_formats::table_change(self.source.as_deref(), self.presentation(), slide, id, new, (dw, dh));
+        self.run(commands, cx);
         if editing.is_some() {
             self.begin_table_cell_edit(id, next, window, cx);
         }
@@ -844,9 +866,8 @@ impl BaseEditor {
 
     pub fn table_insert_row(&mut self, below: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.change_table(window, cx, |t, (r, c)| {
-            let at = if below { r + 1 } else { r };
             let height = t.rows.get(r).map_or(0, |row| row.height);
-            Some((t.with_row_inserted(at)?, (0, height), (at, c)))
+            Some((t.with_row_added(r, below)?, (0, height), (r + usize::from(below), c)))
         });
     }
 
@@ -948,6 +969,7 @@ impl BaseEditor {
             }
         }
         if let Some(source)=&self.source {
+            // save-bytes-ok: an edit tried on a copy (nothing is written).
             if let Err(error)=source.save(&preview,ibis_formats::SaveOptions::default()) {log::warn!("Cannot apply the edit: {error}");return false;}
         }
         self.run(commands,cx);

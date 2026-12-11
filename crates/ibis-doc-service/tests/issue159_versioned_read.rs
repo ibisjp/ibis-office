@@ -391,7 +391,7 @@ fn i159_t5c_omitting_expected_revision_behaves_as_before() {
 fn i159_t5d_every_edit_tool_in_the_catalog_has_expected_revision_in_its_schema() {
     // The catalog is the single place (design 7.7).
     for tool in catalog() {
-        if tool.access == Access::Read || matches!(tool.name, "app_open_document" | "app_close_document" | "app_export_document") {
+        if matches!(tool.access, Access::Read | Access::Create) || matches!(tool.name, "app_open_document" | "app_close_document" | "app_export_document") {
             continue;
         }
         let schema = (tool.schema)();

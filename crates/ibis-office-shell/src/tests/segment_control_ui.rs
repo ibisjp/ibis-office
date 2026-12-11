@@ -290,6 +290,7 @@ fn keyboard_panel(
         title: "Segment keyboard".into(),
         body: v_flex()
             .p(px(12.))
+            .gap_2()
             .child(SegmentControl::new(Mode::Intrinsic).children([
                 item(0, "kb-a"),
                 item(1, "kb-b"),
@@ -297,6 +298,11 @@ fn keyboard_panel(
                 item(3, "kb-d"),
                 item(4, "kb-e"),
             ]))
+            // K0228 cycles Tab within the panel, so another focusable control gives Tab a destination outside the segment group.
+            .child(crate::chrome::checkbox_row(
+                "",
+                [crate::chrome::checkbox_button("after-segment", "After", false, false, |_, _, _| {})],
+            ))
             .into_any_element(),
     })
 }
@@ -346,10 +352,11 @@ fn keyboard() {
     s.key("enter");
     s.key_up("enter");
     assert_eq!(at(), 4);
-    // Tab leaves the control, and the first Tab from outside lands on the selected segment only.
+    // Tab leaves the control for the next focusable control in the panel, and Shift-Tab back lands on the selected segment only.
     buttons::focus(&mut s, "kb-e");
     s.key("tab");
     assert!(!buttons::focused(&mut s).is_some_and(|f| f.starts_with("kb-")), "Tab leaves");
+    assert_eq!(buttons::focused(&mut s).as_deref(), Some("after-segment"), "Tab moves to the next control in the panel");
     s.key("shift-tab");
     assert_eq!(buttons::focused(&mut s).as_deref(), Some("kb-e"), "the selected segment is the Tab stop");
 }

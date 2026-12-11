@@ -155,8 +155,7 @@ impl BaseEditor {
 
     pub fn close_text_insets_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.uses_shape_edit() { self.shape_edit.insets_panel = None; }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn text_insets_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {

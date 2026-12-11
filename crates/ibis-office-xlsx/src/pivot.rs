@@ -39,8 +39,13 @@ pub(crate) fn excel_width(text: &str, style: &CellStyle, default_size: f32, res:
 /// caption), with room for a pivot button. The style's bold is not counted
 /// (Excel measures the cells' own font).
 pub fn fit_built_pivots(presentation: &mut Presentation, res: &Resources, ts: &TextSystem) {
+    fit_built_pivots_on(presentation, res, ts, None);
+}
+
+/// `fit_built_pivots` on the sheets of `pages` (`None`: all).
+pub fn fit_built_pivots_on(presentation: &mut Presentation, res: &Resources, ts: &TextSystem, pages: Option<&[ibis_doc_model::SlideId]>) {
     let default_size = presentation.workbook.as_ref().and_then(|w| w.default_style.as_ref()).map_or(11.0, |s| s.font_size as f32 / 100.0);
-    for slide in &mut presentation.slides {
+    for slide in presentation.slides.iter_mut().filter(|s| pages.is_none_or(|pages| pages.contains(&s.id))) {
         for shape in &mut slide.shapes {
             let ShapeKind::Sheet(sheet) = &mut shape.kind else { continue };
             if !sheet.pivots.iter().any(|p| p.refresh_on_load) {
@@ -333,7 +338,7 @@ pub(crate) fn menu_items() -> Vec<MenuEntry> {
         MenuItem::tr("xlsx.pivot-calculated-field").on(|this, window, cx| this.open_pivot_calc_field(window, cx)).into(),
         MenuItem::tr("xlsx.pivot-calculated-item").on(|this, window, cx| this.open_pivot_calc_item(window, cx)).into(),
         MenuItem::tr("xlsx.pivot-group").on(|this, window, cx| this.open_pivot_group(window, cx)).into(),
-        MenuItem::tr("xlsx.pivot-ungroup").on(|this, _, cx| this.pivot_ungroup(cx)).into(),
+        MenuItem::tr("xlsx.pivot-ungroup").on(|this, window, cx| this.pivot_ungroup(window, cx)).into(),
         MenuItem::tr("xlsx.pivot-refresh").on(|this, _, cx| this.refresh_pivots(false, cx)).into(),
         MenuItem::tr("xlsx.pivot-refresh-all").on(|this, _, cx| this.refresh_pivots(true, cx)).into(),
     ]
@@ -556,7 +561,7 @@ impl BaseEditor {
     }
 
     /// Apply the modified pivot table data source.
-    pub(crate) fn apply_change_pivot_source(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_change_pivot_source(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(cs) = self.sheet_state().and_then(|s| s.panels.pivot.as_ref()).and_then(|p| p.change_source.as_ref()) else { return };
         let Some((slide, index)) = self.sheet_state().and_then(|s| s.panels.pivot.as_ref()).and_then(|p| p.target) else { return };
         let source_text = cs.source.read(cx).value().to_string();
@@ -640,7 +645,7 @@ impl BaseEditor {
             commands.extend(self.sync_pivot_charts_commands(slide, &sheet, p));
         }
         self.run_sheet(commands, cx);
-        self.close_pivot_panel(cx);
+        self.close_pivot_panel(window, cx);
         self.status = Some(crate::shell::i18n::text("xlsx.pivot-source-changed").into());
         cx.notify();
     }
@@ -1101,7 +1106,7 @@ impl BaseEditor {
     }
 
     /// ピボットテーブルの移動を適用
-    pub(crate) fn apply_move_pivot(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn apply_move_pivot(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (slide, index, destination) = {
             let Some(p) = self.wb_mut().panels.pivot.as_ref() else { return };
             let Some(target) = p.target else { return };
@@ -1132,18 +1137,17 @@ impl BaseEditor {
             pivot.location.last_row = row + height;
         }, cx);
         self.set_cell(col, row);
-        self.close_pivot_panel(cx);
+        self.close_pivot_panel(window, cx);
         self.status = Some(text("_xlsx.pivot-table-moved").into());
         cx.notify();
     }
 
     /// Close the pivot sidebar panel.
-    pub(crate) fn close_pivot_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_pivot_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.sheet_state_mut() {
             s.panels.pivot = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     fn current_sheet_of(&self, slide: SlideId) -> Option<Arc<Sheet>> {
@@ -1568,8 +1572,8 @@ impl BaseEditor {
                 body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(message));
             }
             let footer = crate::shell::chrome::action_bar()
-                    .action(crate::shell::chrome::ActionDefinition::new("xlsx-pivot-change-src-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").on_click(cx.listener(|this, _, _, cx| this.apply_change_pivot_source(cx))))
-                    .action(crate::shell::chrome::ActionDefinition::new("xlsx-pivot-change-src-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("_shell.cancel")).on_click(cx.listener(|this, _, _, cx| this.close_pivot_panel(cx))))
+                    .action(crate::shell::chrome::ActionDefinition::new("xlsx-pivot-change-src-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").on_click(cx.listener(|this, _, window, cx| this.apply_change_pivot_source(window, cx))))
+                    .action(crate::shell::chrome::ActionDefinition::new("xlsx-pivot-change-src-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("_shell.cancel")).on_click(cx.listener(|this, _, window, cx| this.close_pivot_panel(window, cx))))
             ;
             return Some(SidebarPanel::with_footer(crate::shell::i18n::text("xlsx.pivot-change-data-source"), body.into_any_element(), footer));
         }
@@ -1583,7 +1587,7 @@ impl BaseEditor {
             }
             let footer = crate::shell::chrome::action_bar()
                     .action(crate::shell::chrome::ActionDefinition::new("xlsx-pivot-move-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").on_click(cx.listener(|this, _, window, cx| this.apply_move_pivot(window, cx))))
-                    .action(crate::shell::chrome::ActionDefinition::new("xlsx-pivot-move-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("_shell.cancel")).on_click(cx.listener(|this, _, _, cx| this.close_pivot_panel(cx))))
+                    .action(crate::shell::chrome::ActionDefinition::new("xlsx-pivot-move-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("_shell.cancel")).on_click(cx.listener(|this, _, window, cx| this.close_pivot_panel(window, cx))))
             ;
             return Some(SidebarPanel::with_footer(crate::shell::i18n::text("xlsx.pivot-move"), body.into_any_element(), footer));
         }
@@ -1786,6 +1790,12 @@ impl BaseEditor {
         self.fill_popup(&p, &mut popup);
         self.wb_mut().panels.pivot_popup = Some(popup);
         cx.notify();
+    }
+
+    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    pub fn open_scenario_pivot_popup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let slide = self.current_slide;
+        self.open_pivot_popup((slide, 0), ibis_doc_model::pivot::PivotButton::Rows, gpui_kit::point(px(200.), px(200.)), window, cx);
     }
 
     fn fill_popup(&self, p: &PivotTable, popup: &mut PivotPopup) {
@@ -2046,21 +2056,23 @@ impl BaseEditor {
             let kinds: [(&'static str, &str); 3] = [("count", "pptx.pivot.category"), ("percent", "_xlsx.percent-2"), ("sum", "_xlsx.sum")];
             let unit: Vec<gpui_kit::AnyElement> = (kinds).into_iter().map(|(kind, label)| {
                 (crate::shell::chrome::radio_button(SharedString::from(format!("pivot-dialog-{kind}")), d.top_kind == kind, false, text(label), cx.listener(move |this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top_kind = kind)))).into_any_element()}).collect();
+            // トップテン: how many items (1–500) or what percent (1–100) to show, read when OK is pressed. A sum is any value.
+            let top_value = crate::shell::chrome::text_field(&d.values[0]).full_width();
+            let top_value = if matches!(d.top_kind, "count" | "percent") {
+                top_value.spinner("pivot-dialog-top-value", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(1.0, if d.top_kind == "count" { 500.0 } else { 100.0 }).integer_only(), cx, |_, _, _, _| {})
+            } else {
+                top_value
+            };
             body = body
                 .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pivot-dialog-top", d.top, false, text("_xlsx.top"), cx.listener(|this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top = true)))).into_any_element(), (crate::shell::chrome::radio_button("pivot-dialog-bottom", !(d.top), false, text("_xlsx.bottom"), cx.listener(|this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top = false)))).into_any_element()]))
-                .child(match d.top_kind {
-                    // トップテン: how many items (1–500) or what percent (1–100) to show, read when OK is pressed. A sum is any value.
-                    "count" | "percent" => crate::shell::chrome::text_field(&d.values[0])
-                        .full_width()
-                        .spinner("pivot-dialog-top-value", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(1.0, if d.top_kind == "count" { 500.0 } else { 100.0 }).integer_only(), cx, |_, _, _, _| {}),
-                    _ => crate::shell::chrome::text_field(&d.values[0]).full_width(),
-                })
+                // The radios above and below it are its label: a row with no label of its own.
+                .child(crate::shell::chrome::text_field_row(SharedString::default(), top_value))
                 .child(crate::shell::chrome::radio_group_row("", unit));
         } else {
             let label = LABEL_FILTERS.iter().chain(VALUE_FILTERS).find(|(_, k)| *k == d.kind).map_or("", |(l, _)| l.trim_end_matches('…'));
-            body = body.child(div().child(text(label))).child(crate::shell::chrome::text_field(&d.values[0]).full_width());
+            body = body.child(crate::shell::chrome::text_field_row(text(label), crate::shell::chrome::text_field(&d.values[0]).full_width()));
             if d.kind.ends_with("Between") {
-                body = body.child(div().child(text("_xlsx.and"))).child(crate::shell::chrome::text_field(&d.values[1]).full_width());
+                body = body.child(crate::shell::chrome::text_field_row(text("_xlsx.and"), crate::shell::chrome::text_field(&d.values[1]).full_width()));
             }
             if d.label {
                 body = body.child(div().text_color(theme.muted_foreground).child(text("_xlsx.use-to-represent-any-single-character-use-to-rep")));
@@ -2078,7 +2090,7 @@ impl BaseEditor {
     /// The open pivot button's panel.
     pub(crate) fn render_pivot_popup(&self, cx: &mut Context<Self>) -> Option<gpui_kit::AnyElement> {
         use gpui_kit::component::ActiveTheme as _;
-        use crate::shell::chrome::Checkbox;
+        use crate::shell::chrome::checkbox_button;
         use gpui_kit::{InteractiveElement as _, StatefulInteractiveElement as _, anchored, deferred};
         let popup = self.sheet_state()?.panels.pivot_popup.as_ref()?;
         let p = self.pivot_def(popup.target)?;
@@ -2145,10 +2157,10 @@ impl BaseEditor {
             let searching = !query.is_empty();
             let shown: Vec<(usize, String)> = items.iter().filter(|(_, l)| !searching || l.to_lowercase().contains(&query)).cloned().collect();
             let all = shown.iter().all(|(i, _)| popup.ticked.get(*i).copied().unwrap_or(true));
-            let mut list = v_flex().child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-popup-all").label(text(if searching { "_xlsx.select-all-search-results" } else { "_xlsx.select-all" })).checked(all).on_click(cx.listener(|this, on: &bool, _, cx| this.pivot_popup_tick(None, *on, cx)))]));
+            let mut list = v_flex().child(crate::shell::chrome::checkbox_row("", [checkbox_button("pivot-popup-all", text(if searching { "_xlsx.select-all-search-results" } else { "_xlsx.select-all" }), all, false, cx.listener(move |this, _, _, cx| this.pivot_popup_tick(None, !all, cx)))]));
             for (i, label) in shown {
                 let on = popup.ticked.get(i).copied().unwrap_or(true);
-                list = list.child(crate::shell::chrome::checkbox_row("", [Checkbox::new(SharedString::from(format!("pivot-popup-item-{i}"))).label(label).checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| this.pivot_popup_tick(Some(i), *on, cx)))]));
+                list = list.child(crate::shell::chrome::checkbox_row("", [checkbox_button(SharedString::from(format!("pivot-popup-item-{i}")), label, on, false, cx.listener(move |this, _, _, cx| this.pivot_popup_tick(Some(i), !on, cx)))]));
             }
             body = body
                 .child(menu)

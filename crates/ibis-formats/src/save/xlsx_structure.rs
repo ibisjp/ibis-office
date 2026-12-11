@@ -140,7 +140,7 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
                 for a in ["t", "si", "ref"] {
                     doc.remove_attr(f, a);
                 }
-                doc.set_text(f, &super::file_formula(&super::external_book_names(before), &text)?);
+                doc.set_text(f, &super::file_formula(&super::external_book_names(before), &text, &super::defined_names(before))?);
             }
             let text = doc.text(f);
             if !text.is_empty() {

@@ -228,6 +228,7 @@ pptx.normal-view	標準檢視
 pptx.grid-view	格線檢視
 pptx.reading-view	閱讀檢視
 pptx.reading.slide-count	第 {current} 張，共 {total} 張投影片
+pptx.thumbnails-pane	縮圖
 pptx.notes	顯示講者備忘稿
 pptx.new-slide	新增投影片
 pptx.duplicate-slide	複製投影片
@@ -862,7 +863,7 @@ fill.path.rect	中心藍到白，矩形
 fill.path.shape	中心藍到白，圖案
 pptx.chrome.clear-all-formatting	清除所有格式設定 (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} 秒
-pptx.chrome.count-shapes-selected	已選取 {count} 個圖案
+pptx.chrome.count-shapes-selected#other	已選取 {count} 個圖案
 pptx.chrome.pattern-preset	圖樣 ({preset})
 pptx.chrome.slide-index	投影片 {index}
 pptx.grid-view.slide-n	投影片 {n}
@@ -1012,14 +1013,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	圖案會縮放以符合新的大小
 pptx.theme-colors	佈景主題色彩與字型…
 pptx.theme.palette	佈景主題色彩配置
 pptx.theme.palette-selected	將佈景主題色彩套用至所選投影片
-pptx.theme.palette.office	Office（標準）
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	藍色 II
 pptx.theme.save-theme	儲存目前的佈景主題...
 pptx.theme.effects	佈景主題效果
 pptx.theme.effects.office	Office（標準）
@@ -1144,7 +1137,7 @@ pptx.replace-fonts	取代字型…
 pptx.replace-fonts.with	取代為
 pptx.replace-fonts.replace	取代為
 pptx.replace-fonts.fonts-used-presentation	簡報中使用的字型
-pptx.replace-fonts.replaced-fonts-n-location-s	已取代 {n} 處的字型
+pptx.replace-fonts.replaced-fonts-n-location-s#other	已取代 {n} 處的字型
 pptx.replace-fonts.font-replace-was-not-found	找不到要取代的字型
 pptx.table-style-options	表格樣式選項
 pptx.table-style	表格樣式
@@ -1246,7 +1239,7 @@ pptx.misc.clear-all-ink-slide	清除投影片上的所有筆跡
 pptx.slideshow.see-all-slides	查看所有投影片
 pptx.misc.see-all-slides	查看所有投影片
 pptx.grid-view.slide-sorter	投影片瀏覽
-pptx.grid-view.n-slides	{n} 張投影片
+pptx.grid-view.n-slides#other	{n} 張投影片
 pptx.gridlines	格線
 pptx.guides	參考線
 pptx.snap-to-grid	貼齊格線
@@ -1594,7 +1587,7 @@ pptx.print-panel.current-slide	目前的投影片
 pptx.print-panel.custom-range	自訂範圍
 pptx.print-panel.slides-placeholder	例如 1,3,5-8
 pptx.print-panel.full-page-slides	整頁投影片
-pptx.print-panel.handouts-n-slides-per-page	講義（每頁 {n} 張投影片）
+pptx.print-panel.handouts-n-slides-per-page#other	講義（每頁 {n} 張投影片）
 pptx.print-panel.color	彩色
 pptx.print-panel.grayscale	灰階
 pptx.print-panel.pure-black-white	純黑白
@@ -1620,7 +1613,7 @@ pptx.compress.web-150-ppi	網頁 (150 ppi)
 pptx.compress.e-mail-96-ppi	電子郵件 (96 ppi)
 pptx.compress.compress-pictures	壓縮圖片
 pptx.compress.no-pictures-can-made-smaller	沒有可以縮小的圖片
-pptx.compress.compressed-n-picture-s-before	已壓縮 {n} 張圖片（{before} KB 至 {after} KB）
+pptx.compress.compressed-n-picture-s-before#other	已壓縮 {n} 張圖片（{before} KB 至 {after} KB）
 transition.morph	轉變
 transition.dir.by-object	物件
 transition.dir.by-word	字詞
@@ -1751,15 +1744,15 @@ _pptx.company-value	公司：{value}
 _pptx.last-modified-by-value	最後修改者：{value}
 _pptx.custom-properties-count	自訂屬性 ({count})
 _pptx.found-details	找到：{details}
-_pptx.count-comments-found	找到 {count} 則註解
-_pptx.speaker-notes-found-on-count-slides	在 {count} 張投影片上找到講者備忘稿
-_pptx.count-hidden-slides-found	找到 {count} 張隱藏的投影片
+_pptx.count-comments-found#other	找到 {count} 則註解
+_pptx.speaker-notes-found-on-count-slides#other	在 {count} 張投影片上找到講者備忘稿
+_pptx.count-hidden-slides-found#other	找到 {count} 張隱藏的投影片
 _pptx.count-off-slide-objects-found	找到 {count} 個投影片外的物件
 _pptx.series-number	數列 {number}
 _pptx.hex-width-pt-dash	#{hex}，{width} pt{dash}
-_pptx.count-slides	（{count} 張投影片）
+_pptx.count-slides#other	（{count} 張投影片）
 _pptx.shape-n	圖案 {n}
-_pptx.n-times	🔁{n} 次
+_pptx.n-times#other	🔁{n} 次
 _pptx.start-s-end-s	{start} 秒–{end} 秒
 _pptx.value-s	{value} 秒
 _pptx.on-click-name	⚡️ 按一下時：{name}
@@ -1774,7 +1767,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	投影片 {slide_num}：�
 _pptx.the-contrast-between-the-text-color-text-and-the	文字色彩 (#{text}) 與背景色彩 (#{background}) 之間的對比偏低（{ratio}:1；建議 {recommended}:1 或更高），文字可能難以閱讀。請調整文字或背景色彩。
 _pptx.slide-slide-num-check-the-reading-order	投影片 {slide_num}：請檢查閱讀順序
 _pptx.slide-slide-num-duplicate-slide-title-title	投影片 {slide_num}：投影片標題重複（{title}）
-_pptx.checked-again-count-issues	已重新檢查：{count} 個問題
+_pptx.checked-again-count-issues#other	已重新檢查：{count} 個問題
 _pptx.slide-slide-num-shape-name	投影片 {slide_num} - {shape_name}
 _pptx.group-n	群組 {n}
 _pptx.name-text	{name}：{text}
@@ -1849,10 +1842,10 @@ _pptx.poster-image	海報影像
 _pptx.kind-background	{kind}背景
 _pptx.slide-n-of-total	第 {n} 張，共 {total} 張投影片
 _pptx.left-indent-pt	左縮排
-_pptx.outer-shadow-count-shapes	外部陰影（{count} 個圖案）
+_pptx.outer-shadow-count-shapes#other	外部陰影（{count} 個圖案）
 _pptx.100	100%
 _pptx.items	項
-_pptx.kind-count-shapes	{kind}（{count} 個圖案）
+_pptx.kind-count-shapes#other	{kind}（{count} 個圖案）
 _pptx.return-to-normal-view	返回標準檢視
 _pptx.first-line-indent-pt	首行縮排
 _pptx.custom-show	自訂放映
@@ -1861,7 +1854,7 @@ _pptx.n-of-total	{n} / {total}
 _pptx.speaker-notes	講者備忘稿
 _pptx.paragraph-line-spacing-spacing-indentation	段落（行距、間距、縮排）
 _pptx.this-file-is-not-a-picture	此檔案不是圖片。
-_pptx.glow-count-shapes	光暈（{count} 個圖案）
+_pptx.glow-count-shapes#other	光暈（{count} 個圖案）
 _pptx.can-t-save	無法儲存。
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	請以點為單位，輸入行距、段落間距或縮排的有效值。
 _pptx.replace-fonts	取代字型
@@ -2035,7 +2028,7 @@ pptx.audio.insert-to-slide	插入投影片
 pptx.audio.recorded-inserted	已插入音訊「{name}」
 pptx.audio-record	錄製音訊…
 pptx.media.section-title	壓縮媒體與相容性
-pptx.media.media-count	{count} 個媒體檔案
+pptx.media.media-count#other	{count} 個媒體檔案
 pptx.media.compress	壓縮媒體
 pptx.media.compress-1080p	全高清 (1080p)
 pptx.media.compress-720p	高清 (720p)
@@ -2139,7 +2132,7 @@ pptx.compare.kind.line	線條
 pptx.compare.kind.shape	圖案
 pptx.compare.kind.table	表格
 pptx.compare.kind.object	物件
-pptx.compare.title-count	{title}（{n} 項變更）
+pptx.compare.title-count#other	{title}（{n} 項變更）
 pptx.compare.slide-added	➕ [已新增投影片] 投影片 {n}：{title}
 pptx.compare.slide-deleted	➖ [已刪除投影片] 投影片 {n}：{title}
 pptx.compare.slide-modified	📝 投影片 {n}：{title}
@@ -2714,3 +2707,7 @@ pptx.grid-guides-panel.show-guides	在螢幕上顯示繪圖參考線
 pptx.grid-guides-panel.smart-guides	圖案對齊時顯示智慧型參考線
 pptx.grid-guides-panel.spacing-error	請以 0.03 公分至 14.2 公分的數字輸入格線間距
 pptx.links.enter-address	請輸入連結的位址，或選擇此文件中的位置。
+pptx.marp-theme	Marp 佈景主題…
+pptx.marp-theme.title	Marp 佈景主題
+pptx.marp-theme.theme	佈景主題
+pptx.marp-theme.custom	(自訂色彩)

@@ -238,11 +238,7 @@ impl BaseEditor {
         };
 
         let field_input = |id: &'static str, label: &'static str, entity: &Entity<InputState>| {
-            v_flex()
-                .gap_1()
-                .py(px(3.))
-                .child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(theme.muted_foreground).child(text(label)))
-                .child(mark(id, crate::shell::chrome::text_field(entity).full_width().into_any_element()))
+            div().py(px(3.)).child(crate::shell::chrome::control_row(text(label), mark(id, crate::shell::chrome::text_field(entity).full_width().into_any_element())))
         };
 
         let mut body = v_flex()
@@ -324,7 +320,9 @@ impl BaseEditor {
             .gap_1()
             .items_center()
             .pt(px(2.))
+            // ui-row-ok: the name and the value of a new custom property, side by side as the columns of the list above them
             .child(div().flex_1().child(mark("new_custom_name", crate::shell::chrome::text_field(&p.new_custom_name).full_width().into_any_element())))
+            // ui-row-ok: (the value column of the same new property)
             .child(div().flex_1().child(mark("new_custom_val", crate::shell::chrome::text_field(&p.new_custom_val).full_width().into_any_element())))
             .child(
                 mark(

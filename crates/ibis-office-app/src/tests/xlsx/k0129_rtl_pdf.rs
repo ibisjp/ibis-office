@@ -35,7 +35,7 @@ fn words(right_to_left: bool) -> Vec<(String, f32, f32)> {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     let pdf = out_dir.join("sheet.pdf");
@@ -82,7 +82,7 @@ fn fixture_words(name: &str) -> Vec<(String, f32, f32, f32)> {
     let options = Options {
         format: Format::Pdf, out_dir: out_dir.clone(), name: "sheet".into(), width: 1920, slides: Vec::new(), layout: false, file_name: Some(format!("{name}.xlsx")), print_backgrounds: false,
         print_hidden_text: false, print_markup: true, color: Default::default(), handout: None, frame: false, handout_landscape: false, dpi: 0, paper: None, fit_paper: true, notes_pages: false,
-        outline_pages: false, notes_source: None, handout_marks: Default::default(),
+        outline_pages: false, notes_source: None, pdfa: None, handout_marks: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     let out = crate::test_support::pdftotext().args(["-f", "1", "-l", "1", "-bbox"]).arg(out_dir.join("sheet.pdf")).arg("-").output().expect("pdftotext (poppler) is needed");
@@ -146,7 +146,7 @@ fn k0129_rtl_sheet_borders_and_fills_are_where_excel_puts_them() {
         let options = Options {
             format: Format::Pdf, out_dir: out_dir.clone(), name: "sheet".into(), width: 1920, slides: Vec::new(), layout: false, file_name: Some(format!("{name}.xlsx")), print_backgrounds: false,
             print_hidden_text: false, print_markup: true, color: Default::default(), handout: None, frame: false, handout_landscape: false, dpi: 0, paper: None, fit_paper: true, notes_pages: false,
-            outline_pages: false, notes_source: None, handout_marks: Default::default(),
+            outline_pages: false, notes_source: None, pdfa: None, handout_marks: Default::default(),
         };
         export(presentation, &options).expect("the PDF");
         assert!(std::process::Command::new("pdftoppm").args(["-r", "144", "-png", "-f", "1", "-l", "1"]).arg(out_dir.join("sheet.pdf")).arg(out_dir.join("page")).status().unwrap().success());

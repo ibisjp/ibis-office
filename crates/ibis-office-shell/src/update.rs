@@ -979,7 +979,7 @@ async fn offer(cx: &mut AsyncApp, version: String, zip: PathBuf, asked_by_user: 
         let mut detail = i18n::format("fix.update.found.detail", &[("version", &version), ("current", &CURRENT)]).to_string();
         // Windows: files of the user's in the install folder stay, but they are better elsewhere (GitHub issue #136).
         if let Some(count) = user_files_in_install_folder().filter(|n| *n > 0) {
-            detail = format!("{detail}\n\n{}", i18n::format("fix.update.user-files", &[("count", &count.to_string())]));
+            detail = format!("{detail}\n\n{}", i18n::plural("fix.update.user-files", Some(count as u64), &[("count", &count.to_string())]));
         }
         prompt(cx, PromptLevel::Info, i18n::text("fix.update.found").to_string(), detail, buttons).await
     };

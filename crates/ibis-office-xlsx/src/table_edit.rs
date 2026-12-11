@@ -8,8 +8,8 @@
 //! fills the column (計算列). The table's style is laid on the cells as
 //! Excel draws it (`ibis_formats::styled_with_table`).
 
-use crate::shell::chrome::Checkbox;
-use gpui_kit::component::input::{InputEvent, InputState};
+use crate::shell::chrome::checkbox_button;
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -110,11 +110,7 @@ impl BaseEditor {
             i.set_value(text, window, cx);
             i.focus(window, cx);
         });
-        let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| {
-            if let InputEvent::PressEnter { .. } = event {
-                this.confirm_table_dialog(window, cx);
-            }
-        });
+        let subscription = crate::shell::dialog::on_field_enter(&input, window, cx, |this, _, window, cx| this.confirm_table_dialog(window, cx));
         self.show_table_dialog(TableDialog { range: input, header, target_table: None, error: None, _subscription: subscription }, window, cx);
     }
 
@@ -130,11 +126,7 @@ impl BaseEditor {
             i.set_value(text, window, cx);
             i.focus(window, cx);
         });
-        let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| {
-            if let InputEvent::PressEnter { .. } = event {
-                this.confirm_table_dialog(window, cx);
-            }
-        });
+        let subscription = crate::shell::dialog::on_field_enter(&input, window, cx, |this, _, window, cx| this.confirm_table_dialog(window, cx));
         let header = t.header_rows > 0;
         self.show_table_dialog(TableDialog { range: input, header, target_table: Some(index), error: None, _subscription: subscription }, window, cx);
     }
@@ -551,7 +543,10 @@ impl BaseEditor {
         let body = crate::shell::chrome::panel_form()
             .child(div().child(desc))
             .child(super::range_field::local_range_field(&d.range, "table-dialog-range", false, cx))
-            .when(!is_resize, |b| b.child(crate::shell::chrome::checkbox_row("", [Checkbox::new("table-header").label(crate::shell::i18n::text("_xlsx.my-table-has-headers")).checked(d.header).on_click(cx.listener(|this, on: &bool, _, cx| this.set_table_dialog_header(*on, cx)))])))
+            .when(!is_resize, |b| {
+                let on = d.header;
+                b.child(crate::shell::chrome::checkbox_row("", [checkbox_button("table-header", crate::shell::i18n::text("_xlsx.my-table-has-headers"), on, false, cx.listener(move |this, _, _, cx| this.set_table_dialog_header(!on, cx)))]))
+            })
             .when_some(d.error.clone(), |b, e| b.child(div().text_xs().text_color(theme.danger).child(e)));
         let actions = crate::shell::chrome::action_bar()
             .action(crate::shell::chrome::ActionDefinition::new("table-ok", "OK", crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, window, cx| this.confirm_table_dialog(window, cx))))

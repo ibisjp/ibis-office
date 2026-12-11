@@ -46,7 +46,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         document_id(),
                         sheet_arg(),
                         ("range", string("A1 range.")),
-                        ("edges", json!({ "type": "array", "minItems": 1, "items": { "enum": ["top", "bottom", "left", "right", "outline", "inside_horizontal", "inside_vertical", "all", "diagonal_up", "diagonal_down"] } })),
+                        ("edges", json!({ "type": "array", "minItems": 1, "items": { "enum": EDGES } })),
                         ("style", string("The line style (default thin); none removes the line.")),
                         ("color", json!({ "description": "\"#RRGGBB\" (default black). A theme colour is written as the colour it has now.", "type": ["string", "object"] })),
                     ],
@@ -169,7 +169,8 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
     ]
 }
 
-const EDGES: [&str; 10] = ["top", "bottom", "left", "right", "outline", "inside_horizontal", "inside_vertical", "all", "diagonal_up", "diagonal_down"];
+/// The edges' names, those of a document's and a slide's table too (K0157).
+const EDGES: [&str; 10] = ibis_doc_model::range_edges::RangeEdges::NAMES;
 
 fn rows_of(r: &CellRange, first: u32, last: u32) -> CellRange {
     CellRange { first_row: first, last_row: last, ..*r }
@@ -549,6 +550,14 @@ fn set_page_setup(service: &mut Service, args: &Value) -> Result<Value, ToolErro
     };
     if !changed && area.is_none() && titles.is_none() {
         return Err(ToolError::invalid("no setting is given"));
+    }
+    // The same check as the page setup dialog's (#406 V7), when the margins or the paper they are on are set (a sheet opened with
+    // margins Excel would refuse keeps them for the other settings).
+    let page_set = ["paper", "orientation", "margins"].iter().any(|k| args.get(*k).is_some());
+    match print.margins_problem().filter(|_| page_set) {
+        Some(ibis_doc_model::MarginProblem::Negative) => return Err(ToolError::invalid("a margin is less than 0")),
+        Some(ibis_doc_model::MarginProblem::LargerThanPaper) => return Err(ToolError::invalid("the margins are larger than the paper: left and right (top and bottom) together must be less than the paper's width (height)")),
+        None => {}
     }
     let index = workbook_index(open, &name)?;
     let mut commands = vec![SheetCommand::SetPrint { sheet: slide, print, area }];

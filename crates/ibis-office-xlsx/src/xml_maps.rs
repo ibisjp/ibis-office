@@ -105,7 +105,7 @@ impl BaseEditor {
     }
 
     /// Apply the edited XML Map properties.
-    pub(crate) fn apply_xml_map_properties(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_xml_map_properties(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.wb().panels.xml_map_properties.as_ref() else { return };
         let new_name = p.name.read(cx).value().trim().to_string();
         if new_name.is_empty() {
@@ -129,7 +129,7 @@ impl BaseEditor {
             }
         }
         self.wb_mut().panels.xml_map_properties = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Render the XML Source sidebar panel.
@@ -214,8 +214,7 @@ impl BaseEditor {
 
         let mut body = v_flex().gap_2().p(px(8.)).p_0();
 
-        body = body.child(div().text_sm().font_weight(FontWeight::BOLD).child(text("xlsx.xml-map-properties.name")));
-        body = body.child(mark("xml-map-name-input", crate::shell::chrome::text_field(&p.name).full_width().into_any_element()));
+        body = body.child(crate::shell::chrome::control_row(text("xlsx.xml-map-properties.name"), mark("xml-map-name-input", crate::shell::chrome::text_field(&p.name).full_width().into_any_element())));
 
         body = body.child(div().text_sm().text_color(rgb(0x666666)).child(format!("{}: {}", text("xlsx.xml-map-properties.root-element"), root)));
         body = body.child(div().text_sm().text_color(rgb(0x666666)).child(format!("{}: {}", text("xlsx.xml-map-properties.schema"), schema)));
@@ -240,7 +239,7 @@ impl BaseEditor {
         let panel_actions = crate::shell::chrome::action_bar().action(
             mark_action("xml-map-ok-btn", crate::shell::chrome::ActionDefinition::new("xml-map-ok-btn", "", crate::shell::chrome::ActionButtonKind::Primary)
                 .label(text("OK"))
-                .on_click(cx.listener(|this, _, _, cx| this.apply_xml_map_properties(cx))))
+                .on_click(cx.listener(|this, _, window, cx| this.apply_xml_map_properties(window, cx))))
         )
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("xlsx.xml-map-properties.title"), body.into_any_element(), panel_actions))

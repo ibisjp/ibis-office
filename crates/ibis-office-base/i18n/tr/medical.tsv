@@ -20,6 +20,7 @@ medical.dicom.params-heading	Görüntüleme ve görüntü parametreleri (kişise
 medical.dicom.params-head	| Öğe | Değer |
 medical.dicom.warning.compressed	`{ts_uid}` aktarım sözdizimi sıkıştırılmış olduğundan görüntü Wasm veya hafif modda çözülmedi; yalnızca meta veriler çıkarıldı (sıkıştırılmamış bir görüntü kullanın veya masaüstü sürümünde dönüştürün).
 medical.dicom.warning.size	Görüntü boyutu desteklenen aralık dışında olduğundan önizleme atlandı.
+medical.dicom.warning.pixels-short	Görüntü verisi bildirilen boyuttan kısa olduğundan önizleme atlandı.
 medical.dicom.warning.pixel-format	Piksel biçimi (samples={samples}, bits={bits}) desteklenmiyor; yalnızca meta veriler çıkarıldı.
 medical.dicom.warning.j2k-unreadable	JPEG 2000 piksel verileri okunamadı; yalnızca meta veriler çıkarıldı.
 medical.dicom.warning.jls-unreadable	JPEG-LS piksel verileri okunamadı; yalnızca meta veriler çıkarıldı.
@@ -28,15 +29,19 @@ medical.dicom.warning.j2k-decode	JPEG 2000 çözümleme başarısız oldu; yaln�
 medical.dicom.warning.jls-decode	JPEG-LS çözümleme başarısız oldu; yalnızca meta veriler çıkarıldı: {error}
 medical.dicom.warning.jxl-header	JPEG-XL başlığı okunamadı; yalnızca meta veriler çıkarıldı: {error}
 medical.dicom.warning.jxl-frame	Bir JPEG-XL karesi oluşturulamadı; yalnızca meta veriler çıkarıldı: {error}
-medical.dicom.warning.j2k-channels	{count} kanallı bir JPEG 2000 görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
-medical.dicom.warning.jls-channels	{count} bileşenli bir JPEG-LS görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
-medical.dicom.warning.jxl-channels	{count} kanallı bir JPEG-XL görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.j2k-channels#one	{count} kanallı bir JPEG 2000 görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.j2k-channels#other	{count} kanallı bir JPEG 2000 görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jls-channels#one	{count} bileşenli bir JPEG-LS görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jls-channels#other	{count} bileşenli bir JPEG-LS görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jxl-channels#one	{count} kanallı bir JPEG-XL görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jxl-channels#other	{count} kanallı bir JPEG-XL görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
 medical.fhir.default-title	HL7 FHIR belgesi
 medical.fhir.default-title-xml	HL7 FHIR XML belgesi
 medical.cda.default-title	Belirli sağlık taraması belgesi (HL7 CDA)
 medical.fhir.default-title-docx	Sevk mektubu
 medical.fhir.notice	Bu görünüm HL7 FHIR verilerinin sadık, yapılandırılmış bir dökümüdür; tanı veya tedaviye ilişkin kararları desteklemez.
-medical.fhir.authenticity	**Özgünlük (Provenance/İmza)**: {provenance} Provenance, {signatures} imza öğesi (imzalayanlar: {signers})
+medical.fhir.authenticity#one	**Özgünlük (Provenance/İmza)**: {provenance} Provenance, {signatures} imza öğesi (imzalayanlar: {signers})
+medical.fhir.authenticity#other	**Özgünlük (Provenance/İmza)**: {provenance} Provenance, {signatures} imza öğesi (imzalayanlar: {signers})
 medical.fhir.patient-heading	Hasta bilgileri
 medical.fhir.patient-head	| Öğe | İçerik |
 medical.fhir.patient-id	Hasta kimliği
@@ -127,7 +132,8 @@ medical.pii.location.document	Belge
 medical.pii.location.paragraph	Paragraf {no}
 medical.pii.detail.hidden-slide	Gizli bir slayt içeriyor
 medical.pii.detail.notes	Konuşmacı notları metin içeriyor
-medical.pii.detail.comments	{count} açıklama içeriyor
+medical.pii.detail.comments#one	{count} açıklama içeriyor
+medical.pii.detail.comments#other	{count} açıklama içeriyor
 medical.pii.detail.hidden-sheet	Gizli bir çalışma sayfası içeriyor
 medical.pii.detail.personal-number	Individual Number (My Number) biçiminde 12 haneli dizi bulundu
 medical.pii.detail.patient-id	Hasta kimliği veya sigortalı kişi numarası içeren metin bulundu

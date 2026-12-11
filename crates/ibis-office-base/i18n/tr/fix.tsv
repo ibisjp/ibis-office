@@ -44,16 +44,20 @@ fix.help-panels.start	Başlangıç
 fix.dedupe-edit.select-all	Tümünü Seç
 fix.validation.clear-all	Tümünü Temizle
 fix.pivot.settings	Ayarlar
-dedupe.done	{gone} yinelenen değer bulundu ve kaldırıldı; {left} benzersiz değer kaldı.
+dedupe.done#one	{gone} yinelenen değer bulundu ve kaldırıldı; {left}
+dedupe.done#other	{gone} yinelenen değer bulundu ve kaldırıldı; {left}
 dedupe.column-heading	Sütun {column} ({heading})
 dedupe.column	Sütun {column}
-text-columns.done	{rows} satır bölündü.
+text-columns.done#one	{rows} satır bölündü.
+text-columns.done#other	{rows} satır bölündü.
 text-columns.source	Bölünecek hücreler: {cells}
 text-columns.quote	Metin niteleyici: {quote}
 text-columns.format	Sütun veri biçimi: {format}
-goto-special.done	{count} hücre seçildi.
+goto-special.done#one	{count} hücre seçildi.
+goto-special.done#other	{count} hücre seçildi.
 edit.refused	Bu işlem yapılamıyor ({error}).
-flash-fill.done	Akıllı Doldurma: {count} hücre dolduruldu.
+flash-fill.done#one	Akıllı Doldurma: {count} hücre dolduruldu.
+flash-fill.done#other	Akıllı Doldurma: {count} hücre dolduruldu.
 fix.misc.flash-fill-couldn-t-recognize	Akıllı Doldurma bir desen tanıyamadı. Sütuna bir örnek yazıp yeniden deneyin.
 fix.validation.any-value	Herhangi bir değer
 fix.validation.whole-number	Tam sayı
@@ -548,7 +552,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
+fix.update.user-files#one	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
+fix.update.user-files#other	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
 fix.update.manual	Yeni bir sürüm {version} mevcut.
 fix.update.flatpak.detail	İndirme sayfasından sisteminiz için (x86_64 veya aarch64) .flatpak dosyasını alın ve bu komutla yeniden kurun: {command}
 fix.update.source.detail	Kaynağı güncelleyip yeniden derleyin. İndirme sayfası: {url}
@@ -575,7 +580,8 @@ docx.form-fill.export-csv	CSV olarak yaz
 docx.form-fill.export-json	JSON olarak yaz
 docx.form-fill.exported	Yazıldı
 docx.form-fill.load-csv	CSV oku
-docx.form-fill.csv-loaded	CSV'den {count} satır okundu; ilk satır formu doldurur.
+docx.form-fill.csv-loaded#one	CSV'den {count} satır okundu; ilk satır formu doldurur.
+docx.form-fill.csv-loaded#other	CSV'den {count} satır okundu; ilk satır formu doldurur.
 docx.form-fill.csv-empty	CSV'de satır yok.
 docx.form-fill.csv-native-only	CSV okuma henüz tarayıcıda kullanılamıyor.
 docx.form-fill.prev	Önceki satır
@@ -584,11 +590,14 @@ docx.form-fill.write-documents	Doldurulmuş belgeleri yaz
 docx.form-fill.write-needs-file	Önce formu kaydedin; dosyası belgelerin şablonudur.
 docx.form-fill.write-needs-csv	Önce bir CSV okuyun; her satır bir belge oluşturur.
 docx.form-fill.write-definition	Form tanımını seçin (JSON veya YAML)
-docx.form-fill.write-done	Klasöre {count} belge yazıldı (record-1.docx ...).
+docx.form-fill.write-done#one	Klasöre {count} belge yazıldı (record-1.docx ...).
+docx.form-fill.write-done#other	Klasöre {count} belge yazıldı (record-1.docx ...).
 docx.form-fill.load-definition	Form tanımı oku
 docx.form-fill.make-definition	Form tanımı oluştur (her alan metin olarak)
-docx.form-fill.definition-loaded	{count} alanın tanımı okundu (tür, maxChars, format).
-docx.form-fill.too-long	{chars} karakter; sınır {max}.
+docx.form-fill.definition-loaded#one	{count} alanın tanımı okundu (tür, maxChars, format).
+docx.form-fill.definition-loaded#other	{count} alanın tanımı okundu (tür, maxChars, format).
+docx.form-fill.too-long#one	{chars} karakter; sınır {max}.
+docx.form-fill.too-long#other	{chars} karakter; sınır {max}.
 docx.form-fill.not-number	Bir sayı girin (rakamlar ve ondalık nokta; virgül veya birim yok).
 docx.form-fill.export-refused	Yazılmadı: önce şu alanları düzeltin: {fields}
 fix.update.log-none	Henüz güncelleme günlüğü yok.

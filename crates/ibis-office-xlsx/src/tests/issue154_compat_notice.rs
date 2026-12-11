@@ -16,7 +16,7 @@ fn set_list(s: &mut super::Scenario, cell: &str, source: &str) {
             p.kind = "list";
             p.items.update(cx, |i, cx| i.set_value(source.clone(), window, cx));
         }
-        e.apply_validation_panel(cx);
+        e.apply_validation_panel(Some(window), cx);
     });
 }
 
@@ -57,7 +57,7 @@ pub(super) fn run() {
     assert!(s.with(|e, _| e.ask.is_none() && e.current_rule().is_none() && !e.presentation().ibis_extensions));
     assert!(s.with(|e, _| e.wb().validation.is_some()), "the panel stays for a change");
     // (b) はい sets the flag and the rule.
-    s.update(|e, _, cx| e.apply_validation_panel(cx));
+    s.update(|e, w, cx| e.apply_validation_panel(Some(w), cx));
     s.update(|e, _, cx| e.answer_ask(true, cx));
     assert!(s.with(|e, _| e.presentation().ibis_extensions));
     assert_eq!(formula_here(&mut s).as_deref(), Some("TRANSPOSE(D1:D3)"));
@@ -93,7 +93,7 @@ pub(super) fn formula_list_keeps_its_equals_issue_260() {
         e.wb().validation.as_ref().map(|p| p.items.read(cx).value().to_string())
     });
     assert_eq!(shown.as_deref(), Some("=OFFSET(D1,0,0,3,1)"));
-    s.update(|e, _, cx| e.apply_validation_panel(cx));
+    s.update(|e, w, cx| e.apply_validation_panel(Some(w), cx));
     assert_eq!(formula_here(&mut s).as_deref(), Some("OFFSET(D1,0,0,3,1)"));
     // The file has the formula without `=`, and reads back the same.
     s.save_as("issue260-formula-list.xlsx");

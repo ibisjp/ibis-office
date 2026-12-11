@@ -4,7 +4,7 @@
 //! データ > グループ化… (ピボットテーブルの日付・数値フィールドのグループ化)
 //! Panel to configure date and numeric grouping on a pivot table field.
 
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
@@ -213,7 +213,7 @@ impl BaseEditor {
     }
 
     /// データ > グループ解除: remove grouping from the current field.
-    pub(crate) fn pivot_ungroup(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn pivot_ungroup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let Some(index) = self.pivot_at_selection() else {
             self.status = Some(text("_xlsx.select-a-cell-in-a-pivottable").into());
@@ -264,11 +264,11 @@ impl BaseEditor {
             p.ungroup_field(field);
         }, cx);
         self.wb_mut().panels.pivot_group = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Apply grouping configured in PivotGroupPanel.
-    pub(crate) fn apply_pivot_group(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_pivot_group(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.pivot_group.as_ref()) else { return };
         let target = p.target;
         let field = p.field;
@@ -312,7 +312,7 @@ impl BaseEditor {
 
         self.change_pivot(target, move |t| t.group_field(field, grouping), cx);
         self.wb_mut().panels.pivot_group = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn pivot_group_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -378,90 +378,57 @@ impl BaseEditor {
                         }))
                 ).into_any_element()]);
 
+            let date_auto_start = p.date_auto_start;
+            let date_auto_end = p.date_auto_end;
             body = body
                 .child(div().text_sm().child(text("_xlsx.units")))
                 .child(date_by_buttons)
-                .child(div().text_sm().child(text("_xlsx.starting-at")))
-                .child(
-                    h_flex()
-                        .gap_2()
-                        .items_center()
-                        .child(crate::shell::chrome::text_field(&p.date_start).full_width())
-                        .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-group-date-auto-start")
-                                .label(text("_shell.auto"))
-                                .checked(p.date_auto_start)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
-                                    if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
-                                        p.date_auto_start = *on;
-                                    }
-                                    cx.notify();
-                                }))]))
-                )
-                .child(div().text_sm().child(text("_xlsx.ending-at")))
-                .child(
-                    h_flex()
-                        .gap_2()
-                        .items_center()
-                        .child(crate::shell::chrome::text_field(&p.date_end).full_width())
-                        .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-group-date-auto-end")
-                                .label(text("_shell.auto"))
-                                .checked(p.date_auto_end)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
-                                    if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
-                                        p.date_auto_end = *on;
-                                    }
-                                    cx.notify();
-                                }))]))
-                );
+                .child(crate::shell::chrome::control_action_row(text("_xlsx.starting-at"), crate::shell::chrome::text_field(&p.date_start).full_width(), [crate::shell::chrome::checkbox_row("", [checkbox_button("pivot-group-date-auto-start", text("_shell.auto"), date_auto_start, false,
+                    cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
+                            p.date_auto_start = !date_auto_start;
+                        }
+                        cx.notify();
+                    }))])]))
+                .child(crate::shell::chrome::control_action_row(text("_xlsx.ending-at"), crate::shell::chrome::text_field(&p.date_end).full_width(), [crate::shell::chrome::checkbox_row("", [checkbox_button("pivot-group-date-auto-end", text("_shell.auto"), date_auto_end, false,
+                    cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
+                            p.date_auto_end = !date_auto_end;
+                        }
+                        cx.notify();
+                    }))])]));
         } else {
+            let num_auto_start = p.num_auto_start;
+            let num_auto_end = p.num_auto_end;
             body = body
-                .child(div().text_sm().child(text("_xlsx.starting-at")))
-                .child(
-                    h_flex()
-                        .gap_2()
-                        .items_center()
-                        .child(crate::shell::chrome::text_field(&p.num_start).full_width())
-                        .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-group-num-auto-start")
-                                .label(text("_shell.auto"))
-                                .checked(p.num_auto_start)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
-                                    if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
-                                        p.num_auto_start = *on;
-                                    }
-                                    cx.notify();
-                                }))]))
-                )
-                .child(div().text_sm().child(text("_xlsx.ending-at")))
-                .child(
-                    h_flex()
-                        .gap_2()
-                        .items_center()
-                        .child(crate::shell::chrome::text_field(&p.num_end).full_width())
-                        .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-group-num-auto-end")
-                                .label(text("_shell.auto"))
-                                .checked(p.num_auto_end)
-                                .on_click(cx.listener(|this, on: &bool, _, cx| {
-                                    if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
-                                        p.num_auto_end = *on;
-                                    }
-                                    cx.notify();
-                                }))]))
-                )
-                .child(div().text_sm().child(text("_xlsx.units")))
-                .child(crate::shell::chrome::text_field(&p.num_interval).full_width().spinner("pivot-group-num-interval", crate::shell::chrome::SpinnerSpec::new(1.0, 6).min(1.0), cx, |_, _, _, _| {}));
+                .child(crate::shell::chrome::control_action_row(text("_xlsx.starting-at"), crate::shell::chrome::text_field(&p.num_start).full_width(), [crate::shell::chrome::checkbox_row("", [checkbox_button("pivot-group-num-auto-start", text("_shell.auto"), num_auto_start, false,
+                    cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
+                            p.num_auto_start = !num_auto_start;
+                        }
+                        cx.notify();
+                    }))])]))
+                .child(crate::shell::chrome::control_action_row(text("_xlsx.ending-at"), crate::shell::chrome::text_field(&p.num_end).full_width(), [crate::shell::chrome::checkbox_row("", [checkbox_button("pivot-group-num-auto-end", text("_shell.auto"), num_auto_end, false,
+                    cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
+                            p.num_auto_end = !num_auto_end;
+                        }
+                        cx.notify();
+                    }))])]))
+                .child(crate::shell::chrome::text_field_row(text("_xlsx.units"), crate::shell::chrome::text_field(&p.num_interval).full_width().spinner("pivot-group-num-interval", crate::shell::chrome::SpinnerSpec::new(1.0, 6).min(1.0), cx, |_, _, _, _| {})));
         }
 
         let panel_actions = crate::shell::chrome::action_bar()
                     .action(
                         crate::shell::chrome::ActionDefinition::new("pivot-group-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                             .label("OK")
-                            .on_click(cx.listener(|this, _, _, cx| this.apply_pivot_group(cx)))
+                            .on_click(cx.listener(|this, _, window, cx| this.apply_pivot_group(window, cx)))
                     )
                     .action(crate::shell::chrome::dialog_cancel_definition(cx))
                     .action(
                         crate::shell::chrome::ActionDefinition::new("pivot-group-ungroup", "", crate::shell::chrome::ActionButtonKind::Destructive)
                             .label(text("_shell.ungroup"))
-                            .on_click(cx.listener(|this, _, _, cx| this.pivot_ungroup(cx)))
+                            .on_click(cx.listener(|this, _, window, cx| this.pivot_ungroup(window, cx)))
                     )
                     ;
         Some(SidebarPanel::with_footer(text("_shell.group").to_string(), body.into_any_element(), panel_actions))

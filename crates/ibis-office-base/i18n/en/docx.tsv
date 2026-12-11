@@ -458,8 +458,10 @@ docx.context-menu.delete-column	Delete Column
 docx.paragraph-panel.align-indent	Align & Indent
 docx.cell-structure.merging-splitting-cells-can-t	Merging or splitting cells can't be saved in this document: {error}
 docx.find.i-n	{i} of {n}
-docx.find.n-results	{n} results
-docx.mod.n-characters	{n} characters
+docx.find.n-results#one	{n} result
+docx.find.n-results#other	{n} results
+docx.mod.n-characters#one	{n} character
+docx.mod.n-characters#other	{n} characters
 docx.style-panel.modify-style-name	Modify Style: {name}
 docx.help-panels.heading-n	Heading {n}
 docx.toolbar.toc-n	TOC {n}
@@ -474,6 +476,19 @@ docx.toolbar.phonetic-guide	Phonetic Guide…
 docx.ruby-panel.phonetic-guide	Phonetic Guide
 docx.ruby-panel.ruby-text	Ruby text
 docx.ruby-panel.remove-ruby	Delete ruby
+docx.ruby-panel.unify	Apply offset, size and font to the whole document
+docx.ruby-panel.offset	Offset
+docx.ruby-panel.font	Font
+docx.ruby-panel.size	Size
+docx.ruby-panel.alignment	Alignment
+docx.ruby-panel.align-center	Center
+docx.ruby-panel.align-distribute-1	Distributed 1
+docx.ruby-panel.align-distribute-2	Distributed 2
+docx.ruby-panel.align-left	Left
+docx.ruby-panel.align-right	Right
+docx.ruby-panel.align-right-vertical	Right vertical
+docx.ruby-panel.split	Split
+docx.ruby-panel.join	Join
 docx.ruby-panel.select-text-add-phonetic-guide	Select the text to add a phonetic guide to
 xlsx.table-to-range	Convert to Range
 xlsx.conditional-menu	Conditional Formatting
@@ -676,13 +691,6 @@ docx.picture.saturation.50	Saturation 50%
 docx.picture.saturation.100	Saturation 100% (Normal)
 docx.picture.saturation.200	Saturation 200%
 docx.picture.saturation.300	Saturation 300%
-docx.picture.transparency	Picture Transparency
-docx.picture.transparency.0	Transparency 0% (Opaque)
-docx.picture.transparency.15	Transparency 15%
-docx.picture.transparency.30	Transparency 30%
-docx.picture.transparency.50	Transparency 50%
-docx.picture.transparency.65	Transparency 65%
-docx.picture.transparency.80	Transparency 80%
 docx.picture.soft-edge	Soft Edges
 docx.picture.soft-edge.none	None
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1170,8 @@ docx.merge-panel.there-no-recipient-list	There is no recipient list
 docx.merge-panel.there-no-document	There is no document
 docx.merge-panel.mail-merge	Mail Merge
 docx.mail-merge	Mail Merge…
-merge.done	Saved the results for {n} recipients
+merge.done#one	Saved the results for {n} recipient
+merge.done#other	Saved the results for {n} recipients
 docx.picture-panel.picture-corrections	Picture Corrections
 docx.picture-panel.brightness-10-percent	Brightness −10%
 docx.picture-panel.brightness-plus-10-percent	Brightness +10%
@@ -1214,7 +1223,7 @@ _docx.moved-to-item-name-idx	Moved to {item_name} {idx}
 _docx.moved-to-bookmark-name	Moved to bookmark "{name}"
 _docx.picture-n	Picture {n}
 _docx.heading-level	Heading {level}
-_docx.table-rows-rows-columns-columns	Table ({rows} rows × {columns} columns)
+_docx.table-rows-rows-columns-columns	Table ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Merged Result {n}
 _docx.style-st	Style: {st}
@@ -1233,7 +1242,7 @@ _docx.form-item-2	Item 2
 _docx.form-item-3	Item 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Heading level skipped from {prev} to {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Unclear link text ("{text}"). Use descriptive text that says where the link goes.
-_docx.check-results-errors-errors-warnings-warnings-no	Check results: {errors} errors, {warnings} warnings, {notices} hints
+_docx.check-results-errors-errors-warnings-warnings-no	Check results: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Symbols
 _docx.no-index-entries-found	No index entries found.
 _docx.hyphen	Hyphen
@@ -1281,7 +1290,8 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Cannot accept or reject c
 _docx.enter-a-field-code	Enter a field code.
 _docx.caption-text	Caption text
 _docx.caption-text-2	Caption text
-_docx.count-results	{count} results
+_docx.count-results#one	{count} result
+_docx.count-results#other	{count} results
 _docx.in-line-with-text	In Line with Text
 _docx.tab-stop-position-pt	Tab Stop Position
 _docx.distribute-horizontally	Distribute Horizontally
@@ -1412,8 +1422,10 @@ docx.merge-panel.range-current	Current Recipient
 docx.merge-panel.range-from-to	From - To
 docx.merge-panel.print-from	From
 docx.merge-panel.print-to	To
-docx.merge.printed-count	Printed {n} merged documents
-docx.merge.exported-pdf-count	Exported {n} merged documents to PDF
+docx.merge.printed-count#one	Printed {n} merged document
+docx.merge.printed-count#other	Printed {n} merged documents
+docx.merge.exported-pdf-count#one	Exported {n} merged document to PDF
+docx.merge.exported-pdf-count#other	Exported {n} merged documents to PDF
 docx.merge.print-failed	Failed to print merged documents: {error}
 docx.merge.pdf-failed	Failed to export merged PDF: {error}
 docx.merge.printing	Processing merged documents…
@@ -1470,7 +1482,8 @@ docx.compress.print-220-ppi	Print (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	E-mail (96 ppi)
 docx.compress.no-smaller	No pictures can be made smaller
-docx.compress.compressed-n	Compressed {n} picture(s) ({before} KB → {after} KB)
+docx.compress.compressed-n#one	Compressed {n} picture ({before} KB → {after} KB)
+docx.compress.compressed-n#other	Compressed {n} pictures ({before} KB → {after} KB)
 docx.options.image-quality	Image Size and Quality…
 docx.options.image-quality.heading	Image Size and Quality
 docx.options.image.do-not-compress	Do not compress images in file
@@ -1538,8 +1551,9 @@ docx.merge-panel.check-errors	Check for Errors
 docx.merge-panel.error-check.no-recipients	No recipient list loaded.
 docx.merge-panel.error-check.no-fields	No merge fields found in document.
 docx.merge-panel.error-check.missing-fields	Fields not found in recipient list: {fields}
-docx.merge-panel.error-check.empty-records	Found {count} empty records.
-docx.merge-panel.error-check.passed	No mail merge errors found ({count} records, {field_count} fields).
+docx.merge-panel.error-check.empty-records#one	Found {count} empty record.
+docx.merge-panel.error-check.empty-records#other	Found {count} empty records.
+docx.merge-panel.error-check.passed	No mail merge errors found ({count}, {field_count}).
 docx.picture.artistic-effects	Artistic Effects
 docx.picture.artistic-effects.applied	Applied artistic effect.
 docx.picture.artistic-effects.none	None
@@ -1634,8 +1648,10 @@ docx.reference.insert-citation	Insert Citation
 docx.reference.bibliography	Bibliography
 docx.reference.bibliography.update	Update Bibliography
 docx.reference.citation.inserted	Inserted citation "{tag}".
-docx.reference.bibliography.inserted	Inserted bibliography ({count} entries).
-docx.reference.bibliography.updated	Updated bibliography ({count} entries).
+docx.reference.bibliography.inserted#one	Inserted bibliography ({count} entry).
+docx.reference.bibliography.inserted#other	Inserted bibliography ({count} entries).
+docx.reference.bibliography.updated#one	Updated bibliography ({count} entry).
+docx.reference.bibliography.updated#other	Updated bibliography ({count} entries).
 docx.reference.bibliography.heading	Bibliography
 docx.reference.bibliography.no-citations	No sources in the current document.
 docx.reference.citation.default-tag	Source
@@ -1796,9 +1812,12 @@ _docx.company-value	Company: {value}
 _docx.last-modified-by-value	Last Modified By: {value}
 _docx.custom-properties-count	Custom Properties ({count})
 _docx.found-details	Found: {details}
-_docx.count-comments-found	{count} comments found
-_docx.count-revisions-found	{count} tracked changes found
-_docx.count-headers-footers-found	{count} headers and footers found
+_docx.count-comments-found#one	{count} comment found
+_docx.count-comments-found#other	{count} comments found
+_docx.count-revisions-found#one	{count} tracked change found
+_docx.count-revisions-found#other	{count} tracked changes found
+_docx.count-headers-footers-found#one	{count} header or footer found
+_docx.count-headers-footers-found#other	{count} headers and footers found
 _docx.count-hidden-text-found	{count} hidden text runs found
 _docx.items	items
 _docx.para-item	Paragraph {para}
@@ -1831,13 +1850,15 @@ docx.print-panel.nup.8	8 pages per sheet
 docx.print-panel.nup.16	16 pages per sheet
 docx.print-panel.page-border	Draw page borders
 docx.print-panel.section.options	Print Options
-docx.print-panel.summary	{pages} of {total} pages ({copies} copies)
+docx.print-panel.summary#one	{pages} of {total} page ({copies})
+docx.print-panel.summary#other	{pages} of {total} pages ({copies})
 docx.print-panel.print	Print
 docx.print-panel.no-pages-selected	No pages selected for printing.
 docx.print-panel.invalid-range-token	Invalid page specification: '{token}'
 docx.print-panel.section-not-found	Specified section not found: '{section}'
 docx.print-panel.page-in-section-not-found	Page {page} not found in section {section}
-docx.print-panel.page-out-of-range	Specified page {page} is out of range ({total} pages total)
+docx.print-panel.page-out-of-range#one	Specified page {page} is out of range ({total} page total)
+docx.print-panel.page-out-of-range#other	Specified page {page} is out of range ({total} pages total)
 docx.reference.source-manager	Source Manager…
 docx.source-manager.title	Source Manager
 docx.source-manager.master-list	Master List
@@ -2016,19 +2037,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	Edit Theme Colors and Fonts…
 docx.design.themes.applied	Applied "{name}" theme
 docx.design.theme-colors	Colors
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	Grayscale
-docx.design.theme-colors.blue_warm	Blue Warm
-docx.design.theme-colors.blue	Blue
-docx.design.theme-colors.blue_green	Blue Green
-docx.design.theme-colors.green	Green
-docx.design.theme-colors.orange	Orange
-docx.design.theme-colors.red_orange	Red Orange
-docx.design.theme-colors.violet	Violet
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	Customize Colors…
 docx.design.theme-colors.applied	Applied "{name}" theme colors
 docx.design.theme-colors.custom-applied	Applied custom theme colors and fonts
@@ -2084,7 +2092,8 @@ docx.ink.erase-all	Erase All Ink
 docx.ink.status.drawn	Added ink stroke
 docx.ink.status.converted-shape	Converted ink to shape
 docx.ink.status.erased	Erased ink
-docx.ink.status.selected-count	Selected {count} ink stroke(s)
+docx.ink.status.selected-count#one	Selected {count} ink stroke
+docx.ink.status.selected-count#other	Selected {count} ink strokes
 docx.ink.status.gesture-delete	Gesture: Deleted text via strikethrough
 docx.ink.status.gesture-select	Gesture: Selected text via circle
 docx.ink.status.gesture-highlight	Gesture: Highlighted text
@@ -2173,7 +2182,8 @@ docx.source-manager.saved-current	"{tag}" was saved to the current document.
 docx.source-manager.citation-inserted	Citation "{tag}" was inserted.
 docx.list-style.default-name	Custom List
 docx.print-panel.range.no-selection	no selection
-docx.print-panel.pages-of-total	of {total} pages
+docx.print-panel.pages-of-total#one	of {total} page
+docx.print-panel.pages-of-total#other	of {total} pages
 docx.template.parse-error	Parse error: {error}
 docx.template.no-word-data	The template has no Word document data.
 docx.template.no-document	No document is open.
@@ -2211,7 +2221,8 @@ merge.flow.formats	Formats: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Recipient list + this document → personalized letters
 merge.flow.edit-recipients	Edit recipients…
 merge.flow.count	{n} selected / {total} total
-merge.flow.target-count	{n} recipients selected
+merge.flow.target-count#one	{n} recipient selected
+merge.flow.target-count#other	{n} recipients selected
 merge.flow.new-list	Create a recipient list…
 merge.flow.name	Name
 merge.flow.company	Company
@@ -2267,13 +2278,15 @@ merge.flow.filter-value	Value to match
 merge.review.fields-list	Merge fields to insert
 merge.review.row-number	Recipient {n}
 merge.review.no-issues	No merge field issues found.
-merge.review.issue-count	{n} items need review
+merge.review.issue-count#one	{n} item needs review
+merge.review.issue-count#other	{n} items need review
 merge.review.empty-field	{name}: {field} is empty
 merge.review.missing-field	Field “{field}” is missing from the recipient list
 merge.review.more-issues	More empty fields remain. Review the recipient list.
 merge.review.continue-empty	Output with empty fields
 merge.review.fix-missing	Select an item to inspect the document and correct the field or recipient list.
-merge.review.actual-output	This output: {n} recipients
+merge.review.actual-output#one	This output: {n} recipient
+merge.review.actual-output#other	This output: {n} recipients
 merge.review.more-recipients	and {n} more
 merge.review.invalid-range	Enter a valid start and end position within the selected recipient list.
 merge.review.output-range	Recipients to output (positions in the target list)
@@ -2371,7 +2384,12 @@ docx.view.marks.optional-hyphens	Optional hyphens
 docx.view.marks.anchors	Object anchors
 docx.page-setup.tab-other	Layout
 docx.page-setup.columns	Columns
-docx.page-setup.columns-unit	columns
+docx.page-setup.columns-n#one	{n} column
+docx.page-setup.columns-n#other	{n} columns
+docx.page-setup.chars-unit#one	character
+docx.page-setup.chars-unit#other	characters
+docx.page-setup.lines-unit#one	line
+docx.page-setup.lines-unit#other	lines
 docx.page-setup.grid-spec	Grid
 docx.page-setup.grid-default	No grid
 docx.page-setup.grid-lines	Specify line grid only
@@ -2408,10 +2426,28 @@ docx.style-panel.theme-body-latin	+Body
 docx.style-panel.theme-heading-latin	+Headings
 docx.style-panel.theme-body-east-asian	+Body Asian
 docx.style-panel.theme-heading-east-asian	+Headings Asian
-docx.odt-unkept.headers	headers and footers
-docx.odt-unkept.notes	footnotes and endnotes
-docx.odt-unkept.comments	comments
 docx.odt-unkept.shapes	shapes and text boxes
-docx.odt-unkept.layout	page setup, paragraph indents and spacing, numbering, table borders and widths
-docx.odt-unkept.controls	form and content controls (check boxes, drop-down lists, ...; what they show stays as text)
-docx.odt-unkept.table-styles	table styles (the formatting of heading rows and bands; the tables keep their look)
+docx.odt-unkept.row-lines	lines drawn inside table rows (from Ichitaro documents)
+docx.odt-unkept.format-changes	tracked changes of paragraph, table and page formatting
+docx.print.comment-balloon	Commented [{mark}]:
+docx.show-borders-and-shading	Borders and Shading…
+docx.borders-shading.title	Borders and Shading
+docx.borders-shading.setting	Setting
+docx.borders-shading.box	Box
+docx.borders-shading.all	All
+docx.borders-shading.grid	Grid
+docx.borders-shading.custom	Custom
+docx.borders-shading.edges	Borders
+docx.borders-shading.inside-horizontal	Inside Horizontal Border
+docx.borders-shading.inside-vertical	Inside Vertical Border
+docx.borders-shading.style	Style
+docx.borders-shading.width	Width
+docx.borders-shading.color	Color
+docx.borders-shading.shading	Fill
+docx.borders-shading.no-color	No Color
+docx.borders-shading.apply-to	Apply to
+docx.borders-shading.cell	Cell
+docx.borders-shading.table	Table
+docx.borders-shading.paragraph	Paragraph
+docx.ruby-panel.help-mouse	Select the base text in the preview and right-click to merge. While the red vertical line is shown, right-click to split.
+docx.ruby-panel.help-touch	Select the base text in the preview and long-press to merge. While the red vertical line is shown, long-press to split.

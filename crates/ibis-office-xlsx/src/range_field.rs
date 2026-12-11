@@ -26,8 +26,8 @@ pub(crate) enum RangeEdge {
 impl RangeEdge {
     pub(crate) fn cursor(self) -> CursorStyle {
         match self {
-            Self::Top | Self::Bottom => CursorStyle::ResizeUpDown,
-            Self::Left | Self::Right => CursorStyle::ResizeLeftRight,
+            Self::Top | Self::Bottom => crate::shell::cursor_place::CursorPlace::Size(crate::shell::cursor_place::Sizing::UpDown).cursor(),
+            Self::Left | Self::Right => crate::shell::cursor_place::CursorPlace::Size(crate::shell::cursor_place::Sizing::LeftRight).cursor(),
         }
     }
 }
@@ -59,6 +59,7 @@ pub(crate) fn range_field(
     cx: &Context<BaseEditor>,
 ) -> TextField {
     let target = input.clone();
+    // ui-row-ok: the range field part itself (its callers put it in their rows)
     chrome::text_field(input).full_width().trailing_icon(
         id,
         "table_chart",
@@ -71,6 +72,7 @@ pub(crate) fn range_field(
 /// Local addresses are accepted by sheet tools; a single-cell field confirms on mouse-up.
 pub(crate) fn local_range_field(input:&Entity<InputState>,id:&'static str,single_cell:bool,cx:&Context<BaseEditor>)->TextField {
  let target=input.clone();
+ // ui-row-ok: the range field part itself (its callers put it in their rows)
  chrome::text_field(input).full_width().trailing_icon(id,"table_chart",crate::shell::i18n::text("xlsx.range-field.pick"),cx,move |e,w,cx|e.start_sheet_range_pick_with_options(target.clone(),single_cell,false,false,w,cx))
 }
 
@@ -78,6 +80,7 @@ pub(crate) fn local_range_field(input:&Entity<InputState>,id:&'static str,single
 impl BaseEditor {
     pub(crate) fn generic_range_pick_panel(&self,cx:&Context<Self>)->Option<chrome::SidebarPanel> {
         let pick=self.sheet_state()?.range_pick.as_ref()?;
+        // ui-row-ok: the range being picked on the sheet, the only input of the pick bar (its hint is under it)
         let body=gpui_kit::component::v_flex().p_3().gap_2().p_0().child(chrome::text_field(&pick.input).full_width()).child(div().text_color(chrome::text_secondary()).child(crate::shell::i18n::text("xlsx.range-field.pick")));
         let footer=chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("range-pick-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").on_click(cx.listener(|e,_,w,cx|e.finish_sheet_range_pick(false,w,cx))))
             .action(cancel_action(crate::shell::chrome::ActionDefinition::new("range-pick-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(crate::shell::i18n::text("_shell.cancel")).on_click(cx.listener(|e,_,w,cx|e.finish_sheet_range_pick(true,w,cx))), self));

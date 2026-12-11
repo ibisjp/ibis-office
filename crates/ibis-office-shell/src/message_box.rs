@@ -33,7 +33,9 @@ struct Keys {
     /// A format's own message box (`render_message_box`: the slide show's questions) is the open one: the window's dialog stack, which
     /// clears the keys when no layer box shows, leaves it.
     format_owned: bool,
-    buttons: Vec<(ActionButtonKind, bool, Option<ClickHandler>)>,
+    buttons: Vec<(ActionButtonKind, bool, Option<ClickHandler>, bool)>,
+    /// Where the message of the open box is scrolled to (a long one scrolls through the common scroll bar, K0147 T12); a new box starts at the top.
+    scroll: ScrollHandle,
 }
 /// What a key did in the open message box.
 pub(crate) enum KeyResult {
@@ -48,7 +50,7 @@ pub(crate) enum KeyResult {
 }
 impl MessageBoxKeys {
     /// The first button the keyboard is on: the primary one; else the first that is not destructive.
-    fn initial(buttons: &[(ActionButtonKind, bool, Option<ClickHandler>)]) -> usize {
+    fn initial(buttons: &[(ActionButtonKind, bool, Option<ClickHandler>, bool)]) -> usize {
         let enabled = |i: &usize| buttons[*i].1;
         (0..buttons.len()).filter(enabled).find(|&i| matches!(buttons[i].0, ActionButtonKind::Primary))
             .or_else(|| (0..buttons.len()).filter(enabled).find(|&i| !matches!(buttons[i].0, ActionButtonKind::Destructive)))
@@ -65,7 +67,7 @@ impl MessageBoxKeys {
     fn register(&self, id: &'static str, actions: ActionBar) -> ActionBar {
         let buttons = actions.key_buttons();
         let mut k = self.0.borrow_mut();
-        if k.id != Some(id) { k.id = Some(id); k.focus = Self::initial(&buttons); }
+        if k.id != Some(id) { k.id = Some(id); k.focus = Self::initial(&buttons); k.scroll = ScrollHandle::new(); }
         if k.focus >= buttons.len() { k.focus = 0; }
         let focus = k.focus;
         k.buttons = buttons;
@@ -78,7 +80,7 @@ impl MessageBoxKeys {
         let n = k.buttons.len();
         if k.id.is_none() || n == 0 { return KeyResult::Ignored; }
         let press = |i: usize, k: &Keys| match &k.buttons[i] {
-            (_, true, Some(h)) => KeyResult::Press(h.clone()),
+            (_, true, Some(h), _) => KeyResult::Press(h.clone()),
             _ => KeyResult::Nothing,
         };
         match key {
@@ -91,7 +93,7 @@ impl MessageBoxKeys {
             }
             "enter" | "space" if !shift => { let f = k.focus; press(f, &k) }
             "escape" => {
-                let i = k.buttons.iter().rposition(|b| matches!(b.0, ActionButtonKind::Normal))
+                let i = k.buttons.iter().rposition(|b| matches!(b.0, ActionButtonKind::Normal) && b.3)
                     .or_else(|| k.buttons.iter().position(|b| matches!(b.0, ActionButtonKind::Primary)))
                     .unwrap_or(0);
                 press(i, &k)
@@ -126,6 +128,7 @@ pub(crate) fn message_box_at(id: &'static str, title: SharedString, message: Sha
 pub(crate) fn message_box_body(id: &'static str, title: SharedString, message: SharedString, body: Option<AnyElement>, actions: ActionBar, keys: &MessageBoxKeys, backdrop: bool, place: Option<MessageBoxPlace>, cx: &App) -> Stateful<Div> {
     let theme = cx.theme();
     let actions = keys.register(id, actions);
+    let scroll = keys.0.borrow().scroll.clone();
     let (origin, measured) = match place { Some(p) => (p.origin, Some(p.measured)), None => (None, None) };
     confirmation_surface(id, backdrop).child(
         v_flex()
@@ -146,7 +149,13 @@ pub(crate) fn message_box_body(id: &'static str, title: SharedString, message: S
                     .p_6()
                     .gap_3()
                     .child(div().text_base().font_weight(FontWeight::SEMIBOLD).text_color(theme.foreground).child(title))
-                    .child(div().id((id, 2usize)).max_h(px(MESSAGE_MAX_HEIGHT)).overflow_y_scroll().text_sm().text_color(theme.muted_foreground).child(message))
+                    // A long message scrolls through the common scroll bar (K0147 T12).
+                    .child(
+                        div()
+                            .relative()
+                            .child(div().id((id, 2usize)).max_h(px(MESSAGE_MAX_HEIGHT)).overflow_y_scroll().track_scroll(&scroll).text_sm().text_color(theme.muted_foreground).child(message))
+                            .child(crate::chrome::always_visible_scrollbar_overlay((id, 3usize), scroll, None)),
+                    )
                     .children(body),
             )
             .child(action_bar_host(actions.access_scope(crate::access_key::Scope::MessageBox))),

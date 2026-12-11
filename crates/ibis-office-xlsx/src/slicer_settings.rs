@@ -139,7 +139,7 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn apply_slicer_settings_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_slicer_settings_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.slicer_settings.as_ref()) else { return };
         let shape = p.shape;
         let Some((_, mut slicer)) = self.selected_slicer_of(shape) else { return };
@@ -191,13 +191,13 @@ impl BaseEditor {
             }
             return cx.notify();
         }
-        self.wb_mut().panels.slicer_settings = None;
         if matches!(slicer.source, SlicerSource::Pivot { .. }) && slicer.items.iter().any(|i| !i.selected) {
             let selected: Vec<bool> = slicer.items.iter().map(|i| i.selected).collect();
             self.select_slicer_items(&slicer, &selected, cx);
         }
         self.sync_shape_formulas(cx);
-        cx.notify();
+        self.wb_mut().panels.slicer_settings = None;
+        self.close_dialog(window, cx);
     }
 
     fn selected_slicer_of(&self, shape: ShapeId) -> Option<(ShapeId, Slicer)> {
@@ -231,8 +231,8 @@ impl BaseEditor {
         };
         let caption = |id: &str| div().text_sm().child(text(id));
         let mut body = v_flex().gap_2().px(px(16.)).py(px(8.)).p_0();
-        body = body.child(caption("xlsx.slicer-settings.name")).child(mark("name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element()));
-        body = body.child(caption("xlsx.slicer-settings.caption")).child(mark("caption", crate::shell::chrome::text_field(&p.caption).full_width().into_any_element()));
+        body = body.child(crate::shell::chrome::control_row(text("xlsx.slicer-settings.name"), mark("name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element())));
+        body = body.child(crate::shell::chrome::control_row(text("xlsx.slicer-settings.caption"), mark("caption", crate::shell::chrome::text_field(&p.caption).full_width().into_any_element())));
         body = body.child(mark(
             "show-caption",
             super::toggle::toggle_row(
@@ -267,8 +267,8 @@ impl BaseEditor {
         let choices=SLICER_STYLES.iter().map(|&(style,label)|{let owned=style.to_string();crate::shell::chrome::dropdown::ColorPaletteItem::single(label.into(),super::slicer_view::accent(style),Rc::new(move|e,_,cx|{if let Some(p)=e.wb_mut().panels.slicer_settings.as_mut(){p.style=owned.clone();}cx.notify();}))}).collect();
         let selected=SLICER_STYLES.iter().position(|(style,_)|*style==current_style).unwrap_or(0);
         body=body.child(crate::shell::chrome::ColorPaletteDropdown::new("slicer-style-dropdown",choices,selected,&cx.weak_entity()));
-        body = body.child(caption("xlsx.slicer-settings.columns")).child(mark("columns", crate::shell::chrome::text_field(&p.columns).full_width().spinner("slicer-columns", crate::shell::chrome::SpinnerSpec::new(1.0, 2).range(1.0, 20.0).integer_only(), cx, |_, _, _, _| {}).into_any_element()));
-        body = body.child(caption("xlsx.slicer-settings.height")).child(mark("height", crate::shell::chrome::text_field(&p.height).unit("pt",px(20.)).spinner("slicer-height", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(5.0, 200.0), cx, |_, _, _, _| {}).into_any_element()));
+        body = body.child(crate::shell::chrome::control_row(text("xlsx.slicer-settings.columns"), mark("columns", crate::shell::chrome::text_field(&p.columns).full_width().spinner("slicer-columns", crate::shell::chrome::SpinnerSpec::new(1.0, 2).range(1.0, 20.0).integer_only(), cx, |_, _, _, _| {}).into_any_element())));
+        body = body.child(crate::shell::chrome::control_row(text("xlsx.slicer-settings.height"), mark("height", crate::shell::chrome::text_field(&p.height).unit("pt",px(20.)).spinner("slicer-height", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(5.0, 200.0), cx, |_, _, _, _| {}).into_any_element())));
         if !p.pivots.is_empty() {
             body = body.child(caption("xlsx.slicer-settings.connections"));
             for (i, (name, on)) in p.pivots.iter().enumerate() {
@@ -294,7 +294,7 @@ impl BaseEditor {
         if !p.message.is_empty() {
             body = body.children(crate::shell::chrome::panel_message(&p.message));
         }
-        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("slicer-settings-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("OK")).on_click(cx.listener(|this, _, _, cx| this.apply_slicer_settings_panel(cx)))))
+        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("slicer-settings-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("OK")).on_click(cx.listener(|this, _, window, cx| this.apply_slicer_settings_panel(window, cx)))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("xlsx.slicer-settings.title"), body.into_any_element(), panel_terminal_actions))
     }

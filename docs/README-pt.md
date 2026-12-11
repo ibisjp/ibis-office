@@ -28,33 +28,33 @@ Nosso objetivo é simples: um documento criado no Microsoft Office deve ter a me
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Baixar para Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip"><code>ibisOffice-0.8.11-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64 bits)</small><br>
       <small>ARM64: veja o link abaixo</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Baixar para Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip"><code>ibisOffice-0.8.11-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
       <small>macOS 11 ou posterior (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Baixar para Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage"><code>ibisOffice-0.8.11-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: baixe e descompacte `ibisOffice-0.8.11-Windows.zip`, depois execute `ibisOffice.exe` na pasta `ibisOffice`. Em um PC com Windows on ARM (Snapdragon e outros), use da mesma forma o [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: baixe e descompacte `ibisOffice-0.8.11-macOS.zip`, depois mova `ibisOffice.app` para a pasta Aplicativos.
-- **Linux**: baixe `ibisOffice-0.8.11-Linux.AppImage`, permita que ele seja executado como programa (`chmod +x`) e dê um duplo clique. Roda nas principais distribuições Linux de desktop (glibc 2.31 ou posterior: Ubuntu, Debian, Fedora, Arch Linux etc.). Não é necessário instalar nada nem ter FUSE.
+- **Windows**: baixe e descompacte `ibisOffice-0.8.12-Windows.zip`, depois execute `ibisOffice.exe` na pasta `ibisOffice`. Em um PC com Windows on ARM (Snapdragon e outros), use da mesma forma o [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
+- **macOS**: baixe e descompacte `ibisOffice-0.8.12-macOS.zip`, depois mova `ibisOffice.app` para a pasta Aplicativos.
+- **Linux**: baixe `ibisOffice-0.8.12-Linux.AppImage`, permita que ele seja executado como programa (`chmod +x`) e dê um duplo clique. Roda nas principais distribuições Linux de desktop (glibc 2.31 ou posterior: Ubuntu, Debian, Fedora, Arch Linux etc.). Não é necessário instalar nada nem ter FUSE.
   No NixOS, veja [ibisOffice no NixOS](nixos.md) (somente em inglês).
 - **Experimente a versão web**: abra o [playground](https://ibisjp.github.io/ibis-office/) no seu navegador — sem instalação (um navegador com WebGPU). Abra os documentos de exemplo de Word, Excel e PowerPoint e experimente imediatamente.
 - **Histórico de alterações**: veja [CHANGELOG.md](../CHANGELOG.md) para as notas de versão e as atualizações recentes.
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 O pacote [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) contém o editor e o carregador que a sua página importa. `npx ibis-office-copy public/ibisoffice` copia o editor para a pasta que o seu servidor publica, e `npm update` obtém a próxima versão. Sem npm, use o arquivo abaixo.
 
-A versão para navegador é um conjunto de arquivos estáticos. Baixe o [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) (a versão para navegador da [v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11)), confira-o com o [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) e coloque-o no seu próprio servidor web. Sua página o carrega em um `iframe` e fornece ao ibisOffice algumas funções (listar, abrir e salvar arquivos); seu sistema mantém os arquivos, o login e as permissões, e o editor roda no navegador do visitante.
+A versão para navegador é um conjunto de arquivos estáticos. Baixe o [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) (a versão para navegador da [v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12)), confira-o com o [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) e coloque-o no seu próprio servidor web. Sua página o carrega em um `iframe` e fornece ao ibisOffice algumas funções (listar, abrir e salvar arquivos); seu sistema mantém os arquivos, o login e as permissões, e o editor roda no navegador do visitante.
 
 [Incorporar a versão web](web-embedding.md) (somente em inglês) tem o download e a verificação, a configuração mínima (onde colocar os arquivos, as configurações do servidor, a página mais simples que abre um documento) e todas as opções, funções e eventos.
 

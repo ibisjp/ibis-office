@@ -40,11 +40,19 @@ pub(crate) fn tools() -> Vec<Tool> {
         },
         Tool {
             name: "docx_list_revisions",
-            description: "The tracked changes of the body (insertions, deletions, format changes): where they are (paragraph and character offset), who made them, when, and the text. Also whether changes are being tracked.",
+            description: "The tracked changes of the body (insertions, deletions, format changes): where they are (paragraph and character offset), who made them, when, and the text; then the table rows inserted or deleted (insert_row, delete_row: the body's table and the row, from 0). A paragraph whose formatting changed is paragraph_format, with the style it had before (style_before); a table, table_format; a section's page setup, page_setup (the section, from 0). Also whether changes are being tracked.",
             access: Access::Read,
             returns_content: true,
             schema: &|| object(&[document_id(), ("offset", integer("The first change.")), ("limit", integer("The most changes."))], &["document_id"]),
             run: list_revisions,
+        },
+        Tool {
+            name: "docx_list_hyperlinks",
+            description: "The hyperlinks of the body paragraphs: where they are (paragraph and character offset, length), the text that is the link, and the url or the bookmark it goes to. Put one with docx_set_hyperlink.",
+            access: Access::Read,
+            returns_content: true,
+            schema: &|| object(&[document_id()], &["document_id"]),
+            run: list_hyperlinks,
         },
         Tool {
             name: "docx_list_shapes",
@@ -146,6 +154,43 @@ fn runs_with_offsets(p: &FlowParagraph) -> impl Iterator<Item = (usize, &ibis_do
     })
 }
 
+fn list_hyperlinks(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    let open = service.open_document(args.str_arg("document_id")?)?;
+    let flow = flow_of(open)?;
+    let mut links: Vec<Value> = Vec::new();
+    for (n, p) in body_paragraphs(flow).into_iter().enumerate() {
+        // Neighbouring runs of one link (a link whose words are formatted differently) are one link.
+        let mut current: Option<(usize, usize, Link, String)> = None;
+        let flush = |c: &mut Option<(usize, usize, Link, String)>, links: &mut Vec<Value>| {
+            if let Some((offset, length, link, text)) = c.take() {
+                let (key, target) = match link {
+                    Link::Url(u) => ("url", u),
+                    Link::Anchor(a) => ("bookmark", a),
+                };
+                links.push(json!({ "paragraph": n, "offset": offset, "length": length, "text": text, key: target }));
+            }
+        };
+        for (offset, r) in runs_with_offsets(p) {
+            match (&r.link, current.as_mut()) {
+                (Some(link), Some((start, length, open_link, text))) if link == open_link && *start + *length == offset => {
+                    *length += r.len();
+                    if let FlowRunKind::Text(t) = &r.kind {
+                        text.push_str(t);
+                    }
+                }
+                (Some(link), _) => {
+                    flush(&mut current, &mut links);
+                    let text = if let FlowRunKind::Text(t) = &r.kind { t.clone() } else { String::new() };
+                    current = Some((offset, r.len(), link.clone(), text));
+                }
+                (None, _) => flush(&mut current, &mut links),
+            }
+        }
+        flush(&mut current, &mut links);
+    }
+    Ok(json!({ "hyperlinks": links }))
+}
+
 fn list_comments(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let open = service.open_document(args.str_arg("document_id")?)?;
     let flow = flow_of(open)?;
@@ -189,6 +234,32 @@ fn list_revisions(service: &mut Service, args: &Value) -> Result<Value, ToolErro
                 _ => String::new(),
             };
             items.push(json!({ "paragraph": n, "offset": offset, "length": r.len(), "kind": kind, "author": rev.author, "date": rev.date, "text": text }));
+        }
+        // The paragraph's formatting changed (`w:pPrChange`, #396 S3): the style before.
+        if let Some(rev) = &p.format_revision {
+            items.push(json!({ "paragraph": n, "kind": "paragraph_format", "author": rev.author, "date": rev.date, "style_before": rev.style, "text": p.text() }));
+        }
+    }
+    // Table rows inserted or deleted as tracked changes (#393): the body's table (counted from 0 among its tables) and the row.
+    let tables = flow.body.iter().filter_map(|b| if let ibis_doc_model::Block::Table(t) = b { Some(t) } else { None });
+    for (t, table) in tables.enumerate() {
+        // The table's formatting changed (#396 S4).
+        if let Some(rev) = &table.format_revision {
+            items.push(json!({ "table": t, "kind": "table_format", "author": rev.author, "date": rev.date }));
+        }
+        for (r, row) in table.rows.iter().enumerate() {
+            let Some(rev) = &row.revision else { continue };
+            let kind = if rev.kind.is_delete() { "delete_row" } else { "insert_row" };
+            let text: Vec<String> = row.cells.iter().map(|c| c.blocks.iter().filter_map(|b| if let ibis_doc_model::Block::Paragraph(p) = b { Some(p.text()) } else { None }).collect::<Vec<_>>().join("\n")).collect();
+            items.push(json!({ "table": t, "row": r, "kind": kind, "author": rev.author, "date": rev.date, "text": text.join("\t") }));
+        }
+    }
+    // The sections whose page setup changed (#396 S6), counted from 0, the last one the body's own.
+    let sections = flow.body.iter().filter_map(|b| if let ibis_doc_model::Block::Paragraph(p) = b { p.section.as_ref() } else { None });
+    let revisions = sections.map(|s| s.page_revision.as_ref()).chain([flow.page_revision.as_ref()]);
+    for (k, rev) in revisions.enumerate() {
+        if let Some(rev) = rev {
+            items.push(json!({ "section": k, "kind": "page_setup", "author": rev.author, "date": rev.date }));
         }
     }
     let (shown, next) = page(args, &items, 200)?;
@@ -355,7 +426,8 @@ pub(crate) fn style_json(id: &str, s: &ibis_doc_model::flow::FlowStyle) -> Value
     json!({ "id": id, "name": s.name, "based_on": s.based_on, "next": s.next, "paragraph_format": para, "run_format": run })
 }
 
-/// What `docx_get_table` says besides the text: the table's alignment, the grid columns' widths (points), the options of its style, and each cell's span, vertical merge and fill.
+/// What `docx_get_table` says besides the text: the table's alignment, the grid columns' widths (points), the options of its style, its borders, and each cell's span, vertical
+/// merge, fill and borders of its own.
 pub(crate) fn table_details(t: &ibis_doc_model::flow::FlowTable) -> Value {
     use ibis_doc_model::flow::VerticalMerge;
     let cells: Vec<Vec<Value>> = t
@@ -370,7 +442,11 @@ pub(crate) fn table_details(t: &ibis_doc_model::flow::FlowTable) -> Value {
                         VerticalMerge::Start => "start",
                         VerticalMerge::Continue => "continue",
                     };
-                    json!({ "span": c.span, "vertical_merge": merge, "fill": c.shading.map(|f| format!("#{:06X}", f.0 & 0xFF_FFFF)) })
+                    let sides = |b: &[Option<Option<ibis_doc_model::flow::FlowBorder>>; 4]| json!({ "top": own_line_json(b[0]), "right": own_line_json(b[1]), "bottom": own_line_json(b[2]), "left": own_line_json(b[3]) });
+                    let mut borders = sides(&c.own_borders);
+                    borders["diagonal_down"] = own_line_json(c.diagonals[0].map(Some));
+                    borders["diagonal_up"] = own_line_json(c.diagonals[1].map(Some));
+                    json!({ "span": c.span, "vertical_merge": merge, "fill": c.shading.map(|f| format!("#{:06X}", f.0 & 0xFF_FFFF)), "borders": borders })
                 })
                 .collect()
         })
@@ -378,9 +454,35 @@ pub(crate) fn table_details(t: &ibis_doc_model::flow::FlowTable) -> Value {
     json!({
         "alignment": alignment_name(t.align),
         "column_widths": t.columns.iter().map(|w| pt(*w)).collect::<Vec<_>>(),
-        "style_options": t.style.as_ref().map(|s| json!({ "first_row": s.look.first_row, "last_row": s.look.last_row, "first_column": s.look.first_column, "last_column": s.look.last_column, "banded_rows": !s.look.no_hband, "banded_columns": !s.look.no_vband })),
+        "style_options": json!({ "first_row": t.look.first_row, "last_row": t.look.last_row, "first_column": t.look.first_column, "last_column": t.look.last_column, "banded_rows": !t.look.no_hband, "banded_columns": !t.look.no_vband }),
+        "borders": json!({ "top": own_line_json(t.borders[0]), "right": own_line_json(t.borders[1]), "bottom": own_line_json(t.borders[2]), "left": own_line_json(t.borders[3]), "inside_horizontal": own_line_json(t.borders[4]), "inside_vertical": own_line_json(t.borders[5]) }),
         "cells": cells,
     })
+}
+
+/// A border of a document's table or cell as `docx_get_table` gives it: null when it has none of its own (the table's or its style's is drawn), `{ "style": "none" }` for no line,
+/// else its style (the names `docx_set_table_borders` takes; Word's own name for one it does not), width (points) and colour (null: automatic).
+fn own_line_json(border: Option<Option<ibis_doc_model::flow::FlowBorder>>) -> Value {
+    use ibis_doc_model::flow::BorderStyle as B;
+    match border {
+        None => Value::Null,
+        Some(None) => json!({ "style": "none" }),
+        Some(Some(b)) => {
+            let style = match b.style {
+                B::Single | B::Thick => "single",
+                B::Dotted => "dotted",
+                B::Dashed | B::DashSmallGap => "dashed",
+                B::DotDash => "dash_dot",
+                B::DotDotDash => "dash_dot_dot",
+                B::Double => "double",
+                B::Triple => "triple",
+                B::Wave => "wave",
+                other => other.ooxml(),
+            };
+            let color = if b.auto { Value::Null } else { crate::tools_pptx::colour_json(b.color, b.theme.as_ref()) };
+            json!({ "style": style, "width": b.width as f64 / 12_700.0, "color": color })
+        }
+    }
 }
 
 /// A shape's solid fill as "#RRGGBB" (`None`: no fill, or a gradient or picture fill).

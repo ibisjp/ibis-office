@@ -401,8 +401,8 @@ impl Page<'_> {
             Fill::None => {}
             Fill::Solid(c) => {
                 paint = format!("#{:06x}", c.rgb.0);
-                if c.alpha < 255 {
-                    opacity = format!(" fill-opacity=\"{}\"", num(c.alpha as f64 / 255.0));
+                if !c.alpha.is_opaque() {
+                    opacity = format!(" fill-opacity=\"{}\"", num(c.alpha.fraction() as f64));
                 }
             }
             Fill::Linear { angle, stops, .. } | Fill::TileLinear { angle, stops, .. } => {
@@ -412,7 +412,7 @@ impl Page<'_> {
                 let (dx, dy) = (a.cos() / 2.0, a.sin() / 2.0);
                 let _ = write!(defs, "<linearGradient id=\"{id}\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\">", num(0.5 - dx), num(0.5 - dy), num(0.5 + dx), num(0.5 + dy));
                 for s in stops {
-                    let _ = write!(defs, "<stop offset=\"{}\" stop-color=\"#{:06x}\" stop-opacity=\"{}\"/>", num(s.position as f64 / 100_000.0), s.color.rgb.0, num(s.color.alpha as f64 / 255.0));
+                    let _ = write!(defs, "<stop offset=\"{}\" stop-color=\"#{:06x}\" stop-opacity=\"{}\"/>", num(s.position as f64 / 100_000.0), s.color.rgb.0, num(s.color.alpha.fraction() as f64));
                 }
                 defs.push_str("</linearGradient>");
                 paint = format!("url(#{id})");
@@ -422,7 +422,7 @@ impl Page<'_> {
                 let id = format!("g{}", self.defs);
                 let _ = write!(defs, "<radialGradient id=\"{id}\">");
                 for s in stops {
-                    let _ = write!(defs, "<stop offset=\"{}\" stop-color=\"#{:06x}\" stop-opacity=\"{}\"/>", num(s.position as f64 / 100_000.0), s.color.rgb.0, num(s.color.alpha as f64 / 255.0));
+                    let _ = write!(defs, "<stop offset=\"{}\" stop-color=\"#{:06x}\" stop-opacity=\"{}\"/>", num(s.position as f64 / 100_000.0), s.color.rgb.0, num(s.color.alpha.fraction() as f64));
                 }
                 defs.push_str("</radialGradient>");
                 paint = format!("url(#{id})");
@@ -736,12 +736,12 @@ fn flip_transform(shape: &Shape) -> String {
 
 fn svg_stroke(stroke: &Stroke) -> String {
     let width = stroke.width.max(stroke.min_drawn_width).max(1);
-    if stroke.color.alpha == 0 && stroke.fill.is_none() {
+    if stroke.color.alpha.is_clear() && stroke.fill.is_none() {
         return " stroke=\"none\"".into();
     }
     let mut s = format!(" stroke=\"#{:06x}\" stroke-width=\"{}\"", stroke.color.rgb.0, width);
-    if stroke.color.alpha < 255 {
-        let _ = write!(s, " stroke-opacity=\"{}\"", num(stroke.color.alpha as f64 / 255.0));
+    if !stroke.color.alpha.is_opaque() {
+        let _ = write!(s, " stroke-opacity=\"{}\"", num(stroke.color.alpha.fraction() as f64));
     }
     let unit = width as f64;
     let dash: &[f64] = match stroke.dash {
@@ -771,7 +771,7 @@ fn svg_stroke(stroke: &Stroke) -> String {
 }
 
 fn css_color(c: Color) -> String {
-    if c.alpha == 255 { format!("#{:06x}", c.rgb.0) } else { format!("rgba({},{},{},{})", c.rgb.r(), c.rgb.g(), c.rgb.b(), num(c.alpha as f64 / 255.0)) }
+    if c.alpha.is_opaque() { format!("#{:06x}", c.rgb.0) } else { format!("rgba({},{},{},{})", c.rgb.r(), c.rgb.g(), c.rgb.b(), num(c.alpha.fraction() as f64)) }
 }
 
 /// A fill as a CSS `background` value (a colour or a linear gradient); `None` for the fills it cannot say (pictures, patterns).

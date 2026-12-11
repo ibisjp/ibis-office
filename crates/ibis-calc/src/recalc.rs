@@ -47,6 +47,11 @@ pub struct Dependencies {
     pub volatile: bool,
 }
 
+/// The functions whose result can change with nothing they refer to changed (or that refer to cells they do not name).
+fn volatile_function(name: &str) -> bool {
+    matches!(name, "INDIRECT" | "OFFSET" | "NOW" | "TODAY" | "RAND" | "RANDBETWEEN" | "RANDARRAY" | "CELL" | "INFO")
+}
+
 fn dependencies(book: &dyn Book, sheet: usize, at: (u32, u32), expr: &Expr, out: &mut Dependencies, depth: u32) {
     let resolve = |s: &Option<crate::formula::SheetRef>| -> Option<(usize, usize)> {
         match s {
@@ -76,12 +81,14 @@ fn dependencies(book: &dyn Book, sheet: usize, at: (u32, u32), expr: &Expr, out:
                     Err(_) => {}
                 },
                 Some(_) => out.volatile = true,
+                // A volatile function itself, called as a value (`(@NOW)()`, GitHub #395).
+                None if s.is_none() && volatile_function(&crate::formula::parser::function_name(name.trim_start_matches("_xleta."))) => out.volatile = true,
                 // An unknown name (maybe bound by LET): nothing to follow.
                 None => {}
             }
         }
         Expr::Call { name, args } => {
-            if matches!(name.as_str(), "INDIRECT" | "OFFSET" | "NOW" | "TODAY" | "RAND" | "RANDBETWEEN" | "RANDARRAY" | "CELL" | "INFO") {
+            if volatile_function(name) {
                 out.volatile = true;
             }
             if crate::functions::lookup(name).is_none() && crate::functions::table::function_info(name).is_none() {
@@ -685,6 +692,47 @@ impl DependencyIndex {
         self.recalculate_set(book, dirty)
     }
 
+    /// The groups of `cells` that depend on each other (a lone cell, or the cells of a cycle), each after the groups it refers to, and the
+    /// references among `cells`. `cells` is sorted.
+    fn dirty_sccs(&self, dirty_cells: &[CellId]) -> (HashMap<CellId, Vec<CellId>>, Vec<Vec<CellId>>) {
+
+        // Construct adjacency graph among dirty cells only
+        // (Each area looks up the dirty cells inside it in an ordered index, rather
+        // than testing every dirty cell: a workbook of tens of thousands of formulas
+        // took quadratic time.)
+        let ordered: std::collections::BTreeSet<CellId> = dirty_cells.iter().copied().collect();
+        let mut adj: HashMap<CellId, Vec<CellId>> = HashMap::with_capacity(dirty_cells.len());
+        for &cell in dirty_cells {
+            let mut neighbors: Vec<CellId> = Vec::new();
+            if let Some(d) = self.deps.get(&cell) {
+                for &(s0, s1, r0, c0, r1, c1) in &d.areas {
+                    for sheet in s0..=s1.min(sheet_count_hint(&ordered)) {
+                        for &other in ordered.range((sheet, r0, 0)..=(sheet, r1, u32::MAX)) {
+                            if (c0..=c1).contains(&other.2) {
+                                neighbors.push(other);
+                            }
+                        }
+                    }
+                }
+                neighbors.sort();
+                neighbors.dedup();
+            }
+            adj.insert(cell, neighbors);
+        }
+
+        let sccs = find_sccs(dirty_cells, &adj);
+        (adj, sccs)
+    }
+
+    /// `cells` (those with a formula) in the groups `calculate_only` calculates them in: a cell after the cells it refers to, a cycle in one
+    /// group. Calculating the groups one after another, each put into the book before the next, gives what calculating all at once does.
+    pub fn calculation_groups(&self, cells: &[CellId]) -> Vec<Vec<CellId>> {
+        let mut dirty: Vec<CellId> = cells.iter().copied().filter(|c| self.parsed.contains_key(c)).collect();
+        dirty.sort();
+        dirty.dedup();
+        self.dirty_sccs(&dirty).1
+    }
+
     fn recalculate_set(&self, book: &dyn Book, dirty: HashSet<CellId>) -> Vec<Recalculated> {
         if dirty.is_empty() {
             return Vec::new();
@@ -709,32 +757,7 @@ impl DependencyIndex {
 
         let mut dirty_cells: Vec<CellId> = dirty.iter().copied().collect();
         dirty_cells.sort();
-
-        // Construct adjacency graph among dirty cells only
-        // (Each area looks up the dirty cells inside it in an ordered index, rather
-        // than testing every dirty cell: a workbook of tens of thousands of formulas
-        // took quadratic time.)
-        let ordered: std::collections::BTreeSet<CellId> = dirty_cells.iter().copied().collect();
-        let mut adj: HashMap<CellId, Vec<CellId>> = HashMap::with_capacity(dirty_cells.len());
-        for &cell in &dirty_cells {
-            let mut neighbors: Vec<CellId> = Vec::new();
-            if let Some(d) = self.deps.get(&cell) {
-                for &(s0, s1, r0, c0, r1, c1) in &d.areas {
-                    for sheet in s0..=s1.min(sheet_count_hint(&ordered)) {
-                        for &other in ordered.range((sheet, r0, 0)..=(sheet, r1, u32::MAX)) {
-                            if (c0..=c1).contains(&other.2) {
-                                neighbors.push(other);
-                            }
-                        }
-                    }
-                }
-                neighbors.sort();
-                neighbors.dedup();
-            }
-            adj.insert(cell, neighbors);
-        }
-
-        let sccs = find_sccs(&dirty_cells, &adj);
+        let (adj, sccs) = self.dirty_sccs(&dirty_cells);
 
         for mut scc in sccs {
             scc.sort();

@@ -112,7 +112,11 @@ impl BaseEditor {
     pub(crate) fn table_border_at(&self, page: usize, x: f32, y: f32, grip: f32) -> Option<BorderHit> {
         let doc = self.flow()?;
         let cells = self.flow_cells();
-        let text_right = crate::flow_layout::pages(doc, &self.resources).pages.get(page).map_or(f32::MAX, |p| p.text_area[2]);
+        let pagination = crate::flow_layout::pages(doc, &self.resources);
+        // The right edge of the column a table is in (its last column is dragged up to there at most).
+        let text_right = |x: f32| pagination.pages.get(page).map_or(f32::MAX, |p| p.column_right(x));
+        // A table's left edge on the page (its leftmost cell): the column it is in.
+        let table_left = |table: u32| cells.iter().filter(|o| o.page == page && o.table == table).map(|o| o.x).fold(f32::MAX, f32::min);
         // A column border: the right edge of a cell the pointer is level with. The nearest wins; of two as near, the innermost table's
         // (the smaller cell).
         let mut best: Option<(f32, f32, BorderHit)> = None;
@@ -130,7 +134,7 @@ impl BaseEditor {
                 let last = index + 1 >= table.columns.len();
                 let next = table.columns.get(index + 1).map_or(0.0, |w| crate::flow_layout::pt(*w));
                 let own = table.columns.get(index).map_or(c.w, |w| crate::flow_layout::pt(*w));
-                let max = if last { text_right.max(right) } else { right + (next - MIN_SIZE_PT).max(0.0) };
+                let max = if last { text_right(table_left(c.table)).max(right) } else { right + (next - MIN_SIZE_PT).max(0.0) };
                 offer((x - right).abs(), area, BorderHit { page, table: c.table, axis: BorderAxis::Column, index, line: right, min: (right - own).max(c.x) + MIN_SIZE_PT, max, size: own, left: false });
             }
             if c.col == 0 && y >= c.y && y <= c.y + c.h && border_drag::nearest(&[c.x], x, grip).is_some()
@@ -156,7 +160,7 @@ impl BaseEditor {
 
     /// The mouse went down on page `index` at (`x`, `y`): on a table's border it begins a drag. Whether it did.
     pub(crate) fn begin_table_border_drag(&mut self, index: usize, is_top: bool, x: f32, y: f32, mode: BorderDragMode, cx: &mut Context<Self>) -> bool {
-        if self.is_view_only_window() || self.is_jtd_read_only() {
+        if self.is_view_only_window() || self.is_foreign_read_only() {
             return false;
         }
         let Some(hit) = self.table_border_at(index, x, y, self.border_grip(index, is_top)) else { return false };

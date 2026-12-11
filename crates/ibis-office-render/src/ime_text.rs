@@ -6,9 +6,9 @@
 //! draws the part still being typed dotted, the converted clauses thin and the one being converted thick; the platform layers map the
 //! attributes (`ATTR_INPUT`, `ATTR_TARGET_CONVERTED`, … on Windows, `NSUnderline` on macOS) as `ImeClause` documents.
 //!
-//! Every surface that shows composing text uses this: text in a line of the page (`paint_line`, `paint_column`), text in a text box, a shape
+//! Every surface that shows composing text uses this: text in a line of the page (the run's underline of each clause, laid out with the page's text: `flow_layout::with_ime_text`, GitHub #383), text in a text box, a shape
 //! or a table cell (`ibis_doc_model::Underline` of each clause, `run_underline`), a cell being edited and the formula bar
-//! (`paint_line` over the shaped text).
+//! (`paint_span` over the shaped text).
 
 use std::ops::Range;
 
@@ -132,16 +132,6 @@ pub(crate) fn paint_shapes(window: &mut Window, origin: Point<Pixels>, k: f32, s
     }
 }
 
-/// Underline the characters of a line of composing text. `cells` are (left, width, character index) in pixels from `origin` (the line's
-/// top left); `baseline_px` is the baseline's distance from the top; `size_pt` the font size and `k` pixels to a point. Neighbouring
-/// characters with the same underline are one run.
-pub(crate) fn paint_line(window: &mut Window, origin: Point<Pixels>, cells: &[(f32, f32, usize)], spans: &[ImeSpan], size_pt: f32, k: f32, baseline_px: f32, color: Hsla) {
-    for (style, from, to) in runs(cells, spans) {
-        let shapes = underline_shapes(style, size_pt, from / k, (to - from) / k, baseline_px / k);
-        paint_shapes(window, origin, k, &shapes, color);
-    }
-}
-
 /// (underline, from, to) of the runs of `cells` (left, width, character index) that share one underline.
 pub fn runs(cells: &[(f32, f32, usize)], spans: &[ImeSpan]) -> Vec<(UnderlineStyle, f32, f32)> {
     let mut out: Vec<(UnderlineStyle, f32, f32)> = Vec::new();
@@ -153,28 +143,6 @@ pub fn runs(cells: &[(f32, f32, usize)], spans: &[ImeSpan]) -> Vec<(UnderlineSty
         }
     }
     out
-}
-
-/// Underline a column of composing text in vertical writing: cells along the column. The line is on the right of the characters, as
-/// Word's (Microsoft IME, Windows 11, Word 16.0: tasks/doc/ime138-check-20261110/word-vertical.png), at `baseline_x_px` (the baseline
-/// mirrored to the right of the column: the cell's width minus the descent) plus the underline's depth.
-pub fn paint_column(window: &mut Window, origin: Point<Pixels>, cells: &[(f32, f32, usize)], spans: &[ImeSpan], size_pt: f32, k: f32, baseline_x_px: f32, color: Hsla) {
-    for (style, from, to) in runs(cells, spans) {
-        let (boxes, strokes) = underline_shapes(style, size_pt, from / k, (to - from) / k, 0.0);
-        // Along the text (x) is down the page; below the baseline (y) is right of it; a box of height h reaches from y to y + h.
-        for [x, y, w, h] in boxes {
-            let left = baseline_x_px + y * k;
-            window.paint_quad(fill(Bounds::new(origin + point(px(left), px(x * k)), size(px((h * k).max(1.0)), px(w * k))), color));
-        }
-        for [x, y, x2, y2, w] in strokes {
-            let mut path = PathBuilder::stroke(px((w * k).max(1.0)));
-            path.move_to(origin + point(px(baseline_x_px + y * k), px(x * k)));
-            path.line_to(origin + point(px(baseline_x_px + y2 * k), px(x2 * k)));
-            if let Ok(path) = path.build() {
-                window.paint_path(path, color);
-            }
-        }
-    }
 }
 
 /// One underline of `style` under text `size_pt` big, `width_px` long from `origin`'s x, its baseline `baseline_px` below `origin`'s y.

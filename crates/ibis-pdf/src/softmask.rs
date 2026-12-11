@@ -144,11 +144,20 @@ pub fn build(mask: &SoftMask<'_>, group: &[DisplayCmd], page: Rect) -> MaskRaste
                     paint(x, y, [rgba[at], rgba[at + 1], rgba[at + 2], rgba[at + 3]], opacity);
                 });
             }
+            // A picture kept as its file is made by XPS, OFD and DocuWorks, never by the PDF interpreter whose masks these are (the PDF's own images stay `DrawImage`).
+            DisplayCmd::DrawPicture { .. } => {}
             _ => {}
         }
     }
 
-    let transfer = |v: f32| mask.transfer_function().map_or(v, |f| f.apply(v.clamp(0.0, 1.0)));
+    // hayro 0.10 gives the transfer function as a table of 256 values (it samples it once): the value goes in and comes out as a byte.
+    let transfer = |v: f32| {
+        mask.transfer_function().map_or(v, |f| {
+            let mut value = [(v.clamp(0.0, 1.0) * 255.0).round() as u8];
+            f.apply_to(&mut value);
+            f32::from(value[0]) / 255.0
+        })
+    };
     let value_of = |p: [f32; 4]| -> f32 {
         let v = if luminosity {
             // The group over BC is opaque: premultiplied equals straight.
@@ -217,6 +226,7 @@ pub fn apply(commands: Vec<DisplayCmd>, mask: &MaskRaster) -> Vec<DisplayCmd> {
                 }
                 out.push(DisplayCmd::DrawImage { bounds, width, height, rgba });
             }
+            // (`DrawPicture`: see above; it passes as it is.)
             other => out.push(other),
         }
     }

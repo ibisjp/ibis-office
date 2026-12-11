@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -143,7 +143,7 @@ impl BaseEditor {
         self.resolve_advanced_filter_range(raw).or_else(|| parse_range(raw))
     }
 
-    pub(crate) fn apply_subtotal(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_subtotal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return;
         }
@@ -201,10 +201,10 @@ impl BaseEditor {
         if let Some(s) = self.sheet_state_mut() {
             s.panels.subtotal = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
-    pub(crate) fn remove_subtotal(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn remove_subtotal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return;
         }
@@ -218,7 +218,7 @@ impl BaseEditor {
         if let Some(s) = self.sheet_state_mut() {
             s.panels.subtotal = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn select_all_subtotal_columns(&mut self, select_all: bool, cx: &mut Context<Self>) {
@@ -398,12 +398,10 @@ impl BaseEditor {
                 .gap_1()
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.subtotal.replace",
-                    Checkbox::new("subtotal-replace")
-                        .label(text("_xlsx.replace-current-subtotals"))
-                        .checked(replace_existing)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("subtotal-replace", text("_xlsx.replace-current-subtotals"), replace_existing, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.subtotal.as_mut() {
-                                p.replace_existing = *on;
+                                p.replace_existing = !replace_existing;
                             }
                             cx.notify();
                         }))
@@ -411,12 +409,10 @@ impl BaseEditor {
                 )]))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.subtotal.page-breaks",
-                    Checkbox::new("subtotal-page-breaks")
-                        .label(text("_xlsx.page-break-between-groups"))
-                        .checked(page_breaks)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("subtotal-page-breaks", text("_xlsx.page-break-between-groups"), page_breaks, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.subtotal.as_mut() {
-                                p.page_breaks = *on;
+                                p.page_breaks = !page_breaks;
                             }
                             cx.notify();
                         }))
@@ -424,12 +420,10 @@ impl BaseEditor {
                 )]))
                 .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.subtotal.summary-below",
-                    Checkbox::new("subtotal-summary-below")
-                        .label(text("_xlsx.summary-below-data"))
-                        .checked(summary_below)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                    checkbox_button("subtotal-summary-below", text("_xlsx.summary-below-data"), summary_below, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.subtotal.as_mut() {
-                                p.summary_below = *on;
+                                p.summary_below = !summary_below;
                             }
                             cx.notify();
                         }))
@@ -446,21 +440,21 @@ impl BaseEditor {
         let mut actions = crate::shell::chrome::action_bar();
         actions = actions.action(mark_action("xlsx.subtotal.ok", crate::shell::chrome::ActionDefinition::new("subtotal-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                 .label(text("OK"))
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.apply_subtotal(cx);
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.apply_subtotal(window, cx);
                 }))));
         actions = actions.action(mark_action("xlsx.subtotal.cancel", crate::shell::chrome::ActionDefinition::new("subtotal-cancel", "", crate::shell::chrome::ActionButtonKind::Normal)
                 .label(text("_shell.cancel"))
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(|this, _, window, cx| {
                     if let Some(s) = this.sheet_state_mut() {
                         s.panels.subtotal = None;
                     }
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 }))));
         actions = actions.action(mark_action("xlsx.subtotal.remove-all", crate::shell::chrome::ActionDefinition::new("subtotal-remove-all", "", crate::shell::chrome::ActionButtonKind::Destructive)
                 .label(text("_xlsx.delete-all"))
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.remove_subtotal(cx);
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.remove_subtotal(window, cx);
                 }))));
 
 

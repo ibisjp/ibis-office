@@ -686,6 +686,8 @@ file.print-failed	Yazdırılamadı: {error}
 file.print-exit	Önizleme ile yazdırılamadı (çıkış kodu {status})
 file.pick-failed	Dosya seçilemedi: {error}
 file.opening	{name} açılıyor…
+file.saving-progress	{name} kaydediliyor…
+file.exporting-progress	{name} dışa aktarılıyor…
 file.open-failed	{name} açılamadı: {error}
 file.read-crashed	Bu dosyanın içeriği okunamadı (iç hata)
 align.left	Sola Hizala
@@ -820,6 +822,10 @@ autocorrect.auto-lists	* veya 1. ile başlayan paragrafları listeye dönüştü
 autocorrect.auto-borders	--- veya === yazan paragrafı Enter ile kenarlık çizgisine dönüştür
 _shell.hide-notes-pane	Notları Gizle
 _shell.show-notes-pane	Notları Göster
+_shell.hide-thumbnails-pane	Küçük Resimleri Gizle
+_shell.show-thumbnails-pane	Küçük Resimleri Göster
+_shell.hide-navigation-pane	Gezinti Bölmesini Gizle
+_shell.show-navigation-pane	Gezinti Bölmesini Göster
 shell.linux-desktop.ask	ibisOffice'i uygulama listenize eklemek ister misiniz?
 shell.linux-desktop.ask.detail	Bundan sonra uygulama listesinden başlatabilirsiniz; belgeler, çalışma kitapları ve sunumlar (.docx, .xlsx, .pptx ve diğerleri) için "Başka bir uygulamayla aç" altında görünür. Bu yapılmazsa dock'ta ibisOffice simgesi görünmeyebilir. Yalnızca ana klasörünüz değişir; bunu daha sonra Yardım > Uygulama Listesine Ekle'den yapabilirsiniz.
 shell.linux-desktop.yes	Ekle
@@ -835,8 +841,10 @@ grammar.missing-space	Eksik boşluk
 grammar.multiple-spaces	Birden çok boşluk
 grammar.capitalization	Büyük/küçük harf
 editor.csv.loading-first	CSV yükleniyor... (100.000 satır yüklendi)
-editor.csv.loaded	CSV yüklendi ({rows} satır)
-editor.csv.loading	CSV yükleniyor... ({rows} satır yüklendi)
+editor.csv.loaded#one	CSV yüklendi ({rows} satır)
+editor.csv.loaded#other	CSV yüklendi ({rows} satır)
+editor.csv.loading#one	CSV yükleniyor... ({rows} satır yüklendi)
+editor.csv.loading#other	CSV yükleniyor... ({rows} satır yüklendi)
 shell.embed.download	İndir
 shell.embed.close	Kapat
 settings.view.scrollbars-always	Kaydırma çubuklarını her zaman göster
@@ -1171,6 +1179,9 @@ shell.infobar.cmyk.choose-short	Seç
 shell.infobar.cmyk.source	İndirme Sayfasını Aç
 shell.infobar.cmyk.later	Daha Sonra
 shell.infobar.cmyk.simple	Basit Dönüşümle Devam Et
+shell.infobar.cjk-font.title	Yazı Tipleri
+shell.infobar.cjk-font.message	Bu PDF gömülü olmayan Japonca, Çince veya Korece yazı tipleri kullanıyor ve bu bilgisayarda hiçbiri yok. Metni göstermek için bir yazı tipi indirin.
+shell.infobar.cjk-font.download	Yazı Tiplerini İndir
 shell.cmyk.profile.title	CMYK Profili
 shell.cmyk.profile.simple	Basit dönüşüm (profil yok)
 shell.cmyk.profile.choose-file	Dosya Seç…
@@ -1285,7 +1296,8 @@ shell.web-pdf.making	PDF oluşturuluyor…
 shell.web-pdf.exported	PDF'ye aktarıldı
 shell.web-pdf.print-opened	PDF yeni bir sekmede açıldı. Tarayıcıdan yazdırın
 shell.web-pdf.pictures-skipped	Tarayıcı sürümünde renk, çerçeve, dağıtım notları ve anahat için yazdırma ayarları PDF'ye uygulanmaz. Sayfalar olduğu gibi oluşturuldu.
-shell.web-pdf.missing-glyphs	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
+shell.web-pdf.missing-glyphs#one	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
+shell.web-pdf.missing-glyphs#other	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
 shell.host.export-not-allowed	Bu biçimde dışa aktarma kapalı.
 shell.host.local-save-refused	Dosya bu bilgisayara kaydedilmedi.
 shell.infobar.signature.title	Dijital İmza
@@ -1352,9 +1364,11 @@ shell.signature.report.pdf-signer	  İmzalayan (imza alanında yazan ad): {name}
 shell.signature.report.pdf-reason	  Neden: {reason}
 shell.signature.report.pdf-format	  İmza biçimi: {name}
 shell.signature.report.pdf-notice	Yalnızca yapı karşılaştırıldı: imzanın kapsadığı bayt aralığının dosyaya uyup uymadığı ve imzalandıktan sonra dosyaya ekleme yapılıp yapılmadığı. İmza değeri (sertifikanın imzası), sertifikanın güveni ve iptali ile zaman damgaları denetlenmedi; bu nedenle imzanın geçerli olduğuna dair bir karar değildir.
-shell.signature.report.xps-count	Bu dosyada {count} dijital imza var. Değerleri ve özetleri karşılaştırılmadı.
+shell.signature.report.xps-count#one	Bu dosyada {count} dijital imza var. Değerleri ve özetleri karşılaştırılmadı.
+shell.signature.report.xps-count#other	Bu dosyada {count} dijital imza var. Değerleri ve özetleri karşılaştırılmadı.
 shell.signature.result.pdf-whole	imzalı aralık dosyanın tamamını kapsıyor
-shell.signature.result.pdf-later	imzalandıktan sonra dosyaya ekleme yapılmış (revizyon {revision}, {count} nesne değişmiş)
+shell.signature.result.pdf-later#one	imzalandıktan sonra dosyaya ekleme yapılmış (revizyon {revision}, {count} nesne değişmiş)
+shell.signature.result.pdf-later#other	imzalandıktan sonra dosyaya ekleme yapılmış (revizyon {revision}, {count} nesne değişmiş)
 shell.signature.result.pdf-invalid	imzalı aralık bozuk veya dosyaya uymuyor
 shell.signature.report.ofd-algorithms	  Algoritmalar: imza {sig}, özet {check}
 toolbar.scene.doc.none	Yok
@@ -1407,7 +1421,8 @@ review.accessibility-check	Erişilebilirliği Denetle…
 review.compatibility-check	Uyumluluğu Denetle…
 review.pii-check	Kalan Kişisel Bilgileri Denetle…
 pii.clean	Kalan kişisel bilgi bulunamadı (gizli slaytlar veya sayfalar, notlar, açıklamalar, Bireysel Numara veya hasta kimliğine benzeyen sayılar).
-pii.found	{count} yerin incelenmesi gerekiyor.
+pii.found#one	{count} yerin incelenmesi gerekiyor.
+pii.found#other	{count} yerin incelenmesi gerekiyor.
 pii.more	{count} tane daha
 insert.medical-image	Tıbbi Görüntü (DICOM)…
 dicom.insert.title	Tıbbi Görüntüyü Anonimleştir ve Ekle (DICOM)
@@ -1416,10 +1431,7 @@ dicom.insert.no-image	Bu DICOM dosyasından bir resim alınamadı.\n{reason}
 dicom.insert.read-failed	Dosya okunamadı: {error}
 dicom.insert.burned-in	Bu görüntüde hastanın adı, kimliği veya tarihlerinin piksellerine gömülü olduğu (BurnedInAnnotation) işaretli. Eklemeden önce soldaki resmin bu bölümlerinin üzerinden sürükleyerek karartın.
 dicom.insert.hint	Karartılacak bir alan eklemek için resmin üzerinden sürükleyin. Bir alanı taşımak için sürükleyin.
-dicom.insert.ranges	Karartılacak alanlar
-dicom.insert.none	Henüz alan yok.
-dicom.insert.range-label	Alan {no}   sol {x}   üst {y}   {width} × {height}
-dicom.rect.delete	Sil
+dicom.insert.hint-select	{key}+tıklama bir alanı seçime ekler veya seçimden çıkarır. Seçili alanları silmek için sağ tıklayın.
 dicom.insert.strip-dates	Tarihleri kaldır (çalışma, seri, edinim ve içerik tarihleri)
 dicom.insert.extra-tags	Kaldırılacak diğer etiketler
 dicom.tags.open	Etiketleri seç...
@@ -1438,7 +1450,8 @@ dicom.tags.category.institution	Kurum
 dicom.tags.category.date	Tarih
 dicom.tags.category.device	Cihaz
 dicom.tags.category.other	Diğer
-dicom.insert.size	Resim boyutu: {width} × {height} piksel
+dicom.insert.size#one	Resim boyutu: {width} × {height} piksel
+dicom.insert.size#other	Resim boyutu: {width} × {height} piksel
 dicom.insert.note	Konferans sunumları, vaka raporları ve araştırma materyali için. Tanı amaçlı değildir. Karartılan alanlar piksellerden çıkarılır; özgün pikseller belgede tutulmaz.
 dicom.insert.apply	Ekle
 dicom.insert.inserted	Anonimleştirilmiş tıbbi görüntü eklendi (karartılan alan: {count}).
@@ -1484,7 +1497,7 @@ app.hide	ibisOffice'i Gizle
 file.copy-download	Kopyasını Kaydet (İndir)
 shell.action.close	Kapat
 pii.remove	Kaldır…
-pii.remove.what	Kaldırılacak: {slides} gizli slayt, {sheets} gizli sayfa, {notes} not, {comments} açıklama.
+pii.remove.what	Kaldırılacak: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Bunlar belgeden kaldırılır. Geri alabilirsiniz. Devam edilsin mi?
 vsdx.read-only	Visio çizimleri salt okunurdur.
 vsdx.preview	Visio önizlemesi · Salt okunur
@@ -1631,9 +1644,11 @@ view.show-jtd-images	Ichitaro gömülü resimlerini göster
 view.show-jtd-body	Ichitaro gövde önizlemesine dön
 view.jtd-gallery-loading	Gömülü resimler yükleniyor…
 view.jtd-no-embedded-images	Gösterilebilir gömülü resim bulunamadı. Gövde önizlemesi değişmedi.
-view.jtd-omitted-sheets	 {count} ek sayfa gösterilmiyor veya dönüştürülmüyor.
+view.jtd-omitted-sheets#one	 {count} ek sayfa gösterilmiyor veya dönüştürülmüyor.
+view.jtd-omitted-sheets#other	 {count} ek sayfa gösterilmiyor veya dönüştürülmüyor.
 view.jtd-omitted-objects	 {count} gömülü nesne deposu gösterilmiyor veya dönüştürülmüyor.
-view.jtd-omitted-frames	 {count} çerçevenin konumu geri yüklenmedi (metinleri gövdeyi izler).
+view.jtd-omitted-frames#one	 {count} çerçevenin konumu geri yüklenmedi (metinleri gövdeyi izler).
+view.jtd-omitted-frames#other	 {count} çerçevenin konumu geri yüklenmedi (metinleri gövdeyi izler).
 file.jtd-read-only	Ichitaro belgeleri salt okunurdur
 file.edit-as-docx	Belgeye (DOCX) dönüştür ve düzenle
 file.edit-as-docx-done	Belgeye (DOCX) dönüştürüldü. Desteklenmeyen biçimlendirme, resimler ve bazı tablo çizgileri atlandı. Özgün Ichitaro dosyasından ayrı kaydedin.
@@ -1667,8 +1682,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Her biçim için, ibisOffice'in Explorer'da "Birlikte aç" altında listelenip listelenmeyeceğini ve küçük resimlerle önizleme bölmesinin ibisOffice'in çizdiğini gösterip göstermeyeceğini seçin. Değişiklik hemen geçerli olur. Dosyayı çift tıklayarak açan uygulama (varsayılan uygulama) Windows ayarlarında seçilir.
 settings.assoc.col-format	Biçim
+settings.assoc.col-current	Geçerli varsayılan
+settings.assoc.col-actions	Eylemler
 settings.assoc.col-open	Birlikte aç
 settings.assoc.col-thumbnail	Küçük resim
 settings.assoc.col-preview	Önizleme
@@ -1686,6 +1708,8 @@ settings.assoc.mac-current	Varsayılan:
 settings.assoc.mac-none	Varsayılan: yok
 settings.assoc.mac-set-default	ibisOffice'i varsayılan yap
 settings.assoc.mac-restore	Geri koy
+settings.assoc.mac-quicklook	Quick Look için Sistem Ayarları'nı aç
+settings.assoc.mac-quicklook-note	ibisOffice dosyalarının Quick Look önizlemeleri ve küçük resimleri Sistem Ayarları > Genel > Oturum Açma Öğeleri ve Uzantılar (Quick Look) bölümünden açılır. ibisOffice yalnızca bu sayfayı açar, ayarı değiştirmez.
 settings.assoc.android-note	Android'de hangi uygulamanın bir biçimi açacağına sistem karar verir. ibisOffice'in varsayılanı olan biçimler bu ekranda geri alınır ("Varsayılan olarak aç").
 settings.assoc.android-open	"Varsayılan olarak aç" ayarlarını aç
 shell.ai.settings.connections	Yapay zekâ bağlantıları
@@ -1751,7 +1775,8 @@ shell.ai.test.title	Bağlantıyı sına
 shell.ai.test.running	Bağlantı denetleniyor...
 shell.ai.test.ok	Bağlandı ({model}, {millis} ms)
 shell.ai.test.ok-no-model	Bağlandı ({millis} ms)
-shell.ai.test.ok-models	Bağlandı ({count} model, {millis} ms)
+shell.ai.test.ok-models#one	Bağlandı ({count} model, {millis} ms)
+shell.ai.test.ok-models#other	Bağlandı ({count} model, {millis} ms)
 shell.ai.test.ok-unlisted	Bağlandı ({model}, {millis} ms). Model, hizmetin listesinde yok.
 shell.ai.save.question	Bir bağlantı hatası var. Yine de kaydedilsin mi?
 shell.ai.error.detail	Ayrıntılar: {detail}
@@ -1799,7 +1824,8 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Yeniden dene
 shell.ai.panel.stop	Durdur
 shell.ai.error.too-long	Gönderilemiyor. Gönderilecek veri çok fazla. Aralığı daraltın.
-shell.ai.error.too-long-detail	{characters} karakter (sınır: {limit})
+shell.ai.error.too-long-detail#one	{characters} karakter (sınır: {limit})
+shell.ai.error.too-long-detail#other	{characters} karakter (sınır: {limit})
 shell.ai.error.service	Yapay zekâ hizmeti bir hata döndürdü.
 shell.ai.note.applied	Uygulandı: {tool}
 shell.ai.note.read	Okundu: {what}
@@ -1809,8 +1835,21 @@ shell.ai.proposal.apply	Uygula
 shell.ai.proposal.reject	Vazgeç
 shell.ai.proposal.undo-note	Uyguladıktan sonra Geri Al bunları geri alır.
 shell.ai.error.tool-limit	Durduruldu: yapay zekâ araç turlarının sınırına ulaştı.
-shell.ai.error.tool-limit-detail	En fazla {rounds} tur
+shell.ai.error.tool-limit-detail#one	En fazla {rounds} tur
+shell.ai.error.tool-limit-detail#other	En fazla {rounds} tur
 shell.ai.proposal.now	Şimdi: {value}
+shell.ai.file-access.title	Yapay zekâ asistanının {folder} klasöründeki dosyaları okumasına izin verilsin mi?
+shell.ai.file-access.note	Yanıt, ibisOffice'ten çıkana kadar saklanır.
+shell.ai.file-access.allow	İzin ver
+shell.ai.file-access.deny	İzin verme
+shell.ai.web-search.label	Yapay zekâ web aramasını kullansın
+shell.ai.web-search.note	Web araması, yapay zekâ hizmeti tarafında ücretlendirilebilir.
+shell.ai.send-limit.label	Tek gönderimdeki en fazla karakter
+shell.ai.send-limit.host-note	Bu sınırı ev sahibi hizmet belirler.
+shell.ai.panel.shortened	Gönderim çok uzundu; eski konuşmalar kısaltılarak gönderildi.
+shell.ai.panel.attach	Ekle
+shell.ai.panel.new-session	Yeni oturum
+shell.ai.panel.models	Model
 shell.ai.web-unavailable	Yapay Zekâ Asistanı tarayıcı sürümünde kullanılamaz.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Bölge
@@ -1867,6 +1906,8 @@ pdf.copy-not-allowed	Bu PDF kopyalamaya izin vermiyor (kopyalamak için sahip pa
 pdf.print-not-allowed	Bu PDF yazdırmaya izin vermiyor (yazdırmak için sahip parolasıyla açın).
 _shell.odf-protected-unsupported	Parolayla korunan OpenDocument dosyaları desteklenmez.
 _shell.hwp-protected-unsupported	Şifrelenmiş, yalnızca dağıtım amaçlı veya DRM korumalı HWP 5.0 dosyaları desteklenmez.
+_shell.epub-fixed-layout	Sabit düzenli EPUB kitapları açılamaz. Yalnızca yeniden akışlı EPUB kitapları açılabilir.
+_shell.epub-encrypted	Bu EPUB kitabı şifrelenmiş (DRM) olduğu için açılamaz.
 _shell.ppt-protected	Bu PowerPoint 97-2003 (.ppt) sunusu parolayla korunuyor.
 _shell.xls-protected	Bu Excel 97-2003 (.xls) çalışma kitabı parolayla korunuyor.
 _shell.encryption-unsupported	Bu dosyanın şifrelemesi ({what}) desteklenmiyor.
@@ -1926,6 +1967,7 @@ shell.ai.object.fill	dolgu
 shell.ai.object.sql_query	SQL sorgusu
 shell.ai.did.other	Belge değiştirildi
 shell.ai.panel.to-bottom	En son iletiye git
+shell.ai.panel.copy-selection	Kopyala
 shell.ai.doing.set	Değiştiriliyor: {object}
 shell.ai.doing.insert	Ekleniyor: {object}
 shell.ai.doing.delete	Siliniyor: {object}
@@ -1940,3 +1982,72 @@ shell.ai.doing.apply	Uygulanıyor: {object}
 shell.ai.doing.read	Okunuyor: {object}
 shell.ai.doing.other	Belge işleniyor
 shell.ai.progress.n	İşleniyor {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Gri Tonlama
+theme-colors.blue_warm	Mavi Sıcak
+theme-colors.blue	Mavi
+theme-colors.blue_ii	Mavi II
+theme-colors.blue_green	Mavi Yeşil
+theme-colors.green	Yeşil
+theme-colors.green_yellow	Yeşil Sarı
+theme-colors.yellow	Sarı
+theme-colors.yellow_orange	Sarı Turuncu
+theme-colors.orange	Turuncu
+theme-colors.orange_red	Turuncu Kırmızı
+theme-colors.red_orange	Kırmızı Turuncu
+theme-colors.red	Kırmızı
+theme-colors.red_violet	Kırmızı Mor
+theme-colors.violet	Mor
+theme-colors.violet_ii	Mor II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Saydamlık
+shape.kind.shape	Şekil
+shape.kind.picture	Resim
+shell.open-original-unreadable	Özgün dosya okunamadı. Taşınmış veya silinmiş olabilir ya da okuma izni sona ermiş olabilir. Yeniden “Aç” ile açın.
+shell.pick-image.title	Resim seç
+shell.pick-image.photos	Fotoğraflar
+shell.pick-image.files	Dosyalar
+view.oasys-read-only-notice	OASYS: yalnızca metnin salt okunur önizlemesi. Biçimlendirme, resimler, çerçeve yerleşimi ve dikey yazı atlandı.
+view.oasys-read-only-notice-unsupported#one	OASYS: yalnızca metnin salt okunur önizlemesi. Biçimlendirme, resimler, çerçeve yerleşimi ve dikey yazı atlandı. {count} karakter gösterilemiyor ve � olarak görünüyor.
+view.oasys-read-only-notice-unsupported#other	OASYS: yalnızca metnin salt okunur önizlemesi. Biçimlendirme, resimler, çerçeve yerleşimi ve dikey yazı atlandı. {count} karakter gösterilemiyor ve � olarak görünüyor.
+file.oasys-read-only	OASYS belgeleri salt okunurdur
+file.oasys-not-oasys	Bu bir OASYS belgesi değil veya açılamayan bir OASYS sürümü (OASYS çevrimiçi dosyaları ve OASYS/Win .oa2 dosyaları açılabilir)
+file.oasys-damaged	OASYS belgesi bozuk ve açılamıyor
+file.oasys-too-large	OASYS belgesi açılamayacak kadar büyük
+sidebar.verifiable-credentials	Doğrulanabilir Kimlik Bilgileri
+sidebar.marp-theme	Marp teması
+sidebar.reason.marp	Marp .md sunusunda kullanılabilir
+sidebar.borders-shading	Kenarlıklar ve Gölgelendirme
+count.rows#one	{n} satır
+count.rows#other	{n} satır
+count.columns#one	{n} sütun
+count.columns#other	{n} sütun
+count.errors#one	{n} hata
+count.errors#other	{n} hata
+count.warnings#one	{n} uyarı
+count.warnings#other	{n} uyarı
+count.hints#one	{n} ipucu
+count.hints#other	{n} ipucu
+count.records#one	{n} kayıt
+count.records#other	{n} kayıt
+count.fields#one	{n} alan
+count.fields#other	{n} alan
+count.hidden-slides#one	{n} gizli slayt
+count.hidden-slides#other	{n} gizli slayt
+count.hidden-sheets#one	{n} gizli sayfa
+count.hidden-sheets#other	{n} gizli sayfa
+count.notes#one	{n} not
+count.notes#other	{n} not
+count.comments#one	{n} açıklama
+count.comments#other	{n} açıklama
+count.copies#one	{n} kopya
+count.copies#other	{n} kopya
+dedupe.unique-left#one	{n} benzersiz değer kaldı.
+dedupe.unique-left#other	{n} benzersiz değer kaldı.
+_shell.live-update	Canlı Güncelleme

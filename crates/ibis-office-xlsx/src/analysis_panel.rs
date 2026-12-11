@@ -913,7 +913,7 @@ impl BaseEditor {
                 // The tool runs from its OK button, not on Enter: a step only changes the box.
                 field = field.spinner(format!("analysis-param-{i}"), spec, cx, |_, _, _, _| {});
             }
-            body = body.child(caption(label)).child(mark(&format!("param-{i}"), field.into_any_element()));
+            body = body.child(crate::shell::chrome::control_row(text(label), mark(&format!("param-{i}"), field.into_any_element())));
         }
 
         // Options.

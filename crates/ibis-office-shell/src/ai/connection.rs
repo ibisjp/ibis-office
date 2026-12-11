@@ -28,6 +28,8 @@ pub(crate) const APPLY_MODE_KEY: &str = "app.ai.apply-mode";
 pub(crate) const SEND_KEY_KEY: &str = "app.ai.send-key";
 /// The settings key of the send log's switch (off by default).
 pub(crate) const SEND_LOG_KEY: &str = "app.ai.send-log";
+/// K0195: whether the AI may use the service's own web search and page reading ("1" / "0"; on when the key is not there).
+pub(crate) const WEB_SEARCH_KEY: &str = "app.ai.web-search";
 /// The old key of the fork's plain-text API key (sealed and removed at the first start that sees it).
 pub(crate) const LEGACY_KEY: &str = "ai.api_key";
 /// The old key of the fork's address (an address the user typed in the fork becomes the first connection's).
@@ -879,6 +881,15 @@ pub fn send_log_enabled() -> bool {
     crate::settings::get(SEND_LOG_KEY).as_deref() == Some("1")
 }
 
+/// Whether the send asks the AI service for its built-in web search and page reading. On by default.
+pub fn web_search_enabled() -> bool {
+    crate::settings::get(WEB_SEARCH_KEY).as_deref() != Some("0")
+}
+
+pub fn set_web_search_enabled(on: bool) {
+    crate::settings::set(WEB_SEARCH_KEY, if on { "1" } else { "0" });
+}
+
 pub fn set_send_log_enabled(on: bool) {
     crate::settings::set(SEND_LOG_KEY, if on { "1" } else { "0" });
 }
@@ -920,18 +931,23 @@ pub(crate) mod tests {
 
     /// The tests share the settings file and the vault: one at a time, each with a settings folder of its own.
     pub(crate) struct Isolated {
-        _guard: std::sync::MutexGuard<'static, ()>,
+        _guard: crate::test_env::Folder,
+    }
+
+    /// K0146 Z9: a folder a test may empty is under this repository's `target/` or the system's temporary folder, and nowhere else (checked before the first file is removed).
+    pub(crate) fn inside_test_area(dir: &std::path::Path) -> bool {
+        use std::path::Component;
+        let target = std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target"));
+        let temp = std::env::temp_dir(); // temp-ok: a prefix to compare with
+        [target, temp].iter().any(|root| dir.strip_prefix(root).is_ok_and(|rest| !rest.as_os_str().is_empty() && !rest.components().any(|c| matches!(c, Component::ParentDir))))
     }
 
     pub(crate) fn isolated(_name: &str) -> Isolated {
-        static LOCK: Mutex<()> = Mutex::new(());
-        let guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        // The same folder as the other tests of this crate that need a settings file (they all set this one value, so the variable never
-        // points elsewhere while another test runs); what these tests keep is theirs alone (`app.ai.*`, `ai.*`) and is cleared here.
-        let dir = std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/test-settings-262"));
-        let _ = std::fs::create_dir_all(&dir);
-        // SAFETY: every test in this crate that sets this variable sets this same value.
-        unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
+        // The one lock of the tests that set or read the settings folder (`crate::test_env`); what these tests keep is theirs alone
+        // (`app.ai.*`, `ai.*`) and is cleared here.
+        let guard = crate::test_env::settings_folder();
+        let dir = crate::test_env::folder();
+        assert!(inside_test_area(&dir), "{} is not a test folder: nothing is removed there", dir.display());
         reset_keys_for_tests();
         // No seal file from another test (a folder in its place is how a test makes the seal impossible).
         let seal = dir.join("ai-key-seal.bin");
@@ -1229,7 +1245,7 @@ app.ai.connection.c7.model=gemini-flash-latest
         let kept = Connection { id: "c2".into(), name: "OpenAI".into(), service: Service::OpenAi, base_url: Service::OpenAi.fixed_url().unwrap().into(), env: None, status: Status::Untested, region: String::new(), api_format: Default::default(), reasoning: String::new() };
         save(&claude);
         save(&kept);
-        save_key("c2", "sk-vault-KEPT");
+        save_key("c2", "sk-test-vault-KEPT");
         set_last_model("c2", "gpt");
         // K8: listing, choosing, asking whether a variable is set: none of it reads a value.
         let before = env_value_reads();
@@ -1237,14 +1253,14 @@ app.ai.connection.c7.model=gemini-flash-latest
         assert_eq!(env_value_reads(), before, "no value was read");
         // K11: the connection that keeps its key uses it, not the variables.
         let credentials = credentials_of(&kept).unwrap();
-        assert_eq!((credentials.key.as_str(), credentials.model.as_str()), ("sk-vault-KEPT", "gpt"));
+        assert_eq!((credentials.key.as_str(), credentials.model.as_str()), ("sk-test-vault-KEPT", "gpt"));
         assert_eq!(env_value_reads(), before, "and read none");
         // K9: the variable's key and model reach the service.
         let fake = FakeAi::start(Arc::new(|_: &Recorded| (200, "data: {\"type\":\"message_stop\"}\n\n".to_string(), vec![])));
         let credentials = credentials_of(&claude).unwrap();
         assert_eq!((credentials.key.as_str(), credentials.model.as_str()), ("sk-ant-ENVKEY-1", "claude-env-model"));
         assert_eq!(env_value_reads(), before + 2, "read when it was used: the key and the model");
-        let target = chat::Target { service: Service::Claude, base_url: fake.url(), model: credentials.model, key: credentials.key, tools: Vec::new(), region: String::new(), openai: Default::default(), host: None };
+        let target = chat::Target { service: Service::Claude, base_url: fake.url(), model: credentials.model, key: credentials.key, tools: Vec::new(), guide: String::new(), web_search: false, region: String::new(), openai: Default::default(), host: None };
         let stream = chat::start(&target, &[ChatMsg::user("hi")]).unwrap();
         while let Ok(item) = stream.rx.recv_timeout(std::time::Duration::from_secs(20)) {
             if matches!(item, Item::Done(_) | Item::Error(_)) {
@@ -1380,9 +1396,9 @@ app.ai.connection.c7.model=gemini-flash-latest
         // A connection that has a key of its own already is left alone.
         let other = new_id();
         save(&Connection { id: other.clone(), name: "New".into(), service: Service::Compat, base_url: "http://127.0.0.1:9/v1".into(), env: None, status: Status::Untested, region: String::new(), api_format: Default::default(), reasoning: String::new() });
-        save_key(&other, "sk-new");
+        save_key(&other, "sk-test-new");
         assert_eq!(adopt_keys_from_old_vault(&|_| Some("sk-other".to_string()), &|_| {}), 0);
-        assert_eq!(load_key(&other).as_deref(), Some("sk-new"));
+        assert_eq!(load_key(&other).as_deref(), Some("sk-test-new"));
     }
     /// K0146: on no operating system do the AI keys go to an operating system's store (the macOS keychain, the Windows Credential Manager, the Linux Secret Service): nothing of the shell's source names one.
     #[test]
@@ -1443,6 +1459,103 @@ app.ai.connection.c7.model=gemini-flash-latest
                 assert_eq!(load_key("c1"), None);
                 assert_eq!(key_place("c1"), KeyPlace::Lost, "without the seal file: type the key again");
             }
+        }
+    }
+}
+
+/// K0146: the tests that keep the user's own settings and AI keys out of every test (Z3, Z9) and the entrance's shape (E1, E3).
+#[cfg(all(test, not(target_family = "wasm")))]
+mod user_data_guard_tests {
+    use super::tests::{inside_test_area, isolated};
+    use std::path::PathBuf;
+
+    /// Z9: the folder the tests empty is a test folder; the real folder, the home and a path that climbs out are not.
+    #[test]
+    fn z9_cleanup_only_inside_the_test_folder() {
+        let target = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target"));
+        assert!(inside_test_area(&target.join("test-settings-262")));
+        assert!(inside_test_area(&std::env::temp_dir().join("x"))); // temp-ok: only compared
+        assert!(!inside_test_area(&target), "the whole target folder is not a test folder");
+        assert!(!inside_test_area(&target.join("../Library/Application Support/ibisOffice")));
+        assert!(!inside_test_area(&PathBuf::from("/Users/someone/Library/Application Support/ibisOffice")));
+        assert!(!inside_test_area(&PathBuf::from("C:\\Users\\someone\\AppData\\Roaming\\ibisOffice")));
+        assert!(!inside_test_area(&PathBuf::new()));
+        let _env = isolated("z9");
+        assert!(inside_test_area(&PathBuf::from(std::env::var_os("IBIS_SETTINGS_DIR").unwrap())));
+    }
+
+    /// Puts the variables back when the test ends or fails.
+    struct Restore(Vec<(&'static str, Option<std::ffi::OsString>)>);
+    impl Restore {
+        fn set(vars: &[(&'static str, Option<&std::ffi::OsStr>)]) -> Self {
+            let saved = vars.iter().map(|(k, _)| (*k, std::env::var_os(k))).collect();
+            for (k, v) in vars {
+                // SAFETY: the caller holds the lock of `isolated`, which the tests that read these take too.
+                unsafe {
+                    match v {
+                        Some(v) => std::env::set_var(k, v),
+                        None => std::env::remove_var(k),
+                    }
+                }
+            }
+            Self(saved)
+        }
+    }
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            for (k, v) in &self.0 {
+                unsafe {
+                    match v {
+                        Some(v) => std::env::set_var(k, v),
+                        None => std::env::remove_var(k),
+                    }
+                }
+            }
+        }
+    }
+
+    /// Z3: the seal file lies beside the test's settings (`IBIS_SETTINGS_DIR`); and with the settings variable pointing at "the user's own folder" (a made-up home, never the real one) the seal is not
+    /// made: the test stops before any file is touched there.
+    #[test]
+    fn z3_the_seal_file_is_beside_the_test_settings_only() {
+        let _env = isolated("z3");
+        let dir = PathBuf::from(std::env::var_os("IBIS_SETTINGS_DIR").unwrap());
+        super::super::key_seal::seal("test-z3", "sk-test-z3").expect("sealed in the test folder");
+        assert!(dir.join("ai-key-seal.bin").is_file(), "beside the settings");
+        let home = std::env::temp_dir().join(format!("ibis-z3-home-{}", std::process::id())); // temp-ok: a made-up home
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(&home).unwrap();
+        let folder = if cfg!(target_os = "macos") { home.join("Library/Application Support/ibisOffice") } else if cfg!(windows) { home.join("ibisOffice") } else { home.join(".config/ibisOffice") };
+        let _vars = Restore::set(&[
+            ("HOME", Some(home.as_os_str())),
+            ("APPDATA", Some(home.as_os_str())),
+            ("XDG_CONFIG_HOME", None),
+            ("IBIS_UNDER_TEST", Some("1".as_ref())),
+            ("IBIS_SETTINGS_DIR", Some(folder.as_os_str())),
+        ]);
+        let stopped = std::panic::catch_unwind(|| super::super::key_seal::seal("test-z3", "sk-test-z3"));
+        assert!(stopped.is_err(), "the user's own folder is refused under test");
+        assert!(!folder.exists(), "nothing was made there");
+        drop(_vars);
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    /// E3: with no settings folder decided nothing is sealed and nothing is made (`Unavailable`): `save_key` then keeps the key for this run (`ai229_seal_unavailable_session_only`).
+    #[test]
+    fn e3_no_settings_folder_keeps_the_key_in_memory() {
+        use super::super::key_seal::{SealError, seal_in};
+        assert!(matches!(seal_in(None, "test-e3", "sk-test-e3"), Err(SealError::Unavailable(why)) if why.contains("no settings folder")));
+    }
+
+    /// E1: the entrance and the seal have no branch for an operating system: `cfg(unix)`, `cfg(windows)` and `target_family = "wasm"` are all they use.
+    #[test]
+    fn e1_the_key_entrance_has_no_os_branch() {
+        for file in ["src/ai/connection.rs", "src/ai/key_seal.rs"] {
+            let text = std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(file)).unwrap();
+            // This test's own words are not the code.
+            let code = text.split("mod user_data_guard_tests").next().unwrap();
+            let bad: Vec<_> = code.lines().filter(|l| !l.trim_start().starts_with("//")).filter(|l| l.contains("cfg(target_os") || l.contains("target_os =")).collect();
+            assert!(bad.is_empty(), "{file}: {bad:?}");
         }
     }
 }

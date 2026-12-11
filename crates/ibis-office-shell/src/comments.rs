@@ -493,7 +493,7 @@ pub fn panel<F: CommentFormat>(editor: &mut BaseEditor, cx: &mut Context<BaseEdi
                 post_box()
                     .id(ElementId::NamedInteger("comment-reply".into(), index as u64))
                     .py(px(5.))
-                    .cursor_text()
+                    .cursor(crate::cursor_place::CursorPlace::Text.cursor())
                     .text_sm()
                     .text_color(rgb(MUTED))
                     .child(text("shell.comments.reply-prompt"))

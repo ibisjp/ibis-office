@@ -137,22 +137,44 @@ pub(crate) fn only_text_differs(a: &Table, b: &Table) -> bool {
     shape(a) == shape(b)
 }
 
+/// A cell without what `write_table` writes of a cell that is kept: its text, fill, borders and merges.
+fn bare(c: &TableCell) -> TableCell {
+    TableCell { text: TextBody::default(), fill: Fill::None, borders: Default::default(), column_span: 1, row_span: 1, merged: false, ..c.clone() }
+}
+
+/// Which cell covers each covered cell of `table`: whether one to its left in its row (hMerge) and one above in its column (vMerge).
+fn covered_from(table: &Table) -> std::collections::HashMap<(usize, usize), (bool, bool)> {
+    let mut covered: std::collections::HashMap<(usize, usize), (bool, bool)> = Default::default();
+    for (r, row) in table.rows.iter().enumerate() {
+        for (c, cell) in row.cells.iter().enumerate() {
+            if cell.merged {
+                continue;
+            }
+            for rr in r..r + cell.row_span.max(1) as usize {
+                for cc in c..c + cell.column_span.max(1) as usize {
+                    if (rr, cc) != (r, c) {
+                        covered.insert((rr, cc), (cc > c, rr > r));
+                    }
+                }
+            }
+        }
+    }
+    covered
+}
+
 /// Whether the change from `a` to `b` can be written: cells' text, rows
-/// and columns inserted, removed, moved and resized (in tables without
-/// merged cells; new cells as made by `Table::with_row_inserted` and the like).
+/// and columns inserted, removed, moved and resized, with the merges they change
+/// (new cells as made by `Table::with_row_added` and the like).
 pub(crate) fn writable(a: &Table, b: &Table) -> bool {
     if only_text_differs(a, b) || only_text_and_fill_differ(a, b) {
         return true;
     }
-    if a.has_merges() || b.has_merges() {
-        return false;
-    }
-    // Each kept cell as it was but for its text and fill.
+    // Each kept cell as it was but for its text, fill, borders and merges.
     let column_sources: Vec<Option<usize>> = if b.column_sources.len() == b.columns.len() { b.column_sources.clone() } else { (0..b.columns.len()).map(Some).collect() };
     b.rows.iter().all(|row| {
         let Some(old_row) = row.source.and_then(|r| a.rows.get(r)) else { return true };
         row.cells.iter().zip(&column_sources).all(|(cell, source)| match source.and_then(|c| old_row.cells.get(c)) {
-            Some(old) => TableCell { text: TextBody::default(), fill: Fill::None, ..cell.clone() } == TableCell { text: TextBody::default(), fill: Fill::None, ..old.clone() },
+            Some(old) => bare(cell) == bare(old),
             None => true,
         })
     })
@@ -288,23 +310,7 @@ pub(crate) fn write_table(doc: &mut XmlDocument, node: NodeId, old: &Table, new:
     }
     if only_text_and_fill_differ(old, new) {
         let rows: Vec<Vec<NodeId>> = doc.children_named(tbl, "tr").map(|tr| doc.children_named(tr, "tc").collect()).collect();
-        // Which cell covers each covered cell: one to its left in its row
-        // (hMerge) and/or above in its column (vMerge).
-        let mut covered: std::collections::HashMap<(usize, usize), (bool, bool)> = Default::default();
-        for (r, row) in new.rows.iter().enumerate() {
-            for (c, cell) in row.cells.iter().enumerate() {
-                if cell.merged {
-                    continue;
-                }
-                for rr in r..r + cell.row_span.max(1) as usize {
-                    for cc in c..c + cell.column_span.max(1) as usize {
-                        if (rr, cc) != (r, c) {
-                            covered.insert((rr, cc), (cc > c, rr > r));
-                        }
-                    }
-                }
-            }
-        }
+        let covered = covered_from(new);
         for (r, (a, b)) in old.rows.iter().zip(&new.rows).enumerate() {
             for (c, (x, y)) in a.cells.iter().zip(&b.cells).enumerate() {
                 let tc = *rows.get(r).and_then(|row| row.get(c)).ok_or_else(|| unsupported("この表の変更"))?;
@@ -321,9 +327,6 @@ pub(crate) fn write_table(doc: &mut XmlDocument, node: NodeId, old: &Table, new:
         }
         return write_cell_text(doc, node, old, new);
     }
-    if old.has_merges() || new.has_merges() {
-        return Err(unsupported("結合したセルのある表の行・列の変更"));
-    }
     let tbl = doc.path(node, &["graphic", "graphicData", "tbl"]).ok_or_else(|| unsupported("この表の変更"))?;
     let grid = doc.child(tbl, "tblGrid").ok_or_else(|| unsupported("この表の変更"))?;
     let old_columns: Vec<NodeId> = doc.children_named(grid, "gridCol").collect();
@@ -331,16 +334,17 @@ pub(crate) fn write_table(doc: &mut XmlDocument, node: NodeId, old: &Table, new:
     if old_columns.len() != old.columns.len() || old_rows.len() != old.rows.len() || old_columns.is_empty() || old_rows.is_empty() {
         return Err(unsupported("この表の変更"));
     }
-    // Each new column's and row's original: its source, else the one
-    // before it (as `Table::with_row_inserted` makes it), else the first.
+    // Each new column's and row's original: its source (a new one's is the one it is like; the first with a source keeps its node, the others are copies), else the one
+    // before it, else the first.
     let origins = |sources: Vec<Option<usize>>, count: usize| -> Vec<(usize, bool)> {
         let mut last = 0;
+        let mut kept = std::collections::HashSet::new();
         sources
             .into_iter()
             .map(|s| match s.filter(|&s| s < count) {
                 Some(s) => {
                     last = s;
-                    (s, true)
+                    (s, kept.insert(s))
                 }
                 None => (last, false),
             })
@@ -360,7 +364,8 @@ pub(crate) fn write_table(doc: &mut XmlDocument, node: NodeId, old: &Table, new:
         let end = doc.children(grid).len();
         doc.insert(grid, end, col);
     }
-    // The rows, each with its cells in the new columns' order.
+    // The rows, each with its cells in the new columns' order, and what changed of each cell from the one it was made from.
+    let covered = covered_from(new);
     let mut written: Vec<(NodeId, &TextBody, &TextBody)> = Vec::new();
     let first_row = old_rows[0];
     let at = doc.children(tbl).iter().position(|&c| c == first_row).unwrap_or(doc.children(tbl).len());
@@ -381,10 +386,19 @@ pub(crate) fn write_table(doc: &mut XmlDocument, node: NodeId, old: &Table, new:
             // `a:tc` come before the row's `a:extLst`.
             let index = doc.children(tr).iter().position(|&c| doc.is_element(c) && doc.local_name(c) == "extLst").unwrap_or(end);
             doc.insert(tr, index, tc);
-            let template = &old.rows[from_row].cells[from_column.min(old.rows[from_row].cells.len() - 1)].text;
-            let target = &new.rows[i].cells[j].text;
-            if template != target {
-                written.push((tc, template, target));
+            let template = &old.rows[from_row].cells[from_column.min(old.rows[from_row].cells.len() - 1)];
+            let target = &new.rows[i].cells[j];
+            if template.fill != target.fill {
+                write_cell_fill(doc, tc, &template.fill, &target.fill)?;
+            }
+            if template.borders != target.borders {
+                write_cell_borders(doc, tc, &template.borders, &target.borders)?;
+            }
+            if (template.column_span, template.row_span, template.merged) != (target.column_span, target.row_span, target.merged) {
+                write_cell_merge(doc, tc, target, if target.merged { covered.get(&(i, j)).copied() } else { None });
+            }
+            if template.text != target.text {
+                written.push((tc, &template.text, &target.text));
             }
         }
         doc.insert(tbl, at + i, tr);

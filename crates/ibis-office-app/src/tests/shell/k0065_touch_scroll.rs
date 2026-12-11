@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! touch: every press here is a finger's (`tap`: a press and a release, no move before it), so nothing here needs a hover (testRule.md, section 9).
 //! K0065 (Q1 rewritten and Q1b to Q1d added for GitHub issue #330: one finger on the body now scrolls; it selects only by a tap, a double tap and drag, or on a selected shape): every scroll has
 //! inertia and a bounce at the edge that match the iPhone (design: `tasks/doc/test-design/K0065.md`; the numbers Q1... are that document's).
 //! Every test is in `all()` (K0065 is implemented; before it Q1, Q3, Q4 and Q6 to Q8 failed).
@@ -382,22 +383,31 @@ fn q5_catch() {
 }
 
 
-/// The mean gray of each pixel row of the picture at `path`, from `top` to `top + height` (points; the picture's scale is its width over 1200).
-fn row_profile(path: &std::path::Path, top: f32, height: f32) -> (Vec<f32>, f32) {
+/// The mean gray of each pixel row of the picture at `path`, from `top` to `top + height` (points; the picture's scale is its width over 1200), over the columns
+/// from `left` to `left + width` only: the body's (`workspace_bounds`), not the parts beside it that do not move with it (the slide list of the presentation's screen).
+fn row_profile(path: &std::path::Path, left: f32, width: f32, top: f32, height: f32) -> (Vec<f32>, f32) {
     let image = image::open(path).unwrap().to_luma8();
     let scale = image.width() as f32 / 1200.0;
     let (first, count) = ((top * scale) as u32, (height * scale) as u32);
+    let (x0, x1) = (((left * scale) as u32).min(image.width()), (((left + width) * scale) as u32).min(image.width()));
+    assert!(x1 > x0, "the body's columns are in the picture ({left} + {width})");
     let rows = (first..(first + count).min(image.height()))
-        .map(|y| (0..image.width()).map(|x| f32::from(image.get_pixel(x, y).0[0])).sum::<f32>() / image.width() as f32)
+        .map(|y| (x0..x1).map(|x| f32::from(image.get_pixel(x, y).0[0])).sum::<f32>() / (x1 - x0) as f32)
         .collect();
     (rows, scale)
 }
 
+/// The body's (left, top, width) in points (`workspace_bounds`).
+fn body_box(s: &mut Scenario) -> (f32, f32, f32) {
+    s.with(|e, _| e.workspace_bounds).map(|b| (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width))).unwrap()
+}
+
 /// How far (points) the content of `pulled` is below the same content of `rest`: the shift that makes the rows from the top of the body (the paper's, the slide's, the first
 /// row's edge: unique, so the shift is not mistaken for a multiple of a row's height) agree best.
-fn pixel_shift(rest: &std::path::Path, pulled: &std::path::Path, body_top: f32) -> f32 {
-    let (a, scale) = row_profile(rest, body_top, 460.0);
-    let (b, _) = row_profile(pulled, body_top, 460.0);
+fn pixel_shift(rest: &std::path::Path, pulled: &std::path::Path, body: (f32, f32, f32)) -> f32 {
+    let (body_left, body_top, body_width) = body;
+    let (a, scale) = row_profile(rest, body_left, body_width, body_top, 460.0);
+    let (b, _) = row_profile(pulled, body_left, body_width, body_top, 460.0);
     let window = 300.min(a.len().saturating_sub(1));
     let best = (0..(150.0 * scale) as usize)
         .map(|d| {
@@ -415,7 +425,6 @@ fn q6_rubber_band() {
     for kind in ["docx", "xlsx", "pptx"] {
         let (mut s, middle) = screen(kind);
         let d = s.with(|e, _| e.workspace_bounds).map(|b| f32::from(b.size.height)).unwrap();
-        let body_top = s.with(|e, _| e.workspace_bounds).map(|b| f32::from(b.origin.y)).unwrap();
         let first_row_before = s.with(|e, _| e.cell_center(0, 0).map(|p| f32::from(p.y)));
         let rest = s.screenshot(&format!("k0065-q6-{kind}-rest"));
         two_fingers(&mut s, middle, (0.0, 100.0), 800, false);
@@ -427,7 +436,7 @@ fn q6_rubber_band() {
         // The picture, not only the numbers: what is drawn went down by the band's value (landmark: the body's top edge, found as the shift that matches the rows
         // of the rest picture), and `touch_overscroll()` says the same.
         let pulled = s.screenshot(&format!("k0065-q6-{kind}-pulled"));
-        let shift = pixel_shift(&rest, &pulled, body_top);
+        let shift = pixel_shift(&rest, &pulled, body_box(&mut s));
         assert!((shift - expect).abs() < expect * 0.1 + 2.0, "{kind}: the drawn body went down {shift} px, the rubber band gives {expect}");
         let reported = s.with(|e, _| e.touch_overscroll().1);
         assert!((reported - shift).abs() < 3.0, "{kind}: touch_overscroll() ({reported}) is the drawn shift ({shift})");
@@ -470,8 +479,7 @@ fn q7_return() {
         // And what is drawn is back: no shift left (under 1 px).
         s.settle();
         let back = s.screenshot(&format!("k0065-q7-{kind}-back"));
-        let body_top = s.with(|e, _| e.workspace_bounds).map(|b| f32::from(b.origin.y)).unwrap();
-        let shift = pixel_shift(&rest, &back, body_top);
+        let shift = pixel_shift(&rest, &back, body_box(&mut s));
         assert!(shift < 1.0, "{kind}: the drawn body is back at the edge (shift {shift} px)");
     }
 }
@@ -553,7 +561,7 @@ fn q10_second_finger_cancels() {
 /// dropped). What one finger tapping into the text does to a composition is left to the iPhone's behaviour, measured by the user (D-tests).
 fn q11_ime() {
     let (mut s, middle) = screen("docx");
-    s.click((f32::from(middle.x), f32::from(middle.y) - 300.0));
+    s.tap((f32::from(middle.x), f32::from(middle.y) - 300.0));
     s.ime_compose("にほん");
     let marked = s.with(|e, _| format!("{:?}", e.doc_state().map(|st| (st.caret, st.anchor))));
     two_fingers(&mut s, middle, (0.0, -200.0), 600, false);
@@ -621,9 +629,9 @@ fn q2b_from_the_middle() {
 
 /// The shift of the drawn body, down (positive) from `rest` to `now` (the helper of Q6).
 fn drawn_shift(s: &mut Scenario, rest: &std::path::Path, label: &str) -> f32 {
-    let body_top = s.with(|e, _| e.workspace_bounds).map(|b| f32::from(b.origin.y)).unwrap();
+    let body = body_box(s);
     let now = s.screenshot(label);
-    pixel_shift(rest, &now, body_top)
+    pixel_shift(rest, &now, body)
 }
 
 /// Q6b: at the bottom end of the document, fingers pulling 100 px up show the band's value past it (the drawn body moves up), and lifted it returns; at the left end of the 300 % slide, fingers

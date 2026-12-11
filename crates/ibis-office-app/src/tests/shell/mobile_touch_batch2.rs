@@ -450,7 +450,7 @@ fn status_page_buttons() {
 fn title_row_buttons() {
     let _restore = TouchAuto;
     let _probe = crate::shell::scenario::button_probe::Probe::new();
-    let ids = ["undo", "redo", "ai-assistant", "title-draw", "show-comments", "outline", "notes-pane", "sidebar"];
+    let ids = ["undo", "redo", "ai-assistant", "title-draw", "show-comments", "outline", "thumbnails-pane", "notes-pane", "sidebar"];
     for path in ["test/editing/docx-report.docx", "test/editing/xlsx-sales.xlsx", "test/editing/pptx-plan.pptx"] {
         // (hindi-clipping-and-narrow-title N1: the phones' widths 320, 360, 390, 414 beside the old 402 and the 719 below the narrow layout's border.)
         for width in [320., 360., 390., 402., 414., 719.] {
@@ -491,7 +491,7 @@ fn title_row_buttons() {
     }
 }
 
-const TITLE_IDS: [&str; 8] = ["undo", "redo", "ai-assistant", "title-draw", "show-comments", "outline", "notes-pane", "sidebar"];
+const TITLE_IDS: [&str; 9] = ["undo", "redo", "ai-assistant", "title-draw", "show-comments", "outline", "thumbnails-pane", "notes-pane", "sidebar"];
 
 /// The title row's buttons of the scenario, left to right: `(id, left, width)`.
 fn title_buttons() -> Vec<(&'static str, f32, f32)> {

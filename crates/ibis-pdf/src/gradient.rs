@@ -38,10 +38,11 @@ pub fn bake(path: &BezPath, sp: &ShadingPattern, even_odd: bool) -> Option<Displ
     let mut lut = Vec::with_capacity(LUT);
     for i in 0..LUT {
         let t = domain[0] + (domain[1] - domain[0]) * i as f32 / (LUT - 1) as f32;
-        let values = function.eval(&std::iter::once(t).collect())?;
-        lut.push(sp.shading.color_space.to_rgba(&values, sp.opacity, false).to_rgba8());
+        let mut values = vec![0.0; function.num_outputs()];
+        function.eval(&[t], &mut values)?;
+        lut.push(sp.shading.color_space.to_rgba(&values, sp.opacity).to_rgba8());
     }
-    let background = sp.shading.background.as_ref().map(|b| sp.shading.color_space.to_rgba(b, sp.opacity, false).to_rgba8());
+    let background = sp.shading.background.as_ref().map(|b| sp.shading.color_space.to_rgba(b, sp.opacity).to_rgba8());
     let colour_at = |s: f64| lut[((s.clamp(0.0, 1.0) * (LUT - 1) as f64).round() as usize).min(LUT - 1)];
 
     let c = [coords[0] as f64, coords[1] as f64, coords[2] as f64, coords[3] as f64, coords[4] as f64, coords[5] as f64];

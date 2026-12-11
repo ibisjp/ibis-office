@@ -214,7 +214,7 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn apply_protect_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_protect_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.protect.as_ref()) else { return };
         let (password, confirm) = (p.password.read(cx).value().to_string(), p.confirm.read(cx).value().to_string());
         let slide = self.current_slide;
@@ -234,7 +234,7 @@ impl BaseEditor {
             return self.protect_message(crate::shell::i18n::format("edit.refused", &[("error", &err)]).into(), cx);
         }
         self.wb_mut().panels.protect = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 表示形式 > セルのロック / 数式を表示しない on the selected cells.
@@ -271,11 +271,11 @@ impl BaseEditor {
         // The actions stay available below the scrollable permissions list.
         let buttons = |body: crate::shell::chrome::ActionBar, cx: &mut Context<Self>| {
             body
-                .action(mark_action("apply", (if p.protect { crate::shell::chrome::ActionDefinition::new("protect-apply", "", crate::shell::chrome::ActionButtonKind::Primary) } else { crate::shell::chrome::ActionDefinition::new("protect-apply", "", crate::shell::chrome::ActionButtonKind::Destructive) }).label(text(if p.protect { "fix.protection.protect-sheet" } else { "fix.protection.unprotect" })).on_click(cx.listener(|this, _, _, cx| this.apply_protect_panel(cx)))))
+                .action(mark_action("apply", (if p.protect { crate::shell::chrome::ActionDefinition::new("protect-apply", "", crate::shell::chrome::ActionButtonKind::Primary) } else { crate::shell::chrome::ActionDefinition::new("protect-apply", "", crate::shell::chrome::ActionButtonKind::Destructive) }).label(text(if p.protect { "fix.protection.protect-sheet" } else { "fix.protection.unprotect" })).on_click(cx.listener(|this, _, window, cx| this.apply_protect_panel(window, cx)))))
 
         };
         if p.protect {
-            body = body.child(div().text_sm().child(text("fix.protection.protect-worksheet-contents-locked"))).child(mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element())).child(mark("confirm", crate::shell::chrome::text_field(&p.confirm).full_width().into_any_element()));
+            body = body.child(div().text_sm().child(text("fix.protection.protect-worksheet-contents-locked"))).child(crate::shell::chrome::control_row(text("_shell.password"), mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element()))).child(crate::shell::chrome::control_row(text("_shell.confirm-password"), mark("confirm", crate::shell::chrome::text_field(&p.confirm).full_width().into_any_element())));
             body = body.child(div().text_sm().child(text("fix.protection.allow-all-users-worksheet")));
             for (i, (label, field)) in FLAGS.iter().enumerate() {
                 let mut a = p.allowed;
@@ -294,7 +294,7 @@ impl BaseEditor {
                 )]));
             }
         } else {
-            body = body.child(div().text_sm().child(text("fix.protection.unprotect-sheet"))).child(mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element()));
+            body = body.child(div().text_sm().child(text("fix.protection.unprotect-sheet"))).child(crate::shell::chrome::control_row(text("_shell.password"), mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element())));
         }
         body = body.children(crate::shell::chrome::panel_message(&p.message));
         let footer = buttons(crate::shell::chrome::action_bar(),cx).action(crate::shell::chrome::dialog_cancel_definition(cx));
@@ -358,7 +358,7 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn apply_protect_workbook_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_protect_workbook_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.protect_workbook.as_ref()) else { return };
         let (password, confirm) = (p.password.read(cx).value().to_string(), p.confirm.read(cx).value().to_string());
         let protection = if p.protect {
@@ -386,7 +386,7 @@ impl BaseEditor {
             return self.protect_workbook_message(crate::shell::i18n::format("edit.refused", &[("error", &err)]).into(), cx);
         }
         self.wb_mut().panels.protect_workbook = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn protect_workbook_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -412,14 +412,14 @@ impl BaseEditor {
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         let buttons = |body: crate::shell::chrome::ActionBar, cx: &mut Context<Self>| {
             body
-                .action(mark_action("apply", (if p.protect { crate::shell::chrome::ActionDefinition::new("protect-wb-apply", "", crate::shell::chrome::ActionButtonKind::Primary) } else { crate::shell::chrome::ActionDefinition::new("protect-wb-apply", "", crate::shell::chrome::ActionButtonKind::Destructive) }).label(text(if p.protect { "_xlsx.protect-workbook" } else { "fix.protection.unprotect" })).on_click(cx.listener(|this, _, _, cx| this.apply_protect_workbook_panel(cx)))))
+                .action(mark_action("apply", (if p.protect { crate::shell::chrome::ActionDefinition::new("protect-wb-apply", "", crate::shell::chrome::ActionButtonKind::Primary) } else { crate::shell::chrome::ActionDefinition::new("protect-wb-apply", "", crate::shell::chrome::ActionButtonKind::Destructive) }).label(text(if p.protect { "_xlsx.protect-workbook" } else { "fix.protection.unprotect" })).on_click(cx.listener(|this, _, window, cx| this.apply_protect_workbook_panel(window, cx)))))
 
         };
         if p.protect {
             body = body
                 .child(div().text_sm().child(text("_xlsx.protect-structure-and-windows")))
-                .child(mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element()))
-                .child(mark("confirm", crate::shell::chrome::text_field(&p.confirm).full_width().into_any_element()));
+                .child(crate::shell::chrome::control_row(text("_shell.password"), mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element())))
+                .child(crate::shell::chrome::control_row(text("_shell.confirm-password"), mark("confirm", crate::shell::chrome::text_field(&p.confirm).full_width().into_any_element())));
             body = body.child(div().text_sm().child(text("_xlsx.protect")));
             let lock_structure = p.lock_structure;
             let lock_windows = p.lock_windows;
@@ -446,7 +446,7 @@ impl BaseEditor {
         } else {
             body = body
                 .child(div().text_sm().child(text("_xlsx.unprotect-workbook")))
-                .child(mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element()));
+                .child(crate::shell::chrome::control_row(text("_shell.password"), mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element())));
         }
         body = body.children(crate::shell::chrome::panel_message(&p.message));
         let footer = buttons(crate::shell::chrome::action_bar(),cx).action(crate::shell::chrome::dialog_cancel_definition(cx));
@@ -619,14 +619,11 @@ impl BaseEditor {
         }
 
         // Input fields for adding / editing
-        body = body.child(div().text_sm().child(text("_shell.title")));
-        body = body.child(mark("title", crate::shell::chrome::text_field(&p.title).full_width().into_any_element()));
+        body = body.child(crate::shell::chrome::control_row(text("_shell.title"), mark("title", crate::shell::chrome::text_field(&p.title).full_width().into_any_element())));
 
-        body = body.child(div().text_sm().child(text("_xlsx.refers-to-cells")));
-        body = body.child(mark("sqref", super::range_field::local_range_field(&p.sqref,"protection-p-sqref",false,cx).into_any_element()));
+        body = body.child(crate::shell::chrome::control_row(text("_xlsx.refers-to-cells"), mark("sqref", super::range_field::local_range_field(&p.sqref,"protection-p-sqref",false,cx).into_any_element())));
 
-        body = body.child(div().text_sm().child(text("_xlsx.range-password-optional")));
-        body = body.child(mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element()));
+        body = body.child(crate::shell::chrome::control_row(text("_xlsx.range-password-optional"), mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element())));
 
         // Buttons
         let mut btn_row = div().flex().flex_row().gap_2();

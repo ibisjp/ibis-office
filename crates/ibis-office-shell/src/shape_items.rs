@@ -112,9 +112,12 @@ pub const WORDART_PRESETS: &[WordArtPreset] = &[
     },
 ];
 
-pub fn new_shape(id: ShapeId, preset: &str, frame: EmuRect) -> Shape {
+/// A shape of preset `preset` as Office inserts it, in the colours of the file's theme `colors` (the pickers' order): accent 1 and its darker line, which follow the theme
+/// (`ibis_doc_model::new_shape_colors`, GitHub issue #389).
+pub fn new_shape(id: ShapeId, preset: &str, frame: EmuRect, colors: &[Rgb; 10]) -> Shape {
     let geometry = ibis_formats::preset_geometry(preset).unwrap_or(Geometry::Rect);
-    let mut auto = AutoShape::new(geometry, Fill::Solid(Color::opaque(Rgb(0x4472c4))), Some(Stroke::solid(Color::opaque(Rgb(0x2f528f)), 12_700)));
+    let (fill, line) = ibis_doc_model::new_shape_colors(colors);
+    let mut auto = AutoShape::new(geometry, Fill::Solid(fill), Some(Stroke::solid(line, 12_700)));
     auto.text = Some(TextBody::in_a_shape());
     Shape::new(id, frame, ShapeKind::Auto(auto))
 }
@@ -128,9 +131,26 @@ pub(crate) fn centred_body() -> TextBody {
 /// (2026-12-01, `tasks/doc/test-design/K0142-office.md`): Insert > Shapes > the rectangle and the oval, then a click, gave 72 x 72 pt at the clicked point in all three.
 pub const CLICK_SHAPE_SIZE: i64 = 914_400;
 
-/// Whether the rotation handle is shown for a shape of this kind, and a press on it turns the shape: not a line or a connector. The one condition of the three screens (K0142 T19).
+/// The end of a line or a connector put by a click without a drag, from the clicked point `a`: 72 pt to the right and 72 pt down, as a shape's square. Measured in PowerPoint, Word and Excel on
+/// Windows (2026-12-05, `K0142-office.md` T02c): 挿入 > 図形 > 線, then a click (or a drag of 2 px or less), gave a line 72 x 72 pt from the clicked point in all three.
+pub fn click_line_end(a: ibis_doc_model::EmuPoint) -> ibis_doc_model::EmuPoint {
+    ibis_doc_model::EmuPoint::new(a.x + CLICK_SHAPE_SIZE, a.y + CLICK_SHAPE_SIZE)
+}
+
+/// The smallest side of a shape drawn with a drag: 0.05 in (45 720 EMU). Measured in PowerPoint and Word (2026-12-05, `K0142-office.md` T02c): drags of 3 to 5 px gave 3.6 pt squares,
+/// larger ones the dragged size.
+pub const SMALLEST_DRAWN_SIDE: i64 = 45_720;
+
+/// Whether the rotation handle is shown for a shape of this kind, and a press on it turns the shape: not a line or a connector (Office gives them no handle; the rotate menu still
+/// turns them), and not what [`ShapeKind::is_unturnable`] says. The one condition of the three screens (K0142 T19, K0167).
 pub fn can_turn(kind: &ShapeKind) -> bool {
-    !matches!(kind, ShapeKind::Line(_)) && !matches!(kind, ShapeKind::Auto(a) if is_connector_geometry(&a.geometry))
+    !matches!(kind, ShapeKind::Line(_)) && !kind.is_unturnable() && !matches!(kind, ShapeKind::Auto(a) if is_connector_geometry(&a.geometry))
+}
+
+/// Whether a group of these leaves has the rotation handle: a shape of it turns and none is unturnable (Office: a group with a chart, a slicer or the like in it does not turn;
+/// a group of lines and connectors only has no handle).
+pub fn group_can_turn<'a>(leaves: impl IntoIterator<Item = &'a ShapeKind> + Clone) -> bool {
+    leaves.clone().into_iter().any(can_turn) && !leaves.into_iter().any(ShapeKind::is_unturnable)
 }
 
 /// Returns true if the geometry is a connector/line preset (straight, bent, or curved).
@@ -368,6 +388,12 @@ pub fn validated_picture_size(format: ibis_doc_model::MediaFormat, data: &[u8]) 
         }
         // All four codecs are already enabled by the native dependency graph.
         let decoder = match format { MediaFormat::Png => image::ImageFormat::Png, MediaFormat::Jpeg => image::ImageFormat::Jpeg, MediaFormat::Gif => image::ImageFormat::Gif, MediaFormat::Bmp => image::ImageFormat::Bmp, _ => return None };
+        // The size is read from the header first: a picture past the limit is refused before anything is decoded (`image_limit`). One inside it is then decoded whole, so that a
+        // broken or cut-short file (a JPEG, GIF or BMP with half its bytes, whose header is whole) is refused, not stored (fe6201ee0 read the header only and let them in).
+        let (width, height) = image::ImageReader::with_format(std::io::Cursor::new(data), decoder).into_dimensions().ok()?;
+        if !ibis_formats::image_limit::within(width, height) {
+            return None;
+        }
         let decoded = image::load_from_memory_with_format(data, decoder).ok()?;
         Some((decoded.width(), decoded.height()))
     }
@@ -432,6 +458,37 @@ pub enum Order {
     Forward,
     Backward,
     Back,
+}
+
+/// The stack `units` (back to front) after `order` of the selected ones: the one rule of 前面へ・背面へ・1 つ前へ・1 つ後ろへ on the three screens (the slide's and the sheet's
+/// list of shapes, the document's `relativeHeight`s; K0142).
+pub fn reorder<T>(units: Vec<T>, is_selected: impl Fn(&T) -> bool, order: Order) -> Vec<T> {
+    let mut units = units;
+    match order {
+        Order::Front => {
+            let (sel, rest): (Vec<_>, Vec<_>) = units.into_iter().partition(|u| is_selected(u));
+            units = rest.into_iter().chain(sel).collect();
+        }
+        Order::Back => {
+            let (sel, rest): (Vec<_>, Vec<_>) = units.into_iter().partition(|u| is_selected(u));
+            units = sel.into_iter().chain(rest).collect();
+        }
+        Order::Forward => {
+            for i in (0..units.len().saturating_sub(1)).rev() {
+                if is_selected(&units[i]) && !is_selected(&units[i + 1]) {
+                    units.swap(i, i + 1);
+                }
+            }
+        }
+        Order::Backward => {
+            for i in 1..units.len() {
+                if is_selected(&units[i]) && !is_selected(&units[i - 1]) {
+                    units.swap(i, i - 1);
+                }
+            }
+        }
+    }
+    units
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -619,8 +676,8 @@ pub fn shape_thumb(editor: &crate::editor::BaseEditor, thumb: ShapeThumb, width:
     // The margin: a tenth of the width at the sides and of the height above and below.
     let (mx, my) = (WIDTH_EMU / 10, height_emu / 10);
     let frame = EmuRect::new(mx, my, WIDTH_EMU - 2 * mx, height_emu - 2 * my);
-    let fill_color = Color::opaque(Rgb(0x4472C4));
-    let line_color = Color::opaque(Rgb(0x2F528F));
+    // The colours a shape is inserted in, of the file's theme (they change with its colour scheme, GitHub issue #389).
+    let (fill_color, line_color) = ibis_doc_model::new_shape_colors(&crate::format::theme_ten(editor));
     let kind = match thumb {
         ShapeThumb::Preset(preset) => {
             let geometry = ibis_formats::preset_geometry(preset).unwrap_or(Geometry::Rect);

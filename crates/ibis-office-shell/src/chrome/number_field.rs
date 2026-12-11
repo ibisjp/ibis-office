@@ -57,8 +57,43 @@ fn shown(value: f32, spec: &SpinnerSpec) -> String {
     if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_string() } else { text }
 }
 
+/// A number typed with full-width digits (a Japanese IME on: `２．５`) read as the half-width one (#406 V5).
+pub fn half_width_number(text: &str) -> String {
+    text.trim()
+        .chars()
+        .map(|c| match c {
+            '０'..='９' => char::from_u32(c as u32 - '０' as u32 + '0' as u32).unwrap_or(c),
+            '．' => '.',
+            '－' | '−' => '-',
+            '＋' => '+',
+            _ => c,
+        })
+        .collect()
+}
+
+/// Whether `typed` (possibly full-width or without trailing zeros, e.g. `"2."` or `"1"`)
+/// represents the same finite number as `shown` (e.g. `"2"` or `"1.00"`).
+pub fn same_numeric_text(typed: &str, shown: &str) -> bool {
+    let norm = half_width_number(typed);
+    if let (Ok(a), Ok(b)) = (norm.parse::<f64>(), shown.trim().parse::<f64>()) {
+        a.is_finite() && b.is_finite() && (a - b).abs() < 1e-4
+    } else {
+        false
+    }
+}
+
+/// Sync an `InputState` to `value`, keeping the user's in-progress text when the field is focused
+/// and already represents the same finite number (e.g. `"2."` vs `"2"`, `"50"` vs `"50.00"`).
+pub fn sync_numeric_input(field: &Entity<InputState>, value: String, window: &mut Window, cx: &mut App) {
+    let cur = field.read(cx).value().to_string();
+    if cur == value || (gpui_kit::Focusable::focus_handle(field.read(cx), cx).is_focused(window) && same_numeric_text(&cur, &value)) {
+        return;
+    }
+    field.update(cx, |i, cx| i.set_value(value, window, cx));
+}
+
 fn typed(text: &str, spec: &SpinnerSpec) -> Option<f32> {
-    let n = text.trim().parse::<f32>().ok().filter(|v| v.is_finite())?;
+    let n = half_width_number(text).parse::<f32>().ok().filter(|v| v.is_finite())?;
     Some(n.clamp(spec.min.unwrap_or(f32::MIN), spec.max.unwrap_or(f32::MAX)))
 }
 
@@ -99,6 +134,13 @@ impl RenderOnce for NumberField {
                         if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) || (every_edit && matches!(event, InputEvent::Change)) {
                             if let Some(v) = typed(input.read(cx).value().as_ref(), &spec) {
                                 changed(e, v, w, cx);
+                                // What was taken is what the field shows (a number outside the range is shown as the nearest in it), when the person is done typing.
+                                if !matches!(event, InputEvent::Change) {
+                                    let taken = shown(v, &spec);
+                                    if input.read(cx).value().as_ref() != taken {
+                                        input.update(cx, |i, cx| i.set_value(taken, w, cx));
+                                    }
+                                }
                             }
                         }
                     })
@@ -106,9 +148,15 @@ impl RenderOnce for NumberField {
                 .ok()
         });
         let _ = _subscription.read(cx).is_some();
-        // What the document says is shown unless the field is being typed in.
+        // What the document says is shown unless the field is being typed in; a value that changed since the last drawing (Undo, another way in) is
+        // shown also in the field with the focus (the rule of `SyncedFields` for an input in progress: the document wins when it changed).
+        let given = window.use_keyed_state(SharedString::from(format!("{}-given", self.id)), cx, |_, _| text.clone());
+        let changed = *given.read(cx) != text;
+        if changed {
+            given.update(cx, |g, _| *g = text.clone());
+        }
         let focused = input.read(cx).focus_handle(cx).is_focused(window);
-        if !focused && typed(input.read(cx).value().as_ref(), &self.spec).map_or(true, |t| shown(t, &self.spec) != text) {
+        if (changed || !focused) && typed(input.read(cx).value().as_ref(), &self.spec).map_or(true, |t| shown(t, &self.spec) != text) {
             input.update(cx, |i, cx| i.set_value(text.clone(), window, cx));
         }
         let mut field = transient_text_field(&input).disabled(self.disabled);

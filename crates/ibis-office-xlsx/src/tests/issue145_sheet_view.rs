@@ -74,8 +74,9 @@ pub(crate) fn sheet_views_round_trip_through_the_file() {
     let path = s.save_as(folder.join("sheet-views.xlsx").to_str().unwrap());
     // The model read back from the file.
     let saved = s.reopen();
-    let view = |slide| crate::shell::editor::sheet_of(saved.slide(slide).unwrap()).unwrap().1.view.clone();
-    let (a, b) = (view(one), view(two));
+    // By position: the ids a file read again gives its sheets are not the window's (the copy took the window's next id).
+    let view = |at: usize| crate::shell::editor::sheet_of(&saved.slides[at]).unwrap().1.view.clone();
+    let (a, b) = (view(0), view(1));
     assert_eq!(a.active_cell, Some((2, 6)), "the first sheet's selected cell");
     assert!(a.top_left.is_some_and(|(c, r)| c == 0 && r > 800), "the first sheet's top row: {:?}", a.top_left);
     assert_eq!(b.active_cell, Some((1, 1)));

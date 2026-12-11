@@ -110,6 +110,37 @@ def main():
         write(build)
 
 
+# The data, fonts and icons bundled (name, use, the licence as the disclosure writes it, its SPDX expression or None), for a build: web,
+# macos, linux, or windows (no license.md of its own; scripts/build-bom.py reads this table for the BOM of each release file, GitHub issue
+# #285). IBM Plex Sans is the web version's UI font; Carlito stands in for Calibri in the desktop app.
+def bundled_parts(build):
+    ecma = "Ecma テキスト著作権ポリシー"
+    parts = [("ECMA-376 presetShapeDefinitions.xml", "図形（プリセット図形）の輪郭の定義", ecma, None),
+             ("ECMA-376 presetTableStyles.xml", "Excel の組み込みテーブル スタイルの定義", ecma, None),
+             ("ECMA-376 presetCellStyles.xml", "Excel の組み込みセルのスタイルの定義", ecma, None)]
+    parts.append(("ECMA-376 OfficeOpenXML-WordprocessingMLArtBorders.zip", "Word のページの絵柄罫線の絵" + ("（`assets/artborders/` に PNG を 1 枚ずつ、改変せずに）" if build == "web" else ""), ecma, None))
+    if build == "web":
+        parts.append(("IBM Plex Sans", "UI の文字（Web 版）", "SIL Open Font License 1.1", "OFL-1.1"))
+    else:
+        parts.append(("Carlito", "Calibri が入っていないときの代わりの文字", "SIL Open Font License 1.1", "OFL-1.1"))
+    if build != "web":
+        # The transition sounds (crates/ibis-formats/sounds/): CC0 sounds of Kenney and of OpenGameArt's authors, and five of ibis inc.'s own; the web version carries none (it fetches them).
+        parts.append(("画面切り替えの音 18 種（Kenney・OpenGameArt の作者の音と ibis inc. の音）", "プレゼンテーションの画面切り替えの音（実行ファイルに埋め込み）", "CC0-1.0（ibis inc. 自作の 5 種は本体と同じ）", "CC0-1.0"))
+    if build in ("web", "linux"):
+        # K0129 Q3: the UI fonts of Hindi, Thai, Arabic and Hebrew (crates/ibis-office-app/fonts/noto/), for the web and Linux builds (Windows and macOS use the system's).
+        parts.append(("Noto Sans Devanagari・Thai・Arabic・Hebrew", "UI の言語が hi・th・ar・he のときの文字（OS に書体が無いとき。実行ファイルに埋め込み）" if build != "web" else "UI の言語が hi・th・ar・he のときの文字（wasm に埋め込み）", "SIL Open Font License 1.1", "OFL-1.1"))
+    parts.append(("Hancom の HWP 5.0・HWPX 公開仕様", "HWP・HWPX の取り込み（仕様書を参考にした実装。部品は含まない）", "Hancom の公開文書の利用条件（表示：본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.）", None))
+    gjs = "Unicode-3.0 AND BSD-3-Clause AND Apache-2.0 AND MIT AND CC0-1.0"
+    parts.append(("GJS 異体字クラスタ 基本版（dict20261129d）", "氏名の名寄せで確認が必要な異体字の候補（`IBIS.FIELDMATCH`。実行ファイルに埋め込み）", gjs, gjs))
+    # GitHub issue #378: the sRGB ICC profile a PDF/A's OutputIntent carries is krilla's own (krilla-0.8.2/icc/sRGB-v4.icc, from saucecontrol's Compact-ICC-Profiles, CC0), compiled into
+    # krilla in every build; not a file of this repository.
+    parts.append(("Compact ICC Profiles の sRGB-v4.icc（krilla に同梱）", "PDF/A の書き出しの出力の意図（OutputIntent）の色のプロファイル（krilla が実行ファイルに埋め込む）", "CC0-1.0", "CC0-1.0"))
+    parts.append(("Lucide", "アイコン（`assets/icons/`）" if build == "web" else "アイコン（実行ファイルに埋め込み）", "ISC", "ISC"))
+    # Material Symbols: the chrome's icons (crates/ibis-office-shell/icons/material/), embedded in the binary on both builds.
+    parts.append(("Material Symbols（Google）", "タイトル行・メニュー・ツールバー・サイドバーのアイコン（実行ファイルに埋め込み）", "Apache-2.0", "Apache-2.0"))
+    return parts
+
+
 def write(build):
     out_path, target, label = BUILDS[build]
     packages = crates(target, EXTRA_PACKAGES.get(build, ()))
@@ -202,29 +233,9 @@ def write(build):
     lucide_dir = next(os.path.dirname(p["manifest_path"]) for p in assets["packages"] if p["name"] == "gpui-kit-assets")
     lucide = open(os.path.join(lucide_dir, "LICENSE-LUCIDE"), encoding="utf-8").read().strip()
 
-    # The data, fonts and icons bundled: IBM Plex Sans is the web version's
-    # UI font; Carlito stands in for Calibri in the desktop app.
-    bundled = [("ECMA-376 presetShapeDefinitions.xml", "図形（プリセット図形）の輪郭の定義", "Ecma テキスト著作権ポリシー"),
-               ("ECMA-376 presetTableStyles.xml", "Excel の組み込みテーブル スタイルの定義", "Ecma テキスト著作権ポリシー"),
-               ("ECMA-376 presetCellStyles.xml", "Excel の組み込みセルのスタイルの定義", "Ecma テキスト著作権ポリシー")]
-    bundled.append(("ECMA-376 OfficeOpenXML-WordprocessingMLArtBorders.zip", "Word のページの絵柄罫線の絵" + ("（`assets/artborders/` に PNG を 1 枚ずつ、改変せずに）" if build == "web" else ""), "Ecma テキスト著作権ポリシー"))
-    if build == "web":
-        bundled.append(("IBM Plex Sans", "UI の文字（Web 版）", "SIL Open Font License 1.1"))
-    else:
-        bundled.append(("Carlito", "Calibri が入っていないときの代わりの文字", "SIL Open Font License 1.1"))
-    if build != "web":
-        # The transition sounds (crates/ibis-formats/sounds/): CC0 sounds of Kenney and of OpenGameArt's authors, and five of ibis inc.'s own; the web version carries none (it fetches them).
-        bundled.append(("画面切り替えの音 18 種（Kenney・OpenGameArt の作者の音と ibis inc. の音）", "プレゼンテーションの画面切り替えの音（実行ファイルに埋め込み）", "CC0-1.0（ibis inc. 自作の 5 種は本体と同じ）"))
+    bundled = [(name, use, lic) for name, use, lic, _ in bundled_parts(build)]
     if build != "macos":
-        # K0129 Q3: the UI fonts of Hindi, Thai, Arabic and Hebrew (crates/ibis-office-app/fonts/noto/), for the web and Linux builds (Windows and macOS use the system's).
-        bundled.append(("Noto Sans Devanagari・Thai・Arabic・Hebrew", "UI の言語が hi・th・ar・he のときの文字（OS に書体が無いとき。実行ファイルに埋め込み）" if build != "web" else "UI の言語が hi・th・ar・he のときの文字（wasm に埋め込み）", "SIL Open Font License 1.1"))
         noto = {name: open(os.path.join(ROOT, "crates", "ibis-office-app", "fonts", "noto", name.lower(), "OFL.txt"), encoding="utf-8").read().strip() for name in ("Devanagari", "Thai", "Arabic", "Hebrew")}
-    bundled.append(("Hancom の HWP 5.0・HWPX 公開仕様", "HWP・HWPX の取り込み（仕様書を参考にした実装。部品は含まない）", "Hancom の公開文書の利用条件（表示：본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.）"))
-    bundled.append(("GJS 異体字クラスタ 基本版（dict20261129d）", "氏名の名寄せで確認が必要な異体字の候補（`IBIS.FIELDMATCH`。実行ファイルに埋め込み）", "Unicode-3.0 AND BSD-3-Clause AND Apache-2.0 AND MIT AND CC0-1.0"))
-    bundled.append(("Lucide", "アイコン（`assets/icons/`）" if build == "web" else "アイコン（実行ファイルに埋め込み）", "ISC"))
-    # Material Symbols: the chrome's icons (crates/ibis-office-shell/icons/material/),
-    # embedded in the binary on both builds.
-    bundled.append(("Material Symbols（Google）", "タイトル行・メニュー・ツールバー・サイドバーのアイコン（実行ファイルに埋め込み）", "Apache-2.0"))
     material_readme = open(os.path.join(ROOT, "crates", "ibis-office-shell", "icons", "material", "README.md"), encoding="utf-8").read()
     material_source = next((l[2:] for l in material_readme.splitlines() if l.startswith("- 出典")), "")
     vc_dir = os.path.join(ROOT, "crates", "ibis-doc-model", "data", "variant-clusters", "basic")
@@ -277,6 +288,10 @@ def write(build):
           "```text", vc_notice, "```",
           "",
           *[line for name, text in vc_licenses for line in (f"#### {name}", "", "```text", text, "```", "")],
+          "### Compact ICC Profiles（sRGB-v4.icc）",
+          "",
+          "PDF/A の出力の意図の sRGB のプロファイルは、krilla 0.8.2 が同梱する https://github.com/saucecontrol/Compact-ICC-Profiles の sRGB-v4.icc を改変せずに使っています。CC0 1.0 Universal（著作権を放棄したもの）。",
+          "",
           "### Lucide",
           "",
           "```text", lucide, "```",

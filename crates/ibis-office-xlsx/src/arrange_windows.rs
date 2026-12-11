@@ -29,11 +29,10 @@ pub struct ArrangeWindowsPanel {
 
 #[ibis_office_macros::editor_ext(ArrangeWindows)]
 impl BaseEditor {
-    pub(crate) fn toggle_arrange_windows_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn toggle_arrange_windows_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.wb().panels.arrange_windows.is_some() {
             self.wb_mut().panels.arrange_windows = None;
-            self.sidebar_open = false;
-            cx.notify();
+            self.close_dialog(window, cx);
         } else {
             self.open_arrange_windows_panel(cx);
         }
@@ -71,8 +70,7 @@ impl BaseEditor {
             None => (ArrangeKind::Tiled, false),
         };
         self.wb_mut().panels.arrange_windows = None;
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
 
         let current_handle = window.window_handle();
         // 作業中のブックのウィンドウを整列する: the windows of this workbook alone.

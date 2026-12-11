@@ -37,11 +37,15 @@ impl BaseEditor {
             }
         }
         self.shape_edit.selection = ids;
+        let named_on = self.presentation().flow.clone();
+        if let Some(state) = self.doc_state_mut() {
+            state.shapes_named_on = named_on;
+        }
     }
 
     /// Nothing is selected.
     pub(crate) fn clear_shape_selection(&mut self) {
-        self.shape_edit.selection.clear();
+        self.select_flow_shapes(&[]);
     }
 
     /// `primary` is the selected shape, and `rest` stay selected with it.
@@ -69,5 +73,67 @@ impl BaseEditor {
                 .map(|_| start)
                 .or_else(|| (start.offset > 0).then(|| FlowPos::new(start.para, start.offset - 1)).filter(|&prev| self.floating_text_box_frame_of(prev).is_some()))
         })
+    }
+
+    /// The document changed under the selection (text or a shape put before it, a deletion, an undo, a split): each selected shape is named where it is
+    /// in `new`, found by what it is in `old` (the document it was named in: `State::shapes_named_on`; a shape by its id; a picture or another object only when it is still the same thing at the same place). A
+    /// name that finds nothing is dropped, so the handles drawn and what the keys act on stay one shape, never another shape or text (K0141 T23-T26).
+    pub(crate) fn follow_selected_shapes(&mut self, old: &ibis_doc_model::FlowDocument, new: &ibis_doc_model::FlowDocument) {
+        use ibis_doc_model::flow_command::all_paragraphs_everywhere;
+        use ibis_doc_model::{FlowParagraph, FlowRunKind};
+        fn run_at(p: &FlowParagraph, offset: usize) -> Option<&FlowRunKind> {
+            let mut at = 0;
+            for r in &p.runs {
+                if at == offset && !matches!(r.kind, FlowRunKind::Text(_)) {
+                    return Some(&r.kind);
+                }
+                at += r.len();
+                if at > offset {
+                    return None;
+                }
+            }
+            None
+        }
+        let old_paras = all_paragraphs_everywhere(old);
+        let new_paras = all_paragraphs_everywhere(new);
+        fn find<'a>(id: u32, paras: &[&'a FlowParagraph]) -> Option<&'a FlowParagraph> {
+            paras.iter().find(|p| p.id == id).copied()
+        }
+        let mut kept = Vec::new();
+        for at in self.selected_flow_shapes() {
+            let same_place = find(at.para, &new_paras).and_then(|p| run_at(p, at.offset));
+            // Named after the change (a shape just put in, selected before the pages were laid out again): it is where it was named.
+            let Some(was) = find(at.para, &old_paras).and_then(|p| run_at(p, at.offset)) else {
+                kept.extend(same_place.map(|_| at));
+                continue;
+            };
+            let followed = match was {
+                FlowRunKind::Shape(shape) => {
+                    if matches!(same_place, Some(FlowRunKind::Shape(s)) if s.id == shape.id) {
+                        Some(at)
+                    } else {
+                        new_paras.iter().find_map(|p| {
+                            let mut offset = 0;
+                            for r in &p.runs {
+                                if matches!(&r.kind, FlowRunKind::Shape(s) if s.id == shape.id) {
+                                    return Some(FlowPos::new(p.id, offset));
+                                }
+                                offset += r.len();
+                            }
+                            None
+                        })
+                    }
+                }
+                FlowRunKind::Picture { media, .. } => {
+                    matches!(same_place, Some(FlowRunKind::Picture { media: m, .. }) if m == media).then_some(at)
+                }
+                FlowRunKind::PictureControl { media, .. } => {
+                    matches!(same_place, Some(FlowRunKind::PictureControl { media: m, .. }) if m == media).then_some(at)
+                }
+                other => (same_place == Some(other)).then_some(at),
+            };
+            kept.extend(followed);
+        }
+        self.select_flow_shapes(&kept);
     }
 }

@@ -240,6 +240,10 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::ja017_bidi", ja017_bidi),
         ("docx::k0129_reading_order_buttons_on_the_home_toolbar", k0129_reading_order_buttons),
         ("docx::k0129_docx_bidi_line_order", k0129_docx_bidi_line_order),
+        ("docx::k0129_docx_bidi_selection_is_a_box_a_stretch", k0129_docx_bidi_selection_boxes),
+        ("docx::k0129_docx_rtl_indents_and_tabs_mirror", k0129_docx_rtl_indents_and_tabs_mirror),
+        ("docx::k0129_docx_arabic_letters_join", k0129_docx_arabic_letters_join),
+        ("docx::k0129_docx_rtl_marks_are_mirrored", k0129_docx_rtl_marks_are_mirrored),
         ("docx::ja016_snap_to_grid", ja016_snap_to_grid),
         ("docx::field010_author_title_docproperty", field010_author_title_docproperty),
         ("docx::file017_doc_properties_and_noteref", file017_doc_properties_and_noteref),
@@ -286,6 +290,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::merge001_document_type_saved", merge001_document_type_saved),
         ("docx::image006_picture_corrections", image006_picture_corrections),
         ("docx::k0119_a_turned_mirrored_duotone_picture_makes_no_derived_picture", k0119_turned_picture_makes_no_derived_picture),
+        ("docx::k0119t_04_inline_picture_look_switches_to_the_shape_path", k0119t_04_inline_picture_look_switches_to_the_shape_path),
         ("docx::image006_extended_picture_corrections", image006_extended_picture_corrections),
         ("docx::header006_picture_in_header", header006_picture_in_header),
         ("docx::ref012_caption_with_chapter_number", ref012_caption_with_chapter_number),
@@ -464,7 +469,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0120_dedicated::all());
     #[cfg(target_os = "macos")]
     all.extend(super::corpus_report::all());
-    all.into_iter().chain(super::typeset68::all()).chain(super::fallback_carry::all()).chain(super::crop_mode::all()).chain(super::tate_chu_yoko_layout_tests::all()).chain(super::vertical_underline_tests::all()).chain(super::shy_hang_tests::all()).chain(super::kinsoku_across_space_tests::all()).chain(super::math_color_tests::all()).chain(super::autospace_letters_tests::all()).chain(super::autospace_wide_tests::all()).chain(super::ms_fixed_advance_tests::all()).chain(super::deleted_marks_tests::all()).chain(super::ivs_tests::all()).chain(super::k0121_layout_tests::all()).chain(super::issue178_tests::all()).chain(super::issue179_tests::all()).chain(super::issue223_tests::all()).chain(super::issue309_tests::all()).chain(super::issue180_tests::all()).chain(super::issue188_tests::all()).chain(super::issue191_tests::all()).chain(super::issue192_tests::all()).chain(super::issue193_tests::all()).chain(super::issue196_tests::all()).chain(super::squeeze_share_tests::all()).chain(super::issue54_punct_tests::all()).chain(super::issue200_tests::all()).chain(super::issue290r_tests::all()).chain(super::issue330_tests::all()).chain(super::issue228_tests::all()).chain(super::issue234_tests::all()).chain(super::issue262_tests::all()).chain(super::issue331_tests::all()).chain(super::issue270_tests::all()).chain(super::issue271_tests::all()).chain(super::k0063_tests::all()).chain(super::issue329_tests::all()).chain(super::issue328_tests::all()).chain(super::issue327_tests::all()).chain(super::issue326_tests::all()).chain(super::k0086_tests::all()).chain(super::k0099_highlight_tests::all()).chain(super::k0075_dark_shading_tests::all()).chain(super::issue287_tests::all()).chain(super::issue299_tests::all()).chain(super::grid_multiple_tests::all()).chain(super::issue296_tests::all()).chain(super::issue188_rest_tests::all()).chain(super::issue204_tests::all()).chain(super::issue54_pitch_tests::all()).chain(super::issue192_script_tests::all()).chain(super::issue54_mark_room_tests::all()).chain(super::issue54_meiryo_tests::all()).chain(super::issue179_180_rest_tests::all()).chain(super::issue157_fonts_tests::all()).chain(super::issue179_multiple_tests::all()).chain(super::justify_squeeze_tests::all()).chain(super::k0116_tests::all()).chain(super::issue355_tests::all()).chain(super::k0148_panels_tests::all()).collect()
+    all.into_iter().chain(super::typeset68::all()).chain(super::fallback_carry::all()).chain(super::crop_mode::all()).chain(super::issue402_ole::all()).chain(super::tate_chu_yoko_layout_tests::all()).chain(super::vertical_underline_tests::all()).chain(super::shy_hang_tests::all()).chain(super::kinsoku_across_space_tests::all()).chain(super::math_color_tests::all()).chain(super::autospace_letters_tests::all()).chain(super::autospace_wide_tests::all()).chain(super::ms_fixed_advance_tests::all()).chain(super::deleted_marks_tests::all()).chain(super::issue393_tests::all()).chain(super::issue396_tests::all()).chain(super::issue396_word_tests::all()).chain(super::issue402_word_tests::all()).chain(super::issue402_text_box_tests::all()).chain(super::ivs_tests::all()).chain(super::k0121_layout_tests::all()).chain(super::issue178_tests::all()).chain(super::issue179_tests::all()).chain(super::issue223_tests::all()).chain(super::issue309_tests::all()).chain(super::issue381_tests::all()).chain(super::issue380_tests::all()).chain(super::k0211_tests::all()).chain(super::k0218_tests::all()).chain(super::k0224_tests::all()).chain(super::k0223_tests::all()).chain(super::k0228_tests::all()).chain(super::issue381_page_box_tests::all()).chain(super::issue180_tests::all()).chain(super::issue188_tests::all()).chain(super::issue191_tests::all()).chain(super::issue192_tests::all()).chain(super::issue193_tests::all()).chain(super::issue196_tests::all()).chain(super::squeeze_share_tests::all()).chain(super::issue54_punct_tests::all()).chain(super::issue200_tests::all()).chain(super::issue290r_tests::all()).chain(super::issue389_tests::all()).chain(super::issue330_tests::all()).chain(super::issue228_tests::all()).chain(super::issue234_tests::all()).chain(super::issue262_tests::all()).chain(super::issue331_tests::all()).chain(super::issue270_tests::all()).chain(super::issue271_tests::all()).chain(super::k0063_tests::all()).chain(super::k0215_tests::all()).chain(super::issue329_tests::all()).chain(super::issue328_tests::all()).chain(super::issue327_tests::all()).chain(super::issue366_tests::all()).chain(super::issue383_tests::all()).chain(super::issue387_tests::all()).chain(super::issue385_tests::all()).chain(super::issue388_tests::all()).chain(super::issue326_tests::all()).chain(super::k0086_tests::all()).chain(super::k0099_highlight_tests::all()).chain(super::k0075_dark_shading_tests::all()).chain(super::issue287_tests::all()).chain(super::issue299_tests::all()).chain(super::grid_multiple_tests::all()).chain(super::issue296_tests::all()).chain(super::issue188_rest_tests::all()).chain(super::issue204_tests::all()).chain(super::issue54_pitch_tests::all()).chain(super::issue192_script_tests::all()).chain(super::issue54_mark_room_tests::all()).chain(super::issue54_meiryo_tests::all()).chain(super::issue297_hangul_em_tests::all()).chain(super::issue179_180_rest_tests::all()).chain(super::issue157_fonts_tests::all()).chain(super::issue179_multiple_tests::all()).chain(super::justify_squeeze_tests::all()).chain(super::k0116_tests::all()).chain(super::issue355_tests::all()).chain(super::k0151_tests::all()).chain(super::k0148_panels_tests::all()).collect()
 }
 
 /// The paragraphs directly in the body.
@@ -498,6 +503,8 @@ pub trait DocSteps {
     fn click_text(&mut self, pos: FlowPos);
     /// With a shape or a text box of the document armed (挿入 menu), the click at the caret that places it at its usual size; nothing when none is armed (or on another screen).
     fn place_armed_here(&mut self);
+    /// The same from the caret by a drag of 300 x 200 px: the object at the size dragged out (a text box that keeps it as its text grows; a click puts one that fits its text, K0142).
+    fn place_armed_by_drag_here(&mut self);
     /// Double-click at a position of the text (selects the word).
     fn double_click_text(&mut self, pos: FlowPos);
     /// Triple-click at a position of the text (selects the paragraph).
@@ -522,6 +529,16 @@ impl DocSteps for Scenario {
         }
         if let Some((_, caret)) = self.with(|e, _| e.text_selection()) {
             self.click_text(caret);
+        }
+    }
+
+    fn place_armed_by_drag_here(&mut self) {
+        if !self.with(|e, _| e.armed_kind().is_some()) {
+            return;
+        }
+        if let Some((_, caret)) = self.with(|e, _| e.text_selection()) {
+            let (x, y) = text_screen_pos(self, caret);
+            self.drag_through(&[(x, y), (x + 50.0, y + 25.0), (x + 300.0, y + 200.0)]);
         }
     }
 
@@ -3788,7 +3805,7 @@ fn a9_paragraph_decorations() {
     s.click_text(FlowPos::new(id,1));
     for _ in 0..3 {s.key("shift-right");}
     let selection=s.selection();
-    for (name,style) in super::paragraph_decorations::BORDERS {
+    for (name,style,_) in super::paragraph_decorations::BORDERS {
         let before=s.document();
         let menu=format!("docx.paragraph.border.{name}");
         s.menu(&menu);
@@ -3994,7 +4011,7 @@ fn c3_cell_borders() {
         let p=s.reopen();let t=flow(&p).body.iter().find_map(|b|if let Block::Table(t)=b {Some(t)}else{None}).unwrap();t.rows[0].cells[0].clone()
     };
     s.click_text(FlowPos::new(para_id,0));
-    for &(name,style) in super::paragraph_decorations::BORDERS {
+    for &(name,style,_) in super::paragraph_decorations::BORDERS {
         let before=s.document();let old=table(&mut s);let menu=format!("docx.cell.border.{name}");s.menu(&menu);
         let after=s.document();let t=table(&mut s);
         assert_eq!(s.menu_state(&menu),Some((true,true)));
@@ -9352,8 +9369,20 @@ fn float002_picture_wrap_and_floating() {
     assert_eq!(anchor_fixed.relative_v, "page");
     assert!(!anchor_fixed.moves_with_text());
 
-    // 6d. 重なり順（Z-order: front, backward, back, forward）の検証
-    let h_init = anchor_fixed.relative_height;
+    // 6d. 重なり順（Z-order: front, backward, back, forward）の検証。前面へなどは選択した図形に効く（K0142）：画像を選ぶ（白のハンドル）。文書の先頭のテキスト ボックスとの順を変える。
+    let pic_at = s.with(|e, _| e.picture_at_caret()).expect("the picture").0;
+    s.update(move |e, _, cx| {
+        e.select_shape(pic_at, &[]);
+        cx.notify();
+    });
+    assert!(s.with(|e, _| e.floating_stack().len()) >= 2, "another floating shape to restack against");
+    // 行内の画像を浮動にすると、ほかの浮動の図形すべての前に来る（Word と同じ：Word 365 の COM で ConvertToShape した画像の ZOrderPosition は 2、先にあったテキスト ボックスは 1。
+    // df6d64b2b）。前面へは、最背面へ送ってから確かめる。
+    assert_eq!(s.with(|e, _| e.floating_stack().last().map(|(at, _)| at.clone())), Some(pic_at), "浮動にした画像は最前面（Word と同じ）");
+    s.menu("arrange.send-to-back");
+    let h_init = s.with(|e, _| e.picture_floating_at_caret()).expect("floating anchor").relative_height;
+    assert!(h_init < anchor_fixed.relative_height, "最背面へ移動で relative_height が減少");
+    assert_eq!(s.with(|e, _| e.floating_stack().first().map(|(at, _)| at.clone())), Some(pic_at), "最背面へで画像が一番後ろ");
     s.menu("arrange.bring-to-front");
     let anchor_front = s.with(|e, _| e.picture_floating_at_caret()).expect("floating anchor");
     assert!(anchor_front.relative_height > h_init, "最前面へ移動で relative_height が増加");
@@ -9922,6 +9951,108 @@ fn k0129_docx_bidi_line_order() {
     assert!(x(3, 4) > x(3, 7), "the Hebrew word runs leftwards");
 }
 
+/// K0129 (docx body, the selection on a line of mixed directions): the characters selected are boxes of their own where they are apart on the line, as Word shows them, and the characters
+/// between that are not selected are not covered (it was one box from the leftmost stop to the rightmost). `test/editing/k0129-docx-rtl-body.docx` paragraph 1, right to left: "שלום abc עולם"
+/// is drawn, from the left, עולם, abc, שלום: the selection of its offsets 3 to 6 (the last letter of שלום, the space, "a") is the left end of שלום with the space, and "a" left of "bc".
+/// Selected on past the paragraph's end, its mark is a little box at the line's left end (where a right to left paragraph ends).
+fn k0129_docx_bidi_selection_boxes() {
+    use ibis_doc_model::FlowPos;
+    let mut s = Scenario::open("test/editing/k0129-docx-rtl-body.docx");
+    let (boxes, past_end, stops, left) = s.with(|e, _| {
+        let lines = e.flow_lines();
+        let l = &lines[1];
+        let next = lines[2].para;
+        let stops: Vec<(usize, f32)> = l.stops.iter().map(|&(o, x)| (o, l.x + x)).collect();
+        let left = l.x + l.stops.iter().map(|s| s.1).fold(f32::INFINITY, f32::min);
+        (
+            e.selection_boxes(&lines, l.page, Some((FlowPos::new(l.para, 3), FlowPos::new(l.para, 6)))),
+            e.selection_boxes(&lines, l.page, Some((FlowPos::new(l.para, 0), FlowPos::new(next, 0)))),
+            stops,
+            left,
+        )
+    });
+    let x = |offset: usize| stops.iter().find(|(o, _)| *o == offset).map(|&(_, x)| x).unwrap_or_else(|| panic!("no stop at {offset}"));
+    let covered = |at: f32| boxes.iter().any(|(bx, _, w, _)| *bx < at && at < bx + w);
+    assert!(covered((x(5) + x(6)) / 2.0), "\"a\" is selected: {boxes:?}");
+    assert!(covered((x(3) + x(4)) / 2.0), "the last letter of the first word is selected: {boxes:?}");
+    assert!(!covered((x(6) + x(7)) / 2.0), "\"b\" is not selected, and not covered: {boxes:?}");
+    assert_eq!(boxes.len(), 2, "two stretches apart: {boxes:?}");
+    // Past the paragraph's end: the line whole and its mark at the left end.
+    let line_boxes: Vec<_> = past_end.iter().filter(|b| (b.1 - boxes[0].1).abs() < 0.01).collect();
+    assert_eq!(line_boxes.len(), 1, "the whole line is one stretch: {past_end:?}");
+    assert!(line_boxes[0].0 < left - 1.0, "the paragraph's mark is at the line's left end: {past_end:?}, the line from {left}");
+    // The formatting mark ¶ of the right to left paragraph is drawn left of its last character, not over its first one at the right.
+    let (mark, first_left, last_left) = s.with(|e, _| {
+        let lines = e.flow_lines();
+        let l = &lines[1];
+        let left_of = |offset: usize| l.boxes.as_ref().and_then(|b| b.iter().find(|b| b.0 == offset).map(|b| b.1)).expect("a box");
+        (crate::doc_ui::paragraph_mark_left(l.boxes.as_deref(), &l.stops, 6.0), left_of(0), left_of(12))
+    });
+    assert!(mark + 6.0 <= last_left + 0.01 && mark < first_left, "the mark from {mark} is left of the last character (from {last_left}), the first is from {first_left}");
+}
+
+/// K0129 (docx body, a right to left paragraph's indents, tabs and alignment): a `w:bidi` paragraph is the mirror image of a left to right one, as Word 365 lays it out
+/// (`test/editing/k0129-docx-rtl-tabs.docx`, Arial 12 pt, margins 72 pt on a page 595.32 pt wide; Word's PDF, the x of the glyphs): `w:left` and `w:start` 1440 end the line 72 pt left of
+/// the right margin (451.3) and `w:right` 1440 changes nothing (523.3), a first line's indent of 720 puts it at 487.3, a left tab at 2880 puts the next character's right edge 144 pt left of
+/// the right margin (Word 379.53), a right tab at 2880 the next text's left edge there (Word 379.63), with the indent of 1440 too the tab is still from the margin, `jc="right"` starts the
+/// line at the left margin (Word 72.14), and a default tab is as far from the right margin as the same tab of a left to right paragraph is from the left one. They were measured from the
+/// left: the indent and the tabs on the left side.
+fn k0129_docx_rtl_indents_and_tabs_mirror() {
+    let mut s = Scenario::open("test/editing/k0129-docx-rtl-tabs.docx");
+    let lines: Vec<(f32, Vec<(usize, f32)>)> = s.with(|e, _| e.flow_lines().into_iter().map(|l| (l.x, l.stops.iter().map(|&(o, x)| (o, l.x + x)).collect())).collect());
+    assert_eq!(lines.len(), 12, "one line a paragraph");
+    let x = |para: usize, offset: usize| lines[para].1.iter().find(|(o, _)| *o == offset).map(|&(_, x)| x).unwrap_or_else(|| panic!("no stop at {offset} in paragraph {para}"));
+    let near = |what: &str, got: f32, want: f32| assert!((got - want).abs() < 0.75, "{what}: {got}, Word {want}");
+    let right_margin = 595.32 - 72.0;
+    near("no indent: the first character's right edge", x(0, 0), right_margin);
+    near("w:left 1440", x(1, 0), right_margin - 72.0);
+    near("w:right 1440", x(2, 0), right_margin);
+    near("w:firstLine 720", x(3, 0), right_margin - 36.0);
+    near("a left tab at 2880: the next character's right edge", x(5, 2), 379.53);
+    near("a right tab at 2880: the next text's left edge (the line's left end)", lines[6].0, 379.63);
+    near("w:left 1440 and a left tab at 2880: the indent", x(7, 0), right_margin - 72.0);
+    near("w:left 1440 and a left tab at 2880: the tab", x(7, 2), 379.53);
+    near("jc=\"right\": the line's left end", lines[10].0, 72.14);
+    near("w:start 1440", x(11, 0), right_margin - 72.0);
+    // A default tab: the left to right paragraph 8 ("a", tab, "b") has "b" at the default stop from the left margin, the right to left paragraph 4 has "ב" there from the right one.
+    near("a default tab, mirrored", right_margin - x(4, 2), x(8, 2) - 72.0);
+}
+
+/// K0129 (docx body, Arabic): the letters of an Arabic word join (initial, medial, final forms and the lam alef ligature) and take the room they take joined, and the word is drawn
+/// whole (the text system shapes it), not one letter at a time in its form alone (`test/editing/k0129-docx-arabic.docx`, Arial 12 pt; Word 365's PDF: "مرحبا" is 22.6 pt wide in the
+/// right to left paragraph and in the left to right one (500.93 to 523.54, 94.82 to 117.42), the alef of "لا" has no width of its own, the lam takes the ligature's 6.52 pt).
+fn k0129_docx_arabic_letters_join() {
+    let mut s = Scenario::open("test/editing/k0129-docx-arabic.docx");
+    let (lines, items) = s.with(|e, _| {
+        let doc = e.presentation().flow.clone().unwrap();
+        let pages = super::flow_layout::pages(&doc, &e.resources);
+        let items: Vec<String> = pages.pages[0].items.iter().filter_map(|it| if let super::flow_layout::Item::Scaled { text, .. } = it { Some(text.to_string()) } else { None }).collect();
+        (e.flow_lines(), items)
+    });
+    let width = |line: usize, from: usize, to: usize| -> f32 {
+        lines[line].boxes.as_ref().expect("a line in another order than the text's").iter().filter(|b| b.0 >= from && b.0 < to).map(|b| b.2 - b.1).sum()
+    };
+    let near = |what: &str, got: f32, want: f32| assert!((got - want).abs() < 0.3, "{what}: {got}, Word {want}");
+    near("مرحبا in the right to left paragraph", width(0, 0, 5), 523.54 - 500.93);
+    near("مرحبا between Latin words", width(1, 4, 9), 117.42 - 94.82);
+    near("the lam alef ligature", width(2, 0, 2), 523.56 - 517.04);
+    near("the alef of the ligature", width(2, 1, 2), 0.0);
+    for word in ["مرحبا", "بالعالم", "لا", "سلام"] {
+        assert!(items.iter().any(|t| t.contains(word)), "{word} is drawn whole, as it is written: {items:?}");
+    }
+}
+
+/// K0129 (docx, formatting marks of a right to left paragraph): Word 365 with the marks shown (Japanese) draws a `w:bidi` paragraph's tab as ← and its paragraph mark as the mirror image
+/// of ↵ (↳), a left to right paragraph's as → and ↵ (`test/editing/k0129-docx-rtl-tabs.docx` paragraphs 4 and 8: "א, tab, ב" and "a, tab, b"); in the other languages ⁋ and ¶.
+fn k0129_docx_rtl_marks_are_mirrored() {
+    let mut s = Scenario::open("test/editing/k0129-docx-rtl-tabs.docx");
+    let got = s.with(|e, _| {
+        let lines = e.flow_lines();
+        [(4, true), (8, true), (4, false), (8, false)].map(|(n, japanese)| crate::doc_ui::line_mark_glyphs(lines[n].boxes.as_deref(), &lines[n].stops, japanese))
+    });
+    assert_eq!(got, [("\u{21b3}", "\u{2190}"), ("\u{21b5}", "\u{2192}"), ("\u{204b}", "\u{2190}"), ("\u{b6}", "\u{2192}")], "(paragraph mark, tab) of the right to left and the left to right paragraph");
+}
+
 fn ja017_bidi() {
     let mut s = Scenario::open(REPORT);
 
@@ -10340,7 +10471,7 @@ fn field013_styleref() {
     s.update(|e, window, cx| {
         let code = e.doc_state_mut().unwrap().helper.field.as_ref().unwrap().code.clone();
         code.update(cx, |i, cx| i.set_value("STYLEREF \"Heading 1\"", window, cx));
-        e.apply_field_panel(cx);
+        e.apply_field_panel(window, cx);
     });
 
     // 3. 挿入された STYLEREF フィールドの描画テキストを検証
@@ -11013,14 +11144,14 @@ fn toc006_update_toc_options() {
     );
 
     // ダイアログで「キャンセル」をテスト
-    s.update(|e, _, cx| e.close_update_toc_panel(cx));
+    s.update(|e, w, cx| e.close_update_toc_panel(w, cx));
     assert!(!s.with(|e, _| e.sidebar_open), "sidebar should close on cancel");
 
     // 再度ダイアログを開いて「ページ番号だけを更新する」を実行
     s.menu("docx.table-of-contents.update-dialog");
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.set_update_toc_kind(crate::help_panels::UpdateTocKind::PageNumbersOnly, cx);
-        e.apply_update_toc_panel(cx);
+        e.apply_update_toc_panel(w, cx);
     });
     assert!(!s.with(|e, _| e.sidebar_open), "sidebar should close after OK");
 
@@ -11038,9 +11169,9 @@ fn toc006_update_toc_options() {
 
     // 5. 次に「目次をすべて更新する」を実行
     s.menu("docx.table-of-contents.update-dialog");
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.set_update_toc_kind(crate::help_panels::UpdateTocKind::EntireTable, cx);
-        e.apply_update_toc_panel(cx);
+        e.apply_update_toc_panel(w, cx);
     });
     assert!(!s.with(|e, _| e.sidebar_open), "sidebar should close after OK");
 
@@ -11310,7 +11441,7 @@ fn sec011_018_inspect_document_and_compatibility() {
     assert!(!re_inspection.has_headers_footers);
 
     // パネルを閉じる
-    s.update(|e, _, cx| e.close_doc_inspect_panel(cx));
+    s.update(|e, w, cx| e.close_doc_inspect_panel(w, cx));
     assert!(s.with(|e, _| e.doc_state().and_then(|st| st.inspect_panel.as_ref()).is_none()));
 
     // 4. 互換性チェック (DOCX-SEC-018)
@@ -11358,7 +11489,7 @@ fn sec011_018_inspect_document_and_compatibility() {
     assert!(s.with(|e, _| e.doc_state().unwrap().compatibility_panel.as_ref().unwrap().message.is_some()));
 
     // (e) パネルを閉じる
-    s.update(|e, _, cx| e.close_doc_compatibility_panel(cx));
+    s.update(|e, w, cx| e.close_doc_compatibility_panel(w, cx));
     assert!(s.with(|e, _| e.doc_state().and_then(|st| st.compatibility_panel.as_ref()).is_none()));
 }
 
@@ -13470,7 +13601,7 @@ fn opt003_user_name_and_author() {
             p.name_input.update(cx, |i, cx| i.set_value("Taro Yamada", window, cx));
             p.initials_input.update(cx, |i, cx| i.set_value("TY", window, cx));
         }
-        e.apply_user_info_panel(cx);
+        e.apply_user_info_panel(window, cx);
     });
     assert_eq!(s.with(|e, _| e.user_name()), "Taro Yamada");
     assert_eq!(s.with(|e, _| e.user_initials()), "TY");
@@ -13522,7 +13653,7 @@ fn opt003_user_name_and_author() {
     );
     s.update(|e, window, cx| {
         e.reset_user_info_panel(window, cx);
-        e.apply_user_info_panel(cx);
+        e.apply_user_info_panel(window, cx);
     });
     assert_eq!(s.with(|e, _| e.user_name()), crate::shell::user_name::default_user_name());
     assert_eq!(s.with(|e, _| e.user_initials()), crate::shell::user_name::initials(&crate::shell::user_name::default_user_name()));
@@ -14536,8 +14667,8 @@ fn find010_go_to() {
     }
 
     // 7. パネルを閉じる
-    s.update(|e, _, cx| {
-        e.close_go_to_panel(cx);
+    s.update(|e, w, cx| {
+        e.close_go_to_panel(w, cx);
     });
     assert!(!s.with(|e, _| e.sidebar_open), "sidebar must close after close_go_to_panel");
 }
@@ -16089,7 +16220,7 @@ fn form003_picture_control() {
             let (t, g) = (state.title.clone(), state.tag.clone());
             t.update(cx, |i, cx| i.set_value(title.to_string(), window, cx));
             g.update(cx, |i, cx| i.set_value(tag.to_string(), window, cx));
-            e.apply_control_properties(cx);
+            e.apply_control_properties(window, cx);
         });
     };
     set_props(&mut s, "UserAvatar", "AVATAR_TAG", ControlLock::None);
@@ -16249,7 +16380,7 @@ fn form008_building_block_gallery_control() {
         g.update(cx, |i, cx| i.set_value("HDR_BLOCK".to_string(), window, cx));
         gal_in.update(cx, |i, cx| i.set_value("Custom Headers".to_string(), window, cx));
         cat_in.update(cx, |i, cx| i.set_value("Financial".to_string(), window, cx));
-        e.apply_control_properties(cx);
+        e.apply_control_properties(window, cx);
     });
 
     {
@@ -16372,10 +16503,10 @@ fn form008_building_block_gallery_control() {
     // 9. Test Content Locking
     s.click_text(FlowPos::new(id, 0));
     s.menu("docx.form.properties");
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         let state = e.doc_state_mut().unwrap().control.as_mut().unwrap();
         state.lock = ControlLock::Content;
-        e.apply_control_properties(cx);
+        e.apply_control_properties(w, cx);
     });
 
     let cycled_locked = s.update(|e, _, cx| e.cycle_building_block_gallery_around_caret(cx));
@@ -16384,10 +16515,10 @@ fn form008_building_block_gallery_control() {
     // Unlock again
     s.click_text(FlowPos::new(id, 0));
     s.menu("docx.form.properties");
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         let state = e.doc_state_mut().unwrap().control.as_mut().unwrap();
         state.lock = ControlLock::None;
-        e.apply_control_properties(cx);
+        e.apply_control_properties(w, cx);
     });
 
     // 10. Save and Reopen document roundtrip verification
@@ -16461,7 +16592,7 @@ fn form009_repeating_section_control() {
         t.update(cx, |i, cx| i.set_value("InvoiceItems".to_string(), window, cx));
         g.update(cx, |i, cx| i.set_value("TAG_REP".to_string(), window, cx));
         sec_in.update(cx, |i, cx| i.set_value("明細行".to_string(), window, cx));
-        e.apply_control_properties(cx);
+        e.apply_control_properties(window, cx);
     });
 
     {
@@ -16582,13 +16713,13 @@ fn form009_repeating_section_control() {
 
     // 11. Locking verification (Content lock and do_not_allow_insert_delete)
     s.menu("docx.form.properties");
-    s.update(|e, _window, cx| {
+    s.update(|e, w, cx| {
         let state = e.doc_state_mut().unwrap().control.as_mut().unwrap();
         state.lock = ControlLock::Content;
         if let Some((_, ref mut flag)) = state.repeating_fields {
             *flag = true;
         }
-        e.apply_control_properties(cx);
+        e.apply_control_properties(w, cx);
     });
 
     // Content lock blocks typing
@@ -16613,13 +16744,13 @@ fn form009_repeating_section_control() {
 
     // Unlock
     s.menu("docx.form.properties");
-    s.update(|e, _window, cx| {
+    s.update(|e, w, cx| {
         let state = e.doc_state_mut().unwrap().control.as_mut().unwrap();
         state.lock = ControlLock::None;
         if let Some((_, ref mut flag)) = state.repeating_fields {
             *flag = false;
         }
-        e.apply_control_properties(cx);
+        e.apply_control_properties(w, cx);
     });
 
     // 12. Save and Reopen document roundtrip verification
@@ -16683,7 +16814,7 @@ fn form014_group_control() {
         let (t, g) = (state.title.clone(), state.tag.clone());
         t.update(cx, |i, cx| i.set_value("ProjectGroup".to_string(), window, cx));
         g.update(cx, |i, cx| i.set_value("TAG_GRP_01".to_string(), window, cx));
-        e.apply_control_properties(cx);
+        e.apply_control_properties(window, cx);
     });
 
     {
@@ -16716,10 +16847,10 @@ fn form014_group_control() {
 
     // 6. Lock enforcement: Content lock blocks typing
     s.menu("docx.form.properties");
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         let state = e.doc_state_mut().unwrap().control.as_mut().unwrap();
         state.lock = ControlLock::Content;
-        e.apply_control_properties(cx);
+        e.apply_control_properties(w, cx);
     });
     s.type_text("x");
     {
@@ -16735,10 +16866,10 @@ fn form014_group_control() {
 
     // Control lock blocks ungrouping
     s.menu("docx.form.properties");
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         let state = e.doc_state_mut().unwrap().control.as_mut().unwrap();
         state.lock = ControlLock::Control;
-        e.apply_control_properties(cx);
+        e.apply_control_properties(w, cx);
     });
     let ungroup_ok = s.update(|e, _, cx| e.ungroup_control_around_caret(cx));
     assert!(!ungroup_ok, "Control lock must block ungrouping");
@@ -16750,10 +16881,10 @@ fn form014_group_control() {
 
     // Unlock
     s.menu("docx.form.properties");
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         let state = e.doc_state_mut().unwrap().control.as_mut().unwrap();
         state.lock = ControlLock::None;
-        e.apply_control_properties(cx);
+        e.apply_control_properties(w, cx);
     });
 
     // 7. Deleting all characters restores placeholder prompt
@@ -16855,7 +16986,7 @@ fn form014_group_control() {
         let (t, g) = (state.title.clone(), state.tag.clone());
         t.update(cx, |i, cx| i.set_value("ProjectGroup".to_string(), window, cx));
         g.update(cx, |i, cx| i.set_value("TAG_GRP_01".to_string(), window, cx));
-        e.apply_control_properties(cx);
+        e.apply_control_properties(window, cx);
     });
 
     // 11. Save and Reopen document roundtrip verification
@@ -16956,7 +17087,7 @@ fn form010_control_properties() {
             let (t, g) = (state.title.clone(), state.tag.clone());
             t.update(cx, |i, cx| i.set_value(title.to_string(), window, cx));
             g.update(cx, |i, cx| i.set_value(tag.to_string(), window, cx));
-            e.apply_control_properties(cx);
+            e.apply_control_properties(window, cx);
         });
     };
     set(&mut s, "顧客名", "client", ControlLock::Content);
@@ -18275,7 +18406,8 @@ fn image015_drag_text_box() {
     let (_, id, _) = text_paragraph(&mut s, 10);
     s.click_text(FlowPos::new(id, 3));
     s.menu("insert.text-box");
-    s.place_armed_here();
+    // (Dragged out: a box of a set size; a click puts Word's narrow box that fits its text, K0142.)
+    s.place_armed_by_drag_here();
     s.update(|e, _, cx| e.set_text_box_text(e.text_box_at_caret().unwrap().at, "move me", cx));
     // Click elsewhere (the box is no longer selected), then find the box on its page.
     s.click_text(FlowPos::new(id, 1));
@@ -18757,7 +18889,9 @@ fn image024_shape_styles() {
     let a = auto(&s.document());
     assert!(matches!(&a.fill, ibis_doc_model::Fill::Solid(c) if c.rgb == ibis_doc_model::Rgb(0xED7D31)), "the orange fill");
     let line = a.stroke.as_ref().expect("a line");
-    assert_eq!(line.color.rgb, ibis_doc_model::Rgb(0xAE5A21));
+    // Office 16's "Colored Fill - Accent 2": the line is accent 2 `shade` 15 % (GitHub issue #389, `scripts/corpus/issue389_office_shape_styles_win.ps1`), here of the file's ED7D31.
+    assert_eq!(line.color.rgb, ibis_doc_model::Rgb(0x64310F));
+    assert_eq!(line.color.theme_ref().map(|t| t.name), Some(ibis_doc_model::ThemeSlot::Accent2), "the line follows the theme");
     s.update(|e, window, cx| e.apply_shape_style(7, window, cx));
     let a = auto(&s.document());
     assert_eq!(a.stroke.as_ref().map(|l| (l.color.rgb, l.width)), Some((ibis_doc_model::Rgb(0), 28_575)), "black, 2.25 pt");
@@ -19943,8 +20077,8 @@ fn image006_extended_picture_corrections() {
         }).expect("the picture")
     };
 
-    // 1. Transparency (opacity) via menu: 50%
-    s.menu("docx.picture.transparency.50");
+    // 1. Transparency (opacity) through the panel's field (the preset submenu is gone, the user's decision 12-06): 50%
+    s.update(|e, w, cx| e.set_picture_opacity_shown(Some(50_000), w, cx));
     assert_eq!(look_of(&s.document()).effects.opacity, Some(50_000));
     assert_eq!(s.with(|e, _| e.picture_opacity_at_caret()), Some(50_000));
     s.menu("edit.undo");
@@ -20940,7 +21074,7 @@ fn ref012_caption_with_chapter_number() {
             panel.text.update(cx, |i, cx| i.set_value("パネル挿入", w, cx));
             panel.chapter = Some((1, 1)); // level 1, separator index 1 (".")
         }
-        e.apply_caption_panel(cx);
+        e.apply_caption_panel(w, cx);
     });
     assert_eq!(caption(&mut s), ["図 2-1 二つ目", "図 2.2 パネル挿入", "図 2-3 追加", "図 3-1 三つ目"]);
 
@@ -21542,7 +21676,7 @@ fn ja010_kinsoku_lists() {
     s.update(|e, _, cx| e.set_kinsoku_lists(Some("、。あ".into()), Some("「".into()), cx));
     let (start, end) = s.with(|e, _| e.kinsoku_lists());
     assert_eq!((start.as_str(), end.as_str()), ("、。あ", "「"));
-    s.update(|e, _, cx| e.close_kinsoku_panel(cx));
+    s.update(|e, w, cx| e.close_kinsoku_panel(w, cx));
     // Kept in the file, and read back.
     let saved = s.save_as(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/kinsoku.docx").to_str().unwrap());
     let xml = ibis_formats::test_files::part_text(&std::fs::read(&saved).unwrap(), "word/settings.xml").unwrap();
@@ -22359,7 +22493,7 @@ fn page006_multiple_pages_and_book_fold() {
         p.multiple_pages = ibis_doc_model::MultiplePages::BookFold;
         p.mirror = true;
         p.book_fold_sheets.update(cx, |i, cx| i.set_value("16".to_string(), window, cx));
-        e.apply_page_setup_panel(cx);
+        e.apply_page_setup_panel(window, cx);
     });
 
     assert_eq!(s.with(|e, _| e.caret_multiple_pages()), ibis_doc_model::MultiplePages::BookFold);
@@ -24501,7 +24635,7 @@ fn sec013_015_016_print_settings_panel() {
     assert!(flags16.contains(&"16".to_string()));
 
     // 6. Test closing print panel
-    s.update(|e, _, cx| e.close_doc_print_panel(cx));
+    s.update(|e, w, cx| e.close_doc_print_panel(w, cx));
     assert!(s.with(|e, _| e.doc_state().and_then(|st| st.print_panel.as_ref()).is_none()));
 
     // 7. Test opening via file.print menu
@@ -24630,7 +24764,7 @@ fn ref016_source_manager() {
     });
 
     // 10. Close panel
-    s.update(|e, _, cx| e.close_source_manager_panel(cx));
+    s.update(|e, w, cx| e.close_source_manager_panel(w, cx));
     assert!(s.with(|e, _| e.doc_state().and_then(|st| st.source_manager.as_ref()).is_none()));
 }
 
@@ -25553,8 +25687,8 @@ fn ja010_kinsoku_strict_and_normal() {
     assert_eq!(panel_start_text, super::flow_layout::STRICT_NO_LINE_START);
 
     // パネルを閉じる
-    s.update(|e, _, cx| {
-        e.close_kinsoku_panel(cx);
+    s.update(|e, w, cx| {
+        e.close_kinsoku_panel(w, cx);
     });
     s.settle();
 
@@ -25689,7 +25823,7 @@ fn list011_define_list_style() {
         ls.prefix.update(cx, |inp, cx| inp.set_value("第", window, cx));
         ls.suffix_text.update(cx, |inp, cx| inp.set_value("条", window, cx));
         ls.start.update(cx, |inp, cx| inp.set_value("1", window, cx));
-        e.apply_list_style_panel(true, cx);
+        e.apply_list_style_panel(true, window, cx);
     });
     s.settle();
 
@@ -26351,7 +26485,7 @@ fn math001_002_023_inplace_edit_and_skewed_linear_frac_roundtrip() {
         panel.input.update(cx, |inp, cx| {
             inp.set_value(r"\sfrac{x}{y}+\lfrac{u}{v}+\nobarfrac{p}{q}", window, cx);
         });
-        e.insert_docx_math_from_panel(cx);
+        e.insert_docx_math_from_panel(window, cx);
     });
     s.settle();
 
@@ -26445,8 +26579,8 @@ fn float016_group_and_ungroup_shapes() {
                     at: at0,
                     size: EmuSize::new(914_400, 457_200),
                     geometry: Geometry::Rect,
-                    fill: Some(Rgb(0x4472c4)),
-                    line: Some((Rgb(0x1f4e79), 12_700)),
+                    fill: Some(ibis_doc_model::Color::opaque(Rgb(0x4472c4))),
+                    line: Some((ibis_doc_model::Color::opaque(Rgb(0x1f4e79)), 12_700)),
                 }),
                 Command::Flow(FlowCommand::SetShapePagePosition {
                     at: at0,
@@ -26458,8 +26592,8 @@ fn float016_group_and_ungroup_shapes() {
                     at: at1,
                     size: EmuSize::new(685_800, 685_800),
                     geometry: Geometry::Ellipse,
-                    fill: Some(Rgb(0xed7d31)),
-                    line: Some((Rgb(0xc55a11), 12_700)),
+                    fill: Some(ibis_doc_model::Color::opaque(Rgb(0xed7d31))),
+                    line: Some((ibis_doc_model::Color::opaque(Rgb(0xc55a11)), 12_700)),
                 }),
                 Command::Flow(FlowCommand::SetShapePagePosition {
                     at: at1,
@@ -27198,6 +27332,79 @@ fn k0119_turned_picture_makes_no_derived_picture() {
     assert_eq!((look.rotation, look.flip_h), (5_400_000, true));
     let (turned, recoloured) = s.with(|e, _| (e.resources.rotated_count(), e.resources.recoloured_count()));
     assert_eq!((turned, recoloured), (0, 0), "no picture was made for the angle or the colors");
+}
+
+/// K0119 T4 (`tasks/doc/test-design/K0119-gpu-image-ops.md` 6.1): an inline picture whose look is the default is laid out as one picture (`Item::Picture`); given one thing at a time (a turn, a mirror,
+/// a crop, an outline, the corrections, a recolouring, a soft edge, a colour effect, a shape, a shadow, a reflection, a transparent colour) it is laid out as a shape (`Item::Shape`, drawn as a slide's
+/// picture is, so the thing given is drawn), and no picture is made of it for the change (`derived_count` 0). An unturned picture keeps the room its effects take (`wp:effectExtent`) on the line.
+fn k0119t_04_inline_picture_look_switches_to_the_shape_path() {
+    use ibis_doc_model::{Crop, Geometry, PictureLook, Reflection, Rgb, Shadow, ShapeKind, Stroke};
+    use super::flow_layout::Item;
+    type Edit = fn(&mut PictureLook);
+    let cases: Vec<(&str, Edit, bool)> = vec![
+        ("plain", |_| {}, false),
+        ("turn only", |l| l.rotation = 30 * 60_000, true),
+        ("mirror only", |l| l.flip_h = true, true),
+        ("upside down only", |l| l.flip_v = true, true),
+        ("crop only", |l| l.crop = Crop { left: 10_000, top: 0, right: 0, bottom: 0 }, true),
+        ("outline only", |l| l.stroke = Some(Stroke::solid(ibis_doc_model::Color::BLACK, 12_700)), true),
+        ("corrections only", |l| l.luminance = Some((20_000, 10_000)), true),
+        ("recolouring only", |l| l.duotone = Some((Rgb(0x203060), Rgb(0xf0e0c0))), true),
+        ("soft edge only", |l| l.soft_edge = Some(63_500), true),
+        ("grayscale only", |l| l.effects.grayscale = true, true),
+        ("ellipse only", |l| l.geometry = Some(Geometry::Ellipse), true),
+        ("shadow only", |l| l.shadow = Some(Shadow { blur: 38_100, distance: 38_100, direction: 2_700_000, ..Shadow::default() }), true),
+        ("reflection only", |l| l.reflection = Some(Reflection::standard(0, 90_000)), true),
+        ("transparent colour only", |l| l.clear = Some(Rgb(0xffffff)), true),
+    ];
+    let mut s = Scenario::open(REPORT);
+    s.size(1200., 900.);
+    let (id, offset) = {
+        let doc = s.document();
+        body(&doc).into_iter().find_map(|p| {
+            let mut at = 0;
+            for r in &p.runs {
+                if matches!(r.kind, FlowRunKind::Picture { .. }) {
+                    return Some((p.id, at));
+                }
+                at += r.len();
+            }
+            None
+        }).expect("a picture")
+    };
+    let (media, original) = para(&s.document(), id).runs.iter().find_map(|r| match &r.kind { FlowRunKind::Picture { media, look, .. } => Some((*media, look.clone())), _ => None }).expect("the picture");
+    let mut report = String::from("change\tlaid out as\tderived\n");
+    let mut bad = Vec::new();
+    for (name, edit, shape) in cases {
+        let mut look = PictureLook { rotation: 0, flip_h: false, flip_v: false, crop: Crop::default(), stroke: None, luminance: None, duotone: None, soft_edge: None, shadow: None, reflection: None, clear: None, geometry: None, effects: Default::default(), ..original.clone() };
+        edit(&mut look);
+        s.update(move |e, _, cx| {
+            e.run_flow(vec![FlowCommand::SetPictureLook { at: FlowPos::new(id, offset), look }], cx);
+        });
+        s.wait(200);
+        let laid = s.with(|e, _| {
+            let doc = e.flow().unwrap().clone();
+            let pages = super::flow_layout::pages(&doc, &e.resources);
+            pages.pages.iter().flat_map(|p| p.items.iter()).find_map(|i| match i {
+                Item::Picture { media: m, .. } if *m == media => Some("picture"),
+                Item::Shape { shape, .. } if matches!(&shape.kind, ShapeKind::Picture(p) if p.media == media) => Some("shape"),
+                _ => None,
+            })
+        });
+        let derived = s.with(|e, _| e.resources.derived_count());
+        report.push_str(&format!("{name}\t{}\t{derived}\n", laid.unwrap_or("none")));
+        let want = if shape { "shape" } else { "picture" };
+        if laid != Some(want) {
+            bad.push(format!("{name}: laid out as {laid:?}, not as a {want}"));
+        }
+        if derived != 0 {
+            bad.push(format!("{name}: {derived} pictures made"));
+        }
+    }
+    let dir = crate::shell::scenario::repo_root().join("target/k0119");
+    std::fs::create_dir_all(&dir).ok();
+    let _ = std::fs::write(dir.join("t04-docx.tsv"), &report);
+    assert!(bad.is_empty(), "an inline picture given one thing:\n{}\n{report}", bad.join("\n"));
 }
 
 /// ⌘S where the source may refuse the save (`ibis_formats` cannot place the change in the original): a refusal is told in a message box, which is closed as a person presses Esc

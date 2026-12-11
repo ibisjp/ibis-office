@@ -55,6 +55,7 @@ pub fn to_drawing(diagram: &Diagram) -> Result<Drawing> {
     for shape in &diagram.shapes {
         let frame = PdfRect { x0: shape.x as f32, y0: shape.y as f32, x1: shape.right() as f32, y1: shape.bottom() as f32 };
         let id = drawing.add_shape(kind_out(shape.kind), frame, shape.label.clone(), shape.fill)?;
+        drawing.set_text_color(id, shape.text_color)?;
         ids.insert(shape.id, id);
     }
     let find = |id: u32| -> Result<ShapeId> { ids.get(&id).copied().ok_or_else(|| ibis_pdf::Error::new("Unknown diagram shape")) };
@@ -71,7 +72,7 @@ pub fn to_vsdx(diagram: &Diagram) -> Result<Vec<u8>> {
 
 /// The diagram a drawing holds (its shapes numbered 1 to n in order).
 pub fn from_drawing(drawing: &Drawing) -> Diagram {
-    let shapes = drawing.shapes().map(|(kind, frame, fill, label)| (kind_in(kind), f64::from(frame.x0), f64::from(frame.y0), f64::from(frame.x1 - frame.x0), f64::from(frame.y1 - frame.y0), fill, label.to_string())).collect();
+    let shapes = drawing.shapes().map(|(kind, frame, fill, text_color, label)| (kind_in(kind), f64::from(frame.x0), f64::from(frame.y0), f64::from(frame.x1 - frame.x0), f64::from(frame.y1 - frame.y0), fill, text_color, label.to_string())).collect();
     let connectors = drawing.connectors().map(|((a, sa), (b, sb), arrows)| DiagramConnector { start: (a as u32 + 1, side_in(sa)), end: (b as u32 + 1, side_in(sb)), arrows }).collect();
     Diagram::from_parts(drawing.page_size(), shapes, connectors)
 }
@@ -107,6 +108,24 @@ mod tests {
         assert_eq!(to_vsdx(&again).unwrap(), bytes, "T65: the same bytes");
         assert_eq!(to_vsdx(&d).unwrap(), bytes, "and the same on a second writing");
         assert_eq!(again.connectors.iter().map(|c| c.arrows).collect::<Vec<_>>(), vec![(false, true), (true, true), (false, false)]);
+    }
+
+    /// K0204: the label's colour is the shape's Character Color: black when none is given (and no cell is written, so a file written before the colour was kept reads and writes back the same), another colour
+    /// written as the cell and read back, also for a shape with no label.
+    #[test]
+    fn the_label_colour_is_the_character_color_and_survives_writing() {
+        let mut d = Diagram::new();
+        let plain = d.place(DiagramShapeKind::Rectangle, 40.0, 40.0, 140.0, 70.0, [0xff, 0xe6, 0x99], "plain").unwrap();
+        let red = d.place(DiagramShapeKind::Rectangle, 240.0, 40.0, 140.0, 70.0, [0xff, 0xe6, 0x99], "red").unwrap();
+        let bare = d.place(DiagramShapeKind::Ellipse, 440.0, 40.0, 140.0, 70.0, [0xff, 0xe6, 0x99], "").unwrap();
+        d.set_text_color(red, [0xc0, 0x00, 0x00]).unwrap();
+        d.set_text_color(bare, [0xff, 0xff, 0xff]).unwrap();
+        assert_eq!(d.shape(plain).unwrap().text_color, [0, 0, 0], "black by default");
+        let bytes = to_vsdx(&d).unwrap();
+        let again = from_vsdx(&bytes).unwrap();
+        assert_eq!(again, d.renumbered(), "the colours come back");
+        assert_eq!(again.shapes.iter().map(|s| s.text_color).collect::<Vec<_>>(), vec![[0, 0, 0], [0xc0, 0, 0], [0xff, 0xff, 0xff]]);
+        assert_eq!(to_vsdx(&again).unwrap(), bytes, "the same bytes");
     }
 
     /// The page grown to hold the shapes is the page that is written.

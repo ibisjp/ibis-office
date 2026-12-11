@@ -19,6 +19,7 @@ medical.dicom.params-heading	פרמטרים של הדמיה ותמונה (לא �
 medical.dicom.params-head	| פריט | ערך |
 medical.dicom.warning.compressed	תחביר ההעברה `{ts_uid}` דחוס, ולכן התמונה לא פוענחה במצב Wasm או במצב קל, וחולצו רק המטא-נתונים (השתמש בתמונה לא דחוסה או המר בגרסת שולחן העבודה).
 medical.dicom.warning.size	גודל התמונה מחוץ לטווח הנתמך, ולכן תצוגה מקדימה דולגה.
+medical.dicom.warning.pixels-short	נתוני התמונה קצרים מהגודל המוצהר, ולכן תצוגה מקדימה דולגה.
 medical.dicom.warning.pixel-format	פורמט הפיקסלים (samples={samples}, bits={bits}) אינו נתמך, ולכן חולצו רק המטא-נתונים.
 medical.dicom.warning.j2k-unreadable	לא ניתן לקרוא את נתוני הפיקסלים של JPEG 2000, ולכן חולצו רק המטא-נתונים.
 medical.dicom.warning.jls-unreadable	לא ניתן לקרוא את נתוני הפיקסלים של JPEG-LS, ולכן חולצו רק המטא-נתונים.
@@ -27,15 +28,23 @@ medical.dicom.warning.j2k-decode	פענוח JPEG 2000 נכשל, ולכן חול�
 medical.dicom.warning.jls-decode	פענוח JPEG-LS נכשל, ולכן חולצו רק המטא-נתונים: {error}
 medical.dicom.warning.jxl-header	לא ניתן לקרוא את הכותרת של JPEG-XL, ולכן חולצו רק המטא-נתונים: {error}
 medical.dicom.warning.jxl-frame	לא ניתן לרנדר מסגרת של JPEG-XL, ולכן חולצו רק המטא-נתונים: {error}
-medical.dicom.warning.j2k-channels	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
-medical.dicom.warning.jls-channels	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיבים ל-PNG, ולכן חולצו רק המטא-נתונים.
-medical.dicom.warning.jxl-channels	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.j2k-channels#one	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוץ ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.j2k-channels#two	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.j2k-channels#other	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jls-channels#one	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיב ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jls-channels#two	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיבים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jls-channels#other	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיבים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jxl-channels#one	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוץ ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jxl-channels#two	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jxl-channels#other	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
 medical.fhir.default-title	מסמך HL7 FHIR
 medical.fhir.default-title-xml	מסמך XML של HL7 FHIR
 medical.cda.default-title	מסמך בדיקה רפואית ספציפית (HL7 CDA)
 medical.fhir.default-title-docx	מכתב הפניה
 medical.fhir.notice	תצוגה זו היא תמלול מובנה נאמן של נתוני HL7 FHIR, ואינה תומכת בהחלטות לגבי אבחון או טיפול.
-medical.fhir.authenticity	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, {signatures} רכיבי חתימה (נחתם על ידי: {signers})
+medical.fhir.authenticity#one	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, רכיב חתימה אחד (נחתם על ידי: {signers})
+medical.fhir.authenticity#two	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, שני רכיבי חתימה (נחתם על ידי: {signers})
+medical.fhir.authenticity#other	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, {signatures} רכיבי חתימה (נחתם על ידי: {signers})
 medical.fhir.patient-heading	פרטי המטופל
 medical.fhir.patient-head	| פריט | תוכן |
 medical.fhir.patient-id	מזהה מטופל
@@ -126,7 +135,9 @@ medical.pii.location.document	מסמך
 medical.pii.location.paragraph	פסקה {no}
 medical.pii.detail.hidden-slide	יש שקופית מוסתרת
 medical.pii.detail.notes	הערות הדובר מכילות טקסט
-medical.pii.detail.comments	יש {count} הערות
+medical.pii.detail.comments#one	יש {count} הערה
+medical.pii.detail.comments#two	יש {count} הערות
+medical.pii.detail.comments#other	יש {count} הערות
 medical.pii.detail.hidden-sheet	יש גיליון עבודה מוסתר
 medical.pii.detail.personal-number	נמצאה מחרוזת בת 12 ספרות בצורת מספר אישי (My Number)
 medical.pii.detail.patient-id	נמצא טקסט עם מזהה מטופל או מספר מבוטח

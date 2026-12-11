@@ -121,6 +121,8 @@ pub struct PdfWriter {
     /// Take every font's data as a copy from the text system (`font_data`, the way before K0068) instead of mapping the file an installed font comes from. For the tests that
     /// compare the two (`COPY_FONTS`).
     copy_fonts: bool,
+    /// The PDF/A profile the document is written to (#378): krilla checks its conditions as it writes, and `finish` fails on what does not meet them.
+    archival: Option<PdfAPart>,
 }
 
 thread_local! {
@@ -159,10 +161,163 @@ impl FontBytes {
     }
 }
 
+/// The PDF/A profiles a vector PDF can be written to (GitHub issue #378, after masanork's sorane-dev/docs fe6c9134 and 4f14672c; CLA agreed 2026-11-13): the
+/// archival PDF of ISO 19005-2 (2b) and the one that may carry the file it was made from (ISO 19005-3, 3b). Level b: the pages look the same wherever they are
+/// opened (every font embedded, the colours under an output intent, no transparency group without a colour space...). krilla writes and checks the
+/// conditions; its output intent is its own sRGB profile (`icc/sRGB-v4.icc` of krilla, CC0, from saucecontrol/Compact-ICC-Profiles).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PdfAPart {
+    A2b,
+    A3b,
+}
+
+impl PdfAPart {
+    /// The export formats of the command line (`--export`) and of the MCP server, with their profiles.
+    pub const FORMATS: [(&'static str, PdfAPart); 2] = [("pdfa-2b", PdfAPart::A2b), ("pdfa-3b", PdfAPart::A3b)];
+
+    /// The profile of the export format `name`.
+    pub fn of_format(name: &str) -> Option<Self> {
+        Self::FORMATS.iter().find(|(n, _)| *n == name).map(|(_, part)| *part)
+    }
+
+    /// As the standard names it.
+    pub fn label(self) -> &'static str {
+        match self {
+            PdfAPart::A2b => "PDF/A-2b",
+            PdfAPart::A3b => "PDF/A-3b",
+        }
+    }
+
+    fn archival(self) -> krilla::configure::Archival {
+        match self {
+            PdfAPart::A2b => krilla::configure::Archival::A2_B,
+            PdfAPart::A3b => krilla::configure::Archival::A3_B,
+        }
+    }
+}
+
+/// What a PDF/A says of itself (its information dictionary and XMP) and carries: the document's properties, and for 3b the file it was made from.
+pub struct PdfA {
+    pub part: PdfAPart,
+    /// The file the PDF is made from, its name and bytes, embedded as its source (`/AFRelationship /Source`): 3b only (2b may carry no file).
+    pub source: Option<(String, Vec<u8>)>,
+}
+
+/// The type of a file by its name, as a PDF's embedded file says it (`/Subtype`).
+pub fn mime_type_of(name: &str) -> &'static str {
+    let extension = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
+    match extension.as_str() {
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "docm" => "application/vnd.ms-word.document.macroEnabled.12",
+        "dotx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
+        "dotm" => "application/vnd.ms-word.template.macroEnabled.12",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "xlsm" => "application/vnd.ms-excel.sheet.macroEnabled.12",
+        "xltx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
+        "xltm" => "application/vnd.ms-excel.template.macroEnabled.12",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "pptm" => "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+        "potx" => "application/vnd.openxmlformats-officedocument.presentationml.template",
+        "ppsx" => "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+        "doc" | "dot" => "application/msword",
+        "xls" | "xlt" => "application/vnd.ms-excel",
+        "ppt" | "pps" | "pot" => "application/vnd.ms-powerpoint",
+        "odt" => "application/vnd.oasis.opendocument.text",
+        "ods" => "application/vnd.oasis.opendocument.spreadsheet",
+        "odp" => "application/vnd.oasis.opendocument.presentation",
+        "csv" => "text/csv",
+        "tsv" | "tab" => "text/tab-separated-values",
+        "md" | "markdown" => "text/markdown",
+        "txt" => "text/plain",
+        "pdf" => "application/pdf",
+        _ => "application/octet-stream",
+    }
+}
+
+/// The date and time of an OOXML property (`2026-12-01T10:20:30Z`, W3CDTF), as a PDF's date; None for what is not one.
+fn pdf_date(value: &str) -> Option<krilla::metadata::DateTime> {
+    let value = value.trim();
+    let number = |range: std::ops::Range<usize>| value.get(range).and_then(|s| s.parse::<u16>().ok());
+    let year = number(0..4)?;
+    let mut date = krilla::metadata::DateTime::new(year);
+    if let Some(month) = number(5..7) {
+        date = date.month(month as u8);
+    }
+    if let Some(day) = number(8..10) {
+        date = date.day(day as u8);
+    }
+    if let (Some(hour), Some(minute)) = (number(11..13), number(14..16)) {
+        date = date.hour(hour as u8).minute(minute as u8);
+        if let Some(second) = number(17..19) {
+            date = date.second(second as u8);
+        }
+        // The properties are written in UTC (`Z`); an offset is kept as it is.
+        let zone = value.get(19..).map(|z| z.trim_start_matches(|c: char| c == '.' || c.is_ascii_digit())).unwrap_or("");
+        if zone == "Z" || zone.is_empty() {
+            date = date.utc_offset_hour(0).utc_offset_minute(0);
+        } else if let (Some(sign), Some(h), Some(m)) = (zone.chars().next(), zone.get(1..3).and_then(|h| h.parse::<i8>().ok()), zone.get(4..6).and_then(|m| m.parse::<u8>().ok())) {
+            date = date.utc_offset_hour(if sign == '-' { -h } else { h }).utc_offset_minute(m);
+        }
+    }
+    Some(date)
+}
+
+/// Now, as a PDF's date (UTC).
+fn pdf_now() -> krilla::metadata::DateTime {
+    let utc = ibis_doc_model::date_field::LocalTime::from_seconds((crate::clock::unix_millis() / 1000) as i64);
+    krilla::metadata::DateTime::new(utc.year as u16).month(utc.month as u8).day(utc.day as u8).hour(utc.hour as u8).minute(utc.minute as u8).second(utc.second as u8).utc_offset_hour(0).utc_offset_minute(0)
+}
+
 impl PdfWriter {
     pub fn new(text_system: Arc<TextSystem>) -> Self {
+        Self::with_document(text_system, Document::new(), None)
+    }
+
+    /// A writer of a PDF/A (`pdfa`) whose information and XMP are the document's properties (`properties`; the title is `name` when it has none).
+    pub fn new_archival(text_system: Arc<TextSystem>, pdfa: &PdfA, properties: &ibis_doc_model::DocProperties, name: &str) -> Result<Self, String> {
+        let label = pdfa.part.label();
+        let configuration = krilla::configure::ConfigurationBuilder::new().with_archival_validator(pdfa.part.archival()).finish().map_err(|e| format!("{label}: {e:?}"))?;
+        let mut document = Document::new_with(krilla::SerializeSettings { configuration, ..Default::default() });
+        let created = properties.created.as_deref().and_then(pdf_date).unwrap_or_else(pdf_now);
+        let text = |v: &Option<String>| v.as_deref().map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
+        let mut metadata = krilla::metadata::Metadata::new()
+            .title(text(&properties.title).unwrap_or_else(|| name.to_string()))
+            .creator("ibisOffice".into())
+            .producer(format!("ibisOffice {}", env!("CARGO_PKG_VERSION")))
+            .creation_date(created);
+        if let Some(author) = text(&properties.creator) {
+            metadata = metadata.authors(vec![author]);
+        }
+        if let Some(subject) = text(&properties.subject).or_else(|| text(&properties.description)) {
+            metadata = metadata.description(subject);
+        }
+        if let Some(keywords) = text(&properties.keywords) {
+            metadata = metadata.keywords(keywords.split([',', ';']).map(|k| k.trim().to_string()).filter(|k| !k.is_empty()).collect());
+        }
+        document.set_metadata(metadata);
+        match (&pdfa.source, pdfa.part) {
+            (Some((file_name, data)), PdfAPart::A3b) => {
+                let embedded = krilla::embed::EmbeddedFile {
+                    path: file_name.clone(),
+                    mime_type: krilla::embed::MimeType::new(mime_type_of(file_name)),
+                    description: Some(format!("Source document ({file_name})")),
+                    association_kind: krilla::embed::AssociationKind::Source,
+                    data: data.clone().into(),
+                    modification_date: Some(pdf_now()),
+                    compress: None,
+                    location: None,
+                };
+                document.embed_file(embedded).ok_or_else(|| format!("{label}: {file_name} could not be embedded (another file of that name is there)"))?;
+            }
+            (Some(_), PdfAPart::A2b) => return Err(format!("{label} carries no file: only PDF/A-3b embeds the source")),
+            (None, _) => {}
+        }
+        Ok(Self::with_document(text_system, document, Some(pdfa.part)))
+    }
+
+    fn with_document(text_system: Arc<TextSystem>, document: Document, archival: Option<PdfAPart>) -> Self {
         crate::render::glyph_text::set_recording(true);
-        Self { pages: Vec::new(), document: Document::new(), fonts: HashMap::new(), images: HashMap::new(), images_by_content: HashMap::new(), missing_glyphs: 0, text_system, given_fonts: HashMap::new(), print_color: crate::export_print::PrintColor::Color, round_lines: false, copy_fonts: COPY_FONTS.with(|c| c.get()) }
+        Self { pages: Vec::new(), document, fonts: HashMap::new(), images: HashMap::new(), images_by_content: HashMap::new(), missing_glyphs: 0, text_system, given_fonts: HashMap::new(), print_color: crate::export_print::PrintColor::Color, round_lines: false, copy_fonts: COPY_FONTS.with(|c| c.get()), archival }
     }
 
     /// Add a page `page_pt` points large from `records`, painted in a window
@@ -261,6 +416,33 @@ impl PdfWriter {
                 && let Some(drawn) = self.text_system.drawn_glyph(*font_id, *glyph_id)
             {
                 found.push((*font_id, *glyph_id, drawn));
+            }
+        }
+        found
+    }
+
+    /// The font files the text system holds (the UI font, the scripts' Noto, what the document or セットアップ added), a face of each family: the one at
+    /// `weight` and `italic` where the family has it, else its regular face (a bold or italic the family has not is drawn by the browser, which gives
+    /// no file). The UI font's family first. Each face once.
+    #[cfg(target_family = "wasm")]
+    pub fn held_fonts(&self, weight: u32, italic: bool) -> Vec<(Arc<Vec<u8>>, u32)> {
+        let mut families = self.text_system.all_font_names();
+        families.retain(|family| !family.starts_with('.'));
+        if let Some(at) = families.iter().position(|family| family == "IBM Plex Sans") {
+            let ui = families.remove(at);
+            families.insert(0, ui);
+        }
+        let mut found: Vec<(Arc<Vec<u8>>, u32)> = Vec::new();
+        for family in families {
+            let mut asked = gpui_kit::font(family);
+            let regular = asked.clone();
+            asked.weight = gpui_kit::FontWeight(weight as f32);
+            asked.style = if italic { gpui_kit::FontStyle::Italic } else { gpui_kit::FontStyle::Normal };
+            let data = self.text_system.font_data(self.text_system.resolve_font(&asked)).or_else(|| self.text_system.font_data(self.text_system.resolve_font(&regular)));
+            if let Some((data, index)) = data
+                && !found.iter().any(|(d, i)| Arc::ptr_eq(d, &data) && *i == index)
+            {
+                found.push((data, index));
             }
         }
         found
@@ -466,7 +648,7 @@ impl PdfWriter {
                         }
                     });
                 }
-                PaintRecord::Glyph { origin, font_id, glyph_id, font_size, color: glyph_color, transformation, clip, emoji } => {
+                PaintRecord::Glyph { origin, font_id, glyph_id, font_size, color: glyph_color, transformation, clip, emoji, turned_clip } => {
                     let Some(Some(pdf_font)) = self.fonts.get(font_id) else {
                         self.missing_glyphs += 1;
                         continue;
@@ -484,8 +666,8 @@ impl PdfWriter {
                     let size = f32::from(*font_size);
                     let mut run = vec![(*glyph_id, origin.x)];
                     if transformation.is_none() && !emoji {
-                        while let Some(PaintRecord::Glyph { origin: o, font_id: f, glyph_id: g, font_size: z, color: c, transformation: None, clip: k, emoji: false }) = records.get(next)
-                            && f == font_id && z == font_size && c == glyph_color && k == clip && o.y == origin.y
+                        while let Some(PaintRecord::Glyph { origin: o, font_id: f, glyph_id: g, font_size: z, color: c, transformation: None, clip: k, emoji: false, turned_clip: t }) = records.get(next)
+                            && f == font_id && z == font_size && c == glyph_color && k == clip && t == turned_clip && o.y == origin.y
                             && o.x > run.last().map_or(o.x, |(_, x)| *x)
                             && g.0 < glyph_count
                         {
@@ -504,6 +686,11 @@ impl PdfWriter {
                     );
                     let inside = transformation.is_none() && !italic && within(&reach.dilate(*font_size * 0.05), clip);
                     with_clip(&mut surface, clip, inside, |s| {
+                        // The turned rectangle the glyph is cut to (a turned text box's text, #365), as a path in the page's pixels.
+                        let turned = turned_clip.and_then(|t| turned_clip_path(&t));
+                        if let Some(path) = &turned {
+                            s.push_clip_path(path, &FillRule::NonZero);
+                        }
                         if let Some(m) = transformation {
                             // In scaled pixels about the window's origin.
                             let [[a, b], [c, d]] = m.rotation_scale;
@@ -540,6 +727,9 @@ impl PdfWriter {
                             s.pop();
                         }
                         if transformation.is_some() {
+                            s.pop();
+                        }
+                        if turned.is_some() {
                             s.pop();
                         }
                     });
@@ -692,8 +882,21 @@ impl PdfWriter {
         let mut outlined: Vec<String> = self.fonts.values().flatten().filter(|f| f.outlined).map(|f| font_name(&f.data, f.index)).collect();
         outlined.sort();
         outlined.dedup();
-        let pdf = self.document.finish().map_err(|e| crate::shell::i18n::format("_app.cannot-write-the-pdf-error", &[("error", &format!("{e:?}"))]))?;
+        // A PDF/A has every character it draws: one left out for want of its font is a page that does not look as the document does.
+        if let Some(part) = self.archival
+            && self.missing_glyphs > 0
+        {
+            crate::render::glyph_text::set_recording(false);
+            return Err(format!("{}: {} characters have no font data to embed", part.label(), self.missing_glyphs));
+        }
+        let fonts: Vec<(Font, String)> = self.fonts.values().flatten().map(|f| (f.font.clone(), font_name(&f.data, f.index))).collect();
+        let archival = self.archival;
+        let pdf = self.document.finish();
         crate::render::glyph_text::set_recording(false);
+        let pdf = pdf.map_err(|e| match (archival, e) {
+            (Some(part), krilla::error::KrillaError::Validation(errors)) => archival_errors(part, &errors, &fonts),
+            (_, e) => crate::shell::i18n::format("_app.cannot-write-the-pdf-error", &[("error", &format!("{e:?}"))]),
+        })?;
         Ok((pdf, outlined, self.missing_glyphs))
     }
 }
@@ -820,6 +1023,24 @@ fn within(bounds: &Bounds<Pixels>, clip: &Bounds<Pixels>) -> bool {
 
 /// Draw `f` within `clip`; drawn as it is when it lies `inside` it (a
 /// clip for every cell's text would make a large sheet's PDF much bigger).
+/// The path of a turned rectangle a glyph is cut to (`TurnedClip`, in pixels); `None` for no cut.
+fn turned_clip_path(t: &gpui_kit::TurnedClip) -> Option<krilla::geom::Path> {
+    if t.is_none() {
+        return None;
+    }
+    let ([cx, cy], [hw, hh], [cos, sin]) = (t.center, t.half_size, t.turn);
+    let corner = |u: f32, v: f32| (cx + cos * u - sin * v, cy + sin * u + cos * v);
+    let mut builder = krilla::geom::PathBuilder::new();
+    let (x, y) = corner(-hw, -hh);
+    builder.move_to(x, y);
+    for (u, v) in [(hw, -hh), (hw, hh), (-hw, hh)] {
+        let (x, y) = corner(u, v);
+        builder.line_to(x, y);
+    }
+    builder.close();
+    builder.finish()
+}
+
 fn with_clip(s: &mut Surface, clip: &Bounds<Pixels>, inside: bool, f: impl FnOnce(&mut Surface)) {
     if inside {
         return f(s);
@@ -1395,6 +1616,8 @@ fn glyph_characters(data: &[u8], index: u32) -> HashMap<u32, String> {
     let Ok(font) = skrifa::FontRef::from_index(data, index) else { return HashMap::new() };
     let penalty = |code: u32| -> u32 {
         match code {
+            // The control characters (U+0000, U+0009, U+000D ...): a CFF font (Yu Gothic, Hiragino) maps them to the space's glyph as well, and the smallest code won, so a space was copied as U+0000 (GitHub issue #363).
+            0x0000..=0x001F | 0x007F..=0x009F => 4,
             0x0300..=0x036F | 0x1AB0..=0x1AFF | 0x1DC0..=0x1DFF | 0x20D0..=0x20FF | 0xFE20..=0xFE2F => 3,
             0xE000..=0xF8FF => 3,
             // Kangxi radicals and the radicals supplement (⼤ for 大, ⻄ for 西:
@@ -1654,4 +1877,26 @@ mod turn_tests {
         assert_eq!(color_hash(&gpui_kit::ColorTransform::default()), 0);
         assert_ne!(color_hash(&gpui_kit::ColorTransform::grayscale()), color_hash(&gpui_kit::ColorTransform::duotone([0.0, 0.0, 1.0], [1.0, 1.0, 0.0])));
     }
+}
+
+/// What of a PDF/A's conditions the document did not meet, one line each (the same ones once), with the names of the fonts concerned.
+fn archival_errors(part: PdfAPart, errors: &[(krilla::configure::ValidationError, krilla::configure::Validators)], fonts: &[(Font, String)]) -> String {
+    use krilla::configure::ValidationError as E;
+    let name = |font: &Font| fonts.iter().find(|(f, _)| f == font).map_or("?", |(_, n)| n.as_str()).to_string();
+    let mut lines: Vec<String> = errors
+        .iter()
+        .map(|(error, _)| match error {
+            E::RestrictedLicense(font) => format!("the font {} does not allow embedding", name(font)),
+            E::ContainsNotDefGlyph(font, _, text) => format!("the font {} has no glyph for {text:?}", name(font)),
+            E::NoCodepointMapping(font, glyph, _) => format!("a glyph ({}) of the font {} has no character", glyph.to_u32(), name(font)),
+            E::InvalidCodepointMapping(font, glyph, c, _) | E::UnicodePrivateArea(font, glyph, c, _) => format!("a glyph ({}) of the font {} is the character U+{:04X}, which may not be used", glyph.to_u32(), name(font), *c as u32),
+            E::Transparency(_) => "transparency the profile does not allow".to_string(),
+            E::MissingCMYKProfile => "CMYK colours with no CMYK profile".to_string(),
+            E::EmbeddedFile(kind, _) => format!("an embedded file ({kind:?})"),
+            other => format!("{other:?}"),
+        })
+        .collect();
+    lines.sort();
+    lines.dedup();
+    format!("{} conditions not met: {}", part.label(), lines.join("; "))
 }

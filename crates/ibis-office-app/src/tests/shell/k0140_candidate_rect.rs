@@ -8,7 +8,7 @@ use crate::docx::ext::*;
 use crate::docx::scenarios::DocSteps as _;
 use crate::shell::format::with_format;
 use crate::shell::scenario::Scenario;
-use gpui_kit::{Bounds, EntityInputHandler as _, Pixels};
+use gpui_kit::EntityInputHandler as _;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
@@ -26,20 +26,16 @@ const A: &str = "\u{3042}"; // i18n-ok: Japanese IME composition fixture ("a").
 
 /// The first character asked at once, as the platform does (no paint between the mark and the question), then again after a paint. Each rectangle is where the input is.
 fn check(s: &mut Scenario, what: &str, region: Option<(f32, f32, f32, f32)>) {
-    let ask = |s: &mut Scenario, first: bool| -> Bounds<Pixels> {
-        s.update(|e, w, cx| {
-            if first {
-                with_format!(e, replace_and_mark_text_in_range(e, None, A, Some(1..1), w, cx));
-            }
-            with_format!(e, bounds_for_range(e, 0..1, Default::default(), w, cx))
-        })
-        .unwrap_or_else(|| panic!("{what}: the input gives no rectangle"))
-    };
+    // (R5/R6 of `realistic-input-parts.md`: the question right after the mark is the scenario's `ime_ask_before_paint`; the one after the paint asks the same character again.)
+    let mut answers = Vec::new();
     for (first, when) in [(true, "at once"), (false, "after the paint")] {
-        if !first {
+        let r = if first {
+            s.ime_ask_before_paint(A)
+        } else {
             s.settle();
+            s.update(|e, w, cx| with_format!(e, bounds_for_range(e, 0..1, Default::default(), w, cx)))
         }
-        let r = ask(s, first);
+        .unwrap_or_else(|| panic!("{what}: the input gives no rectangle"));
         let (x, y) = (f32::from(r.origin.x), f32::from(r.origin.y));
         assert!(x.is_finite() && y.is_finite(), "{what} {when}: {r:?}");
         assert!(x >= 0.0 && y >= 0.0 && x <= 1200.0 && y <= 720.0, "{what} {when}: outside the window: {r:?}");
@@ -48,7 +44,11 @@ fn check(s: &mut Scenario, what: &str, region: Option<(f32, f32, f32, f32)>) {
             let slack = 40.0;
             assert!(x >= rx - slack && x <= rx + rw + slack && y >= ry - slack && y <= ry + rh + slack, "{what} {when}: {r:?} is not at the input {:?}", (rx, ry, rw, rh));
         }
+        answers.push((x, y));
     }
+    // R6: the answer before anything is painted is the character's own place, the one the painted text gives (D8: a box's top-left corner stood for it, a line above the text).
+    let ((x0, y0), (x1, y1)) = (answers[0], answers[1]);
+    assert!((x0 - x1).abs() <= 3.0 && (y0 - y1).abs() <= 3.0, "{what}: before the paint ({x0}, {y0}) is not where the painted text gives ({x1}, {y1})");
 }
 
 fn docx_body() {

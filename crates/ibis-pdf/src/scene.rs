@@ -103,6 +103,36 @@ pub enum DisplayCmd {
         height: u32,
         rgba: Vec<u8>,
     },
+    /// A picture kept as the file it came in (JPEG, PNG, TIFF, BMP, GIF, ...): it is read when it is drawn, at the size it is drawn at (a page seen small makes a small picture of a
+    /// scan), or at its own size for a writing out. `width` x `height` are the pixels its header says (it was inside the app's size limit when this was made). `matrix` places it:
+    /// the page point of the file's unit point (`s` to the right, `t` down, in the file's own frame) is `(a s + c t + e, b s + d t + f)` for `matrix` `[a, b, c, d, e, f]`, so a turn,
+    /// a mirror and a skew are the one matrix (`DisplayCmd::picture` makes it for a turn by a quarter and a mirror; `ibis_pixels::picture_turn` says what a matrix is). `bounds` is the box around
+    /// the placed picture.
+    DrawPicture {
+        bounds: PdfRect,
+        width: u32,
+        height: u32,
+        matrix: [f32; 6],
+        bytes: std::sync::Arc<[u8]>,
+    },
+}
+
+impl DisplayCmd {
+    /// A picture kept as its file, drawn in `bounds`: mirrored (`flip_h` left to right, `flip_v` top to bottom, in the file's own frame) and then turned clockwise (0, 90, 180 or 270).
+    pub fn picture(bounds: PdfRect, width: u32, height: u32, rotation: u16, flip_h: bool, flip_v: bool, bytes: std::sync::Arc<[u8]>) -> Self {
+        let place = |s: f32, t: f32| {
+            let (s, t) = (if flip_h { 1.0 - s } else { s }, if flip_v { 1.0 - t } else { t });
+            let (s, t) = match rotation % 360 {
+                90 => (1.0 - t, s),
+                180 => (1.0 - s, 1.0 - t),
+                270 => (t, 1.0 - s),
+                _ => (s, t),
+            };
+            (bounds.x0 + (bounds.x1 - bounds.x0) * s, bounds.y0 + (bounds.y1 - bounds.y0) * t)
+        };
+        let ((e, f), (right_x, right_y), (down_x, down_y)) = (place(0.0, 0.0), place(1.0, 0.0), place(0.0, 1.0));
+        DisplayCmd::DrawPicture { bounds, width, height, matrix: [right_x - e, right_y - f, down_x - e, down_y - f, e, f], bytes }
+    }
 }
 
 /// Horizontal position of a styled glyph run relative to its origin.

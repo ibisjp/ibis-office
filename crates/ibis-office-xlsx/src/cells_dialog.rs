@@ -104,7 +104,7 @@ impl BaseEditor {
         true
     }
 
-    pub(crate) fn apply_cells_dialog(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_cells_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(d) = self.sheet_state().and_then(|s| s.panels.cells_dialog.as_ref()) else { return };
         let (insert, choice) = (d.insert, d.choice);
         match (choice, insert) {
@@ -118,7 +118,7 @@ impl BaseEditor {
         if let Some(state) = self.sheet_state_mut() {
             state.panels.cells_dialog = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn cells_dialog_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -156,14 +156,14 @@ impl BaseEditor {
         let body = crate::shell::chrome::radio_group_row("", group);
         let title = if d.insert { "cells.insert-title" } else { "cells.delete-title" };
         let panel_terminal_actions = crate::shell::chrome::action_bar()
-                .action(mark_action("ok".into(), crate::shell::chrome::ActionDefinition::new("cells-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(crate::shell::i18n::text("query.ok")).on_click(cx.listener(|this, _, _, cx| this.apply_cells_dialog(cx)))))
+                .action(mark_action("ok".into(), crate::shell::chrome::ActionDefinition::new("cells-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(crate::shell::i18n::text("query.ok")).on_click(cx.listener(|this, _, window, cx| this.apply_cells_dialog(window, cx)))))
                 .action(mark_action("cancel".into(), crate::shell::chrome::ActionDefinition::new("cells-cancel", "", crate::shell::chrome::ActionButtonKind::Normal)
                         .label(crate::shell::i18n::text("query.cancel"))
-                        .on_click(cx.listener(|this, _, _, cx| {
+                        .on_click(cx.listener(|this, _, window, cx| {
                             if let Some(state) = this.sheet_state_mut() {
                                 state.panels.cells_dialog = None;
                             }
-                            cx.notify();
+                            this.close_dialog(window, cx);
                         }))));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text(title), body.into_any_element(), panel_terminal_actions))
     }

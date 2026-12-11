@@ -575,6 +575,26 @@ pub fn pptx_with_animations(data: &[u8]) -> Vec<u8> {
 }
 
 
+/// The package `data` with the text of its part `name` replaced by `text` (a test that edits a file as another program wrote it).
+pub fn with_part_text(data: &[u8], name: &str, text: &str) -> Vec<u8> {
+    let mut package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
+    package.set_bytes(name, text.as_bytes().to_vec());
+    package.save(ibis_ooxml::SaveOptions::default()).unwrap()
+}
+
+/// The workbook `data` with `xl/styles.xml` set to `styles`: added, with its content type and its relationship from the workbook, where the
+/// file has none.
+pub fn xlsx_with_styles(data: &[u8], styles: &str) -> Vec<u8> {
+    let mut package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
+    let had = package.read("xl/styles.xml").is_ok();
+    package.set_bytes("xl/styles.xml", styles.as_bytes().to_vec());
+    if !had {
+        package.set_override("xl/styles.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml").unwrap();
+        package.add_relationship("xl/workbook.xml", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles", "styles.xml", false).unwrap();
+    }
+    package.save(ibis_ooxml::SaveOptions::default()).unwrap()
+}
+
 /// The bytes of part `name` of a package.
 pub fn part_bytes(data: &[u8], name: &str) -> Option<Vec<u8>> {
     ibis_ooxml::Package::open(data.to_vec()).ok()?.read(name).ok()

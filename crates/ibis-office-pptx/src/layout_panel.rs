@@ -129,8 +129,7 @@ impl BaseEditor {
         if let Some(s) = self.pptx_mut() {
             s.layout_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Copy the current slide's layout (named "<name> のコピー"), after the
@@ -150,7 +149,7 @@ impl BaseEditor {
     pub fn layout_name_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let p = self.pptx()?.layout_panel.as_ref()?;
         let (name, error) = (p.name.clone(), p.error.clone());
-        let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0().child(div().child(crate::shell::i18n::text("_shell.name"))).child(crate::shell::chrome::text_field(&name).full_width());
+        let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0().child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("_shell.name"), crate::shell::chrome::text_field(&name).full_width()));
         if let Some(error) = error {
             body = body.child(div().text_color(rgb(0xb3261e)).child(error));
         }

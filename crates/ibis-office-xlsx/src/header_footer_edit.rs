@@ -111,8 +111,8 @@ impl BaseEditor {
     }
 
     /// Back to the page setup dialog from its custom header / footer editor.
-    pub(crate) fn back_to_page_setup(&mut self, cx: &mut Context<Self>) {
-        self.close_header_footer_edit(cx);
+    pub(crate) fn back_to_page_setup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_header_footer_edit(window, cx);
     }
 
     /// The editor opened from a press on a page's header or footer in the page layout view: the section
@@ -308,11 +308,11 @@ impl BaseEditor {
     }
 
     /// ヘッダー／フッター編集パネルを閉じる（入力は入力のたびにシートへ反映済み）
-    pub fn close_header_footer_edit(&mut self, cx: &mut Context<Self>) {
+    pub fn close_header_footer_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.sheet_state_mut() {
             s.header_footer_edit = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// ヘッダー・フッター編集サイドバーパネル: every change is put in the sheet as it is made.
@@ -343,8 +343,7 @@ impl BaseEditor {
         ].into_iter().filter(|k| k.3).map(|k| (k.0, k.1, k.2)).collect();
         let page_kinds = (kinds.len() > 1).then(|| {
             v_flex().gap_1()
-                .child(div().text_sm().text_color(rgb(0x5f6368)).child(crate::shell::i18n::text("_xlsx.apply-to-pages")))
-                .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).children(
+                .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("_xlsx.apply-to-pages")).children(
                     kinds.into_iter().map(|(id, label, kind)| crate::shell::chrome::segment_control::SegmentItem::label(id, text(label), page_kind == kind).on_click(cx.listener(move |e, _, w, cx| e.set_hf_page_kind(kind, w, cx))))))
         });
         // An option that takes a kind of page away puts the editor back on the standard pages.
@@ -373,13 +372,12 @@ impl BaseEditor {
         }));
 
         let section_block = |label: &'static str, state: &Entity<InputState>| {
-            v_flex().gap_1()
-                .child(div().text_sm().child(text(label)))
-                .child(crate::shell::chrome::text_field(state).full_width())
+            crate::shell::chrome::text_field_row(text(label), crate::shell::chrome::text_field(state).full_width())
         };
 
         let direct_code_row = div().mx(px(-18.)).child(crate::shell::chrome::collapsible_section(
             "hf-code-section", text("xlsx.hf.code-preview"), code_open,
+            // ui-row-ok: the code of the header or footer, the body of its folding section (the section's heading is its label)
             div().px(px(18.)).child(crate::shell::chrome::text_field(&code_state).full_width()).into_any_element(),
             code_section, self.sidebar_scroll.clone(),
             cx.listener(move |e, _, _, cx| {
@@ -404,7 +402,7 @@ impl BaseEditor {
 
         if from_dialog {
             // The page setup dialog's editor: one Primary button goes back (the changes are already in the sheet).
-            let footer = crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("hf-back-to-page-setup", text("xlsx.hf.back-to-page-setup"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.back_to_page_setup(cx))));
+            let footer = crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("hf-back-to-page-setup", text("xlsx.hf.back-to-page-setup"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, window, cx| this.back_to_page_setup(window, cx))));
             return Some(SidebarPanel::with_footer(title, body.into_any_element(), footer).modal_named("header_footer_dialog"));
         }
         Some(SidebarPanel { title: title.into(), body: body.into_any_element() })

@@ -333,19 +333,15 @@ fn find_next_redex(expr: &Expr, inside_range_func: bool) -> Option<NodePath> {
                 Some(Vec::new())
             }
         }
-        Expr::Invoke { callee, args } => {
-            if let Some(mut p) = find_next_redex(callee, false) {
-                p.insert(0, 0);
-                Some(p)
-            } else {
-                for (i, arg) in args.iter().enumerate() {
-                    if let Some(mut p) = find_next_redex(arg, false) {
-                        p.insert(0, i + 1);
-                        return Some(p);
-                    }
+        // What is called is a function (a LAMBDA, `@SUM`), which has no value to show: the arguments first, then the call as a whole.
+        Expr::Invoke { args, .. } => {
+            for (i, arg) in args.iter().enumerate() {
+                if let Some(mut p) = find_next_redex(arg, false) {
+                    p.insert(0, i + 1);
+                    return Some(p);
                 }
-                Some(Vec::new())
             }
+            Some(Vec::new())
         }
         Expr::Array(_) | Expr::Union(_) => Some(Vec::new()),
         Expr::Number(_) | Expr::Text(_) | Expr::Bool(_) | Expr::Error(_) | Expr::Missing => None,
@@ -636,7 +632,11 @@ impl<'a> ExprFormatter<'a> {
             Expr::Invoke { callee, args } => {
                 self.current_path.push(0);
                 let start = self.check_target_start();
+                // A value called is in parentheses (`(@SUM)(1, 2)`); a function's result is called as it is (`LAMBDA(x, x)(1)`).
+                let bare = matches!(**callee, Expr::Call { .. } | Expr::Invoke { .. });
+                if !bare { self.text.push('('); }
                 self.format_inner(callee, 0);
+                if !bare { self.text.push(')'); }
                 self.check_target_end(start);
                 self.current_path.pop();
 

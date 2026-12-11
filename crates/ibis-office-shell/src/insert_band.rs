@@ -18,7 +18,7 @@ pub const BAND_OUTLINE_WIDTH: f32 = 1.0;
 
 /// The pointer while the insert mode is on.
 pub fn insert_cursor() -> CursorStyle {
-    CursorStyle::Crosshair
+    crate::cursor_place::CursorPlace::Insert.cursor()
 }
 
 /// Paint a box of a drag: the translucent fill (a closed shape with more than two corners) and the outline.

@@ -2,8 +2,8 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Numeric column width and row height controls for the caret's table cell.
-use gpui_kit::component::input::{InputEvent,InputState};
-use gpui_kit::component::{h_flex,v_flex};
+use gpui_kit::component::input::InputState;
+use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use ibis_doc_model::{Block,FlowTable,FlowCommand,RowHeight};
 use ibis_doc_model::flow_command;
@@ -40,9 +40,7 @@ impl BaseEditor {
         let (rule,height)=match row.height {RowHeight::Auto=>(HeightRule::Auto,0),RowHeight::AtLeast(h)=>(HeightRule::AtLeast,h),RowHeight::Exact(h)=>(HeightRule::Exact,h)};
         let initial=[format!("{:.2}",*width as f64/12700.),format!("{:.2}",height as f64/12700.)];
         let fields=initial.clone().map(|value|cx.new(|cx|{let mut f=InputState::new(window,cx);f.set_value(value,window,cx);f}));
-        let subscriptions=fields.iter().map(|f|cx.subscribe_in(f,window,|this,_,event:&InputEvent,window,cx|{
-            if let InputEvent::PressEnter {..}=event {this.apply_table_size(window,cx);}
-        })).collect();
+        let subscriptions=fields.iter().map(|f|crate::shell::dialog::on_field_enter(f,window,cx,|this,_,window,cx|this.apply_table_size(window,cx))).collect();
         if let Some(state)=self.doc_state_mut() {
             state.table_size=Some(TableSizeState {fields,rule,target,column,table,initial:(initial,rule),error:None,_subscriptions:subscriptions});
             state.picture_edit=None;state.font_edit=None; state.color_edit=None; state.paragraph_edit=None;state.style_edit=None;state.link=None;state.find=None;state.comments=None;
@@ -93,8 +91,7 @@ impl BaseEditor {
         let fields=edit.fields.clone();let rule=edit.rule;let error=edit.error.clone();
         let field_cx=&*cx;
         // Column width and row height (pt): ▲▼ by 1 pt, applied as Enter applies them.
-        let row=|label:&'static str,i:usize|h_flex().gap_2().child(div().w(px(80.)).text_sm().child(crate::shell::i18n::text(label)))
-            .child(crate::shell::chrome::text_field(&fields[i]).full_width().unit("pt",px(22.)).spinner(format!("table-size-{i}"),crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0,1584.0),field_cx,|this,_,window,cx|this.apply_table_size(window,cx)));
+        let row=|label:&'static str,i:usize|crate::shell::chrome::text_field_row(crate::shell::i18n::text(label), crate::shell::chrome::text_field(&fields[i]).full_width().unit("pt",px(22.)).spinner(format!("table-size-{i}"),crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0,1584.0),field_cx,|this,_,window,cx|this.apply_table_size(window,cx)));
         let choice=|id:&'static str,label:&'static str,r:HeightRule|crate::shell::chrome::radio_button(id, rule==r, false, crate::shell::i18n::text(label), cx.listener(move|this,_,window,cx|this.choose_table_height(r,window,cx)));
         let body=v_flex().gap_2().px(px(18.)).py(px(8.))
             .p_0().child(div().text_sm().child(crate::shell::i18n::text("docx.table-size-panel.changes-width-column-where")))

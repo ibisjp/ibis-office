@@ -513,7 +513,7 @@ impl BaseEditor {
                         size,
                         geometry,
                         fill: None,
-                        line: Some((stroke.color.rgb, stroke.width)),
+                        line: Some((stroke.color, stroke.width)),
                     },
                     FlowCommand::SetShapePagePosition {
                         at,
@@ -686,8 +686,9 @@ impl BaseEditor {
         if let Some(state) = self.doc_state_mut() {
             let ink = state.docx_ink.get_or_insert_with(DocxInkState::default);
             ink.selected_ink = positions;
-            ink.message = crate::shell::i18n::format(
+            ink.message = crate::shell::i18n::plural(
                 "docx.ink.status.selected-count",
+                Some(count as u64),
                 &[("count", &count.to_string())],
             );
         }
@@ -718,8 +719,9 @@ impl BaseEditor {
         if let Some(state) = self.doc_state_mut() {
             let ink = state.docx_ink.get_or_insert_with(DocxInkState::default);
             ink.selected_ink = positions;
-            ink.message = crate::shell::i18n::format(
+            ink.message = crate::shell::i18n::plural(
                 "docx.ink.status.selected-count",
+                Some(count as u64),
                 &[("count", &count.to_string())],
             );
         }
@@ -877,7 +879,7 @@ impl BaseEditor {
                         size,
                         geometry,
                         fill: None,
-                        line: Some((stroke.color.rgb, stroke.width)),
+                        line: Some((stroke.color, stroke.width)),
                     });
                     commands.push(FlowCommand::SetShapePagePosition {
                         at,

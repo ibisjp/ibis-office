@@ -171,6 +171,19 @@ impl<'a> BookView<'a> {
         out
     }
 
+    /// `cells` in the groups they are calculated in, a cell after the cells it refers to (see `DependencyIndex::calculation_groups`).
+    pub fn calculation_groups(&self, cells: &[CellId]) -> Vec<Vec<CellId>> {
+        if let Some(calc_index) = &self.calc_index {
+            let mut guard = calc_index.0.lock().unwrap();
+            if guard.is_none() {
+                *guard = Some(calc_index.build(self, &self.formula_cells()));
+            }
+            guard.as_ref().unwrap().calculation_groups(cells)
+        } else {
+            ibis_calc::recalc::DependencyIndex::build(self, &self.formula_cells()).calculation_groups(cells)
+        }
+    }
+
     /// Calculate exactly `cells` (see `DependencyIndex::calculate_only`).
     pub fn calculate_only(&self, cells: &[CellId]) -> Vec<Recalculated> {
         if let Some(calc_index) = &self.calc_index {

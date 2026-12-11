@@ -44,13 +44,13 @@ fn v2_switch() {
     assert_eq!(old.0, Rgb(0x4472C4));
     assert_ne!(old, before, "the picker's accent 1 column changed");
     s.update(|e, _, cx| e.apply_xlsx_theme_palette("aspect", cx));
-    assert_eq!(accent1_column(&mut s).0, Rgb(0xF0A22E));
+    assert_eq!(accent1_column(&mut s).0, Rgb(0xF07F09));
     // The menu the toolbar shows is made from the same colours: it is made again for the new scheme, and the swatches' colours are the scheme's.
     let rows = s.with(|e, _| {
         let colors = e.current_theme_palette_colors();
         crate::shell::color_palette::theme_rows(&colors, &(std::rc::Rc::new(|_: &mut crate::shell::editor::BaseEditor, _: Option<Rgb>, _: &mut gpui_kit::Window, _: &mut gpui_kit::Context<crate::shell::editor::BaseEditor>| {}) as crate::shell::color_palette::PickColor), None).iter().map(|row| row.iter().map(|sw| sw.rgb).collect::<Vec<_>>()).collect::<Vec<_>>()
     });
-    assert_eq!(rows[0][4], Rgb(0xF0A22E));
+    assert_eq!(rows[0][4], Rgb(0xF07F09));
     s.update(|e, _, cx| e.apply_xlsx_theme_palette("office", cx));
     assert_eq!(accent1_column(&mut s), before, "back to Office: the same table");
 }

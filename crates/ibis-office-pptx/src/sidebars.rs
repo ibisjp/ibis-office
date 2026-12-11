@@ -9,9 +9,14 @@ use crate::shell::sidebars::SidebarKind::Pane;
 use crate::shell::sidebars::SidebarSlot::{Bottom, Left, Right};
 use crate::shell::sidebars::{SidebarDef, ai_assistant, open_ai_assistant, always, by_format, master, open_comments, smartart, sidebar_def};
 
+/// The theme pane is a Marp deck's only (U3 of #404: an ordinary presentation has its own theme menu).
+fn marp_deck(s: &crate::shell::menu_context::ContextState) -> crate::shell::sidebars::Availability {
+    if s.marp_deck { crate::shell::sidebars::Availability::Enabled } else { crate::shell::sidebars::Availability::Disabled("sidebar.reason.marp") }
+}
+
 pub(crate) const SIDEBARS: &[SidebarDef] = &[
     // Left and bottom panes.
-    sidebar_def!("sidebar.thumbnails", "sidebar.thumbnails", Left, G::Document, Pane, panels: &[], cmd: None, open: None, start: false, available: always, key: None, toolbar: None),
+    sidebar_def!("sidebar.thumbnails", "sidebar.thumbnails", Left, G::Document, Pane, panels: &[], cmd: Some("pptx.thumbnails-pane"), open: None, start: false, available: always, key: None, toolbar: Some("thumbnails-pane")),
     sidebar_def!("sidebar.notes", "sidebar.notes", Bottom, G::Document, Pane, panels: &[], cmd: Some("pptx.notes"), open: None, start: false, available: always, key: None, toolbar: Some("notes-pane")),
     // Right pane: format and objects.
     sidebar_def!("sidebar.format", "sidebar.format", Right, G::Object, Pane, panels: &[], cmd: Some("format.options"), open: None, start: false, available: always, key: None, toolbar: Some("sidebar")),
@@ -25,6 +30,8 @@ pub(crate) const SIDEBARS: &[SidebarDef] = &[
     sidebar_def!("sidebar.selection", "sidebar.selection", Right, G::Document, Pane, panels: &["selection_pane"], cmd: Some("pptx.selection-pane"), open: None, start: false, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.reading-order", "sidebar.reading-order", Right, G::Document, Pane, panels: &["reading_order_pane"], cmd: Some("pptx.reading-order"), open: None, start: false, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.animation", "sidebar.animation", Right, G::Document, Pane, panels: &["animation_pane"], cmd: Some("pptx.animation.pane"), open: None, start: false, available: always, key: None, toolbar: None),
+    // A Marp deck's theme (GitHub #404).
+    sidebar_def!("sidebar.marp-theme", "sidebar.marp-theme", Right, G::Document, Pane, panels: &["marp_theme_panel"], cmd: Some("pptx.marp-theme"), open: None, start: false, available: marp_deck, key: None, toolbar: None),
     sidebar_def!("sidebar.record-preview", "sidebar.record-preview", Right, G::Document, Pane, panels: &["record_preview_panel"], cmd: Some("pptx.record-preview"), open: None, start: true, available: always, key: None, toolbar: None),
     // Right pane: review.
     sidebar_def!("sidebar.spelling", "sidebar.spelling", Right, G::Review, Pane, panels: &["spelling_panel"], cmd: Some("pptx.spelling.check"), open: Some(by_format), start: true, available: always, key: None, toolbar: None),

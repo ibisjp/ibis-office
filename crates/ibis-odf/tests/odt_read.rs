@@ -50,7 +50,10 @@ fn check_body(presentation: &Presentation) {
     assert_eq!(before.text(), "前");
     assert_eq!(header.text(), "見出し");
     assert_eq!(header.style.as_deref(), Some("Heading2"));
-    assert_eq!(first.text(), "項目 & one");
+    // The annotation is a comment at a point (its start, end and reference, a character each, as a .docx's are).
+    assert_eq!(first.text(), "項目 & one\u{FFFC}\u{FFFC}\u{FFFC}");
+    assert_eq!(flow.comments.len(), 1);
+    assert!(matches!(flow.comments[0].blocks.as_slice(), [Block::Paragraph(p)] if p.text() == "注釈"), "the comment's text");
     assert_eq!(nested.text(), "子項目");
     assert_eq!(continuation.text(), "");
     assert_eq!(numbered.text(), "旧形式の番号付き段落");

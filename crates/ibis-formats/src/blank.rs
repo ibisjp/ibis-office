@@ -21,19 +21,25 @@ pub fn blank_file(kind: Kind) -> Result<Vec<u8>, Error> {
 /// A workbook's sheet runs right to left (`sheetView/@rightToLeft`), a presentation's paragraphs do (`a:pPr/@rtl` in its master's text styles).
 pub fn blank_file_for(kind: Kind, right_to_left: bool) -> Result<Vec<u8>, Error> {
     match kind {
-        Kind::Document => zip(&blank_docx_parts(right_to_left)),
+        Kind::Document => zip(&blank_docx_parts(right_to_left, true)),
         Kind::Workbook => crate::csv::blank_workbook_for(right_to_left),
         Kind::Presentation => crate::new_file::new_presentation_for(right_to_left),
         Kind::Pdf => Ok(b"%PDF-1.4\n%%EOF\n".to_vec()),
         // A drawing has no package of its own to start from here (the `.vsdx` is written from the diagram): a blank document stands for the file's source, as a PDF's does.
-        Kind::Diagram => zip(&blank_docx_parts(false)),
+        Kind::Diagram => zip(&blank_docx_parts(false, true)),
     }
+}
+
+/// The empty document a Markdown text is built on (K0188): the same as [`blank_file`]'s, but its Normal style is left aligned. Markdown has no justified text of its own (a paragraph says
+/// `{align=justify}` when the writer means it), and the new-document template's Normal (`w:jc both`, the Japanese Word default) is not what a `.md` means. The one template of every way to open Markdown.
+pub fn blank_markdown_file() -> Result<Vec<u8>, Error> {
+    zip(&blank_docx_parts(false, false))
 }
 
 /// The parts of an empty Word document: one empty paragraph on an A4 page
 /// with Word's Japanese defaults (margins 35 mm top and 30 mm elsewhere, a
 /// line grid of 18 pt, 10.5 pt text in 游明朝).
-fn blank_docx_parts(right_to_left: bool) -> Vec<(&'static str, String)> {
+fn blank_docx_parts(right_to_left: bool, justified: bool) -> Vec<(&'static str, String)> {
     let content_types = format!(
         r#"{XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>"#
     );
@@ -45,11 +51,12 @@ fn blank_docx_parts(right_to_left: bool) -> Vec<(&'static str, String)> {
         r#"{XML}<w:document xmlns:w="{W}" xmlns:r="{R}"><w:body><w:p/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1985" w:right="1701" w:bottom="1701" w:left="1701" w:header="851" w:footer="992" w:gutter="0"/><w:cols w:space="425"/><w:docGrid w:type="lines" w:linePitch="360"/></w:sectPr></w:body></w:document>"#
     );
     let ppr_default = if right_to_left { "<w:pPrDefault><w:pPr><w:bidi/></w:pPr></w:pPrDefault>" } else { "<w:pPrDefault/>" };
+    let jc = if justified { r#"<w:jc w:val="both"/>"# } else { "" };
     let styles = format!(
-        r#"{XML}<w:styles xmlns:w="{W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="游明朝" w:eastAsia="游明朝" w:hAnsi="游明朝" w:cs="Times New Roman"/><w:kern w:val="2"/><w:sz w:val="21"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="ja-JP" w:bidi="ar-SA"/></w:rPr></w:rPrDefault>{ppr_default}</w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="a"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl w:val="0"/><w:jc w:val="both"/></w:pPr></w:style><w:style w:type="character" w:default="1" w:styleId="a0"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/><w:unhideWhenUsed/></w:style><w:style w:type="table" w:default="1" w:styleId="a1"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style><w:style w:type="numbering" w:default="1" w:styleId="a2"><w:name w:val="No List"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/></w:style></w:styles>"#
+        r#"{XML}<w:styles xmlns:w="{W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="游明朝" w:eastAsia="游明朝" w:hAnsi="游明朝" w:cs="Times New Roman"/><w:kern w:val="2"/><w:sz w:val="21"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="ja-JP" w:bidi="ar-SA"/></w:rPr></w:rPrDefault>{ppr_default}</w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="a"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl w:val="0"/>{jc}</w:pPr></w:style><w:style w:type="character" w:default="1" w:styleId="a0"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/><w:unhideWhenUsed/></w:style><w:style w:type="table" w:default="1" w:styleId="a1"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style><w:style w:type="numbering" w:default="1" w:styleId="a2"><w:name w:val="No List"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/></w:style></w:styles>"#
     );
     let settings = format!(
-        r#"{XML}<w:settings xmlns:w="{W}"><w:defaultTabStop w:val="840"/><w:displayHorizontalDrawingGridEvery w:val="0"/><w:displayVerticalDrawingGridEvery w:val="2"/><w:characterSpacingControl w:val="compressPunctuation"/><w:strictFirstAndLastChars/><w:compat><w:spaceForUL/><w:balanceSingleByteDoubleByteWidth/><w:doNotLeaveBackslashAlone/><w:ulTrailSpace/><w:doNotExpandShiftReturn/><w:adjustLineHeightInTable/><w:useFELayout/><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="en-US" w:eastAsia="ja-JP" w:bidi="ar-SA"/></w:settings>"#
+        r#"{XML}<w:settings xmlns:w="{W}"><w:defaultTabStop w:val="840"/><w:displayHorizontalDrawingGridEvery w:val="0"/><w:displayVerticalDrawingGridEvery w:val="2"/><w:characterSpacingControl w:val="compressPunctuation"/><w:compat><w:spaceForUL/><w:balanceSingleByteDoubleByteWidth/><w:doNotLeaveBackslashAlone/><w:ulTrailSpace/><w:doNotExpandShiftReturn/><w:adjustLineHeightInTable/><w:useFELayout/><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="en-US" w:eastAsia="ja-JP" w:bidi="ar-SA"/></w:settings>"#
     );
     vec![
         ("[Content_Types].xml", content_types),
@@ -73,6 +80,20 @@ fn zip(parts: &[(&str, String)]) -> Result<Vec<u8>, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// GitHub issue #388 T17: a new document's 禁則処理 is Word's new document's: 標準 (no `w:strictFirstAndLastChars`) and the standard lists
+    /// (no `w:noLineBreaksBefore`/`After`). Word 365 16.0.20625's `Documents.Add()`: FarEastLineBreakLevel 0 and a settings part without them
+    /// (`scripts/corpus/issue388_word_kinsoku_win.ps1`).
+    #[test]
+    fn issue388_t17_blank_settings_match_word() {
+        let settings = blank_docx_parts(false, true).into_iter().find(|(name, _)| *name == "word/settings.xml").expect("settings.xml").1;
+        for element in ["strictFirstAndLastChars", "noLineBreaksBefore", "noLineBreaksAfter"] {
+            assert!(!settings.contains(element), "a new document has no w:{element}: {settings}");
+        }
+        let opened = crate::open(blank_file(Kind::Document).unwrap()).unwrap();
+        let flow = opened.presentation.flow.as_deref().expect("a flow document");
+        assert!(!flow.strict_first_and_last_chars && flow.no_line_start.is_none() && flow.no_line_end.is_none(), "標準");
+    }
 
     /// A new document opens as a Word document of one empty A4 page, and
     /// typing into it saves and reads back.

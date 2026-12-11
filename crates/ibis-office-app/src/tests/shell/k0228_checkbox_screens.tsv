@@ -1,0 +1,29 @@
+# K0228 T24 & T25: all 27 former Checkbox::new production files (115 call sites) across docx / xlsx / pptx / shell.
+# Columns: file<TAB>kind<TAB>opener<TAB>ids (semicolon-separated)<TAB>reason
+ibis-office-docx/src/paragraph_panel.rs	docx	docx_paragraph	para-widow-control;para-suppress-line-numbers;para-suppress-auto-hyphens;para-contextual-spacing	
+ibis-office-docx/src/print_panel.rs	docx	docx_print	docx-print-collate;docx-print-page-border;docx-print-opt-markup;docx-print-opt-bg;docx-print-opt-hidden	
+ibis-office-docx/src/ruler_panel.rs	docx	docx_ruler	ruler-horizontal;ruler-vertical;ruler-gridlines	
+ibis-office-docx/src/compress_panel.rs	docx	docx_compress	docx-compress-delete	
+ibis-office-docx/src/merge_panel/workflow/review.rs	docx	docx_merge_review	merge-header-all	
+ibis-office-docx/src/help_panels.rs	docx	docx_help_panels	bookmark-hidden;watermark-semi;word-count-include-notes;btn_exclude_label;btn_chapter;docx-doc-props-embed-fonts;docx-doc-props-save-subset;docx-doc-props-embed-system;xref-hyperlink	
+ibis-office-pptx/src/threed_and_nav.rs	pptx	pptx_trust_center	pptx-trust-links;pptx-trust-media;pptx-trust-protected-view	
+ibis-office-pptx/src/properties_panel.rs	pptx	pptx_properties	pptx-doc-props-embed-fonts	
+ibis-office-pptx/src/notes_marks_panel.rs	pptx	pptx_notes_marks	pptx-nm-header;pptx-nm-date;pptx-nm-auto;pptx-nm-number;pptx-nm-footer	
+ibis-office-pptx/src/master_view.rs	pptx	pptx_master_view	pptx-master-style-bold	
+ibis-office-shell/src/compress.rs	shell	shell_compress	pptx-compress-delete;pptx-compress-selected	
+ibis-office-shell/src/header_footer.rs	shell	shell_header_footer	pptx-hf-date;pptx-hf-auto;pptx-hf-number;pptx-hf-footer;pptx-hf-title	
+ibis-office-shell/src/font_setup_dialog.rs	shell	shell_font_setup	font-setup-all;font-setup-check-0	
+ibis-office-shell/src/dicom_dialog.rs	shell	shell_dicom_tags	dicom-tags-all;dicom-tag-	
+ibis-office-xlsx/src/pivot_options.rs	xlsx	xlsx_pivot_options	pivot-opt-merge;pivot-opt-autofit;pivot-opt-preserve;pivot-opt-filters;pivot-opt-row-grand;pivot-opt-col-grand;pivot-opt-grand-cb;pivot-opt-row-cb;pivot-opt-col-cb;pivot-opt-missing-cb;pivot-opt-error-cb;pivot-opt-refresh	
+ibis-office-xlsx/src/sparkline_dialog.rs	xlsx	xlsx_sparkline	sparkline-high;sparkline-low;sparkline-negative;sparkline-first;sparkline-last;sparkline-markers;sparkline-axis;sparkline-right-to-left;sparkline-display-hidden;sparkline-date-axis	
+ibis-office-xlsx/src/pivot_group.rs	xlsx	xlsx_pivot_group	pivot-group-num-auto-start;pivot-group-num-auto-end;pivot-group-date-auto-start;pivot-group-date-auto-end	
+ibis-office-xlsx/src/subtotal_dialog.rs	xlsx	xlsx_subtotal	subtotal-replace;subtotal-page-breaks;subtotal-summary-below	
+ibis-office-xlsx/src/custom_views.rs	xlsx	xlsx_custom_views	cv-opt-print;cv-opt-hidden	
+ibis-office-xlsx/src/table_edit.rs	xlsx	xlsx_table_edit	table-header	
+ibis-office-xlsx/src/backup_save_panel.rs	xlsx	xlsx_backup_save	toggle-wb-backup-override-btn	
+ibis-office-xlsx/src/filter.rs	xlsx	xlsx_filter	NamedInteger("filter-value", 0)	
+ibis-office-xlsx/src/pivot.rs	xlsx	xlsx_pivot_popup	pivot-popup-all;pivot-popup-item-0	
+ibis-office-xlsx/src/import_text.rs	xlsx	xlsx_import_text	query-delimited-headers	
+ibis-office-xlsx/src/query_editor.rs	xlsx	xlsx_parquet	NamedInteger("parquet-column", 0)	
+ibis-office-xlsx/src/chart_edit.rs	xlsx	xlsx_chart_edit	chart-title-shown;chart-data-table-shown;chart-data-table-keys;chart-data-table-horz;chart-data-table-vert;chart-data-table-outline;chart-show-hidden;chart-cat-title-shown;chart-cat-gridlines;chart-cat-reversed;chart-val-title-shown;chart-gridlines;chart-val-minor-gridlines;chart-val-reversed;chart-val-log-scale;chart-sec-val-title-shown;chart-sec-gridlines;chart-sec-val-minor-gridlines;chart-sec-val-reversed;chart-sec-val-log-scale;chart-ser-title-shown;chart-ser-gridlines;chart-ser-reversed;chart-stock-hi-low;chart-stock-up-down;chart-stock-drop;chart-3d-right-angle-axes;chart-ex-closed-right;chart-ex-box-mean-marker;chart-ex-box-mean-line;chart-ex-box-outliers;chart-ex-box-inclusive;chart-ex-treemap-overlapping;NamedInteger("chart-ex-total", 0)	
+ibis-office-xlsx/src/chart_series.rs	xlsx	xlsx_chart_series	chart-series-header;chart-series-smooth;chart-series-equation;chart-series-r-squared;chart-series-errors;chart-series-error-end	

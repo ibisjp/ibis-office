@@ -15,7 +15,7 @@ use super::{DRAW, SVG, TEXT, attr, children, emu, esc};
 pub(super) type Styles = HashMap<String, (Option<String>, HashMap<String, String>)>;
 
 /// The properties of a style with the ones it takes from its parents.
-fn props(styles: &Styles, name: &str) -> HashMap<String, String> {
+pub(super) fn props(styles: &Styles, name: &str) -> HashMap<String, String> {
     let mut chain = Vec::new();
     let mut at = Some(name.to_string());
     while let Some(n) = at {
@@ -67,6 +67,9 @@ pub(super) struct Shape {
     pub name: String,
     pub preset: String,
     pub fill: Option<u32>,
+    /// The opacity of the fill and of the outline (`draw:opacity`, `svg:stroke-opacity`, fractions; `None` opaque).
+    pub fill_opacity: Option<f64>,
+    pub outline_opacity: Option<f64>,
     /// Colour and width (EMU) of the outline, and whether it is dashed.
     pub outline: Option<(u32, i64, bool)>,
     /// The paragraphs of the text, each with its alignment and its runs.
@@ -228,6 +231,8 @@ pub(super) fn cell_shapes(cell: Node, row: u32, col: u32, styles: &Styles) -> Ve
             _ => "rect".to_string(),
         };
         let fill = if style.get("fill").map(String::as_str) == Some("solid") { style.get("fill-color").and_then(|c| hex(c)) } else { None };
+        let opacity = |k: &str| style.get(k).and_then(|v| crate::odp_style::percent(v)).filter(|a| *a < 1.0);
+        let (fill_opacity, outline_opacity) = (opacity("opacity"), opacity("stroke-opacity"));
         let outline = match style.get("stroke").map(String::as_str) {
             Some("solid" | "dash") => Some((style.get("stroke-color").and_then(|c| hex(c)).unwrap_or(0), style.get("stroke-width").and_then(|w| emu(w)).unwrap_or(12700).max(1), style.get("stroke").map(String::as_str) == Some("dash"))),
             _ => None,
@@ -246,7 +251,9 @@ pub(super) fn cell_shapes(cell: Node, row: u32, col: u32, styles: &Styles) -> Ve
             name: attr(n, DRAW, "name").unwrap_or("").to_string(),
             preset,
             fill,
+            fill_opacity,
             outline,
+            outline_opacity,
             text: if text.iter().all(|p| p.runs.iter().all(|r| r.text.is_empty())) { Vec::new() } else { text },
             anchor: match style.get("textarea-vertical-align").map(String::as_str) {
                 Some("middle") => "ctr",
@@ -261,12 +268,20 @@ pub(super) fn cell_shapes(cell: Node, row: u32, col: u32, styles: &Styles) -> Ve
     out
 }
 
+/// `<a:srgbClr>` of a colour and its opacity (a fraction; `None` opaque): ODF's opacity is DrawingML's alpha (GitHub issue #365).
+fn srgb(c: u32, opacity: Option<f64>) -> String {
+    match opacity {
+        Some(a) => format!("<a:srgbClr val=\"{c:06X}\"><a:alpha val=\"{}\"/></a:srgbClr>", (a.max(0.0) * 100_000.0).round() as i64),
+        None => format!("<a:srgbClr val=\"{c:06X}\"/>"),
+    }
+}
+
 /// The anchor of a shape in the drawing part: `id` is its number.
 pub(super) fn anchor_xml(s: &Shape, id: usize) -> String {
     let from = format!("<xdr:from><xdr:col>{}</xdr:col><xdr:colOff>{}</xdr:colOff><xdr:row>{}</xdr:row><xdr:rowOff>{}</xdr:rowOff></xdr:from>", s.col, s.x.max(0), s.row, s.y.max(0));
     let name = if s.name.is_empty() { format!("Shape {id}") } else { s.name.clone() };
     let ln = match s.outline {
-        Some((c, w, dash)) => format!("<a:ln w=\"{w}\"><a:solidFill><a:srgbClr val=\"{c:06X}\"/></a:solidFill>{}</a:ln>", if dash { "<a:prstDash val=\"dash\"/>" } else { "" }),
+        Some((c, w, dash)) => format!("<a:ln w=\"{w}\"><a:solidFill>{}</a:solidFill>{}</a:ln>", srgb(c, s.outline_opacity), if dash { "<a:prstDash val=\"dash\"/>" } else { "" }),
         None => "<a:ln><a:noFill/></a:ln>".to_string(),
     };
     let xfrm = format!("<a:xfrm{}{}><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{}\" cy=\"{}\"/></a:xfrm>", if s.flip_h { " flipH=\"1\"" } else { "" }, if s.flip_v { " flipV=\"1\"" } else { "" }, s.width, s.height);
@@ -274,7 +289,7 @@ pub(super) fn anchor_xml(s: &Shape, id: usize) -> String {
         format!("<xdr:cxnSp macro=\"\"><xdr:nvCxnSpPr><xdr:cNvPr id=\"{id}\" name=\"{}\"/><xdr:cNvCxnSpPr/></xdr:nvCxnSpPr><xdr:spPr>{xfrm}<a:prstGeom prst=\"line\"><a:avLst/></a:prstGeom>{ln}</xdr:spPr></xdr:cxnSp>", esc(&name))
     } else {
         let fill = match s.fill {
-            Some(c) => format!("<a:solidFill><a:srgbClr val=\"{c:06X}\"/></a:solidFill>"),
+            Some(c) => format!("<a:solidFill>{}</a:solidFill>", srgb(c, s.fill_opacity)),
             None => "<a:noFill/>".to_string(),
         };
         let geometry = match &s.cust_geom {

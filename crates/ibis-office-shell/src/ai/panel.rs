@@ -9,6 +9,7 @@
 
 use std::rc::Rc;
 
+use gpui_kit::component::button::ButtonVariants as _;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -119,18 +120,25 @@ impl BaseEditor {
             // K0110: the host stands in for the AI: its name, no connection to choose.
             let label: SharedString = super::host_ai::label().map(SharedString::from).unwrap_or_else(|| text("shell.ai.panel.host-label"));
             let heading = h_flex().gap_1().items_center().child(icon("auto_awesome", 16., rgb(AI_COLOR).into())).child(div().text_sm().font_weight(FontWeight::MEDIUM).child(label)).into_any_element();
-            (Some(heading), self.ai_chat_column(state.input.clone(), cx))
+            (Some(heading), self.ai_chat_column(state.input.clone(), None, cx))
         } else {
             match connection::selected() {
                 None => (None, self.ai_empty_body()),
                 Some(selected) => {
                     let (picker, body) = self.ai_chat_body(&connections, &selected, state.input.clone(), cx);
-                    (Some(picker), body)
+                    (picker, body)
                 }
             }
         };
         let title: SharedString = text("sidebar.ai-assistant");
-        let panel = SidebarPanel { title, body }.fill();
+        // K0207: the new session's button is in the title row, at the right end, left of ✕ (the common part's `title_actions`).
+        let new_session = action_button("ai-panel-new-session")
+            .ghost()
+            .icon(crate::icons::Material("edit_square"))
+            .tooltip(text("shell.ai.panel.new-session"))
+            .on_click(cx.listener(|e, _, _, cx| e.ai_new_session(cx)))
+            .into_any_element();
+        let panel = SidebarPanel { title, body }.fill().title_actions(vec![new_session]);
         Some(match header {
             Some(header) => panel.header(header),
             None => panel,
@@ -153,8 +161,8 @@ impl BaseEditor {
             .into_any_element()
     }
 
-    /// A connection is chosen: the dropdown with the gear, the conversation, where a message goes, the input.
-    fn ai_chat_body(&self, connections: &[Connection], selected: &Connection, input: Entity<TextareaState>, cx: &mut Context<Self>) -> (AnyElement, AnyElement) {
+    /// A connection is chosen: the dropdown with the gear and the model's row (both only until the session's first ask is answered, K0207), the conversation, where a message goes, the input.
+    fn ai_chat_body(&self, connections: &[Connection], selected: &Connection, input: Entity<TextareaState>, cx: &mut Context<Self>) -> (Option<AnyElement>, AnyElement) {
         let editor = cx.weak_entity();
         let mut items: Vec<DropdownItem> = connections
             .iter()
@@ -172,23 +180,54 @@ impl BaseEditor {
             .collect();
         items.push(DropdownItem::new(text("shell.ai.panel.connection-settings")).icon("settings").on_select(Rc::new(|_, _, cx| crate::settings_dialog::open_at(crate::settings_dialog::CATEGORY_AI, cx))));
         let current: SharedString = selected.name.clone().into();
-        let picker = crate::chrome::control_action_row(
-            "",
-            Dropdown::new("ai-panel-connection", current, items, &editor).fill_width(),
-            [action_button("ai-panel-gear").icon(crate::icons::Material("settings")).tooltip(text("shell.ai.panel.connection-settings")).on_click(|_, _, cx| crate::settings_dialog::open_at(crate::settings_dialog::CATEGORY_AI, cx))],
-        );
+        // The dropdowns at the top show until the session's first ask is answered without an error; an error and a new session show them again (K0207). The model's typed name (「その他」) stays while it is being typed.
+        let show_top = !self.ai_chat.answered();
+        let custom = self.ai_panel.as_ref().is_some_and(|p| p.custom_model);
+        let header = show_top.then(|| {
+            crate::chrome::control_action_row(
+                "",
+                Dropdown::new("ai-panel-connection", current, items, &editor).fill_width(),
+                [action_button("ai-panel-gear").icon(crate::icons::Material("settings")).tooltip(text("shell.ai.panel.connection-settings")).on_click(|_, _, cx| crate::settings_dialog::open_at(crate::settings_dialog::CATEGORY_AI, cx))],
+            )
+            .into_any_element()
+        });
         // The header is a strip of one row (`PANEL_HEADER_HEIGHT`): the connection's dropdown. The model's dropdown (K0138: the service's own list, or a name typed) is the first row of the body, under it: put in the strip it was cut off and could not be seen.
-        let header = picker.into_any_element();
         let body = v_flex()
             .size_full()
             .gap_2()
-            .child(self.ai_model_row(selected, &editor, cx))
-            .child(div().flex_1().min_h_0().w_full().child(self.ai_chat_column(input, cx)))
+            .when(show_top || custom, |d| d.child(self.ai_model_row(selected, &editor, cx)))
+            .child(div().flex_1().min_h_0().w_full().child(self.ai_chat_column(input, Some(selected), cx)))
             .into_any_element();
         (header, body)
     }
 
-    /// The model of the connection: a dropdown of the service's own models (the built-in candidates until they are read, or when they cannot be), with a way to type another name (K0138).
+    /// The items of the model's list: the service's own models (the built-in candidates until they are read, or when they cannot be), and the line to type another name (K0138). The dropdown at the top and the model's icon under the input show the same.
+    fn ai_model_items(&self, selected: &Connection) -> Vec<DropdownItem> {
+        let default = connection::default_model_of(selected);
+        let in_use = super::models::model_in_use(selected, &default);
+        let id = selected.id.clone();
+        let mut items: Vec<DropdownItem> = super::models::choices(selected)
+            .into_iter()
+            .map(|name| {
+                let (id, value) = (id.clone(), name.clone());
+                DropdownItem::new(name.clone()).checked(name == in_use).on_select(Rc::new(move |_, _, cx| {
+                    connection::set_last_model(&id, &value);
+                    cx.notify();
+                }))
+            })
+            .collect();
+        items.push(DropdownItem::new(text("shell.ai.panel.model-other")).icon("edit").on_select(Rc::new(|e: &mut BaseEditor, window, cx| {
+            if let Some(panel) = e.ai_panel.as_mut() {
+                panel.custom_model = true;
+                let field = panel.model_input.clone();
+                field.update(cx, |state, cx| state.focus(window, cx));
+            }
+            cx.notify();
+        })));
+        items
+    }
+
+    /// The model of the connection: a dropdown of the model list, with a way to type another name (K0138).
     fn ai_model_row(&self, selected: &Connection, editor: &WeakEntity<BaseEditor>, _cx: &mut Context<Self>) -> AnyElement {
         let known = super::models::known(&selected.id);
         let default = connection::default_model_of(selected);
@@ -198,25 +237,7 @@ impl BaseEditor {
         if custom == Some(true) && let Some(model_input) = model_input {
             column = column.child(crate::chrome::transient_text_field(&model_input).full_width());
         } else {
-            let id = selected.id.clone();
-            let mut items: Vec<DropdownItem> = super::models::choices(selected)
-                .into_iter()
-                .map(|name| {
-                    let (id, value) = (id.clone(), name.clone());
-                    DropdownItem::new(name.clone()).checked(name == in_use).on_select(Rc::new(move |_, _, cx| {
-                        connection::set_last_model(&id, &value);
-                        cx.notify();
-                    }))
-                })
-                .collect();
-            items.push(DropdownItem::new(text("shell.ai.panel.model-other")).icon("edit").on_select(Rc::new(|e: &mut BaseEditor, window, cx| {
-                if let Some(panel) = e.ai_panel.as_mut() {
-                    panel.custom_model = true;
-                    let field = panel.model_input.clone();
-                    field.update(cx, |state, cx| state.focus(window, cx));
-                }
-                cx.notify();
-            })));
+            let items = self.ai_model_items(selected);
             let label: SharedString = if known == Some(super::models::Models::Loading) { text("shell.ai.panel.model-loading") } else { in_use.clone().into() };
             column = column.child(crate::chrome::dropdown_row("", Dropdown::new("ai-panel-model", label, items, editor).fill_width()));
         }
@@ -231,7 +252,7 @@ impl BaseEditor {
     }
 
     /// The conversation column: the conversation, the input and the button (what is above it, the connection's dropdown or the host's name, is the panel's header).
-    fn ai_chat_column(&self, input: Entity<TextareaState>, cx: &mut Context<Self>) -> AnyElement {
+    fn ai_chat_column(&self, input: Entity<TextareaState>, models_of: Option<&Connection>, cx: &mut Context<Self>) -> AnyElement {
         let busy = self.ai_chat.is_busy();
         // Shift+Enter sends (Enter is a new line); Esc stops an answer that is coming. The field takes Enter as an action (`input::Enter`, with
         // `shift` set for Shift+Enter): it is taken here before the field's own, which would make a new line.
@@ -258,12 +279,52 @@ impl BaseEditor {
         } else {
             primary_button("ai-panel-send").label(text("shell.ai.panel.send")).on_click(cx.listener(|e, _, window, cx| e.ai_send(window, cx))).into_any_element()
         };
+        let mut chips = h_flex().gap_1().flex_wrap();
+        for (i, (name, _)) in self.ai_chat.attachments.iter().enumerate() {
+            chips = chips.child(
+                super::select::marked(div().id(format!("ai-attachment-{i}")), format!("ai-attachment-{i}"))
+                    .px_2()
+                    .py_1()
+                    .rounded(px(8.))
+                    .bg(rgb(0xece6fd))
+                    .text_xs()
+                    .cursor_pointer()
+                    .child(format!("{name}  ×"))
+                    .on_click(cx.listener(move |e, _, _, cx| e.ai_detach(i, cx))),
+            );
+        }
+        #[cfg(not(target_family = "wasm"))]
+        let attach = action_button("ai-panel-attach").ghost().icon(crate::icons::Material("add")).tooltip(text("shell.ai.panel.attach")).on_click(cx.listener(|e, _, window, cx| e.ai_pick_attachments(window, cx))).into_any_element();
+        #[cfg(target_family = "wasm")]
+        let attach = div().into_any_element();
+        // K0207: under the input, the model's icon (the model list) and the gear (the settings' AI page) follow ＋; through the host the host decides the model and the connection, so there are neither.
+        let (models, gear): (Option<AnyElement>, Option<AnyElement>) = match models_of {
+            Some(selected) => {
+                let entries: Vec<crate::chrome::MenuEntry> = self.ai_model_items(selected).into_iter().map(|i| i.menu().into()).collect();
+                let button = action_button("ai-panel-models").ghost().icon(crate::icons::Material("neurology")).tooltip(text("shell.ai.panel.models"));
+                // ui-row-ok: an icon button that opens the model list under the input (no label row: the bottom row of the input)
+                let models = Dropdown::with_button("ai-panel-models", button, entries, true, 0, &cx.weak_entity()).into_any_element();
+                let gear = action_button("ai-panel-ai-settings")
+                    .ghost()
+                    .icon(crate::icons::Material("settings"))
+                    .tooltip(text("shell.ai.panel.connection-settings"))
+                    .on_click(|_, _, cx| crate::settings_dialog::open_at(crate::settings_dialog::CATEGORY_AI, cx))
+                    .into_any_element();
+                (Some(models), Some(gear))
+            }
+            None => (None, None),
+        };
+        // A file dropped on the input is attached (K0194).
+        let field = super::select::marked(div().id("ai-panel-input").w_full().capture_action(enter).capture_action(escape).child(text_area_field(&input)), "ai-panel-input".to_string());
+        #[cfg(not(target_family = "wasm"))]
+        let field = field.on_drop(cx.listener(|e, paths: &ExternalPaths, _, cx| e.ai_attach_paths(paths.paths(), cx)));
         v_flex()
             .size_full()
             .gap_2()
             .child(div().flex_1().min_h_0().w_full().child(self.ai_conversation(cx)))
-            .child(div().id("ai-panel-input").w_full().capture_action(enter).capture_action(escape).child(text_area_field(&input)))
-            .child(h_flex().gap_2().items_center().justify_between().child(div().text_sm().text_color(rgb(TEXT_SECONDARY)).child(send_key_guide())).child(button))
+            .child(chips)
+            .child(field)
+            .child(h_flex().gap_2().items_center().justify_between().child(h_flex().gap_1().items_center().child(attach).children(models).children(gear)).child(div().flex_1().min_w_0().truncate().text_sm().text_color(rgb(TEXT_SECONDARY)).child(send_key_guide())).child(button))
             .into_any_element()
     }
 }

@@ -18,6 +18,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0084_g2_the_mouse_grabs_a_splitter_only_on_its_own_width", g2_mouse_hit_width),
         ("shell::k0084_sp1_a_finger_moves_every_splitter_one_for_one", sp1_finger_drag),
         ("shell::k0084_sp2_a_splitter_is_caught_within_22_points_of_its_line_and_not_beyond_30", sp2_hit_width),
+        ("shell::k0113_s5_a_splitter_is_caught_within_half_the_systems_target_and_not_beyond_it", s5_catch_follows_the_table),
         ("shell::k0084_sp3_a_tap_on_a_splitter_changes_nothing_and_leaves_no_drag_behind", sp3_tap),
         ("shell::k0084_sp4_a_second_finger_takes_the_drag_back", sp4_second_finger),
         ("shell::k0084_sp5_the_drag_reverses_and_stays_in_the_window", sp5_reverse_and_limits),
@@ -201,6 +202,34 @@ fn sp2_hit_width() {
                 assert!((moved - d).abs() < 2.0, "{which:?}: a finger {across} pt from the line caught it ({moved} for {d})");
             } else {
                 assert!(moved.abs() < 1.0, "{which:?}: a finger {across} pt from the line did not catch it ({moved})");
+            }
+        }
+    }
+}
+
+/// K0113 S5 (R2, R5): the catch is the table's, derived: `touch_mode::touch_reach()` (half of the system's target) from the line catches it and a little more than that does not, for the
+/// row of each system (the table is read as that system: `PlatformOverride`). Nothing here writes a number of the catch.
+fn s5_catch_follows_the_table() {
+    use ibis_office_base::touch_mode::{Platform, PlatformOverride, touch_reach};
+    let _probe = buttons::Probe::new();
+    for platform in [Platform::Ios, Platform::Android, Platform::Windows, Platform::Macos, Platform::Linux, Platform::Web] {
+        let _table = PlatformOverride::new(platform);
+        let reach = touch_reach();
+        for which in [Splitter::PaneList, Splitter::Notes] {
+            for (across, caught) in [(-(reach - 2.0), true), (reach - 2.0, true), (-(reach + 10.0), false), (reach + 10.0, false)] {
+                let _fresh = Fresh::new("shell::k0113_s5");
+                let mut s = setup(which, true);
+                let before = place(&mut s, which);
+                let from = at(&mut s, which, across);
+                let d = if matches!(which, Splitter::Notes) { -40.0 } else { 40.0 };
+                finger_drag(&mut s, which, from, d, 500, true);
+                run(&mut s, 300);
+                let moved = place(&mut s, which) - before;
+                if caught {
+                    assert!((moved - d).abs() < 2.0, "{platform:?} {which:?}: a finger {across} pt from the line caught it ({moved} for {d}; reach {reach})");
+                } else {
+                    assert!(moved.abs() < 1.0, "{platform:?} {which:?}: a finger {across} pt from the line did not catch it ({moved}; reach {reach})");
+                }
             }
         }
     }

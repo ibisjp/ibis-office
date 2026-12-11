@@ -90,6 +90,13 @@ impl BaseEditor {
         if self.sheet_state().is_some_and(|s| s.header_select.is_some()) && event.pressed_button == Some(MouseButton::Left) {
             self.drag_pointer_moved(event.position, false, cx);
         }
+        // A shape held: where the pointer is now (this runs before the shared move takes it), and past the edge the sheet scrolls under it.
+        if let Some(crate::shell::editor::Drag::Shape(held)) = self.drag.as_mut()
+            && event.pressed_button == Some(MouseButton::Left)
+        {
+            held.current = event.position;
+            self.drag_pointer_moved(event.position, false, cx);
+        }
         if self.drag_ruler_margin(event.position, event.pressed_button == Some(MouseButton::Left), cx) {
             return true;
         }
@@ -212,38 +219,6 @@ impl BaseEditor {
         self.format_cells(ibis_doc_model::StyleChange::FontSize(hundredths), cx);
     }
 
-    /// A workbook as text (.csv, and saved as .tsv: the sheet shown), as .ods (OpenDocument), as .xls (Excel 97-2003) and as a
-    /// template (.xltx, .xltm). The file's password encrypts only the template. A copy named .tsv, .tab or .txt is the workbook's
-    /// own package and a copy as .xls has no report of what was left out (as the shell did before the formats were cut apart).
-    #[cfg(not(target_family = "wasm"))]
-    pub(crate) fn xlsx_bytes_for_path(&self, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
-        use crate::shell::format::FileBytes;
-        let extension = path.extension()?;
-        let is = |names: &[&str]| names.iter().any(|name| extension.eq_ignore_ascii_case(name));
-        let plain = |bytes: Vec<u8>| FileBytes { bytes, protect: false, note: None };
-        if is(&["csv"]) {
-            let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
-            return Some(Ok(plain(ibis_formats::csv::sheet_to_csv(self.presentation(), index))));
-        }
-        if !copy && is(&["tsv", "tab", "txt"]) {
-            let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
-            return Some(Ok(plain(ibis_formats::csv::sheet_to_tsv(self.presentation(), index))));
-        }
-        if is(&["ods"]) {
-            return Some(ibis_odf::write_ods_with_source(self.presentation(), source).map(plain).map_err(|e| e.to_string()));
-        }
-        if is(&["xls"]) {
-            if copy {
-                return Some(ibis_formats::write_xls(self.presentation()).map(plain).map_err(|e| e.to_string()));
-            }
-            return Some(ibis_formats::write_xls_report(self.presentation()).map(|(bytes, report)| FileBytes { bytes, protect: false, note: Some(crate::shell::xls_note::note(&report)) }).map_err(|e| e.to_string()));
-        }
-        if is(&["xltx", "xltm"]) {
-            return Some(source.save_template(self.presentation(), ibis_formats::SaveOptions::default()).map(|bytes| FileBytes { bytes, protect: true, note: None }).map_err(|e| e.to_string()));
-        }
-        None
-    }
-
     /// What the PDF of the workbook is made from: the active sheet, the whole workbook or the selection (印刷する対象).
     pub(crate) fn xlsx_pdf_job(&self) -> Result<crate::shell::format::PdfJob, String> {
         let print_what = self.wb().print_what;
@@ -271,6 +246,7 @@ impl BaseEditor {
                     }
                 }
                 let source = self.source.clone().ok_or(crate::shell::i18n::text("_shell.this-file-cannot-be-saved-yet").to_string())?;
+                // save-bytes-ok: the workbook given to the PDF (no file of a name).
                 let b = source.save(&p, ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
                 (b, Some(vec![current_idx + 1]), None)
             }

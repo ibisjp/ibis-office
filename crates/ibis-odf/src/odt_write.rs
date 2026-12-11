@@ -116,8 +116,12 @@ struct Writer2<'a> {
     shared: crate::odp_write::SharedShapes<'a>,
     /// The chart objects written: the name of the folder in the package and the `content.xml` in it.
     objects: Vec<(String, String, Option<String>)>,
+    /// The formula objects written: the name of the folder in the package and its `content.xml` (MathML).
+    formulas: Vec<(String, String)>,
     /// The paragraphs that begin a section after the first: the master page of the section (by the paragraph's number).
     section_starts: HashMap<u32, String>,
+    /// The number the pages start at again, by the id of the paragraph that begins the section.
+    page_number_starts: HashMap<u32, u32>,
     /// Whether each section begins on the page it is on, and the master page each is on.
     continuous: Vec<bool>,
     /// The groups already written (indexes in `doc.shape_groups`).
@@ -170,31 +174,6 @@ impl<'a> Writer2<'a> {
         if s.italic {
             p.push_str(r#" fo:font-style="italic" style:font-style-asian="italic" style:font-style-complex="italic""#);
         }
-        if s.underline {
-            let (style, kind, width) = match s.underline_style {
-                UnderlineStyle::Double => ("solid", "double", "auto"),
-                UnderlineStyle::Thick => ("solid", "single", "bold"),
-                UnderlineStyle::Dotted => ("dotted", "single", "auto"),
-                UnderlineStyle::DottedHeavy => ("dotted", "single", "bold"),
-                UnderlineStyle::Dash => ("dash", "single", "auto"),
-                UnderlineStyle::DashedHeavy => ("dash", "single", "bold"),
-                UnderlineStyle::DashLong => ("long-dash", "single", "auto"),
-                UnderlineStyle::DashLongHeavy => ("long-dash", "single", "bold"),
-                UnderlineStyle::DotDash => ("dot-dash", "single", "auto"),
-                UnderlineStyle::DashDotHeavy => ("dot-dash", "single", "bold"),
-                UnderlineStyle::DotDotDash => ("dot-dot-dash", "single", "auto"),
-                UnderlineStyle::DashDotDotHeavy => ("dot-dot-dash", "single", "bold"),
-                UnderlineStyle::Wave => ("wave", "single", "auto"),
-                _ => ("solid", "single", "auto"),
-            };
-            let _ = write!(p, r#" style:text-underline-style="{style}" style:text-underline-type="{kind}" style:text-underline-width="{width}""#);
-            match s.underline_color {
-                Some(c) => {
-                    let _ = write!(p, r#" style:text-underline-color="{}""#, hex(c));
-                }
-                None => p.push_str(r#" style:text-underline-color="font-color""#),
-            }
-        }
         if s.strike || s.double_strike {
             let kind = if s.double_strike { "double" } else { "single" };
             let _ = write!(p, r#" style:text-line-through-style="solid" style:text-line-through-type="{kind}""#);
@@ -225,28 +204,15 @@ impl<'a> Writer2<'a> {
         if s.hidden {
             p.push_str(r#" text:display="none""#);
         }
-        if s.outline {
-            p.push_str(r#" style:text-outline="true""#);
-        }
-        if s.shadow {
-            p.push_str(r#" fo:text-shadow="1pt 1pt""#);
-        }
-        if s.emboss {
-            p.push_str(r#" style:font-relief="embossed""#);
-        }
-        if s.imprint {
-            p.push_str(r#" style:font-relief="engraved""#);
-        }
-        if let Some(b) = &s.border {
-            let _ = write!(p, r#" fo:border="{}""#, border_value(b));
-        }
+        RunExtras::of_style(s).write(&mut p);
         p
     }
 
     // ---- paragraph properties ---------------------------------------------------------------------------------------------------------------
 
     /// The paragraph properties of a paragraph: what it specifies itself (`direct`), not what it gets from its style, the list or the defaults, so that it follows its style when the style is changed. A
-    /// paragraph in a table that has a style gets part of its formatting from the table style, which is not written: it keeps its whole formatting.
+    /// paragraph in a table that has a style gets part of its formatting from the parts of the table style (`w:tblStylePr`), which ODF's table has no place for: it is written with its whole formatting,
+    /// as Word and LibreOffice are to draw it (K0135 E6), and what it specifies itself is beside it (`own_props`).
     fn para_props(&mut self, p: &FlowParagraph, in_table: bool) -> String {
         if p.table_style.is_some() {
             let e = self.para_props_effective(p, in_table);
@@ -255,6 +221,11 @@ impl<'a> Writer2<'a> {
                 None => e,
             };
         }
+        self.para_props_direct(p)
+    }
+
+    /// What a paragraph specifies itself (`direct`): its paragraph properties as `para_props` writes them for a paragraph outside a table with a style.
+    fn para_props_direct(&mut self, p: &FlowParagraph) -> String {
         let mut f = p.direct.clone();
         if self.listed {
             // The indents of a numbered paragraph are the list level's.
@@ -335,26 +306,13 @@ impl<'a> Writer2<'a> {
         if let Some(c) = p.shading_fill.or(p.shading) {
             let _ = write!(a, r#" fo:background-color="{}""#, hex(c));
         }
-        borders_attrs(&mut a, &p.borders);
+        borders_attrs(&mut a, &p.borders, BordersOf::Paragraph);
+        between_attr(&mut a, p.border_between.as_ref());
         let mut inner = String::new();
         if !p.tabs.is_empty() {
             inner.push_str("<style:tab-stops>");
             for t in &p.tabs {
-                let kind = match t.align {
-                    TabAlign::Left | TabAlign::Num => "left",
-                    TabAlign::Center => "center",
-                    TabAlign::Right => "right",
-                    TabAlign::Decimal | TabAlign::Bar => "char",
-                };
-                let leader = match t.leader {
-                    TabLeader::None => String::new(),
-                    TabLeader::Dot => r#" style:leader-style="dotted" style:leader-text=".""#.to_string(),
-                    TabLeader::Hyphen => r#" style:leader-style="solid" style:leader-text="-""#.to_string(),
-                    TabLeader::Underscore | TabLeader::Heavy => r#" style:leader-style="solid" style:leader-text="_""#.to_string(),
-                    TabLeader::MiddleDot => r#" style:leader-style="solid" style:leader-text="·""#.to_string(),
-                };
-                let ch = if kind == "char" { " style:char=\".\"" } else { "" };
-                let _ = write!(inner, r#"<style:tab-stop style:position="{}" style:type="{kind}"{leader}{ch}/>"#, mm(t.position));
+                tab_stop_xml(t.position, Some(t), &mut inner);
             }
             inner.push_str("</style:tab-stops>");
         }
@@ -390,11 +348,6 @@ impl<'a> Writer2<'a> {
         if let Some(i) = r.italic {
             let w = if i { "italic" } else { "normal" };
             let _ = write!(p, r#" fo:font-style="{w}" style:font-style-asian="{w}" style:font-style-complex="{w}""#);
-        }
-        match r.underline {
-            Some(true) => p.push_str(r#" style:text-underline-style="solid" style:text-underline-type="single" style:text-underline-width="auto" style:text-underline-color="font-color""#),
-            Some(false) => p.push_str(r#" style:text-underline-style="none""#),
-            None => {}
         }
         match (r.double_strike, r.strike) {
             (Some(true), _) => p.push_str(r#" style:text-line-through-style="solid" style:text-line-through-type="double""#),
@@ -449,6 +402,7 @@ impl<'a> Writer2<'a> {
         if let Some(c) = &r.theme_color {
             let _ = write!(p, r#" ibis:theme-color="{}|{}|{}""#, xml_escape(&c.name), c.tint.as_deref().unwrap_or(""), c.shade.as_deref().unwrap_or(""));
         }
+        RunExtras::of_format(r).write(&mut p);
         if p.is_empty() { String::new() } else { format!("<style:text-properties{p}/>") }
     }
 
@@ -567,23 +521,19 @@ impl<'a> Writer2<'a> {
             Some(None) => a.push_str(r#" fo:background-color="transparent""#),
             None => {}
         }
+        if let (Some(Some(pattern)), Some(Some(color))) = (f.shading_pattern, f.shading_color) {
+            let _ = write!(a, r#" ibis:shd-pattern="{} {}""#, pattern.ooxml(), hex(color).trim_start_matches('#'));
+        }
         if f.borders.iter().any(Option::is_some) {
             let b: [Option<FlowBorder>; 4] = std::array::from_fn(|i| f.borders[i].clone().flatten());
-            borders_attrs(&mut a, &b);
+            borders_attrs(&mut a, &b, BordersOf::Paragraph);
         }
+        between_attr(&mut a, f.border_between.as_ref().and_then(Option::as_ref));
         let mut inner = String::new();
-        let stops: Vec<_> = f.tabs.iter().filter_map(|t| t.stop.as_ref().map(|s| (t.position, s))).collect();
-        if !stops.is_empty() {
+        if !f.tabs.is_empty() {
             inner.push_str("<style:tab-stops>");
-            for (pos, t) in stops {
-                let kind = match t.align {
-                    TabAlign::Left | TabAlign::Num => "left",
-                    TabAlign::Center => "center",
-                    TabAlign::Right => "right",
-                    TabAlign::Decimal | TabAlign::Bar => "char",
-                };
-                let ch = if kind == "char" { r#" style:char=".""# } else { "" };
-                let _ = write!(inner, r#"<style:tab-stop style:position="{}" style:type="{kind}"{ch}/>"#, mm(pos));
+            for t in &f.tabs {
+                tab_stop_xml(t.position, t.stop.as_ref(), &mut inner);
             }
             inner.push_str("</style:tab-stops>");
         }
@@ -719,7 +669,11 @@ impl<'a> Writer2<'a> {
         let numbering = &self.doc.styles.numbering;
         let levels = numbering.nums.get(&num_id).and_then(|n| numbering.abstracts.get(&n.abstract_id)).map(|a| a.levels.clone()).unwrap_or_default();
         let overrides = numbering.nums.get(&num_id).map(|n| n.start_overrides.clone()).unwrap_or_default();
-        let mut xml = format!(r#"<text:list-style style:name="{name}">"#);
+        // A list whose definition is a numbering style's (`w:numStyleLink`) names it (`ibis:num-style-link`): ODF's list style is the definition itself.
+        let link = numbering.nums.get(&num_id).and_then(|n| numbering.abstracts.get(&n.abstract_id)).and_then(|a| a.num_style_link.clone());
+        let link = link.map(|l| format!(r#" ibis:num-style-link="{}""#, xml_escape(&l))).unwrap_or_default();
+        let pic_bullets = numbering.pic_bullets.clone();
+        let mut xml = format!(r#"<text:list-style style:name="{name}"{link}>"#);
         for (i, lv) in levels.iter().enumerate().take(9) {
             let start = overrides.get(&(i as u32)).copied().unwrap_or(lv.start);
             let n = i + 1;
@@ -743,7 +697,17 @@ impl<'a> Writer2<'a> {
                 mm(lv.para.first_line.unwrap_or(0)),
                 mm(lv.para.left.unwrap_or(0))
             );
-            if lv.format == "bullet" {
+            // A picture bullet (`w:lvlPicBulletId`): ODF's image level, its picture and its size (`fo:width`, `fo:height`); the character Word has for it stays (`ibis:bullet-char`).
+            let picture = lv.pic_bullet.and_then(|id| pic_bullets.get(&id).copied()).and_then(|(media, size)| Some((self.picture_path(media)?, size)));
+            if let Some((href, size)) = picture {
+                let size = size.map(|s| format!(r#" fo:width="{}pt" fo:height="{}pt""#, s.width as f64 / 12_700.0, s.height as f64 / 12_700.0)).unwrap_or_default();
+                let indent = indent.replacen("<style:list-level-properties ", &format!("<style:list-level-properties{size} "), 1);
+                let _ = write!(
+                    xml,
+                    r#"<text:list-level-style-image text:level="{n}" xlink:href="{href}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad" ibis:bullet-char="{}">{indent}</text:list-level-style-image>"#,
+                    xml_escape(&lv.text)
+                );
+            } else if lv.format == "bullet" {
                 let ch = lv.symbol.as_ref().map(|(_, c)| *c).or_else(|| lv.text.chars().next()).filter(|c| !('\u{E000}'..='\u{F8FF}').contains(c)).unwrap_or('\u{2022}');
                 let _ = write!(xml, r#"<text:list-level-style-bullet text:level="{n}" text:bullet-char="{}">{indent}{}</text:list-level-style-bullet>"#, xml_escape(&ch.to_string()), font_attr.unwrap_or_default());
             } else {
@@ -798,6 +762,9 @@ impl<'a> Writer2<'a> {
         };
         self.break_before = break_before;
         let props = self.para_props(p, in_table);
+        // A paragraph in a table with a style is written with its whole formatting (`para_props`); what it specifies itself, its own paragraph and mark properties, is in `ibis:own`, which the
+        // reader takes instead, so that the formatting the table style gives is not read back as the paragraph's own (K0135 E6).
+        let own = if p.table_style.is_some() { Some((self.para_props_direct(p), self.style_text_props(&p.mark_format))) } else { None };
         self.break_before = None;
         let mark = if p.table_style.is_some() {
             let t = self.text_props(&p.mark);
@@ -807,13 +774,49 @@ impl<'a> Writer2<'a> {
         };
         self.whole_runs = p.table_style.is_some();
         let master_attr = if first { self.section_starts.get(&p.id).map(|m| format!(r#" style:master-page-name="{m}""#)).unwrap_or_default() } else { String::new() };
-        let name = self.styles.get("paragraph", "P", parent.as_deref(), &master_attr, &format!("{props}{mark}"));
+        let page_number = self.page_number_starts.get(&p.id).filter(|_| first).copied();
+        let numbered = |props: String| match page_number {
+            Some(n) if props.contains("<style:paragraph-properties") => props.replacen("<style:paragraph-properties", &format!(r#"<style:paragraph-properties style:page-number="{n}""#), 1),
+            Some(n) => format!(r#"<style:paragraph-properties style:page-number="{n}"/>{props}"#),
+            None => props,
+        };
+        let props = numbered(props);
+        let own = own.map(|(para, text)| format!("<ibis:own>{}{text}</ibis:own>", numbered(para))).unwrap_or_default();
+        let name = self.styles.get("paragraph", "P", parent.as_deref(), &master_attr, &format!("{props}{mark}{own}"));
+        // A subdocument of a master document (Word's `w:subDoc`), which ODF's text has no place for on a paragraph (decision D1): its file, title, state and the lines it shows.
+        let subdoc = match p.subdoc.as_ref().filter(|_| first) {
+            Some(sd) => format!(
+                r#" ibis:subdoc-target="{}" ibis:subdoc-title="{}" ibis:subdoc-expanded="{}" ibis:subdoc-locked="{}" ibis:subdoc-paragraphs="{}""#,
+                xml_escape(&sd.target),
+                xml_escape(&sd.title),
+                sd.expanded,
+                sd.locked,
+                xml_escape(&sd.content_paragraphs.join("\u{E000}"))
+            ),
+            None => String::new(),
+        };
+        // What ODF's paragraph has no place for (decision D1): a field that spans paragraphs (a table of contents, an index) starting at its start (`ibis:field-start`, its
+        // instruction; `ibis:field-dirty`, its result out of date) or ending at its end (`ibis:field-end`), and its mark deleted as a tracked change (`ibis:mark-deleted`, author and date).
+        let mut subdoc = subdoc;
+        let last = std::ptr::eq(runs.as_ptr_range().end, p.runs.as_ptr_range().end);
+        if first && let Some(instr) = &p.field_start {
+            let _ = write!(subdoc, r#" ibis:field-start="{}""#, xml_escape(instr));
+            if p.field_dirty {
+                subdoc.push_str(r#" ibis:field-dirty="true""#);
+            }
+        }
+        if last && p.field_end {
+            subdoc.push_str(r#" ibis:field-end="true""#);
+        }
+        if last && let Some(rev) = p.mark_revision.as_ref().filter(|r| r.kind == ibis_doc_model::flow::RevisionKind::Delete) {
+            let _ = write!(subdoc, r#" ibis:mark-deleted="{}" ibis:mark-deleted-date="{}""#, xml_escape(&rev.author), xml_escape(&rev.date));
+        }
         match heading {
             Some(n) => {
-                let _ = write!(out, r#"<text:h text:style-name="{name}" text:outline-level="{n}">"#);
+                let _ = write!(out, r#"<text:h text:style-name="{name}" text:outline-level="{n}"{subdoc}>"#);
             }
             None => {
-                let _ = write!(out, r#"<text:p text:style-name="{name}">"#);
+                let _ = write!(out, r#"<text:p text:style-name="{name}"{subdoc}>"#);
             }
         }
         self.runs(p, runs, first, out);
@@ -824,7 +827,8 @@ impl<'a> Writer2<'a> {
     fn runs(&mut self, p: &FlowParagraph, runs: &[FlowRun], with_bookmarks: bool, out: &mut String) {
         let mut offset = 0usize;
         let mut open_bookmarks: Vec<usize> = Vec::new();
-        let starts: Vec<(usize, &String)> = if with_bookmarks { p.bookmark_at.iter().copied().zip(p.bookmarks.iter()).collect() } else { Vec::new() };
+        // A bookmark without its place (`bookmark_at` empty or shorter) starts at the paragraph's start, as the model says.
+        let starts: Vec<(usize, &String)> = if with_bookmarks { p.bookmarks.iter().enumerate().map(|(i, b)| (p.bookmark_at.get(i).copied().unwrap_or(0), b)).collect() } else { Vec::new() };
         let mut started = vec![false; starts.len()];
         for run in runs {
             // Bookmarks that start here.
@@ -889,7 +893,8 @@ impl<'a> Writer2<'a> {
 
     fn span_with(&mut self, run: &FlowRun, inner: &str, extra: &str, out: &mut String) {
         // What the run specifies itself (`format`), as a paragraph's; a run in a table that has a style keeps its whole formatting.
-        let props = if self.whole_runs { format!("<style:text-properties{}/>", self.text_props(&run.style)) } else { self.style_text_props(&run.format) };
+        // (Its own formatting beside it in `ibis:own`, which the reader takes: K0135 E6.)
+        let props = if self.whole_runs { format!("<style:text-properties{}/><ibis:own>{}</ibis:own>", self.text_props(&run.style), self.style_text_props(&run.format)) } else { self.style_text_props(&run.format) };
         let parent = run.char_style.as_deref().filter(|c| self.doc.styles.styles.get(*c).is_some_and(|st| st.kind == StyleKind::Character)).map(style_name);
         let name = self.styles.get("text", "T", parent.as_deref(), "", &props);
         let _ = write!(out, r#"<text:span text:style-name="{name}"{extra}>{inner}</text:span>"#);
@@ -942,7 +947,12 @@ impl<'a> Writer2<'a> {
                 // A field that ODF has no element for: the result is the text, the instruction is kept with it (decision D1) so that it is a field again.
                 let mut inner = String::new();
                 text_xml(shown, &mut inner);
-                self.span_with(run, &inner, &format!(r#" ibis:field="{}""#, xml_escape(instruction)), out);
+                // A locked field (`w:fldLock`: F9 leaves its result as it is) says so (`ibis:field-locked`).
+                let locked = if run.field_locked { r#" ibis:field-locked="true""# } else { "" };
+                // An `EQ \o\ac` field's sizes of its enclosure and its character (`enclosure_sizes`, hundredths of a point): a .docx has them as the sizes of its code's runs, the
+                // .odt's code is one string (`ibis:enclosure-sizes`, read back as the code's runs with those sizes, from which the reader works them out again).
+                let sizes = run.format.enclosure_sizes.map(|(a, b)| format!(r#" ibis:enclosure-sizes="{a} {b}""#)).unwrap_or_default();
+                self.span_with(run, &inner, &format!(r#" ibis:field="{}"{locked}{sizes}"#, xml_escape(instruction)), out);
             }
             FlowRunKind::Field { instruction, shown } => {
                 let word = instruction.split_whitespace().next().unwrap_or("").to_ascii_uppercase();
@@ -972,9 +982,9 @@ impl<'a> Writer2<'a> {
             FlowRunKind::CommentEnd(id) => {
                 let _ = write!(out, r#"<office:annotation-end office:name="cmt{id}"/>"#);
             }
-            FlowRunKind::Picture { media, size, look } => self.picture(*media, size.width, size.height, &Some(look.alt_text.description.clone()), out),
+            FlowRunKind::Picture { media, size, look } => self.picture(*media, size.width, size.height, &Some(look.alt_text.description.clone()), look.effects.opacity, Some(look), out),
             FlowRunKind::Shape(shape) => match (&shape.kind, &shape.floating) {
-                (ibis_doc_model::ShapeKind::Picture(p), None) => self.picture(p.media, shape.frame.width, shape.frame.height, &None, out),
+                (ibis_doc_model::ShapeKind::Picture(p), None) => self.picture(p.media, shape.frame.width, shape.frame.height, &None, p.effects.opacity, None, out),
                 (ibis_doc_model::ShapeKind::Picture(_) | ibis_doc_model::ShapeKind::TextBox(_) | ibis_doc_model::ShapeKind::Auto(_) | ibis_doc_model::ShapeKind::Line(_), _) => self.anchored_shape(shape, out),
                 (ibis_doc_model::ShapeKind::Chart(c), _) => self.chart_object(shape, c, out),
                 // The frame of a SmartArt graphic draws nothing itself: its shapes (a group) are what is drawn.
@@ -987,14 +997,14 @@ impl<'a> Writer2<'a> {
             FlowRunKind::CheckBox { checked, checked_char, unchecked_char } => {
                 let c = if *checked { *checked_char } else { *unchecked_char };
                 let extra = format!(r#" ibis:sdt="checkbox" ibis:checked="{checked}" ibis:checked-char="{:X}" ibis:unchecked-char="{:X}""#, *checked_char as u32, *unchecked_char as u32);
-                self.span_with(run, &xml_escape(&c.to_string()), &extra, out)
+                self.span_with(run, &xml_escape(&c.to_string()), &(extra + &control_attrs(run)), out)
             }
             FlowRunKind::DropDownList { items, selected, combo } => {
                 let shown = items.get(*selected).map(|(d, _)| d.clone()).unwrap_or_default();
                 // The items: display text and value of each, the two parted by U+E001 and the items by U+E000 (private use characters, which a name or a value does not have).
                 let list: Vec<String> = items.iter().map(|(d, v)| format!("{d}\u{E001}{v}")).collect();
                 let extra = format!(r#" ibis:sdt="{}" ibis:items="{}""#, if *combo { "combo" } else { "dropdown" }, xml_escape(&list.join("\u{E000}")));
-                self.span_with(run, &xml_escape(&shown), &extra, out)
+                self.span_with(run, &xml_escape(&shown), &(extra + &control_attrs(run)), out)
             }
             FlowRunKind::FormField(f) => {
                 use ibis_doc_model::FormFieldKind;
@@ -1022,13 +1032,24 @@ impl<'a> Writer2<'a> {
             FlowRunKind::PictureControl { media, size, look, placeholder } => {
                 // The picture is written as a picture; the control is on the span around it.
                 let mut inner = String::new();
-                self.picture(*media, size.width, size.height, &Some(look.alt_text.description.clone()), &mut inner);
-                self.span_with(run, &inner, &format!(r#" ibis:sdt="picture" ibis:placeholder="{placeholder}""#), out)
+                self.picture(*media, size.width, size.height, &Some(look.alt_text.description.clone()), look.effects.opacity, Some(look), &mut inner);
+                self.span_with(run, &inner, &format!(r#" ibis:sdt="picture" ibis:placeholder="{placeholder}"{}"#, control_attrs(run)), out)
             }
-            // A formula: ODF's is a MathML object; this one keeps the markup Word's is (decision D1), in an element of the private namespace.
+            // A formula: ODF's formula object (a `draw:object` whose `content.xml` is MathML, ODF 1.3 part 1, 5 and part 3, 10.4.6), in the line.
             FlowRunKind::Math { math, display } => {
-                let omml = if *display { ibis_formats::math_xml::write_math(math) } else { ibis_formats::math_xml::write_math_inline(math) };
-                let _ = write!(out, "<ibis:math>{omml}</ibis:math>");
+                let name = format!("Object {}", self.objects.len() + self.formulas.len() + 1);
+                self.formulas.push((name.clone(), format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n{}", ibis_formats::mathml::write_mathml(math, *display))));
+                // The frame's size is a first size only: the application that shows the formula lays it out and sizes its frame to it (as LibreOffice does with a formula object);
+                // here an em of the run's size for each character of the formula's line of text, one em high.
+                let em = i64::from(run.style.size.max(100)) * 127;
+                let chars = math.linear().chars().count().max(1) as i64;
+                let style = self.styles.get("graphic", "fr", None, "", r#"<style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text" style:wrap="none"/>"#);
+                let _ = write!(
+                    out,
+                    r#"<draw:frame draw:style-name="{style}" text:anchor-type="as-char" svg:width="{}" svg:height="{}"><draw:object xlink:href="./{name}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>"#,
+                    mm(em * chars),
+                    mm(em)
+                );
             }
             FlowRunKind::RichText { text, .. } | FlowRunKind::PlainText { text, .. } | FlowRunKind::BuildingBlockGallery { text, .. } | FlowRunKind::Group { text, .. } | FlowRunKind::DatePicker { text, .. } => {
                 let mut s = String::new();
@@ -1118,24 +1139,43 @@ impl<'a> Writer2<'a> {
         );
     }
 
-    fn picture(&mut self, media: MediaId, w: i64, h: i64, alt: &Option<String>, out: &mut String) {
-        let Some(m) = self.media.iter().find(|m| m.id == media) else { return };
-        let Some((ext, media_type)) = picture_extension(m.format) else { return };
-        let name = match self.pictures.iter().find(|(id, _, _)| *id == media) {
+    /// The parts of a table style (`TableCondition`): each an `ibis:table-part` with the part's paragraph and text properties and its cells' fill.
+    fn table_parts(&mut self, parts: &[ibis_doc_model::TableCondition]) -> String {
+        let mut out = String::new();
+        for ibis_doc_model::TableCondition { region, para, run, fill } in parts {
+            let fill = fill.map(|c| format!(r#" fo:background-color="{}""#, hex(c))).unwrap_or_default();
+            let _ = write!(out, r#"<ibis:table-part ibis:region="{}"{fill}>{}{}</ibis:table-part>"#, region.name(), self.style_para_props(para), self.style_text_props(run));
+        }
+        out
+    }
+
+    /// The path in the package of the picture `media` (put in `Pictures/` the first time), `None` for a kind of picture the package does not take.
+    fn picture_path(&mut self, media: MediaId) -> Option<String> {
+        let m = self.media.iter().find(|m| m.id == media)?;
+        let (ext, media_type) = picture_extension(m.format)?;
+        Some(match self.pictures.iter().find(|(id, _, _)| *id == media) {
             Some((_, n, _)) => n.clone(),
             None => {
                 let n = format!("Pictures/image{}.{ext}", self.pictures.len() + 1);
                 self.pictures.push((media, n.clone(), media_type));
                 n
             }
-        };
+        })
+    }
+
+    fn picture(&mut self, media: MediaId, w: i64, h: i64, alt: &Option<String>, opacity: Option<i32>, look: Option<&ibis_doc_model::PictureLook>, out: &mut String) {
+        let Some(name) = self.picture_path(media) else { return };
         let title = alt.as_deref().filter(|a| !a.is_empty()).map(|a| format!("<svg:desc>{}</svg:desc>", xml_escape(a))).unwrap_or_default();
+        // A translucent picture's style says its `draw:image-opacity` (GitHub issue #365).
+        let opacity = crate::odp_style::image_opacity_attr(opacity);
+        let style = if opacity.is_empty() { String::new() } else { format!(r#" draw:style-name="{}""#, self.styles.get("graphic", "fr", Some("standard"), "", &format!("<style:graphic-properties{opacity}/>"))) };
         let _ = write!(
             out,
-            r#"<draw:frame draw:name="Image{}" text:anchor-type="as-char" svg:width="{}" svg:height="{}"><draw:image xlink:href="{name}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>{title}</draw:frame>"#,
+            r#"<draw:frame draw:name="Image{}"{style} text:anchor-type="as-char" svg:width="{}" svg:height="{}"{}><draw:image xlink:href="{name}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>{title}</draw:frame>"#,
             self.pictures.len(),
             mm(w),
-            mm(h)
+            mm(h),
+            look.map(picture_look_attrs).unwrap_or_default()
         );
     }
 
@@ -1148,7 +1188,9 @@ impl<'a> Writer2<'a> {
         let mut body = String::new();
         let blocks = note.blocks.clone();
         self.blocks(&blocks, &mut body, false);
-        let _ = write!(out, r#"<text:note text:id="{class}{id}" text:note-class="{class}"><text:note-citation>{number}</text:note-citation><text:note-body>{body}</text:note-body></text:note>"#);
+        // A reference with a mark of its own (`w:customMarkFollows`: the text after it is the mark) says so (`ibis:custom-mark`); the mark stays the text it is.
+        let custom = if note.custom_mark { r#" ibis:custom-mark="true""# } else { "" };
+        let _ = write!(out, r#"<text:note text:id="{class}{id}" text:note-class="{class}"{custom}><text:note-citation>{number}</text:note-citation><text:note-body>{body}</text:note-body></text:note>"#);
     }
 
     fn comment(&mut self, id: u32, out: &mut String) {
@@ -1156,9 +1198,17 @@ impl<'a> Writer2<'a> {
         let mut body = String::new();
         let blocks = c.blocks.clone();
         self.blocks(&blocks, &mut body, false);
+        // Whether it is done and which comment it answers, which ODF 1.3 has no names for (decision D1).
+        let mut extra = String::new();
+        if c.done {
+            extra.push_str(r#" ibis:done="true""#);
+        }
+        if let Some(p) = c.parent {
+            let _ = write!(extra, r#" ibis:parent="cmt{p}""#);
+        }
         let _ = write!(
             out,
-            r#"<office:annotation office:name="cmt{id}"><dc:creator>{}</dc:creator><dc:date>{}</dc:date><meta:creator-initials>{}</meta:creator-initials>{body}</office:annotation>"#,
+            r#"<office:annotation office:name="cmt{id}"{extra}><dc:creator>{}</dc:creator><dc:date>{}</dc:date><meta:creator-initials>{}</meta:creator-initials>{body}</office:annotation>"#,
             xml_escape(&c.author),
             xml_escape(&c.date),
             xml_escape(&c.initials)
@@ -1203,7 +1253,47 @@ impl<'a> Writer2<'a> {
             let tw = |e: i64| e / 635;
             format!(r#" ibis:float="{} {} {} {} {} {} {} {} {} {}""#, anchor(f.horz_anchor), anchor(f.vert_anchor), tw(f.x), spec(f.x_align), tw(f.y), spec(f.y_align), tw(f.distance[0]), tw(f.distance[1]), tw(f.distance[2]), tw(f.distance[3]))
         });
-        let _ = write!(out, r#"<table:table table:name="Table{}" table:style-name="{table_style}"{}>"#, t.id.max(id as u32), float.unwrap_or_default());
+        // How Word lays the table out, which ODF does not say (decision D1): fixed or fitted to its content (`ibis:tbl-layout`), the table's preferred width (`ibis:tbl-w`: auto, nil, dxa in twips or
+        // pct in fiftieths of a percent) and the space between its cells (`ibis:cell-spacing`, twips). A fitted table's cells have theirs in `ibis:tc-w`.
+        let mut layout = String::new();
+        let preferred = |w: PreferredWidth| match w {
+            PreferredWidth::Auto => String::from("auto 0"),
+            PreferredWidth::Nil => String::from("nil 0"),
+            PreferredWidth::Fixed(e) => format!("dxa {}", e / 635),
+            PreferredWidth::Percent(p) => format!("pct {p}"),
+        };
+        match (&t.autofit, t.fixed_percent) {
+            (_, Some(p)) => {
+                let _ = write!(layout, r#" ibis:tbl-layout="fixed" ibis:tbl-w="pct {p}""#);
+            }
+            (Some(a), None) => {
+                let w = if t.fit_to_page && !matches!(a.width, PreferredWidth::Auto | PreferredWidth::Nil) { PreferredWidth::Auto } else { a.width };
+                let _ = write!(layout, r#" ibis:tbl-layout="autofit" ibis:tbl-w="{}""#, preferred(w));
+            }
+            (None, None) => layout.push_str(r#" ibis:tbl-layout="fixed""#),
+        }
+        if let Some(sp) = t.cell_spacing {
+            let _ = write!(layout, r#" ibis:cell-spacing="{}""#, sp / 635);
+        }
+        // The table's style (`ibis:table-style`: its id; the style is in styles.xml, `table_style_xml`), which parts of the table it formats apart (ODF's `table:use-…-styles`)
+        // and the rows and columns in each band (`ibis:row-band`, `ibis:col-band`).
+        if let Some(r) = &t.style {
+            let TableLook { first_row, last_row, first_column, last_column, no_hband, no_vband } = t.look;
+            let _ = write!(
+                layout,
+                r#" ibis:table-style="{}" table:use-first-row-styles="{first_row}" table:use-last-row-styles="{last_row}" table:use-first-column-styles="{first_column}" table:use-last-column-styles="{last_column}" table:use-banding-rows-styles="{}" table:use-banding-columns-styles="{}""#,
+                xml_escape(&r.id),
+                !no_hband,
+                !no_vband
+            );
+            if r.row_band != 1 {
+                let _ = write!(layout, r#" ibis:row-band="{}""#, r.row_band);
+            }
+            if r.col_band != 1 {
+                let _ = write!(layout, r#" ibis:col-band="{}""#, r.col_band);
+            }
+        }
+        let _ = write!(out, r#"<table:table table:name="Table{}" table:style-name="{table_style}"{}{layout}>"#, t.id.max(id as u32), float.unwrap_or_default());
         if t.columns.is_empty() {
             let n = t.rows.iter().map(|r| r.cells.iter().map(|c| c.span.max(1) as usize).sum::<usize>()).max().unwrap_or(1);
             let _ = write!(out, r#"<table:table-column table:number-columns-repeated="{n}"/>"#);
@@ -1274,6 +1364,10 @@ impl<'a> Writer2<'a> {
                 let _ = write!(cprops, r#" style:vertical-align="{anchor}""#);
                 if let Some(c) = cell.shading_fill.or(cell.shading).or(cell.style_fill) {
                     let _ = write!(cprops, r#" fo:background-color="{}""#, hex(c));
+                    // The fill is the table style's (a part of it, `w:tblStylePr`), not the cell's own: written for Word and LibreOffice to draw, read back as no fill of the cell's (K0135 E6).
+                    if cell.shading_fill.or(cell.shading).is_none() {
+                        cprops.push_str(r#" ibis:style-fill="true""#);
+                    }
                 }
                 let m = cell.margins;
                 if m != [0; 4] {
@@ -1282,7 +1376,30 @@ impl<'a> Writer2<'a> {
                 if cell.no_wrap {
                     cprops.push_str(r#" fo:wrap-option="no-wrap""#);
                 }
-                borders_attrs(&mut cprops, &cell.borders);
+                if let (Some(pattern), Some(color)) = (cell.shading_pattern, cell.shading_color) {
+                    let _ = write!(cprops, r#" ibis:shd-pattern="{} {}""#, pattern.ooxml(), hex(color).trim_start_matches('#'));
+                }
+                if cell.direction != CellDirection::LrTb {
+                    let _ = write!(cprops, r#" ibis:direction="{}""#, cell.direction.name());
+                }
+                borders_attrs(&mut cprops, &cell.borders, BordersOf::Cell);
+                // A side the cell says has no border, over the table's.
+                for (i, side) in ["top", "right", "bottom", "left"].iter().enumerate() {
+                    if cell.own_borders[i] == Some(None) {
+                        let _ = write!(cprops, r#" fo:border-{side}="none""#);
+                    }
+                }
+                // The diagonal lines (ODF's, and each exactly as a border is).
+                for (d, name) in cell.diagonals.iter().zip(["tl-br", "bl-tr"]) {
+                    if let Some(b) = d {
+                        let _ = write!(cprops, r#" style:diagonal-{name}="{}""#, border_value(b));
+                        let mut exact = String::new();
+                        borders_attrs(&mut exact, &[Some(b.clone()), None, None, None], BordersOf::Cell);
+                        if let Some(v) = exact.split(r#"ibis:w-border-top=""#).nth(1).and_then(|v| v.split('"').next()) {
+                            let _ = write!(cprops, r#" ibis:w-diagonal-{name}="{v}""#);
+                        }
+                    }
+                }
                 let cs = self.styles.get("table-cell", "Cell", None, "", &format!("<style:table-cell-properties{cprops}/>"));
                 let mut spans = String::new();
                 if cell.span > 1 {
@@ -1293,6 +1410,9 @@ impl<'a> Writer2<'a> {
                     if n > 1 {
                         let _ = write!(spans, r#" table:number-rows-spanned="{n}""#);
                     }
+                }
+                if let Some(w) = t.autofit.as_ref().and_then(|a| a.cells.get(ri)).and_then(|r| r.get(ci)) {
+                    let _ = write!(spans, r#" ibis:tc-w="{}""#, preferred(*w));
                 }
                 let _ = write!(out, r#"<table:table-cell table:style-name="{cs}" office:value-type="string"{spans}>"#);
                 let blocks = cell.blocks.clone();
@@ -1382,6 +1502,31 @@ fn text_xml(text: &str, out: &mut String) {
     flush(&mut spaces, at_start, out);
 }
 
+/// A tab stop (`None`: the stop at `position` that a style has is cleared). ODF's kinds and leaders are fewer than Word's: the kind and the leader exactly are in `ibis:tab` and `ibis:leader`.
+fn tab_stop_xml(position: i64, stop: Option<&TabStop>, out: &mut String) {
+    let Some(t) = stop else {
+        let _ = write!(out, r#"<style:tab-stop style:position="{}" ibis:tab="clear"/>"#, mm(position));
+        return;
+    };
+    let kind = match t.align {
+        TabAlign::Left | TabAlign::Num => "left",
+        TabAlign::Center => "center",
+        TabAlign::Right => "right",
+        TabAlign::Decimal | TabAlign::Bar => "char",
+    };
+    let leader = match t.leader {
+        TabLeader::None => "",
+        TabLeader::Dot => r#" style:leader-style="dotted" style:leader-text=".""#,
+        TabLeader::Hyphen => r#" style:leader-style="solid" style:leader-text="-""#,
+        TabLeader::Underscore | TabLeader::Heavy => r#" style:leader-style="solid" style:leader-text="_""#,
+        TabLeader::MiddleDot => r#" style:leader-style="solid" style:leader-text="·""#,
+    };
+    let ch = if kind == "char" { r#" style:char=".""# } else { "" };
+    let exact_kind = if matches!(t.align, TabAlign::Bar | TabAlign::Num) { format!(r#" ibis:tab="{}""#, t.align.xml_name()) } else { String::new() };
+    let exact_leader = t.leader.xml_name().filter(|_| matches!(t.leader, TabLeader::Heavy | TabLeader::MiddleDot)).map(|n| format!(r#" ibis:leader="{n}""#)).unwrap_or_default();
+    let _ = write!(out, r#"<style:tab-stop style:position="{}" style:type="{kind}"{leader}{ch}{exact_kind}{exact_leader}/>"#, mm(position));
+}
+
 fn border_value(b: &FlowBorder) -> String {
     let style = match b.style {
         BorderStyle::Dotted => "dotted",
@@ -1393,16 +1538,334 @@ fn border_value(b: &FlowBorder) -> String {
     format!("{} {style} {}", pt(width), hex(b.color))
 }
 
-/// The border attributes of a paragraph or a cell: `[top, right, bottom, left]`.
-fn borders_attrs(a: &mut String, borders: &[Option<FlowBorder>; 4]) {
-    for (i, name) in ["top", "right", "bottom", "left"].iter().enumerate() {
-        if let Some(b) = &borders[i] {
-            let _ = write!(a, r#" fo:border-{name}="{}""#, border_value(b));
-            if b.space != 0 {
-                let _ = write!(a, r#" fo:padding-{name}="{}""#, pt(b.space));
+/// What a run's formatting has beyond ODF's plain text properties, whether the run says it (`RunFormat`, each `Some` when said) or has it (`FlowRunStyle`, the ones that are not the default):
+/// the underline's kind and colour, the outline, shadow, relief, raise, patterned shading, fitted width, emphasis marks, two lines in one, horizontal in vertical text, proofing, languages, OpenType
+/// features and border. ODF's names where it has them, `ibis:` (decision D1) for what it has not or says only in part.
+#[derive(Default)]
+struct RunExtras<'a> {
+    underline: Option<(bool, UnderlineStyle)>,
+    underline_color: Option<Option<ibis_doc_model::Rgb>>,
+    outline: Option<bool>,
+    shadow: Option<bool>,
+    emboss: Option<bool>,
+    imprint: Option<bool>,
+    raise: Option<i32>,
+    shd_pattern: Option<Option<(ShadingPattern, ibis_doc_model::Rgb)>>,
+    fit_text: Option<Option<(u32, u32)>>,
+    emphasis: Option<EmphasisMark>,
+    combine: Option<Option<Combine>>,
+    tate_chu_yoko: Option<(bool, bool)>,
+    no_proof: Option<bool>,
+    lang: [Option<&'a str>; 3],
+    ligatures: Option<Ligatures>,
+    num_form: Option<NumberForm>,
+    num_spacing: Option<NumberSpacing>,
+    contextual_alternates: Option<bool>,
+    border: Option<Option<&'a FlowBorder>>,
+    effects: Option<&'a TextEffects>,
+}
+
+impl<'a> RunExtras<'a> {
+    fn of_format(r: &'a ibis_doc_model::RunFormat) -> Self {
+        RunExtras {
+            underline: r.underline.map(|u| (u, r.underline_style.unwrap_or_default())),
+            underline_color: r.underline_color,
+            outline: r.outline,
+            shadow: r.shadow,
+            emboss: r.emboss,
+            imprint: r.imprint,
+            raise: r.raise,
+            shd_pattern: r.shd_pattern,
+            fit_text: r.fit_text,
+            emphasis: r.emphasis,
+            combine: r.combine,
+            tate_chu_yoko: r.tate_chu_yoko.map(|t| (t, r.tate_chu_yoko_fit.unwrap_or(false))),
+            no_proof: r.no_proof,
+            lang: [r.lang.as_deref(), r.lang_east_asia.as_deref(), r.lang_bidi.as_deref()],
+            ligatures: r.ligatures,
+            num_form: r.num_form,
+            num_spacing: r.num_spacing,
+            contextual_alternates: r.contextual_alternates,
+            border: r.border.as_ref().map(Option::as_ref),
+            effects: r.effects.as_ref().and_then(|e| e.as_deref()),
+        }
+    }
+
+    fn of_style(s: &'a FlowRunStyle) -> Self {
+        let on = |b: bool| b.then_some(true);
+        RunExtras {
+            underline: s.underline.then_some((true, s.underline_style)),
+            underline_color: s.underline.then_some(s.underline_color),
+            outline: on(s.outline),
+            shadow: on(s.shadow),
+            emboss: on(s.emboss),
+            imprint: on(s.imprint),
+            raise: (s.raise != 0).then_some(s.raise),
+            shd_pattern: s.shd_pattern.map(Some),
+            fit_text: s.fit_text.map(Some),
+            emphasis: (s.emphasis != EmphasisMark::None).then_some(s.emphasis),
+            combine: s.combine.map(Some),
+            tate_chu_yoko: s.tate_chu_yoko.then_some((true, s.tate_chu_yoko_fit)),
+            no_proof: None,
+            lang: [None; 3],
+            ligatures: (s.ligatures != Ligatures::default()).then_some(s.ligatures),
+            num_form: (s.num_form != NumberForm::default()).then_some(s.num_form),
+            num_spacing: (s.num_spacing != NumberSpacing::default()).then_some(s.num_spacing),
+            contextual_alternates: on(s.contextual_alternates),
+            border: s.border.as_ref().map(Some),
+            effects: s.effects.as_deref(),
+        }
+    }
+
+    fn write(&self, p: &mut String) {
+        let tf = |b: bool| if b { "true" } else { "false" };
+        match self.underline {
+            Some((true, u)) => {
+                let (style, kind, width) = match u {
+                    UnderlineStyle::Double => ("solid", "double", "auto"),
+                    UnderlineStyle::Thick => ("solid", "single", "bold"),
+                    UnderlineStyle::Dotted => ("dotted", "single", "auto"),
+                    UnderlineStyle::DottedHeavy => ("dotted", "single", "bold"),
+                    UnderlineStyle::Dash => ("dash", "single", "auto"),
+                    UnderlineStyle::DashedHeavy => ("dash", "single", "bold"),
+                    UnderlineStyle::DashLong => ("long-dash", "single", "auto"),
+                    UnderlineStyle::DashLongHeavy => ("long-dash", "single", "bold"),
+                    UnderlineStyle::DotDash => ("dot-dash", "single", "auto"),
+                    UnderlineStyle::DashDotHeavy => ("dot-dash", "single", "bold"),
+                    UnderlineStyle::DotDotDash => ("dot-dot-dash", "single", "auto"),
+                    UnderlineStyle::DashDotDotHeavy => ("dot-dot-dash", "single", "bold"),
+                    UnderlineStyle::Wave => ("wave", "single", "auto"),
+                    UnderlineStyle::WavyHeavy => ("wave", "single", "bold"),
+                    UnderlineStyle::WavyDouble => ("wave", "double", "auto"),
+                    _ => ("solid", "single", "auto"),
+                };
+                let _ = write!(p, r#" style:text-underline-style="{style}" style:text-underline-type="{kind}" style:text-underline-width="{width}""#);
+                if u == UnderlineStyle::Words {
+                    p.push_str(r#" style:text-underline-mode="skip-white-space""#);
+                }
+                if u != UnderlineStyle::Single {
+                    let _ = write!(p, r#" ibis:underline="{}""#, u.name());
+                }
+                match self.underline_color {
+                    Some(Some(c)) => {
+                        let _ = write!(p, r#" style:text-underline-color="{}""#, hex(c));
+                    }
+                    _ => p.push_str(r#" style:text-underline-color="font-color""#),
+                }
+            }
+            Some((false, _)) => p.push_str(r#" style:text-underline-style="none""#),
+            None => {}
+        }
+        if let Some(b) = self.outline {
+            let _ = write!(p, r#" style:text-outline="{}""#, tf(b));
+        }
+        if let Some(b) = self.shadow {
+            p.push_str(if b { r#" fo:text-shadow="1pt 1pt""# } else { r#" fo:text-shadow="none""# });
+        }
+        match (self.emboss, self.imprint) {
+            (Some(true), _) => p.push_str(r#" style:font-relief="embossed""#),
+            (_, Some(true)) => p.push_str(r#" style:font-relief="engraved""#),
+            (Some(false), _) | (_, Some(false)) => p.push_str(r#" style:font-relief="none""#),
+            _ => {}
+        }
+        if let Some(r) = self.raise {
+            let _ = write!(p, r#" ibis:raise="{r}""#);
+        }
+        if let Some(Some((pattern, color))) = self.shd_pattern {
+            let _ = write!(p, r#" ibis:shd-pattern="{} {}""#, pattern.ooxml(), hex(color).trim_start_matches('#'));
+        }
+        if let Some(Some((width, id))) = self.fit_text {
+            let _ = write!(p, r#" ibis:fit-text="{width} {id}""#);
+        }
+        if let Some(e) = self.emphasis {
+            let v = match e {
+                EmphasisMark::None => "none",
+                EmphasisMark::Dot => "dot above",
+                EmphasisMark::Comma => "accent above",
+                EmphasisMark::Circle => "circle above",
+                EmphasisMark::UnderDot => "dot below",
+            };
+            let _ = write!(p, r#" style:text-emphasize="{v}""#);
+        }
+        if let Some(Some(c)) = self.combine {
+            p.push_str(r#" style:text-combine="lines""#);
+            if let Some((open, close)) = c.brackets() {
+                let _ = write!(p, r#" style:text-combine-start-char="{}" style:text-combine-end-char="{}""#, xml_escape(&open.to_string()), xml_escape(&close.to_string()));
+            }
+        }
+        if let Some((on, fit)) = self.tate_chu_yoko {
+            let _ = write!(p, r#" ibis:tate-chu-yoko="{}{}""#, tf(on), if fit { " fit" } else { "" });
+        }
+        if let Some(b) = self.no_proof {
+            let _ = write!(p, r#" ibis:no-proof="{}""#, tf(b));
+        }
+        for (tag, suffix) in self.lang.iter().zip(["", "-asian", "-complex"]) {
+            let Some(tag) = tag.filter(|t| !t.is_empty()) else { continue };
+            let (lang, country) = tag.split_once('-').unwrap_or((tag, ""));
+            let (lang_attr, country_attr) = if suffix.is_empty() { ("fo:language", "fo:country") } else if suffix == "-asian" { ("style:language-asian", "style:country-asian") } else { ("style:language-complex", "style:country-complex") };
+            let _ = write!(p, r#" {lang_attr}="{}" style:rfc-language-tag{suffix}="{}""#, xml_escape(lang), xml_escape(tag));
+            if !country.is_empty() && !country.contains('-') {
+                let _ = write!(p, r#" {country_attr}="{}""#, xml_escape(country));
+            }
+        }
+        if let Some(l) = self.ligatures {
+            let _ = write!(p, r#" ibis:ligatures="{}""#, l.to_ooxml());
+        }
+        if let Some(n) = self.num_form {
+            let _ = write!(p, r#" ibis:num-form="{}""#, n.to_ooxml());
+        }
+        if let Some(n) = self.num_spacing {
+            let _ = write!(p, r#" ibis:num-spacing="{}""#, n.to_ooxml());
+        }
+        if let Some(b) = self.contextual_alternates {
+            let _ = write!(p, r#" ibis:contextual-alternates="{}""#, tf(b));
+        }
+        match self.border {
+            Some(Some(b)) => borders_attrs(p, &[Some(b.clone()), None, None, None], BordersOf::Paragraph),
+            Some(None) => p.push_str(r#" fo:border="none""#),
+            None => {}
+        }
+        if let Some(e) = self.effects.map(text_effects_value).filter(|v| !v.is_empty()) {
+            let _ = write!(p, r#" ibis:text-effects="{e}""#);
+        }
+    }
+}
+
+/// What a picture's look has that ODF's frame does not say (decision D1): its turn and flips, crop, colour effects, geometry, outline and effects as the DrawingML a `.docx`
+/// has them in (`ibis:look-xfrm`, `-src-rect`, `-blip`, `-sp-pr`: `ibis_formats::save::docx::picture_look_xml`), whether it is decorative, the file an `INCLUDEPICTURE` field
+/// names (`ibis:linked-file`) and the room its effects take around it (`ibis:effect-extent`, EMU: left, top, right, bottom).
+fn picture_look_attrs(look: &ibis_doc_model::PictureLook) -> String {
+    // The turn, flips, crop, colour effects, geometry, outline and effects are in the DrawingML.
+    let ibis_doc_model::PictureLook { rotation: _, flip_h: _, flip_v: _, crop: _, stroke: _, luminance: _, duotone: _, soft_edge: _, reflection: _, clear: _, effects: _, geometry: _, decorative, linked_file, effect_extent, .. } = look;
+    let mut out = String::new();
+    if let Ok(xml) = ibis_formats::save::docx::picture_look_xml(look) {
+        let plain = look.geometry.is_none() && look.stroke.is_none() && look.shadow.is_none() && look.reflection.is_none() && look.soft_edge.is_none();
+        for (name, v) in [("look-xfrm", xml.xfrm_attrs.trim()), ("look-src-rect", &xml.src_rect), ("look-blip", &xml.blip), ("look-sp-pr", if plain { "" } else { &xml.sp_pr })] {
+            if !v.is_empty() {
+                let _ = write!(out, r#" ibis:{name}="{}""#, xml_escape(v));
             }
         }
     }
+    if *decorative {
+        out.push_str(r#" ibis:decorative="true""#);
+    }
+    if !look.name.is_empty() {
+        let _ = write!(out, r#" ibis:picture-name="{}""#, xml_escape(&look.name));
+    }
+    if let Some(f) = linked_file {
+        let _ = write!(out, r#" ibis:linked-file="{}""#, xml_escape(f));
+    }
+    if *effect_extent != [0; 4] {
+        let [l, t, r, b] = effect_extent;
+        let _ = write!(out, r#" ibis:effect-extent="{l} {t} {r} {b}""#);
+    }
+    out
+}
+
+/// What a content control says of itself (`w:alias`, `w:tag`, `w:lock`), on the span of the control (decision D1): `ibis:control-title`, `ibis:control-tag`
+/// and `ibis:control-lock` (Word's name of the lock).
+fn control_attrs(run: &FlowRun) -> String {
+    let Some(info) = run.control.as_deref() else { return String::new() };
+    let ControlInfo { title, tag, lock } = info;
+    let mut out = String::new();
+    if !title.is_empty() {
+        let _ = write!(out, r#" ibis:control-title="{}""#, xml_escape(title));
+    }
+    if !tag.is_empty() {
+        let _ = write!(out, r#" ibis:control-tag="{}""#, xml_escape(tag));
+    }
+    if let Some(name) = lock.name() {
+        let _ = write!(out, r#" ibis:control-lock="{name}""#);
+    }
+    out
+}
+
+/// A run's Word 2010 text effects (`w14:`; ODF has no names for them) as `ibis:text-effects` (decision D1): items split by `;`, each a name and its numbers
+/// (lengths in EMU, angles in 60 000ths of a degree, opacities 0 to 255, colours as six hex digits, gradients' stops as `position:colour`).
+fn text_effects_value(e: &TextEffects) -> String {
+    let c = |rgb: ibis_doc_model::Rgb| format!("{:06X}", rgb.0 & 0xff_ffff);
+    let stops = |(list, angle): &(Vec<(u32, ibis_doc_model::Rgb)>, i32)| {
+        let mut v = angle.to_string();
+        for (pos, rgb) in list {
+            let _ = write!(v, " {pos}:{}", c(*rgb));
+        }
+        v
+    };
+    let TextEffects { outline, glow, shadow, gradient, gradient_path, solid_fill, no_fill, outline_dash, outline_gradient, reflection, bevel } = e;
+    let mut out: Vec<String> = Vec::new();
+    if let Some((width, rgb)) = outline {
+        out.push(format!("outline {width} {}", c(*rgb)));
+    }
+    if let Some(dash) = outline_dash {
+        out.push(format!("outline-dash {}", dash.name()));
+    }
+    if let Some(g) = outline_gradient {
+        out.push(format!("outline-gradient {}", stops(g)));
+    }
+    if let Some((radius, rgb, alpha)) = glow {
+        out.push(format!("glow {radius} {} {alpha}", c(*rgb)));
+    }
+    if let Some(TextShadow { blur, distance, direction, color, alpha, sx, sy, kx, ky, align }) = shadow {
+        out.push(format!("shadow {blur} {distance} {direction} {} {alpha} {sx} {sy} {kx} {ky} {}", c(*color), align.name()));
+    }
+    if let Some(g) = gradient {
+        out.push(format!("gradient {}", stops(g)));
+    }
+    if *gradient_path {
+        out.push("gradient-path".into());
+    }
+    if let Some((rgb, alpha)) = solid_fill {
+        out.push(format!("solid-fill {} {alpha}", c(*rgb)));
+    }
+    if *no_fill {
+        out.push("no-fill".into());
+    }
+    if let Some(r) = reflection {
+        out.push(format!(
+            "reflection {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            r.blur, r.start_alpha, r.end_alpha, r.start_pos, r.end_pos, r.distance, r.direction, r.fade_direction, r.sx, r.sy, r.kx, r.ky, r.align.name()
+        ));
+    }
+    if let Some(b) = bevel {
+        out.push(format!("bevel {} {} {}", b.preset.as_str(), b.width, b.height));
+    }
+    out.join("; ")
+}
+
+/// The border attributes of a paragraph, a cell or a page: `[top, right, bottom, left]`. ODF's `fo:border` has four kinds of line; the line exactly is in `ibis:w-border-<side>` (decision D1):
+/// the `ST_Border` name (an art border's name for a picture border), the width in eighths of a point (an art border of a page: in points, as `w:pgBorders` has it), the distance in points and the colour.
+/// Whose borders `borders_attrs` writes: a page's art border has its width in points, and a cell's padding is its margins (its borders' distance is in `ibis:w-border-<side>` alone).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum BordersOf {
+    Paragraph,
+    Cell,
+    Page,
+}
+
+fn borders_attrs(a: &mut String, borders: &[Option<FlowBorder>; 4], of: BordersOf) {
+    let page = of == BordersOf::Page;
+    for (i, name) in ["top", "right", "bottom", "left"].iter().enumerate() {
+        if let Some(b) = &borders[i] {
+            let _ = write!(a, r#" fo:border-{name}="{}""#, border_value(b));
+            if b.space != 0 && of != BordersOf::Cell {
+                let _ = write!(a, r#" fo:padding-{name}="{}""#, pt(b.space));
+            }
+            let (val, sz) = match b.art {
+                Some(art) if page => (art.as_str(), b.width / 12_700),
+                Some(art) => (art.as_str(), b.width * 8 / 12_700),
+                None => (b.style.ooxml(), b.width * 8 / 12_700),
+            };
+            let _ = write!(a, r#" ibis:w-border-{name}="{val} {sz} {} {}""#, b.space / 12_700, hex(b.color).trim_start_matches('#'));
+        }
+    }
+}
+
+/// The line between paragraphs with the same borders (`w:pBdr/w:between`, #400): ODF 1.3 has none (its `style:join-border` joins the
+/// borders of such paragraphs into one box, with no line between them), so it is kept in `ibis:w-border-between`, as `ibis:w-border-<side>`.
+fn between_attr(a: &mut String, between: Option<&FlowBorder>) {
+    let Some(b) = between else { return };
+    let val = b.art.map_or(b.style.ooxml(), |art| art.as_str());
+    let _ = write!(a, r#" ibis:w-border-between="{val} {} {} {}""#, b.width * 8 / 12_700, b.space / 12_700, hex(b.color).trim_start_matches('#'));
 }
 
 fn picture_extension(format: MediaFormat) -> Option<(&'static str, &'static str)> {
@@ -1496,13 +1959,22 @@ pub(crate) const IBIS_FLAGS: &[(&str, fn(&FlowDocument) -> bool, &str)] = &[
     ("SaveSubsetFonts", |d| d.save_subset_fonts, "w:saveSubsetFonts"),
     ("CompressPunctuation", |d| d.compress_punctuation, "characterSpacingControl:compressPunctuation"),
     ("CompressKana", |d| d.compress_kana, "characterSpacingControl:compressPunctuationAndJapaneseKana"),
+    // The pages in print (複数ページ): facing pages, a booklet, or two on a sheet.
+    ("MirrorMargins", |d| d.page.mirror_margins || d.page.multiple_pages == ibis_doc_model::MultiplePages::MirrorMargins, "w:mirrorMargins"),
+    ("BookFoldPrinting", |d| d.page.multiple_pages == ibis_doc_model::MultiplePages::BookFold, "w:bookFoldPrinting"),
+    ("BookFoldRevPrinting", |d| d.page.multiple_pages == ibis_doc_model::MultiplePages::ReverseBookFold, "w:bookFoldRevPrinting"),
+    ("PrintTwoOnOne", |d| d.page.multiple_pages == ibis_doc_model::MultiplePages::TwoOnOne, "w:printTwoOnOne"),
+    ("LinkStyles", |d| d.link_styles, "w:linkStyles"),
 ];
 
 /// What `export` leaves out of a document, as the keys of the words that name each (`docx.odt-unkept.<key>`): nothing of the text, the formatting of runs and paragraphs, the page, the headers and footers, the
-/// notes, the comments, the tables and the pictures; still out: shapes that are not pictures, and numbered paragraphs and the section's parts of the page (`layout`).
+/// notes, the comments, the tables, the pictures, the shapes and the controls; still out: shapes of a kind the .odt has no drawing for (`shapes`), the lines an Ichitaro document draws inside a table's rows (`row-lines`),
+/// and the tracked changes of paragraph, table and page formatting (`format-changes`). A table style
+/// (its parts, the table's options and bands) is written since K0135 E1 (`ibis:table-part`, `ibis:table-style`).
+/// Each key pushed here has its words in every language (`docx.odt-unkept.<key>` of `i18n/*/docx.tsv`), and no other key of that name is there (`e5_the_odt_loss_notice_is_only_for_what_is_really_left`).
 pub fn unkept(doc: &FlowDocument) -> Vec<&'static str> {
     // limit-ok: the nesting of a table in a table is at most ibis_doc_model::MAX_TABLE_NESTING (every reader refuses more)
-    fn walk(blocks: &[Block], shapes: &mut bool, layout: &mut bool, controls: &mut bool) {
+    fn walk(blocks: &[Block], shapes: &mut bool) {
         for b in blocks {
             match b {
                 Block::Paragraph(p) => {
@@ -1515,52 +1987,155 @@ pub fn unkept(doc: &FlowDocument) -> Vec<&'static str> {
                 }
                 Block::Table(t) => {
                     for c in t.rows.iter().flat_map(|r| &r.cells) {
-                        walk(&c.blocks, shapes, layout, controls);
+                        walk(&c.blocks, shapes);
                     }
                 }
             }
         }
     }
-    let (mut shapes, mut layout, mut controls) = (false, false, false);
+    let mut shapes = false;
     for blocks in [&doc.body, &doc.header, &doc.footer, &doc.header_first, &doc.footer_first, &doc.header_even, &doc.footer_even] {
-        walk(blocks, &mut shapes, &mut layout, &mut controls);
+        walk(blocks, &mut shapes);
     }
-    // A table style that formats parts of its tables (the heading row, the bands) is not written: ODF has no table styles, so the tables keep the look it gave them, and the style itself is not in the file.
-    fn uses_table_style(blocks: &[Block], doc: &FlowDocument) -> bool {
+    // The lines an Ichitaro document (or a PlantUML table) draws inside a table's rows (`FlowRow.lines`) are not written: a .docx keeps them nowhere either, and kept in the .odt
+    // alone they would go on the way .odt → .docx → .odt, each format keeping them differently. To keep them, the .docx and the .odt are to take them together (one private element of both).
+    fn row_lines(blocks: &[Block]) -> bool {
         // limit-ok: the nesting of a table in a table is at most ibis_doc_model::MAX_TABLE_NESTING (every reader refuses more)
         blocks.iter().any(|b| match b {
             Block::Paragraph(_) => false,
-            Block::Table(t) => {
-                t.style.as_ref().and_then(|r| doc.styles.styles.get(&r.id)).is_some_and(|st| !st.conditional.is_empty()) || t.rows.iter().flat_map(|r| &r.cells).any(|c| uses_table_style(&c.blocks, doc))
-            }
+            Block::Table(t) => t.rows.iter().any(|r| !r.lines.is_empty() || r.cells.iter().any(|c| row_lines(&c.blocks))),
         })
     }
-    let table_styles = [&doc.body, &doc.header, &doc.footer, &doc.header_first, &doc.footer_first, &doc.header_even, &doc.footer_even].into_iter().any(|b| uses_table_style(b, doc));
     let mut out = Vec::new();
     if shapes {
         out.push("shapes");
     }
-    if controls {
-        out.push("controls");
+    if [&doc.body, &doc.header, &doc.footer, &doc.header_first, &doc.footer_first, &doc.header_even, &doc.footer_even].into_iter().any(|b| row_lines(b)) {
+        out.push("row-lines");
     }
-    if table_styles {
-        out.push("table-styles");
+    // Tracked changes of a paragraph's formatting, a table's and a section's page setup (#396 S3, S4, S6: `FlowParagraph.format_revision`,
+    // `FlowTable.format_revision`, `SectionSetup.page_revision`, `FlowDocument.page_revision`) are not written yet: the .odt shows the
+    // formatting now, as if accepted.
+    fn format_changes(blocks: &[Block]) -> bool {
+        // limit-ok: the nesting of a table in a table is at most ibis_doc_model::MAX_TABLE_NESTING (every reader refuses more)
+        blocks.iter().any(|b| match b {
+            Block::Paragraph(p) => p.format_revision.is_some() || p.section.as_ref().is_some_and(|s| s.page_revision.is_some()),
+            Block::Table(t) => t.format_revision.is_some() || t.rows.iter().any(|r| r.cells.iter().any(|c| format_changes(&c.blocks))),
+        })
     }
-    if layout {
-        out.push("layout");
+    if doc.page_revision.is_some() || [&doc.body, &doc.header, &doc.footer, &doc.header_first, &doc.footer_first, &doc.header_even, &doc.footer_even].into_iter().any(|b| format_changes(b)) {
+        out.push("format-changes");
     }
     out
 }
 
 /// The page layout and the master page of a section: `page` with the parts of its headers and footers (header, footer, first-page and even-page ones, in the order of `PartKind`).
-fn page_style(w: &mut Writer2, page: &PageSetup, parts: [&[Block]; 6], title_page: bool, even_and_odd: bool, page_color: Option<ibis_doc_model::Rgb>, layout_name: &str, master_name: &str) -> (String, String) {
+/// The page numbers of a section: their format (`w:pgNumType/@w:fmt`) and the chapter number in them (`@w:chapStyle`, `@w:chapSep`).
+struct PageNumbers<'a> {
+    format: Option<&'a str>,
+    chapter: Option<&'a (u32, String)>,
+}
+
+#[allow(clippy::too_many_arguments)]
+/// What Word draws behind the text of every page from the headers: the watermark and the 原稿用紙 (K0135 T21, T22).
+#[derive(Clone, Copy, Default)]
+struct Behind<'a> {
+    watermark: Option<&'a ibis_doc_model::Watermark>,
+    genko: Option<&'a ibis_doc_model::GenkoPaper>,
+}
+
+/// The drawings of `behind` for a page of `page`, anchored to a paragraph of a header and placed on the page, in ODF's own elements as LibreOffice writes them:
+/// the watermark a Fontwork shape (`draw:custom-shape` of `draw:type="fontwork-plain-text"`, named `PowerPlusWaterMarkObject` as Word and LibreOffice name it) in the
+/// background, the 原稿用紙 a group (`draw:g`, named as Word names its drawing, `Genko:<paper>:<chars>:<lines>:<L|P>:<style>::`) of its squares and lines.
+fn behind_xml(w: &mut Writer2, page: &PageSetup, behind: Behind) -> String {
+    let mut out = String::new();
+    let left = page.left + if page.gutter_at_top { 0 } else { page.gutter };
+    let top = page.top + if page.gutter_at_top { page.gutter } else { 0 };
+    let (area_w, area_h) = ((page.size.width - left - page.right).max(1), (page.size.height - top - page.bottom).max(1));
+    if let Some(wm) = behind.watermark {
+        let (wpt, hpt) = wm.size_in(area_w as f32 / 12_700.0, area_h as f32 / 12_700.0);
+        let (cx, cy) = ((wpt as f64 * EMU_PER_PT).round() as i64, (hpt as f64 * EMU_PER_PT).round() as i64);
+        let opacity = if wm.semitransparent { r#" draw:opacity="50%""# } else { "" };
+        let graphic = w.styles.get(
+            "graphic",
+            "gr",
+            None,
+            "",
+            &format!(r#"<style:graphic-properties draw:stroke="none" draw:fill="solid" draw:fill-color="{}"{opacity} style:wrap="run-through" style:run-through="background" style:horizontal-pos="from-left" style:horizontal-rel="page" style:vertical-pos="from-top" style:vertical-rel="page"/>"#, hex(wm.color)),
+        );
+        let font = w.font(&wm.font);
+        let text_style = w.styles.get("paragraph", "P", None, "", &format!(r#"<style:paragraph-properties fo:text-align="center"/><style:text-properties style:font-name="{font}" fo:font-family="{font}" style:font-name-asian="{font}" style:font-name-complex="{font}"/>"#));
+        // Centred on the text area, turned about its centre (ODF turns about the corner, counterclockwise, then moves; Word's rotation is clockwise).
+        let (mx, my) = (left as f64 + area_w as f64 / 2.0, top as f64 + area_h as f64 / 2.0);
+        let (hw, hh) = (cx as f64 / 2.0, cy as f64 / 2.0);
+        let place = if wm.rotation.rem_euclid(360) == 0 {
+            format!(r#" svg:x="{}" svg:y="{}""#, mm((mx - hw).round() as i64), mm((my - hh).round() as i64))
+        } else {
+            let angle = -(f64::from(wm.rotation.rem_euclid(360))).to_radians();
+            let (cos, sin) = (angle.cos(), angle.sin());
+            let (tx, ty) = (mx - (hw * cos + hh * sin), my - (-hw * sin + hh * cos));
+            format!(r#" draw:transform="rotate ({angle:.6}) translate ({} {})""#, mm(tx.round() as i64), mm(ty.round() as i64))
+        };
+        // Word's 自動 size (none given) is the size for this page, as Word writes it into a .docx too (its reader then has that size).
+        let size = match wm.size {
+            Some((sw, sh)) => format!(r#" svg:width="{}pt" svg:height="{}pt""#, trim(sw as f64 / 100.0, 2), trim(sh as f64 / 100.0, 2)),
+            None => format!(r#" svg:width="{}" svg:height="{}""#, mm(cx), mm(cy)),
+        };
+        let _ = write!(
+            out,
+            r#"<draw:custom-shape text:anchor-type="paragraph" draw:z-index="0" draw:name="PowerPlusWaterMarkObject" draw:style-name="{graphic}" draw:text-style-name="{text_style}"{size}{place}><text:p text:style-name="{text_style}">{}</text:p><draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:text-areas="0 0 21600 21600" draw:text-path="true" draw:text-path-mode="shape" draw:text-path-scale="shape" draw:text-path-same-letter-heights="false" draw:type="fontwork-plain-text" draw:enhanced-path="M 0 0 L 21600 0 N M 0 21600 L 21600 21600 N"/></draw:custom-shape>"#,
+            xml_escape(&wm.text)
+        );
+    }
+    if let Some(g) = behind.genko {
+        let vertical = page.direction == CellDirection::TbRl;
+        let group = w.styles.get("graphic", "gr", None, "", r#"<style:graphic-properties style:wrap="run-through" style:run-through="foreground" style:horizontal-pos="from-left" style:horizontal-rel="page" style:vertical-pos="from-top" style:vertical-rel="page"/>"#);
+        let line = |w: &mut Writer2, thick: bool| w.styles.get("graphic", "gr", None, "", &format!(r#"<style:graphic-properties draw:stroke="solid" svg:stroke-width="{}" svg:stroke-color="{}" draw:fill="none"/>"#, pt(if thick { 12_700 } else { 6_350 }), hex(g.color)));
+        let _ = write!(out, r#"<draw:g text:anchor-type="paragraph" draw:z-index="0" draw:name="{}" draw:style-name="{group}">"#, xml_escape(&g.name(vertical)));
+        for part in g.parts(area_w, area_h, vertical) {
+            match part {
+                ibis_doc_model::GenkoPart::Rect { x, y, w: pw, h: ph, thick } => {
+                    let style = line(w, thick);
+                    let _ = write!(out, r#"<draw:rect draw:style-name="{style}" svg:x="{}" svg:y="{}" svg:width="{}" svg:height="{}"/>"#, mm(left + x), mm(top + y), mm(pw), mm(ph));
+                }
+                ibis_doc_model::GenkoPart::Line { x, y, w: pw, h: ph } => {
+                    let style = line(w, false);
+                    let _ = write!(out, r#"<draw:line draw:style-name="{style}" svg:x1="{}" svg:y1="{}" svg:x2="{}" svg:y2="{}"/>"#, mm(left + x), mm(top + y), mm(left + x + pw), mm(top + y + ph));
+                }
+            }
+        }
+        out.push_str("</draw:g>");
+    }
+    out
+}
+
+/// `inner` (a header's paragraphs) with `extra` at the start of its first paragraph; an empty header is one paragraph of it.
+fn into_first_paragraph(inner: &str, extra: &str) -> String {
+    if extra.is_empty() {
+        return inner.to_string();
+    }
+    let at = [inner.find("<text:p"), inner.find("<text:h")].into_iter().flatten().min();
+    let Some(at) = at else { return format!("<text:p>{extra}</text:p>{inner}") };
+    let Some(end) = inner[at..].find('>').map(|e| at + e) else { return format!("<text:p>{extra}</text:p>{inner}") };
+    let tag = if inner[at..].starts_with("<text:p") { "text:p" } else { "text:h" };
+    if inner[..end].ends_with('/') {
+        format!("{}>{extra}</{tag}>{}", &inner[..end - 1], &inner[end + 1..])
+    } else {
+        format!("{}{extra}{}", &inner[..=end], &inner[end + 1..])
+    }
+}
+
+fn page_style(w: &mut Writer2, page: &PageSetup, numbers: PageNumbers, parts: [&[Block]; 6], title_page: bool, even_and_odd: bool, page_color: Option<ibis_doc_model::Rgb>, behind: Behind, layout_name: &str, master_name: &str) -> (String, String) {
     let mut master = String::new();
+    let extra = behind_xml(w, page, behind);
     let part = |w: &mut Writer2, blocks: &[Block], tag: &str, out: &mut String| {
-        if blocks.is_empty() {
+        let extra = if tag.starts_with("header") { extra.as_str() } else { "" };
+        if blocks.is_empty() && extra.is_empty() {
             return;
         }
         let mut inner = String::new();
         w.blocks(blocks, &mut inner, false);
+        let inner = into_first_paragraph(&inner, extra);
         let _ = write!(out, "<style:{tag}>{inner}</style:{tag}>");
     };
     let [header, footer, header_first, footer_first, header_even, footer_even] = parts;
@@ -1578,7 +2153,7 @@ fn page_style(w: &mut Writer2, page: &PageSetup, parts: [&[Block]; 6], title_pag
     if title_page {
         part(w, footer_first, "footer-first", &mut master);
     }
-    let has_header = !header.is_empty() || (even_and_odd && !header_even.is_empty()) || (title_page && !header_first.is_empty());
+    let has_header = !header.is_empty() || !extra.is_empty() || (even_and_odd && !header_even.is_empty()) || (title_page && !header_first.is_empty());
     let has_footer = !footer.is_empty() || (even_and_odd && !footer_even.is_empty()) || (title_page && !footer_first.is_empty());
     let pg = page;
     let (width, height) = (pg.size.width, pg.size.height);
@@ -1604,6 +2179,24 @@ fn page_style(w: &mut Writer2, page: &PageSetup, parts: [&[Block]; 6], title_pag
             _ => "lr-tb",
         };
         let _ = write!(layout, r#" style:writing-mode="{mode}""#);
+    }
+    // The page's borders (ODF's lines, and each exactly with whether its distance is from the text), where the body sits on the page (`ibis:v-align`: ODF has no such property), and the page numbers'
+    // format (ODF's, and Word's name exactly) and chapter number.
+    borders_attrs(&mut layout, &page.borders, BordersOf::Page);
+    if page.borders_from_text && page.borders.iter().any(Option::is_some) {
+        layout.push_str(r#" ibis:page-borders-from="text""#);
+    }
+    if page.v_align != ibis_doc_model::PageVAlign::Top {
+        let _ = write!(layout, r#" ibis:v-align="{}""#, page.v_align.ooxml());
+    }
+    if page.multiple_pages.is_mirrored() || page.mirror_margins {
+        layout.push_str(r#" style:page-usage="mirrored""#);
+    }
+    if let Some(f) = numbers.format {
+        let _ = write!(layout, r#" style:num-format="{}" ibis:page-number-format="{}""#, xml_escape(odf_num_format(f)), xml_escape(f));
+    }
+    if let Some((level, sep)) = numbers.chapter {
+        let _ = write!(layout, r#" ibis:page-chapter="{level} {}""#, xml_escape(sep));
     }
     // The layout grid: ODF's own lines per page, and the grid exactly (`ibis:doc-grid`, the numbers of `w:docGrid`).
     if page.doc_grid_type != ibis_doc_model::DocGridType::Default
@@ -1652,7 +2245,7 @@ fn page_style(w: &mut Writer2, page: &PageSetup, parts: [&[Block]; 6], title_pag
 pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     let mut shapes_host = ibis_doc_model::Presentation::empty(ibis_doc_model::EmuSize::new(0, 0));
     shapes_host.media = media.to_vec();
-    let mut w = Writer2 { doc, media, styles: Styles::default(), fonts: Vec::new(), pictures: Vec::new(), notes_written: 0, comments_started: Vec::new(), shape_notice: false, list_styles: HashMap::new(), list_xml: String::new(), lists_opened: Vec::new(), listed: false, break_before: None, shared: crate::odp_write::SharedShapes::new(&shapes_host), objects: Vec::new(), section_starts: HashMap::new(), group_of: doc.shape_groups.iter().enumerate().flat_map(|(i, g)| g.leaf_shape_ids().into_iter().map(move |id| (id.0, i))).collect(), whole_runs: false, groups_done: Default::default(), changes: String::new(), change_count: 0, continuous: Vec::new(), master_names: Vec::new() };
+    let mut w = Writer2 { doc, media, styles: Styles::default(), fonts: Vec::new(), pictures: Vec::new(), notes_written: 0, comments_started: Vec::new(), shape_notice: false, list_styles: HashMap::new(), list_xml: String::new(), lists_opened: Vec::new(), listed: false, break_before: None, shared: crate::odp_write::SharedShapes::new(&shapes_host), objects: Vec::new(), formulas: Vec::new(), section_starts: HashMap::new(), page_number_starts: HashMap::new(), group_of: doc.shape_groups.iter().enumerate().flat_map(|(i, g)| g.leaf_shape_ids().into_iter().map(move |id| (id.0, i))).collect(), whole_runs: false, groups_done: Default::default(), changes: String::new(), change_count: 0, continuous: Vec::new(), master_names: Vec::new() };
     // The sections. Section `k` is what ends at the k-th paragraph that has a section (the last is the rest of the document); the break that begins it is the one on the paragraph before. A section that begins on the
     // same page (continuous, or a new column) is a `text:section` of the page it is on (its columns and margins); every other begins a page: a master page and a page layout of its own.
     let endings: Vec<&FlowParagraph> = doc.body.iter().filter_map(|b| if let Block::Paragraph(p) = b { p.section.as_ref().map(|_| p) } else { None }).collect();
@@ -1671,12 +2264,22 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
         }
     }
     {
-        let (mut first_in_section, mut k) = (false, 0usize);
+        // Where each section's page numbers start again (`style:page-number` of the paragraph that begins it: a section that begins on the page of the one before cannot start them).
+        let restart = |k: usize| -> Option<u32> {
+            match endings.get(k).and_then(|p| p.section.as_ref()) {
+                Some(s) => s.restart_numbering.then_some(s.page.first_page),
+                None => doc.restart_numbering.then_some(doc.page.first_page),
+            }
+        };
+        let (mut first_in_section, mut k) = (true, 0usize);
         for b in &doc.body {
             match b {
                 Block::Paragraph(p) => {
-                    if first_in_section && k > 0 && !w.continuous[k] {
+                    if first_in_section && !w.continuous[k] && (k > 0 || restart(k).is_some()) {
                         w.section_starts.insert(p.id, w.master_names[k].clone());
+                        if let Some(n) = restart(k) {
+                            w.page_number_starts.insert(p.id, n);
+                        }
                     }
                     first_in_section = false;
                     if p.section.is_some() {
@@ -1697,6 +2300,13 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     // The page layout and the master page of each section that begins a page.
     let section_setups: Vec<std::sync::Arc<SectionSetup>> = endings.iter().filter_map(|p| p.section.clone()).collect();
     let doc_parts: [&[Block]; 6] = [&doc.header, &doc.footer, &doc.header_first, &doc.footer_first, &doc.header_even, &doc.footer_even];
+    // A section's watermark (by the id of the paragraph that ends it, 0 the last's) where the sections have watermarks of their own, else the document's.
+    let watermark_of = |id: u32| -> Option<&ibis_doc_model::Watermark> {
+        if doc.section_watermarks.is_empty() {
+            return doc.watermark.as_ref();
+        }
+        doc.section_watermarks.iter().find(|(i, _)| *i == id).and_then(|(_, w)| w.as_ref())
+    };
     let mut layouts = String::new();
     let mut master = String::new();
     let mut add = |(l, m): (String, String)| {
@@ -1709,13 +2319,15 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
         }
         let parts: [&[Block]; 6] = std::array::from_fn(|i| sec.parts[i].as_deref().unwrap_or(doc_parts[i]));
         let name = w.master_names[k].clone();
-        add(page_style(&mut w, &sec.page, parts, sec.title_page, doc.even_and_odd, doc.page_color, &format!("pm{}", k + 1), &name));
+        let behind = Behind { watermark: watermark_of(endings[k].id), genko: doc.genko.as_ref() };
+        add(page_style(&mut w, &sec.page, PageNumbers { format: sec.page_number_format.as_deref(), chapter: sec.page_chapter.as_ref() }, parts, sec.title_page, doc.even_and_odd, doc.page_color, behind, &format!("pm{}", k + 1), &name));
     }
     let last = section_setups.len();
     let name = w.master_names[last].clone();
     // A last section that goes on on the page of the one before has no master page of its own.
     if !w.continuous[last] {
-        add(page_style(&mut w, &doc.page, doc_parts, doc.title_page, doc.even_and_odd, doc.page_color, &format!("pm{}", last + 1), &name));
+        let behind = Behind { watermark: watermark_of(0), genko: doc.genko.as_ref() };
+        add(page_style(&mut w, &doc.page, PageNumbers { format: doc.page_number_format.as_deref(), chapter: doc.page_chapter.as_ref() }, doc_parts, doc.title_page, doc.even_and_odd, doc.page_color, behind, &format!("pm{}", last + 1), &name));
     }
 
     // The styles of the document (the names and the inheritance; what each sets is in the paragraphs and runs that use it).
@@ -1761,8 +2373,8 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
         );
     }
     // How the footnotes and the endnotes are numbered and where they stand (the document's; a format ODF has no name for is in `ibis:num-format`).
-    for (class, n) in [("footnote", &doc.page.footnotes), ("endnote", &doc.page.endnotes)] {
-        use ibis_doc_model::{NoteFormat, NotePosition, NoteRestart};
+    for (i, (class, n)) in [("footnote", &doc.page.footnotes), ("endnote", &doc.page.endnotes)].into_iter().enumerate() {
+        use ibis_doc_model::{NoteFormat, NotePosition, NoteRestart, NoteSeparator};
         let (fmt, private) = match n.format {
             NoteFormat::Decimal => ("1", String::new()),
             NoteFormat::UpperRoman => ("I", String::new()),
@@ -1783,7 +2395,13 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
             NoteRestart::EachPage => "page",
         };
         let pos_attr = if class == "footnote" { format!(r#" text:footnotes-position="{position}""#) } else { format!(r#" ibis:endnotes-position="{position}""#) };
-        let _ = write!(doc_styles, r#"<text:notes-configuration text:note-class="{class}" style:num-format="{fmt}" text:start-value="{}" text:start-numbering-at="{restart}"{pos_attr}{private}/>"#, n.start.saturating_sub(1));
+        // The line above the notes (`note_separators`) when it is not Word's short line: across the text or none (`ibis:separator`; ODF draws the footnotes' own line by the page).
+        let separator = match doc.note_separators[i] {
+            NoteSeparator::Standard => "",
+            NoteSeparator::Full => r#" ibis:separator="full""#,
+            NoteSeparator::Hidden => r#" ibis:separator="none""#,
+        };
+        let _ = write!(doc_styles, r#"<text:notes-configuration text:note-class="{class}" style:num-format="{fmt}" text:start-value="{}" text:start-numbering-at="{restart}"{pos_attr}{private}{separator}/>"#, n.start.saturating_sub(1));
     }
     // Each style with what it sets (a property it does not set is not written: it comes from the parent style or the default).
     let default_id = doc.styles.default_paragraph.clone();
@@ -1796,6 +2414,7 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
         let family = match style.kind {
             StyleKind::Paragraph => "paragraph",
             StyleKind::Character => "text",
+            StyleKind::Table => "table",
             _ => continue,
         };
         let name = name_of(id);
@@ -1816,7 +2435,10 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
         let auto = if style.auto_update { r#" style:auto-update="true""# } else { "" };
         let outline = heading_of(doc, id).map(|n| format!(r#" style:default-outline-level="{n}""#)).unwrap_or_default();
         let outline = format!("{outline}{}{}", style.ui_priority.map(|u| format!(r#" ibis:ui-priority="{u}""#)).unwrap_or_default(), if style.quick { r#" ibis:quick="true""# } else { "" });
-        let body = format!("{}{}", if family == "paragraph" { w.style_para_props(&style.para) } else { String::new() }, w.style_text_props(&style.run));
+        let body = format!("{}{}", if family != "text" { w.style_para_props(&style.para) } else { String::new() }, w.style_text_props(&style.run));
+        // A table style: what it gives each part of a table (`ibis:table-part`: the paragraphs, the text and the cells' fill of the part, `w:tblStylePr`; ODF's table
+        // templates name cell styles of a few parts only), and whether it is the document's default (`ibis:default-table`).
+        let (body, outline) = if family == "table" { (format!("{body}{}", w.table_parts(&style.conditional)), format!("{outline}{}", if doc.styles.default_table.as_deref() == Some(id.as_str()) { r#" ibis:default-table="true""# } else { "" })) } else { (body, outline) };
         // A name the reader of an .odt made (`<name> (N)`, the style's id `S<number>`, the reader's, or `Heading<N>`: the number in the name is the style's place in the file it was read from, which is not the id's after another round) is written as the name it came from, and the name the model has is kept beside it (`ibis:model-name`).
         let (display, model) = match style.name.rsplit_once(" (") {
             Some((base, rest)) if rest.strip_suffix(')').is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) && (id.strip_prefix('S').is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit())) || id.starts_with("Heading"))) => (base.to_string(), format!(r#" ibis:model-name="{}""#, xml_escape(&style.name))),
@@ -1837,8 +2459,12 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     );
     let styles_xml = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
-<office:document-styles {NAMESPACES} office:version="1.3">{font_block}<office:styles>{doc_styles}{}</office:styles><office:automatic-styles>{layouts}</office:automatic-styles><office:master-styles>{master}</office:master-styles></office:document-styles>"#,
-        w.shared.named_styles()
+<office:document-styles {NAMESPACES} office:version="1.3">{font_block}<office:styles>{doc_styles}{}</office:styles><office:automatic-styles>{layouts}{}{}{}</office:automatic-styles><office:master-styles>{master}</office:master-styles></office:document-styles>"#,
+        w.shared.named_styles(),
+        // The automatic styles again: the headers and footers of the master pages use them, and a style of styles.xml can only name the styles of styles.xml (ODF 1.3 part 3, 3.15.3).
+        w.styles.xml,
+        w.list_xml,
+        w.shared.automatic_styles()
     );
 
     let mut meta = String::new();
@@ -1862,6 +2488,20 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
         if let Some(v) = v.as_ref().filter(|v| !v.is_empty()) {
             let _ = write!(meta, r#"<meta:user-defined meta:name="{name}">{}</meta:user-defined>"#, xml_escape(v));
         }
+    }
+    // The custom properties, each with its type (a document marked as final has the property `_MarkAsFinal`, as Word keeps it).
+    let mut custom = p.custom.clone();
+    if doc.mark_as_final && !custom.iter().any(|c| c.name == "_MarkAsFinal") {
+        custom.push(ibis_doc_model::CustomProperty { name: "_MarkAsFinal".into(), value: ibis_doc_model::CustomPropertyValue::Bool(true) });
+    }
+    for c in custom.iter().filter(|c| !matches!(c.name.as_str(), "Category" | "Company" | "Manager")) {
+        let (kind, v) = match &c.value {
+            ibis_doc_model::CustomPropertyValue::Text(t) => ("string", t.clone()),
+            ibis_doc_model::CustomPropertyValue::Number(n) => ("float", n.clone()),
+            ibis_doc_model::CustomPropertyValue::Bool(b) => ("boolean", b.to_string()),
+            ibis_doc_model::CustomPropertyValue::DateTime(d) => ("date", d.clone()),
+        };
+        let _ = write!(meta, r#"<meta:user-defined meta:name="{}" meta:value-type="{kind}">{}</meta:user-defined>"#, xml_escape(&c.name), xml_escape(&v));
     }
     let meta_xml = format!(r#"<?xml version="1.0" encoding="UTF-8"?>
 <office:document-meta {NAMESPACES} office:version="1.3"><office:meta>{meta}</office:meta></office:document-meta>"#);
@@ -1926,6 +2566,37 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     number("CompatibilityMode", doc.compatibility_mode.or(doc.compat_mode));
     number("DefaultImageDpi", doc.default_image_dpi);
     number("SaveFrequency", doc.save_frequency);
+    number("BookFoldPrintingSheets", doc.page.book_fold_sheets);
+    // The rest of Word's settings that ODF has no name for: the document's variables, how it is viewed and protected, the kinsoku lists, and the mail merge.
+    let mut text = |name: &str, v: &str| {
+        let _ = write!(items, r#"<config:config-item config:name="{}" config:type="string">{}</config:config-item>"#, xml_escape(name), xml_escape(v));
+    };
+    for (k, v) in &doc.doc_variables {
+        text(&format!("DocVariable.{k}"), v);
+    }
+    if doc.view_mode != ibis_doc_model::DocumentViewMode::default() {
+        text("View", doc.view_mode.as_wval());
+    }
+    let edit = doc.protection.as_wedit().or(doc.lock_tracking.then_some("trackedChanges"));
+    if edit.is_some() || doc.formatting_protection {
+        text("Protection", &format!("{}|{}", edit.unwrap_or("none"), doc.formatting_protection));
+    }
+    if let Some(v) = &doc.no_line_start {
+        text("NoLineBreaksBefore", v);
+    }
+    if let Some(v) = &doc.no_line_end {
+        text("NoLineBreaksAfter", v);
+    }
+    if let Some(v) = &doc.mail_merge_type {
+        text("MailMergeType", v);
+    }
+    // The template the document is attached to (`w:attachedTemplate`'s target): ODF names none.
+    if let Some(v) = &doc.attached_template {
+        text("AttachedTemplate", v);
+    }
+    for (i, f) in doc.mail_merge_field_map.iter().enumerate() {
+        text(&format!("MailMergeField.{i}"), &format!("{}|{}|{}", f.column, f.mapped_name, f.name));
+    }
     let settings_xml = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <office:document-settings {NAMESPACES} office:version="1.3"><office:settings><config:config-item-set config:name="ibisOffice">{items}</config:config-item-set></office:settings></office:document-settings>"#
@@ -1937,6 +2608,9 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
         if exact.is_some() {
             picture_entries.push_str(&format!("<manifest:file-entry manifest:full-path=\"{name}/ibis-chart.xml\" manifest:media-type=\"text/xml\"/>\n"));
         }
+    }
+    for (name, _) in &w.formulas {
+        picture_entries.push_str(&format!("<manifest:file-entry manifest:full-path=\"{name}/\" manifest:media-type=\"application/vnd.oasis.opendocument.formula\"/>\n<manifest:file-entry manifest:full-path=\"{name}/content.xml\" manifest:media-type=\"text/xml\"/>\n"));
     }
     for (name, _) in w.shared.pictures() {
         let ty = match name.rsplit('.').next().unwrap_or("") {
@@ -1983,6 +2657,9 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     }
     for (name, data) in w.shared.pictures() {
         zip.add(name, EntryMeta::new(), data).map_err(|e| Error::new(e.to_string()))?;
+    }
+    for (name, content) in &w.formulas {
+        zip.add(&format!("{name}/content.xml"), EntryMeta::new(), content.as_bytes()).map_err(|e| Error::new(e.to_string()))?;
     }
     for (name, content, exact) in &w.objects {
         zip.add(&format!("{name}/content.xml"), EntryMeta::new(), content.as_bytes()).map_err(|e| Error::new(e.to_string()))?;

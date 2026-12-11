@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use gpui_kit::component::button::{ButtonVariants as _};
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -19,7 +19,7 @@ use gpui_kit::*;
 use crate::MediaQuality;
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::editor::BaseEditor;
-use crate::shell::i18n::{format, text};
+use crate::shell::i18n::text;
 use crate::ext::*;
 
 /// Document properties panel for PowerPoint presentation in the sidebar.
@@ -113,12 +113,11 @@ impl BaseEditor {
     }
 
     /// Close the Document Properties sidebar panel.
-    pub(crate) fn close_presentation_properties_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_presentation_properties_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.properties_panel = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// Add a custom property from the input fields.
@@ -369,7 +368,7 @@ impl BaseEditor {
         entries.push(
             MenuItem::tr("review.compatibility-check")
                 .on(|this, w, cx| {
-                    this.close_presentation_properties_panel(cx);
+                    this.close_presentation_properties_panel(w, cx);
                     this.open_pptx_compatibility_panel(w, cx);
                 })
                 .into(),
@@ -378,7 +377,7 @@ impl BaseEditor {
         entries.push(
             MenuItem::tr("_shell.close")
                 .icon("close")
-                .on(|this, _, cx| this.close_presentation_properties_panel(cx))
+                .on(|this, w, cx| this.close_presentation_properties_panel(w, cx))
                 .into(),
         );
         entries
@@ -457,11 +456,7 @@ impl BaseEditor {
         };
 
         let field_input = |id: &'static str, label: &'static str, entity: &Entity<InputState>| {
-            v_flex()
-                .gap_1()
-                .py(px(3.))
-                .child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(theme.muted_foreground).child(text(label)))
-                .child(mark(id, crate::shell::chrome::text_field(entity).full_width().into_any_element()))
+            div().py(px(3.)).child(crate::shell::chrome::control_row(text(label), mark(id, crate::shell::chrome::text_field(entity).full_width().into_any_element())))
         };
 
         let mut body = v_flex()
@@ -554,7 +549,9 @@ impl BaseEditor {
             .gap_1()
             .items_center()
             .pt(px(2.))
+            // ui-row-ok: the name and the value of a new custom property, side by side as the columns of the list above them
             .child(div().flex_1().child(mark("new_custom_name", crate::shell::chrome::text_field(&p.new_custom_name).full_width().into_any_element())))
+            // ui-row-ok: (the value column of the same new property)
             .child(div().flex_1().child(mark("new_custom_val", crate::shell::chrome::text_field(&p.new_custom_val).full_width().into_any_element())))
             .child(
                 mark(
@@ -585,11 +582,12 @@ impl BaseEditor {
             )
             .child(crate::shell::chrome::checkbox_row("", [mark(
                     "embed_fonts",
-                    Checkbox::new("pptx-doc-props-embed-fonts")
-                        .label(text("pptx.properties-panel.embed-fonts"))
-                        .checked(p.embed_fonts)
-                        .on_click(cx.listener(|this, on: &bool, _, cx| {
-                            this.toggle_presentation_doc_properties_embed_fonts(*on, cx);
+                    checkbox_button("pptx-doc-props-embed-fonts", text("pptx.properties-panel.embed-fonts"), p.embed_fonts, false,
+                        cx.listener({
+                            let on = p.embed_fonts;
+                            move |this, _, _, cx| {
+                                this.toggle_presentation_doc_properties_embed_fonts(!on, cx);
+                            }
                         }))
                         .into_any_element(),
                 )]));
@@ -599,7 +597,7 @@ impl BaseEditor {
         let (media_count, media_bytes) = self.presentation_media_summary();
         if media_count > 0 {
             let media_mb = media_bytes as f64 / 1_048_576.0;
-            let summary_text = format!("{} ({:.1} MB)", format("pptx.media.media-count", &[("count", &media_count)]), media_mb);
+            let summary_text = format!("{} ({:.1} MB)", crate::shell::i18n::plural("pptx.media.media-count", Some(media_count as u64), &[("count", &media_count)]), media_mb);
             let media_section = v_flex()
                 .gap_1()
                 .py(px(4.))

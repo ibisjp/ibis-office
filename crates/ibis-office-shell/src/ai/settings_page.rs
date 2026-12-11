@@ -198,6 +198,30 @@ fn service_label(connection: &Connection) -> SharedString {
 }
 
 /// The key that sends what is typed in the panel: a segment control (the shared row) of Enter and Shift+Enter, kept in the settings at once (the open panel reads it at each key).
+/// K0206: the most characters of one send (the common number row). With a host that decides it (`maxChars`), the field shows the host's number and cannot be changed.
+fn send_limit_row(cx: &Context<BaseEditor>) -> impl IntoElement {
+    use super::chat::{SEND_LIMIT_MAX, SEND_LIMIT_MIN};
+    let host = super::host_ai::max_chars();
+    crate::chrome::control_row(
+        text("shell.ai.send-limit.label"),
+        crate::chrome::binding::settings_number(
+            "settings-ai-send-limit",
+            crate::chrome::SpinnerSpec::new(1000., 7).range(SEND_LIMIT_MIN as f32, SEND_LIMIT_MAX as f32).decimals(0),
+            crate::chrome::binding::Binding::saved_by(
+                |_| super::host_ai::max_chars().unwrap_or_else(super::chat::send_limit),
+                |n: usize, _| {
+                    if super::host_ai::max_chars().is_none() {
+                        crate::settings::set(super::chat::SEND_LIMIT_KEY, &n.clamp(SEND_LIMIT_MIN, SEND_LIMIT_MAX).to_string());
+                    }
+                },
+            ),
+            cx,
+        )
+        .every_edit()
+        .disabled(host.is_some()),
+    )
+}
+
 fn send_key_row(cx: &Context<BaseEditor>) -> impl IntoElement {
     use crate::chrome::segment_control::SegmentItem;
     let now = connection::send_key();
@@ -333,6 +357,10 @@ impl BaseEditor {
             )
             .child(table)
             .child(send_key_row(cx))
+            .child(div().mt_2().child(crate::chrome::binding::settings_checkbox("settings-ai-web-search", text("shell.ai.web-search.label"), crate::chrome::binding::Binding::saved_by(|_| connection::web_search_enabled(), |on, _| connection::set_web_search_enabled(on)), cx)))
+            .child(panel_note(text("shell.ai.web-search.note")))
+            .child(send_limit_row(cx))
+            .children(super::host_ai::max_chars().map(|_| panel_note(text("shell.ai.send-limit.host-note"))))
             .child(div().mt_2().child(section_heading(text("shell.ai.apply.heading"))))
             .child(apply)
             .child(div().mt_2().child(section_heading(text("shell.ai.log.heading"))))
@@ -699,7 +727,7 @@ impl BaseEditor {
         match result {
             Ok(ok) => {
                 // K0138: a connection has no model to name: the test says how many models the service has.
-                let shown = if ok.models.is_empty() { format("shell.ai.test.ok-no-model", &[("millis", &ok.millis)]) } else { format("shell.ai.test.ok-models", &[("count", &ok.models.len()), ("millis", &ok.millis)]) };
+                let shown = if ok.models.is_empty() { format("shell.ai.test.ok-no-model", &[("millis", &ok.millis)]) } else { crate::i18n::plural("shell.ai.test.ok-models", Some(ok.models.len() as u64), &[("count", &ok.models.len()), ("millis", &ok.millis)]) };
                 // The model that answered is said too (a connection has no model of its own: this is the one that was asked).
                 let shown = if ok.model.is_empty() { shown.to_string() } else { format!("{shown} ({})", ok.model) };
                 edit.test = TestState::Done(shown.into());

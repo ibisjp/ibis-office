@@ -32,6 +32,35 @@ fn rels(entries: &[(String, String, String, bool)]) -> String {
         .collect();
     format!("<Relationships xmlns=\"{REL}\">{inner}</Relationships>")
 }
+/// The text of `node`, its groups in the slide's namespace: a group of the clipboard is DrawingML's (`a:grpSp`, `a:nvGrpSpPr`, `a:cNvPr`, `a:cNvGrpSpPr`, `a:grpSpPr`), the
+/// slide's reader takes a group's hierarchy from PresentationML's (`p:grpSp`). The shapes in it stay as they are (read by their names).
+fn as_slide_groups(text: &str, node: roxmltree::Node) -> String {
+    let range = node.range();
+    let mut edits: Vec<(usize, usize)> = Vec::new();
+    for n in node.descendants().filter(|n| n.is_element() && n.tag_name().namespace() == Some(A)) {
+        let name = n.tag_name().name();
+        let group_part = matches!(name, "grpSp" | "nvGrpSpPr" | "cNvGrpSpPr" | "grpSpPr") || (name == "cNvPr" && n.parent_element().is_some_and(|p| p.tag_name().name() == "nvGrpSpPr"));
+        if !group_part {
+            continue;
+        }
+        let r = n.range();
+        let open = &text[r.start..r.end];
+        let Some(colon) = open[1..].find(':').map(|i| i + 1).filter(|&i| open[1..i].chars().all(|c| c.is_alphanumeric() || c == '_')) else { continue };
+        edits.push((r.start + 1, colon - 1));
+        let prefix = &open[1..colon];
+        let close = format!("</{prefix}:{name}>");
+        if open.ends_with(&close) {
+            edits.push((r.end - close.len() + 2, prefix.len()));
+        }
+    }
+    let mut out = text[range.clone()].to_string();
+    edits.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+    for (at, len) in edits {
+        out.replace_range(at - range.start..at - range.start + len, "p");
+    }
+    out
+}
+
 /// Read an Office vector clipboard package as an ordinary one-slide model.
 pub fn read_gvml(data: Vec<u8>) -> Result<Opened, Error> {
     let source = Package::open(data)?;
@@ -55,10 +84,12 @@ pub fn read_gvml(data: Vec<u8>) -> Result<Opened, Error> {
         .descendants()
         .find(|n| n.is_element() && n.tag_name().name() == "lockedCanvas")
         .ok_or_else(|| Error::new("Clipboard drawing has no locked canvas"))?;
+    // A typeface that names the theme's font (`+mn-lt`, `+mj-ea`, …) stays that name: the text follows the theme of where it is pasted, as Office's paste does by default
+    // (Use Destination Theme). Read as it is, it would be the clipboard's theme's font (a blank presentation's Aptos), written in the run.
     let children: String = canvas
         .children()
         .filter(|n| n.is_element())
-        .map(|n| &text[n.range()])
+        .map(|n| as_slide_groups(text, n).replace("typeface=\"+", &format!("typeface=\"{THEME_FONT}+")).replace("typeface='+", &format!("typeface='{THEME_FONT}+")))
         .collect();
     let extra: String = canvas
         .namespaces()
@@ -120,10 +151,63 @@ pub fn read_gvml(data: Vec<u8>) -> Result<Opened, Error> {
         "ppt/slides/_rels/slide1.xml.rels",
         rels(&entries).into_bytes(),
     );
-    crate::open(target.save(SaveOptions::default())?)
+    let mut opened = crate::open(target.save(SaveOptions::default())?)?;
+    let theirs = opened.presentation.theme_fonts.clone().unwrap_or_default();
+    let theme_font = |f: &Option<String>| f.as_deref().is_some_and(|f| f.starts_with(THEME_FONT));
+    // The text body's own style is the clipboard slide's master's (its theme's fonts): the place pasted in gives its own.
+    let masters = |f: &Option<String>| f.as_deref().is_some_and(|f| [&theirs.minor, &theirs.major].iter().any(|s| [&s.latin, &s.east_asian, &s.complex].iter().any(|t| t.as_deref() == Some(f))));
+    let follow = |body: &mut ibis_doc_model::TextBody| {
+        if masters(&body.style.font) || theme_font(&body.style.font) {
+            body.style.font = None;
+        }
+        if masters(&body.style.fallback_font) || theme_font(&body.style.fallback_font) {
+            body.style.fallback_font = None;
+        }
+        for p in &mut body.paragraphs {
+            if let Some(bullet) = p.bullet.as_mut().filter(|b| theme_font(&b.font)) {
+                bullet.font = None;
+            }
+            for style in p.runs.iter_mut().map(|r| &mut r.style).chain(std::iter::once(&mut p.end_style)).chain(p.line_end.as_mut()) {
+                if theme_font(&style.font) {
+                    style.font = None;
+                }
+                if theme_font(&style.fallback_font) {
+                    style.fallback_font = None;
+                }
+            }
+        }
+    };
+    for slide in &mut opened.presentation.slides {
+        for shape in &mut slide.shapes {
+            match &mut shape.kind {
+                ShapeKind::Auto(a) => {
+                    if let Some(body) = &mut a.text {
+                        follow(body);
+                    }
+                }
+                ShapeKind::TextBox(body) => follow(body),
+                ShapeKind::Table(t) => {
+                    for cell in t.rows.iter_mut().flat_map(|r| &mut r.cells) {
+                        follow(&mut cell.text);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(opened)
 }
+
+/// The mark put before a theme font's name (`+mn-lt`) read from the clipboard, so that it is told from a typeface named in the run (see `read_gvml`).
+const THEME_FONT: &str = "ibis-theme-font:";
 /// Write independently editable shapes in Office's DrawingML clipboard format.
 pub fn write_gvml(presentation: &Presentation, shapes: &[Shape]) -> Result<Vec<u8>, Error> {
+    write_gvml_grouped(presentation, shapes, &[])
+}
+
+/// The same, with the groups among the shapes as groups (`a:grpSp`; a group's members all among `shapes`): Office pastes a group of a slide as a group in a
+/// sheet and in a document (GitHub issue #367, W4a, Microsoft 365 for Windows 2026-12-05).
+pub fn write_gvml_grouped(presentation: &Presentation, shapes: &[Shape], groups: &[ibis_doc_model::ShapeGroup]) -> Result<Vec<u8>, Error> {
     if shapes.is_empty() {
         return Err(Error::new("No shapes to copy"));
     }
@@ -189,7 +273,8 @@ pub fn write_gvml(presentation: &Presentation, shapes: &[Shape]) -> Result<Vec<u
         }
     }
     let _reset = ResetMedia;
-    let mut shapes_xml = String::new();
+    // limit-ok: sized by the shapes copied (in memory), not by a number read from a file
+    let mut xmls = Vec::with_capacity(shapes.len());
     for (i, shape) in shapes.iter().enumerate() {
         let mut shape = shape.clone();
         shape.frame.x -= min_x;
@@ -206,8 +291,9 @@ pub fn write_gvml(presentation: &Presentation, shapes: &[Shape]) -> Result<Vec<u
             .replace("</p:", "</a:")
             .replace("<a:txBody>", "<a:txSp><a:txBody>")
             .replace("</a:txBody>", "</a:txBody><a:useSpRect/></a:txSp>");
-        shapes_xml.push_str(&xml);
+        xmls.push(xml);
     }
+    let shapes_xml = grouped_xml(shapes, &xmls, groups, (min_x, min_y));
     pptx_new::set_media_rels(Default::default());
     let drawing = format!(
         "<a:graphic xmlns:a=\"{A}\" xmlns:r=\"{R}\"><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas\"><lc:lockedCanvas xmlns:lc=\"http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas\"><a:nvGrpSpPr><a:cNvPr id=\"0\" name=\"\"/><a:cNvGrpSpPr/></a:nvGrpSpPr><a:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{width}\" cy=\"{height}\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"{width}\" cy=\"{height}\"/></a:xfrm></a:grpSpPr>{shapes_xml}</lc:lockedCanvas></a:graphicData></a:graphic>"
@@ -239,6 +325,70 @@ pub fn write_gvml(presentation: &Presentation, shapes: &[Shape]) -> Result<Vec<u
         zip.add(&name, EntryMeta::new(), &data)?;
     }
     Ok(zip.finish()?)
+}
+
+/// The shapes' XML in their order, the members of each of `groups` together in its `a:grpSp` where its first member is. A group's frame is its members' frames
+/// (the children's space is the group's own: `chOff` and `chExt` are `off` and `ext`), less `origin` as the shapes' are.
+fn grouped_xml(shapes: &[Shape], xmls: &[String], groups: &[ibis_doc_model::ShapeGroup], origin: (i64, i64)) -> String {
+    use ibis_doc_model::{GroupMember, ShapeGroup, ShapeId};
+    // limit-ok: a group's nest is kept within MAX_PARSE_DEPTH by every reader and by `Slide::valid_groups`
+    fn leaves(group: &ShapeGroup, out: &mut Vec<ShapeId>) {
+        for child in &group.children {
+            match child {
+                GroupMember::Shape(id) => out.push(*id),
+                GroupMember::Group(inner) => leaves(inner, out),
+            }
+        }
+    }
+    // limit-ok: a group's nest is kept within MAX_PARSE_DEPTH by every reader and by `Slide::valid_groups`
+    fn write(group: &ShapeGroup, shapes: &[Shape], xmls: &[String], origin: (i64, i64), next_id: &mut u32, out: &mut String) {
+        let mut ids = Vec::new();
+        leaves(group, &mut ids);
+        let frames: Vec<_> = ids.iter().filter_map(|id| shapes.iter().find(|s| s.id == *id)).map(|s| s.frame).collect();
+        let (x0, y0) = (frames.iter().map(|f| f.x).min().unwrap_or(0) - origin.0, frames.iter().map(|f| f.y).min().unwrap_or(0) - origin.1);
+        let (x1, y1) = (frames.iter().map(|f| f.x + f.width).max().unwrap_or(0) - origin.0, frames.iter().map(|f| f.y + f.height).max().unwrap_or(0) - origin.1);
+        let (w, h) = (x1 - x0, y1 - y0);
+        *next_id += 1;
+        out.push_str(&format!(
+            "<a:grpSp><a:nvGrpSpPr><a:cNvPr id=\"{}\" name=\"{}\"/><a:cNvGrpSpPr/></a:nvGrpSpPr><a:grpSpPr><a:xfrm><a:off x=\"{x0}\" y=\"{y0}\"/><a:ext cx=\"{w}\" cy=\"{h}\"/><a:chOff x=\"{x0}\" y=\"{y0}\"/><a:chExt cx=\"{w}\" cy=\"{h}\"/></a:xfrm></a:grpSpPr>",
+            *next_id,
+            pptx_new::escape_attr(&group.name)
+        ));
+        for child in &group.children {
+            match child {
+                GroupMember::Shape(id) => {
+                    if let Some(i) = shapes.iter().position(|s| s.id == *id) {
+                        out.push_str(&xmls[i]);
+                    }
+                }
+                GroupMember::Group(inner) => write(inner, shapes, xmls, origin, next_id, out),
+            }
+        }
+        out.push_str("</a:grpSp>");
+    }
+    let mut out = String::new();
+    let mut written = std::collections::HashSet::new();
+    let mut next_id = shapes.len() as u32;
+    for (i, shape) in shapes.iter().enumerate() {
+        if written.contains(&shape.id) {
+            continue;
+        }
+        let group = groups.iter().find(|g| {
+            let mut ids = Vec::new();
+            leaves(g, &mut ids);
+            ids.contains(&shape.id)
+        });
+        match group {
+            Some(g) => {
+                let mut ids = Vec::new();
+                leaves(g, &mut ids);
+                written.extend(ids);
+                write(g, shapes, xmls, origin, &mut next_id, &mut out);
+            }
+            None => out.push_str(&xmls[i]),
+        }
+    }
+    out
 }
 
 /// Visual bounding rectangle after each shape's rotation, including its stroke.

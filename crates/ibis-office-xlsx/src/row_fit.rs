@@ -10,6 +10,9 @@
 //!
 //! `S = tmAscent + tmDescent + pad + extra`
 //!
+//! (`ibis_formats::font_digit::screen_row_px`, the one place of the rule: the Normal font's standard row is the same function. A `tmDescent` under 2 is taken as 2 and the em grows
+//! by what it lacked: BIZ UD at 6 to 9 pt, GitHub issue #364.)
+//!
 //! - `tmAscent`, `tmDescent` (GDI's TEXTMETRIC at 96 dpi): `yMax` and `−yMin` of the font's `VDMX` row for the ppem, when the font
 //!   has a `VDMX` group for the DEFAULT charset at 1:1 (Arial, Times New Roman, Segoe UI, Verdana, Georgia ...); otherwise
 //!   `round(usWinAscent × ppem / unitsPerEm)` and `round(usWinDescent × ppem / unitsPerEm)`. Measured: GDI's values equal these for
@@ -46,18 +49,44 @@ use crate::render::shape_view::Resources;
 
 /// The height of a row of `name` at `size` (hundredths of a point), in 96 dpi pixels.
 fn row_pixels(res: &Resources, name: &str, size: u32) -> Option<f64> {
+    row_parts(res, name, size).map(|(above, below)| f64::from(above + below))
+}
+
+/// `row_pixels` over the line's baseline and under it (`ibis_formats::font_digit::screen_row_parts`).
+fn row_parts(res: &Resources, name: &str, size: u32) -> Option<(i32, i32)> {
     let name = name.trim();
-    // 游ゴシック, 游明朝 (游 UI ...): the font file decides the row, and macOS's own YuGothic is not Microsoft's (other metrics: its
-    // rows come out 16.5 pt and 24 pt where Excel's are 18.75), so they are measured where the file is Microsoft's, on Windows.
-    if !cfg!(windows) && (name.starts_with("游") || name.starts_with("Yu ")) { // i18n-ok（書体の名前）
-        return None;
+    // The installed typeface's file, or the Windows values of the table of the typefaces Office ships (游ゴシック and 游明朝 where there is no GDI: macOS' own YuGothic is not Microsoft's).
+    let metrics = res.excel_row_metrics(name)?;
+    // A font without bitmaps of its glyphs at the size has the formula's row under 11 ppem too (Microsoft Excel 365's rows of Calibri, Arial, Times New Roman, 游ゴシック, Meiryo UI
+    // and Segoe UI at 6, 6.5, 7 and 7.5 pt, ppem 8 to 10: 24 of 24 in a book of standard typeface Calibri 1; `test/editing/issue372/f15-small-rows.xlsx` is that book with Calibri 6).
+    // Under 8 ppem too (GitHub issue #372 (b), `test/editing/issue372/f17-small-rows-normal1.xlsx`: the Normal font Calibri 1, so that its row is no floor; Calibri, Arial, Times New
+    // Roman, 游ゴシック, Meiryo UI, Segoe UI, Tahoma and Verdana at ppem 3 to 10, 96 of 96 rows as Excel 365's fit): what looked like rows over the formula at ppem 4, 5 and 7 is the
+    // formula's line keeping 2 pixels under its baseline (`screen_row_parts`: a `tmDescent` of 1 is taken as 2 and the em grows by the pixel), `ppem + 4` there. One with bitmaps
+    // there (ＭＳ Ｐゴシック's strikes of 7 to 22 ppem: 1.5 pt over the formula at ppem 8 to 10; Calibri's begin at 12) has rows from 11 ppem only.
+    let ppem = ppem_of(size);
+    if ppem < 11.0 && !res.has_bitmaps_at(name, ppem as u32) {
+        return Some(line_parts(&metrics, size));
     }
-    // A typeface this PC does not have (Aptos, a cloud font) has the Windows values of the table of the typefaces Office ships (GitHub issue #364).
-    let metrics = res.win_row_metrics(name).or_else(|| crate::render::font_metrics::office_font_face(name, false, false).map(std::rc::Rc::new))?;
-    pixels_from_metrics(&metrics, size)
+    (ppem >= 11.0).then(|| line_parts(&metrics, size))
+}
+
+/// The rows of `name` at each em in pixels (`Sheet::normal_font_rows`, for the size of the outline's buttons): the rule of `line_parts` at every em, `None` where the typeface
+/// cannot be measured (as `row_parts`).
+pub(crate) fn rows_by_ppem(res: &Resources, name: &str) -> Option<Arc<[u16]>> {
+    let metrics = res.excel_row_metrics(name)?;
+    Some(crate::shell::sheet_metrics::normal_font_rows(|ppem| {
+        let (ascent, descent) = metrics.gdi_ascent_descent(ppem as u32);
+        ibis_formats::font_digit::screen_row_px(ascent, descent, metrics.gdi_external_leading(ppem as u32), ppem)
+    }))
+}
+
+/// The pixels to the em of `size` (hundredths of a point) on the screen, as GDI rounds it.
+fn ppem_of(size: u32) -> f64 {
+    (f64::from(size) / 100.0 * 4.0 / 3.0 + 0.5).floor()
 }
 
 /// The formula in the module's comment, from the font file's values.
+#[cfg(test)]
 fn pixels_from_metrics(m: &WinRowMetrics, size: u32) -> Option<f64> {
     let ppem = (f64::from(size) / 100.0 * 4.0 / 3.0 + 0.5).floor();
     if ppem < 11.0 {
@@ -68,21 +97,18 @@ fn pixels_from_metrics(m: &WinRowMetrics, size: u32) -> Option<f64> {
 
 /// The same formula without the 11 ppem floor: the height of one line of text of the font at a size under it (the furigana's line, whose
 /// size is often 6 to 9 pt; `pixels_from_metrics` does not give a row there, the bitmap fonts decide those rows).
+/// The rule is `ibis_formats::font_digit::screen_row_px` (the standard row of the Normal font is the same function), from GDI's ascent, descent and external leading as
+/// the file gives them (`WinRowMetrics::gdi_ascent_descent`, `gdi_external_leading`).
 fn line_pixels(m: &WinRowMetrics, size: u32) -> f64 {
-    let ppem = (f64::from(size) / 100.0 * 4.0 / 3.0 + 0.5).floor();
-    let round = |x: f64| (x + 0.5).floor();
-    let em = m.units_per_em;
-    let (ascent, descent) = match m.vdmx.as_ref().and_then(|rows| rows.iter().find(|r| f64::from(r.0) == ppem)) {
-        Some(&(_, y_max, y_min)) => (f64::from(y_max), -f64::from(y_min)),
-        None => (round(m.win_ascent * ppem / em), round(m.win_descent * ppem / em)),
-    };
-    let pad = ((ppem - ascent).abs() + 1.5).floor();
-    let leading = (m.hhea_line_gap + m.hhea_ascent - m.hhea_descent - m.win_ascent - m.win_descent).max(0.0) / em * ppem;
-    // Where the ascent is the em (`pad` is 1) the step comes one pixel of EL earlier (游ゴシック up to ppem 33, 游明朝 always: 90 of 90 sizes of each in
-    // Microsoft Excel 365's rows, `tasks/doc/m77-row-height-table.tsv`, and the other five typefaces of the table at 90 of 90 as before).
-    let edge = if ascent == ppem { 0.0 } else { 1.0 };
-    let extra = 2.0 * ((round(leading) - edge) / 2.0).floor().max(0.0);
-    ascent + descent + pad + extra
+    let (above, below) = line_parts(m, size);
+    f64::from(above + below)
+}
+
+/// `line_pixels` over the baseline and under it.
+fn line_parts(m: &WinRowMetrics, size: u32) -> (i32, i32) {
+    let ppem = (f64::from(size) / 100.0 * 4.0 / 3.0 + 0.5).floor() as u32;
+    let (ascent, descent) = m.gdi_ascent_descent(ppem);
+    ibis_formats::font_digit::screen_row_parts(ascent, descent, m.gdi_external_leading(ppem), ppem as i32)
 }
 
 /// The height of a row with no cell of its own in a sheet: the tallest of the columns' fonts (see `Sheet::column_fonts`), and of the
@@ -128,10 +154,7 @@ pub(crate) fn normal_font(presentation: &Presentation) -> (String, u32) {
 pub(crate) fn ruby_line_pt(res: &Resources, normal: &(String, u32), font: Option<&str>, size: u32) -> Option<f32> {
     let size = if size > 0 { size } else { normal.1 };
     let name = font.unwrap_or(&normal.0).trim();
-    if !cfg!(windows) && (name.starts_with("游") || name.starts_with("Yu ")) { // i18n-ok（書体の名前）
-        return None;
-    }
-    res.win_row_metrics(name).map(|m| (line_pixels(&m, size) * 0.75) as f32)
+    res.excel_row_metrics(name).map(|m| (line_pixels(&m, size) * 0.75) as f32)
 }
 
 pub(crate) fn line_pt(res: &Resources, normal: &(String, u32), font: Option<&str>, size: u32) -> Option<f32> {
@@ -146,7 +169,7 @@ pub(crate) fn line_pt(res: &Resources, normal: &(String, u32), font: Option<&str
 pub(crate) fn empty_row_pt(rule: ibis_doc_model::DefaultRowRule, declared_pt: f32, normal_row_pt: Option<f32>) -> f32 {
     match rule {
         ibis_doc_model::DefaultRowRule::ByFont => normal_row_pt.unwrap_or(declared_pt),
-        ibis_doc_model::DefaultRowRule::AsSaved | ibis_doc_model::DefaultRowRule::NoFormat => declared_pt,
+        ibis_doc_model::DefaultRowRule::AsSaved | ibis_doc_model::DefaultRowRule::CustomHeight | ibis_doc_model::DefaultRowRule::NoFormat => declared_pt,
     }
 }
 
@@ -172,7 +195,7 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
     // of its unwritten cells (the Normal font, the columns' fonts: `data_floor_pt`).
     let has_data = row_has_data(sheet, row, text);
     let mut height = match sheet.row_fonts.get(&row) {
-        Some((font, size)) => line(font.as_deref(), *size)?,
+        Some((font, size, _)) => line(font.as_deref(), *size)?,
         None if has_data => data_floor_pt?,
         None => default_pt,
     };
@@ -181,15 +204,29 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
     // 13.5 + 9 = 22.5 pt, Arial 14.25 + 9, Calibri 15 + 9, Meiryo UI 15.75 + 9, 游ゴシック 18.75 + 9, 游ゴシック 14: 24 + 9; where the floor of 18.75 would have
     // made the first three 27.75, #307).
     let mut own = match sheet.row_fonts.get(&row) {
-        Some((font, size)) => line(font.as_deref(), *size)?,
+        Some((font, size, _)) => line(font.as_deref(), *size)?,
         None => 0.0,
     };
-    for (font, size) in sheet.written_fonts.get(&row).into_iter().flatten() {
+    // The lines at the bottom of their cells stand on one baseline (`ibis_formats::font_digit::screen_row_parts`, GitHub issue #189): the row is at least the tallest part of
+    // them over it and the tallest under it. The cells no one wrote are among them when their format is at the bottom: the row's style, or `cellXfs[0]` in the Normal font (the
+    // columns' styles are not: not measured).
+    let parts = |font: Option<&str>, size: u32| row_parts(res, font.unwrap_or(&normal.0), if size > 0 { size } else { normal.1 });
+    let mut baseline = (0, 0);
+    match sheet.row_fonts.get(&row) {
+        Some((font, size, true)) => stand(&mut baseline, parts(font.as_deref(), *size)),
+        None if has_data && *sheet.unwritten_on_the_baseline => stand(&mut baseline, parts(None, 0)),
+        _ => {}
+    }
+    for (font, size, bottom) in sheet.written_fonts.get(&row).into_iter().flatten() {
         let one = line(font.as_deref(), *size)?;
         height = height.max(one);
         own = own.max(one);
+        if *bottom {
+            stand(&mut baseline, parts(font.as_deref(), *size));
+        }
     }
     let thick = if thick_bottom(sheet, row) { THICK_BOTTOM_PT } else { 0.0 };
+    height = height.max((baseline.0 + baseline.1) as f32 * PIXEL_PT);
     height += thick;
     // A row that takes a line for furigana (a cell shows it, or the row has `row/@ph`) is that much taller: the text's line plus P, which
     // depends on the furigana's font and size alone (Microsoft Excel 365: 游ゴシック 6, 9, 12, 14, 18 pt: 12, 19, 24, 29, 36 px whatever
@@ -201,6 +238,9 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
         return Some(height + ruby);
     }
     let mut cells_have_lines = false;
+    // Excel's most a row is (409.5 pt) cuts the text's height, never a single line of a font taller than that (Microsoft Excel 365 COM: a
+    // cell of 409 pt is a row of 660.75 pt; 10 kana turned 90 degrees in 72 pt are 409.5 pt, `tasks/doc/vertical-row-cases.tsv`).
+    let mut one_line = height;
     // The cells are in row-major order: the row's are found by search.
     let start = sheet.cells.partition_point(|c| c.row < row);
     for cell in sheet.cells[start..].iter().take_while(|c| c.row == row) {
@@ -217,8 +257,17 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
         // A part of the text in a larger size sets the line.
         let size = cell.runs.iter().flat_map(|r| r.iter()).filter_map(|r| r.size).max().map_or(style.font_size, |s| s.max(style.font_size));
         let one = line(style.font.as_deref(), size)?;
+        one_line = one_line.max(one + thick);
         height = height.max(one + thick);
         own = own.max(one);
+        // One line at the bottom stands on the row's baseline (a text of more lines is measured by its lines, as before: not measured).
+        let one_line_of_text = if style.wrap { drawn.get(&(cell.row, cell.column)).copied().unwrap_or(1) <= 1 } else { !cell.text.contains('\n') };
+        if style.on_the_baseline() && one_line_of_text {
+            stand(&mut baseline, parts(style.font.as_deref(), size));
+            let stacked = (baseline.0 + baseline.1) as f32 * PIXEL_PT;
+            one_line = one_line.max(stacked + thick);
+            height = height.max(stacked + thick);
+        }
         if cell.text.is_empty() {
             continue;
         }
@@ -233,15 +282,39 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
             own = own.max(stacked);
             continue;
         }
+        // A turned text (1 to 180: 1 to 90 up, 91 to 180 down), not wrapped, is as high as its turned extent (`rotated_text_height_px`).
+        if (1..=180).contains(&style.rotation) && !style.wrap {
+            let turned = rotated_text_height_px(res, normal, style, &cell.text, size, one / PIXEL_PT).map_or(0.0, |px| px as f32 * PIXEL_PT);
+            height = height.max(turned + thick);
+            own = own.max(turned);
+            continue;
+        }
+        // A wrapped text turned 90 degrees (either way) or stacked lays its lines side by side across the column (`wrapped_turned_height_pt`).
+        if style.wrap && matches!(style.rotation, 90 | 180 | 255) {
+            let column_px = sheet.columns.get(cell.column as usize).copied().filter(|&w| w > 0).unwrap_or(sheet.default_column) as f32 / EMU_PER_PIXEL;
+            if let Some(turned) = wrapped_turned_height_pt(res, normal, style, &cell.text, size, column_px, one) {
+                height = height.max(turned + thick);
+                own = own.max(turned);
+                continue;
+            }
+        }
         let lines = if style.wrap { drawn.get(&(cell.row, cell.column)).copied().unwrap_or(1) } else { cell.text.split('\n').count() };
         height = height.max(one * lines.max(1) as f32 + thick);
         own = own.max(one * lines.max(1) as f32);
     }
     // With a line for furigana, a row of text is the text's line and the furigana's (not under the floor).
+    let cap = super::headers::MAX_ROW_HEIGHT_PT.max(one_line + ruby);
     if ruby > 0.0 && cells_have_lines && own > 0.0 {
-        return Some(own + thick + ruby);
+        return Some((own + thick + ruby).min(cap));
     }
-    Some(height + ruby)
+    Some((height + ruby).min(cap))
+}
+
+/// Take a line's parts over and under the baseline (`row_parts`) into the tallest of each so far; a line whose font cannot be measured counts by its height alone.
+fn stand(baseline: &mut (i32, i32), parts: Option<(i32, i32)>) {
+    if let Some((over, under)) = parts {
+        *baseline = (baseline.0.max(over), baseline.1.max(under));
+    }
 }
 
 /// A medium border under a row makes its fitted height one pixel (0.75 pt) taller (Microsoft Excel 365 COM, xlsx-sales.xlsx: row 9, whose cells
@@ -253,6 +326,143 @@ const THICK_BOTTOM_PT: f32 = 0.75;
 
 /// The 2 pixels a stacked text's row has over its characters' lines (see `fitted_height_pt`).
 const STACKED_PAD_PT: f32 = 1.5;
+
+/// Whether a cell of this style is measured by its text, not by its font alone: wrapped text (its lines) and turned or stacked text
+/// (its turned width, its characters stacked: K0145). The reader leaves such rows out of `measured_rows`, and opening measures them
+/// in the first screens.
+fn measured_by_text(style: &ibis_doc_model::CellStyle) -> bool {
+    style.wrap || style.rotation != 0
+}
+
+/// A pixel of the screen in points (96 dpi).
+const PIXEL_PT: f32 = 0.75;
+
+/// How high a row is for a cell of turned text (not wrapped), in pixels: the one place that says it (R2 of
+/// `tasks/doc/test-design/xlsx-vertical-row-height.md`); `fitted_height_pt` calls it, so opening, the autofit command and every refit agree.
+///
+/// Microsoft Excel 365 for Windows (COM `Rows(i).AutoFit`, `scripts/corpus/excel_vrow_win.ps1`, 8 typefaces x 18 sizes of 6 to 48 pt,
+/// `tasks/doc/vertical-row-height.tsv`): the text turned 90 degrees (either way) is `W + 2 ceil(d / 4) + 1` pixels, `W` what GDI's
+/// `GetTextExtentPoint32` says the text is wide at the font's pixel size (96 dpi), `d` the widest digit of the font there; the
+/// 2 ceil(d / 4) + 1 is ECMA-376's padding of a column's width, the cell's side margins (468 of 468 sizes and texts, bar the rows cut at
+/// 409.5 pt). A line break does not break an unwrapped line and has the width GDI gives it in the typeface (none in the Japanese typefaces). The row is never under the one line of the font
+/// (`fitted_height_pt`'s floor).
+///
+/// An angle between is the text and the font's line (`row_px`) turned, and the cell's two side margins (`m = ceil(d / 4)` each, the padding being
+/// `2 m + 1`) turned with them, each to a whole pixel: `round(W sin + row cos) + 2 round(m sin) + 1` (`turned_extent_px`), which is `W + 2 m + 1` at
+/// 90 degrees. All 744 single-line rows of `tasks/doc/vertical-row-height.tsv` at 1, 15, 30, 45 and 60 degrees (up and down) in Meiryo UI, メイリオ,
+/// 游ゴシック, 游明朝, ＭＳ Ｐゴシック and the Latin texts of Calibri, Arial and Segoe UI are this to the pixel (K0145 H17; the earlier
+/// `ceil((W + padding) sin + row cos)` was 1 or 2 pixels off in 358 of 620, the 45-degree rows 0.75 pt high). Kana in a Latin typeface (GDI's width
+/// is not the one Excel links to) and lines broken by a line feed are not.
+pub(crate) fn rotated_text_height_px(res: &Resources, normal: &(String, u32), style: &ibis_doc_model::CellStyle, text: &str, size: u32, row_px: f32) -> Option<u32> {
+    let degrees = match style.rotation {
+        r @ 1..=90 => f32::from(r),
+        r @ 91..=180 => f32::from(r - 90),
+        _ => return None,
+    };
+    let name = style.font.as_deref().unwrap_or(normal.0.as_str());
+    let pt = f64::from(size) / 100.0;
+    // The text as it is, line feeds too: GDI gives a line feed the typeface's own width (none in the Japanese typefaces, Calibri's default character in Calibri), and Excel's rows have it.
+    let width = turned_text_width_px(res, name, style, text, size);
+    let digit = ibis_formats::font_digit::digit_px(name, pt, 96.0);
+    Some(turned_extent_px(width, digit, row_px, degrees))
+}
+
+/// EMU in a pixel of the screen (96 dpi).
+const EMU_PER_PIXEL: f32 = 9525.0;
+
+/// How high a row is for a wrapped cell of text turned 90 degrees (either way, `rotation` 90 or 180) or stacked (255), in points, in a
+/// column `column_px` wide, the font's line `line_pt` high. Microsoft Excel 365 for Windows (COM AutoFit, `tasks/doc/vertical-row-cases.tsv`
+/// and the wrapped rows of `tasks/doc/vertical-row-height.tsv`): the lines of such a text stand side by side across the column, each
+/// a line of the font wide, so the column holds `L = floor((column - padding) / line)` of them, the padding being a column's own
+/// (`2 ceil(d / 4) + 1`, ECMA-376); the text is broken into at most `L` lines as short as can be (12 kana in a column of 2 lines are
+/// 2 lines of 6), and the row is the longest line's turned extent (`turned_extent_px`). Stacked, the lines are columns of characters:
+/// `ceil(n / L)` characters high, each the font's line, and the 1.5 pt a stacked text has. Where no line fits the column (`L` = 0) every
+/// character is a line of its own (a column of 3.125 characters: 18.75 pt at 90 degrees, 20.25 pt stacked, for 12 kana).
+fn wrapped_turned_height_pt(res: &Resources, normal: &(String, u32), style: &ibis_doc_model::CellStyle, text: &str, size: u32, column_px: f32, line_pt: f32) -> Option<f32> {
+    let chars: Vec<char> = text.chars().filter(|c| !c.is_control()).collect();
+    if chars.is_empty() {
+        return None;
+    }
+    let name = style.font.as_deref().unwrap_or(normal.0.as_str());
+    let pt = f64::from(size) / 100.0;
+    let digit = ibis_formats::font_digit::digit_px(name, pt, 96.0);
+    let padding = ibis_formats::font_digit::column_padding_px(f64::from(digit)) as f32;
+    let line_px = (line_pt / PIXEL_PT).max(1.0);
+    let fit = ((column_px - padding).max(0.0) / line_px).floor() as usize;
+    let lines = if fit == 0 { chars.len() } else { fit };
+    if style.rotation == 255 {
+        return Some(line_pt * chars.len().div_ceil(lines) as f32 + STACKED_PAD_PT);
+    }
+    // The pieces a line may break between: a word of Latin letters (to the next space), a space, or any other character alone.
+    let mut pieces: Vec<String> = Vec::new();
+    for c in chars {
+        match pieces.last_mut() {
+            // Where no line fits, a word is broken too: every character is a line (12 kana or "ABC DEF GHI JKL" in a column of 3.125: 18.75 pt).
+            Some(last) if fit > 0 && c.is_ascii_graphic() && last.chars().last().is_some_and(|p| p.is_ascii_graphic()) => last.push(c),
+            _ => pieces.push(c.to_string()),
+        }
+    }
+    let width = |t: &str| turned_text_width_px(res, name, style, t, size);
+    let widths: Vec<f32> = pieces.iter().map(|p| width(p)).collect();
+    // The lines of a greedy break at `limit` pixels (a piece wider than the limit is a line of its own).
+    let break_at = |limit: f32| -> Vec<String> {
+        let (mut out, mut line, mut used) = (Vec::new(), String::new(), 0.0f32);
+        for (piece, w) in pieces.iter().zip(&widths) {
+            if !line.is_empty() && used + w > limit && piece != " " {
+                out.push(std::mem::take(&mut line));
+                used = 0.0;
+            }
+            if line.is_empty() && piece == " " {
+                continue;
+            }
+            line.push_str(piece);
+            used += w;
+        }
+        if !line.is_empty() {
+            out.push(line);
+        }
+        out
+    };
+    let (mut low, mut high) = (widths.iter().copied().fold(0.0f32, f32::max), widths.iter().sum::<f32>().max(1.0));
+    while high - low > 0.5 {
+        let mid = (low + high) / 2.0;
+        if break_at(mid).len() <= lines {
+            high = mid;
+        } else {
+            low = mid;
+        }
+    }
+    let longest = break_at(high).iter().map(|l| width(l.trim_end())).fold(0.0f32, f32::max);
+    Some(turned_extent_px(longest, digit, line_px, 90.0) as f32 * PIXEL_PT)
+}
+
+/// The turned box of a text `width` pixels wide whose font's widest digit is `digit` pixels and whose line is `row_px`, turned `degrees`
+/// (0 to 90): `rotated_text_height_px`'s rule, apart from where the numbers come from.
+pub(crate) fn turned_extent_px(width: f32, digit: u32, row_px: f32, degrees: f32) -> u32 {
+    let margin = (f64::from(digit) / 4.0).ceil();
+    if degrees >= 90.0 {
+        return (f64::from(width) + 2.0 * margin + 1.0) as u32;
+    }
+    let (sin, cos) = f64::from(degrees).to_radians().sin_cos();
+    // Halves go up (a margin of 3 or 5 pixels at 30 degrees is 2 or 3 pixels: Excel's rows); the 1e-9 is for sin 30 degrees, which is 0.5 less a bit in floating point.
+    let round = |v: f64| (v + 0.5 + 1e-9).floor();
+    (round(f64::from(width) * sin + f64::from(row_px) * cos) + 2.0 * round(margin * sin) + 1.0) as u32
+}
+
+/// The width of `text` in the cell's font in pixels of the screen: GDI's where it measures (Windows), else the drawing's own advances.
+fn turned_text_width_px(res: &Resources, name: &str, style: &ibis_doc_model::CellStyle, text: &str, size: u32) -> f32 {
+    let pt = f64::from(size) / 100.0;
+    // A character the typeface has no glyph for (kana in Calibri) is measured in the typeface Excel takes for it (`missing_glyph_typeface`: ＭＳ ゴシック for Calibri), as Excel does
+    // (`text_width_with_fallback_at`); a Japanese typeface has its own.
+    let fallback = crate::sheet_view::missing_glyph_typeface(Some(name)).unwrap_or("MS Gothic");
+    if let Some(px) = ibis_formats::font_digit::text_width_with_fallback_at(name, fallback, pt, style.bold, text, 96.0) {
+        return px as f32;
+    }
+    let mut sized = style.clone();
+    sized.font_size = size;
+    let shown: String = text.chars().filter(|c| !c.is_control()).collect();
+    crate::sheet_view::text_width_pt(&shown, &sized, res, res.text_system()) / PIXEL_PT
+}
 
 /// The lines that make a row's bottom edge add a pixel: medium and its dashed forms, thick, double (#M73). `SlantDashDot` is a medium line
 /// in Excel's table of styles (its weight is medium); hair, thin, dotted, dashed, dash-dot and dash-dot-dot are thin.
@@ -294,20 +504,232 @@ pub(crate) fn data_floor_or_kept_pt(res: &Resources, sheet: &ibis_doc_model::She
 
 /// Set the height of each row Excel measures (`Sheet::measured_rows`) to the one `fitted_height_pt` gives, for the sheets whose fonts are
 /// known. A row with nothing in it is the sheet's default row (`ibis_formats::APP_DEFAULT_ROW_PT` unless the file asks for one with
-/// `customHeight`: set by the reader), a row with cells the Normal font's row at least.
+/// `customHeight`: set by the reader), a row with cells the Normal font's row at least. Every sheet at once (a file printed or measured
+/// without a window); a window opens with `fit_rows_on_open`.
 pub fn fit_measured_rows(presentation: &mut Presentation, res: &Resources) {
+    defer_rows(presentation);
+    confirm_rows(presentation, res, RowsToConfirm::All);
+}
+
+/// A workbook as it opens in a window (GitHub issue #418): only the sheet it opens at is fitted, so its first frame does not wait for the
+/// text of every sheet to be laid out (a minute for 66 sheets of Japanese text in the browser); the others are marked
+/// (`Sheet::rows_unconfirmed`) and fitted by `confirm_rows` after the first frame, or the moment one is shown, printed, saved or read.
+pub fn fit_rows_on_open(presentation: &mut Presentation, res: &Resources) {
+    defer_rows(presentation);
+    // The sheet the file was left on (`workbookView/@activeTab`, hidden sheets counted), else the first.
+    let active = presentation.workbook.as_deref().and_then(|wb| wb.sheets.get(wb.active_tab)).and_then(|s| s.slide).or_else(|| presentation.slides.first().map(|s| s.id));
+    if let Some(active) = active {
+        confirm_rows(presentation, res, RowsToConfirm::Page(active));
+    }
+}
+
+/// Which sheets `confirm_rows` fits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RowsToConfirm {
+    /// The sheet of this page (the one shown).
+    Page(ibis_doc_model::SlideId),
+    /// One sheet, the first not yet fitted (fitting the rest a sheet at a time after the first frame).
+    Next,
+    /// Every sheet.
+    All,
+}
+
+fn defer_rows(presentation: &mut Presentation) {
+    let pages: Vec<ibis_doc_model::SlideId> = presentation.slides.iter().map(|s| s.id).collect();
+    defer_rows_of(presentation, &pages);
+}
+
+/// The sheets of `pages` left to fit (`Sheet::rows_unconfirmed`), but those not read yet (`Sheet::unread`, a workbook opened a sheet at a
+/// time: their rows are left when they are read, `FormatEditor::sheets_read`).
+pub fn defer_rows_of(presentation: &mut Presentation, pages: &[ibis_doc_model::SlideId]) {
+    for slide in presentation.slides.iter_mut().filter(|s| pages.contains(&s.id)) {
+        for shape in &mut slide.shapes {
+            if let ShapeKind::Sheet(sheet) = &mut shape.kind {
+                if !*sheet.unread {
+                    *Arc::make_mut(sheet).rows_unconfirmed = true;
+                }
+            }
+        }
+    }
+}
+
+/// Whether a sheet of the workbook is not yet fitted (`confirm_rows` has something to do).
+pub fn rows_unconfirmed(presentation: &Presentation) -> bool {
+    presentation.slides.iter().flat_map(|slide| &slide.shapes).any(|shape| matches!(&shape.kind, ShapeKind::Sheet(sheet) if *sheet.rows_unconfirmed))
+}
+
+/// How many pages have a sheet not yet fitted, or not yet read (`Sheet::unread`).
+pub fn unconfirmed_pages(presentation: &Presentation) -> usize {
+    presentation.slides.iter().filter(|slide| slide.shapes.iter().any(|shape| matches!(&shape.kind, ShapeKind::Sheet(sheet) if *sheet.rows_unconfirmed || *sheet.unread))).count()
+}
+
+/// THE place where a sheet's rows are fitted to what is in them after the workbook opened (GitHub issue #418) and the only one that
+/// clears `Sheet::rows_unconfirmed`: what shows a sheet (`BaseEditor::set_current_slide`), prints, exports, saves, runs a command or answers
+/// a program (MCP) calls it first through `BaseEditor::confirm_rows`, on the desktop and in the browser alike. Returns whether a sheet was
+/// fitted. A sheet already fitted is left as it is (a row the person sized keeps its size).
+pub fn confirm_rows(presentation: &mut Presentation, res: &Resources, which: RowsToConfirm) -> bool {
+    confirm_rows_and_baseline(presentation, None, res, which)
+}
+
+/// `confirm_rows` on the open model and on the baseline the file is saved against (`ibis_formats::Source::baseline_to_finish`): the
+/// same sheets, fitted by the same measures (measured once), so that fitting later is no change to save, as fitting at opening was not.
+pub fn confirm_rows_and_baseline(presentation: &mut Presentation, baseline: Option<&mut Presentation>, res: &Resources, which: RowsToConfirm) -> bool {
+    let targets = targets_of(presentation, which);
+    finish_pages(presentation, baseline, res, &targets, &Measured::new())
+}
+
+/// The lines of the wrapped text of each sheet's rows measured for its fitting, by the sheet's page.
+type Measured = std::collections::HashMap<ibis_doc_model::SlideId, (Vec<u32>, std::collections::HashMap<(u32, u32), usize>)>;
+
+fn finish_pages(presentation: &mut Presentation, baseline: Option<&mut Presentation>, res: &Resources, targets: &[ibis_doc_model::SlideId], measured: &Measured) -> bool {
+    let done = fit_pages(presentation, res, targets, measured);
+    if done.is_empty() {
+        return false;
+    }
+    if let Some(baseline) = baseline {
+        let pages: Vec<ibis_doc_model::SlideId> = done.keys().copied().collect();
+        fit_pages(baseline, res, &pages, &done);
+    }
+    true
+}
+
+fn targets_of(presentation: &Presentation, which: RowsToConfirm) -> Vec<ibis_doc_model::SlideId> {
+    let mut targets: Vec<ibis_doc_model::SlideId> = Vec::new();
+    for slide in &presentation.slides {
+        let wanted = match which {
+            RowsToConfirm::Page(id) => slide.id == id,
+            RowsToConfirm::Next => targets.is_empty(),
+            RowsToConfirm::All => true,
+        };
+        if wanted && slide.shapes.iter().any(|shape| matches!(&shape.kind, ShapeKind::Sheet(sheet) if *sheet.rows_unconfirmed)) {
+            targets.push(slide.id);
+        }
+    }
+    targets
+}
+
+/// The rows of the first sheet not yet fitted, measured a piece at a time ahead of its fitting (`measure_rows_step`).
+#[derive(Debug)]
+pub struct RowsAhead {
+    slide: ibis_doc_model::SlideId,
+    /// `Document::change_serial` when the last piece was measured: a change of the document since (anything but these steps) starts again.
+    serial: u64,
+    window: Vec<u32>,
+    done: usize,
+    drawn: std::collections::HashMap<(u32, u32), usize>,
+    /// How many rows the next piece measures: `ROWS_PER_STEP` at first, twice as many after a piece that took under `PIECE_QUICK`, half
+    /// after one over `PIECE_SLOW` (a piece costs a laying out of the rows on top of their text: pieces of 2 rows where the text is short
+    /// took three times the time of the sheet measured at once).
+    piece: usize,
+}
+
+/// A piece of rows measured in less than this is followed by a piece twice as big (`RowsAhead::piece`): a few such pieces in the 50 ms
+/// the window gives the steps at a time.
+const PIECE_QUICK: std::time::Duration = std::time::Duration::from_millis(8);
+
+/// A piece of rows that took more than this is followed by one half as big: a step stays well under the 200 ms a window may take to answer.
+const PIECE_SLOW: std::time::Duration = std::time::Duration::from_millis(25);
+
+/// How many rows of wrapped text the first piece measures (`measure_rows_step`, then `RowsAhead::piece`; the window takes pieces for up to 50 ms, then
+/// draws): a row of long Japanese text in a narrow column took up to 14 ms in the browser, a whole sheet's 100 rows up to a third of a
+/// second (#418 R3, D2: no task and no gap between frames over 200 ms).
+const ROWS_PER_STEP: usize = 2;
+
+/// One step of fitting the sheets left for later after the first frame (#418), its first half: the next rows of the first sheet not yet
+/// fitted are measured (into `ahead`, kept by the caller between the steps; `serial` is the document's `change_serial` now, and what was
+/// measured under another serial is measured again). Returns true when a piece was measured (the step is done), false when the sheet's rows
+/// are all measured (`fit_measured_ahead` fits it) or no sheet is left.
+pub fn measure_rows_step(presentation: &Presentation, res: &Resources, ahead: &mut Option<RowsAhead>, serial: u64) -> bool {
+    let next = presentation.slides.iter().find_map(|slide| {
+        slide.shapes.iter().find_map(|shape| match &shape.kind {
+            ShapeKind::Sheet(sheet) if *sheet.rows_unconfirmed => Some((slide.id, sheet)),
+            _ => None,
+        })
+    });
+    let Some((slide, sheet)) = next else {
+        *ahead = None;
+        return false;
+    };
+    if !ahead.as_ref().is_some_and(|a| a.slide == slide && a.serial == serial) {
+        *ahead = Some(RowsAhead { slide, serial, window: window_rows(sheet), done: 0, drawn: Default::default(), piece: ROWS_PER_STEP });
+    }
+    let state = ahead.as_mut().expect("set above");
+    if state.done >= state.window.len() {
+        return false;
+    }
+    let end = (state.done + state.piece).min(state.window.len());
+    let piece = state.window[state.done..end].to_vec();
+    let start = crate::clock::Instant::now();
+    state.drawn.extend(open_line_counts(sheet, res, &piece));
+    let took = start.elapsed();
+    state.done = end;
+    if took < PIECE_QUICK {
+        state.piece = state.piece.saturating_mul(2);
+    } else if took > PIECE_SLOW {
+        state.piece = (state.piece / 2).max(1);
+    }
+    true
+}
+
+/// The second half of a step (`measure_rows_step`): the sheet whose rows are all measured is fitted by `confirm_rows`'s own code with them
+/// (on the model and the baseline: `confirm_rows_and_baseline`), the first sheet left for later without them (measured now) where `ahead`
+/// has nothing. Returns whether a sheet was fitted.
+pub fn fit_measured_ahead(presentation: &mut Presentation, baseline: Option<&mut Presentation>, res: &Resources, ahead: Option<RowsAhead>) -> bool {
+    match ahead {
+        Some(ahead) if ahead.done >= ahead.window.len() => {
+            let measured = Measured::from([(ahead.slide, (ahead.window, ahead.drawn))]);
+            finish_pages(presentation, baseline, res, &[ahead.slide], &measured)
+        }
+        _ => confirm_rows_and_baseline(presentation, baseline, res, RowsToConfirm::Next),
+    }
+}
+
+/// The rows of a sheet measured by the lines of their text when it is fitted: those of the first screens with a cell of wrapped text, so that
+/// opening a file of a million cells does not lay out a million cells; the others keep the height the file stores.
+fn window_rows(sheet: &ibis_doc_model::Sheet) -> Vec<u32> {
+    (0..OPEN_WINDOW_ROWS.min(sheet.rows.len() as u32))
+        .filter(|&r| {
+            sheet.rows[r as usize] > 0
+                && !sheet.custom_rows.contains(&r)
+                && (!*sheet.rows_as_saved || sheet.measured_rows.contains(&r))
+                && {
+                    let start = sheet.cells.partition_point(|c| c.row < r);
+                    sheet.cells[start..].iter().take_while(|c| c.row == r).any(|c| !c.text.is_empty() && sheet.styles.get(c.style as usize).is_some_and(measured_by_text))
+                }
+        })
+        .collect()
+}
+
+/// Fit the sheets of `targets` left for later, with the lines already measured in `measured` where the sheet's rows are the same; returns
+/// the lines each fitted sheet was fitted with.
+fn fit_pages(presentation: &mut Presentation, res: &Resources, targets: &[ibis_doc_model::SlideId], measured: &Measured) -> Measured {
+    let mut used = Measured::new();
+    let targets: Vec<ibis_doc_model::SlideId> = targets.iter().copied().filter(|id| presentation.slide(*id).is_some_and(|slide| slide.shapes.iter().any(|shape| matches!(&shape.kind, ShapeKind::Sheet(sheet) if *sheet.rows_unconfirmed)))).collect();
+    if targets.is_empty() {
+        return used;
+    }
     let normal_font = normal_font(presentation);
     // Where the Normal font cannot be measured only the rows with nothing in them are set (to the default row); the others keep their height.
     let normal = row_pixels(res, &normal_font.0, normal_font.1);
+    let font_rows = rows_by_ppem(res, &normal_font.0).map(|rows| (normal_font.1, rows));
     let emu_pt = |pt: f32| (pt as f64 * ibis_doc_model::EMU_PER_POINT as f64).round() as i64;
-    for slide in &mut presentation.slides {
+    for slide in presentation.slides.iter_mut().filter(|slide| targets.contains(&slide.id)) {
+        let slide_id = slide.id;
         // The row tops before and after the rows are measured: the objects anchored to cells follow their rows (`follow_rows`).
         let mut moved: Option<(Vec<i64>, Vec<i64>)> = None;
         for shape in &mut slide.shapes {
             let ShapeKind::Sheet(sheet) = &mut shape.kind else { continue };
+            if !*sheet.rows_unconfirmed {
+                continue;
+            }
+            *Arc::make_mut(sheet).rows_unconfirmed = false;
+            used.entry(slide_id).or_default();
+            if *sheet.normal_font_rows != font_rows {
+                *Arc::make_mut(sheet).normal_font_rows = font_rows.clone();
+            }
             // A sheet whose every row has a wrapping cell has no `measured_rows` (the reader leaves those rows to the window below),
             // so it is skipped only when no style wraps either.
-            if sheet.measured_rows.is_empty() && !sheet.styles.iter().any(|style| style.wrap) {
+            if sheet.measured_rows.is_empty() && !sheet.styles.iter().any(|style| measured_by_text(style)) {
                 continue;
             }
             let before = sheet.row_offsets();
@@ -324,28 +746,31 @@ pub fn fit_measured_rows(presentation: &mut Presentation, res: &Resources) {
             }
             // A row of wrapped text is measured by the lines of its text (a layout of the text): only the rows of the first screens, so
             // that opening a file of a million cells does not lay out a million cells; the others keep the height the file stores.
-            let window: Vec<u32> = (0..OPEN_WINDOW_ROWS.min(sheet.rows.len() as u32))
-                .filter(|&r| {
-                    sheet.rows[r as usize] > 0
-                        && !sheet.custom_rows.contains(&r)
-                        && (!*sheet.rows_as_saved || sheet.measured_rows.contains(&r))
-                        && {
-                            let start = sheet.cells.partition_point(|c| c.row < r);
-                            sheet.cells[start..].iter().take_while(|c| c.row == r).any(|c| !c.text.is_empty() && sheet.styles.get(c.style as usize).is_some_and(|s| s.wrap))
-                        }
-                })
-                .collect();
-            let drawn = open_line_counts(sheet, res, &window);
-            let as_saved = *sheet.default_row_rule == ibis_doc_model::DefaultRowRule::AsSaved;
-            let mut rows: Vec<(u32, f32)> = sheet.measured_rows.iter().filter(|&&r| !as_saved || row_has_data(sheet, r, false)).filter_map(|&r| fitted_height_pt(sheet, res, &normal_font, r, &drawn, false, false, data_floor).map(|h| (r, h))).collect();
+            let window = window_rows(sheet);
+            let drawn = match measured.get(&slide_id) {
+                Some((rows, drawn)) if *rows == window => drawn.clone(),
+                _ => open_line_counts(sheet, res, &window),
+            };
+            used.insert(slide_id, (window.clone(), drawn.clone()));
+            let as_saved = matches!(*sheet.default_row_rule, ibis_doc_model::DefaultRowRule::AsSaved | ibis_doc_model::DefaultRowRule::CustomHeight);
+            // `<sheetFormatPr customHeight="1">` (not a converted .xls or .ods): a row with no height of its own is the default row whatever is in it; Excel fits it only when
+            // asked (Microsoft Excel 365, test/editing/issue372/f13-rows-calibri11-custom.xlsx: a row of Calibri 20 is 18.75 pt as opened, 26.25 after AutoFit; without
+            // `customHeight` it is 26.25 as opened). An Excel 5.0/95 workbook's rows (converted, `AsSaved` without `rows_as_saved`) are measured: Excel opens
+            // `xls-biff5-wrap.xls`'s row of a 24 pt line at 39.75 pt.
+            let mut rows: Vec<(u32, f32)> = if *sheet.default_row_rule == ibis_doc_model::DefaultRowRule::CustomHeight {
+                let default_pt = sheet.default_row as f32 / ibis_doc_model::EMU_PER_POINT as f32;
+                sheet.measured_rows.iter().map(|&r| (r, default_pt)).collect()
+            } else {
+                sheet.measured_rows.iter().filter(|&&r| !as_saved || row_has_data(sheet, r, false)).filter_map(|&r| fitted_height_pt(sheet, res, &normal_font, r, &drawn, false, false, data_floor).map(|h| (r, h))).collect()
+            };
             rows.extend(window.iter().filter_map(|&r| fitted_height_pt(sheet, res, &normal_font, r, &drawn, true, false, data_floor).map(|h| (r, h))));
             // A row with cells but no wrapping text (formatted empty cells of a wrapping style, text on one line) is not one of the
             // `measured_rows` where the sheet has a wrapping style anywhere (the reader leaves every row with a wrapping cell out) and
             // is not in the window either; it is measured by its fonts and lines like the others (a sheet converted from an .xls keeps its rows).
-            if !*sheet.rows_as_saved && sheet.styles.iter().any(|style| style.wrap) {
+            if !*sheet.rows_as_saved && sheet.styles.iter().any(measured_by_text) {
                 let mut wrapped_text = std::collections::HashSet::new();
                 for cell in sheet.cells.iter() {
-                    if !cell.text.is_empty() && sheet.styles.get(cell.style as usize).is_some_and(|s| s.wrap) {
+                    if !cell.text.is_empty() && sheet.styles.get(cell.style as usize).is_some_and(measured_by_text) {
                         wrapped_text.insert(cell.row);
                     }
                 }
@@ -379,12 +804,13 @@ pub fn fit_measured_rows(presentation: &mut Presentation, res: &Resources) {
             follow_rows(slide, &before, &after);
         }
     }
+    used
 }
 
 /// The objects of a sheet's slide follow the rows when the rows are measured and change height. The reader placed them from the heights
 /// the file stores (`xdr:from`/`to` row and `rowOff` against the stored rows); Excel anchors them to the cells, so each corner keeps
-/// its row and its offset in the row against the new row tops. A `Free` object (`absoluteAnchor`, `editAs="absolute"`) stays where it
-/// is, a `MoveOnly` one keeps its height, and a `MoveAndSize` one has both corners follow. Without it a saved file would anchor the
+/// its row and its offset in the row against the new row tops. One anchored by two cells (`twoCellAnchor`, whatever its `editAs`) has both
+/// corners follow; of the others, a `Free` one (`absoluteAnchor`) stays where it is and a `MoveOnly` one (`oneCellAnchor`) keeps its height. Without it a saved file would anchor the
 /// object to other cells than the file's (`save::update_two_cell_corners` places the corners against the rows as they are now).
 fn follow_rows(slide: &mut ibis_doc_model::Slide, before: &[i64], after: &[i64]) {
     use ibis_doc_model::ObjectPlacement;
@@ -406,12 +832,16 @@ fn follow_rows(slide: &mut ibis_doc_model::Slide, before: &[i64], after: &[i64])
             continue;
         }
         let placement = slide.shape_placements.get(&shape.id).copied().unwrap_or_default();
-        if placement == ObjectPlacement::Free {
+        // One the file anchors by two cells is where its cells are whatever its `editAs` (which says only how it follows later edits): Excel opens and prints a
+        // `twoCellAnchor editAs="absolute"` box over the cells of its `from` and `to` (GitHub issue #189, `test/fixtures/office-truth/189-drawings-printed`: 72.36 x 33.24 pt
+        // over G3 to H5 + 10.5 pt where its file's rows are 12.75 pt and ibisOffice measures 13.5; it stayed at the rows it was read at, 0.7 pt lower and 1.3 pt taller).
+        let two_cell = slide.shape_two_cell.contains(&shape.id);
+        if placement == ObjectPlacement::Free && !two_cell {
             continue;
         }
         let (top, bottom) = (remap(shape.frame.y), remap(shape.frame.y + shape.frame.height));
         shape.frame.y = top;
-        if placement == ObjectPlacement::MoveAndSize {
+        if placement == ObjectPlacement::MoveAndSize || two_cell {
             shape.frame.height = (bottom - top).max(0);
         }
     }
@@ -443,7 +873,7 @@ mod tests {
     use crate::render::font_metrics::WinRowMetrics;
 
     fn metrics(win: (f64, f64), hhea: (f64, f64, f64), em: f64, vdmx: Option<Vec<(u16, i16, i16)>>) -> WinRowMetrics {
-        WinRowMetrics { win_ascent: win.0, win_descent: win.1, hhea_ascent: hhea.0, hhea_descent: hhea.1, hhea_line_gap: hhea.2, units_per_em: em, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx }
+        WinRowMetrics { win_ascent: win.0, win_descent: win.1, hhea_ascent: hhea.0, hhea_descent: hhea.1, hhea_line_gap: hhea.2, units_per_em: em, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx, head_y_max: None }
     }
 
     /// Rows of Microsoft Excel 365 (font-rows: the Normal font set to the typeface, the standard row in points / 0.75): (pt × 100,
@@ -481,6 +911,17 @@ mod tests {
         let yu_gothic = metrics((2017.0, 619.0), (1802.0, -455.0, 1024.0), 2048.0, None);
         assert_eq!(line_pixels(&yu_gothic, 600), 13.0);
         assert_eq!(line_pixels(&yu_gothic, 900), 21.0);
+    }
+
+    /// BIZ UDゴシック (usWinAscent 1802, usWinDescent 246, hhea the same, no line gap, 2048 to the em; BIZ UDPゴシック and the BIZ UD明朝 Medium faces have the same values):
+    /// at 6 to 9 pt `tmDescent` is 1, taken as 2 with the em one pixel more (GitHub issue #364). Microsoft Excel 365's `StandardHeight` of a workbook whose Normal font is it,
+    /// 6 to 10.5 pt (this PC, 2026-12-06): 9, 9.75, 9.75, 10.5, 11.25, 11.25, 12, 12, 12 and 12.75 pt.
+    #[test]
+    fn a_descent_of_one_pixel_is_taken_as_two() {
+        let biz_ud = metrics((1802.0, 246.0), (1802.0, -246.0, 0.0), 2048.0, None);
+        for (size, pt) in [(600, 9.0), (650, 9.75), (700, 9.75), (750, 10.5), (800, 11.25), (850, 11.25), (900, 12.0), (950, 12.0), (1000, 12.0), (1050, 12.75)] {
+            assert_eq!(line_pixels(&biz_ud, size) * 0.75, pt, "BIZ UDゴシック {size}");
+        }
     }
 
     /// Yu Gothic 11 pt (ppem 15; the values of YuGothR.ttc: usWinAscent 2017, usWinDescent 619, hhea ascender 1802, descender -455,
@@ -525,11 +966,12 @@ mod tests {
     /// `defaultRowHeight` 13.5, 14.25, 15, 18.75, `customHeight` or not).
     #[test]
     fn empty_rows_follow_the_rule_excel_measured() {
-        use ibis_doc_model::DefaultRowRule::{AsSaved, ByFont, NoFormat};
+        use ibis_doc_model::DefaultRowRule::{AsSaved, ByFont, CustomHeight, NoFormat};
         let normals = [("MS PGothic", 13.5f32), ("Yu Gothic", 18.75), ("Calibri", 15.0)];
         for (name, row) in normals {
             for declared in [13.5f32, 14.25, 15.0, 18.75] {
-                assert_eq!(super::empty_row_pt(AsSaved, declared, Some(row)), declared, "{name}: customHeight keeps defaultRowHeight {declared}");
+                assert_eq!(super::empty_row_pt(CustomHeight, declared, Some(row)), declared, "{name}: customHeight keeps defaultRowHeight {declared}");
+                assert_eq!(super::empty_row_pt(AsSaved, declared, Some(row)), declared, "{name}: a converted .xls keeps its DEFAULTROWHEIGHT {declared}");
                 assert_eq!(super::empty_row_pt(ByFont, declared, Some(row)), row, "{name}: no customHeight, defaultRowHeight {declared} is ignored");
                 assert_eq!(super::empty_row_pt(ByFont, declared, None), declared, "{name}: a font that cannot be measured leaves the file's value");
             }
@@ -554,7 +996,7 @@ mod tests {
         let thick: Vec<u32> = (0..12).filter(|&r| super::thick_bottom(sheet, r)).collect();
         assert_eq!(thick, vec![1, 8], "rows 2 and 9");
         // A merged cell of one row (A1:E1, 14 pt) is a written font of its row: Excel's row 1 is the 14 pt row, merged or not.
-        assert!(sheet.written_fonts.get(&0).is_some_and(|f| f.iter().any(|(_, size)| *size == 1400)), "{:?}", sheet.written_fonts.get(&0));
+        assert!(sheet.written_fonts.get(&0).is_some_and(|f| f.iter().any(|(_, size, _)| *size == 1400)), "{:?}", sheet.written_fonts.get(&0));
     }
 
     /// #M73: which lines under a row add a pixel to its height.
@@ -566,6 +1008,194 @@ mod tests {
         }
         for line in [Thin, Hair, Dotted, Dashed, DashDot, DashDotDot] {
             assert!(!super::adds_a_pixel(line), "{line:?}");
+        }
+    }
+
+    // ---- K0145: turned and stacked text (tasks/doc/test-design/xlsx-vertical-row-height.md) ----
+
+    /// The measured rows of Excel (R4: every expectation is read from the table, none is written in the test):
+    /// (font, size, angle, wrap, text, row in pixels).
+    fn excel_rows() -> Vec<(String, String, i32, bool, String, f32)> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tasks/doc/vertical-row-height.tsv");
+        let Ok(table) = std::fs::read_to_string(path) else { return Vec::new() };
+        table
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with("font\t"))
+            .filter_map(|l| {
+                let f: Vec<&str> = l.split('\t').collect();
+                Some((f[0].to_string(), f[1].to_string(), f[2].parse().ok()?, f[3] == "1", f[4].replace("\\n", "\n"), f[5].parse::<f32>().ok()? / 0.75))
+            })
+            .collect()
+    }
+
+    /// 90 degrees, either way: the text's width and the padding of a column's width (H1, H2, H6): the rows of Excel, all of them, in the
+    /// typefaces that have the text's letters (a typeface without kana is drawn in another one, whose width this does not measure).
+    #[cfg(windows)]
+    #[test]
+    fn h1_a_text_turned_90_degrees_is_its_width_and_the_padding_as_excel() {
+        let rows = excel_rows();
+        assert!(!rows.is_empty(), "tasks/doc/vertical-row-height.tsv is missing");
+        let own_kana = ["Meiryo UI", "メイリオ", "游ゴシック", "游明朝", "ＭＳ Ｐゴシック"];
+        let line = |font: &str, size: &str| rows.iter().find(|r| r.0 == font && r.1 == size && r.2 == 0 && !r.3).map(|r| r.5);
+        let (mut checked, mut failed) = (0, Vec::new());
+        for (font, size, angle, wrap, text, excel) in &rows {
+            if (*angle != 90 && *angle != -90) || *wrap || *excel >= 545.0 || text.contains('\n') {
+                continue;
+            }
+            if !own_kana.contains(&font.as_str()) && !text.is_ascii() {
+                continue;
+            }
+            let pt: f64 = size.parse().unwrap();
+            let width = ibis_formats::font_digit::text_width_at(font, pt, false, text, 96.0).unwrap() as f32;
+            let digit = ibis_formats::font_digit::max_digit_px(font, pt, 96.0).unwrap();
+            let ours = super::turned_extent_px(width, digit, 0.0, 90.0) as f32;
+            let ours = ours.max(line(font, size).unwrap_or(0.0));
+            checked += 1;
+            if (ours - excel).abs() > 0.01 {
+                failed.push(format!("{font} {size} pt {angle} {text}: {ours} px, Excel {excel}"));
+            }
+        }
+        assert!(checked > 300, "only {checked} rows checked");
+        assert!(failed.is_empty(), "{} of {checked} rows differ: {:?}", failed.len(), &failed[..failed.len().min(8)]);
+    }
+
+    /// An angle between (H1, H17): the turned text and line with the two side margins turned, each to a whole pixel, is Excel's row in every
+    /// measured text at 1, 15, 30, 45 and 60 degrees, up and down, in the typefaces that have the text's letters; a line feed is no width there too.
+    #[cfg(windows)]
+    #[test]
+    fn h17_a_text_turned_between_is_excels_row_to_the_pixel() {
+        let rows = excel_rows();
+        let own_kana = ["Meiryo UI", "メイリオ", "游ゴシック", "游明朝", "ＭＳ Ｐゴシック"];
+        let line = |font: &str, size: &str| rows.iter().find(|r| r.0 == font && r.1 == size && r.2 == 0 && !r.3).map(|r| r.5);
+        let (mut checked, mut failed) = (0, Vec::new());
+        for (font, size, angle, wrap, text, excel) in &rows {
+            if ![1, 15, 30, 45, 60].contains(&angle.abs()) || *wrap || *excel >= 545.0 {
+                continue;
+            }
+            if !own_kana.contains(&font.as_str()) && !text.is_ascii() {
+                continue;
+            }
+            let Some(row) = line(font, size) else { continue };
+            let pt: f64 = size.parse().unwrap();
+            let width = ibis_formats::font_digit::text_width_at(font, pt, false, text, 96.0).unwrap() as f32;
+            let digit = ibis_formats::font_digit::max_digit_px(font, pt, 96.0).unwrap();
+            let ours = super::turned_extent_px(width, digit, row, angle.abs() as f32) as f32;
+            checked += 1;
+            if (ours - excel).abs() > 0.01 {
+                failed.push(format!("{font} {size} pt {angle} {text}: {ours} px, Excel {excel}"));
+            }
+        }
+        assert!(checked > 400, "only {checked} rows checked");
+        assert!(failed.is_empty(), "{} of {checked} rows differ: {:?}", failed.len(), &failed[..failed.len().min(8)]);
+    }
+
+    /// Kana in a Latin typeface (Calibri, Arial), turned (H17): Excel measures the characters the typeface lacks in ＭＳ ゴシック, the line being the
+    /// stacked one-kana row's less its 2 px, and a line feed has Calibri's or Arial's own GDI width. Every measured row is Excel's.
+    #[cfg(windows)]
+    #[test]
+    fn h17_kana_in_a_latin_typeface_are_measured_in_ms_gothic() {
+        let rows = excel_rows();
+        let line = |font: &str, size: &str| rows.iter().find(|r| r.0 == font && r.1 == size && r.2 == -4166 && !r.3 && r.4 == "あ").map(|r| r.5 - 2.0);
+        let (mut checked, mut failed) = (0, Vec::new());
+        for (font, size, angle, wrap, text, excel) in &rows {
+            if !["Calibri", "Arial"].contains(&font.as_str()) || text.is_ascii() || *wrap || *excel >= 545.0 || [0, -4166].contains(angle) {
+                continue;
+            }
+            let Some(row) = line(font, size) else { continue };
+            let pt: f64 = size.parse().unwrap();
+            let fallback = crate::sheet_view::missing_glyph_typeface(Some(font)).unwrap_or("MS Gothic");
+            let width = ibis_formats::font_digit::text_width_with_fallback_at(font, fallback, pt, false, text, 96.0).unwrap() as f32;
+            let digit = ibis_formats::font_digit::max_digit_px(font, pt, 96.0).unwrap();
+            let ours = (super::turned_extent_px(width, digit, row, angle.unsigned_abs().min(90) as f32) as f32).max(if angle.abs() == 90 { row } else { 0.0 });
+            checked += 1;
+            if (ours - excel).abs() > 0.01 {
+                failed.push(format!("{font} {size} pt {angle} {text}: {ours} px, Excel {excel}"));
+            }
+        }
+        assert!(checked > 300, "only {checked} rows checked");
+        assert!(failed.is_empty(), "{} of {checked} rows differ: {:?}", failed.len(), &failed[..failed.len().min(8)]);
+    }
+
+    /// The rule without the font (pure, any OS): Meiryo UI 11 pt, 12 kana of 12 px (digit 9 px): 113.25 pt = 151 px; one kana is the font's own line.
+    #[test]
+    fn the_turned_box_of_90_degrees_is_the_width_and_the_padding() {
+        assert_eq!(super::turned_extent_px(144.0, 9, 21.0, 90.0), 151);
+        assert_eq!(super::turned_extent_px(144.0, 9, 21.0, 45.0), 122);
+        // Between, the side margins (3 px at digit 9) turn to whole pixels, halves up: 1.5 px each at 30 degrees are 2 (H17).
+        assert_eq!(super::turned_extent_px(0.0, 9, 0.0, 30.0), 5);
+        // padding 2 ceil(d / 4) + 1: ECMA-376's, 5 px at digit 7 (Calibri 11).
+        assert_eq!(super::turned_extent_px(0.0, 7, 0.0, 90.0), 5);
+        assert_eq!(super::turned_extent_px(0.0, 8, 0.0, 90.0), 5);
+        assert_eq!(super::turned_extent_px(0.0, 9, 0.0, 90.0), 7);
+    }
+
+    /// The rust files of this crate that make up the program (not the tests), as (path, text).
+    fn program_sources() -> Vec<(String, String)> {
+        fn walk(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
+            for entry in std::fs::read_dir(dir).unwrap().flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    if path.file_name().is_some_and(|n| n != "tests") {
+                        walk(&path, out);
+                    }
+                } else if path.extension().is_some_and(|e| e == "rs") {
+                    out.push((path.file_name().unwrap().to_string_lossy().into_owned(), std::fs::read_to_string(&path).unwrap()));
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut out);
+        out
+    }
+
+    /// R1: the height of a row for its content is said by `fitted_height_pt` alone. The files that call it are the ones that give a row its
+    /// height (opening: `row_fit.rs`; the autofit command and the refit after an edit: `headers.rs`); no other file turns text into a height.
+    #[test]
+    fn r1_one_function_fits_a_row() {
+        let sources = program_sources();
+        let mut callers: Vec<&str> = sources.iter().filter(|(_, t)| t.contains("fitted_height_pt(")).map(|(n, _)| n.as_str()).collect();
+        callers.sort();
+        assert_eq!(callers, vec!["headers.rs", "row_fit.rs"], "the files that call fitted_height_pt");
+        // The autofit command makes no height of its own: its body names no rotation, no angle and counts no character.
+        let headers = &sources.iter().find(|(n, _)| n == "headers.rs").unwrap().1;
+        let from = headers.find("fn fit_rows_commands_for").unwrap();
+        let body = &headers[from..from + headers[from..].find("pub(crate) fn auto_fit_commands").unwrap()];
+        for word in ["rotation", "sin()", "cos()", "to_radians", "chars().count()"] {
+            assert!(!body.contains(word), "fit_rows_commands_for has its own height formula ({word})");
+        }
+        // The pieces of the formula are named in row_fit.rs only.
+        for (name, text) in &sources {
+            if name != "row_fit.rs" {
+                for piece in ["STACKED_PAD_PT", "rotated_text_height_px", "turned_extent_px"] {
+                    assert!(!text.contains(piece), "{name} uses {piece}");
+                }
+            }
+        }
+    }
+
+    /// R2: how high turned text is, is `turned_extent_px`'s alone: the other files that turn things by an angle (the drawing of the text,
+    /// the format panel) do not make a row's height (they do not call a fitted height or set a row's size).
+    #[test]
+    fn r2_one_rotated_text_extent() {
+        let sources = program_sources();
+        for (name, text) in &sources {
+            if name == "row_fit.rs" || !text.contains("to_radians") {
+                continue;
+            }
+            assert!(!text.contains("SetRowHeight") && !text.contains("fitted_height_pt"), "{name} turns text and sets a row's height");
+        }
+    }
+
+    /// R4: the table the tests read is there and has the measured angles, typefaces and sizes of the test design (H1).
+    #[test]
+    fn r4_expectations_come_from_the_table() {
+        let rows = excel_rows();
+        assert!(rows.len() > 4000, "{} rows", rows.len());
+        for angle in [0, 15, 30, 45, 60, 90, -90, -45, -4166] {
+            assert!(rows.iter().any(|r| r.2 == angle), "no row at {angle}");
+        }
+        for font in ["Meiryo UI", "メイリオ", "Calibri", "Arial", "Segoe UI", "游ゴシック", "游明朝", "ＭＳ Ｐゴシック"] {
+            assert!(rows.iter().any(|r| r.0 == font), "no row of {font}");
         }
     }
 }

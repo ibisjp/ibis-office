@@ -407,18 +407,16 @@ impl BaseEditor {
                 cx.notify();
             }))])
         };
-        let note = |label: &'static str| div().text_sm().text_color(cx.theme().muted_foreground).child(text(label));
         let body = v_flex()
             .gap(px(10.))
             .p(px(12.))
             .p_0().child(check("autorecover-enabled", enabled, "shell.autorecover.enable", |p| p.enabled = !p.enabled))
-            .child(v_flex().gap(px(4.)).child(note("shell.autorecover.minutes")).child(crate::chrome::text_field(&interval_input).unit(text("field.minutes"),px(28.)).spinner("autorecover-interval", crate::chrome::SpinnerSpec::new(1.0, 3).range(1.0, 120.0).integer_only(), cx, |_, _, _, _| {})))
+            .child(crate::chrome::text_field_row(text("shell.autorecover.minutes"), crate::chrome::text_field(&interval_input).unit(text("field.minutes"),px(28.)).spinner("autorecover-interval", crate::chrome::SpinnerSpec::new(1.0, 3).range(1.0, 120.0).integer_only(), cx, |_, _, _, _| {})))
             .child(check("autorecover-keep", keep, "shell.autorecover.keep", |p| p.keep_last_unsaved = !p.keep_last_unsaved))
             .child(
                 v_flex()
                     .gap(px(4.))
-                    .child(note("shell.autorecover.location"))
-                    .child(crate::chrome::text_field(&location_input).full_width().path_picker("autorecover-browse",crate::chrome::PathMode::Folder,&[],cx,|_,_,_,_|{}))
+                    .child(crate::chrome::text_field_row(text("shell.autorecover.location"), crate::chrome::text_field(&location_input).full_width().path_picker("autorecover-browse",crate::chrome::PathMode::Folder,&[],cx,|_,_,_,_|{})))
                     .child(crate::chrome::action_button("autorecover-reset").small().w(px(160.)).self_start().label(text("shell.autorecover.reset-location")).on_click(cx.listener(|this, _, window, cx| {
                         let default = default_autorecover_dir().to_string_lossy().into_owned();
                         if let Some(p) = this.autorecover_settings.as_ref() {
@@ -445,9 +443,9 @@ impl BaseEditor {
             ;
         let panel_terminal_actions = crate::chrome::action_bar()
                     .action(crate::chrome::ActionDefinition::new("autorecover-save", text("shell.autorecover.save"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.save_autorecover_settings(cx))))
-                    .action(crate::chrome::ActionDefinition::new("autorecover-cancel", text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| {
+                    .action(crate::chrome::ActionDefinition::new("autorecover-cancel", text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, w, cx| {
                         this.autorecover_settings = None;
-                        cx.notify();
+                        this.close_dialog(w, cx);
                     })));
         Some(SidebarPanel::with_footer(text("shell.autorecover.settings-title"), body.into_any_element(), panel_terminal_actions))
     }
@@ -469,9 +467,9 @@ impl BaseEditor {
         #[cfg(not(target_family = "wasm"))]
         match crate::read_file::read_file(&entry.path) {
             Ok(loaded) => {
-                if loaded.jtd_original.is_some() {
+                if let Some((format, _)) = &loaded.foreign_original {
                     if let Some(panel) = self.recover_unsaved.as_mut() {
-                        panel.message = text("file.jtd-read-only").to_string();
+                        panel.message = format.read_only_message().to_string();
                     }
                     cx.notify();
                     return;

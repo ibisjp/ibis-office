@@ -52,6 +52,17 @@ pub trait LiveDocuments {
     /// Put the document back. `changed`: the call changed it (the window has to show it).
     fn give_back(&mut self, id: &str, document: Document, changed: bool);
 
+    /// Open a new, empty document of `kind` in a window of its own (K0196: `app_add_document`) and give its id (the id `list` gives it). A program without windows leaves this: the service then
+    /// makes the document itself.
+    fn add_document(&mut self, _kind: Kind) -> Result<String, ToolError> {
+        Err(ToolError::new("unsupported_operation", "this program cannot open a new window"))
+    }
+
+    /// The file of the PDF that the window `id` shows (a PDF window has no document to take: it shows the file's pages).
+    fn pdf_bytes(&mut self, _id: &str) -> Result<Vec<u8>, ToolError> {
+        Err(ToolError::new("unsupported_operation", "this program cannot give the file of a PDF window"))
+    }
+
     /// The window's AI Assistant (GitHub issue #281, design `tasks/doc/design/281-assistant-link.md`): which documents it has and which change proposals wait for the user.
     /// Answered by the program that has the Assistant; without one, `assistant_unavailable`.
     fn assistant_status(&mut self) -> Result<Value, ToolError> {
@@ -98,8 +109,9 @@ fn states_for(id: &str, document: &Document) -> Vec<String> {
     hash.update([0]);
     hash.update(document.change_serial().to_le_bytes());
     let base = hex(&hash.finalize())[..16].to_string();
+    // The steps kept (#350: the first ones may have gone for the history's budget).
     let last = document.undo_len();
-    (0..=last).map(|i| if i == last { base.clone() } else { format!("{base}-{i}") }).collect()
+    (last - document.undo_steps()..=last).map(|i| if i == last { base.clone() } else { format!("{base}-{i}") }).collect()
 }
 
 fn kind_name(kind: Kind) -> &'static str {
@@ -178,6 +190,40 @@ impl LiveHost {
         if name.ends_with("_assistant_status") || name.ends_with("_assistant_prompt") || name.ends_with("_assistant_result") {
             return self.assistant_call(docs, name, args);
         }
+        // A new document: in a window of its own where the program has windows, else the service's (K0196).
+        if name == "app_add_document" {
+            if self.service.is_read_only() {
+                return Err(ToolError::new("read_only", "app_add_document makes a document and the server is read-only"));
+            }
+            let kind = crate::tools_app::new_kind_of(args)?;
+            return match docs.add_document(kind) {
+                Ok(id) => {
+                    let window = docs.list().into_iter().find(|w| w.id == id);
+                    Ok(json!({ "document_id": id, "kind": crate::tools_app::kind_word(kind), "name": window.map(|w| w.name), "path": null, "dirty": false }))
+                }
+                Err(e) if e.code == "unsupported_operation" => self.service.call(name, args),
+                Err(e) => Err(e),
+            };
+        }
+        // A tool that takes no document (the ones that find tools, a PDF by its path, the folder's files) does not need a window's.
+        if name == "app_open_document" || crate::catalog::catalog().iter().find(|t| t.name == name).is_some_and(|t| (t.schema)()["properties"].get("document_id").is_none()) {
+            return self.service.call(name, args);
+        }
+        // The text of a PDF that a window has open: read from its file (a PDF is not changed by a tool, so no document is taken out of the window).
+        if name == "app_get_pdf_text" {
+            if let Some(id) = args.get("document_id").and_then(Value::as_str) {
+                let info = docs.list().into_iter().find(|w| w.id == id).ok_or_else(|| ToolError::new("no_such_document", format!("no window has the document {id}")))?;
+                if info.kind != Kind::Pdf {
+                    return Err(ToolError::invalid(format!("{id} is not a PDF")));
+                }
+                let bytes = docs.pdf_bytes(id)?;
+                return crate::tools_app::pdf_text_of_bytes(&self.service, &bytes, args);
+            }
+        }
+        // A document this host opened itself (a file by its path, K0194) is used where it is, not through a window.
+        if args.get("document_id").and_then(Value::as_str).is_some_and(|id| !is_window_document_id(id) && self.service.documents.contains_key(id)) {
+            return self.service.call(name, args);
+        }
         let id = args
             .get("document_id")
             .and_then(Value::as_str)
@@ -204,6 +250,7 @@ impl LiveHost {
                 open.document = taken.document;
                 if external {
                     open.states = states_for(&id, &open.document);
+                    open.states_first = open.document.undo_len() - open.document.undo_steps();
                     open.redo_states.clear();
                 }
             }
@@ -214,6 +261,7 @@ impl LiveHost {
                     Err(_) => Fingerprint { size: 0, modified: None, sha256: [0; 32] },
                 };
                 let states = states_for(&id, &taken.document);
+                let taken_first = taken.document.undo_len() - taken.document.undo_steps();
                 let signed = taken.source.has_signature();
                 let has_macros = Kind::has_macros(path.extension().and_then(|e| e.to_str()).unwrap_or(""));
                 let open = Open {
@@ -227,6 +275,7 @@ impl LiveHost {
                     revision: RevisionInfo { kind: "window_document", commit: None, path: None },
                     states,
                     redo_states: Vec::new(),
+                    states_first: taken_first,
                     pinned: false,
                     live: true,
                     seen_serial: serial_in,

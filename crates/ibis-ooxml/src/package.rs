@@ -331,6 +331,8 @@ impl Package {
 
     fn write_parts(&self, options: SaveOptions, writer: &mut Writer) -> Result<(), Error> {
         writer.set_comment(self.archive.comment());
+        // A save's first half (K0200 R2): each part made is one of all (only while a window's save is reported).
+        crate::progress::parts_begin(self.parts.len() as u64);
         for part in &self.parts {
             match &part.content {
                 Content::Original(i) if options.regenerate_xml && is_xml_name(&part.name) => {
@@ -349,6 +351,7 @@ impl Package {
                     writer.add(&part.name, part.meta, &bytes)?;
                 }
             }
+            crate::progress::part_done();
         }
         Ok(())
     }

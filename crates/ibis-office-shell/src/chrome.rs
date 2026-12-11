@@ -37,22 +37,27 @@ use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenu, PopupMenuItem};
 use gpui_kit::component::popover::Popover;
 use gpui_kit::component::{ActiveTheme as _, Disableable as _, Icon, Selectable as _, Sizable as _, h_flex, v_flex};
+use gpui_kit::base::FocusTrapElement as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::palette::rgb;
 
 mod form;
-pub(crate) mod font_size;
+pub mod font_size;
 pub(crate) mod number_stepper;
 pub use number_stepper::{bound_number_stepper, number_stepper, StepperPopup};
+pub use font_size::{font_size_control, FontSizeControl, FontSizeEdit, FontSizeTarget};
+pub mod length_field;
+pub use length_field::{length_field, length_text};
 pub mod number_field;
-pub use number_field::{number_field, NumberField};
+pub use number_field::{half_width_number, number_field, same_numeric_text, sync_numeric_input, NumberField};
 pub(crate) const TOOLBAR_CARET_WIDTH:f32=16.;
 pub use form::FORM_PADDING;
 pub mod dropdown_list;
 pub mod dropdown;
 pub use dropdown::{Dropdown,DropdownItem,FontDropdown,ColorPaletteDropdown};
 mod scrollbar;
+pub mod scroll_reveal;
 pub mod action_bar;
 pub use action_bar::{ActionBar, ActionDefinition};
 pub mod preview_dropdown;
@@ -68,19 +73,24 @@ pub use slider::{slider, ValueSlider};
 pub mod collapsible_section;
 pub use collapsible_section::collapsible_section;
 pub mod control_row;
+pub mod live_update;
+pub use live_update::LiveUpdate;
 pub mod lead_marks;
-pub use control_row::{slider_row, SegmentControlRow, control_row, text_field_row, color_row, color_field_row, color_text_field_row, dropdown_row, dropdown_row_scaled, font_dropdown_row, document_font_dropdown_row, segment_control_row, radio_group_row, checkbox_row, toolbar_row, ToolbarItem, inline_row, control_action_row, cell_checkbox_row};
+pub use control_row::{slider_row, SegmentControlRow, control_row, text_field_row, color_row, color_field_row, color_text_field_row, dropdown_row, fit_dropdown_row, dropdown_row_scaled, font_dropdown_row, font_width_dropdown_row, font_size_row, document_font_dropdown_row, segment_control_row, radio_group_row, checkbox_row, toolbar_row, ToolbarItem, inline_row, control_action_row, cell_checkbox_row};
 pub mod label_form;
 pub use label_form::label_form;
 mod tab_control;
 mod button_group;
 pub use button_group::{ButtonGroupItem, button_group};
 pub mod segment_control;
+pub mod motion;
 pub(crate) use tab_control::{tab_control, tab_control_scrolling};
 // The other modes of the tab strip: the scenario tests and the document's navigation pane (K0105).
 #[allow(unused_imports)]
 pub use tab_control::{tab_control_with_mode, TabMode};
 pub(crate) mod panel;
+pub(crate) mod keyboard;
+pub use panel::{panel_close_button, PanelPlace, PANEL_CLOSE_ID};
 pub mod data_table;
 pub mod virtual_table;
 pub mod row_dnd;
@@ -251,6 +261,8 @@ pub const NOT_IN_THE_BROWSER: &[&str] = &[
     "xlsx.export-ods",
     "xlsx.export-xltx",
     "xlsx.export-without-macros",
+    // K0072: the verifiable credentials' keys in the browser are to be WebCrypto's (a later stage).
+    "xlsx.show-verifiable-credentials",
 ];
 
 /// Whether the item `id` is not usable in this build: in the browser build, one of [`NOT_IN_THE_BROWSER`].
@@ -781,8 +793,8 @@ pub enum ToolItem {
     Separator,
     /// A drop-down box with its value shown (フォント, スタイル).
     Select { id: &'static str, value: SharedString, width: f32, tooltip: SharedString, menu: Vec<MenuEntry>, disabled: bool },
-    /// − [size] + : the font size.
-    FontSize { value: Option<SharedString>, smaller: Option<Handler>, larger: Option<Handler> },
+    /// − [size] + : the font size (`disabled`: shown greyed with its value, as Word's in a 原稿用紙, #326).
+    FontSize { value: Option<SharedString>, smaller: Option<Handler>, larger: Option<Handler>, disabled: bool },
 }
 
 impl ToolItem {
@@ -845,7 +857,12 @@ thread_local! {
     static PANEL_HEADER: std::cell::RefCell<Option<AnyElement>> = const { std::cell::RefCell::new(None) };
     /// The pinned part (see `SidebarPanel::pinned`); taken once by the host that shows the panel.
     static PANEL_PINNED: std::cell::RefCell<Option<AnyElement>> = const { std::cell::RefCell::new(None) };
+    /// The title row's own buttons (see `SidebarPanel::title_actions`); taken once by the host that shows the panel.
+    static PANEL_TITLE_ACTIONS: std::cell::RefCell<Vec<AnyElement>> = const { std::cell::RefCell::new(Vec::new()) };
 }
+
+/// The title row buttons set by the panel being built (`SidebarPanel::title_actions`); reading them empties the slot.
+pub(crate) fn take_panel_title_actions() -> Vec<AnyElement> { PANEL_TITLE_ACTIONS.with(|h| std::mem::take(&mut *h.borrow_mut())) }
 
 /// The pinned part set by the panel being built (`SidebarPanel::pinned`), if any; reading it empties it.
 pub(crate) fn take_panel_pinned() -> Option<AnyElement> { PANEL_PINNED.with(|h| h.borrow_mut().take()) }
@@ -896,6 +913,11 @@ impl SidebarPanel {
     /// The panel header area: a fixed strip ([`panel::PANEL_HEADER_HEIGHT`] high) at the top of the panel, under the
     /// title and OUTSIDE the scrolling body, in a right pane and in a dialog alike. Its content is made by the common
     /// part ([`SidebarPanel::header_tabs`]); a panel does not draw its own header.
+    /// Buttons in the panel's title row (right end, left of the close button, in the given order), in a right pane and in a
+    /// dialog alike. A panel does not draw its own title row: it gives the parts here (K0207, the AI panel's new session).
+    pub fn title_actions(self, parts: Vec<AnyElement>) -> Self {
+        PANEL_TITLE_ACTIONS.with(|h| *h.borrow_mut() = parts); self
+    }
     pub(crate) fn header(self, header: AnyElement) -> Self {
         PANEL_HEADER.with(|h| *h.borrow_mut() = Some(header)); self
     }
@@ -1037,8 +1059,12 @@ pub fn listener(editor: &WeakEntity<BaseEditor>, handler: &Handler) -> impl Fn(&
     move |event, window, cx| {
         editor.update(cx, |this, cx| {
             // PopupMenu invokes commands with a default event, including keyboard confirmation.
-            // Only actual pointer positions can be checked against the title row.
-            if this.dialog_is_modal() && event.position() != point(px(0.), px(0.)) && event.position().y < px(36.) {
+            // Only actual pointer positions outside the modal dialog itself can be checked against the title row.
+            if this.dialog_is_modal()
+                && event.position() != point(px(0.), px(0.))
+                && event.position().y < px(36.)
+                && !this.dialog.lifted.or(this.dialog.bounds).is_some_and(|b| b.contains(&event.position()))
+            {
                 return;
             }
             this.ruler_settings_open = false;
@@ -1735,7 +1761,7 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
             // Use the same save guard as its native close button and Alt+F4.
             let _ = editor.update(cx, |editor, cx| {
                 if editor.window_should_close(window, cx) {
-                    window.remove_window();
+                    crate::app::close_editor_window(editor.has_document, window, cx);
                 }
             });
         })
@@ -1870,8 +1896,8 @@ impl BaseEditor {
                 .into_any_element();
         }
         let fill_icon = |name: &'static str, size: f32, color: Hsla| Icon::new(Material::fill(name)).size(px(size)).text_color(color);
-        let can_undo = self.document.can_undo() && !self.loading;
-        let can_redo = self.document.can_redo() && !self.loading;
+        let can_undo = self.can_undo_now() && !self.loading;
+        let can_redo = self.can_redo_now() && !self.loading;
         let name = if self.format_info().several_windows.as_ref().is_some_and(|w| w.number_in_title_bar) {
             self.display_title_formatted().into()
         } else {
@@ -1900,10 +1926,16 @@ impl BaseEditor {
                 }))
                 // The format's own buttons (`FormatEditor::title_buttons`: a document's navigation pane, a presentation's notes
                 // pane), left of the sidebar's.
-                .children(format_buttons.drain(..).skip(format_buttons_hidden).map(|b| {
-                    let button_icon = if b.on { fill_icon(b.icon, 20.0, rgb(ICON).into()) } else { icon(b.icon, 20.0, rgb(ICON).into()) };
-                    title_button_icon(b.id, button_icon, b.tooltip, Some(b.handler), &editor)
-                }))
+                // The ones left out in a narrow window are the last ones: a presentation's slide list's button stays the longest (it brings back a list the narrow
+                // window took, #356).
+                .children({
+                    let keep = format_buttons.len().saturating_sub(format_buttons_hidden);
+                    format_buttons.drain(..).take(keep).map(|b| {
+                        let color: Hsla = if b.enabled { rgb(ICON).into() } else { disabled_color() };
+                        let button_icon = if b.on { fill_icon(b.icon, 20.0, color) } else { icon(b.icon, 20.0, color) };
+                        title_button_icon(b.id, button_icon, b.tooltip, b.enabled.then_some(b.handler), &editor)
+                    }).collect::<Vec<_>>()
+                })
                 .child({
                     // On and enabled as the pane is (`right_pane`, from `render_sidebar` this frame).
                     let pane = self.right_pane;
@@ -2438,6 +2470,7 @@ impl BaseEditor {
         PANEL_ESC_CLOSES.with(|b| b.set(true));
         PANEL_FILL.with(|f| f.set(false));
         PANEL_HEADER.with(|h| *h.borrow_mut() = None);
+        PANEL_TITLE_ACTIONS.with(|h| h.borrow_mut().clear());
         super::dialog::form::OPTIONS.with(|o|o.set(Default::default()));
         PANEL_MODE.with(|mode| mode.set(super::dialog::DialogMode::Sidebar));
         let editor = cx.entity().downgrade();
@@ -2480,6 +2513,7 @@ impl BaseEditor {
         let mut footer = SIDEBAR_FOOTER.with(|cell| cell.borrow_mut().take());
         let mut header = take_panel_header();
         let pinned = take_panel_pinned();
+        let title_actions = take_panel_title_actions();
         let mode = PANEL_MODE.with(|mode| mode.get());
         self.dialog.key = PANEL_KEY.with(|key| key.get());
         // The chain gives the parent's own dialog again: the child is gone (its state ended: OK, Cancel, Escape), so the parent is the open dialog, as it was (K0134).
@@ -2647,11 +2681,15 @@ impl BaseEditor {
             }))
         });
         let close: Handler = Rc::new(|this: &mut BaseEditor, window, cx| {
-            this.sidebar_open = false;
-            cx.notify();
-            window.refresh();
+            if !this.dialog_is_modal() {
+                this.sidebar_open = false;
+                cx.notify();
+                window.refresh();
+            }
         });
         let sidebar_scroll = self.sidebar_scroll.clone();
+        // K0228: the pane is one place for the keyboard: Tab goes round its parts (`FocusTrapElement`), a press on its blank has the keys, Escape gives them back to the document (`pane_escape`).
+        let pane_focus = self.pane_focus.get_or_insert_with(|| cx.focus_handle()).clone();
         let sidebar_width = self.sidebar_width.max(SIDEBAR_WIDTH);
         let drag_editor = editor.clone();
         Some(
@@ -2672,7 +2710,7 @@ impl BaseEditor {
                         .items_center()
                         .justify_between()
                         .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(rgb(TEXT)).child(panel::panel_title(&panel.title)))
-                        .child(title_button("sidebar-close", "close", "_shell.close", Some(close), &editor)),
+                        .child(h_flex().items_center().gap(px(2.)).children(title_actions).child(panel_close_button(&editor, PanelPlace::RightPane, Some(close)))),
                 )
                 .children(tabs)
                 .children(header.map(panel::panel_header_host))
@@ -2683,6 +2721,7 @@ impl BaseEditor {
                     .on_mouse_down(MouseButton::Right, |_,_,cx| cx.stop_propagation())
                     .on_mouse_up(MouseButton::Left, |_,_,cx| cx.stop_propagation())
                     .on_scroll_wheel(|_,_,cx| cx.stop_propagation())))
+                .focus_trap("sidebar-pane", &pane_focus)
                 .into_any_element(),
         )
     }
@@ -2800,6 +2839,40 @@ pub(crate) fn styled_action_button(id: impl Into<ElementId>, style: ActionButton
 pub fn action_button(id: impl Into<ElementId>) -> Button { styled_action_button(id, ActionButtonStyle::default(),None) }
 pub fn primary_button(id: impl Into<ElementId>) -> Button { styled_action_button(id, ActionButtonStyle {kind:ActionButtonKind::Primary},None) }
 pub fn destructive_button(id: impl Into<ElementId>, cx: &App) -> Button { styled_action_button(id, ActionButtonStyle {kind:ActionButtonKind::Destructive},Some(cx)) }
+
+/// Transparent overlay laid over a disabled control (K0228 T28/T30): occludes the underlying widget so
+/// GPUI's `track_focus` never fires on it, and prevents default + stops propagation on Bubble mouse-down
+/// so the parent pane/dialog focus trap also leaves the prior focus intact.
+pub(crate) fn disabled_pointer_shield() -> Div {
+    div()
+        .absolute()
+        .inset_0()
+        .occlude()
+        .on_mouse_down(MouseButton::Left, |_, window, cx| {
+            window.prevent_default();
+            cx.stop_propagation();
+        })
+        .on_mouse_down(MouseButton::Right, |_, window, cx| {
+            window.prevent_default();
+            cx.stop_propagation();
+        })
+}
+
+/// For any button that may be disabled (K0228 T28/T30): excludes disabled buttons from Tab focus (`tab_stop(false)`)
+/// and lays a [`disabled_pointer_shield`] over it so clicking a disabled button neither focuses it nor drops the prior focus.
+pub fn guard_disabled_button(button: Button, disabled: bool) -> AnyElement {
+    let button = button.disabled(disabled).tab_stop(!disabled);
+    if disabled {
+        div()
+            .relative()
+            .flex_none()
+            .child(button)
+            .child(disabled_pointer_shield())
+            .into_any_element()
+    } else {
+        button.into_any_element()
+    }
+}
 
 
 pub fn dialog_cancel_definition(cx: &Context<BaseEditor>) -> ActionDefinition {
@@ -2965,16 +3038,7 @@ pub(crate) fn font_size_candidate_label(pt: f32) -> String {
 
 /// Return the font size candidates matching `query` when `filtering` is active, or all candidates otherwise (#127, #149).
 pub fn filtered_font_size_candidates(query: &str, filtering: bool) -> Vec<f32> {
-    let trimmed = query.trim();
-    if !filtering || trimmed.is_empty() {
-        return FONT_SIZE_CANDIDATES.to_vec();
-    }
-    let q = trimmed.to_lowercase();
-    FONT_SIZE_CANDIDATES
-        .iter()
-        .copied()
-        .filter(|&pt| font_size_candidate_label(pt).to_lowercase().contains(&q))
-        .collect()
+    font_size::font_size_candidates_matching(FONT_SIZE_CANDIDATES, query, filtering)
 }
 
 /// Step to the next/previous enabled `MenuItem` index by `delta` (skipping section headers and disabled items) (#127).
@@ -3028,7 +3092,7 @@ pub fn always_visible_scrollbar_overlay(
 }
 
 /// Persistent horizontal thumb, painted only when content exceeds its viewport width.
-pub(crate) fn horizontal_scrollbar_overlay(id: impl Into<ElementId>, handle: ScrollHandle) -> scrollbar::ScrollbarOverlay {
+pub fn horizontal_scrollbar_overlay(id: impl Into<ElementId>, handle: ScrollHandle) -> scrollbar::ScrollbarOverlay {
     scrollbar::ScrollbarOverlay { id:id.into(), handle, known_heights:None, horizontal:true }
 }
 
@@ -3050,7 +3114,7 @@ pub(crate) fn tool_item(item: &ToolItem, index: usize, editor: &WeakEntity<BaseE
                 button.into_any_element()
             }
         }
-        ToolItem::FontSize { value, smaller, larger } => font_size::FontSizeControl {search:false,value:value.clone(),smaller:smaller.clone(),larger:larger.clone(),index,editor:editor.clone()}.into_any_element(),
+        ToolItem::FontSize { value, smaller, larger, disabled } => font_size::FontSizeControl {search:false,value:value.clone(),smaller:smaller.clone(),larger:larger.clone(),index,editor:editor.clone(),target:font_size::TOOLBAR_FONT_SIZE,disabled:*disabled}.into_any_element(),
     }
 }
 
@@ -3325,7 +3389,7 @@ pub fn text_field(input: &Entity<gpui_kit::component::input::InputState>) -> Tex
 pub(crate) fn transient_text_field(input: &Entity<gpui_kit::component::input::InputState>) -> TextField {
     #[cfg(all(feature="scenarios",any(target_os="macos",target_os="linux",windows)))]
     super::scenario::button_probe::record_input(input);
-    TextField { input: input.clone(), clear: true, width: Some(FIELD_WIDTH), disabled: false, spinner: None, compact_spinner: false, width_like: None, unit: None, picker: None, trailing: None, select_on_focus: false }
+    TextField { input: input.clone(), clear: true, width: Some(FIELD_WIDTH), disabled: false, spinner: None, compact_spinner: false, width_like: None, unit: None, picker: None, trailing: None, select_on_focus: false, probe: None }
 }
 
 type StepHandler = Rc<dyn Fn(&mut BaseEditor, f32, &mut Window, &mut Context<BaseEditor>)>;
@@ -3353,6 +3417,9 @@ pub struct TextField {
     picker: Option<FieldPathPicker>,
     trailing: Option<FieldTrailingIcon>,
     select_on_focus: bool,
+    /// The name the scenarios read the field's box under (`button_probe::bounds`), for a field pressed or dragged by the mouse in a test.
+    #[cfg_attr(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))), allow(dead_code))]
+    probe: Option<&'static str>,
 }
 
 struct FieldTrailingIcon {
@@ -3387,6 +3454,8 @@ impl TextField {
     /// All the text is selected when the field gets the focus by the keyboard or by `focus()` (the find panels' fields). A click that
     /// gives the focus puts the caret where it was pressed. A number field (with `.spinner`) does this without the attribute.
     pub fn select_on_focus(mut self) -> Self { self.select_on_focus = true; self }
+    /// The scenarios read this field's box as `id` (`button_probe::bounds`); nothing in the application.
+    pub fn probe(mut self, id: &'static str) -> Self { self.probe = Some(id); self }
     /// [`Self::unit`] when `on`.
     pub fn when_unit(self, on: bool, label: impl Into<SharedString>, width: Pixels) -> Self { if on { self.unit(label, width) } else { self } }
     pub fn unit(mut self, label: impl Into<SharedString>, width: Pixels) -> Self { self.unit=Some((label.into(),width)); self }
@@ -3487,6 +3556,75 @@ pub fn spinner_field_width(window: &Window, spec: &SpinnerSpec, unit_room: f32, 
     base.max(px((SPINNER_BOX_PADDING + text + gap + unit_room + SPINNER_STEP_COLUMN).ceil()))
 }
 
+/// Non-focusable visual counterpart of a disabled `gpui_kit` `Input`: keeps the same box geometry,
+/// border, dim background, value text and optional unit, while registering NO `track_focus`
+/// and NO `tab_stop`, and swallowing left clicks so clicking it does not drop or move focus (K0228 T28).
+pub(crate) fn disabled_input_box(
+    input: &Entity<gpui_kit::component::input::InputState>,
+    unit: Option<(SharedString, Pixels)>,
+    bordered: bool,
+    height: Pixels,
+    cx: &App,
+) -> Stateful<Div> {
+    let value = input.read(cx).value().to_string();
+    let id = ElementId::from(SharedString::from(format!("disabled-input-{}", input.entity_id().as_u64())));
+    gpui_kit::component::form_controls::record(gpui_kit::component::form_controls::FormControl {
+        kind: gpui_kit::component::form_controls::ControlKind::Text,
+        focus: None,
+        disabled: true,
+        open: false,
+        composing: None,
+    });
+    let mut box_el = h_flex()
+        .id(id.clone())
+        .w_full()
+        .h(height)
+        .items_center()
+        .justify_between()
+        .gap_1()
+        .px(px(6.))
+        .rounded(cx.theme().radius)
+        .when(bordered, |d| d.bg(crate::palette::shade(0.0, 0.04)).border_1().border_color(cx.theme().input))
+        .opacity(0.5)
+        .on_mouse_down(MouseButton::Left, |_, window, cx| {
+            window.prevent_default();
+            cx.stop_propagation();
+        })
+        .on_mouse_down(MouseButton::Right, |_, window, cx| {
+            window.prevent_default();
+            cx.stop_propagation();
+        })
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .overflow_hidden()
+                .whitespace_nowrap()
+                .text_sm()
+                .text_color(rgb(TEXT))
+                .child(value),
+        );
+    if let Some((label, width)) = unit {
+        box_el = box_el.child(
+            div()
+                .flex_none()
+                .min_w(width)
+                .overflow_hidden()
+                .whitespace_nowrap()
+                .text_sm()
+                .text_color(rgb(TEXT_SECONDARY))
+                .child(label),
+        );
+    }
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    {
+        super::scenario::button_probe::record_disabled(&id);
+        super::scenario::button_probe::record_disabled_input(input);
+        box_el = super::scenario::button_probe::observe_control(box_el, id);
+    }
+    box_el
+}
+
 impl RenderOnce for TextField {
     fn render(mut self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let spinner_width = match (&self.spinner, &*_window) {
@@ -3499,64 +3637,98 @@ impl RenderOnce for TextField {
         };
         // A field with ▲▼ (a number) has no ✕, and takes all its text when it gets the focus: the number is typed over or stepped.
         let numeric = self.spinner.is_some();
+        let field_height = if ibis_office_base::touch_mode::now() { px(ibis_office_base::touch_mode::TOUCH_CONTROL_HEIGHT) } else { px(24.) };
         // (K0148 item 13: a tap outside the field that has the focus takes the focus off it and the soft keyboard goes.)
-        crate::text_field_registry::note(&self.input, self.spinner.as_ref().map_or(crate::keyboard_kind::InputKind::Text, |sp| crate::keyboard_kind::for_spec(&sp.spec)), _cx);
-        let mut field = gpui_kit::component::input::Input::new(&self.input).small().cleanable(clear_button_shown(self.clear, numeric)).disabled(self.disabled);
-        // (K0148 item 1: with fingers a single-line field is `TOUCH_CONTROL_HEIGHT` high; the size's own is 24.)
-        if ibis_office_base::touch_mode::now() { field = field.single_line_height(px(ibis_office_base::touch_mode::TOUCH_CONTROL_HEIGHT)); }
-        let press_state = (numeric || self.select_on_focus).then(|| select_all_on_focus(&self.input, _window, _cx));
-        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-        let probe_id = self.trailing.as_ref().map(|t| format!("{}-field", t.id));
-        // The unit ("pt", "%", "°") is drawn inside the field's box, after the text, so the field keeps its width
-        // and the unit never wraps away from it. Its width is the room reserved for it (the same across a screen).
-        let unit = self.unit.take().map(|(label, width)| {
-            div().flex_none().min_w(width).overflow_hidden().whitespace_nowrap().text_sm().text_color(rgb(TEXT_SECONDARY)).child(label)
-        });
-        let trailing_button = self.trailing.take().map(|trailing| {
-            action_button(trailing.id).ghost().xsmall().w(px(24.)).h(px(24.)).px(px(0.))
-                .disabled(self.disabled).tooltip(trailing.tooltip)
-                .child(icon(trailing.icon, 18., rgb(ICON).into()))
-                .on_click(move |_, window, cx| {
-                    let clicked = trailing.clicked.clone();
-                    let _ = trailing.editor.update(cx, |this, cx| clicked(this, window, cx));
-                })
-        });
-        match (unit, trailing_button) {
-            (Some(unit), Some(button)) => field = field.suffix(h_flex().items_center().gap_1().child(unit).child(button)),
-            (Some(unit), None) => field = field.suffix(unit),
-            (None, Some(button)) => field = field.suffix(button),
-            (None, None) => {}
+        if !self.disabled {
+            crate::text_field_registry::note(&self.input, self.spinner.as_ref().map_or(crate::keyboard_kind::InputKind::Text, |sp| crate::keyboard_kind::for_spec(&sp.spec)), _cx);
         }
+        let press_state = (!self.disabled && (numeric || self.select_on_focus)).then(|| select_all_on_focus(&self.input, _window, _cx));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let probe_id = self.probe.map(str::to_string).or_else(|| self.trailing.as_ref().map(|t| format!("{}-field", t.id)));
+        let trailing_button = self.trailing.take().map(|trailing| {
+            guard_disabled_button(
+                action_button(trailing.id).ghost().xsmall().w(px(24.)).h(px(24.)).px(px(0.))
+                    .tooltip(trailing.tooltip)
+                    .child(icon(trailing.icon, 18., if self.disabled { disabled_color() } else { rgb(ICON).into() }))
+                    .on_click(move |_, window, cx| {
+                        let clicked = trailing.clicked.clone();
+                        let _ = trailing.editor.update(cx, |this, cx| clicked(this, window, cx));
+                    }),
+                self.disabled,
+            )
+        });
+        let field: AnyElement = if self.disabled {
+            let mut box_el = disabled_input_box(&self.input, self.unit.take(), true, field_height, _cx);
+            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+            if let Some(sp) = self.spinner.as_ref() {
+                let sp_id = ElementId::from(SharedString::from(format!("{}-box", sp.id)));
+                super::scenario::button_probe::record_disabled(&sp_id);
+                box_el = super::scenario::button_probe::observe_control(box_el, sp_id);
+            }
+            if let Some(button) = trailing_button {
+                box_el = box_el.child(button);
+            }
+            box_el.into_any_element()
+        } else {
+            let mut input_el = gpui_kit::component::input::Input::new(&self.input).small().cleanable(clear_button_shown(self.clear, numeric)).disabled(false);
+            // (K0148 item 1: with fingers a single-line field is `TOUCH_CONTROL_HEIGHT` high; the size's own is 24.)
+            if ibis_office_base::touch_mode::now() { input_el = input_el.single_line_height(field_height); }
+            // The unit ("pt", "%", "°") is drawn inside the field's box, after the text, so the field keeps its width
+            // and the unit never wraps away from it. Its width is the room reserved for it (the same across a screen).
+            let unit = self.unit.take().map(|(label, width)| {
+                div().flex_none().min_w(width).overflow_hidden().whitespace_nowrap().text_sm().text_color(rgb(TEXT_SECONDARY)).child(label)
+            });
+            match (unit, trailing_button) {
+                (Some(unit), Some(button)) => input_el = input_el.suffix(h_flex().items_center().gap_1().child(unit).child(button)),
+                (Some(unit), None) => input_el = input_el.suffix(unit),
+                (None, Some(button)) => input_el = input_el.suffix(button),
+                (None, None) => {}
+            }
+            input_el.into_any_element()
+        };
         if let Some(picker) = self.picker {
             let input = self.input.clone();
-            let browse = action_button(picker.id).label(crate::i18n::text("field.browse"))
-                .disabled(self.disabled || cfg!(target_family = "wasm"))
-                .on_click(move |_, window, cx| {
-                    let input = input.clone(); let extensions = picker.extensions.clone(); let selected = picker.selected.clone();
-                    let _ = picker.editor.update(cx, |_, cx| {
-                        let picked = cx.prompt_for_paths(PathPromptOptions { files: matches!(picker.mode, PathMode::File), directories: matches!(picker.mode, PathMode::Folder), extensions, multiple: false, prompt: None });
-                        cx.spawn_in(window, async move |this, cx| {
-                            let Ok(Ok(Some(paths))) = picked.await else { return };
-                            let Some(path) = paths.into_iter().next() else { return };
-                            let _ = this.update_in(cx, |this, window, cx| {
-                                input.update(cx, |i, cx| i.set_value(path.to_string_lossy().into_owned(), window, cx));
-                                selected(this, path, window, cx); cx.notify();
-                            });
-                        }).detach();
-                    });
-                });
+            let browse_disabled = self.disabled || cfg!(target_family = "wasm");
+            let browse = guard_disabled_button(
+                action_button(picker.id).label(crate::i18n::text("field.browse"))
+                    .on_click(move |_, window, cx| {
+                        let input = input.clone(); let extensions = picker.extensions.clone(); let selected = picker.selected.clone();
+                        let _ = picker.editor.update(cx, |_, cx| {
+                            let picked = cx.prompt_for_paths(PathPromptOptions { files: matches!(picker.mode, PathMode::File), directories: matches!(picker.mode, PathMode::Folder), extensions, multiple: false, prompt: None });
+                            cx.spawn_in(window, async move |this, cx| {
+                                let Ok(Ok(Some(paths))) = picked.await else { return };
+                                let Some(path) = paths.into_iter().next() else { return };
+                                let _ = this.update_in(cx, |this, window, cx| {
+                                    input.update(cx, |i, cx| i.set_value(path.to_string_lossy().into_owned(), window, cx));
+                                    selected(this, path, window, cx); cx.notify();
+                                });
+                            }).detach();
+                        });
+                    }),
+                browse_disabled,
+            );
             return h_flex().gap_2().items_center().w_full().child(div().flex_1().min_w_0().child(field)).child(browse).into_any_element();
         }
         let Some(spinner) = self.spinner else {
             let element = match self.width {
-                Some(w) => field.w(w).into_any_element(),
-                None => field.into_any_element(),
+                Some(w) => div().w(w).child(field).into_any_element(),
+                None => field,
             };
-            let element = match press_state.as_ref() {
-                Some(st) => div().when(self.width.is_none(), |d| d.w_full()).when_some(self.width, |d, w| d.w(w))
-                    .on_mouse_down(MouseButton::Left, note_press(st)).child(element).into_any_element(),
-                None => element,
-            };
+            // Enter (or Shift+Enter) while the input method composes only settles what it composes: the dialog is not submitted and the format's own
+            // use of the key (a split in the ruby dialog, GitHub issue #380 T42) does not come. Windows' and macOS' input methods take the key themselves;
+            // Android's and the browser's send it on, so it is taken here, before the field's own Enter (as the AI panel's field does).
+            let composing_input = self.input.clone();
+            let element = div().when(self.width.is_none(), |d| d.w_full()).when_some(self.width, |d, w| d.w(w))
+                .capture_action(move |_: &gpui_kit::component::input::Enter, window, cx| {
+                    let composing = composing_input.update(cx, |state, cx| gpui_kit::EntityInputHandler::marked_text_range(state, window, cx).is_some_and(|r| !r.is_empty()));
+                    if composing {
+                        composing_input.update(cx, |state, cx| state.enter_composition(window, cx));
+                        cx.stop_propagation();
+                    }
+                })
+                .when_some(press_state.as_ref(), |d, st| d.on_mouse_down(MouseButton::Left, note_press(st)))
+                .child(element)
+                .into_any_element();
             // Scenario measurement of the box's outer edge (compare with a dropdown's right edge).
             #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
             if let Some(key) = probe_id {
@@ -3572,26 +3744,91 @@ impl RenderOnce for TextField {
             let editor = editor.clone();
             let on_step = on_step.clone();
             let (suffix, icon_name) = if up { ("up", "keyboard_arrow_up") } else { ("down", "keyboard_arrow_down") };
-            Button::new(SharedString::from(format!("{id}-{suffix}")))
-                .ghost()
-                .xsmall()
-                .w(px(18.))
-                .h(px(12.))
-                .px(px(0.))
-                .disabled(disabled)
-                .child(icon(icon_name, 12.0, if disabled { disabled_color() } else { rgb(ICON).into() }))
-                .on_click(move |_, window, cx| {
-                    let raw = input.read(cx).value().to_string();
-                    let (current, unit) = split_number(&raw).unwrap_or((spec.empty_value(), ""));
-                    let next = spec.step_value(current, up);
-                    let formatted = format!("{}{unit}", spec.format_value(next));
-                    input.update(cx, |s, cx| s.set_value(formatted, window, cx));
-                    let on_step = on_step.clone();
-                    editor.update(cx, |this, cx| on_step(this, next, window, cx)).ok();
-                })
+            let btn_id = format!("{id}-{suffix}");
+            let btn = guard_disabled_button(
+                Button::new(SharedString::from(btn_id.clone()))
+                    .ghost()
+                    .xsmall()
+                    .w(px(18.))
+                    .h(px(12.))
+                    .px(px(0.))
+                    .child(icon(icon_name, 12.0, if disabled { disabled_color() } else { rgb(ICON).into() }))
+                    .on_click(move |_, window, cx| {
+                        let raw = input.read(cx).value().to_string();
+                        let (current, unit) = split_number(&raw).unwrap_or((spec.empty_value(), ""));
+                        let next = spec.step_value(current, up);
+                        let formatted = format!("{}{unit}", spec.format_value(next));
+                        // Each spinner click is an independent undo step, never merged with prior typing or adjacent clicks (K0180 U3, #365 T12).
+                        editor.update(cx, |this, _| this.end_typed()).ok();
+                        input.update(cx, |s, cx| s.set_value(formatted, window, cx));
+                        let on_step = on_step.clone();
+                        editor.update(cx, |this, cx| {
+                            on_step(this, next, window, cx);
+                            this.end_typed();
+                        }).ok();
+                        let ed = editor.clone();
+                        cx.defer(move |cx| {
+                            ed.update(cx, |this, _| this.end_typed()).ok();
+                        });
+                    }),
+                disabled,
+            );
+            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+            {
+                return div()
+                    .relative()
+                    .child(btn)
+                    .child(canvas(|_, _, _| (), move |b, _, _, _| super::scenario::button_probe::record_bounds(&btn_id, b)).absolute().inset_0())
+                    .into_any_element();
+            }
+            #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
+            btn
         };
         let (up_btn, down_btn) = (step_btn(true), step_btn(false));
+        // ↑ and ↓ in the field are ▲ and ▼ (as the spin boxes of Office's dialogs: K0171 T16), within the range.
+        let step_key = {
+            let input = self.input.clone();
+            let editor = editor.clone();
+            let on_step = on_step.clone();
+            move |event: &KeyDownEvent, window: &mut Window, cx: &mut App| {
+                let up = match event.keystroke.key.as_str() {
+                    "up" => true,
+                    "down" => false,
+                    _ => return,
+                };
+                let m = &event.keystroke.modifiers;
+                if disabled || m.shift || m.control || m.alt || m.platform {
+                    return;
+                }
+                let raw = input.read(cx).value().to_string();
+                let (current, unit) = split_number(&raw).unwrap_or((spec.empty_value(), ""));
+                let next = spec.step_value(current, up);
+                let formatted = format!("{}{unit}", spec.format_value(next));
+                // Each ↑/↓ step is an independent undo step, never merged with prior typing or adjacent steps (K0180 U3, #365 T12).
+                editor.update(cx, |this, _| this.end_typed()).ok();
+                input.update(cx, |s, cx| s.set_value(formatted, window, cx));
+                let on_step = on_step.clone();
+                editor.update(cx, |this, cx| {
+                    on_step(this, next, window, cx);
+                    this.end_typed();
+                }).ok();
+                let ed = editor.clone();
+                cx.defer(move |cx| {
+                    ed.update(cx, |this, _| this.end_typed()).ok();
+                });
+                cx.stop_propagation();
+            }
+        };
+        let composing_input = self.input.clone();
         let numeric = h_flex()
+            .capture_action(move |_: &gpui_kit::component::input::Enter, window, cx| {
+                let composing = composing_input.update(cx, |state, cx| gpui_kit::EntityInputHandler::marked_text_range(state, window, cx).is_some_and(|r| !r.is_empty()));
+                if composing {
+                    composing_input.update(cx, |state, cx| state.enter_composition(window, cx));
+                    cx.stop_propagation();
+                }
+            })
+            .on_key_down(step_key)
             .gap_1()
             .items_center()
             .w(spinner_width).min_w(spinner_width).max_w(spinner_width).flex_none()
@@ -4038,7 +4275,7 @@ pub fn radio_button(
     disabled: bool,
     label: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> Stateful<Div> {
+) -> keyboard::KeyboardPart {
     radio_button_state(id, if selected { RadioState::On } else { RadioState::Off }, disabled, label, on_click)
 }
 
@@ -4051,7 +4288,7 @@ pub fn radio_button_shown<V: PartialEq>(
     disabled: bool,
     label: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> Stateful<Div> {
+) -> keyboard::KeyboardPart {
     radio_button_state(id, RadioState::of(shown, value), disabled, label, on_click)
 }
 
@@ -4061,15 +4298,16 @@ fn radio_button_state(
     disabled: bool,
     label: impl Into<SharedString>,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> Stateful<Div> {
+) -> keyboard::KeyboardPart {
     let selected = state == RadioState::On;
     let label = label.into();
     let id: ElementId = id.into();
+    let part_id = id.clone();
     let control = h_flex().id(id.clone()).role(gpui_kit::Role::RadioButton).aria_label(label.clone())
         .aria_toggled(if selected { gpui_kit::Toggled::True } else { gpui_kit::Toggled::False }).flex_none().items_center().gap_2()
         .py(px(3.)).px_1().min_h(hit_height()).rounded(px(3.)).whitespace_nowrap()
         .when(disabled, |d| d.opacity(0.45))
-        .when(!disabled, |d| d.cursor_pointer().hover(|s| s.bg(rgb(0xedf2f7))).on_click(on_click))
+        .when(!disabled, |d| d.cursor_pointer().hover(|s| s.bg(rgb(0xedf2f7))).on_click(keyboard::pressed_by_space(on_click)))
         .child(FormControlMarker(disabled))
         .child(radio_dot_state(state))
         .child(div().text_sm().child(label));
@@ -4079,7 +4317,7 @@ fn radio_button_state(
         super::scenario::button_probe::record_toggle(&id, selected, disabled, true);
         super::scenario::button_probe::observe_control(control, id)
     };
-    control
+    keyboard::keyboard_part(control, part_id, disabled)
 }
 
 /// Layout of a shared radio group. Flow wraps between buttons, never inside a label.
@@ -4090,21 +4328,51 @@ pub enum RadioGroupLayout {
     Column,
 }
 
+/// One choice inside a roving [`RadioGroup`] (K0228 T04/T26: arrow keys move selection and focus; only one item is a Tab stop).
+struct RadioChoice {
+    id: ElementId,
+    selected: bool,
+    disabled: bool,
+    label: SharedString,
+    on_click: Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>,
+}
+
 /// Radio group container. Use `.layout(RadioGroupLayout::Flow)` for wrapping rows;
 /// the default is one button per row. Children may include panel bounds markers.
+/// Adding items via `.choice(...)` enables WAI-ARIA roving tabindex and arrow-key navigation.
 #[derive(IntoElement)]
 pub struct RadioGroup {
     base: Div,
     layout: RadioGroupLayout,
+    choices: Vec<RadioChoice>,
 }
 
 pub fn radio_group() -> RadioGroup {
-    RadioGroup { base: div(), layout: RadioGroupLayout::Column }
+    RadioGroup { base: div(), layout: RadioGroupLayout::Column, choices: Vec::new() }
 }
 
 impl RadioGroup {
     pub fn layout(mut self, layout: RadioGroupLayout) -> Self {
         self.layout = layout;
+        self
+    }
+
+    /// Add a radio choice participating in roving tabindex and arrow-key navigation (Up/Down/Left/Right/Home/End).
+    pub fn choice(
+        mut self,
+        id: impl Into<ElementId>,
+        selected: bool,
+        disabled: bool,
+        label: impl Into<SharedString>,
+        on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.choices.push(RadioChoice {
+            id: id.into(),
+            selected,
+            disabled,
+            label: label.into(),
+            on_click: Rc::new(on_click),
+        });
         self
     }
 }
@@ -4116,11 +4384,51 @@ impl ParentElement for RadioGroup {
 }
 
 impl RenderOnce for RadioGroup {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        self.base.flex().gap_0p5().map(|d| match self.layout {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let mut container = self.base.flex().gap_0p5().map(|d| match self.layout {
             RadioGroupLayout::Flow => d.flex_row().flex_wrap().items_center(),
             RadioGroupLayout::Column => d.flex_col().items_stretch(),
-        })
+        });
+        if !self.choices.is_empty() {
+            let roving = self.choices.iter().position(|c| c.selected && !c.disabled)
+                .or_else(|| self.choices.iter().position(|c| !c.disabled));
+            let handles: Vec<FocusHandle> = self.choices.iter().map(|c| keyboard::handle_of(&c.id, window, cx)).collect();
+            let enabled: Vec<bool> = self.choices.iter().map(|c| !c.disabled).collect();
+            let clicks: Vec<Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>> = self.choices.iter().map(|c| c.on_click.clone()).collect();
+            for (i, c) in self.choices.drain(..).enumerate() {
+                let click = c.on_click.clone();
+                let btn = radio_button(c.id, c.selected, c.disabled, c.label, move |e, w, cx| click(e, w, cx))
+                    .tab_stop(Some(i) == roving);
+                container = container.child(btn);
+            }
+            container = container.on_key_down(move |e: &KeyDownEvent, window, cx| {
+                let m = &e.keystroke.modifiers;
+                if m.control || m.alt || m.platform {
+                    return;
+                }
+                let Some(current) = handles.iter().position(|h| h.is_focused(window)) else {
+                    return;
+                };
+                let target = match e.keystroke.key.as_str() {
+                    "left" | "up" => (0..current).rev().find(|&i| enabled[i])
+                        .or_else(|| (current + 1..enabled.len()).rev().find(|&i| enabled[i])),
+                    "right" | "down" => (current + 1..enabled.len()).find(|&i| enabled[i])
+                        .or_else(|| (0..current).find(|&i| enabled[i])),
+                    "home" => enabled.iter().position(|&on| on),
+                    "end" => enabled.iter().rposition(|&on| on),
+                    _ => return,
+                };
+                cx.stop_propagation();
+                let Some(target) = target else { return };
+                if target == current {
+                    return;
+                }
+                handles[target].focus(window, cx);
+                let synthetic = ClickEvent::Keyboard(gpui_kit::KeyboardClickEvent { button: KeyboardButton::Space, bounds: Bounds::default() });
+                (clicks[target])(&synthetic, window, cx);
+            });
+        }
+        container
     }
 }
 
@@ -4128,85 +4436,6 @@ impl RenderOnce for RadioGroup {
 /// the place that takes the press and does not overlap its neighbours), with a mouse none.
 pub fn hit_height() -> Pixels {
     px(ibis_office_base::touch_mode::control_size(0.))
-}
-
-/// App-wide checkbox: the primary-blue graphical indicator and a left-aligned label.
-/// Keeps the familiar builder used by the panels; the change callback receives the next value.
-#[derive(IntoElement)]
-pub struct Checkbox {
-    base: Stateful<Div>,
-    id: ElementId,
-    indeterminate: bool,
-    label: SharedString,
-    accessibility_label: Option<SharedString>,
-    checked: bool,
-    disabled: bool,
-    on_change: Option<Rc<dyn Fn(&bool, &mut Window, &mut App)>>,
-}
-
-impl Checkbox {
-    pub fn new(id: impl Into<ElementId>) -> Self {
-        let id = id.into();
-        Self { base: div().id(id.clone()), id, indeterminate: false, label: "".into(), accessibility_label:None, checked: false, disabled: false, on_change: None }
-    }
-    pub fn label(mut self, label: impl Into<SharedString>) -> Self { self.label = label.into(); self }
-    pub fn accessibility_label(mut self,label:impl Into<SharedString>)->Self {self.accessibility_label=Some(label.into());self}
-    pub fn checked(mut self, checked: bool) -> Self { self.checked = checked; self }
-    /// The state of several objects: all on or all off is a tick or an empty box, differing objects the "mixed" dash
-    /// (third state). A click on the dash turns the box on (the next value is `true`).
-    pub fn shown(mut self, shown: &Shown<bool>) -> Self {
-        match shown {
-            Shown::One(on) => { self.checked = *on; self.indeterminate = false; }
-            Shown::Mixed => { self.checked = false; self.indeterminate = true; }
-            Shown::None => { self.checked = false; self.indeterminate = false; }
-        }
-        self
-    }
-    pub fn disabled(mut self, disabled: bool) -> Self { self.disabled = disabled; self }
-    pub fn on_click(mut self, handler: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
-        self.on_change = Some(Rc::new(handler)); self
-    }
-}
-
-impl Styled for Checkbox {
-    fn style(&mut self) -> &mut StyleRefinement { self.base.style() }
-}
-
-impl RenderOnce for Checkbox {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let checked = self.checked;
-        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-        let probe_id = self.id.clone();
-        #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-        super::scenario::button_probe::record_toggle(&probe_id, checked, self.disabled, false);
-        let focus = window.use_keyed_state(self.id, cx, |_, cx| cx.focus_handle().tab_stop(true)).read(cx).clone().tab_stop(!self.disabled);
-        let focus_click = focus.clone();
-        let keyboard_handler = self.on_change.clone();
-        let disabled = self.disabled;
-        let indicator = if self.indeterminate {
-            checkbox_box(false).child(div().w(px(8.)).h(px(2.)).bg(rgb(PRIMARY_BUTTON_BG)))
-        } else { checkbox_box(checked) };
-        let control = self.base.role(gpui_kit::Role::CheckBox).aria_label(self.accessibility_label.unwrap_or_else(||self.label.clone()))
-            .aria_toggled(if self.indeterminate { gpui_kit::Toggled::Mixed } else if checked { gpui_kit::Toggled::True } else { gpui_kit::Toggled::False })
-            .track_focus(&focus).flex().items_center().justify_start().gap_2().py(px(3.)).px_1().min_h(hit_height())
-            .when(self.disabled, |d| d.opacity(0.45))
-            .when(!self.disabled, |d| d.on_mouse_down(MouseButton::Left, move |_, window, cx| focus_click.focus(window, cx))
-                .on_key_down(move |e: &KeyDownEvent, window, cx| {
-                    if !disabled && matches!(e.keystroke.key.as_str(), "space" | "enter") {
-                        if let Some(handler) = &keyboard_handler { handler(&!checked, window, cx); }
-                        cx.stop_propagation();
-                    }
-                }).cursor_pointer().hover(|s| s.bg(rgb(0xedf2f7))))
-            .when_some(self.on_change.filter(|_| !self.disabled), |d, handler| {
-                d.on_click(move |_, window, cx| handler(&!checked, window, cx))
-            })
-            .child(indicator)
-            .child(div().min_w_0().text_sm().child(self.label));
-        // The scenario tests press it by its rendered bounds.
-        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-        let control = super::scenario::button_probe::observe_control(control, probe_id);
-        control
-    }
 }
 
 /// Shared checkbox indicator square with primary button blue (`PRIMARY_BUTTON_BG`) border and fill when checked (#106, #150).
@@ -4226,7 +4455,9 @@ pub fn checkbox_box(checked: bool) -> Div {
         .when(checked, |d| d.child(icon("check", 12.0, rgb(0xffffff).into())))
 }
 
-/// Shared left-aligned borderless checkbox row (#106).
+/// Shared left-aligned borderless checkbox row (#106, K0228).
+/// All checkboxes across the app go through `checkbox_button_state` so keyboard focus, Space-only toggle (Enter ignored),
+/// disabled focus/tab-stop exclusion, and scenario probes stay unified in ONE place.
 #[allow(dead_code)]
 pub fn checkbox_button(
     id: impl Into<ElementId>,
@@ -4234,15 +4465,66 @@ pub fn checkbox_button(
     checked: bool,
     disabled: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
-) -> Stateful<Div> {
-    let label = label.into();
-    let id=id.into();
+) -> keyboard::KeyboardPart {
+    checkbox_button_state(id, label.into(), None, checked, false, disabled, on_click)
+}
+
+/// Shared checkbox bound to [`Shown<bool>`] (supports `Shown::Mixed` indeterminate dash, K0228).
+pub fn checkbox_button_shown(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    shown: &Shown<bool>,
+    disabled: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> keyboard::KeyboardPart {
+    let (checked, indeterminate) = match shown {
+        Shown::One(on) => (*on, false),
+        Shown::Mixed => (false, true),
+        Shown::None => (false, false),
+    };
+    checkbox_button_state(id, label.into(), None, checked, indeterminate, disabled, on_click)
+}
+
+/// Shared compact checkbox with an accessibility label and no visible text (for table cells / select-all headers, K0228).
+pub fn checkbox_button_a11y(
+    id: impl Into<ElementId>,
+    accessibility_label: impl Into<SharedString>,
+    shown: &Shown<bool>,
+    disabled: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> keyboard::KeyboardPart {
+    let (checked, indeterminate) = match shown {
+        Shown::One(on) => (*on, false),
+        Shown::Mixed => (false, true),
+        Shown::None => (false, false),
+    };
+    checkbox_button_state(id, SharedString::default(), Some(accessibility_label.into()), checked, indeterminate, disabled, on_click)
+}
+
+fn checkbox_button_state(
+    id: impl Into<ElementId>,
+    label: SharedString,
+    accessibility_label: Option<SharedString>,
+    checked: bool,
+    indeterminate: bool,
+    disabled: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+) -> keyboard::KeyboardPart {
+    let id: ElementId = id.into();
+    let part_id = id.clone();
     #[cfg_attr(not(all(feature="scenarios",any(target_os="macos",target_os="linux",windows))),allow(unused_variables))]
-    let probe_id=id.clone();
-    let control=h_flex()
-        .id(id).role(gpui_kit::Role::CheckBox).aria_label(label.clone())
-        .aria_toggled(if checked { gpui_kit::Toggled::True } else { gpui_kit::Toggled::False })
-        .gap(px(8.))
+    let probe_id = id.clone();
+    let aria = accessibility_label.unwrap_or_else(|| label.clone());
+    let has_label = !label.is_empty();
+    let indicator = if indeterminate {
+        checkbox_box(false).child(div().w(px(8.)).h(px(2.)).bg(rgb(PRIMARY_BUTTON_BG)))
+    } else {
+        checkbox_box(checked)
+    };
+    let control = h_flex()
+        .id(id).role(gpui_kit::Role::CheckBox).aria_label(aria)
+        .aria_toggled(if indeterminate { gpui_kit::Toggled::Mixed } else if checked { gpui_kit::Toggled::True } else { gpui_kit::Toggled::False })
+        .when(has_label, |d| d.gap(px(8.)))
         .py(px(3.))
         .px(px(4.))
         .min_h(hit_height())
@@ -4251,19 +4533,20 @@ pub fn checkbox_button(
         .when(!disabled, |d| {
             d.cursor_pointer()
                 .hover(|s| s.bg(crate::palette::shade(0.0, 0.05)))
-                .on_click(on_click)
+                .on_click(keyboard::pressed_by_space(on_click))
         })
         .when(disabled, |d| d.opacity(0.5))
-        .child(div().flex_none().child(checkbox_box(checked)))
+        .child(FormControlMarker(disabled))
+        .child(div().flex_none().child(indicator))
         // The words wrap in the room there is (a long language, a narrow window) rather than run past the box: they take the width the control has and no more.
-        .child(div().flex_shrink_1().min_w_0().text_sm().text_color(rgb(TEXT)).child(label));
+        .when(has_label, |d| d.child(div().flex_shrink_1().min_w_0().text_sm().text_color(rgb(TEXT)).child(label)));
     let control = control.max_w_full().min_w_0();
     #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-    let control={
+    let control = {
         super::scenario::button_probe::record_toggle(&probe_id, checked, disabled, false);
-        super::scenario::button_probe::observe_control(control,probe_id)
+        super::scenario::button_probe::observe_control(control, probe_id)
     };
-    control
+    keyboard::keyboard_part(control, part_id, disabled)
 }
 
 /// The colour of the chrome's text, for panels.
@@ -4484,7 +4767,7 @@ pub fn panel_color_field(id: &'static str, input: &Entity<gpui_kit::component::i
 pub fn panel_color_field_enabled(id:&'static str,input:&Entity<gpui_kit::component::input::InputState>,enabled:bool,cx:&Context<BaseEditor>)->AnyElement {
  if enabled{return panel_color_field(id,input,cx);}
  let current=u32::from_str_radix(input.read(cx).value().trim_start_matches('#'),16).unwrap_or(0);
- h_flex().gap_1().w(FIELD_WIDTH).items_center().child(action_button(id).disabled(true).w(px(32.)).px_1().child(div().size(px(14.)).bg(crate::palette::doc(current))))
+ h_flex().gap_1().w(FIELD_WIDTH).items_center().child(guard_disabled_button(action_button(id).w(px(32.)).px_1().child(div().size(px(14.)).bg(crate::palette::doc(current))), true))
  .child(div().flex_1().min_w_0().child(text_field(input).no_clear().disabled(true).full_width())).into_any_element()
 }
 pub(crate) fn color_name_label(color:u32,label:impl Into<SharedString>) -> Div {
@@ -4542,7 +4825,7 @@ impl RenderOnce for ColorTextField {
     for entry in &mut palette_entries {
         if let MenuEntry::Palette(p)=entry {
             p.current=current_rgb;
-            if let Some(pick)=&p.pick {p.theme=crate::color_palette::theme_rows(&editor.upgrade().map(|e|{let e=e.read(cx);crate::format::with_format!(e, palette_theme_colors(e))}).unwrap_or([ibis_doc_model::Rgb(0);10]),pick,current_rgb);}
+            if let Some(pick)=&p.pick {p.theme=crate::color_palette::theme_rows(&editor.upgrade().map(|e|crate::shape_format_pane::field_theme_colors(e.read(cx))).unwrap_or([ibis_doc_model::Rgb(0);10]),pick,current_rgb);}
             if self.allow_none==Some(false) {p.none=None;}
             else if self.allow_none == Some(true) && p.none.is_none() {
                 if let Some(pick) = p.pick.clone() {
@@ -5024,6 +5307,16 @@ mod k0128_tests {
         assert!(!back_arrow_shown(false, false, false), "a computer, with or without a finger");
         assert_eq!(back_arrow_shown(false, false, true), WEB_SHOWS_BACK_ARROW, "the browser follows its switch");
         assert!(!back_arrow_shown(true, true, false) && !back_arrow_shown(true, false, true), "a host never");
+    }
+
+    /// K0128 T13 (the scenarios have no host connection, so the decision's own table): in a host (ibisWorks) it is hidden whatever the system, mobile or not, browser or not.
+    #[test]
+    fn k0128_t13_a_host_keeps_it_hidden() {
+        for mobile_os in [true, false] {
+            for web in [true, false] {
+                assert!(!back_arrow_shown(true, mobile_os, web), "a host: mobile {mobile_os}, web {web}");
+            }
+        }
     }
 }
 

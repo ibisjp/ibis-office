@@ -46,7 +46,7 @@ pub fn color_at_mode(stops: &[GradientStop], t: f32, powerpoint: bool) -> Hsla {
     let f = if span > 0.0 { (pos - a.position as f32) / span } else { 0.0 };
     let channels = |c: DocColor| {
         let v = c.rgb.0;
-        [((v >> 16) & 0xff) as f32 / 255.0, ((v >> 8) & 0xff) as f32 / 255.0, (v & 0xff) as f32 / 255.0, c.alpha as f32 / 255.0]
+        [((v >> 16) & 0xff) as f32 / 255.0, ((v >> 8) & 0xff) as f32 / 255.0, (v & 0xff) as f32 / 255.0, c.alpha.fraction()]
     };
     let (ca, cb) = (channels(a.color), channels(b.color));
     // A gradient of just two colours, or the same two mirrored (A at 0, B at 50% and A at 100%, which a two-colour gradient with its focus at the

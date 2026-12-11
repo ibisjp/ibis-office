@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! touch: every press here is a finger's (`tap`: a press and a release, no move before it), so nothing here needs a hover (testRule.md, section 9).
 //! K0116 (design: `tasks/doc/test-design/K0116.md`; the numbers H1x... are that document's): the handles of a text selection on a touch screen, for the sheet's cell editor and
 //! the slide's text (the document's are in `ibis-office-docx`'s `scenario_k0116.rs`). The fingers are raw `TouchEvent`s with the mock clock moving; the platforms' own touch paths
 //! are not exercised here (the design's X1 to X5).
@@ -33,6 +34,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0116_h22_every_kind_of_vertical_or_turned_text_of_a_slide_has_its_handles_in_place", h22_every_kind),
         ("shell::k0116_h23_a_cell_with_turned_or_stacked_text_is_edited_in_a_line_with_its_handles", h23_cell_rotation),
         ("shell::k0116_h10_a_handle_stops_on_a_character_cluster", h10_clusters),
+        ("shell::k0116_j6_the_handle_is_taken_within_half_the_target", j6_reach_follows_the_table),
+        ("shell::k0116_j12_the_gesture_edges_follow_the_os_table", j12_gesture_edges),
+        ("shell::k0116_j14_a_raw_finger_makes_the_window_a_fingers", j14_raw_finger_is_touch),
         ("shell::k0116_h17_the_knob_is_the_same_size_on_the_screen_at_every_zoom", h17_pixels),
     ]
 }
@@ -43,33 +47,6 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
 
 fn pt(x: f32, y: f32) -> Point<Pixels> {
     point(px(x), px(y))
-}
-
-fn touch(phase: TouchPhase, at: Point<Pixels>) -> PlatformInput {
-    PlatformInput::Touch(TouchEvent { id: TouchId(1), phase, position: at, predicted_position: None, force: None })
-}
-
-fn tap(s: &mut Scenario, at: Point<Pixels>) {
-    s.dispatch(vec![touch(TouchPhase::Started, at)]);
-    s.advance_ms(40);
-    s.dispatch(vec![touch(TouchPhase::Ended, at)]);
-    s.advance_ms(60);
-}
-
-/// One finger from `from` by (`dx`, `dy`) in 400 ms (it lifts after holding still, so that nothing coasts).
-fn drag(s: &mut Scenario, from: Point<Pixels>, dx: f32, dy: f32) {
-    s.dispatch(vec![touch(TouchPhase::Started, from)]);
-    for i in 1..=25 {
-        let t = i as f32 / 25.0;
-        s.dispatch(vec![touch(TouchPhase::Moved, point(from.x + px(dx * t), from.y + px(dy * t)))]);
-        s.advance_ms(16);
-    }
-    s.advance_ms(250);
-    s.dispatch(vec![touch(TouchPhase::Ended, point(from.x + px(dx), from.y + px(dy)))]);
-    for _ in 0..40 {
-        s.advance_ms(16);
-    }
-    s.settle();
 }
 
 fn touched(s: &mut Scenario) {
@@ -86,7 +63,7 @@ fn sheet_editing() -> Scenario {
     s.size(1200., 900.);
     touched(&mut s);
     let c = s.with(|e, _| e.cell_center(6, 12)).expect("a cell is on screen");
-    s.click((c.x.into(), c.y.into()));
+    s.tap((c.x.into(), c.y.into()));
     s.type_text("hello world sheet");
     // Typing begins in Enter mode (the arrows point at cells): F2 makes the arrows move the caret.
     s.key("f2");
@@ -164,13 +141,13 @@ fn h2_drag() {
         let mut s = open();
         select_four(&mut s);
         let (before, knob_end) = s.with(|e, _| (range_of(e), e.touch_text_handles().into_iter().find(|h| !h.is_start).expect("end").knob));
-        drag(&mut s, knob_end, 60.0, 0.0);
+        s.finger_drag_at(knob_end, 60.0, 0.0, 400);
         let after = s.with(|e, _| range_of(e));
         assert_eq!(after.start, before.start, "{name}: the start stays");
         assert!(after.end > before.end, "{name}: the end moved on ({before:?} -> {after:?})");
         let knob_start = s.with(|e, _| e.touch_text_handles().into_iter().find(|h| h.is_start).expect("start").knob);
         let before = after;
-        drag(&mut s, knob_start, -3.0, 0.0);
+        s.finger_drag_at(knob_start, -3.0, 0.0, 400);
         let after = s.with(|e, _| range_of(e));
         assert_eq!(after.end, before.end, "{name}: the end stays");
         assert!(after.start <= before.start, "{name}: the start did not move on ({before:?} -> {after:?})");
@@ -182,8 +159,8 @@ fn h3_double_tap() {
     for (name, open) in screens() {
         let mut s = open();
         let at = middle_of_text(&mut s);
-        tap(&mut s, at);
-        tap(&mut s, at);
+        s.finger_tap_at(at);
+        s.finger_tap_at(at);
         s.settle();
         let range = s.with(|e, _| range_of(e));
         assert!(!range.is_empty(), "{name}: a word is selected ({range:?})");
@@ -210,13 +187,13 @@ fn h6_long_press() {
     for (name, open) in screens() {
         let mut s = open();
         let at = middle_of_text(&mut s);
-        s.dispatch(vec![touch(TouchPhase::Started, at)]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, at)]);
         for _ in 0..60 {
             s.advance_ms(10);
         }
         let range = s.with(|e, _| Some(range_of(e)));
         assert!(range.clone().is_some_and(|r| !r.is_empty()), "{name}: the word under the finger is selected ({range:?})");
-        s.dispatch(vec![touch(TouchPhase::Ended, at)]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, at)]);
         s.settle();
         assert_eq!(s.with(|e, _| e.touch_text_handles().len()), 2, "{name}: and the handles show");
     }
@@ -228,10 +205,10 @@ fn h11_reach() {
         let mut s = open();
         select_four(&mut s);
         let (before, knob) = s.with(|e, _| (range_of(e), e.touch_text_handles().into_iter().find(|h| !h.is_start).expect("end").knob));
-        drag(&mut s, point(knob.x + px(35.0), knob.y), 40.0, 0.0);
+        s.finger_drag_at(point(knob.x + px(35.0), knob.y), 40.0, 0.0, 400);
         assert_eq!(s.with(|e, _| range_of(e)), before, "{name}: 35 px from the knob does not take it");
         let knob = s.with(|e, _| e.touch_text_handles().into_iter().find(|h| !h.is_start).expect("end").knob);
-        drag(&mut s, point(knob.x + px(20.0), knob.y), 60.0, 0.0);
+        s.finger_drag_at(point(knob.x + px(20.0), knob.y), 60.0, 0.0, 400);
         let after = s.with(|e, _| range_of(e));
         assert!(after.end > before.end && after.start == before.start, "{name}: 20 px from the knob takes it ({before:?} -> {after:?})");
     }
@@ -258,7 +235,7 @@ fn h15_mixing() {
     s.size(1200., 900.);
     touched(&mut s);
     let c = s.with(|e, _| e.cell_center(6, 12)).expect("a cell is on screen");
-    s.click((c.x.into(), c.y.into()));
+    s.tap((c.x.into(), c.y.into()));
     s.settle();
     assert_eq!(s.with(|e, _| e.touch_text_handles().len()), 0, "and the text's do not");
     s.type_text("hello world sheet");
@@ -302,25 +279,25 @@ fn h3b_time_and_distance() {
     for (name, open) in screens() {
         let mut s = open();
         let at = point_of(&mut s, 7, 2);
-        tap(&mut s, at);
+        s.finger_tap_at(at);
         s.advance_ms(700);
-        tap(&mut s, at);
+        s.finger_tap_at(at);
         s.settle();
         assert!(s.with(|e, _| range_of(e)).is_empty(), "{name}: taps 700 ms apart are two single taps");
         s.advance_ms(1000);
         s.key("home");
         let far = point(at.x + px(30.0), at.y);
-        tap(&mut s, at);
+        s.finger_tap_at(at);
         s.advance_ms(60);
-        tap(&mut s, far);
+        s.finger_tap_at(far);
         s.settle();
         assert!(s.with(|e, _| range_of(e)).is_empty(), "{name}: a second tap 30 px away is not a double tap");
         s.advance_ms(1000);
         s.key("home");
         let near = point(at.x + px(4.0), at.y);
-        tap(&mut s, at);
+        s.finger_tap_at(at);
         s.advance_ms(60);
-        tap(&mut s, near);
+        s.finger_tap_at(near);
         s.settle();
         assert!(!s.with(|e, _| range_of(e)).is_empty(), "{name}: a second tap 4 px away is a double tap");
     }
@@ -331,17 +308,17 @@ fn h4_widen() {
     for (name, open) in screens() {
         let mut s = open();
         let at = point_of(&mut s, 7, 2);
-        tap(&mut s, at);
-        tap(&mut s, at);
+        s.finger_tap_at(at);
+        s.finger_tap_at(at);
         s.settle();
         let word = s.with(|e, _| range_of(e));
         assert!(word.len() >= 2, "{name}: a word is selected ({word:?})");
         let end = s.with(|e, _| e.touch_text_handles().into_iter().find(|h| !h.is_start).expect("end").knob);
-        drag(&mut s, end, 40.0, 0.0);
+        s.finger_drag_at(end, 40.0, 0.0, 400);
         let wider = s.with(|e, _| range_of(e));
         assert!(wider.end > word.end && wider.start == word.start, "{name}: the end's handle widened it to the right ({word:?} -> {wider:?})");
         let start = s.with(|e, _| e.touch_text_handles().into_iter().find(|h| h.is_start).expect("start").knob);
-        drag(&mut s, start, -25.0, 0.0);
+        s.finger_drag_at(start, -25.0, 0.0, 400);
         let widest = s.with(|e, _| range_of(e));
         assert!(widest.start < wider.start && widest.end == wider.end, "{name}: the start's handle widened it to the left ({wider:?} -> {widest:?})");
     }
@@ -360,11 +337,11 @@ fn h6b_with_selection() {
         let before = s.with(|e, _| range_of(e));
         let handles = s.with(|e, _| e.touch_text_handles());
         let inside = point((handles[0].line.x + handles[1].line.x) / 2.0, handles[0].line.y);
-        s.dispatch(vec![touch(TouchPhase::Started, inside)]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, inside)]);
         for _ in 0..60 {
             s.advance_ms(10);
         }
-        s.dispatch(vec![touch(TouchPhase::Ended, inside)]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, inside)]);
         s.settle();
         assert_eq!(s.with(|e, _| range_of(e)), before, "{name}: a long press inside the range keeps it");
         assert!(menu_open(&mut s), "{name}: the menu is open");
@@ -378,11 +355,11 @@ fn h6c_on_a_space() {
         let mut s = open();
         // The text is "hello world sheet": the character 5 is the space after "hello".
         let at = point_of(&mut s, 5, 1);
-        s.dispatch(vec![touch(TouchPhase::Started, at)]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, at)]);
         for _ in 0..60 {
             s.advance_ms(10);
         }
-        s.dispatch(vec![touch(TouchPhase::Ended, at)]);
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, at)]);
         s.settle();
         let range = s.with(|e, _| range_of(e));
         assert!(range.len() <= 1, "{name}: no word is selected on a space ({range:?})");
@@ -417,7 +394,7 @@ fn h9_cross_over() {
         }
         s.settle();
         let (before, end) = s.with(|e, _| (range_of(e), e.touch_text_handles().into_iter().find(|h| !h.is_start).expect("end").knob));
-        drag(&mut s, end, -60.0, 0.0);
+        s.finger_drag_at(end, -60.0, 0.0, 400);
         let after = s.with(|e, _| range_of(e));
         assert!(!after.is_empty() && after.end == before.start, "{name}: the dragged end is now before the old start ({before:?} -> {after:?})");
         assert_eq!(s.with(|e, _| e.touch_text_handles().len()), 2, "{name}: and the handles are still two");
@@ -445,10 +422,10 @@ fn h18_triple() {
     for (name, open) in screens() {
         let mut s = open();
         let at = point_of(&mut s, 7, 2);
-        tap(&mut s, at);
-        tap(&mut s, at);
+        s.finger_tap_at(at);
+        s.finger_tap_at(at);
         let word = s.with(|e, _| range_of(e));
-        tap(&mut s, at);
+        s.finger_tap_at(at);
         s.settle();
         let range = s.with(|e, _| range_of(e));
         assert!(range.start <= word.start && range.end >= word.end && !range.is_empty(), "{name}: the range holds the word ({word:?} -> {range:?})");
@@ -675,10 +652,10 @@ fn h23_cell_rotation() {
         s.size(1200., 900.);
         touched(&mut s);
         let c = s.with(|e, _| e.cell_center(6, 12)).expect("a cell is on screen");
-        s.click((c.x.into(), c.y.into()));
+        s.tap((c.x.into(), c.y.into()));
         s.update(|e, _, cx| e.format_cells(ibis_doc_model::StyleChange::Rotation(rotation), cx));
         s.settle();
-        s.click((c.x.into(), c.y.into()));
+        s.tap((c.x.into(), c.y.into()));
         s.type_text("hello world sheet");
         s.key("f2");
         s.settle();
@@ -742,7 +719,7 @@ fn h10_clusters() {
             let start = handles.iter().find(|h| h.is_start).unwrap();
             let end = handles.iter().find(|h| !h.is_start).unwrap();
             let middle = (f32::from(start.line.x) + f32::from(end.line.x)) / 2.0;
-            drag(&mut s, end.knob, middle - f32::from(end.knob.x), 0.0);
+            s.finger_drag_at(end.knob, middle - f32::from(end.knob.x), 0.0, 400);
             let (range, chars) = s.with(|e, _| (range_of(e), edited_chars(e)));
             let border = |offset: usize| {
                 let i = char_index(&chars, offset, utf16);
@@ -832,4 +809,85 @@ fn h25_table_cell_direction() {
             None => {}
         }
     }
+}
+
+const PLATFORMS: [ibis_office_base::touch_mode::Platform; 6] = {
+    use ibis_office_base::touch_mode::Platform::*;
+    [Ios, Android, Windows, Macos, Linux, Web]
+};
+
+/// J6 (Q3): a handle is taken from half of the system's target away from the middle of its knob (its reach is `touch_reach()`, the number every touch target has), and not from beyond it; for the
+/// row of each system.
+fn j6_reach_follows_the_table() {
+    use ibis_office_base::touch_mode::{PlatformOverride, touch_reach};
+    for platform in PLATFORMS {
+        let _table = PlatformOverride::new(platform);
+        let reach = touch_reach();
+        for (name, open) in screens() {
+            let mut s = open();
+            select_four(&mut s);
+            let (before, knob) = s.with(|e, _| (range_of(e), e.touch_text_handles().into_iter().find(|h| !h.is_start).expect("end").knob));
+            s.finger_drag_at(point(knob.x + px(reach + 15.0), knob.y), 40.0, 0.0, 400);
+            assert_eq!(s.with(|e, _| range_of(e)), before, "{platform:?} {name}: {} px from the knob does not take it", reach + 15.0);
+            let knob = s.with(|e, _| e.touch_text_handles().into_iter().find(|h| !h.is_start).expect("end").knob);
+            s.finger_drag_at(point(knob.x + px(reach - 2.0), knob.y), 60.0, 0.0, 400);
+            let after = s.with(|e, _| range_of(e));
+            assert!(after.end > before.end && after.start == before.start, "{platform:?} {name}: {} px from the knob takes it ({before:?} -> {after:?})", reach - 2.0);
+        }
+    }
+}
+
+/// J12 (Q2): the edges of the gestures are the system's row of `touch_mode::gesture_for`: a long press just over its time selects the word and one just under does not; a second tap just inside
+/// the double-tap interval and distance is a double tap and one just outside is not. Every system is read in turn (the row is the one a scenario asks for).
+fn j12_gesture_edges() {
+    use ibis_office_base::touch_mode::{PlatformOverride, gesture};
+    for platform in PLATFORMS {
+        let _table = PlatformOverride::new(platform);
+        let g = gesture();
+        for (name, open) in screens() {
+            // The long press.
+            let mut s = open();
+            let at = middle_of_text(&mut s);
+            s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, at)]);
+            s.advance_ms(g.long_press_ms - 60);
+            assert!(s.with(|e, _| range_of(e)).is_empty(), "{platform:?} {name}: held for {} ms (the time is {}) is not a long press", g.long_press_ms - 60, g.long_press_ms);
+            s.advance_ms(120);
+            assert!(!s.with(|e, _| range_of(e)).is_empty(), "{platform:?} {name}: held for {} ms is a long press", g.long_press_ms + 60);
+            s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, at)]);
+            s.settle();
+            drop(s);
+            // The double tap: inside the interval and the distance, and outside each.
+            for (gap, dx, double) in [
+                (g.multi_tap_interval_ms.saturating_sub(120), g.multi_tap_slop - 3.0, true),
+                // (The next tap's press is judged against `repeat_interval_ms` from the first press, which includes the first tap's own 100 ms: a gap over it is no double tap on any count.)
+                (g.repeat_interval_ms + 20, 0.0, false),
+                (60, g.multi_tap_slop + 8.0, false),
+            ] {
+                let mut s = open();
+                let at = point_of(&mut s, 7, 2);
+                s.finger_tap_at(at);
+                s.advance_ms(gap);
+                s.finger_tap_at(point(at.x + px(dx), at.y));
+                s.settle();
+                assert_eq!(!s.with(|e, _| range_of(e)).is_empty(), double, "{platform:?} {name}: a second tap {gap} ms later and {dx} px away (the interval is {} ms and {} px)", g.multi_tap_interval_ms, g.multi_tap_slop);
+            }
+        }
+    }
+}
+
+/// J14 (Q4): a raw finger (a touch event, nothing else) makes the use of the window a finger's, with no call that says so (`set_touch_seen`): after a mouse's click it is a mouse's, after a finger's tap a finger's.
+fn j14_raw_finger_is_touch() {
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1200., 900.);
+    s.use_test_clock();
+    let c = s.with(|e, _| e.cell_center(6, 12)).expect("a cell is on screen");
+    // A mouse's click on purpose (this test is about the switch from a mouse to a finger): the events of a click, not `.click(`, which a file that says `//! touch:` uses for nothing but a finger's tap.
+    s.dispatch(Scenario::click_events(c));
+    s.settle();
+    assert!(!ibis_office_base::touch_mode::now(), "after a mouse's click the use is a mouse's");
+    s.finger_tap((c.x.into(), c.y.into()));
+    s.settle();
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+    assert!(ibis_office_base::touch_mode::now(), "after a finger's tap the use is a finger's");
 }

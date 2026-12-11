@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-ibisoffice-xlk">
+    <comment>ibisOffice spreadsheet</comment>
+    <glob pattern="*.xlk"/>
+  </mime-type>
+  <mime-type type="application/x-ibisoffice-tab">
+    <comment>Tab-separated text</comment>
+    <glob pattern="*.tab"/>
+  </mime-type>
+  <mime-type type="application/x-hwp">
+    <comment>Hangul document</comment>
+    <glob pattern="*.hwp"/>
+  </mime-type>
+  <mime-type type="application/x-hwpx">
+    <comment>Hangul document (HWPX)</comment>
+    <glob pattern="*.hwpx"/>
+  </mime-type>
+  <mime-type type="application/x-ichitaro-jtd">
+    <comment>Ichitaro document</comment>
+    <glob pattern="*.jtd"/>
+  </mime-type>
+  <mime-type type="application/x-ichitaro-jtt">
+    <comment>Ichitaro template</comment>
+    <glob pattern="*.jtt"/>
+  </mime-type>
+  <mime-type type="application/x-ichitaro-jttc">
+    <comment>Ichitaro document (compressed)</comment>
+    <glob pattern="*.jttc"/>
+  </mime-type>
+  <mime-type type="application/x-oasys">
+    <comment>OASYS document</comment>
+    <glob pattern="*.oas"/>
+  </mime-type>
+  <mime-type type="application/x-oasys-win">
+    <comment>OASYS/Win document</comment>
+    <glob pattern="*.oa2"/>
+  </mime-type>
+  <mime-type type="application/ofd">
+    <comment>OFD document</comment>
+    <glob pattern="*.ofd"/>
+  </mime-type>
+  <mime-type type="application/vnd.fujixerox.docuworks">
+    <comment>DocuWorks document</comment>
+    <glob pattern="*.xdw"/>
+  </mime-type>
+  <mime-type type="application/vnd.fujixerox.docuworks.binder">
+    <comment>DocuWorks binder</comment>
+    <glob pattern="*.xbd"/>
+  </mime-type>
+  <mime-type type="application/vnd.ms-visio.drawing">
+    <comment>Visio drawing</comment>
+    <glob pattern="*.vsdx"/>
+  </mime-type>
+</mime-info>

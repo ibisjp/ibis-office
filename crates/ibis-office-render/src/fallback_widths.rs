@@ -17,7 +17,7 @@
 
 /// Advance widths from a font's `hmtx`, in `1/2048` em.
 #[derive(Debug)]
-pub(crate) struct AdvanceTable {
+pub struct AdvanceTable {
     /// `(first code point, count, advance)`: runs of characters whose advance is not 1 em, sorted by code point.
     runs: &'static [(u32, u16, u16)],
     /// Blocks in which a character that is not in `runs` is 1 em wide (the font is full-width there).
@@ -43,8 +43,25 @@ impl AdvanceTable {
 /// Hiragana and Katakana with the CJK symbols, the full-width forms (without the half-width kana) and the full-width signs.
 const FULL_WIDTH_BLOCKS: &[(u32, u32)] = &[(0x3000, 0x30ff), (0xff01, 0xff5e), (0xffe0, 0xffe5)];
 
-/// The table for the typeface `name` (as a document names it) in regular or bold, when the typeface is one listed here.
-pub(crate) fn fallback_advance_table(name: &str, bold: bool) -> Option<&'static AdvanceTable> {
+/// Hangul: the syllables, the jamo (the conjoining ones, the compatibility ones, the extended ones) and the circled and parenthesized ones of the Hangul block of the enclosed CJK letters.
+/// Every one of them is an em wide in the Korean typefaces of Office (`malgun.ttf`'s `hmtx`: 2048 of 2048; Word's PDFs of the probe files of #297: `종이상자` 80.16 pt at 20 pt, whichever typeface
+/// Word drew with). THE place where the range is written.
+const HANGUL_BLOCKS: &[(u32, u32)] = &[(0x1100, 0x11FF), (0x3131, 0x318E), (0x3200, 0x321E), (0x3260, 0x327E), (0xA960, 0xA97F), (0xAC00, 0xD7A3), (0xD7B0, 0xD7FF)];
+
+static KOREAN_OFFICE: AdvanceTable = AdvanceTable { runs: &[], blocks: HANGUL_BLOCKS };
+
+/// The table of a Korean typeface of Office (Malgun Gothic, Gulim, Dotum, Batang, Gungsuh, HCR Dotum, HCR Batang, by `name`, in English or Korean, with or without a weight word): its Hangul is an em
+/// wide whichever of them the PC has, or draws another typeface for. `None` for any other name.
+pub fn korean_office_table(name: &str) -> Option<&'static AdvanceTable> {
+    crate::shape_view::is_korean_office_typeface(name).then_some(&KOREAN_OFFICE)
+}
+
+/// The table for the typeface `name` (as a document names it) in regular or bold, when the typeface is one listed here: the one every layout asks for the advance of a character the typeface the
+/// document names has, when another typeface is drawn for it (the three formats: the text of shapes, of cells and of charts, and Word's).
+pub fn fallback_advance_table(name: &str, bold: bool) -> Option<&'static AdvanceTable> {
+    if let Some(korean) = korean_office_table(name) {
+        return Some(korean);
+    }
     let n = name.trim();
     let family = n.strip_prefix("UD デジタル 教科書体 NK").or_else(|| n.strip_prefix("UD Digi Kyokasho NK"))?; // i18n-ok（フォント名の照合に使う語（フォント名そのもの）。訳さない）
     // "-R" and "-B" are the regular and bold files; the family alone is regular, and bold when the run is bold.
@@ -160,6 +177,21 @@ mod tests {
         let sum: f32 = "桃太郎は、それぞれ何％善か悪かを".chars().map(|c| t.advance(c).unwrap_or(1.0)).sum();
         // The PDF's 354.6 pt ends at the ink of を; the advances add up to 355.43 pt (its right side bearing is 0.8 pt).
         assert!((sum * 24.0 - 355.43).abs() < 0.05, "{}", sum * 24.0);
+    }
+
+    /// The Hangul of the seven Korean typefaces of Office is an em (one table, one range); nothing else is, and the other typefaces are not Korean ones.
+    #[::core::prelude::v1::test]
+    fn korean_office_typefaces_set_hangul_an_em() {
+        for name in ["Malgun Gothic", "맑은 고딕", "Gulim", "Dotum", "Batang", "Gungsuh", "HCR Dotum", "HCR Batang", "Malgun Gothic Bold"] {
+            let t = fallback_advance_table(name, false).unwrap_or_else(|| panic!("{name}"));
+            assert_eq!(t.advance('종'), Some(1.0), "{name}");
+            assert_eq!(t.advance('ᄀ'), Some(1.0), "{name}");
+            assert_eq!(t.advance('ㄱ'), Some(1.0), "{name}");
+            assert_eq!(t.advance('A'), None, "{name}");
+            assert_eq!(t.advance(' '), None, "{name}");
+        }
+        assert!(fallback_advance_table("Fake Malgun", false).is_none());
+        assert!(fallback_advance_table("Batangas", false).is_none());
     }
 
     #[::core::prelude::v1::test]

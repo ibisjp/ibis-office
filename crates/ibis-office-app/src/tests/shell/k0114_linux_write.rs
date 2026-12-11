@@ -24,6 +24,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0114_linux_u2_the_whole_cell_is_the_target_of_a_press", ui::whole_cell_is_the_target as fn()),
         ("shell::k0114_linux_u3_the_table_is_operated_by_the_keyboard", ui::table_by_keyboard as fn()),
         ("shell::k0114_linux_u4_office_thumbnail_with_another_thumbnailer_is_off_and_pressed_on_replaces", ui::another_thumbnailer as fn()),
+        ("shell::k0203_linux_u5_the_columns_of_the_table_line_up_in_every_row", ui::columns_line_up as fn()),
     ]);
     all
 }
@@ -278,7 +279,31 @@ mod ui {
 
     const NONE: &dyn Fn(&str, Column) -> bool = &|_, _| false;
 
-    /// U1: 14 rows of two cells (プログラムから開く, サムネイル: no preview column), two "すべて" cells; a press writes the cell's file: the thumbnail's "すべて" off removes the thumbnailer,
+    /// K0203: the table is the shared `DataTable`: a column's cells have one left edge in the "すべて" row and in every format's row, and the rows are one height apart.
+    pub fn columns_line_up() {
+        let (_scope, _dirs, _) = scoped("u5", &[]);
+        let _probe = buttons::Probe::new();
+        let mut s = Scenario::open("test/editing/docx-report.docx");
+        open_table(&mut s);
+        for column in [Column::Open, Column::Thumbnail] {
+            let mut lefts = vec![f32::from(buttons::bounds(&format!("settings-assoc-all-{}", column.name())).expect("the すべて cell").origin.x)];
+            let mut tops = Vec::new();
+            for id in model::ids() {
+                if !model::has_column(id, column) {
+                    continue;
+                }
+                let b = buttons::bounds(&format!("settings-assoc-{id}-{}", column.name())).unwrap_or_else(|| panic!("{id} {column:?}: drawn: {:?}", buttons::all()));
+                lefts.push(f32::from(b.origin.x));
+                tops.push(f32::from(b.origin.y));
+            }
+            assert!(lefts.iter().all(|x| (x - lefts[0]).abs() < 0.5), "{column:?}: one left edge: {lefts:?}");
+            // (A format with no cell in this column leaves a gap of whole rows.)
+            let pitch = tops.windows(2).map(|w| w[1] - w[0]).fold(f32::MAX, f32::min);
+            assert!(pitch > 20.0 && tops.windows(2).all(|w| ((w[1] - w[0]) / pitch - ((w[1] - w[0]) / pitch).round()).abs() < 0.02), "{column:?}: one row height: {tops:?}");
+        }
+    }
+
+    /// U1: a row of two cells for each format (settings_associations::FORMATS) (プログラムから開く, サムネイル: no preview column), two "すべて" cells; a press writes the cell's file: the thumbnail's "すべて" off removes the thumbnailer,
     /// one row on again puts its types back, a format's open cell off takes its types out of the launcher and `mimeapps.list`; the CSV row is one cell for CSV and TSV.
     pub fn table_page() {
         let (_scope, dirs, _) = scoped("u1", &[]);
@@ -288,7 +313,8 @@ mod ui {
         s.screenshot("linux-associations-table");
         let keys = buttons::all();
         let cells: Vec<&String> = keys.iter().filter(|k| k.starts_with("settings-assoc-") && !k.contains("-all-")).collect();
-        assert_eq!(cells.len(), 14 * 2, "two cells for each of the 14 formats: {keys:?}");
+        let formats = crate::shell::settings_associations::FORMATS.len();
+        assert_eq!(cells.len(), formats * 2, "two cells for each of the {formats} formats: {keys:?}");
         assert!(cells.iter().all(|k| k.ends_with("-open") || k.ends_with("-thumbnail")), "no preview column: {cells:?}");
         for column in [Column::Open, Column::Thumbnail] {
             assert!(buttons::bounds(&format!("settings-assoc-all-{}", column.name())).is_some(), "the すべて cell of {column:?}");

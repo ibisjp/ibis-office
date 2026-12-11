@@ -190,8 +190,9 @@ fn wrap_category_label(text: &str, max_width: f32, style: &ChartText, px_per_poi
 fn ellipsize_category_label(text: &str, max_width: f32, style: &ChartText, px_per_point: f32, res: &Resources) -> String {
     let size = style.size as f32 / 100.0 * px_per_point;
     let font = chart_font(style, text, res);
+    let table = chart_advances(style, text, res);
     // The width of a text, with the character spacing (`spc`) added after each character.
-    let spaced = |t: &str| res.text_width(t, &font, size) + style.spacing as f32 / 100.0 * px_per_point * t.chars().count() as f32;
+    let spaced = |t: &str| width_with(res, t, &font, size, table) + style.spacing as f32 / 100.0 * px_per_point * t.chars().count() as f32;
     if max_width <= 0.0 || spaced(text) <= max_width {
         return text.to_string();
     }
@@ -223,7 +224,8 @@ fn ellipsize_category_label(text: &str, max_width: f32, style: &ChartText, px_pe
 fn fit_category_label(text: &str, max_width: f32, lines_fit: usize, style: &ChartText, px_per_point: f32, res: &Resources) -> String {
     let size = style.size as f32 / 100.0 * px_per_point;
     let font = chart_font(style, text, res);
-    let spaced = |t: &str| res.text_width(t, &font, size) + style.spacing as f32 / 100.0 * px_per_point * t.chars().count() as f32;
+    let table = chart_advances(style, text, res);
+    let spaced = |t: &str| width_with(res, t, &font, size, table) + style.spacing as f32 / 100.0 * px_per_point * t.chars().count() as f32;
     if lines_fit <= 1 || max_width <= 0.0 || spaced(text) <= max_width {
         return ellipsize_category_label(text, max_width, style, px_per_point, res);
     }
@@ -263,12 +265,13 @@ fn fit_category_label(text: &str, max_width: f32, lines_fit: usize, style: &Char
 fn wrap_text_to_width(text: &str, max_width: f32, style: &ChartText, px_per_point: f32, res: &Resources) -> String {
     let size = style.size as f32 / 100.0 * px_per_point;
     let font = chart_font(style, text, res);
+    let table = chart_advances(style, text, res);
     if max_width <= 0.0 {
         return text.to_string();
     }
     let mut out_lines: Vec<String> = Vec::new();
     for raw_line in text.lines() {
-        if res.text_width(raw_line, &font, size) <= max_width {
+        if width_with(res, raw_line, &font, size, table) <= max_width {
             out_lines.push(raw_line.to_string());
             continue;
         }
@@ -286,7 +289,7 @@ fn wrap_text_to_width(text: &str, max_width: f32, style: &ChartText, px_per_poin
         let mut line = String::new();
         for tok in tokens {
             let candidate = format!("{line}{tok}");
-            if !line.is_empty() && res.text_width(candidate.trim_end(), &font, size) > max_width {
+            if !line.is_empty() && width_with(res, candidate.trim_end(), &font, size, table) > max_width {
                 out_lines.push(line.trim_end().to_string());
                 line = tok.trim_start().to_string();
             } else {
@@ -3264,7 +3267,7 @@ fn horizontal_category_left_px(axis: &Axis, names: &[String], px_per_point: f32,
     let (widest_line, widest) = names
         .iter()
         .flat_map(|n| n.lines())
-        .map(|l| (l.to_string(), res.text_width(l, &chart_font(&axis.text, l, res), size)))
+        .map(|l| (l.to_string(), chart_text_width(l, &axis.text, size, res)))
         .fold((String::new(), 0.0f32), |best, (l, w)| if w > best.1 { (l, w) } else { best });
     CATEGORY_LABEL_LEFT_PT * px_per_point + widest + category_gap_px(&axis.text, &widest_line, px_per_point, res) + (3.0 * (axis.label_offset as f32 - 100.0) / 100.0) * px_per_point
 }
@@ -3432,7 +3435,7 @@ fn automatic_plot(chart: &Chart, w: f32, h: f32, px_per_point: f32, res: &Resour
             }
             left = scale.ticks().into_iter().map(|tick| {
                 let text = format_number(tick / unit, format);
-                res.text_width(&text, &chart_font(&axis.text, &text, res), size)
+                chart_text_width(&text, &axis.text, size, res)
             }).fold(0.0, f32::max) + size * 0.8;
         }
         let value_size = chart
@@ -3700,10 +3703,10 @@ fn last_category_label_overhang(chart: &Chart, px_per_point: f32, res: &Resource
     let last = ((count - 1) / skip) * skip;
     let name = names.get(last)?;
     let size = axis.text.size as f32 / 100.0 * px_per_point;
-    let half = res.text_width(name, &chart_font(&axis.text, name, res), size) / 2.0;
+    let half = chart_text_width(name, &axis.text, size, res) / 2.0;
     let slots_after = (count - 1 - last) as f32 + 0.5;
     // Labels wider than their band turn (or shrink) to fit: they do not stand out past the plot as upright ones do.
-    let widest = names.iter().map(|n| res.text_width(n, &chart_font(&axis.text, n, res), size)).fold(0.0, f32::max);
+    let widest = names.iter().map(|n| chart_text_width(n, &axis.text, size, res)).fold(0.0, f32::max);
     Some(move |plot_w: f32| if widest > plot_w / count as f32 * skip as f32 { 0.0 } else { half - slots_after * plot_w / count as f32 })
 }
 
@@ -4103,6 +4106,24 @@ fn axis_label_side(chart: &Chart, axis: &Axis, horizontal: bool) -> Side {
     }
 }
 
+/// The advances of the typeface `style` names for `text` where the PC draws another typeface for it (`fallback_widths::korean_office_table`: the Hangul of Malgun Gothic and the other Korean typefaces of Office is an
+/// em wide in Office, whichever glyph the system's typeface has, #297): the one table the three formats ask for.
+fn chart_advances(style: &ChartText, text: &str, res: &Resources) -> Option<&'static crate::fallback_widths::AdvanceTable> {
+    style.font_for(text).filter(|name| !res.has_typeface(name)).and_then(|name| crate::fallback_widths::korean_office_table(&name))
+}
+
+/// The width of `text` in `font` at `size` (`Resources::text_width`), the characters `table` has an advance for taken at that advance.
+fn width_with(res: &Resources, text: &str, font: &Font, size: f32, table: Option<&crate::fallback_widths::AdvanceTable>) -> f32 {
+    let natural = res.text_width(text, font, size);
+    let Some(table) = table else { return natural };
+    natural + text.chars().filter_map(|c| table.advance(c).map(|em| em * size - res.text_width(&c.to_string(), font, size))).sum::<f32>()
+}
+
+/// The width of `text` drawn in `style`.
+fn chart_text_width(text: &str, style: &ChartText, size: f32, res: &Resources) -> f32 {
+    width_with(res, text, &chart_font(style, text, res), size, chart_advances(style, text, res))
+}
+
 /// The font to draw `text` in `style` with.
 fn chart_font(style: &ChartText, text: &str, res: &Resources) -> Font {
     res.font(&TextStyle { font_size: style.size, bold: style.bold, font: style.font_for(text), ..TextStyle::default() })
@@ -4120,6 +4141,7 @@ fn label_line(text: &str, style: &ChartText, px_per_point: f32, res: &Resources)
 fn text_div(text: &str, style: &ChartText, px_per_point: f32, res: &Resources) -> Option<Div> {
     let color = style.color?;
     let font = chart_font(style, text, res);
+    let table = chart_advances(style, text, res);
     Some(
         div()
             .font_family(font.family)
@@ -4130,7 +4152,30 @@ fn text_div(text: &str, style: &ChartText, px_per_point: f32, res: &Resources) -
             .text_color(hsla(color))
             .whitespace_nowrap()
             .children(text.lines().map(|l| {
-                if style.spacing == 0 {
+                if let Some(table) = table.filter(|t| l.chars().any(|c| t.advance(c).is_some())) {
+                    // The characters the typeface's table sets (the Hangul of a Korean typeface of Office) are each a box of their advance, the glyph from its start where Office's glyph is; the others
+                    // stay a text between them (the same boxes as the character spacing's, which follows each).
+                    let size = style.size as f32 / 100.0 * px_per_point;
+                    let gap = style.spacing as f32 / 100.0 * px_per_point;
+                    let mut row = div().flex().flex_row();
+                    let mut rest = String::new();
+                    for c in l.chars() {
+                        match table.advance(c) {
+                            Some(em) => {
+                                if !rest.is_empty() {
+                                    row = row.child(div().child(SharedString::from(std::mem::take(&mut rest))));
+                                }
+                                row = row.child(div().w(px(em * size + gap)).flex_shrink_0().child(SharedString::from(c.to_string())));
+                            }
+                            None if gap != 0.0 => row = row.child(div().mr(px(gap)).child(SharedString::from(c.to_string()))),
+                            None => rest.push(c),
+                        }
+                    }
+                    if !rest.is_empty() {
+                        row = row.child(div().child(SharedString::from(rest)));
+                    }
+                    row
+                } else if style.spacing == 0 {
                     div().child(SharedString::from(l.to_string()))
                 } else {
                     // Character spacing: each character is its own box, followed by the spacing.
@@ -4348,7 +4393,7 @@ fn legend_layout(chart: &Chart, legend: &ibis_doc_model::Legend, w: f32, px_per_
     let has_line = chart.groups.iter().any(|g| g.kind == ChartType::Line);
     let excel_key = chart.excel_layout && has_line;
     let key = if excel_key { (19.4 + 2.6) * px_per_point } else { size * if has_line { 2.44 } else { 0.56 } + size * 0.37 };
-    let widths: Vec<f32> = names.iter().map(|n| key + res.text_width(n, &chart_font(&legend.text, n, res), size)).collect();
+    let widths: Vec<f32> = names.iter().map(|n| key + chart_text_width(n, &legend.text, size, res)).collect();
     let total: f32 = widths.iter().sum::<f32>() + (names.len() - 1) as f32 * size * 0.5;
     // PowerPoint's legend above or below the plot wraps when its row would pass the chart's padding (PCHT-00204: a row of 160 pt
     // in a chart 167 pt wide stands in a column; one of 130 pt stays a row).
@@ -4388,7 +4433,7 @@ fn side_legend_area(chart: &Chart, legend: &ibis_doc_model::Legend, w: f32, h: f
             || matches!(g.kind, ChartType::Radar { style: None | Some(ibis_doc_model::RadarStyle::Standard | ibis_doc_model::RadarStyle::Marker) })
     });
     let key_w = size * if has_line { 2.44 } else { 0.56 };
-    let widest = names.iter().map(|n| key_w + size * 0.37 + res.text_width(n, &chart_font(&legend.text, n, res), size)).fold(0.0, f32::max);
+    let widest = names.iter().map(|n| key_w + size * 0.37 + chart_text_width(n, &legend.text, size, res)).fold(0.0, f32::max);
     let lw = (widest + size * 0.5).min(w * 0.5);
     let lh = (names.len().max(1) as f32 * size * LEGEND_ENTRY_PITCH).min(h);
     let pad = CHART_PADDING_PT * px_per_point;
@@ -4533,7 +4578,7 @@ fn legend_element(chart: &Chart, legend: &ibis_doc_model::Legend, w: f32, h: f32
     // enough for them in a row), or when a row of the widest entry does
     // not fit the box.
     // Measured in the legend's font: whether the entries fit in a row.
-    let measured = |name: &str| res.text_width(name, &chart_font(&legend.text, name, res), size);
+    let measured = |name: &str| chart_text_width(name, &legend.text, size, res);
     let total: f32 = entries.iter().map(|(name, _, _, _)| key_w + key_gap + measured(name)).sum();
     let pp_wrap = power_point_legend_wraps(chart, legend);
     let fits_row = total.min(visible * widest) + (visible - 1.0) * entry_gap <= if pp_wrap { area.w - 2.0 * CHART_PADDING_PT * px_per_point } else { area.w };

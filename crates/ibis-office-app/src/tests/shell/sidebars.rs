@@ -12,11 +12,13 @@ use ibis_formats::Kind;
 use crate::shell::chrome::{MenuEntry, MenuId};
 use crate::shell::menu_context::{ContextState, ObjectKind};
 use crate::shell::scenario::Scenario;
+use super::button_probe as buttons;
 use crate::shell::sidebars::{self, Availability, SidebarDef, SidebarKind, SidebarSlot};
 
 pub fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::sidebars_no_duplicates", no_duplicates),
+        ("shell::sidebars_every_open_pane_has_the_close_button", every_open_pane_has_the_close_button),
         ("shell::sidebars_cover_pane_chain", cover_pane_chain),
         ("shell::sidebars_commands_exist", commands_exist),
         ("shell::sidebars_in_menu_for_every_screen", in_menu_for_every_screen),
@@ -162,16 +164,31 @@ fn cover_pane_chain() {
 
 /// The commands the table names exist in the open screen's table (a typo would make a row that does nothing).
 fn commands_exist() {
-    for (kind, name, file) in FILES {
+    // A Marp deck's theme pane is the one whose command is in the menu only for a Marp deck (`append_menus` of marp_theme.rs; the pane is
+    // grey, with its reason, in any other deck). Its command is checked in a Marp deck; every other pane's, in the ordinary files.
+    const MARP_DECK: (Kind, &str, &str) = (Kind::Presentation, "pptx (Marp)", "test/editing/issue404/basic.md");
+    let marp_only = |kind: Kind, def: &SidebarDef| (def.available)(&ContextState::none(kind)) == Availability::Disabled("sidebar.reason.marp");
+    let mut checked: HashSet<&'static str> = HashSet::new();
+    for (kind, name, file) in FILES.into_iter().chain([MARP_DECK]) {
+        let is_marp = file == MARP_DECK.2;
         let mut s = Scenario::open(file);
         s.with(|e, _| {
             let (_, reg) = e.menu_bar_menus_and_registry();
             for def in sidebars::of(kind) {
                 if let Some(id) = def.cmd {
+                    if marp_only(kind, def) && !is_marp {
+                        continue;
+                    }
                     assert!(matches!(reg.entry(id), Some(MenuEntry::Item(_))), "{name}: the sidebar {} names the command {id}, which is not an item of the screen", def.id);
+                    checked.insert(def.id);
                 }
             }
         });
+    }
+    for def in all_defs() {
+        if def.cmd.is_some() {
+            assert!(checked.contains(def.id), "the sidebar {}'s command was checked in no file", def.id);
+        }
     }
 }
 
@@ -406,4 +423,47 @@ fn follow_selected_shape_on_sheet() {
     s.update(move |e, w, cx| handler(e, w, cx));
     s.settle();
     assert!(s.with(|e, _| e.sheet_state().unwrap().panels.frame.is_some()), "the pane is open");
+}
+
+/// 2026-12-10 (the user: a panel without × is not made): every pane the Window menu can open on a screen (the right pane's, the left and the bottom ones) draws the shared × (`panel_close_button`,
+/// the id `PANEL_CLOSE_ID`), and pressing it closes the pane. The panes that need a selection (grey with their reason) are opened by the rule test's list instead (`tests/panel_close_rule.rs`).
+fn every_open_pane_has_the_close_button() {
+    let mut opened = Vec::new();
+    let mut not_drawn: Vec<String> = Vec::new();
+    for (kind, name, file) in FILES {
+        let mut s = Scenario::open(file);
+        let items = sidebar_items(&mut s);
+        for def in sidebars::of(kind).iter().filter(|d| d.listed()) {
+            let Some(item) = items.iter().find(|i| i.id == def.id) else { continue };
+            if item.disabled {
+                continue;
+            }
+            let Some(handler) = item.handler.clone() else { continue };
+            let _probe = buttons::Probe::new();
+            s.update(|e, window, cx| handler(e, window, cx));
+            s.settle();
+            s.update(|_, _, cx| cx.notify());
+            s.settle();
+            let close_id = match def.id {
+                "sidebar.navigation" => crate::shell::chrome::PanelPlace::Navigation.probe_id(),
+                "sidebar.thumbnails" => crate::shell::chrome::PanelPlace::SlideList.probe_id(),
+                "sidebar.notes" => crate::shell::chrome::PanelPlace::Notes.probe_id(),
+                _ => crate::shell::chrome::PANEL_CLOSE_ID,
+            };
+            if buttons::bounds(close_id).is_none() {
+                // Something is on screen as a panel without the ×: the failure. A row that draws no panel at once (it starts an operation, or needs a state the file does not have) is listed, not counted.
+                let shown = s.with(|e, _| e.right_pane.shown || e.dialog.active);
+                assert!(!shown, "{name}: the pane {} is open without a close button ({:?})", def.id, buttons::all());
+                not_drawn.push(format!("{name}:{}", def.id));
+                continue;
+            }
+            buttons::click(&mut s, close_id);
+            s.settle();
+            s.update(|_, _, cx| cx.notify());
+            s.settle();
+            opened.push(format!("{name}:{}", def.id));
+        }
+    }
+    assert!(opened.len() >= 10, "the panes opened: {opened:?}");
+    eprintln!("panes with the close button: {opened:?}; rows that draw no panel at once: {not_drawn:?}");
 }

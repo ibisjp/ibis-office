@@ -37,6 +37,7 @@ ibis-office-macros.workspace = true
 ibis-doc-model.workspace = true
 # ICC profiles for CMYK colours (pure Rust; BSD-3-Clause OR Apache-2.0; also in the tree through `image`).
 moxcms = "0.8"
+ibis-ooxml.workspace = true
 ibis-formats.workspace = true
 # The Visio scenario tests read the pages of the drawings they save (scenarios feature only; MIT OR Apache-2.0, already in the tree).
 roxmltree = { version = "0.21", optional = true }
@@ -121,14 +122,14 @@ ibis-secret-store.workspace = true
 default = ["export"]
 # The browser version only (scripts/build-web.sh --test-hooks): `test_run_command`, which runs a menu command by its id, for the browser tests (scripts/test-web-browser.mjs).
 # Not in any distributed build.
-web-test = ["ibis-office-shell/web-test", "ibis-office-xlsx/web-test"]
+web-test = ["ibis-office-shell/web-test", "ibis-office-xlsx/web-test", "ibis-office-vsdx/web-test"]
 # The settings window's 「スクロール感」 section and the use of the values saved from it (K0153 item 4): off in the default build, which scrolls by the defaults (0.996 and the rest); on to tune the feel on a phone.
 momentum-tuning = ["ibis-office-shell/momentum-tuning"]
 # iOS only: the PDF of a file's first page for the Quick Look extension (ibis-quicklook; build.rs sets `cfg(quicklook_export)`).
 quicklook-export = ["dep:krilla", "dep:subsetter", "dep:miniz_oxide", "dep:skrifa", "dep:image", "dep:gpui-pre"]
 # The scenario tests' driver (ibis-office-shell's `scenario.rs`) and their list (`src/scenario_list.rs`), for tests/scenarios.rs;
 # turned on for this crate's own tests by the dev-dependency below.
-scenarios = ["export", "dep:roxmltree", "ibis-office-docx/scenarios", "ibis-office-xlsx/scenarios", "ibis-office-pptx/scenarios", "ibis-office-shell/scenarios", "ibis-office-base/scenarios", "ibis-office-render/scenarios"]
+scenarios = ["export", "dep:roxmltree", "ibis-office-docx/scenarios", "ibis-office-xlsx/scenarios", "ibis-office-pptx/scenarios", "ibis-office-vsdx/scenarios", "ibis-office-shell/scenarios", "ibis-office-base/scenarios", "ibis-office-render/scenarios"]
 # `--export png|pdf|pdf-image|ui` on the command line (macOS, Windows and Linux;
 # build.rs sets `cfg(headless_export)` for it).
 export = ["dep:gpui-pre-platform", "dep:gpui-pre-windows", "dep:gpui-pre-wgpu", "dep:image", "dep:miniz_oxide", "dep:zune-jpeg", "dep:zune-core", "dep:krilla", "dep:skrifa", "dep:subsetter", "dep:usvg", "dep:gpui-pre-macos", "ibis-office-docx/export", "ibis-office-xlsx/export", "ibis-office-pptx/export", "ibis-office-shell/export", "ibis-office-render/export"]
@@ -138,8 +139,9 @@ export = ["dep:gpui-pre-platform", "dep:gpui-pre-windows", "dep:gpui-pre-wgpu", 
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui-pre-wgpu = { version = "=0.3.6", features = ["test-support"], optional = true }
 
-# The wgpu renderer runs on the Mac only in a test (`tests/offscreen_readback.rs`: the readback of an offscreen pass, which the Metal renderer has not).
-[target.'cfg(target_os = "macos")'.dev-dependencies]
+# The wgpu renderer runs on the Mac and Windows only in a test (`tests/offscreen_readback.rs`: the readback of an offscreen pass, which the Metal renderer has not;
+# that every buffer and texture a frame lets go is destroyed, GitHub issue #401).
+[target.'cfg(any(target_os = "macos", windows))'.dev-dependencies]
 gpui-pre-wgpu = { version = "=0.3.6", features = ["test-support"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
@@ -178,6 +180,10 @@ console_error_panic_hook = "0.1"
 
 # This crate's tests build it with the scenario driver.
 [dev-dependencies]
+ibis-office-shell.workspace = true
+ibis-ofd.workspace = true
+ibis-vsdx.workspace = true
+ibis-xps.workspace = true
 ibis-office-app = { path = ".", features = ["scenarios"] }
 ibis-office-base = { workspace = true, features = ["test-user-data"] }
 

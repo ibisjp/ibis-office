@@ -68,6 +68,63 @@ fn number(cell: Option<&crate::sheet::SheetCell>) -> Option<Number> {
     }
 }
 
+/// The ONE place that decides a value axis's number format (loading, a cell edit, the screen and every export read `Axis::format`, which
+/// this sets): an axis with `source_linked` (`c:numFmt sourceLinked="1"`) shows the number format of the cells its first series plots (a
+/// scatter chart's X axis: the cells of its X values), as Excel does; any other axis keeps the `formatCode` the file gave. A linked axis
+/// whose cells cannot be read (no such sheet, an empty range) keeps the format it has.
+pub fn link_axis_formats(chart: &mut Chart, sheets: &[(String, Arc<Sheet>)]) {
+    if chart.ex.is_some() || chart.pivot_source.is_some() {
+        return;
+    }
+    let mut next = 0usize;
+    let mut found: Vec<(u32, String)> = Vec::new();
+    for group in &chart.groups {
+        let scatter = matches!(group.kind, crate::chart::ChartType::Scatter { .. } | crate::chart::ChartType::Bubble { .. });
+        if let Some(r) = chart.cell_refs.get(next).filter(|_| !group.series.is_empty()) {
+            for (i, id) in group.axes.iter().enumerate() {
+                let reference = if i == 0 { r.categories.as_deref().filter(|_| scatter) } else { r.values.as_deref() };
+                let Some(reference) = reference else { continue };
+                if found.iter().any(|(f, _)| f == id) {
+                    continue;
+                }
+                let Some((name, (row, column, _, _))) = parse(reference) else { continue };
+                let Some((_, sheet)) = sheets.iter().find(|(n, _)| n.to_lowercase() == name.to_lowercase()) else { continue };
+                let Some(cell) = sheet.cell(row, column) else { continue };
+                if let Some(style) = sheet.styles.get(cell.style as usize) {
+                    found.push((*id, style.number_format.clone()));
+                }
+            }
+        }
+        next += group.series.len();
+    }
+    for axis in chart.axes.iter_mut().filter(|a| a.source_linked && a.kind == crate::chart::AxisKind::Value) {
+        if let Some((_, format)) = found.iter().find(|(id, _)| *id == axis.id) {
+            axis.format = format.clone();
+        }
+    }
+}
+
+/// Every chart of a sheet of the workbook: its linked axes (`link_axis_formats`) take their number formats from the cells (after loading).
+pub fn link_charts_axis_formats(presentation: &mut Presentation) {
+    if presentation.workbook.is_none() {
+        return;
+    }
+    let sheets = sheets_of(presentation);
+    for slide in &mut presentation.slides {
+        for shape in &mut slide.shapes {
+            if let ShapeKind::Chart(chart) = &mut shape.kind
+                && chart.axes.iter().any(|a| a.source_linked)
+            {
+                let mut next = (**chart).clone();
+                link_axis_formats(&mut next, &sheets);
+                if next != **chart {
+                    **chart = next;
+                }
+            }
+        }
+    }
+}
+
 /// `chart` read again from the cells its series name, `None` if nothing changed.
 fn refreshed(chart: &Chart, sheets: &[(String, Arc<Sheet>)]) -> Option<Chart> {
     let total: usize = chart.groups.iter().map(|g| g.series.len()).sum();
@@ -95,6 +152,7 @@ fn refreshed(chart: &Chart, sheets: &[(String, Arc<Sheet>)]) -> Option<Chart> {
             series.bubble_sizes = cells.into_iter().map(number).collect();
         }
     }
+    link_axis_formats(&mut out, sheets);
     (out != *chart).then_some(out)
 }
 

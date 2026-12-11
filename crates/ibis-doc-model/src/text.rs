@@ -70,6 +70,14 @@ impl TextStyle {
     }
 
     /// This style with the overrides of `run` applied.
+    /// The typeface a font box shows for character `c` of a run of this style whose text is `run_text` (GitHub issue #387): `font` is the typeface of the
+    /// script of the run's text and `fallback_font` the other one's (as the file's `a:latin` and `a:ea` were read), so a Latin letter of a run with ideographs
+    /// shows the Latin typeface. `crate::flow::slot_typeface_in` decides it, as for a document's runs.
+    pub fn shown_typeface(&self, run_text: &str, c: char) -> Option<&str> {
+        let (latin, east_asian) = if run_text.chars().any(is_east_asian) { (self.fallback_font.as_deref(), self.font.as_deref()) } else { (self.font.as_deref(), self.fallback_font.as_deref()) };
+        crate::flow::slot_typeface_in(c, false, latin, None, east_asian, None)
+    }
+
     pub fn with_run(&self, run: &RunStyle) -> Self {
         Self {
             font_size: run.font_size.unwrap_or(self.font_size),
@@ -291,6 +299,8 @@ pub struct RunStyle {
     pub shadow: Option<crate::drawing::Shadow>,
     /// A soft glow around the characters (`a:effectLst/a:glow`): colour and radius in EMU.
     pub glow: Option<(crate::drawing::Color, i64)>,
+    /// A reflection of the characters under them (`a:effectLst/a:reflection`, Word's `w14:reflection`).
+    pub reflection: Option<crate::drawing::Reflection>,
     /// Proofing language code (`a:rPr/@lang`, e.g. "ja-JP", "en-US").
     pub lang: Option<String>,
     /// The alternate language (`a:rPr/@altLang`): the language of the text's East Asian side when `lang` is not one (see [`east_asian_language`]).
@@ -656,6 +666,9 @@ pub struct CharacterFormat {
     pub font: Option<Option<String>>,
     /// Latin and East Asian families, chosen for each target run by its script.
     pub script_fonts: Option<(Option<String>, Option<String>)>,
+    /// A Latin family only (a typeface picked from a font box that has no East Asian code page, GitHub issue #387): each target run keeps its East Asian
+    /// family, as PowerPoint sets only `a:latin`, so ideographs stay in theirs.
+    pub latin_font: Option<String>,
     pub highlight: Option<Option<Rgb>>,
     /// Some(None) clears the outline; the inner value is colour and width in EMU.
     pub outline: Option<Option<(crate::drawing::Color, i64)>>,
@@ -692,6 +705,16 @@ pub struct CharacterReset {
 }
 
 impl CharacterFormat {
+    /// The change a typeface picked from a font box makes to the text of a shape or a slide (GitHub issue #387): an East Asian typeface (`east_asian`, decided
+    /// by its font's code pages, `Resources::is_east_asian_code_page_typeface`) for every script, as Office sets it; a Latin one for the Latin text only.
+    pub fn picked_typeface(name: &str, east_asian: bool) -> Self {
+        if east_asian {
+            Self { script_fonts: Some((Some(name.to_string()), Some(name.to_string()))), ..Default::default() }
+        } else {
+            Self { latin_font: Some(name.to_string()), ..Default::default() }
+        }
+    }
+
     fn apply(&self, run: &mut RunStyle, text: &str) {
         if self.reset.size {
             run.font_size = None;
@@ -731,6 +754,13 @@ impl CharacterFormat {
         if let Some(v) = &self.font {
             run.font = v.clone();
             run.fallback_font = None;
+        }
+        if let Some(latin) = &self.latin_font {
+            if text.chars().any(is_east_asian) {
+                run.fallback_font = Some(latin.clone());
+            } else {
+                run.font = Some(latin.clone());
+            }
         }
         if let Some((latin, east_asian)) = &self.script_fonts {
             let (font, fallback) = if text.chars().any(is_east_asian) { (east_asian, latin) } else { (latin, east_asian) };
@@ -1072,6 +1102,17 @@ pub struct TextBody {
     /// The text of a shape drawn on a worksheet (Excel for Windows): its lines of an East Asian typeface are as high as Word's (`WinRowMetrics::sheet_line_em`), not 1.2 times the size
     /// (PowerPoint's single spacing). Not saved: the reader sets it for the shapes of a sheet's drawing.
     pub sheet_lines: bool,
+    /// A Word text box's content (`w:txbxContent`) read as the body's blocks (paragraphs, tables, pictures, objects): laid out and drawn as the body
+    /// is (#402). `None` for every other text. While its paragraphs are what they were when it was read, [`TextBody::flow_blocks`] gives the blocks;
+    /// once they are edited the shape's text is drawn from `paragraphs` (the editing of a text box moves to the blocks in a later step).
+    pub flow: Option<std::sync::Arc<FlowText>>,
+}
+
+/// A text box's content as the body's blocks, with the paragraphs its [`TextBody`] had when it was read ([`TextBody::flow_blocks`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FlowText {
+    pub blocks: Vec<crate::flow::Block>,
+    pub read_as: Vec<Paragraph>,
 }
 
 impl Default for TextBody {
@@ -1100,11 +1141,62 @@ impl Default for TextBody {
             word_lines: false,
             font_lines: false,
             sheet_lines: false,
+            flow: None,
         }
     }
 }
 
 impl TextBody {
+    /// Whether a Word text box on a shape turned by `rotation` (60000ths of a degree) and upside down or not (`flip_v`) is set as the body's blocks (#402): a turned or
+    /// upside-down shape turns its text with it, which the shape's own text does (`shape_view::text_turn`), so its content is not read as blocks. The one question of
+    /// the reader (`docx.rs`) and of the layout (`flow_layout::lay_out_text_boxes`).
+    pub fn flows_as_body(rotation: i32, flip_v: bool) -> bool {
+        rotation.rem_euclid(21_600_000) == 0 && !flip_v
+    }
+
+    /// The blocks a Word text box's content was read as (`flow`), while its paragraphs are still what they were read as: the one place that says whether
+    /// the body's text is laid out and drawn as the document's body is (#402).
+    pub fn flow_blocks(&self) -> Option<&[crate::flow::Block]> {
+        self.flow.as_deref().filter(|f| f.read_as == self.paragraphs).map(|f| f.blocks.as_slice())
+    }
+
+    /// What a font box shows for the text of this body (GitHub issue #387): the typeface and the size of each character of the characters `from..to` (counted
+    /// as the editing of a shape counts them: each paragraph's end is one), each once, white space left out where there are other characters; at a caret
+    /// (`from == to`) the character before it (after it at the start), passing over white space; the whole text for `None`. With no characters, the body's own.
+    pub fn shown_typefaces(&self, range: Option<(usize, usize)>) -> Vec<(Option<String>, u32)> {
+        let mut chars: Vec<(usize, char, TextStyle, &str)> = Vec::new();
+        let mut at = 0usize;
+        for p in &self.paragraphs {
+            for r in &p.runs {
+                let look = self.style.with_run(&r.style);
+                for (i, c) in r.text.chars().enumerate() {
+                    chars.push((at + i, c, look.clone(), r.text.as_str()));
+                }
+                at += r.text.chars().count();
+            }
+            at += 1;
+        }
+        let picked: Vec<&(usize, char, TextStyle, &str)> = match range {
+            Some((from, to)) if from == to => {
+                let before = chars.iter().rev().filter(|x| x.0 < from).find(|x| !x.1.is_whitespace());
+                before.or_else(|| chars.iter().filter(|x| x.0 >= from).find(|x| !x.1.is_whitespace())).into_iter().collect()
+            }
+            Some((from, to)) => chars.iter().filter(|x| x.0 >= from.min(to) && x.0 < from.max(to)).collect(),
+            None => chars.iter().collect(),
+        };
+        let shown: Vec<_> = if picked.iter().all(|x| x.1.is_whitespace()) { picked } else { picked.into_iter().filter(|x| !x.1.is_whitespace()).collect() };
+        let mut out: Vec<(Option<String>, u32)> = Vec::new();
+        for (_, c, look, text) in shown {
+            let item = (look.shown_typeface(text, *c).map(str::to_string), look.font_size);
+            if !out.contains(&item) {
+                out.push(item);
+            }
+        }
+        if out.is_empty() {
+            out.push((self.style.font.clone().or_else(|| self.style.fallback_font.clone()), self.style.font_size));
+        }
+        out
+    }
     /// The empty body a shape is given when its text is first typed (PowerPoint's: white, centred, in the middle), the same on every screen: a shape that has none (made by another program, pasted
     /// from one) is edited like any other, and the screen that gave it the body takes it back when nothing was typed.
     pub fn in_a_shape() -> Self {
@@ -1334,7 +1426,7 @@ impl TextBody {
         }
         self.split_runs_at(end);
         self.split_runs_at(start);
-        if format.script_fonts.is_some() {
+        if format.script_fonts.is_some() || format.latin_font.is_some() {
             let mut position = 0;
             for paragraph in &mut self.paragraphs {
                 paragraph.runs = std::mem::take(&mut paragraph.runs).into_iter().flat_map(|run| {

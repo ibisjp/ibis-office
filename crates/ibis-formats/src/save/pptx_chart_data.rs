@@ -572,31 +572,41 @@ pub(crate) fn write_chart_data(package: &mut Package, chart_part: &str, after: &
     let existing = package.relationships(chart_part)?.into_iter().find(|r| r.kind == REL_PACKAGE && !r.external).and_then(|r| r.target_part(chart_part));
     match existing {
         Some(book) => package.set_bytes(&book, data.workbook.clone()),
+        None => embed_workbook(package, chart_part, "ppt/embeddings/Microsoft_Excel_Worksheet1.xlsx", data.workbook.clone())?,
+    }
+    Ok(())
+}
+
+/// Workbook `bytes` put in the file as chart `chart_part`'s data (`first`: the name of the first such part, a number after it for the next), related
+/// from the chart (`package`) and named by its `externalData`, not updated on opening (`autoUpdate` 0), as PowerPoint and Word keep a chart's workbook.
+pub(crate) fn embed_workbook(package: &mut Package, chart_part: &str, first: &str, bytes: impl Into<std::sync::Arc<[u8]>>) -> Result<(), Error> {
+    let book = next_part_name(package, first);
+    package.set_bytes(&book, bytes);
+    package.set_override(&book, CT_XLSX)?;
+    let rel = package.add_relationship(chart_part, REL_PACKAGE, &relative(chart_part, &book), false)?;
+    name_workbook(package, chart_part, &rel)
+}
+
+/// Chart `chart_part`'s `externalData`: its workbook is the one relationship `rel` names (in the file or linked), not updated on opening (`autoUpdate` 0).
+pub(crate) fn name_workbook(package: &mut Package, chart_part: &str, rel: &str) -> Result<(), Error> {
+    let doc = package.xml_mut(chart_part)?;
+    let root = doc.root_element().ok_or_else(|| Error::new(format!("{chart_part} が空です")))?;
+    if let Some(old) = doc.child(root, "externalData") {
+        doc.detach(old);
+    }
+    let p = prefix_of(doc, root);
+    let r = doc.lookup_prefix(root, "http://schemas.openxmlformats.org/officeDocument/2006/relationships").filter(|r| !r.is_empty());
+    let at = doc.children(root).iter().position(|&c| doc.is_element(c) && matches!(doc.local_name(c), "printSettings" | "userShapes" | "extLst")).unwrap_or(doc.children(root).len());
+    let external = doc.insert_element(root, at, &format!("{p}externalData"));
+    match r {
+        Some(r) => doc.set_attr(external, &format!("{r}:id"), rel),
         None => {
-            let book = next_part_name(package, "ppt/embeddings/Microsoft_Excel_Worksheet1.xlsx");
-            package.set_bytes(&book, data.workbook.clone());
-            package.set_override(&book, CT_XLSX)?;
-            let rel = package.add_relationship(chart_part, REL_PACKAGE, &relative(chart_part, &book), false)?;
-            let doc = package.xml_mut(chart_part)?;
-            let root = doc.root_element().ok_or_else(|| Error::new(format!("{chart_part} が空です")))?;
-            if let Some(old) = doc.child(root, "externalData") {
-                doc.detach(old);
-            }
-            let p = prefix_of(doc, root);
-            let r = doc.lookup_prefix(root, "http://schemas.openxmlformats.org/officeDocument/2006/relationships").filter(|r| !r.is_empty());
-            let at = doc.children(root).iter().position(|&c| doc.is_element(c) && matches!(doc.local_name(c), "printSettings" | "userShapes" | "extLst")).unwrap_or(doc.children(root).len());
-            let external = doc.insert_element(root, at, &format!("{p}externalData"));
-            match r {
-                Some(r) => doc.set_attr(external, &format!("{r}:id"), &rel),
-                None => {
-                    doc.set_attr(external, "xmlns:r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
-                    doc.set_attr(external, "r:id", &rel);
-                }
-            }
-            let update = doc.append_element(external, &format!("{p}autoUpdate"));
-            doc.set_attr(update, "val", "0");
+            doc.set_attr(external, "xmlns:r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
+            doc.set_attr(external, "r:id", rel);
         }
     }
+    let update = doc.append_element(external, &format!("{p}autoUpdate"));
+    doc.set_attr(update, "val", "0");
     Ok(())
 }
 

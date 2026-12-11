@@ -19,6 +19,7 @@ medical.dicom.params-heading	معلمات التصوير والصورة (ليس�
 medical.dicom.params-head	| البند | القيمة |
 medical.dicom.warning.compressed	بنية النقل `{ts_uid}` مضغوطة، لذلك لم تُفكّ الصورة في وضع Wasm أو الوضع الخفيف، واستُخرجت البيانات الوصفية فقط (استخدم صورة غير مضغوطة أو حوّلها في نسخة سطح المكتب).
 medical.dicom.warning.size	حجم الصورة خارج النطاق المدعوم، لذلك تم تخطي المعاينة.
+medical.dicom.warning.pixels-short	بيانات الصورة أقصر من الحجم المعلن، لذلك تم تخطي المعاينة.
 medical.dicom.warning.pixel-format	تنسيق البكسلات (samples={samples}, bits={bits}) غير مدعوم، لذلك استُخرجت البيانات الوصفية فقط.
 medical.dicom.warning.j2k-unreadable	تعذّرت قراءة بيانات بكسلات JPEG 2000، لذلك استُخرجت البيانات الوصفية فقط.
 medical.dicom.warning.jls-unreadable	تعذّرت قراءة بيانات بكسلات JPEG-LS، لذلك استُخرجت البيانات الوصفية فقط.
@@ -27,15 +28,35 @@ medical.dicom.warning.j2k-decode	فشل فك ترميز JPEG 2000، لذلك ا�
 medical.dicom.warning.jls-decode	فشل فك ترميز JPEG-LS، لذلك استُخرجت البيانات الوصفية فقط: {error}
 medical.dicom.warning.jxl-header	تعذّرت قراءة ترويسة JPEG-XL، لذلك استُخرجت البيانات الوصفية فقط: {error}
 medical.dicom.warning.jxl-frame	تعذّر عرض إطار JPEG-XL، لذلك استُخرجت البيانات الوصفية فقط: {error}
-medical.dicom.warning.j2k-channels	لا يمكن تحويل صورة JPEG 2000 ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
-medical.dicom.warning.jls-channels	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّنات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
-medical.dicom.warning.jxl-channels	لا يمكن تحويل صورة JPEG-XL ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#zero	لا يمكن تحويل صورة JPEG 2000 ذات {count} قناة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#one	لا يمكن تحويل صورة JPEG 2000 ذات قناة واحدة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#two	لا يمكن تحويل صورة JPEG 2000 ذات قناتين إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#few	لا يمكن تحويل صورة JPEG 2000 ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#many	لا يمكن تحويل صورة JPEG 2000 ذات {count} قناةً إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#other	لا يمكن تحويل صورة JPEG 2000 ذات {count} قناة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#zero	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّن إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#one	لا يمكن تحويل صورة JPEG-LS ذات مكوّن واحد إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#two	لا يمكن تحويل صورة JPEG-LS ذات مكوّنين إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#few	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّنات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#many	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّنًا إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#other	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّن إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#zero	لا يمكن تحويل صورة JPEG-XL ذات {count} قناة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#one	لا يمكن تحويل صورة JPEG-XL ذات قناة واحدة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#two	لا يمكن تحويل صورة JPEG-XL ذات قناتين إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#few	لا يمكن تحويل صورة JPEG-XL ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#many	لا يمكن تحويل صورة JPEG-XL ذات {count} قناةً إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#other	لا يمكن تحويل صورة JPEG-XL ذات {count} قناة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
 medical.fhir.default-title	مستند HL7 FHIR
 medical.fhir.default-title-xml	مستند HL7 FHIR بصيغة XML
 medical.cda.default-title	مستند فحص طبي محدد (HL7 CDA)
 medical.fhir.default-title-docx	خطاب إحالة
 medical.fhir.notice	هذا العرض نسخ منظّم أمين لبيانات HL7 FHIR، ولا يدعم القرارات المتعلقة بالتشخيص أو العلاج.
-medical.fhir.authenticity	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصر توقيع (وقّعه: {signers})
+medical.fhir.authenticity#zero	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصر توقيع (وقّعه: {signers})
+medical.fhir.authenticity#one	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، وعنصر توقيع واحد (وقّعه: {signers})
+medical.fhir.authenticity#two	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، وعنصرا توقيع (وقّعه: {signers})
+medical.fhir.authenticity#few	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عناصر توقيع (وقّعه: {signers})
+medical.fhir.authenticity#many	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصرَ توقيع (وقّعه: {signers})
+medical.fhir.authenticity#other	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصر توقيع (وقّعه: {signers})
 medical.fhir.patient-heading	معلومات المريض
 medical.fhir.patient-head	| البند | المحتوى |
 medical.fhir.patient-id	معرّف المريض
@@ -126,7 +147,12 @@ medical.pii.location.document	المستند
 medical.pii.location.paragraph	الفقرة {no}
 medical.pii.detail.hidden-slide	يحتوي على شريحة مخفية
 medical.pii.detail.notes	تحتوي ملاحظات المتحدث على نص
-medical.pii.detail.comments	يحتوي على {count} تعليقات
+medical.pii.detail.comments#zero	يحتوي على {count} تعليق
+medical.pii.detail.comments#one	يحتوي على تعليق واحد
+medical.pii.detail.comments#two	يحتوي على تعليقين
+medical.pii.detail.comments#few	يحتوي على {count} تعليقات
+medical.pii.detail.comments#many	يحتوي على {count} تعليقًا
+medical.pii.detail.comments#other	يحتوي على {count} تعليق
 medical.pii.detail.hidden-sheet	يحتوي على ورقة عمل مخفية
 medical.pii.detail.personal-number	عُثر على سلسلة من 12 رقمًا بصيغة الرقم الشخصي (My Number)
 medical.pii.detail.patient-id	عُثر على نص يتضمن معرّف مريض أو رقم مؤمَّن عليه

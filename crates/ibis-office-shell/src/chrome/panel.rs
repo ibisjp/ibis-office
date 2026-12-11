@@ -80,7 +80,9 @@ pub(crate) fn panel_contents(
                 })
                 .child(crate::text_field_registry::scroll_scope(scroll.clone(), body));
             // A scrolling panel stretches past an end and springs back, as `UIScrollView` does (K0065, `gpui-base`'s `ScrollBounce`).
-            if sticky { gpui_kit::base::ScrollBounce::new("sidebar-bounce", &scroll, inner).enabled(true).touch_only().into_any_element() } else { inner.into_any_element() }
+            // The wrapper is there whether the panel scrolls or not (K0228): a part's own focus lives under the ids above it, so the body must not change its place in the tree when a panel's bar
+            // comes and goes (the live update check box turned off draws 適用, the body stops scrolling: the check box lost the keys).
+            gpui_kit::base::ScrollBounce::new("sidebar-bounce", &scroll, inner).enabled(sticky).touch_only().into_any_element()
         })
         .when(sticky, |d| {
             d.child(always_visible_scrollbar_overlay(
@@ -148,4 +150,50 @@ pub(crate) fn panel_title(title: &str) -> SharedString {
         .trim_end()
         .to_string()
         .into()
+}
+
+/// The id of the close button every panel has (the right pane, a dialog, the navigation pane, the slide list, the notes pane); the scenarios and the rule test find it by this.
+pub const PANEL_CLOSE_ID: &str = "panel-close";
+
+/// Where a panel is drawn. The × is the same part everywhere; the place only keeps two of them on one screen apart (the slide list and the notes pane beside the right pane), for the
+/// scenarios' probes: the right pane's and the dialog's are found as `panel-close`, the others as `panel-close/<place>`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PanelPlace {
+    RightPane,
+    Dialog,
+    Navigation,
+    SlideList,
+    Notes,
+}
+impl PanelPlace {
+    pub fn probe_id(self) -> &'static str {
+        match self {
+            Self::RightPane | Self::Dialog => PANEL_CLOSE_ID,
+            Self::Navigation => "panel-close/navigation",
+            Self::SlideList => "panel-close/slide-list",
+            Self::Notes => "panel-close/notes",
+        }
+    }
+}
+
+/// The × at the top right of a panel: the ONE close button of every panel (2026-12-10: a panel without × is not made). There is no way to leave it out;
+/// `close` is what it does (a dialog's cancel; a pane's hide). `None` (a dialog behind another one, out of reach) draws it greyed and does nothing.
+pub fn panel_close_button(editor: &WeakEntity<BaseEditor>, place: PanelPlace, close: Option<Handler>) -> AnyElement {
+    let enabled = close.is_some();
+    let button = div()
+        .id(ElementId::NamedChild(std::sync::Arc::new(PANEL_CLOSE_ID.into()), place.probe_id().into()))
+        .size(px(super::title_button_width()))
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .when(enabled, |d| d.cursor_pointer().hover(|s| s.bg(crate::palette::shade(0.27, 0.08))).active(|s| s.bg(crate::palette::pressed())))
+        .child(icon("close", 20.0, if enabled { rgb(ICON).into() } else { disabled_color() }))
+        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+        .when_some(close, |d, h| d.on_click(listener(editor, &h)))
+        .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::text("_shell.close")).build(window, cx));
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    let button = crate::scenario::button_probe::observe_control(button, place.probe_id().into());
+    button.into_any_element()
 }

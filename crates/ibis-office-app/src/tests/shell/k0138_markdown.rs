@@ -84,5 +84,5 @@ fn one_reader() {
     for own in ["starts_with(\"#\")", "starts_with(\"- \")", "strip_prefix(\"**\")", "split(\"```\")", "pulldown", "comrak"] {
         assert!(!code.contains(own), "the drawing part has no reader of its own: {own}");
     }
-    assert!(chat.contains("crate::markdown_view::markdown_view(&words, &id, 14., border)") && chat.contains("if user { div().child(words).into_any_element() }"), "the AI's words are Markdown, the user's are plain");
+    assert!(chat.contains("crate::markdown_view::markdown_view_with(&words, &id, 14., border, Some(&hook))") && chat.contains("if user { crate::markdown_view::plain_view(&words, Some(&hook)) }"), "the AI's words are Markdown, the user's are plain");
 }

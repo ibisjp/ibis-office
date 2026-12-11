@@ -1191,7 +1191,14 @@ impl BaseEditor {
 
     /// 編集 > 検索と置換…: the panel in the sidebar, its field focused.
     pub fn open_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_find_as(false, window, cx);
+    }
+
+    /// The panel on its find row (`replace` false: 検索と置換, Ctrl+F) or its replace row (true: `OpenReplace`, Ctrl+H).
+    pub fn open_find_as(&mut self, replace: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.open_find_with(true, window, cx);
+        if let Some(f) = self.doc_state_mut().and_then(|s| s.find.as_mut()) { f.replace_mode = replace; }
+        cx.notify();
     }
 
     /// ⌘G / F3 and ⇧⌘G / ⇧F3: the next / previous match. With the panel closed they open it
@@ -1291,7 +1298,7 @@ impl BaseEditor {
             (0, _) if scope == SearchScope::Selection && !has_selection => crate::shell::i18n::text("docx.find.no-selection"),
             (0, _) => crate::shell::i18n::text("docx.find.not-found"),
             (n, Some(i)) => crate::shell::i18n::format("docx.find.i-n", &[("i", &(i + 1)), ("n", &n)]).into(),
-            (n, None) => crate::shell::i18n::format("docx.find.n-results", &[("n", &n)]).into(),
+            (n, None) => crate::shell::i18n::plural("docx.find.n-results", Some(n as u64), &[]).into(),
         };
         let next_forward = direction != SearchDirection::Up;
         let dir_button = |dir:SearchDirection,label_key:&'static str| {
@@ -1301,6 +1308,7 @@ impl BaseEditor {
         let scope_button = |scope_value:SearchScope,label_key:&'static str| {
             crate::shell::chrome::radio_button(SharedString::from(format!("find-scope-{scope_value:?}")),scope==scope_value,false,crate::shell::i18n::text(label_key),cx.listener(move |e,_,_,cx|e.set_find_scope(scope_value,cx)))
         };
+        // ui-row-ok: the search box of the find pane (the text looked for; the pane's title says what it is)
         let mut query_section = v_flex().gap_1().child(crate::shell::chrome::text_field(&query).full_width().select_on_focus());
         if !find_fmt.is_empty() {
             let desc: SharedString = find_fmt.description().into();
@@ -1326,6 +1334,7 @@ impl BaseEditor {
             );
         }
 
+        // ui-row-ok: the replacement box of the pane, under its own heading (the same box as the search box above)
         let mut rep_section = v_flex().gap_1().child(crate::shell::chrome::text_field(&replacement).full_width().select_on_focus());
         if !rep_fmt.is_empty() {
             let desc: SharedString = rep_fmt.description().into();
@@ -1461,6 +1470,7 @@ impl BaseEditor {
         let body = body
             .key_context(FIND_PANEL_CONTEXT)
             .on_action(cx.listener(|this, _: &super::editing::OpenFind, window, cx| this.open_find(window, cx)))
+            .on_action(cx.listener(|this, _: &crate::shell::find::OpenReplace, window, cx| this.open_find_as(true, window, cx)))
             .on_action(cx.listener(|this, _: &super::editing::FindNext, window, cx| this.find_shortcut(true, window, cx)))
             .on_action(cx.listener(|this, _: &super::editing::FindPrevious, window, cx| this.find_shortcut(false, window, cx)));
         Some(SidebarPanel { title: crate::shell::i18n::text("_shell.find-and-replace"), body: body.into_any_element() })

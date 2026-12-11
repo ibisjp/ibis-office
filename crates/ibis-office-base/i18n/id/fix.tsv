@@ -44,16 +44,16 @@ fix.help-panels.start	Mulai Dari
 fix.dedupe-edit.select-all	Pilih Semua
 fix.validation.clear-all	Hapus Semua
 fix.pivot.settings	Pengaturan
-dedupe.done	{gone} nilai duplikat ditemukan dan dihapus; {left} nilai unik tersisa.
+dedupe.done#other	{gone} nilai duplikat ditemukan dan dihapus; {left}
 dedupe.column-heading	Kolom {column} ({heading})
 dedupe.column	Kolom {column}
-text-columns.done	Memisahkan {rows} baris.
+text-columns.done#other	Memisahkan {rows} baris.
 text-columns.source	Sel yang akan dipisahkan: {cells}
 text-columns.quote	Pembatas teks: {quote}
 text-columns.format	Format data kolom: {format}
-goto-special.done	{count} sel dipilih.
+goto-special.done#other	{count} sel dipilih.
 edit.refused	Tidak dapat dilakukan ({error}).
-flash-fill.done	Isi Kilat: mengisi {count} sel.
+flash-fill.done#other	Isi Kilat: mengisi {count} sel.
 fix.misc.flash-fill-couldn-t-recognize	Isi Kilat tidak dapat mengenali pola. Ketik contoh di kolom lalu coba lagi.
 fix.validation.any-value	Nilai apa pun
 fix.validation.whole-number	Bilangan bulat
@@ -548,7 +548,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Folder ini berisi {count} berkas yang bukan bagian dari ibisOffice. Pembaruan tidak akan menghapusnya. Untuk amannya, kami menyarankan memindahkannya ke folder lain.
+fix.update.user-files#other	Folder ini berisi {count} berkas yang bukan bagian dari ibisOffice. Pembaruan tidak akan menghapusnya. Untuk amannya, kami menyarankan memindahkannya ke folder lain.
 fix.update.manual	Versi baru {version} tersedia.
 fix.update.flatpak.detail	Dari halaman unduhan, ambil .flatpak untuk sistem Anda (x86_64 atau aarch64) lalu pasang ulang dengan perintah ini: {command}
 fix.update.source.detail	Perbarui sumber dan bangun ulang. Halaman unduhan: {url}
@@ -575,7 +575,7 @@ docx.form-fill.export-csv	Tulis sebagai CSV
 docx.form-fill.export-json	Tulis sebagai JSON
 docx.form-fill.exported	Ditulis
 docx.form-fill.load-csv	Baca CSV
-docx.form-fill.csv-loaded	Membaca {count} baris CSV; baris pertama mengisi formulir.
+docx.form-fill.csv-loaded#other	Membaca {count} baris CSV; baris pertama mengisi formulir.
 docx.form-fill.csv-empty	CSV tidak memiliki baris.
 docx.form-fill.csv-native-only	Membaca CSV belum tersedia di versi browser.
 docx.form-fill.prev	Baris sebelumnya
@@ -584,11 +584,11 @@ docx.form-fill.write-documents	Tulis dokumen yang sudah diisi
 docx.form-fill.write-needs-file	Simpan formulir terlebih dahulu; berkasnya menjadi templat dokumen.
 docx.form-fill.write-needs-csv	Baca CSV terlebih dahulu; setiap baris menghasilkan satu dokumen.
 docx.form-fill.write-definition	Pilih definisi formulir (JSON atau YAML)
-docx.form-fill.write-done	Menulis {count} dokumen (record-1.docx ...) ke folder.
+docx.form-fill.write-done#other	Menulis {count} dokumen (record-1.docx ...) ke folder.
 docx.form-fill.load-definition	Baca definisi formulir
 docx.form-fill.make-definition	Buat definisi formulir (setiap kolom sebagai teks)
-docx.form-fill.definition-loaded	Membaca definisi {count} kolom (jenis, maxChars, format).
-docx.form-fill.too-long	{chars} karakter; batasnya {max}.
+docx.form-fill.definition-loaded#other	Membaca definisi {count} kolom (jenis, maxChars, format).
+docx.form-fill.too-long#other	{chars} karakter; batasnya {max}.
 docx.form-fill.not-number	Masukkan angka (digit dan titik desimal, tanpa koma atau satuan).
 docx.form-fill.export-refused	Tidak ditulis: perbaiki kolom berikut terlebih dahulu: {fields}
 fix.update.log-none	Belum ada log pembaruan.

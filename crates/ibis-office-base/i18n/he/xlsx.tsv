@@ -975,7 +975,9 @@ xlsx.chart-3d-depth	עומק
 xlsx.chart-3d-reset-defaults	אפס לברירות המחדל
 _xlsx.radar-style	סגנון רדאר
 xlsx.import-text	מטקסט/CSV…
-import-text.done	יובאו {rows} שורות.
+import-text.done#one	יובאה {rows} שורה.
+import-text.done#two	יובאו {rows} שורות.
+import-text.done#other	יובאו {rows} שורות.
 import-text.file	קובץ: {file}
 import-text.encoding	מקור הקובץ: {encoding}
 import-text.delimiter	מפריד: {delimiter}
@@ -1062,7 +1064,9 @@ _xlsx.hidden-hide-the-formula	מוסתר (הסתר את הנוסחה)
 xlsx.cf-icons-reverse-menu	סמלים הפוכים
 _xlsx.unnamed	(ללא שם)
 _xlsx.name-seconds-s	{name}, {seconds} שנ׳
-_xlsx.count-shapes-selected	נבחרו {count} צורות
+_xlsx.count-shapes-selected#one	נבחרה {count} צורה
+_xlsx.count-shapes-selected#two	נבחרו {count} צורות
+_xlsx.count-shapes-selected#other	נבחרו {count} צורות
 _xlsx.hex-width-pt-dashed	#{hex}, {width} נק׳{dashed}
 _xlsx.dashed	, מקווקו
 _xlsx.general	כללי
@@ -1087,7 +1091,9 @@ _xlsx.fill-fill-desc	מילוי ({fill_desc})
 _xlsx.protection-protect-desc	הגנה ({protect_desc})
 _xlsx.name-custom	{name} (מותאם אישית)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: טווח התאים חורג ממגבלת הגרסה הישנה (65,536 שורות / 256 עמודות) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	לגיליון זה יש {count} תאים מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	לגיליון זה יש {count} תא מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#two	לגיליון זה יש {count} תאים מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	לגיליון זה יש {count} תאים מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: מכיל פונקציה שאינה נתמכת "{func}"
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	הפונקציה "{func}" אינה נתמכת ב-Excel 97-2003 וגורמת לשגיאה #NAME? בפתיחה בגרסה ישנה.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: הוגדרו ארבעה כללי עיצוב מותנה או יותר
@@ -1097,7 +1103,9 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: הטבלה "{tbl_name}" תומר לטווח רגיל
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: ספרקליינים אינם מוצגים בגרסאות ישנות ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: מילויי מעבר צבע יומרו לצבעים מלאים ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	לגיליון זה יש {count} תאים עם מילויי מעבר צבע. Excel 97-2003 מחליף אותם בצבע מלא משוער (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	לגיליון זה יש {count} תא עם מילוי מעבר צבע. Excel 97-2003 מחליף אותו בצבע מלא משוער (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#two	לגיליון זה יש {count} תאים עם מילויי מעבר צבע. Excel 97-2003 מחליף אותם בצבע מלא משוער (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	לגיליון זה יש {count} תאים עם מילויי מעבר צבע. Excel 97-2003 מחליף אותם בצבע מלא משוער (התא הראשון: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	שם "{name}": מכיל פונקציה שאינה נתמכת "{func}"
 _xlsx.the-function-func-in-this-defined-name-s-formula	הפונקציה "{func}" בנוסחה של השם המוגדר הזה אינה נתמכת ב-Excel 97-2003.
 _xlsx.formula-n	נוסחה{n}
@@ -1152,7 +1160,9 @@ _xlsx.mark-left-column	{mark} עמודה שמאלית
 _xlsx.mark-create-links-to-source-data	{mark} צור קישורים לנתוני המקור
 _xlsx.this-name-cannot-be-used-name	לא ניתן להשתמש בשם הזה: {name}
 _xlsx.cannot-find-query	לא נמצא "{query}"
-_xlsx.replaced-n-occurrence-s	הוחלפו {n} מופעים
+_xlsx.replaced-n-occurrence-s#one	הוחלף {n} מופע
+_xlsx.replaced-n-occurrence-s#two	הוחלפו {n} מופעים
+_xlsx.replaced-n-occurrence-s#other	הוחלפו {n} מופעים
 _xlsx.rotate-90-clockwise	סובב 90° עם כיוון השעון
 _xlsx.rotate-90-counterclockwise	סובב 90° נגד כיוון השעון
 _xlsx.2-2-table	טבלה 2 × 2
@@ -1359,7 +1369,9 @@ _xlsx.unhide-workbook	בטל הסתרת חוברת
 _xlsx.to-show-the-workbook-again-choose-unhide-window	כדי להציג שוב את החוברת, בחר בטל הסתרת חלון.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	הזן את טווח הרשימה כראוי (למשל A1:C10).
 _xlsx.advanced	מתקדם
-_xlsx.min-to-max-arguments	{min} עד {max} ארגומנטים
+_xlsx.min-to-max-arguments#one	{min} עד {max} ארגומנטים
+_xlsx.min-to-max-arguments#two	{min} עד {max} ארגומנטים
+_xlsx.min-to-max-arguments#other	{min} עד {max} ארגומנטים
 _xlsx.style-name	שם סגנון
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	הזן מספר שלם מ-0 עד 500 למרווח בין האלמנטים.
 _xlsx.apply-template	החל תבנית…
@@ -1439,7 +1451,9 @@ _xlsx.clear-validation-circles	נקה עיגולי אימות
 _xlsx.unhide-window	בטל הסתרת חלון
 _xlsx.enter-a-valid-extract-range-for-example-h1	הזן טווח חילוץ תקין (למשל H1).
 _xlsx.criteria-range	טווח קריטריונים
-_xlsx.n-arguments	{n} ארגומנטים
+_xlsx.n-arguments#one	{n} ארגומנט
+_xlsx.n-arguments#two	{n} ארגומנטים
+_xlsx.n-arguments#other	{n} ארגומנטים
 _xlsx.enter-a-style-name	הזן שם סגנון.
 _xlsx.new-cell-style	סגנון תא חדש
 _xlsx.marker	סמן
@@ -1897,12 +1911,18 @@ xlsx.slicer-settings.height	גובה לחצן
 xlsx.slicer-settings.connections	חיבורי דוח: טבלאות ציר שהמפלח מסנן
 xlsx.slicer-settings.bad-number	עמודות: מספר שלם מ-1 עד 20; גובה: 5 עד 200 נק׳.
 xlsx.slicer-settings.connect-one	חבר לפחות טבלת ציר אחת.
-xlsx.links-banner.text	אזהרת אבטחה: חוברת זו מקושרת ל-{count} חוברות אחרות. הערכים הם אלה שנשמרו לאחרונה.
+xlsx.links-banner.text#one	אזהרת אבטחה: חוברת זו מקושרת לחוברת אחרת אחת. הערכים הם אלה שנשמרו לאחרונה.
+xlsx.links-banner.text#two	אזהרת אבטחה: חוברת זו מקושרת לשתי חוברות אחרות. הערכים הם אלה שנשמרו לאחרונה.
+xlsx.links-banner.text#other	אזהרת אבטחה: חוברת זו מקושרת ל-{count} חוברות אחרות. הערכים הם אלה שנשמרו לאחרונה.
 xlsx.links-banner.update	עדכן ערכים
 xlsx.links-banner.edit	ערוך קישורים...
 xlsx.links-banner.close	סגור
-xlsx.links-banner.updated	עודכנו הערכים של {count} קישורים.
-xlsx.links-banner.partly	עודכנו {count} קישורים. קבצים שלא נמצאו: {missing}
+xlsx.links-banner.updated#one	עודכן הערך של {count} קישור.
+xlsx.links-banner.updated#two	עודכנו הערכים של {count} קישורים.
+xlsx.links-banner.updated#other	עודכנו הערכים של {count} קישורים.
+xlsx.links-banner.partly#one	עודכן {count} קישור. קבצים שלא נמצאו: {missing}
+xlsx.links-banner.partly#two	עודכנו {count} קישורים. קבצים שלא נמצאו: {missing}
+xlsx.links-banner.partly#other	עודכנו {count} קישורים. קבצים שלא נמצאו: {missing}
 xlsx.query-from-table	מטבלה/טווח…
 xlsx.query-from-sqlite	מקובץ SQLite
 query.sqlite-tables	בחר טבלת SQLite
@@ -1925,7 +1945,9 @@ query.refresh	רענן
 query.delete	מחק
 query.deleted	השאילתה {name} נמחקה. הגיליון שנטען נשאר.
 query.refresh-failed	לא ניתן לרענן את {name}: {error}
-query.refreshed	{name} רוענן ({rows} שורות).
+query.refreshed#one	{name} רוענן ({rows} שורה).
+query.refreshed#two	{name} רוענן ({rows} שורות).
+query.refreshed#other	{name} רוענן ({rows} שורות).
 query.queries-title	שאילתות וחיבורים
 query.editor-title	עורך שאילתות
 query.close-and-load	סגור וטען
@@ -1950,7 +1972,7 @@ query.source	מקור
 query.source-blank	שאילתה ריקה
 query.ok	אישור
 query.hint	בחר פעולה למעלה. כדי להשתמש בעמודות, בחר אותן לפי הכותרות שלהן קודם.
-query.status	{columns} עמודות, {rows} שורות
+query.status	{columns}, {rows}
 query.tab.home	בית
 query.tab.transform	שינוי
 query.tab.add	הוסף עמודה
@@ -2155,10 +2177,18 @@ import-text.to-this-sheet	טעינה אל: הגיליון הזה
 import-text.to-new-sheet	טעינה אל: גיליון חדש
 xlsx.export-xls	חוברת Excel 97-2003 (.xls, כל החוברת)
 xls.left-out	נשמר. הפורמט הישן (.xls) אינו יכול להכיל את אלה, ולכן הם הושמטו: {items}
-xls.item.drawings	{n} תמונות, תרשימים או צורות
-xls.item.other	{n} הערות, עיצובים מותנים, אימותים או טבלאות
-xls.item.formulas	{n} נוסחאות שנשמרו כערכים שלהן
-xls.item.cells	{n} תאים מעבר לגבולות השורות והעמודות
+xls.item.drawings#one	{n} תמונה, תרשים או צורה
+xls.item.drawings#two	{n} תמונות, תרשימים או צורות
+xls.item.drawings#other	{n} תמונות, תרשימים או צורות
+xls.item.other#one	{n} הערה, עיצוב מותנה, אימות או טבלה
+xls.item.other#two	{n} הערות, עיצובים מותנים, אימותים או טבלאות
+xls.item.other#other	{n} הערות, עיצובים מותנים, אימותים או טבלאות
+xls.item.formulas#one	{n} נוסחה שנשמרה כערך שלה
+xls.item.formulas#two	{n} נוסחאות שנשמרו כערכים שלהן
+xls.item.formulas#other	{n} נוסחאות שנשמרו כערכים שלהן
+xls.item.cells#one	{n} תא מעבר לגבולות השורות והעמודות
+xls.item.cells#two	{n} תאים מעבר לגבולות השורות והעמודות
+xls.item.cells#other	{n} תאים מעבר לגבולות השורות והעמודות
 xls.separator	;
 xlsx.timeline.all-periods	כל התקופות
 xlsx.timeline.level.years	שנים
@@ -2453,7 +2483,9 @@ _xlsx.pivot-style-applied	הוחל סגנון טבלת הציר "{style}"
 _xlsx.cannot-use-on-multiple-selections	לא ניתן להשתמש בפקודה זו בבחירות מרובות
 xlsx.match-entire-cell	התאמה לתוכן התא כולו
 xlsx.find-all	מצא הכול
-_xlsx.find-matches-count	נמצאו {n} תאים
+_xlsx.find-matches-count#one	נמצא {n} תא
+_xlsx.find-matches-count#two	נמצאו {n} תאים
+_xlsx.find-matches-count#other	נמצאו {n} תאים
 xlsx.find-results	תוצאות חיפוש
 xlsx.comment-new	הערה חדשה
 xlsx.comment-reply	השב להערה…
@@ -2589,7 +2621,9 @@ xlsx.solver.reset-all	אפס הכול
 xlsx.pivot.sum-of	סכום של {name}
 xlsx.pivot.count-of	ספירה של {name}
 xlsx.size.preset-default-row	18.75 נק' (ברירת מחדל)
-xlsx.size.preset-chars	{n} תווים
+xlsx.size.preset-chars#one	{n} תו
+xlsx.size.preset-chars#two	{n} תווים
+xlsx.size.preset-chars#other	{n} תווים
 xlsx.size.preset-default-column	8.43 תווים (ברירת מחדל)
 _xlsx.data-validation	אימות נתונים
 _xlsx.clear-all	נקה הכול
@@ -2750,7 +2784,6 @@ xlsx.sort-level.edit	עריכת תנאי מיון
 
 xlsx.sort.has-header	השתמש בשורה הראשונה ככותרות
 
-xlsx.sort-realtime	עדכן בזמן אמת
 
 text-columns.quote-label	מזהה טקסט
 text-columns.column-label	עמודה {n}
@@ -2798,7 +2831,9 @@ xlsx.names.filter.kind-lambda	סוג: LAMBDA
 xlsx.names.filter.errors-only	שמות עם שגיאות בלבד
 xlsx.names.filter.hide-helpers	הסתר שמות עזר (המתחילים ב-_ או ב-¥)
 xlsx.names.filter.clear	נקה מסננים
-xlsx.names.count	{total} שמות
+xlsx.names.count#one	{total} שם
+xlsx.names.count#two	{total} שמות
+xlsx.names.count#other	{total} שמות
 xlsx.names.count-filtered	מוצגים {shown} מתוך {total}
 xlsx.names.col.name	שם
 xlsx.names.col.value	ערך
@@ -2819,7 +2854,9 @@ xlsx.names.dialog.current-value	ערך נוכחי
 xlsx.names.dialog.lambda-args	פרמטרים
 xlsx.names.dialog.arg-required	נדרש
 xlsx.names.dialog.arg-optional	אופציונלי
-xlsx.names.dialog.length	{n} תווים
+xlsx.names.dialog.length#one	{n} תו
+xlsx.names.dialog.length#two	{n} תווים
+xlsx.names.dialog.length#other	{n} תווים
 xlsx.names.dialog.error-ref	הגיליון או התא שאליו הפניה נמחקו. בחר הפניה חדשה.
 xlsx.names.action.add	הוסף
 xlsx.names.action.update	עדכן
@@ -2827,7 +2864,9 @@ xlsx.names.action.cancel	ביטול
 xlsx.names.action.edit-row	עריכה: {name}
 xlsx.names.action.delete-row	מחיקה: {name}
 xlsx.names.action.more	פעולות נוספות
-xlsx.names.menu.paste	הדבק את הרשימה בגיליון ({n} שמות מוצגים בתא {cell})
+xlsx.names.menu.paste#one	הדבק את הרשימה בגיליון (שם מוצג אחד בתא {cell})
+xlsx.names.menu.paste#two	הדבק את הרשימה בגיליון (שני שמות מוצגים בתא {cell})
+xlsx.names.menu.paste#other	הדבק את הרשימה בגיליון ({n} שמות מוצגים בתא {cell})
 xlsx.names.menu.copy	העתק את השמות המוצגים כ-TSV
 xlsx.names.menu.create-from-selection	צור מהבחירה (השורה העליונה)
 xlsx.names.menu.create-left	צור מהבחירה (העמודה השמאלית)
@@ -2844,9 +2883,15 @@ xlsx.names.status.invalid-name	לא ניתן להשתמש ב-"{name}" כשם
 xlsx.names.toast.added	נוסף השם "{name}"
 xlsx.names.toast.updated	השם "{name}" עודכן
 xlsx.names.toast.deleted	השם "{name}" נמחק (ביטול מחזיר אותו)
-xlsx.names.toast.pasted	הודבקו {n} שמות בתא {cell} (ביטול מחזיר אותם)
-xlsx.names.toast.deleted-errors	נמחקו {n} שמות עם שגיאות (ביטול מחזיר אותם)
-xlsx.names.toast.copied	הועתקו {n} שמות
+xlsx.names.toast.pasted#one	הודבק {n} שם בתא {cell} (ביטול מחזיר אותו)
+xlsx.names.toast.pasted#two	הודבקו {n} שמות בתא {cell} (ביטול מחזיר אותם)
+xlsx.names.toast.pasted#other	הודבקו {n} שמות בתא {cell} (ביטול מחזיר אותם)
+xlsx.names.toast.deleted-errors#one	נמחק {n} שם עם שגיאות (ביטול מחזיר אותו)
+xlsx.names.toast.deleted-errors#two	נמחקו {n} שמות עם שגיאות (ביטול מחזיר אותם)
+xlsx.names.toast.deleted-errors#other	נמחקו {n} שמות עם שגיאות (ביטול מחזיר אותם)
+xlsx.names.toast.copied#one	הועתק {n} שם
+xlsx.names.toast.copied#two	הועתקו {n} שמות
+xlsx.names.toast.copied#other	הועתקו {n} שמות
 xlsx.cf.fill-color	צבע מילוי
 xlsx.cf.text-color	צבע טקסט
 xlsx.cf.stop-if-true	עצור אם מתקיים
@@ -2857,8 +2902,12 @@ xlsx.format-pane.tab-protection	הגנה
 xlsx.table-design.tab-design	עיצוב
 xlsx.table-design.tab-commands	פקודות
 xlsx.pivot-fields.search-placeholder	חפש שדות
-xlsx.pivot-fields.count-all	{n} שדות
-xlsx.pivot-fields.count-found	{n} מתוך {total} שדות
+xlsx.pivot-fields.count-all#one	{n} שדה
+xlsx.pivot-fields.count-all#two	{n} שדות
+xlsx.pivot-fields.count-all#other	{n} שדות
+xlsx.pivot-fields.count-found#one	{n} מתוך {total} שדה
+xlsx.pivot-fields.count-found#two	{n} מתוך {total} שדות
+xlsx.pivot-fields.count-found#other	{n} מתוך {total} שדות
 xlsx.pivot-fields.hint	גרור שדה, או סמן אותו, כדי למקם אותו
 xlsx.pivot-fields.column-field	שדה
 xlsx.pivot-fields.column-area	ממוקם ב
@@ -2911,7 +2960,6 @@ xlsx.pivot.name-exists	שם השדה של טבלת הציר כבר קיים.
 xlsx.pivot.name-null	לא ניתן להזין ערך ריק כשם של פריט או שדה בדוח טבלת ציר.
 xlsx.pivot.name-formula	לא ניתן להזין נוסחה כשם של פריט או שדה בדוח טבלת ציר.
 xlsx.pivot.not-an-item	'{item}' אינו פריט בשדה זה.
-xlsx.format-pane.live-update	עדכון חי
 xlsx.format-pane.rotation-numeric	מספרי
 xlsx.format-pane.underline	קו תחתון
 xlsx.format-pane.stop-color	צבע עצירה
@@ -2941,13 +2989,12 @@ xlsx.grid.plus-column	הוסף עמודה (לחיצה ימנית: כמה עמו�
 xlsx.grid.plus-row	הוסף שורה (לחיצה ימנית: כמה שורות)
 xlsx.grid.at-limit-columns	לרשת יש את מספר העמודות המרבי שהיא יכולה להכיל.
 xlsx.grid.at-limit-rows	לרשת יש את מספר השורות המרבי שהיא יכולה להכיל.
-xlsx.grid.paste-trimmed	ההדבקה גדולה מהרשת הגדולה ביותר ({columns} עמודות על {rows} שורות): מה שנמצא מחוצה לה הושמט.
+xlsx.grid.paste-trimmed	ההדבקה גדולה מהרשת הגדולה ביותר ({columns} על {rows}): מה שנמצא מחוצה לה הושמט.
 xlsx.machine-readability-check	הסוכנות הדיגיטלית (יפן): בדיקת קריאות מכונה…
 xlsx.machine.title	קריאות מכונה
 xlsx.machine.desc	בודק התאמה ל"{rule}" של הסוכנות הדיגיטלית. שווה ערך ל-{tool} גרסה {version}.
 xlsx.machine.rule-link	הכללים לקריאות מכונה בנתונים מנהליים
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	בדיקה בזמן אמת
 xlsx.machine.passed	לא נמצאו בעיות קריאות מכונה.
 xlsx.machine.passed-sub	לא נמצאו תאים ממוזגים, שורות או עמודות מוסתרות, נוסחאות או אובייקטים.
 xlsx.machine.scope-note	נבדקים רק פריטים שניתן לשפוט לפי תוכן הגיליון. טבלאות קודים, קודי אזור, יחידות וכדומה אינם נבדקים.
@@ -3071,10 +3118,12 @@ query.sql-alias-twice	שם הקלט "{alias}" משמש פעמיים
 query.sql-bad-max	הזן את הגבול כמספר שלם
 query.sql-unknown-file	"{name}" אינו סוג קובץ שניתן לקרוא
 query.sql-web-csv-only	גרסת הדפדפן יכולה לקרוא קובצי CSV ו-TSV עבור SQL (הסוגים האחרים דורשים את גרסת שולחן העבודה)
-query.sql-too-many	לכל היותר {max} קלטים
+query.sql-too-many#one	לכל היותר {max} קלט
+query.sql-too-many#two	לכל היותר {max} קלטים
+query.sql-too-many#other	לכל היותר {max} קלטים
 query.sql-file-missing	הקובץ "{name}" עבור "{alias}" לא נבחר
 query.sql-check-over	הבדיקה "{name}" חרגה מהגבול שלה: {value} (גבול {max}). שום דבר לא נטען.
-query.refreshed-change	הנתונים של {name} עודכנו ({before} שורות -> {rows} שורות).
+query.refreshed-change	הנתונים של {name} עודכנו ({before} -> {rows}).
 xlsx.refresh-sql-queries	רענן את כל שאילתות SQL…
 query.sql-none	אין שאילתות SQL בחוברת זו
 query.sql-refreshed-all	שאילתות SQL שרועננו: {done}; שלא רועננו: {failed}.
@@ -3127,3 +3176,132 @@ xlsx.cell-style.currency0	מטבע [0]
 xlsx.cell-style.percent	אחוזים
 docname.sheet	גיליון{n}
 docname.series	סדרה{n}
+xlsx.show-verifiable-credentials	אישורים הניתנים לאימות…
+xlsx.verifiable-credential.title	אישורים הניתנים לאימות
+xlsx.verifiable-credential.tab-present	הצגה
+xlsx.verifiable-credential.tab-issue	הנפקה
+xlsx.verifiable-credential.tab-verify	אימות
+xlsx.verifiable-credential.template	תבנית
+xlsx.verifiable-credential.template-pid	PID (זהות)
+xlsx.verifiable-credential.template-mdl	mDL (רישיון נהיגה)
+xlsx.verifiable-credential.template-applied	התבנית הוכנסה לגיליון.
+xlsx.verifiable-credential.claim-name	שם הטענה
+xlsx.verifiable-credential.bind-selective	חשיפה סלקטיבית של הבחירה
+xlsx.verifiable-credential.bind-always	חשיפה תמידית של הבחירה
+xlsx.verifiable-credential.bound	נקרא {name}.
+xlsx.verifiable-credential.bind-error	לא ניתן להפוך את הבחירה לטענה. הקלידו שם (אותיות, ספרות ו-. _ -) או כתבו שם בתא שמשמאל.
+xlsx.verifiable-credential.issuer	מנפיק (iss)
+xlsx.verifiable-credential.type	סוג (vct)
+xlsx.verifiable-credential.include-holder-key	קשירה למפתח המחזיק (cnf)
+xlsx.verifiable-credential.issuer-key	מפתח המנפיק
+xlsx.verifiable-credential.holder-key	מפתח המחזיק
+xlsx.verifiable-credential.no-key	אין
+xlsx.verifiable-credential.create-key	יצירה
+xlsx.verifiable-credential.import-key	ייבוא…
+xlsx.verifiable-credential.copy-public-key	העתקת המפתח הציבורי
+xlsx.verifiable-credential.delete-key	מחיקה
+xlsx.verifiable-credential.key-created	המפתח נוצר.
+xlsx.verifiable-credential.key-imported	המפתח יובא.
+xlsx.verifiable-credential.key-deleted	המפתח נמחק.
+xlsx.verifiable-credential.error.not-a-private-key	זה אינו מפתח פרטי EC P-256 (JWK עם d).
+xlsx.verifiable-credential.error.key-seal-lost	לא ניתן לפתוח את המפתח (החותם שלו השתנה או נעלם). צרו או ייבאו את המפתח מחדש.
+xlsx.verifiable-credential.error.key-unavailable	לא ניתן לשמור את המפתח (לא ניתן לכתוב לתיקיית ההגדרות).
+xlsx.verifiable-credential.file-unreadable	לא ניתן לקרוא את הקובץ.
+xlsx.verifiable-credential.no-issuer-key-guide	אין מפתח מנפיק. צרו מפתח או ייבאו קובץ JWK.
+xlsx.verifiable-credential.no-holder-key-guide	אין מפתח מחזיק. צרו מפתח או ייבאו קובץ JWK.
+xlsx.verifiable-credential.no-claims	בגיליון אין טענות. השתמשו בתבנית או הפכו טווח לטענה.
+xlsx.verifiable-credential.issue-credential	הנפקה
+xlsx.verifiable-credential.issued#one	הונפק ({count} טענה, מהן {selective} בחשיפה סלקטיבית).
+xlsx.verifiable-credential.issued#two	הונפק ({count} טענות, מהן {selective} בחשיפה סלקטיבית).
+xlsx.verifiable-credential.issued#other	הונפק ({count} טענות, מהן {selective} בחשיפה סלקטיבית).
+xlsx.verifiable-credential.copy-sd-jwt	העתקת SD-JWT
+xlsx.verifiable-credential.copy-mdoc	העתקת mdoc
+xlsx.verifiable-credential.copied	הועתק.
+xlsx.verifiable-credential.request	בקשת OpenID4VP
+xlsx.verifiable-credential.read-request	קריאת הבקשה
+xlsx.verifiable-credential.request-invalid	לא ניתן לקרוא זאת כבקשת OpenID4VP.
+xlsx.verifiable-credential.request-read#one	נקראה הבקשה של {verifier} (התבקשה {count} טענה).
+xlsx.verifiable-credential.request-read#two	נקראה הבקשה של {verifier} (התבקשו {count} טענות).
+xlsx.verifiable-credential.request-read#other	נקראה הבקשה של {verifier} (התבקשו {count} טענות).
+xlsx.verifiable-credential.refusal.no-audience	הבקשה אינה מציינת מאמת (client_id), ולכן לא נוצרת הצגה.
+xlsx.verifiable-credential.refusal.no-nonce	בבקשה אין nonce, ולכן לא נוצרת הצגה (אפשר היה לשדר אותה שוב).
+xlsx.verifiable-credential.claims	טענות לחשיפה
+xlsx.verifiable-credential.create-presentation	יצירת הצגה
+xlsx.verifiable-credential.presented#one	ההצגה נוצרה ({count} טענה נחשפת).
+xlsx.verifiable-credential.presented#two	ההצגה נוצרה ({count} טענות נחשפות).
+xlsx.verifiable-credential.presented#other	ההצגה נוצרה ({count} טענות נחשפות).
+xlsx.verifiable-credential.copy-vp-token	העתקת vp_token
+xlsx.verifiable-credential.send	שליחה למאמת
+xlsx.verifiable-credential.sending	שולח…
+xlsx.verifiable-credential.sent	נשלח (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	נשלח (HTTP {status}). המאמת ממשיך בכתובת: {uri}
+xlsx.verifiable-credential.send-refused	המאמת לא קיבל (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	בבקשה אין response_uri. העתיקו את ה-vp_token ומסרו אותו.
+xlsx.verifiable-credential.uri.empty	ה-response_uri ריק.
+xlsx.verifiable-credential.uri.too-long	ה-response_uri ארוך מדי.
+xlsx.verifiable-credential.uri.bad-character	ב-response_uri יש תו אסור.
+xlsx.verifiable-credential.uri.bad-host	המארח של ה-response_uri אינו תקין.
+xlsx.verifiable-credential.uri.not-encrypted	response_uri לא מוצפן (http://) משמש רק במחשב זה.
+xlsx.verifiable-credential.uri.not-http	ה-response_uri חייב להיות https://.
+xlsx.verifiable-credential.net.unreachable	לא ניתן להגיע למאמת.
+xlsx.verifiable-credential.net.timeout	המאמת לא ענה בזמן.
+xlsx.verifiable-credential.net.tls	לא ניתן לסמוך על החיבור המוצפן למאמת.
+xlsx.verifiable-credential.net.failed	לא ניתן היה לשלוח.
+xlsx.verifiable-credential.too-long	ארוך מדי (עד 512 KB).
+xlsx.verifiable-credential.credential	אישור (SD-JWT או mdoc)
+xlsx.verifiable-credential.issuer-public-key	המפתח הציבורי של המנפיק (JWK)
+xlsx.verifiable-credential.expected-audience	נמען (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	אימות
+xlsx.verifiable-credential.verified	אומת.
+xlsx.verifiable-credential.not-verified	לא ניתן היה לאמת.
+xlsx.verifiable-credential.read-failed	לא ניתן לקרוא זאת כ-SD-JWT או כ-mdoc.
+xlsx.verifiable-credential.import	ייבוא לגיליון
+xlsx.verifiable-credential.import-unverified	ייבוא גם אם לא אומת
+xlsx.verifiable-credential.imported	יובא לגיליון.
+xlsx.verifiable-credential.failure.no-issuer-key	אין מפתח ציבורי של המנפיק, ולכן החתימה לא נבדקה.
+xlsx.verifiable-credential.failure.issuer-signature	חתימת המנפיק אינה תואמת.
+xlsx.verifiable-credential.failure.hash-algorithm	אלגוריתם הגיבוב (_sd_alg) אינו נתמך.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	יש חשיפה שאינה מופיעה בתוכן החתום.
+xlsx.verifiable-credential.failure.repeated-disclosure	חשיפה מופיעה פעמיים.
+xlsx.verifiable-credential.failure.expired	פג תוקף (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	עדיין לא בתוקף (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	חתימת המחזיק (Key Binding JWT) חסרה.
+xlsx.verifiable-credential.failure.key-binding-form	חתימת המחזיק (Key Binding JWT) פגומה.
+xlsx.verifiable-credential.failure.key-binding-signature	חתימת המחזיק (Key Binding JWT) אינה תואמת את המפתח ב-cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	חתימת המחזיק אינה שייכת לאישור זה (sd_hash).
+xlsx.verifiable-credential.failure.audience	הנמען (aud) שונה.
+xlsx.verifiable-credential.failure.nonce	ה-nonce שונה.
+xlsx.verifiable-credential.failure.digests	הגיבובים של פריטי ה-mdoc אינם תואמים.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	טענה (PID)
+xlsx.verifiable-credential.template.header-element	רכיב (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	ערך
+xlsx.verifiable-credential.template.header-disclose	חשיפה
+xlsx.verifiable-credential.template.always	תמיד
+xlsx.verifiable-credential.template.vct	סוג האישור
+xlsx.verifiable-credential.template.iss	מנפיק
+xlsx.verifiable-credential.template.family-name	שם משפחה
+xlsx.verifiable-credential.template.given-name	שם פרטי
+xlsx.verifiable-credential.template.birth-date	תאריך לידה
+xlsx.verifiable-credential.template.country	קוד מדינה
+xlsx.verifiable-credential.template.region	אזור
+xlsx.verifiable-credential.template.locality	יישוב
+xlsx.verifiable-credential.template.postal-code	מיקוד
+xlsx.verifiable-credential.template.age-over-20	גיל 20 ומעלה
+xlsx.verifiable-credential.template.age-over-18	גיל 18 ומעלה
+xlsx.verifiable-credential.template.nationalities	אזרחויות
+xlsx.verifiable-credential.template.issuing-country	מדינה מנפיקה
+xlsx.verifiable-credential.template.issuing-authority	רשות מנפיקה
+xlsx.verifiable-credential.template.document-number	מספר רישיון
+xlsx.verifiable-credential.template.issue-date	תאריך הנפקה
+xlsx.verifiable-credential.template.expiry-date	תאריך תפוגה
+xlsx.verifiable-credential.template.driving-privileges	דרגות רישיון
+xlsx.verifiable-credential.template.sample-family-name	יאמאדה
+xlsx.verifiable-credential.template.sample-given-name	טארו
+xlsx.verifiable-credential.template.sample-region	טוקיו
+xlsx.verifiable-credential.template.sample-locality	צ'יודה
+xlsx.verifiable-credential.template.sample-authority	ועדת הביטחון הציבורי של טוקיו
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	הזן מספר 0 ומעלה עבור השוליים.
+xlsx.cell.calculating	מחשב…

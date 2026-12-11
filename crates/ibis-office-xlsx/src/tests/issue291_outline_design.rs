@@ -197,7 +197,9 @@ fn x6_level_buttons() {
     group_rows(&mut s, 4, 5);
     group_rows(&mut s, 9, 12);
     let ws = s.with(|e, _| e.workspace_bounds.expect("the workspace"));
-    let level = |n: u32| (f32::from(ws.left()) + 2.0 + 23.0 * (n - 1) as f32 + 11.5, f32::from(ws.top()) + 11.5);
+    // The buttons' size is the sheet's (`outline_button_size`: its Normal font's and its row's).
+    let b = s.with(|e, _| e.slide().shapes.iter().find_map(|sh| match &sh.kind { ibis_doc_model::ShapeKind::Sheet(x) => Some(crate::shell::sheet_metrics::outline_button_size(x)), _ => None }).unwrap());
+    let level = |n: u32| (f32::from(ws.left()) + 2.0 + b * (n - 1) as f32 + b / 2.0, f32::from(ws.top()) + b / 2.0);
     s.click(level(1));
     assert!([3, 4, 5, 6, 9, 10, 11, 12].iter().all(|r| is_hidden(&mut s, *r)), "level 1 hides all the detail");
     s.click(level(3));

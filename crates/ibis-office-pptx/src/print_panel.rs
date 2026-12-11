@@ -179,7 +179,7 @@ impl PrintLayout {
             Self::Slides => crate::shell::i18n::text("pptx.print-panel.full-page-slides"),
             Self::Notes => crate::shell::i18n::text("pptx.print-panel.notes-pages-1-slide-its"),
             Self::Outline => crate::shell::i18n::text("pptx.print-panel.outline"),
-            Self::Handout(n) => crate::shell::i18n::format("pptx.print-panel.handouts-n-slides-per-page", &[("n", &n)]).into(),
+            Self::Handout(n) => crate::shell::i18n::plural("pptx.print-panel.handouts-n-slides-per-page", Some(n as u64), &[]).into(),
         }
     }
     fn apply(self, s: &mut PrintSettings) {
@@ -316,8 +316,7 @@ impl BaseEditor {
         if let Some(s) = self.pptx_mut() {
             s.print_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn print_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -329,6 +328,7 @@ impl BaseEditor {
             .child(heading("pptx.print-panel.slides-print"))
             .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pptx-print-all", settings.range == PrintRange::All, false, crate::shell::i18n::text("pptx.slideshow.see-all-slides"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::All, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pptx-print-current", settings.range == PrintRange::Current, false, crate::shell::i18n::text("pptx.print-panel.current-slide"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::Current, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pptx-print-custom", settings.range == PrintRange::Custom, false, crate::shell::i18n::text("pptx.print-panel.custom-range"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::Custom, cx)))).into_any_element()]))
             // The list of slides is indented by one full-width character (the label of the radio above it) and is as wide as the dialog.
+            // ui-row-ok: the slides of the custom range, under its radio button (the radio is its label; indented as Office's)
             .child(div().w_full().pl(px(CUSTOM_INDENT)).child(crate::shell::chrome::text_field(&custom).full_width()))
             .child(heading("_shell.print-layout"))
             .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-print-vertical-order", crate::shell::i18n::text("pptx.print-panel.vertical-order-handouts"), settings.vertical_order, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.vertical_order = !s.vertical_order, cx)))]))

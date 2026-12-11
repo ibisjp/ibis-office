@@ -74,6 +74,8 @@ enum FontSlot {
 
 #[derive(Default)]
 struct State {
+    /// The media parts, those of the document when it was opened and those of the sheets read after (`Preload::add_media`, #418).
+    media: Vec<Media>,
     /// Media parts not yet taken to be prepared, by index.
     next_prepare: usize,
     /// Media parts prepared (or found unusable) so far.
@@ -109,14 +111,73 @@ struct State {
     fonts: HashMap<usize, FontSlot>,
     /// Fonts whose data is the same as another's, to the other's address.
     aliases: HashMap<usize, usize>,
+    /// Number of worker threads currently active inside `work` (guarded by `State` lock so `ensure_workers` never races with a worker exiting on an empty queue).
+    #[cfg(not(target_family = "wasm"))]
+    active_workers: usize,
 }
 
 pub(crate) struct Shared {
-    media: Vec<Media>,
     state: Mutex<State>,
     changed: Condvar,
     /// Counts decoded pictures, for the editor to redraw when it moves.
     generation: AtomicU64,
+    /// Who waits for `generation` to move (`Preload::changed`): woken each time it does (#384: the editor's watching of the pictures, for as long as the document is open).
+    watchers: Mutex<Vec<std::task::Waker>>,
+    /// Upper bound on concurrent picture decode workers for this preload.
+    #[cfg(not(target_family = "wasm"))]
+    max_workers: usize,
+}
+
+/// Readiness of all pictures referenced by a slide (K0217: whole-slide switch and 200 ms progressive steps).
+#[derive(Clone, Debug, Default)]
+pub struct SlidePictures {
+    /// Media ids on the slide that are ready to draw right now (decoded in cache, or not managed by `Preload`).
+    pub ready: std::collections::HashSet<MediaId>,
+    /// Count of media ids on the slide that are still queued, decoding, deferred, or evicted and need reload.
+    pub pending: usize,
+}
+
+impl SlidePictures {
+    /// True when every picture of the slide is ready to draw without waiting.
+    pub fn all_ready(&self) -> bool {
+        self.pending == 0
+    }
+}
+
+impl Shared {
+    /// A picture was made (decoded, made again, made smaller, made of an SVG, left out for the budget): `generation` moves and whoever waits for it is woken.
+    fn bump(&self) {
+        self.generation.fetch_add(1, Ordering::AcqRel);
+        let watchers = std::mem::take(&mut *self.watchers.lock().unwrap_or_else(|e| e.into_inner()));
+        for waker in watchers {
+            waker.wake();
+        }
+    }
+}
+
+/// The future of `Preload::changed`: ready with the generation when it is not `seen` any more.
+pub struct Changed {
+    shared: Arc<Shared>,
+    seen: u64,
+}
+
+impl std::future::Future for Changed {
+    type Output = u64;
+    fn poll(self: std::pin::Pin<&mut Self>, cx: &mut std::task::Context<'_>) -> std::task::Poll<u64> {
+        let now = self.shared.generation.load(Ordering::Acquire);
+        if now != self.seen {
+            return std::task::Poll::Ready(now);
+        }
+        {
+            let mut watchers = self.shared.watchers.lock().unwrap_or_else(|e| e.into_inner());
+            if !watchers.iter().any(|w| w.will_wake(cx.waker())) {
+                watchers.push(cx.waker().clone());
+            }
+        }
+        // Moved between the first look and the waker put down: not missed.
+        let now = self.shared.generation.load(Ordering::Acquire);
+        if now != self.seen { std::task::Poll::Ready(now) } else { std::task::Poll::Pending }
+    }
 }
 
 /// The pictures and fonts of one presentation, decoding.
@@ -175,11 +236,16 @@ impl Preload {
         {
             first.meter = *TEST_METER.lock().unwrap_or_else(|e| e.into_inner());
         }
+        first.media = presentation.media.clone();
+        #[cfg(not(target_family = "wasm"))]
+        let max_workers = std::thread::available_parallelism().map_or(4, |n| n.get()).saturating_sub(1).clamp(2, 8);
         let shared = Arc::new(Shared {
-            media: presentation.media.clone(),
             state: Mutex::new(first),
             changed: Condvar::new(),
             generation: AtomicU64::new(0),
+            watchers: Mutex::new(Vec::new()),
+            #[cfg(not(target_family = "wasm"))]
+            max_workers,
         });
         let cache_in_browser = !presentation.slides.iter().any(|slide| slide.shapes.iter().any(|shape| matches!(shape.kind, ShapeKind::Sheet(_))));
         let preload = Self { shared, threaded, cache_in_browser };
@@ -190,13 +256,13 @@ impl Preload {
                 let entry = state.shown.entry(media).or_insert((0, 0));
                 *entry = (entry.0.max(hint.0), entry.1.max(hint.1));
             }
-            for media in &preload.shared.media {
-                if let Some(prepared) = prepare(media) {
+            for media in state.media.clone() {
+                if let Some(prepared) = prepare(&media) {
                     state.prepared.insert(media.id, prepared);
                 }
             }
-            state.next_prepare = preload.shared.media.len();
-            state.prepared_count = preload.shared.media.len();
+            state.next_prepare = state.media.len();
+            state.prepared_count = state.media.len();
             drop(state);
             return preload;
         }
@@ -251,13 +317,7 @@ impl Preload {
             drop(state);
             let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
             let workers = cores.saturating_sub(1 + fonts).clamp(2, 8);
-            for _ in 0..workers {
-                let shared = preload.shared.clone();
-                std::thread::spawn(move || {
-                    set_priority(Priority::Initiated);
-                    work(&shared)
-                });
-            }
+            preload.ensure_workers_with(workers, Priority::Initiated);
         }
         preload
     }
@@ -282,7 +342,7 @@ impl Preload {
                 return None;
             }
         }
-        let media = self.shared.media.iter().find(|m| m.id == id)?.clone();
+        let media = self.lock().media.iter().find(|m| m.id == id)?.clone();
         let prepared = prepare(&media);
         let mut state = self.lock();
         if let Some(p) = state.prepared.get(&id) {
@@ -304,14 +364,14 @@ impl Preload {
 
     /// Whether `id` refers to a media format that can be drawn as an image.
     pub(crate) fn is_image_supported(&self, id: MediaId) -> bool {
-        self.shared.media.iter().find(|m| m.id == id).is_some_and(|m| image_format(m.format).is_some() || matches!(m.format, MediaFormat::Emf | MediaFormat::Wmf))
+        self.lock().media.iter().find(|m| m.id == id).is_some_and(|m| image_format(m.format).is_some() || matches!(m.format, MediaFormat::Emf | MediaFormat::Wmf))
     }
 
     /// The pictures made from the media, waiting until all are.
     #[allow(dead_code)]
     pub fn prepared(&self) -> HashMap<MediaId, Prepared> {
         let mut state = self.lock();
-        while state.prepared_count < self.shared.media.len() {
+        while state.prepared_count < state.media.len() {
             state = self.shared.changed.wait(state).unwrap_or_else(|e| e.into_inner());
         }
         state.prepared.clone()
@@ -362,6 +422,7 @@ impl Preload {
                     demanded.insert(media);
                     queue.push_front(media);
                     trace("decoded: a picture dropped from the cache is queued again");
+                    drop(state);
                     self.shared.changed.notify_all();
                     // The workers of the first pass are gone when the queue was empty: one more takes this picture.
                     self.spawn_worker();
@@ -375,6 +436,7 @@ impl Preload {
                 demanded.insert(media);
                 queue.push_front(media);
                 trace("decoded: a deferred picture is asked for");
+                drop(state);
                 self.shared.changed.notify_all();
                 self.spawn_worker();
                 Ok(None)
@@ -423,39 +485,8 @@ impl Preload {
         };
         // Where the browser can resize as it decodes, it is asked to (a JPEG or a PNG shown smaller than it is), and the draw comes again when it is made; else the decode here.
         #[cfg(target_family = "wasm")]
-        if let (Some(target), Some((encoding, bytes))) = (target, source.as_ref()) {
-            let mime = match encoding {
-                Encoding::Jpeg => Some("image/jpeg"),
-                Encoding::Png => Some("image/png"),
-                // A GIF of one frame is one picture for the browser; a GIF that plays is shrunk frame by frame (`decode_at`).
-                Encoding::Gif if gif_frame_count(bytes) == 1 => Some("image/gif"),
-                _ => None,
-            };
-            if let Some(mime) = mime
-                && !self.lock().shrink_failed.contains(&media)
-            {
-                record_decode(self.lock().natural_size(media), Some(target));
-                self.lock().pictures.insert(media, Picture::Decoding);
-                let shared = self.shared.clone();
-                crate::browser_shrink::start(bytes, mime, target, move |made| {
-                    let mut state = shared.state.lock().unwrap_or_else(|e| e.into_inner());
-                    match made.and_then(|m| image::RgbaImage::from_raw(m.width, m.height, m.bgra)) {
-                        Some(buffer) => {
-                            // decode-ok: the browser's own resizing gives the pixels; this is the one place that makes the picture of them.
-                            let picture = Arc::new(RenderImage::new([image::Frame::new(buffer)])); // picture-source-ok: kept in the preloader's `done` map (the shared picture cache of the document's pictures).
-                            state.done.insert(media, picture);
-                            state.pictures.insert(media, Picture::Done);
-                        }
-                        None => {
-                            state.shrink_failed.insert(media);
-                            state.pictures.remove(&media);
-                        }
-                    }
-                    shared.generation.fetch_add(1, Ordering::AcqRel);
-                    shared.changed.notify_all();
-                });
-                return Ok(None);
-            }
+        if self.start_browser_shrink(media, target, source.as_ref()) {
+            return Ok(None);
         }
         record_decode(self.lock().natural_size(media), target);
         let decoded = decode_at(&image, source, target, shown, gpui_kit::SvgRenderer::new(Arc::new(())));
@@ -511,7 +542,7 @@ impl Preload {
                         SvgJob::Failed
                     }
                 });
-                shared.generation.fetch_add(1, Ordering::AcqRel);
+                shared.bump();
                 shared.changed.notify_all();
             });
         }
@@ -592,15 +623,140 @@ impl Preload {
         self.lock().reloading.contains(&media)
     }
 
+    /// Starts the browser's async `createImageBitmap` shrink decode for `media` when applicable. Returns `true` if started (status is now `Picture::Decoding`).
+    #[cfg(target_family = "wasm")]
+    fn start_browser_shrink(&self, media: MediaId, target: Option<(u32, u32)>, source: Option<&(Encoding, Arc<[u8]>)>) -> bool {
+        let (Some(target), Some((encoding, bytes))) = (target, source) else {
+            return false;
+        };
+        let mime = match encoding {
+            Encoding::Jpeg => Some("image/jpeg"),
+            Encoding::Png => Some("image/png"),
+            // A GIF of one frame is one picture for the browser; a GIF that plays is shrunk frame by frame (`decode_at`).
+            Encoding::Gif if gif_frame_count(bytes) == 1 => Some("image/gif"),
+            _ => None,
+        };
+        let Some(mime) = mime else {
+            return false;
+        };
+        {
+            let mut state = self.lock();
+            if state.shrink_failed.contains(&media) || matches!(state.pictures.get(&media), Some(Picture::Decoding | Picture::Failed)) {
+                return false;
+            }
+            record_decode(state.natural_size(media), Some(target));
+            state.pictures.insert(media, Picture::Decoding);
+        }
+        let shared = self.shared.clone();
+        crate::browser_shrink::start(bytes, mime, target, move |made| {
+            let mut state = shared.state.lock().unwrap_or_else(|e| e.into_inner());
+            match made.and_then(|m| image::RgbaImage::from_raw(m.width, m.height, m.bgra)) {
+                Some(buffer) => {
+                    // decode-ok: the browser's own resizing gives the pixels; this is the one place that makes the picture of them.
+                    let picture = Arc::new(RenderImage::new([image::Frame::new(buffer)])); // picture-source-ok: kept in the preloader's `done` map (the shared picture cache of the document's pictures).
+                    state.done.insert(media, picture);
+                    state.pictures.insert(media, Picture::Done);
+                }
+                None => {
+                    state.shrink_failed.insert(media);
+                    state.pictures.remove(&media);
+                }
+            }
+            shared.bump();
+            shared.changed.notify_all();
+        });
+        true
+    }
+
     /// Whether all of `slide`'s pictures are decoded (or left to GPUI).
     pub fn slide_ready(&self, slide: &Slide) -> bool {
+        self.slide_pictures(slide).all_ready()
+    }
+
+    /// Readiness of each picture on `slide` (K0217): distinguishes pictures currently in the cache from those still decoding, queued, deferred, or evicted.
+    pub fn slide_pictures(&self, slide: &Slide) -> SlidePictures {
+        let mut media = Vec::new();
+        slide_media(slide, &mut media);
+        media.sort_unstable();
+        media.dedup();
+        let mut status = SlidePictures::default();
         if !self.threaded {
+            if !self.cache_in_browser {
+                status.ready.extend(media);
+                return status;
+            }
+            let state = self.lock();
+            for m in media {
+                if matches!(state.pictures.get(&m), Some(Picture::Decoding)) {
+                    status.pending += 1;
+                } else {
+                    status.ready.insert(m);
+                }
+            }
+            return status;
+        }
+        let state = self.lock();
+        for m in media {
+            match state.pictures.get(&m) {
+                Some(Picture::Done) if !state.reloading.contains(&m) && state.done.peek(&m).is_some() => {
+                    status.ready.insert(m);
+                }
+                Some(Picture::Done | Picture::Queued | Picture::Decoding | Picture::Deferred) => {
+                    status.pending += 1;
+                }
+                Some(Picture::Failed) | None => {
+                    // Not decoded by `Preload` (left to GPUI, or newly inserted into `Resources.images`): ready without waiting.
+                    status.ready.insert(m);
+                }
+            }
+        }
+        status
+    }
+
+    /// Resets `slide`'s pictures back to `Deferred` (removing any cached decoded copy) so scenario tests can verify first-view decoding even when a thumbnail was visible on open.
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn defer_slide_for_test(&self, slide: &Slide) {
+        let mut media = Vec::new();
+        slide_media(slide, &mut media);
+        let mut state = self.lock();
+        for m in media {
+            state.done.remove(&m);
+            state.reloading.remove(&m);
+            state.demanded.remove(&m);
+            state.queue.retain(|q| *q != m);
+            if state.pictures.contains_key(&m) {
+                state.pictures.insert(m, Picture::Deferred);
+            }
+        }
+    }
+
+    /// `slide_ready`, and the pictures of `slide` left out for the pixel budget asked for when it is not (#384): a thumbnail, a card of the slide sorter and the notes page draw their
+    /// slide only when its pictures are all made, so nothing else would ask for them, and the slide would stay empty. Asked for in the order of the slide, after what is already waiting
+    /// (the slide shown, `prioritize`, comes first); the editor draws again when they are made (`changed`).
+    pub fn slide_ready_asking(&self, slide: &Slide) -> bool {
+        if self.slide_ready(slide) {
             return true;
         }
         let mut media = Vec::new();
         slide_media(slide, &mut media);
-        let state = self.lock();
-        media.iter().all(|m| !matches!(state.pictures.get(m), Some(Picture::Queued | Picture::Decoding | Picture::Deferred)))
+        let mut asked = false;
+        {
+            let mut state = self.lock();
+            for m in media {
+                if matches!(state.pictures.get(&m), Some(Picture::Deferred)) {
+                    state.pictures.insert(m, Picture::Queued);
+                    state.demanded.insert(m);
+                    state.queue.push_back(m);
+                    asked = true;
+                }
+            }
+        }
+        if asked {
+            trace("slide_ready_asking: a slide in view asks for its deferred pictures");
+            self.shared.changed.notify_all();
+            self.spawn_worker();
+        }
+        false
     }
 
     /// Every picture asked for is in its final form: nothing is waiting to be decoded, decoded again (dropped for room), made smaller or on its way (the CPU's or the graphics
@@ -619,45 +775,148 @@ impl Preload {
 
     /// Decode `slide`'s pictures before the others still waiting.
     pub fn prioritize(&self, slide: &Slide) {
-        let mut media = Vec::new();
-        slide_media(slide, &mut media);
+        let mut raw = Vec::new();
+        slide_media(slide, &mut raw);
+        let mut seen = std::collections::HashSet::with_capacity(raw.len());
+        let media: Vec<MediaId> = raw.into_iter().filter(|m| seen.insert(*m)).collect();
+        if !self.threaded {
+            #[cfg(target_family = "wasm")]
+            if self.cache_in_browser {
+                for m in media {
+                    let already_ready = {
+                        let state = self.lock();
+                        state.done.peek(&m).is_some() || matches!(state.pictures.get(&m), Some(Picture::Decoding | Picture::Failed))
+                    };
+                    if already_ready {
+                        continue;
+                    }
+                    let Some((_, source)) = self.prepared_one(m) else { continue };
+                    let target = self.lock().target_under_pressure(m);
+                    let _ = self.start_browser_shrink(m, target, source.as_ref());
+                }
+            }
+            return;
+        }
         let mut state = self.lock();
-        let mut queued = false;
+        let mut queued = 0usize;
         for m in media.into_iter().rev() {
-            if matches!(state.pictures.get(&m), Some(Picture::Deferred)) {
-                state.pictures.insert(m, Picture::Queued);
+            match state.pictures.get(&m) {
+                Some(Picture::Deferred) => {
+                    state.pictures.insert(m, Picture::Queued);
+                }
+                // Evicted from the shared cache to make room: queue it again immediately so a held slide transition does not stall waiting for a draw to discover the miss.
+                Some(Picture::Done) if state.done.peek(&m).is_none() => {
+                    state.pictures.insert(m, Picture::Queued);
+                    state.reloading.insert(m);
+                }
+                _ => {}
             }
             if matches!(state.pictures.get(&m), Some(Picture::Queued)) {
                 state.demanded.insert(m);
                 state.queue.push_front(m);
-                queued = true;
+                queued += 1;
                 trace("prioritize");
             }
         }
         drop(state);
         self.shared.changed.notify_all();
-        // The workers of the first pass are gone when the queue was empty (as in `decoded`): one more takes what was put back (a picture that was deferred, asked for by the slide that is shown, was
-        // never decoded when the workers were gone, and the slide waited for it for ever).
-        if queued {
-            self.spawn_worker();
+        // Wake enough workers (up to `max_workers`) so multiple pictures on the target slide decode in parallel instead of serially on a single worker.
+        if queued > 0 {
+            self.ensure_workers(queued);
         }
     }
 
-    /// One more worker for the pictures put in the queue again: the workers of the first pass are gone when the queue was empty.
-    fn spawn_worker(&self) {
+    /// Ensures up to `want` workers (capped at `max_workers`) are running to drain queued pictures in parallel.
+    fn ensure_workers(&self, want: usize) {
         #[cfg(not(target_family = "wasm"))]
-        if self.threaded {
+        self.ensure_workers_with(want, Priority::Interactive);
+        #[cfg(target_family = "wasm")]
+        let _ = want;
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    fn ensure_workers_with(&self, want: usize, priority: Priority) {
+        if !self.threaded {
+            return;
+        }
+        let cap = want.min(self.shared.max_workers);
+        let to_spawn = {
+            let mut state = self.lock();
+            if state.active_workers >= cap {
+                0
+            } else {
+                let n = cap - state.active_workers;
+                state.active_workers += n;
+                n
+            }
+        };
+        for _ in 0..to_spawn {
             let shared = self.shared.clone();
             std::thread::spawn(move || {
-                set_priority(Priority::Interactive);
+                set_priority(priority);
                 work(&shared)
             });
         }
     }
 
+    /// The media of the sheets read after the workbook was opened (#418): `presentation`'s media not known yet are prepared and decoded like those the preload started with, so a picture of a sheet read later is
+    /// shown when the sheet is (the sheet asks for them by `prioritize`/`decoded`). The one place a later piece of the document tells the preload of its pictures.
+    pub fn add_media(&self, presentation: &Presentation) {
+        let mut state = self.lock();
+        let fresh: Vec<Media> = presentation.media.iter().filter(|m| !state.media.iter().any(|k| k.id == m.id)).cloned().collect();
+        if fresh.is_empty() {
+            return;
+        }
+        for (media, hint) in shown_hints(presentation) {
+            if fresh.iter().any(|m| m.id == media) {
+                let entry = state.shown.entry(media).or_insert((0, 0));
+                *entry = (entry.0.max(hint.0), entry.1.max(hint.1));
+            }
+        }
+        if !self.threaded {
+            for media in &fresh {
+                if let Some(prepared) = prepare(media) {
+                    state.prepared.insert(media.id, prepared);
+                }
+            }
+            state.media.extend(fresh);
+            state.next_prepare = state.media.len();
+            state.prepared_count = state.media.len();
+            drop(state);
+            self.shared.bump();
+            return;
+        }
+        for media in &fresh {
+            if let std::collections::hash_map::Entry::Vacant(e) = state.pictures.entry(media.id) {
+                e.insert(Picture::Queued);
+                state.queue.push_back(media.id);
+            }
+        }
+        state.media.extend(fresh);
+        drop(state);
+        self.shared.changed.notify_all();
+        self.spawn_worker();
+    }
+
+    /// One more worker for the pictures put in the queue again: the workers of the first pass are gone when the queue was empty.
+    fn spawn_worker(&self) {
+        self.ensure_workers(1);
+    }
+
+    /// How many hold this preload (its clones, the workers): a document replaced or closed leaves none but whom the caller knows of (#384, the scenarios).
+    pub fn holders(&self) -> usize {
+        Arc::strong_count(&self.shared)
+    }
+
     /// Changes each time a picture is decoded.
     pub fn generation(&self) -> u64 {
         self.shared.generation.load(Ordering::Acquire)
+    }
+
+    /// Ready when `generation` is not `seen` any more (a picture was made, by the first pass or later: one left out for the budget and asked for, one dropped for room and made again,
+    /// one made of an SVG, one the browser made smaller): the editor waits for it for as long as the document is open and draws again then, with no timer running meanwhile (#384).
+    pub fn changed(&self, seen: u64) -> Changed {
+        Changed { shared: self.shared.clone(), seen }
     }
 
     /// Whether every picture is decoded (or left to GPUI).
@@ -677,7 +936,7 @@ impl Preload {
     pub fn wait_all(&self) {
         let mut state = self.lock();
         while self.threaded
-            && (state.prepared_count < self.shared.media.len()
+            && (state.prepared_count < state.media.len()
                 || state.pictures.values().any(|p| matches!(p, Picture::Queued | Picture::Decoding))
                 || state.svg_jobs.values().any(|j| matches!(j, SvgJob::Running)))
         {
@@ -685,7 +944,7 @@ impl Preload {
             state = guard;
             if timeout.timed_out() {
                 let count = |f: fn(&Picture) -> bool| state.pictures.values().filter(|p| f(p)).count();
-                log::warn!("wait_all has waited 8 s: prepared {}/{} queued {} decoding {} deferred {} done {} failed {} queue {} svg_running {}", state.prepared_count, self.shared.media.len(),
+                log::warn!("wait_all has waited 8 s: prepared {}/{} queued {} decoding {} deferred {} done {} failed {} queue {} svg_running {}", state.prepared_count, state.media.len(),
                     count(|p| matches!(p, Picture::Queued)), count(|p| matches!(p, Picture::Decoding)), count(|p| matches!(p, Picture::Deferred)), count(|p| matches!(p, Picture::Done)), count(|p| matches!(p, Picture::Failed)),
                     state.queue.len(), state.svg_jobs.values().filter(|j| matches!(j, SvgJob::Running)).count());
             }
@@ -713,6 +972,7 @@ impl Preload {
 }
 
 #[cfg(not(target_family = "wasm"))]
+#[derive(Clone, Copy)]
 enum Priority {
     /// What the window waits for.
     Interactive,
@@ -744,17 +1004,26 @@ fn set_priority(priority: Priority) {
 /// from the queue until none are.
 #[cfg(not(target_family = "wasm"))]
 fn work(shared: &Shared) {
+    // Fallback decrement on panic; normal returns decrement while holding `shared.state` so `ensure_workers` never sees a dying worker as active.
+    struct PanicWorkerGuard<'a>(&'a Shared);
+    impl Drop for PanicWorkerGuard<'_> {
+        fn drop(&mut self) {
+            let mut state = self.0.state.lock().unwrap_or_else(|e| e.into_inner());
+            state.active_workers = state.active_workers.saturating_sub(1);
+        }
+    }
+    let panic_guard = PanicWorkerGuard(shared);
     let renderer = gpui_kit::SvgRenderer::new(Arc::new(()));
     let lock = || shared.state.lock().unwrap_or_else(|e| e.into_inner());
     loop {
         let (media, already_done) = {
             let mut state = lock();
-            if state.next_prepare >= shared.media.len() {
+            if state.next_prepare >= state.media.len() {
                 break;
             }
             let index = state.next_prepare;
             state.next_prepare += 1;
-            let m = &shared.media[index];
+            let m = &state.media[index];
             let done = state.prepared.contains_key(&m.id) || matches!(state.pictures.get(&m.id), Some(Picture::Failed));
             (m.clone(), done)
         };
@@ -770,6 +1039,8 @@ fn work(shared: &Shared) {
                 }
                 None => {
                     state.pictures.insert(media.id, Picture::Failed);
+                    // (Left to GPUI: the slide's pictures may be all there is to wait for now.)
+                    shared.bump();
                 }
             }
             state.prepared_count += 1;
@@ -791,7 +1062,7 @@ fn work(shared: &Shared) {
                     // reopened document, #323 C05); what is asked for (shown, drawn again) is decoded whatever is held, and its pixels go when it is drawn.
                     if !state.demanded.contains(&id) && held_pixels(&state) >= pixel_budget() {
                         state.pictures.insert(id, Picture::Deferred);
-                        shared.generation.fetch_add(1, Ordering::AcqRel);
+                        shared.bump();
                         shared.changed.notify_all();
                         continue;
                     }
@@ -801,8 +1072,10 @@ fn work(shared: &Shared) {
                 }
                 let State { queue, pictures, .. } = &mut *state;
                 queue.retain(|id| matches!(pictures.get(id), Some(Picture::Queued)));
-                let preparing = state.prepared_count < shared.media.len();
+                let preparing = state.prepared_count < state.media.len();
                 if state.queue.is_empty() && !preparing {
+                    state.active_workers = state.active_workers.saturating_sub(1);
+                    std::mem::forget(panic_guard);
                     return;
                 }
                 if !preparing {
@@ -811,7 +1084,10 @@ fn work(shared: &Shared) {
                     for id in rest {
                         state.pictures.insert(id, Picture::Failed);
                     }
+                    state.active_workers = state.active_workers.saturating_sub(1);
+                    shared.bump();
                     shared.changed.notify_all();
+                    std::mem::forget(panic_guard);
                     return;
                 }
                 state = shared.changed.wait(state).unwrap_or_else(|e| e.into_inner());
@@ -843,18 +1119,22 @@ fn work(shared: &Shared) {
             }
         };
         state.pictures.insert(id, outcome);
-        shared.generation.fetch_add(1, Ordering::AcqRel);
+        shared.bump();
         shared.changed.notify_all();
     }
 }
 
 impl State {
-    /// The size `id` is stored at, from its header (JPEG and PNG only).
+    /// The size `id` is stored at, from its header (JPEG, PNG, GIF, bitmap and TIFF).
     fn natural_size(&mut self, id: MediaId) -> Option<(u32, u32)> {
         if let Some(known) = self.natural.get(&id) {
             return *known;
         }
-        let size = self.prepared.get(&id).and_then(|(_, source)| source.as_ref()).and_then(|(encoding, bytes)| header_size(*encoding, bytes));
+        let size = self.prepared.get(&id).and_then(|(image, source)| match source {
+            Some((encoding, bytes)) => header_size(*encoding, bytes),
+            // A bitmap or a TIFF has no `Encoding` (`bitmap_kind`): its size is read from the header the `image` crate reads.
+            None => bitmap_size(image.format, &image.bytes),
+        });
         self.natural.insert(id, size);
         size
     }
@@ -882,6 +1162,22 @@ fn encoding_of(format: gpui_kit::ImageFormat) -> Option<Encoding> {
     }
 }
 
+/// The kinds the preload reads shrunk that are not an `Encoding` (a bitmap and a TIFF: they are not embedded in SVG, only decoded): `ibis-pixels` reads their rows one at a time.
+fn bitmap_kind(format: gpui_kit::ImageFormat) -> Option<crate::shrink_decode::Kind> {
+    match format {
+        gpui_kit::ImageFormat::Bmp => Some(crate::shrink_decode::Kind::Bmp),
+        gpui_kit::ImageFormat::Tiff => Some(crate::shrink_decode::Kind::Tiff),
+        _ => None,
+    }
+}
+
+/// The size of a bitmap or a TIFF from its header; `None` for any other format.
+fn bitmap_size(format: gpui_kit::ImageFormat, bytes: &[u8]) -> Option<(u32, u32)> {
+    bitmap_kind(format)?;
+    let format = if format == gpui_kit::ImageFormat::Bmp { image::ImageFormat::Bmp } else { image::ImageFormat::Tiff };
+    image::ImageReader::with_format(std::io::Cursor::new(bytes), format).into_dimensions().ok().filter(|&(w, h)| w > 0 && h > 0)
+}
+
 /// The size a picture of IMAGE is stored at, from its header (JPEG, PNG, GIF): what the cell lays it out by, whatever size it is decoded at.
 pub(crate) fn stored_size(format: gpui_kit::ImageFormat, bytes: &[u8]) -> Option<(u32, u32)> {
     header_size(encoding_of(format)?, bytes)
@@ -889,11 +1185,15 @@ pub(crate) fn stored_size(format: gpui_kit::ImageFormat, bytes: &[u8]) -> Option
 
 /// The size a picture of IMAGE is made at to be shown at `shown`: `None` when it is not to be made smaller (not a kind that is, not smaller than it is, or the shrinking turned off).
 pub(crate) fn shown_target(format: gpui_kit::ImageFormat, bytes: &[u8], shown: Option<(u32, u32)>) -> Option<(u32, u32)> {
-    let (encoding, shown) = (encoding_of(format)?, shown?);
+    let shown = shown?;
     if crate::picture_cache::downscale() != crate::picture_cache::Downscale::Cpu || !crate::picture_cache::shown_size_decode() {
         return None;
     }
-    header_size(encoding, bytes).and_then(|natural| cover_target(natural, shown))
+    match encoding_of(format) {
+        Some(encoding) => header_size(encoding, bytes),
+        None => bitmap_size(format, bytes),
+    }
+    .and_then(|natural| cover_target(natural, shown))
 }
 
 /// A picture of IMAGE decoded for a cell that shows it at `shown` (device pixels): at the size that covers it when that is smaller than it is stored (#323, the cell's pictures: the
@@ -918,14 +1218,9 @@ fn header_size(encoding: Encoding, bytes: &[u8]) -> Option<(u32, u32)> {
     image::ImageReader::with_format(std::io::Cursor::new(bytes), format).into_dimensions().ok().filter(|&(w, h)| w > 0 && h > 0)
 }
 
-/// The size a picture of `natural` is made at to be drawn at `shown` (device pixels): its own shape, as small as covers `shown`; `None` when that is not smaller than it is.
+/// The size a picture of `natural` is made at to be drawn at `shown` (device pixels): `ibis_pixels::cover_target`, the one rule.
 fn cover_target(natural: (u32, u32), shown: (u32, u32)) -> Option<(u32, u32)> {
-    let scale = (shown.0 as f64 / natural.0 as f64).max(shown.1 as f64 / natural.1 as f64);
-    if scale >= 1.0 {
-        return None;
-    }
-    let target = (((natural.0 as f64 * scale).ceil() as u32).max(1), ((natural.1 as f64 * scale).ceil() as u32).max(1));
-    (target.0 < natural.0 || target.1 < natural.1).then_some(target)
+    ibis_pixels::cover_target(natural, shown)
 }
 
 /// The key of the picture made of the SVG `id` for the size `shown` (the same SVG at another size is another picture; `None` is the SVG at its own size).
@@ -939,6 +1234,12 @@ pub(crate) fn svg_key(id: u64, shown: Option<(u32, u32)>) -> u64 {
             hasher.finish()
         }
     }
+}
+
+/// `rasterize_svg` on the caller's thread: for an export, which draws each page once (`Resources::svg_picture_shown`).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn rasterize_svg_now(image: &Arc<Image>, shown: Option<(u32, u32)>) -> Result<Arc<RenderImage>, String> {
+    rasterize_svg(image, shown, gpui_kit::SvgRenderer::new(Arc::new(())))
 }
 
 /// An SVG rasterized: at the size it is shown at (`shown`, device pixels) in its own shape when that is known (its size is the SVG's own, `ParsedSvg::size`), else as GPUI does (at its own
@@ -963,6 +1264,10 @@ fn rasterize_svg(image: &Arc<Image>, shown: Option<(u32, u32)>, renderer: gpui_k
 
 /// `image` decoded: at `target` (smaller than it is) when that is asked for and the kind is one that is shrunk while it is decoded (`shrink_decode`), else as GPUI decodes it.
 fn decode_at(image: &Arc<Image>, source: Option<(Encoding, Arc<[u8]>)>, target: Option<(u32, u32)>, shown: Option<(u32, u32)>, renderer: gpui_kit::SvgRenderer) -> Result<Arc<RenderImage>, String> {
+    // The app's one limit, on the size the header declares, before anything is decoded (every way below, the shrinking ones and GPUI's whole decoding, comes after it).
+    if !ibis_formats::image_limit::bytes_within(&image.bytes) {
+        return Err("the picture is larger than 16384 pixels on a side".to_string());
+    }
     // A vector picture has no size of its own to shrink from: it is made at the size it is shown at (`rasterize_svg`).
     if matches!(source, Some((Encoding::Svg, _))) && shown.is_some() && crate::picture_cache::downscale() == crate::picture_cache::Downscale::Cpu && crate::picture_cache::shown_size_decode() {
         return rasterize_svg(image, shown, renderer);
@@ -978,11 +1283,25 @@ fn decode_at(image: &Arc<Image>, source: Option<(Encoding, Arc<[u8]>)>, target: 
             _ => None,
         };
         if let Some(kind) = kind {
+            // A GIF that plays and is too big to hold in all its frames (over `STREAM_OVER_BYTES` of pixels) is read one frame at a time, when each is shown.
+            if kind == crate::shrink_decode::Kind::Gif {
+                if let Some(image) = streamed_gif(&bytes, target) {
+                    return Ok(Arc::new(image));
+                }
+            }
             if let Some(frames) = shrunk_frames(&bytes, kind, target) {
                 // Releasable as GPUI's own: the pixels go from the CPU once they are in the atlas and are made again, at this size, when they are asked for.
                 let reload: Arc<dyn Fn() -> Option<smallvec::SmallVec<[image::Frame; 1]>> + Send + Sync> = Arc::new(move || shrunk_frames(&bytes, kind, target));
                 return Ok(Arc::new(RenderImage::new_releasable(frames, reload)));
             }
+        }
+    }
+    // A bitmap or a TIFF has no `Encoding`: its kind is the image's own format.
+    if let (Some(target), Some(kind)) = (target, bitmap_kind(image.format)) {
+        let bytes: Arc<[u8]> = Arc::from(&image.bytes[..]);
+        if let Some(frames) = shrunk_frames(&bytes, kind, target) {
+            let reload: Arc<dyn Fn() -> Option<smallvec::SmallVec<[image::Frame; 1]>> + Send + Sync> = Arc::new(move || shrunk_frames(&bytes, kind, target));
+            return Ok(Arc::new(RenderImage::new_releasable(frames, reload)));
         }
     }
     let _ = target;
@@ -1026,6 +1345,33 @@ pub(crate) fn gif_frame_count(bytes: &[u8]) -> usize {
         }
     }
     0
+}
+
+/// The pixels of all the frames of a GIF that plays, over which it is read one frame at a time (see `streamed_gif`): 1 MB.
+const STREAM_OVER_BYTES: u64 = 1 << 20;
+
+/// A GIF that plays whose frames at `target` together are over `STREAM_OVER_BYTES`: an image that keeps no frame and makes the one that is shown when it is asked for (`GifStream`). `None`
+/// for a smaller one (all its frames are held, as before), a GIF of one frame, or one that cannot be walked.
+fn streamed_gif(bytes: &Arc<[u8]>, target: (u32, u32)) -> Option<RenderImage> {
+    let stream = ibis_pixels::GifStream::open(bytes.clone(), target).ok()?;
+    let (w, h) = stream.size();
+    if stream.len() < 2 || (stream.len() as u64) * (w as u64) * (h as u64) * 4 <= STREAM_OVER_BYTES {
+        return None;
+    }
+    let sizes = (0..stream.len()).map(|_| (w, h)).collect();
+    let delays = stream.delays().iter().copied().collect();
+    Some(RenderImage::new_streamed(
+        sizes,
+        delays,
+        Arc::new(move |index| {
+            let frame = stream.frame(index)?;
+            let (delay, mut rgba) = (frame.delay(), frame.into_buffer());
+            for pixel in rgba.pixels_mut() {
+                pixel.0.swap(0, 2);
+            }
+            Some(image::Frame::from_parts(rgba, 0, 0, delay))
+        }),
+    ))
 }
 
 /// The frames of a picture made at `target`, in the byte order GPUI draws (BGRA, the colours straight: `to_image_data`'s).
@@ -1088,7 +1434,7 @@ fn work_shrinks(shared: &Shared) {
             dump_for_comparison(&image);
             // The picture that was held goes, and the smaller one takes its place.
             state.done.insert(id, image);
-            shared.generation.fetch_add(1, Ordering::AcqRel);
+            shared.bump();
             shared.changed.notify_all();
         }
     }
@@ -1238,6 +1584,9 @@ fn jpeg_components(data: &[u8]) -> Option<u8> {
 #[cfg(all(feature = "export", not(target_family = "wasm")))]
 fn cmyk_jpeg_as_png(data: &[u8]) -> Option<Vec<u8>> {
     use image::ImageEncoder as _;
+    if !ibis_formats::image_limit::bytes_within(data) {
+        return None;
+    }
     // The four planes are read as they are; the profile inside the picture (whatever its connection space), else the CMYK converter in use (the chosen
     // ICC profile, or the open model), makes the colours (`render/cmyk_jpeg.rs`).
     let rgba = crate::cmyk_jpeg::decode(data, &*ibis_office_base::cmyk::converter())
@@ -1597,7 +1946,7 @@ mod tests {
         use ibis_doc_model::{EmuRect, Picture as PictureShape, ShapeId};
         let _lock = crate::preload::TEST_TURN.lock().unwrap_or_else(|e| e.into_inner());
         let preload = all_deferred_and_the_workers_gone();
-        let media: Vec<MediaId> = preload.shared.media.iter().map(|m| m.id).collect();
+        let media: Vec<MediaId> = preload.lock().media.iter().map(|m| m.id).collect();
         let mut slide = Presentation::new().slides.first().cloned().expect("a new presentation has a slide");
         for (n, id) in media.iter().take(2).enumerate() {
             let picture = PictureShape {
@@ -1817,6 +2166,33 @@ mod browser_picture_tests {
         out
     }
 
+    /// A GIF that plays with frames over 1 MB together is read one frame at a time: the image keeps none, gives each frame (BGRA) when asked, and a small one keeps all of them.
+    #[test]
+    fn a_big_animation_is_streamed_and_a_small_one_is_held() {
+        let gif = |n: usize| -> Arc<[u8]> {
+            let mut out = Vec::new();
+            {
+                let mut encoder = image::codecs::gif::GifEncoder::new(&mut out);
+                for k in 0..n {
+                    let buffer = image::RgbaImage::from_pixel(200, 100, image::Rgba([k as u8 * 3, 0, 255 - k as u8 * 3, 255]));
+                    encoder.encode_frame(image::Frame::new(buffer)).unwrap();
+                }
+            }
+            Arc::from(out)
+        };
+        assert!(streamed_gif(&gif(10), (100, 50)).is_none(), "10 frames of 100 x 50 are 200 KB: held");
+        let image = streamed_gif(&gif(60), (100, 50)).expect("60 frames of 100 x 50 are 1.2 MB: streamed");
+        assert!(image.is_releasable() && !image.holds_pixels());
+        assert_eq!(image.frame_count(), 60);
+        for k in [0usize, 5, 59, 2] {
+            let pixels = image.pixels(k).expect("a frame");
+            assert_eq!(pixels.len(), 100 * 50 * 4);
+            // BGRA: blue first, red third.
+            assert_eq!((pixels[0], pixels[2]), (255 - k as u8 * 3, k as u8 * 3), "frame {k}");
+        }
+        assert!(image.pixels(60).is_none());
+    }
+
     #[test]
     fn a_gif_is_counted_by_its_image_blocks() {
         assert_eq!(gif_frame_count(&gif_of(1)), 1);
@@ -1832,6 +2208,38 @@ mod browser_picture_tests {
         let mut png = Vec::new();
         image::codecs::png::PngEncoder::new(&mut png).write_image(&raw, 64, 64, image::ExtendedColorType::Rgba8).unwrap();
         png
+    }
+
+    /// A waker that counts its wakes.
+    struct Count(std::sync::atomic::AtomicUsize);
+    impl std::task::Wake for Count {
+        fn wake(self: Arc<Self>) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    /// #384 T16: the browser's preload (no threads: `start_with(.., false)`) is watched for as long as it lives, not until its first pictures are made (`finished`): what waits on
+    /// `changed` is woken when a picture is made later (the browser's resizing, `browser_shrink`, ends with `bump`), and is not woken while nothing is made.
+    #[test]
+    fn issue384_the_browser_preload_is_watched_after_the_first_pictures() {
+        use std::future::Future as _;
+        let _turn = crate::preload::TEST_TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let mut presentation = Presentation::new();
+        presentation.add_media(MediaFormat::Png, solid_png([200, 30, 30]));
+        let preload = Preload::start_with(&presentation, false);
+        assert!(preload.finished(), "nothing being made: the first pictures are over");
+        let count = Arc::new(Count(std::sync::atomic::AtomicUsize::new(0)));
+        let waker = std::task::Waker::from(count.clone());
+        let mut task = std::task::Context::from_waker(&waker);
+        let seen = preload.generation();
+        let mut changed = Box::pin(preload.changed(seen));
+        assert!(changed.as_mut().poll(&mut task).is_pending(), "nothing made: still waiting");
+        assert!(changed.as_mut().poll(&mut task).is_pending());
+        assert_eq!(count.0.load(Ordering::SeqCst), 0, "not woken while nothing is made");
+        // A picture made later (what the browser's resizing does when it ends).
+        preload.shared.bump();
+        assert_eq!(count.0.load(Ordering::SeqCst), 1, "woken once when a picture is made");
+        assert_eq!(changed.as_mut().poll(&mut task), std::task::Poll::Ready(seen + 1), "and ready with the new generation");
     }
 
     /// #323 (b): the browser's preload (no threads, made here on any machine with `start_with(.., false)`) decodes a picture when it is asked for and keeps it in the shared picture
@@ -1874,6 +2282,29 @@ mod browser_picture_tests {
         }
         drop(last);
         crate::picture_cache::set_limit(crate::picture_cache::DEFAULT_LIMIT);
+    }
+
+    /// image-limit S2b: a bitmap (it has no `Encoding`) is also first decoded at the size it is shown at, its rows read one at a time (`ibis-pixels`): 2000 x 1500 shown in 100 x 75 at the scale 2 is made at 200 x 150.
+    #[test]
+    fn a_bitmap_is_first_decoded_at_the_size_shown() {
+        let _turn = crate::preload::TEST_TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let big = {
+            let raw: Vec<u8> = (0..2000 * 1500).flat_map(|_| [200u8, 30, 30]).collect();
+            let mut bmp = Vec::new();
+            image::codecs::bmp::BmpEncoder::new(&mut bmp).encode(&raw, 2000, 1500, image::ExtendedColorType::Rgb8).unwrap();
+            bmp
+        };
+        let mut presentation = Presentation::new();
+        let media = presentation.add_media(MediaFormat::Bmp, big);
+        let mut slide = ibis_doc_model::Slide::new(ibis_doc_model::SlideId(1));
+        slide.shapes.push(ibis_doc_model::Shape::new(ibis_doc_model::ShapeId(1), ibis_doc_model::EmuRect::new(0, 0, 9525 * 100, 9525 * 75), ibis_doc_model::ShapeKind::Picture(ibis_doc_model::Picture::new(media))));
+        presentation.slides.push(slide);
+        crate::picture_cache::set_display_scale(2.0);
+        clear_decode_log();
+        let preload = Preload::start_with(&presentation, false);
+        let image = preload.decoded(media).expect("decodable").expect("decoded at once");
+        assert_eq!((image.size(0).width.0, image.size(0).height.0), (200, 150), "a bitmap is decoded at the size shown, not at its own 2000 x 1500");
+        assert_eq!(decode_log().last().map(|d| (d.natural, d.target)), Some((Some((2000, 1500)), Some((200, 150)))));
     }
 
     /// #323 T70: the browser's preload (no threads) decodes a picture the first time at the size it is shown at, as the threads do: a 2000 x 1500 picture shown in a frame of 100 x 75 logical pixels

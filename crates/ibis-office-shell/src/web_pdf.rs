@@ -142,7 +142,7 @@ impl BaseEditor {
         let note = if made.pictures_skipped {
             Some(text("shell.web-pdf.pictures-skipped").to_string())
         } else if made.missing_glyphs > 0 {
-            Some(format("shell.web-pdf.missing-glyphs", &[("count", &made.missing_glyphs)]))
+            Some(crate::i18n::plural("shell.web-pdf.missing-glyphs", Some(made.missing_glyphs as u64), &[("count", &made.missing_glyphs)]))
         } else {
             None
         };

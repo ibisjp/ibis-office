@@ -24,7 +24,7 @@ pub(crate) struct KinsokuPanel {
 impl BaseEditor {
     /// 禁則処理の方式が「厳密」かどうか（`w:strictFirstAndLastChars`）。
     pub fn strict_kinsoku(&self) -> bool {
-        self.flow().map_or(true, |d| d.strict_first_and_last_chars)
+        self.flow().is_some_and(|d| d.strict_first_and_last_chars)
     }
 
     /// 禁則処理の方式を切り替える（1手の元に戻す）。
@@ -41,7 +41,7 @@ impl BaseEditor {
     /// The lists now: what the document sets, else the standard or strict ones.
     pub(crate) fn kinsoku_lists(&self) -> (String, String) {
         let doc = self.flow();
-        let strict = doc.map_or(true, |d| d.strict_first_and_last_chars);
+        let strict = doc.is_some_and(|d| d.strict_first_and_last_chars);
         let default_start = if strict {
             super::flow_layout::STRICT_NO_LINE_START
         } else {
@@ -95,16 +95,15 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn close_kinsoku_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_kinsoku_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.helper.kinsoku = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 適用: the two lists as typed. If matching strict/normal default, saves as preset.
-    pub fn apply_kinsoku_panel(&mut self, cx: &mut Context<Self>) {
+    pub fn apply_kinsoku_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.doc_state().and_then(|s| s.helper.kinsoku.as_ref()) else { return };
         let (start, end) = (p.start.read(cx).value().to_string(), p.end.read(cx).value().to_string());
         let clean = |v: String| v.chars().filter(|c| !c.is_whitespace()).collect::<String>();
@@ -118,7 +117,7 @@ impl BaseEditor {
             end:if end_cleaned.is_empty()||end_cleaned==super::flow_layout::NO_LINE_END{None}else{Some(end_cleaned)},
         }];
         crate::document_values::APPLY_KINSOKU_PANEL.run(self, commands, cx);
-        self.close_kinsoku_panel(cx);
+        self.close_kinsoku_panel(window, cx);
     }
 
     /// 「標準」プリセットを入力欄に反映し適用.
@@ -143,9 +142,9 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// 標準に戻す.
+    /// 標準に戻す: Word's 標準 and its lists (GitHub issue #388; a new document's, as Word's).
     pub(crate) fn reset_kinsoku_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.select_strict_kinsoku_panel(window, cx);
+        self.select_normal_kinsoku_panel(window, cx);
     }
 
     pub fn kinsoku_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -165,12 +164,12 @@ impl BaseEditor {
                         crate::shell::chrome::DropdownItem::new(text("docx.kinsoku.rule_strict")).checked(!is_custom&&strict).on_select(std::rc::Rc::new(|e,w,cx|e.select_strict_kinsoku_panel(w,cx))),
                     ],&cx.weak_entity())),
             )
-            .child(v_flex().gap_1().child(label("docx.kinsoku.start")).child(crate::shell::chrome::text_field(&p.start).full_width()))
-            .child(v_flex().gap_1().child(label("docx.kinsoku.end")).child(crate::shell::chrome::text_field(&p.end).full_width()))
+            .child(crate::shell::chrome::text_field_row(text("docx.kinsoku.start"), crate::shell::chrome::text_field(&p.start).full_width()))
+            .child(crate::shell::chrome::text_field_row(text("docx.kinsoku.end"), crate::shell::chrome::text_field(&p.end).full_width()))
 
             ;
         let panel_actions = crate::shell::chrome::action_bar()
-                    .action(crate::shell::chrome::ActionDefinition::new("kinsoku-apply", text("docx.kinsoku.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_kinsoku_panel(cx))))
+                    .action(crate::shell::chrome::ActionDefinition::new("kinsoku-apply", text("docx.kinsoku.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, window, cx| this.apply_kinsoku_panel(window, cx))))
                     .action(crate::shell::chrome::dialog_cancel_definition(cx))
                     .action(crate::shell::chrome::ActionDefinition::new("kinsoku-reset", text("docx.kinsoku.reset"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, window, cx| this.reset_kinsoku_panel(window, cx))))
                     ;

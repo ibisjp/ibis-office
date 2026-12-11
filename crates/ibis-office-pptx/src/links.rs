@@ -145,8 +145,7 @@ impl BaseEditor {
         if let Some(s) = self.pptx_mut() {
             s.link_panel = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// The link chosen in the panel, if one is.
@@ -536,7 +535,7 @@ impl BaseEditor {
             }))
             .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).child(tab("link-web", "pptx.links.web-page-file", web, true)).child(tab("link-place", "pptx.links.place-document", !web, false)));
         if web {
-            body = body.child(div().text_sm().child(t("pptx.links.address"))).child(crate::shell::chrome::text_field(&p.url).full_width());
+            body = body.child(crate::shell::chrome::text_field_row(t("pptx.links.address"), crate::shell::chrome::text_field(&p.url).full_width()));
         } else {
             let mut places: Vec<(SlideLink, String)> = vec![
                 (SlideLink::FirstSlide, t("pptx.links.first-slide").to_string()),
@@ -575,7 +574,7 @@ impl BaseEditor {
             }));
             body = body.child(list);
         }
-        body = body.child(div().text_sm().child(t("pptx.links.screentip"))).child(crate::shell::chrome::text_field(&p.tooltip).full_width());
+        body = body.child(crate::shell::chrome::text_field_row(t("pptx.links.screentip"), crate::shell::chrome::text_field(&p.tooltip).full_width()));
         let panel_actions = crate::shell::chrome::action_bar()
                 .action(crate::shell::chrome::ActionDefinition::new("link-apply", t("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| {
                     e.slide_apply_chosen_link(w, cx);

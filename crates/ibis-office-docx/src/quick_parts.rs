@@ -4,7 +4,7 @@
 //! Word's Quick Parts & Building Blocks (クイック パーツ・定型句・文書パーツの登録・挿入・管理).
 //! Implementation of DOCX-STYLE-018, DOCX-FIELD-012, DOCX-FORM-008.
 
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::*;
@@ -333,15 +333,13 @@ impl BaseEditor {
             InputState::new(window, cx).placeholder("TITLE, AUTHOR, PAGE, NUMPAGES...")
         });
         let subscriptions = vec![
-            cx.subscribe_in(&custom_field, window, |this, _, event: &InputEvent, _window, cx| {
-                if let InputEvent::PressEnter { .. } = event {
-                    let code = this.doc_state()
-                        .and_then(|s| s.quick_parts.as_ref())
-                        .map(|qp| qp.custom_field.read(cx).value().trim().to_string())
-                        .unwrap_or_default();
-                    if !code.is_empty() {
-                        this.insert_quick_part_field(&code, cx);
-                    }
+            crate::shell::dialog::on_field_enter(&custom_field, window, cx, |this, _, _window, cx| {
+                let code = this.doc_state()
+                    .and_then(|s| s.quick_parts.as_ref())
+                    .map(|qp| qp.custom_field.read(cx).value().trim().to_string())
+                    .unwrap_or_default();
+                if !code.is_empty() {
+                    this.insert_quick_part_field(&code, cx);
                 }
             }),
         ];
@@ -684,10 +682,7 @@ impl BaseEditor {
 
             // 名前
             form_el = form_el.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.quick-parts.name").to_string()))
-                    .child(crate::shell::chrome::text_field(&name_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.quick-parts.name"), crate::shell::chrome::text_field(&name_in).full_width()),
             );
 
             // ギャラリー選択
@@ -710,10 +705,7 @@ impl BaseEditor {
 
             // 分類 (Category)
             form_el = form_el.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.quick-parts.category").to_string()))
-                    .child(crate::shell::chrome::text_field(&cat_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.quick-parts.category"), crate::shell::chrome::text_field(&cat_in).full_width()),
             );
 
             // 保存先 (Scope)
@@ -754,18 +746,12 @@ impl BaseEditor {
 
             // 説明
             form_el = form_el.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.quick-parts.description").to_string()))
-                    .child(crate::shell::chrome::text_field(&desc_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.quick-parts.description"), crate::shell::chrome::text_field(&desc_in).full_width()),
             );
 
             // コンテンツ
             form_el = form_el.child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.quick-parts.content").to_string()))
-                    .child(crate::shell::chrome::text_field(&cont_in).full_width()),
+                crate::shell::chrome::text_field_row(text("docx.quick-parts.content"), crate::shell::chrome::text_field(&cont_in).full_width()),
             );
 
             // ボタン (保存 / キャンセル)
@@ -790,6 +776,7 @@ impl BaseEditor {
 
         // --- 登録済み文書パーツ一覧 ---
         body = body.child(label("docx.quick-parts.building-blocks"));
+        // ui-row-ok: the filter box over the list of building blocks (under its heading)
         body = body.child(crate::shell::chrome::text_field(&filter_input).full_width());
 
         let mut block_list = v_flex().gap_2();
@@ -921,8 +908,7 @@ impl BaseEditor {
             body = body.child(prop_grid);
         } else if active_tab == 2 {
             body = body.child(field_grid)
-                .child(label("docx.quick-parts.custom-field"))
-                .child(crate::shell::chrome::text_field(&custom_input).full_width());
+                .child(crate::shell::chrome::text_field_row(text("docx.quick-parts.custom-field"), crate::shell::chrome::text_field(&custom_input).full_width()));
         }
         if active_tab != 2 {
             return Some(with_tabs(SidebarPanel { title: text("docx.quick-parts"), body: body.into_any_element() }, cx));

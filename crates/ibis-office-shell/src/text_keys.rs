@@ -97,6 +97,12 @@ impl BaseEditor {
     /// Enter, and the format shortcuts. Characters come through the text
     /// input (`text_edit.rs`), not here.
     pub fn on_text_key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        // The file is being written (K0200 D7): no key changes the document until it is (the box takes the clicks).
+        if self.saving.is_some() {
+            cx.stop_propagation();
+            window.prevent_default();
+            return;
+        }
         // The format's own keys come first (a presentation's path being drawn, its outline's line being edited).
         if with_format!(self, text_key_early(self, event, window, cx)) {
             return;
@@ -161,30 +167,10 @@ impl BaseEditor {
                     }
                 }
             }
-            // The Mac's own text keys: ⌃A ⌃E line start and end, ⌃B ⌃F left and right, ⌃P ⌃N up and down,
-            // ⌃D forward delete, ⌃H backspace, ⌃K delete to the line's end.
-            "a" | "e" | "b" | "f" | "p" | "n" | "d" | "h" | "k" if crate::app::is_mac() && k.modifiers.control && !k.modifiers.platform && !k.modifiers.alt => {
+            // The Mac's own ⌃D (forward delete) and ⌃H (backspace). The Emacs movement keys and ⌃K are the shared part's (`emacs_keys.rs`: they come here as the plain keys).
+            "d" | "h" if crate::app::is_mac() && k.modifiers.control && !k.modifiers.platform && !k.modifiers.alt => {
                 cx.stop_propagation();
-                match key {
-                    "d" => self.delete_text(true, cx),
-                    "h" => self.delete_text(false, cx),
-                    "k" => self.delete_to(true, true, cx),
-                    _ => {
-                        let target = match key {
-                            "a" => "home",
-                            "e" => "end",
-                            "b" => "left",
-                            "f" => "right",
-                            "p" => "up",
-                            _ => "down",
-                        };
-                        if matches!(target, "up" | "down") {
-                            self.move_caret_vertically(target, k.modifiers.shift, cx);
-                        } else if let Some(to) = self.caret_target(target, false, k.modifiers.shift) {
-                            self.shape_move_caret(to, k.modifiers.shift, cx);
-                        }
-                    }
-                }
+                self.delete_text(key == "d", cx);
             }
             "backspace" | "delete" => {
                 cx.stop_propagation();

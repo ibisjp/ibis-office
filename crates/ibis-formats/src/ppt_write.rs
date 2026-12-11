@@ -1081,19 +1081,7 @@ pub(crate) fn to_pptx_of(ir: crate::ppt::PptIr) -> Result<Vec<u8>, Error> {
     if have_notes {
         // The notes master: the slide image and the notes text, where the notes pages have them.
         let (image, body) = notes_frames.unwrap_or((None, None));
-        let frame = |f: Option<(i64, i64, i64, i64)>, d: (i64, i64, i64, i64)| {
-            let (x, y, w, h) = f.unwrap_or(d);
-            format!(r#"<p:spPr><a:xfrm><a:off x="{x}" y="{y}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>"#)
-        };
-        let shapes = format!(
-            r#"<p:sp><p:nvSpPr><p:cNvPr id="2" name="Slide Image"/><p:cNvSpPr><a:spLocks noGrp="1" noRot="1" noChangeAspect="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldImg" idx="2"/></p:nvPr></p:nvSpPr>{}</p:sp><p:sp><p:nvSpPr><p:cNvPr id="3" name="Notes"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" sz="quarter" idx="3"/></p:nvPr></p:nvSpPr>{}<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ja-JP" altLang="en-US"/></a:p></p:txBody></p:sp>"#,
-            frame(image, (685_800, 1_143_000, 5_486_400, 3_086_100)),
-            frame(body, (685_800, 4_400_550, 5_486_400, 3_600_450))
-        );
-        let notes_master = format!(
-            r#"{HEAD}<p:notesMaster xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}"><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>{}</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/></p:notesMaster>"#,
-            tree(&shapes)
-        );
+        let notes_master = crate::notes_master::notes_master_xml(image, body);
         let theme_n = master_count + 1;
         files.push(("ppt/notesMasters/notesMaster1.xml".to_string(), notes_master.into_bytes()));
         files.push(("ppt/notesMasters/_rels/notesMaster1.xml.rels".to_string(), rels(&[rel("rId1", "theme", &format!("../theme/theme{theme_n}.xml"))]).into_bytes()));

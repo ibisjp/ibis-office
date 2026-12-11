@@ -48,6 +48,8 @@ pub struct HeaderGeometry {
     pub(crate) row_numbers: (f32, f32),
     pub(crate) cells_left: f32,
     pub(crate) outline_buttons: Vec<super::outline_gutter::OutlineButton>,
+    /// The outline's lines and dots painted (x, y, width, height in window pixels).
+    pub(crate) outline_lines: Vec<(f32, f32, f32, f32)>,
 }
 
 impl HeaderGeometry {
@@ -616,7 +618,7 @@ impl BaseEditor {
     }
 
     /// [`Self::fit_rows_commands`] for the sheet `slide`.
-    pub(crate) fn fit_rows_commands_for(&self, slide: ibis_doc_model::SlideId, first: u32, last: u32, ts: &TextSystem) -> Vec<Command> {
+    pub(crate) fn fit_rows_commands_for(&self, slide: ibis_doc_model::SlideId, first: u32, last: u32, _ts: &TextSystem) -> Vec<Command> {
         let Some(sheet) = self.presentation().slide(slide).and_then(ibis_doc_model::sheet_calc::sheet_of_slide) else { return Vec::new() };
         let normal = super::row_fit::normal_font(self.presentation());
         // The height of a row for its content is `row_fit::fitted_height_pt`'s, the one opening a file uses too; the lines are the
@@ -625,30 +627,10 @@ impl BaseEditor {
         let mut out = Vec::new();
         for row in first..=last {
             let data_floor = Some(super::row_fit::data_floor_or_kept_pt(&self.resources, sheet, &normal, row));
-            let mut height = super::row_fit::fitted_height_pt(sheet, &self.resources, &normal, row, &drawn, true, true, data_floor).unwrap_or(0.0);
-            // The cells are in row-major order: the row's are found by search.
-            let start = sheet.cells.partition_point(|c| c.row < row);
-            for cell in sheet.cells[start..].iter().take_while(|c| c.row == row).filter(|c| !c.text.is_empty()) {
-                if sheet.merge_at(cell.row, cell.column).is_some_and(|m| m.first_row != m.last_row || m.first_column != m.last_column) {
-                    continue;
-                }
-                let style = &sheet.styles[cell.style as usize];
-                let size = cell.runs.iter().flat_map(|r| r.iter()).filter_map(|r| r.size).max().map_or(style.font_size, |s| s.max(style.font_size));
-                let line = super::row_fit::line_pt(&self.resources, &normal, style.font.as_deref(), size).unwrap_or_else(|| sheet.default_row as f32 / EMU_PER_POINT as f32 * size as f32 / normal.1.max(1) as f32);
-                // Turned text needs the height of its turned line (not measured
-                // against Excel: its width by the angle's sine, its line by the
-                // cosine); vertical text a character's height each.
-                let turned = match style.rotation {
-                    0 => 0.0,
-                    255 => line * cell.text.chars().count() as f32,
-                    r => {
-                        let a = (if r <= 90 { r as f32 } else { r as f32 - 90.0 }).to_radians();
-                        self.excel_text_width(&cell.text, style, ts) * a.sin() + line * a.cos() + 4.0
-                    }
-                };
-                height = height.max(turned);
-            }
-            let size = ((height.min(MAX_ROW_HEIGHT_PT) * 4.0).round() / 4.0 * EMU_PER_POINT as f32) as Emu;
+            // Turned and stacked text are `fitted_height_pt`'s too (K0145): this makes no height of its own.
+            let height = super::row_fit::fitted_height_pt(sheet, &self.resources, &normal, row, &drawn, true, true, data_floor).unwrap_or(0.0);
+            // `fitted_height_pt` stops at Excel's most (409.5 pt), bar a single line of a taller font.
+            let size = ((height * 4.0).round() / 4.0 * EMU_PER_POINT as f32) as Emu;
             let current_h = sheet.rows.get(row as usize).copied().filter(|&h| h > 0).unwrap_or(sheet.default_row);
             // A height fitted is not a height fixed by hand: a row that was fixed is given back to the sheet, though its height stays.
             if (current_h != size || sheet.custom_rows.contains(&row)) && size > 0 {
@@ -658,9 +640,9 @@ impl BaseEditor {
         out
     }
 
-    /// The commands that fit again, as Excel does on its own, the rows of the cells in `range` that wrap their text: a row whose
+    /// The commands that fit again, as Excel does on its own, the rows of the cells in `range` that wrap or turn their text: a row whose
     /// height was not fixed by hand (`customHeight`) follows its wrapping cells' lines when a cell is entered, wrapping is turned
-    /// on or off, cells are pasted or a column's width changes. Never below the row's own font (`Sheet::fitted_rows`, the sheet's
+    /// on or off, the angle changes, cells are pasted or cleared or a column's width changes. Never below the row's own font (`Sheet::fitted_rows`, the sheet's
     /// default row). Computed on the sheet as it is, so it is called after the change and amended to its undo step (`fit_wrapped_rows`).
     pub(crate) fn auto_fit_commands(&self, range: CellRange, ts: &TextSystem) -> Vec<Command> {
         let Some((_, sheet)) = self.current_sheet() else { return Vec::new() };
@@ -669,7 +651,8 @@ impl BaseEditor {
             .iter()
             .take_while(|c| c.row <= range.last_row)
             .filter(|c| (range.first_column..=range.last_column).contains(&c.column))
-            .filter(|c| sheet.styles.get(c.style as usize).is_some_and(|s| s.wrap))
+            // Wrapped text, and turned or stacked text, whose row is as tall as the text turned (K0145 H8).
+            .filter(|c| sheet.styles.get(c.style as usize).is_some_and(|s| s.wrap || s.rotation != 0))
             .map(|c| c.row)
             .collect();
         // A row that no longer wraps (wrapping turned off, the text cleared) shrinks back: the rows of the range that stand above the default.

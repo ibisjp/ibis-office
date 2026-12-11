@@ -134,69 +134,13 @@ impl Math {
             Math::Text(t) => {
                 let mut out = String::new();
                 for c in t.chars() {
-                    match c {
-                        'α' => out.push_str(r"\alpha "),
-                        'β' => out.push_str(r"\beta "),
-                        'γ' => out.push_str(r"\gamma "),
-                        'δ' => out.push_str(r"\delta "),
-                        'ε' => out.push_str(r"\epsilon "),
-                        'ζ' => out.push_str(r"\zeta "),
-                        'η' => out.push_str(r"\eta "),
-                        'θ' => out.push_str(r"\theta "),
-                        'ι' => out.push_str(r"\iota "),
-                        'κ' => out.push_str(r"\kappa "),
-                        'λ' => out.push_str(r"\lambda "),
-                        'μ' => out.push_str(r"\mu "),
-                        'ν' => out.push_str(r"\nu "),
-                        'ξ' => out.push_str(r"\xi "),
-                        'π' => out.push_str(r"\pi "),
-                        'ρ' => out.push_str(r"\rho "),
-                        'σ' => out.push_str(r"\sigma "),
-                        'τ' => out.push_str(r"\tau "),
-                        'υ' => out.push_str(r"\upsilon "),
-                        'φ' => out.push_str(r"\phi "),
-                        'χ' => out.push_str(r"\chi "),
-                        'ψ' => out.push_str(r"\psi "),
-                        'ω' => out.push_str(r"\omega "),
-                        'Γ' => out.push_str(r"\Gamma "),
-                        'Δ' => out.push_str(r"\Delta "),
-                        'Θ' => out.push_str(r"\Theta "),
-                        'Λ' => out.push_str(r"\Lambda "),
-                        'Ξ' => out.push_str(r"\Xi "),
-                        'Π' => out.push_str(r"\Pi "),
-                        'Σ' => out.push_str(r"\Sigma "),
-                        'Υ' => out.push_str(r"\Upsilon "),
-                        'Φ' => out.push_str(r"\Phi "),
-                        'Ψ' => out.push_str(r"\Psi "),
-                        'Ω' => out.push_str(r"\Omega "),
-                        '±' => out.push_str(r"\pm "),
-                        '∓' => out.push_str(r"\mp "),
-                        '×' => out.push_str(r"\times "),
-                        '÷' => out.push_str(r"\div "),
-                        '·' => out.push_str(r"\cdot "),
-                        '≤' => out.push_str(r"\le "),
-                        '≥' => out.push_str(r"\ge "),
-                        '≠' => out.push_str(r"\ne "),
-                        '≈' => out.push_str(r"\approx "),
-                        '≡' => out.push_str(r"\equiv "),
-                        '∞' => out.push_str(r"\infty "),
-                        '∂' => out.push_str(r"\partial "),
-                        '∇' => out.push_str(r"\nabla "),
-                        '∈' => out.push_str(r"\in "),
-                        '∉' => out.push_str(r"\notin "),
-                        '⊂' => out.push_str(r"\subset "),
-                        '⊆' => out.push_str(r"\subseteq "),
-                        '∪' => out.push_str(r"\cup "),
-                        '∩' => out.push_str(r"\cap "),
-                        '→' => out.push_str(r"\to "),
-                        '←' => out.push_str(r"\leftarrow "),
-                        '⇒' => out.push_str(r"\Rightarrow "),
-                        '⇐' => out.push_str(r"\Leftarrow "),
-                        '⇔' => out.push_str(r"\Leftrightarrow "),
-                        '∀' => out.push_str(r"\forall "),
-                        '∃' => out.push_str(r"\exists "),
-                        '¬' => out.push_str(r"\neg "),
-                        _ => out.push(c),
+                    match crate::latex::latex_command_of(c) {
+                        Some(cmd) => {
+                            out.push('\\');
+                            out.push_str(cmd);
+                            out.push(' ');
+                        }
+                        None => out.push(c),
                     }
                 }
                 out
@@ -263,6 +207,7 @@ impl Math {
                     "(" => r"\left(",
                     "[" => r"\left[",
                     "|" => r"\left|",
+                    "⟨" => r"\left\langle ",
                     "" => r"\left.",
                     other => other,
                 };
@@ -271,13 +216,30 @@ impl Math {
                     ")" => r"\right)",
                     "]" => r"\right]",
                     "|" => r"\right|",
+                    "⟩" => r"\right\rangle",
                     "" => r"\right.",
                     other => other,
                 };
                 format!("{left}{inner}{right}")
             }
             Math::Function { name, arg } => {
-                let n = name.linear();
+                // The name with its limit (`m:limLow`) or scripts: `\lim_{n}`, `\log_{2}` (#399).
+                let command = |m: &Math| format!(r"\{}", m.linear().replace('\u{2009}', ""));
+                let n = match name.as_ref() {
+                    Math::Mark { base, mark, over: false } if !matches!(mark.as_str(), "\u{332}" | "_") => format!("{}_{{{mark}}}", command(base)),
+                    Math::Script { base, sub, sup } => {
+                        let mut s = command(base);
+                        if let Some(b) = sub {
+                            s += &format!("_{{{}}}", b.to_latex().trim());
+                        }
+                        if let Some(p) = sup {
+                            s += &format!("^{{{}}}", p.to_latex().trim());
+                        }
+                        s
+                    }
+                    other => command(other),
+                };
+                let n = n.trim_start_matches('\\').to_string();
                 let a = arg.to_latex().trim().to_string();
                 if a.starts_with(r"\left(") || a.starts_with('(') {
                     format!(r"\{n}{a}")
@@ -291,12 +253,18 @@ impl Math {
                 let b = base.to_latex().trim().to_string();
                 if *over {
                     match mark.as_str() {
-                        "^" => format!(r"\hat{{{b}}}"),
-                        "→" => format!(r"\vec{{{b}}}"),
-                        "¯" => format!(r"\overline{{{b}}}"),
-                        "˙" => format!(r"\dot{{{b}}}"),
-                        "¨" => format!(r"\ddot{{{b}}}"),
-                        "~" => format!(r"\tilde{{{b}}}"),
+                        "^" | "\u{302}" => format!(r"\hat{{{b}}}"),
+                        "\u{20D7}" => format!(r"\vec{{{b}}}"),
+                        "→" => format!(r"\overrightarrow{{{b}}}"),
+                        "←" => format!(r"\overleftarrow{{{b}}}"),
+                        "↔" => format!(r"\overleftrightarrow{{{b}}}"),
+                        "\u{20DB}" => format!(r"\dddot{{{b}}}"),
+                        "\u{20DC}" => format!(r"\ddddot{{{b}}}"),
+                        "\u{305}" => format!(r"\bar{{{b}}}"),
+                        "¯" | crate::latex::OVERBAR => format!(r"\overline{{{b}}}"),
+                        "˙" | "\u{307}" => format!(r"\dot{{{b}}}"),
+                        "¨" | "\u{308}" => format!(r"\ddot{{{b}}}"),
+                        "~" | "\u{303}" => format!(r"\tilde{{{b}}}"),
                         _ => format!(r"\overline{{{b}}}"),
                     }
                 } else {

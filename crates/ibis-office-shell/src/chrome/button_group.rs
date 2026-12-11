@@ -3,8 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! An equal-width button group: the buttons are measured first, and every button takes the widest one's width.
 use super::{ActionButtonKind, ActionButtonStyle, styled_action_button};
-use gpui_kit::component::button::Button;
-use gpui_kit::component::{Disableable as _, Sizable as _};
+use gpui_kit::component::Sizable as _;
 use gpui_kit::*;
 use std::rc::Rc;
 
@@ -29,14 +28,14 @@ impl ButtonGroupItem {
         self.click = Some(Rc::new(click));
         self
     }
-    fn button(&self, cx: &App, width: Option<Pixels>, compact: bool) -> Button {
+    fn button(&self, cx: &App, width: Option<Pixels>, compact: bool) -> AnyElement {
         let click = self.click.clone();
-        let mut button = styled_action_button(self.id.clone(), ActionButtonStyle { kind: self.kind }, Some(cx)).disabled(self.disabled);
+        let mut button = styled_action_button(self.id.clone(), ActionButtonStyle { kind: self.kind }, Some(cx));
         // Compact: the size of the other controls inside a dialog body (small text), not the action bar's.
         button = if compact { button.small().child(div().text_sm().child(self.label.clone())) } else { button.label(self.label.clone()) };
         if let Some(width) = width { button = button.w(width).max_w_full(); }
         if let Some(click) = click { button = button.on_click(move |e, w, cx| click(e, w, cx)); }
-        button
+        super::guard_disabled_button(button, self.disabled)
     }
 }
 
@@ -70,7 +69,7 @@ impl Element for ButtonGroup {
             let mut probe = item.button(cx, None, self.compact).into_any_element();
             probe.layout_as_root(size(AvailableSpace::MaxContent, AvailableSpace::MaxContent), window, cx).width
         }).fold(px(0.), |a, b| a.max(b));
-        let buttons: Vec<Button> = self.items.iter().map(|item| item.button(cx, Some(widest), self.compact)).collect();
+        let buttons: Vec<AnyElement> = self.items.iter().map(|item| item.button(cx, Some(widest), self.compact)).collect();
         let mut root = if self.stacked {
             gpui_kit::component::v_flex().items_start().gap_2().children(buttons).max_w_full().into_any_element()
         } else {

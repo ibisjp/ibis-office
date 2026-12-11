@@ -7,7 +7,7 @@
 //! saving writes).
 
 use gpui_kit::component::input::{InputState,InputEvent};
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use crate::chrome::{MenuEntry, MenuItem};
 use crate::palette::rgb;
@@ -451,8 +451,7 @@ impl BaseEditor {
             self.shape_edit.chart_panel = None;
             self.shape_edit.chart_data = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn chart_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -487,11 +486,10 @@ impl ChartPanel {
 /// データの編集's panel: the grid of the chart's data, its title and value axis.
 pub fn chart_panel_sidebar(p: &ChartPanel, actions: ChartPanelActions, cx: &mut Context<BaseEditor>) -> SidebarPanel {
     {
-        let cell = |e: &Entity<InputState>| div().w(px(84.)).flex_none().child(crate::chrome::text_field(e).full_width());
-        let label = |t: &str| div().w(px(84.)).flex_none().text_sm().text_color(rgb(0x5f6368)).child(crate::i18n::text(t));
+        let axis_row = |t: &str, e: &Entity<InputState>| crate::chrome::text_field_row(crate::i18n::text(t), crate::chrome::text_field(e));
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         if let Some(title) = &p.title {
-            body = body.child(div().text_sm().child(crate::i18n::text("_shell.title"))).child(crate::chrome::text_field(title).full_width());
+            body = body.child(crate::chrome::text_field_row(crate::i18n::text("_shell.title"), crate::chrome::text_field(title).full_width()));
         }
         // The data is the workbook's: the spreadsheet screen's own grid (cells, selection, editing, keys), embedded.
         if let Some(grid) = &p.grid {
@@ -503,15 +501,15 @@ pub fn chart_panel_sidebar(p: &ChartPanel, actions: ChartPanelActions, cx: &mut 
         }
         if p.val_min.is_some() || p.val_max.is_some() || p.val_major.is_some() {
             body = body.child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(crate::i18n::text("pptx.chart.axis-settings")));
-            let mut axis_fields = h_flex().gap_2();
+            let mut axis_fields = v_flex().gap_2();
             if let Some(min_in) = &p.val_min {
-                axis_fields = axis_fields.child(v_flex().gap_1().child(label("pptx.chart.axis.min")).child(cell(min_in)));
+                axis_fields = axis_fields.child(axis_row("pptx.chart.axis.min", min_in));
             }
             if let Some(max_in) = &p.val_max {
-                axis_fields = axis_fields.child(v_flex().gap_1().child(label("pptx.chart.axis.max")).child(cell(max_in)));
+                axis_fields = axis_fields.child(axis_row("pptx.chart.axis.max", max_in));
             }
             if let Some(major_in) = &p.val_major {
-                axis_fields = axis_fields.child(v_flex().gap_1().child(label("pptx.chart.axis.major")).child(cell(major_in)));
+                axis_fields = axis_fields.child(axis_row("pptx.chart.axis.major", major_in));
             }
             body = body.child(axis_fields);
 

@@ -19,12 +19,16 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::justify164_colons_are_squeezed_only_in_mode_15", colons_are_squeezed_only_in_mode_15),
         ("docx::justify164_a_colon_or_a_space_of_mode_14_gives_what_the_line_needs", a_colon_or_a_space_gives_what_the_line_needs),
         ("docx::justify164_without_the_balance_setting_a_leading_space_is_squeezed", without_the_balance_setting_a_leading_space_is_squeezed),
+        ("docx::justify164r_t01_t02_t04_t05_t06_mode14_squeezes_what_the_line_needs", mode14_squeezes_what_the_line_needs),
+        ("docx::justify164r_t11_every_first_line_keeps_its_characters", every_first_line_keeps_its_characters),
+        ("docx::justify164r_t13_a_line_both_modes_break_alike_is_set_alike", a_line_both_modes_break_alike_is_set_alike),
+        ("docx::justify164r_t24_mode14_the_space_after_the_last_character_is_not_on_the_line", mode14_the_space_after_the_last_character_is_not_on_the_line),
     ]
 }
 
 /// Tools (not checks): `--ignored`.
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![("docx::justify164_dump", dump)]
+    vec![("docx::justify164_dump", dump), ("docx::justify164r_t03_mode14_p3_spread", mode14_p3_spread)]
 }
 
 /// The first line of each of the paragraphs of `file`: each character with its x and its advance.
@@ -197,4 +201,90 @@ fn without_the_balance_setting_a_leading_space_is_squeezed() {
         assert!(squeezed_spaces < -0.5, "paragraph {}: the leading spaces are squeezed by {:.2} pt in all", n + 1, -squeezed_spaces);
         assert!(gap(l, stop) > -3.0 + 0.3, "paragraph {}: the stop is squeezed {:.2} pt", n + 1, gap(l, stop));
     }
+}
+
+const MODE14: &str = "test/editing/justify-squeeze-or-break-compat14.docx";
+const MODE15: &str = "test/editing/justify-squeeze-or-break.docx";
+
+/// The step from glyph `k` to the next (the x of the next less the x of this one), as the PDF's origins give it.
+fn step(l: &[(char, f32, f32)], k: usize) -> f32 {
+    l[k + 1].1 - l[k].1
+}
+
+/// #164 reopened (DrK-Labo, 12-08; `tasks/doc/test-design/issue-164-reopen.md`): mode 14's first lines of paragraphs 1, 2 and 4, which take in one more character by
+/// squeezing, give what the line needs and no more (Windows Word's PDF: 、→ぬ 6.48 and 5.88 pt, 。→」 9.48 pt with the 」 past the edge, わ→。 10.32), and spread nothing
+/// over the other characters (T05: their steps are their advances); their last characters where Word has them (T06: 522.67, 522.19, 525.67, 0.25 pt).
+fn mode14_squeezes_what_the_line_needs() {
+    let lines = first_lines(MODE14);
+    let near = |a: f32, b: f32, what: &str| assert!((a - b).abs() <= 0.25, "{what}: {a:.2} against Word's {b:.2}");
+    let at = |l: &[(char, f32, f32)], ch: char| l.iter().position(|g| g.0 == ch).unwrap_or_else(|| panic!("a {ch}"));
+    // T01, T02: the 、 gives 4.0 and 4.5 pt (the PDF's 0.12 pt steps make Word's 6.0 a 5.88).
+    for (n, word) in [(0usize, 6.48f32), (1, 5.88)] {
+        let l = &lines[n];
+        near(step(l, at(l, '\u{3001}')), word, &format!("T01/T02 paragraph {}: 、→ぬ", n + 1));
+    }
+    // T04: the 」 hangs past the edge and the 。 gives the 1.0 pt that is left.
+    let l = &lines[3];
+    let stop = at(l, '\u{3002}');
+    near(step(l, stop), 9.48, "T04 paragraph 4: 。→」");
+    near(step(l, stop - 1), 10.32, "T04 paragraph 4: わ→。");
+    // T05: the other steps are the characters' advances.
+    for n in [0usize, 1, 3] {
+        let l = &lines[n];
+        let squeezed = l.iter().position(|g| matches!(g.0, '\u{3001}' | '\u{3002}')).expect("the stop");
+        for k in 0..l.len() - 1 {
+            if k != squeezed {
+                assert!((step(l, k) - l[k].2).abs() <= 0.01, "T05 paragraph {}: the step after {}{k} is {:.3}, its advance {:.3}: nothing is spread on a squeezed line", n + 1, l[k].0, step(l, k), l[k].2);
+            }
+        }
+    }
+    // T06
+    for (n, word) in [(0usize, 522.67f32), (1, 522.19), (3, 525.67)] {
+        near(lines[n].last().unwrap().1, word, &format!("T06 paragraph {}: the last character", n + 1));
+    }
+}
+
+/// T11: the characters of every first line (not counting spaces) as Word's PDFs have them, in both files.
+fn every_first_line_keeps_its_characters() {
+    for (file, word) in [(MODE14, [46usize, 46, 44, 46, 46, 44, 46, 45]), (MODE15, [46, 45, 46, 46, 46, 46, 46, 45])] {
+        let lines = first_lines(file);
+        for (n, &w) in word.iter().enumerate() {
+            assert_eq!(count(&lines[n]), w, "{file} paragraph {}", n + 1);
+        }
+    }
+}
+
+/// T13: the first lines that break at the same character in both modes (paragraphs 1, 4, 5, 7, 8) are set alike, every character's x within 0.01 pt (Word's PDFs:
+/// 0.00 pt apart, the squeeze shared out alike in both modes).
+fn a_line_both_modes_break_alike_is_set_alike() {
+    let (a, b) = (first_lines(MODE14), first_lines(MODE15));
+    for n in [0usize, 3, 4, 6, 7] {
+        assert_eq!(a[n].len(), b[n].len(), "paragraph {}", n + 1);
+        for (k, (g, h)) in a[n].iter().zip(&b[n]).enumerate() {
+            assert!(g.0 == h.0 && (g.1 - h.1).abs() <= 0.01, "paragraph {} character {k} {}: {:.3} in mode 14, {:.3} in mode 15", n + 1, g.0, g.1, h.1);
+        }
+    }
+}
+
+/// T03 (D3: not yet a rule that holds for the changed documents of T24): mode 14's paragraph 3, a spread line with two spaces between Japanese and Latin. Word's PDF:
+/// す→n 16.36 pt, す to the あ after nn 33.88 pt.
+fn mode14_p3_spread() {
+    let l = &first_lines(MODE14)[2];
+    let su = l.iter().position(|g| g.0 == 'す').expect("す");
+    let a = (su + 1..l.len()).find(|&k| l[k].0 == 'あ').expect("あ");
+    println!("T03: す→n {:.2} (Word 16.36), す→あ {:.2} (Word 33.88)", step(l, su), l[a].1 - l[su].1);
+    assert!((step(l, su) - 16.36).abs() <= 0.25 && (l[a].1 - l[su].1 - 33.88).abs() <= 0.25);
+}
+
+/// T24 (#164 reopen): below mode 15 the automatic space after the last character a line would take is past the edge, not on the line: the line takes in
+/// the kana or the Latin word when the spaces inside it give what it needs. `test/editing/justify-compat14-latin-near-the-end.docx` (made by
+/// `scripts/corpus/gen_164_compat14_variants.py`'s kinds: nn at right indents 260 and 280 twips, nnn at 400, two groups of nn at 220, 240 and 260, then
+/// n at 280 and 320, nn at 300, three groups of nn at 320 and 340): Windows Word's PDF (2026-12-10) has first lines of 46, 46, 45, 46, 46, 46, 45, 44,
+/// 44, 46 and 45 characters. (n at 300, a kana after a Latin letter 5.18 pt past the edge, Word keeps 44 and this keeps 45: Word takes such a kana in
+/// up to about 5/12 em, not half an em, for no reason found yet; not in this file.)
+fn mode14_the_space_after_the_last_character_is_not_on_the_line() {
+    let lines = first_lines("test/editing/justify-compat14-latin-near-the-end.docx");
+    let word = [46usize, 46, 45, 46, 46, 46, 45, 44, 44, 46, 45];
+    let ours: Vec<usize> = lines.iter().map(|l| l.len()).collect();
+    assert_eq!(ours, word, "the first lines' characters");
 }

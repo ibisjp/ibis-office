@@ -235,7 +235,8 @@ pub fn drawn_frame(a: EmuPoint, b: EmuPoint, square: bool) -> EmuRect {
         dy = if dy < 0 { -side } else { side };
     }
     let r = EmuRect::from_corners(a, EmuPoint::new(a.x + dx, a.y + dy));
-    EmuRect { width: r.width.max(MIN_SIDE), height: r.height.max(MIN_SIDE), ..r }
+    let side = crate::shape_items::SMALLEST_DRAWN_SIDE;
+    EmuRect { width: r.width.max(side), height: r.height.max(side), ..r }
 }
 
 /// Snap an EMU coordinate to the nearest grid line.

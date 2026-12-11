@@ -44,16 +44,16 @@ fix.help-panels.start	시작 번호
 fix.dedupe-edit.select-all	모두 선택
 fix.validation.clear-all	모두 지우기
 fix.pivot.settings	설정
-dedupe.done	중복 값 {gone}개를 찾아 제거했습니다. 고유 값 {left}개가 남았습니다.
+dedupe.done#other	중복 값 {gone}개를 찾아 제거했습니다. {left}
 dedupe.column-heading	열 {column}({heading})
 dedupe.column	열 {column}
-text-columns.done	행 {rows}개를 나누었습니다.
+text-columns.done#other	행 {rows}개를 나누었습니다.
 text-columns.source	나눌 셀: {cells}
 text-columns.quote	텍스트 한정자: {quote}
 text-columns.format	열 데이터 서식: {format}
-goto-special.done	셀 {count}개를 선택했습니다.
+goto-special.done#other	셀 {count}개를 선택했습니다.
 edit.refused	이 작업을 할 수 없습니다({error}).
-flash-fill.done	빠른 채우기: 셀 {count}개를 채웠습니다.
+flash-fill.done#other	빠른 채우기: 셀 {count}개를 채웠습니다.
 fix.misc.flash-fill-couldn-t-recognize	빠른 채우기가 패턴을 인식하지 못했습니다. 열에 예시를 입력한 후 다시 시도하십시오.
 fix.validation.any-value	모든 값
 fix.validation.whole-number	정수
@@ -548,7 +548,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	이 폴더에는 ibisOffice의 일부가 아닌 파일 {count}개가 있습니다. 업데이트는 이 파일을 삭제하지 않습니다. 안전을 위해 다른 폴더로 옮기는 것을 권장합니다.
+fix.update.user-files#other	이 폴더에는 ibisOffice의 일부가 아닌 파일 {count}개가 있습니다. 업데이트는 이 파일을 삭제하지 않습니다. 안전을 위해 다른 폴더로 옮기는 것을 권장합니다.
 fix.update.manual	새 버전 {version}을(를) 사용할 수 있습니다.
 fix.update.flatpak.detail	다운로드 페이지에서 사용 중인 시스템(x86_64 또는 aarch64)에 맞는 .flatpak 파일을 받은 후 다음 명령으로 다시 설치하십시오: {command}
 fix.update.source.detail	소스를 업데이트한 후 다시 빌드하십시오. 다운로드 페이지: {url}
@@ -575,7 +575,7 @@ docx.form-fill.export-csv	CSV로 쓰기
 docx.form-fill.export-json	JSON으로 쓰기
 docx.form-fill.exported	저장했습니다
 docx.form-fill.load-csv	CSV 읽기
-docx.form-fill.csv-loaded	CSV의 행 {count}개를 읽었습니다. 첫 번째 행이 양식을 채웁니다.
+docx.form-fill.csv-loaded#other	CSV의 행 {count}개를 읽었습니다. 첫 번째 행이 양식을 채웁니다.
 docx.form-fill.csv-empty	CSV에 행이 없습니다.
 docx.form-fill.csv-native-only	웹 브라우저 버전에서는 아직 CSV를 읽을 수 없습니다.
 docx.form-fill.prev	이전 행
@@ -584,11 +584,11 @@ docx.form-fill.write-documents	채운 문서 쓰기
 docx.form-fill.write-needs-file	먼저 양식을 저장하십시오. 그 파일이 문서의 서식 파일이 됩니다.
 docx.form-fill.write-needs-csv	먼저 CSV를 읽으십시오. 행마다 문서 하나가 만들어집니다.
 docx.form-fill.write-definition	양식 정의 선택(JSON 또는 YAML)
-docx.form-fill.write-done	문서 {count}개(record-1.docx ...)를 폴더에 저장했습니다.
+docx.form-fill.write-done#other	문서 {count}개(record-1.docx ...)를 폴더에 저장했습니다.
 docx.form-fill.load-definition	양식 정의 읽기
 docx.form-fill.make-definition	양식 정의 만들기(모든 필드를 텍스트로)
-docx.form-fill.definition-loaded	필드 {count}개의 정의(유형, maxChars, 서식)를 읽었습니다.
-docx.form-fill.too-long	{chars}자입니다. 제한은 {max}자입니다.
+docx.form-fill.definition-loaded#other	필드 {count}개의 정의(유형, maxChars, 서식)를 읽었습니다.
+docx.form-fill.too-long#other	{chars}자입니다. 제한은 {max}자입니다.
 docx.form-fill.not-number	숫자를 입력하십시오(숫자와 소수점만 사용하고 쉼표나 단위는 쓰지 마십시오).
 docx.form-fill.export-refused	아직 쓰지 않았습니다. 먼저 이 필드를 수정하십시오: {fields}
 fix.update.log-none	아직 업데이트 로그가 없습니다.

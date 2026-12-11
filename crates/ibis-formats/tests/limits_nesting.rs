@@ -55,6 +55,22 @@ fn markdown_lists_nested() {
     }
     within(s.into_bytes(), "markdown lists");
 }
+/// A Marp deck (GitHub #404) reads its inline marks with a reader of its own (`marp::parse::inlines`).
+#[test]
+fn marp_emphasis_and_links_nested() {
+    let deck = |body: String| format!("---
+marp: true
+---
+
+# t
+
+{body}
+").into_bytes();
+    assert!(ibis_formats::marp::is_marp(&deck(String::new())), "the test's text is a deck");
+    within(deck(format!("{}x{}", "**a ".repeat(DEPTH / 10), " a**".repeat(DEPTH / 10))), "marp emphasis");
+    within(deck(format!("{}x{}", "[".repeat(DEPTH / 10), "](u)".repeat(DEPTH / 10))), "marp links");
+}
+
 #[test]
 fn markdown_emphasis_nested() {
     within(format!("# t\n\n{}x{}\n", "*a _b ".repeat(DEPTH / 10), "_ *".repeat(DEPTH / 10)).into_bytes(), "markdown emphasis");

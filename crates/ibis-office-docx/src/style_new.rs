@@ -135,7 +135,7 @@ impl BaseEditor {
 
     /// 作成: the style made and applied to the caret's paragraphs (a
     /// paragraph style) or the selected text (a character style).
-    pub(crate) fn create_style(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn create_style(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.doc_state().and_then(|s| s.helper.new_style.as_ref()) else { return };
         let value = |e: &Entity<InputState>| e.read(cx).value().trim().to_string();
         let (name, base, next) = (value(&p.name), value(&p.base), value(&p.next));
@@ -214,11 +214,11 @@ impl BaseEditor {
         }
         // Made: the panel closes (as Word's dialog does), its fields being
         // the caret's of when it opened.
-        if self.run_flow(commands, cx)
-            && let Some(state) = self.doc_state_mut()
-        {
-            state.helper.new_style = None;
-            cx.notify();
+        if self.run_flow(commands, cx) {
+            if let Some(state) = self.doc_state_mut() {
+                state.helper.new_style = None;
+            }
+            self.close_dialog(window, cx);
         }
     }
 
@@ -297,16 +297,16 @@ impl BaseEditor {
             body = body.child(h_flex().gap_2().items_center().child(div().w(px(120.)).text_sm().child(text("fix.style-new.style-following-paragraph"))).child(crate::shell::chrome::input_dropdown("new-style-next",&p.next,style_names.clone(),cx)));
         }
         body = body
-            .child(h_flex().gap_2().items_center().child(div().w(px(120.)).text_sm().child(text("_shell.font"))).child(mark("font",crate::shell::chrome::panel_font_dropdown("panel-font-new-style",&p.font,cx))))
+            .child(crate::shell::chrome::control_row(text("_shell.font"), mark("font",crate::shell::chrome::panel_font_dropdown("panel-font-new-style",&p.font,cx))))
             // The size (pt): applied by 作成 only, so ▲▼ only change the number.
-            .child(h_flex().gap_2().child(div().w(px(120.)).text_sm().child(text("_shell.size"))).child(div().w(crate::shell::chrome::FIELD_WIDTH).flex_none().child(mark("size", crate::shell::chrome::text_field(&p.size).full_width().spinner("new-style-size", crate::shell::chrome::SpinnerSpec::new(1.0, 6).steps(FONT_STEPS).range(1.0, 1638.0), cx, |_, _, _, _| {}).into_any_element()))))
-            .child(h_flex().gap_2().child(div().w(px(120.)).text_sm().child(text("docx.common.color"))).child(div().w(crate::shell::chrome::FIELD_WIDTH).flex_none().child(mark("color", crate::shell::chrome::panel_color_field("new-style-color",&p.color,cx)))))
+            .child(crate::shell::chrome::control_row(text("_shell.size"), div().w(crate::shell::chrome::FIELD_WIDTH).flex_none().child(mark("size", crate::shell::chrome::text_field(&p.size).full_width().spinner("new-style-size", crate::shell::chrome::SpinnerSpec::new(1.0, 6).steps(FONT_STEPS).range(1.0, 1638.0), cx, |_, _, _, _| {}).into_any_element()))))
+            .child(crate::shell::chrome::color_row(text("docx.common.color"), div().w(crate::shell::chrome::FIELD_WIDTH).flex_none().child(mark("color", crate::shell::chrome::panel_color_field("new-style-color",&p.color,cx)))))
             .child(crate::shell::chrome::checkbox_row("", [toggle("bold", "_shell.bold", p.bold, |p| p.bold = !p.bold), toggle("italic", "docx.common.italic", p.italic, |p| p.italic = !p.italic)]))
             .child(div().h(px(8.)))
             .child(div().text_sm().child(crate::shell::i18n::format("fix.style-new.style-name-based", &[("name", &caret)])))
             .child(mark("rebase", crate::shell::chrome::input_dropdown("new-style-rebase",&p.rebase,style_names.clone(),cx)))
             ;
-        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("create", crate::shell::chrome::ActionDefinition::new("new-style-create", text("_xlsx.create"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,_,cx|e.create_style(cx))))).action(mark_action("rebase-apply", crate::shell::chrome::ActionDefinition::new("new-style-rebase", text("fix.style-new.change-base"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| this.rebase_caret_style(cx)))))
+        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("create", crate::shell::chrome::ActionDefinition::new("new-style-create", text("_xlsx.create"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,w,cx|e.create_style(w, cx))))).action(mark_action("rebase-apply", crate::shell::chrome::ActionDefinition::new("new-style-rebase", text("fix.style-new.change-base"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| this.rebase_caret_style(cx)))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("fix.style-new.new-style"), body.into_any_element(), panel_terminal_actions))
     }

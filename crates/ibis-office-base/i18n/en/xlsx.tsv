@@ -975,7 +975,8 @@ xlsx.chart-3d-depth	Depth
 xlsx.chart-3d-reset-defaults	Reset to Defaults
 _xlsx.radar-style	Radar Style
 xlsx.import-text	From Text/CSV…
-import-text.done	Imported {rows} rows.
+import-text.done#one	Imported {rows} row.
+import-text.done#other	Imported {rows} rows.
 import-text.file	File: {file}
 import-text.encoding	File origin: {encoding}
 import-text.delimiter	Delimiter: {delimiter}
@@ -1062,7 +1063,8 @@ _xlsx.hidden-hide-the-formula	Hidden (hide the formula)
 xlsx.cf-icons-reverse-menu	Reversed Icon Sets
 _xlsx.unnamed	(Unnamed)
 _xlsx.name-seconds-s	{name}, {seconds} s
-_xlsx.count-shapes-selected	{count} Shapes Selected
+_xlsx.count-shapes-selected#one	{count} Shape Selected
+_xlsx.count-shapes-selected#other	{count} Shapes Selected
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, Dashed
 _xlsx.general	General
@@ -1087,7 +1089,8 @@ _xlsx.fill-fill-desc	Fill ({fill_desc})
 _xlsx.protection-protect-desc	Protection ({protect_desc})
 _xlsx.name-custom	{name} (Custom)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Cell range exceeds the older-version limit (65,536 rows / 256 columns) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	This sheet has {count} cells beyond the Excel 97-2003 maximum size (65,536 rows, 256 columns). When opened in an older version, data outside the range is lost (first cell: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	This sheet has {count} cell beyond the Excel 97-2003 maximum size (65,536 rows, 256 columns). When opened in an older version, data outside the range is lost (first cell: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	This sheet has {count} cells beyond the Excel 97-2003 maximum size (65,536 rows, 256 columns). When opened in an older version, data outside the range is lost (first cell: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Contains unsupported function “{func}”
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Function “{func}” is not supported in Excel 97-2003 and causes a #NAME? error when opened in an older version.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Four or more conditional formatting rules are set
@@ -1097,7 +1100,8 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Table “{tbl_name}” will be converted to a normal range
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparklines are not displayed in older versions ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Gradient fills will be converted to solid colors ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	This sheet has {count} cells with gradient fills. Excel 97-2003 replaces them with an approximate solid color (first cell: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	This sheet has {count} cell with a gradient fill. Excel 97-2003 replaces it with an approximate solid color (first cell: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	This sheet has {count} cells with gradient fills. Excel 97-2003 replaces them with an approximate solid color (first cell: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Name “{name}”: contains unsupported function “{func}”
 _xlsx.the-function-func-in-this-defined-name-s-formula	The function “{func}” in this defined name’s formula is not supported in Excel 97-2003.
 _xlsx.formula-n	Formula{n}
@@ -1152,7 +1156,8 @@ _xlsx.mark-left-column	{mark} Left Column
 _xlsx.mark-create-links-to-source-data	{mark} Create Links to Source Data
 _xlsx.this-name-cannot-be-used-name	This name cannot be used: {name}
 _xlsx.cannot-find-query	Cannot find "{query}"
-_xlsx.replaced-n-occurrence-s	Replaced {n} occurrence(s)
+_xlsx.replaced-n-occurrence-s#one	Replaced {n} occurrence
+_xlsx.replaced-n-occurrence-s#other	Replaced {n} occurrences
 _xlsx.rotate-90-clockwise	Rotate 90° Clockwise
 _xlsx.rotate-90-counterclockwise	Rotate 90° Counterclockwise
 _xlsx.2-2-table	2 × 2 Table
@@ -1359,7 +1364,8 @@ _xlsx.unhide-workbook	Unhide workbook
 _xlsx.to-show-the-workbook-again-choose-unhide-window	To show the workbook again, choose Unhide Window.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Enter the list range correctly (for example, A1:C10).
 _xlsx.advanced	Advanced
-_xlsx.min-to-max-arguments	{min} to {max} arguments
+_xlsx.min-to-max-arguments#one	{min} to {max} argument
+_xlsx.min-to-max-arguments#other	{min} to {max} arguments
 _xlsx.style-name	Style Name
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Enter a whole number from 0 to 500 for the element spacing.
 _xlsx.apply-template	Apply Template…
@@ -1439,7 +1445,8 @@ _xlsx.clear-validation-circles	Clear Validation Circles
 _xlsx.unhide-window	Unhide Window
 _xlsx.enter-a-valid-extract-range-for-example-h1	Enter a valid extract range (for example, H1).
 _xlsx.criteria-range	Criteria range
-_xlsx.n-arguments	{n} arguments
+_xlsx.n-arguments#one	{n} argument
+_xlsx.n-arguments#other	{n} arguments
 _xlsx.enter-a-style-name	Enter a style name.
 _xlsx.new-cell-style	New Cell Style
 _xlsx.marker	Marker
@@ -1897,12 +1904,15 @@ xlsx.slicer-settings.height	Button height
 xlsx.slicer-settings.connections	Report connections: pivot tables the slicer filters
 xlsx.slicer-settings.bad-number	Columns: a whole number from 1 to 20; height: 5 to 200 pt.
 xlsx.slicer-settings.connect-one	Connect at least one pivot table.
-xlsx.links-banner.text	Security warning: this workbook links to {count} other workbook(s). The values are the ones last saved.
+xlsx.links-banner.text#one	Security warning: this workbook links to {count} other workbook. The values are the ones last saved.
+xlsx.links-banner.text#other	Security warning: this workbook links to {count} other workbooks. The values are the ones last saved.
 xlsx.links-banner.update	Update Values
 xlsx.links-banner.edit	Edit Links...
 xlsx.links-banner.close	Dismiss
-xlsx.links-banner.updated	Updated the values of {count} link(s).
-xlsx.links-banner.partly	Updated {count} link(s). Files not found: {missing}
+xlsx.links-banner.updated#one	Updated the values of {count} link.
+xlsx.links-banner.updated#other	Updated the values of {count} links.
+xlsx.links-banner.partly#one	Updated {count} link. Files not found: {missing}
+xlsx.links-banner.partly#other	Updated {count} links. Files not found: {missing}
 xlsx.query-from-table	From Table/Range…
 xlsx.query-from-sqlite	From SQLite File
 query.sqlite-tables	Select a SQLite Table
@@ -1925,7 +1935,8 @@ query.refresh	Refresh
 query.delete	Delete
 query.deleted	Deleted the query {name}. The sheet it loaded stays.
 query.refresh-failed	Cannot refresh {name}: {error}
-query.refreshed	Refreshed {name} ({rows} rows).
+query.refreshed#one	Refreshed {name} ({rows} row).
+query.refreshed#other	Refreshed {name} ({rows} rows).
 query.queries-title	Queries & Connections
 query.editor-title	Query Editor
 query.close-and-load	Close & Load
@@ -1950,7 +1961,7 @@ query.source	Source
 query.source-blank	Blank Query
 query.ok	OK
 query.hint	Choose an operation above. Select columns by their headings first to use them.
-query.status	{columns} columns, {rows} rows
+query.status	{columns}, {rows}
 query.tab.home	Home
 query.tab.transform	Transform
 query.tab.add	Add Column
@@ -2155,10 +2166,14 @@ import-text.to-this-sheet	Load to: this sheet
 import-text.to-new-sheet	Load to: a new sheet
 xlsx.export-xls	Excel 97-2003 Workbook (.xls, Whole Workbook)
 xls.left-out	Saved. The old format (.xls) cannot hold these, so they were left out: {items}
-xls.item.drawings	{n} pictures, charts or shapes
-xls.item.other	{n} notes, conditional formats, validations or tables
-xls.item.formulas	{n} formulas saved as their values
-xls.item.cells	{n} cells beyond the row and column limits
+xls.item.drawings#one	{n} picture, chart or shape
+xls.item.drawings#other	{n} pictures, charts or shapes
+xls.item.other#one	{n} note, conditional format, validation or table
+xls.item.other#other	{n} notes, conditional formats, validations or tables
+xls.item.formulas#one	{n} formula saved as its value
+xls.item.formulas#other	{n} formulas saved as their values
+xls.item.cells#one	{n} cell beyond the row and column limits
+xls.item.cells#other	{n} cells beyond the row and column limits
 xls.separator	; 
 xlsx.timeline.all-periods	All Periods
 xlsx.timeline.level.years	Years
@@ -2453,7 +2468,8 @@ _xlsx.pivot-style-applied	Applied PivotTable style "{style}"
 _xlsx.cannot-use-on-multiple-selections	That command cannot be used on multiple selections
 xlsx.match-entire-cell	Match entire cell contents
 xlsx.find-all	Find All
-_xlsx.find-matches-count	{n} cell(s) found
+_xlsx.find-matches-count#one	{n} cell found
+_xlsx.find-matches-count#other	{n} cells found
 xlsx.find-results	Search Results
 xlsx.comment-new	New Comment
 xlsx.comment-reply	Reply to Comment…
@@ -2589,7 +2605,8 @@ xlsx.solver.reset-all	Reset All
 xlsx.pivot.sum-of	Sum of {name}
 xlsx.pivot.count-of	Count of {name}
 xlsx.size.preset-default-row	18.75 pt (Default)
-xlsx.size.preset-chars	{n} characters
+xlsx.size.preset-chars#one	{n} character
+xlsx.size.preset-chars#other	{n} characters
 xlsx.size.preset-default-column	8.43 characters (Default)
 _xlsx.data-validation	Data Validation
 _xlsx.clear-all	Clear All
@@ -2750,7 +2767,6 @@ xlsx.sort-level.edit	Edit sort condition
 
 xlsx.sort.has-header	Use the first row as headers
 
-xlsx.sort-realtime	Update in real time
 
 text-columns.quote-label	Text qualifier
 text-columns.column-label	Column {n}
@@ -2798,7 +2814,8 @@ xlsx.names.filter.kind-lambda	Type: LAMBDA
 xlsx.names.filter.errors-only	Names with errors only
 xlsx.names.filter.hide-helpers	Hide helper names (starting with _ or ¥)
 xlsx.names.filter.clear	Clear filters
-xlsx.names.count	{total} names
+xlsx.names.count#one	{total} name
+xlsx.names.count#other	{total} names
 xlsx.names.count-filtered	Showing {shown} of {total}
 xlsx.names.col.name	Name
 xlsx.names.col.value	Value
@@ -2819,7 +2836,8 @@ xlsx.names.dialog.current-value	Current value
 xlsx.names.dialog.lambda-args	Parameters
 xlsx.names.dialog.arg-required	Required
 xlsx.names.dialog.arg-optional	Optional
-xlsx.names.dialog.length	{n} characters
+xlsx.names.dialog.length#one	{n} character
+xlsx.names.dialog.length#other	{n} characters
 xlsx.names.dialog.error-ref	The referenced sheet or cell was deleted. Choose a new reference.
 xlsx.names.action.add	Add
 xlsx.names.action.update	Update
@@ -2827,7 +2845,8 @@ xlsx.names.action.cancel	Cancel
 xlsx.names.action.edit-row	Edit: {name}
 xlsx.names.action.delete-row	Delete: {name}
 xlsx.names.action.more	More actions
-xlsx.names.menu.paste	Paste list into sheet ({n} shown names at {cell})
+xlsx.names.menu.paste#one	Paste list into sheet ({n} shown name at {cell})
+xlsx.names.menu.paste#other	Paste list into sheet ({n} shown names at {cell})
 xlsx.names.menu.copy	Copy shown names as TSV
 xlsx.names.menu.create-from-selection	Create from selection (top row)
 xlsx.names.menu.create-left	Create from selection (left column)
@@ -2844,9 +2863,12 @@ xlsx.names.status.invalid-name	"{name}" cannot be used as a name
 xlsx.names.toast.added	Added name "{name}"
 xlsx.names.toast.updated	Updated name "{name}"
 xlsx.names.toast.deleted	Deleted name "{name}" (Undo restores it)
-xlsx.names.toast.pasted	Pasted {n} names at {cell} (Undo restores them)
-xlsx.names.toast.deleted-errors	Deleted {n} names with errors (Undo restores them)
-xlsx.names.toast.copied	Copied {n} names
+xlsx.names.toast.pasted#one	Pasted {n} name at {cell} (Undo restores it)
+xlsx.names.toast.pasted#other	Pasted {n} names at {cell} (Undo restores them)
+xlsx.names.toast.deleted-errors#one	Deleted {n} name with errors (Undo restores it)
+xlsx.names.toast.deleted-errors#other	Deleted {n} names with errors (Undo restores them)
+xlsx.names.toast.copied#one	Copied {n} name
+xlsx.names.toast.copied#other	Copied {n} names
 xlsx.cf.fill-color	Fill color
 xlsx.cf.text-color	Text color
 xlsx.cf.stop-if-true	Stop if true
@@ -2857,8 +2879,10 @@ xlsx.format-pane.tab-protection	Protection
 xlsx.table-design.tab-design	Design
 xlsx.table-design.tab-commands	Commands
 xlsx.pivot-fields.search-placeholder	Search fields
-xlsx.pivot-fields.count-all	{n} fields
-xlsx.pivot-fields.count-found	{n} of {total} fields
+xlsx.pivot-fields.count-all#one	{n} field
+xlsx.pivot-fields.count-all#other	{n} fields
+xlsx.pivot-fields.count-found#one	{n} of {total} field
+xlsx.pivot-fields.count-found#other	{n} of {total} fields
 xlsx.pivot-fields.hint	Drag a field, or tick it, to place it
 xlsx.pivot-fields.column-field	Field
 xlsx.pivot-fields.column-area	Placed in
@@ -2911,7 +2935,6 @@ xlsx.pivot.name-exists	The PivotTable field name already exists.
 xlsx.pivot.name-null	Cannot enter a null value as an item or field name in a PivotTable report.
 xlsx.pivot.name-formula	Cannot enter a formula for an item or field name in a PivotTable report.
 xlsx.pivot.not-an-item	'{item}' is not an item in this field.
-xlsx.format-pane.live-update	Live Update
 xlsx.format-pane.rotation-numeric	Numeric
 xlsx.format-pane.underline	Underline
 xlsx.format-pane.stop-color	Stop Color
@@ -2941,13 +2964,12 @@ xlsx.grid.plus-column	Add a column (right-click: several)
 xlsx.grid.plus-row	Add a row (right-click: several)
 xlsx.grid.at-limit-columns	The grid has the most columns it can have.
 xlsx.grid.at-limit-rows	The grid has the most rows it can have.
-xlsx.grid.paste-trimmed	The paste is larger than the largest grid ({columns} columns by {rows} rows): what lies outside it was left out.
+xlsx.grid.paste-trimmed	The paste is larger than the largest grid ({columns} by {rows}): what lies outside it was left out.
 xlsx.machine-readability-check	Digital Agency: Check Machine Readability…
 xlsx.machine.title	Machine readability
 xlsx.machine.desc	Checks conformance with the Digital Agency’s “{rule}”. Equivalent to {tool} ver.{version}.
 xlsx.machine.rule-link	Rules on Machine Readability in Administrative Data
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Real-time check
 xlsx.machine.passed	No machine readability issues found.
 xlsx.machine.passed-sub	No merged cells, hidden rows or columns, formulas or objects were found.
 xlsx.machine.scope-note	Only items that can be judged from the sheet's contents are checked. Code tables, region codes, units and the like are not.
@@ -3071,10 +3093,11 @@ query.sql-alias-twice	The input name "{alias}" is used twice
 query.sql-bad-max	Enter the limit as a whole number
 query.sql-unknown-file	"{name}" is not a file type that can be read
 query.sql-web-csv-only	The browser version can read CSV and TSV files for SQL (the other kinds need the desktop version)
-query.sql-too-many	At most {max} inputs
+query.sql-too-many#one	At most {max} input
+query.sql-too-many#other	At most {max} inputs
 query.sql-file-missing	The file "{name}" for "{alias}" was not selected
 query.sql-check-over	The check "{name}" is over its limit: {value} (limit {max}). Nothing is loaded.
-query.refreshed-change	Refreshed {name} ({before} rows -> {rows} rows).
+query.refreshed-change	Refreshed {name} ({before} -> {rows}).
 xlsx.refresh-sql-queries	Refresh All SQL Queries…
 query.sql-none	This workbook has no SQL queries
 query.sql-refreshed-all	SQL queries refreshed: {done}; not refreshed: {failed}.
@@ -3127,3 +3150,129 @@ xlsx.cell-style.currency0	Currency [0]
 xlsx.cell-style.percent	Percent
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	Verifiable Credentials…
+xlsx.verifiable-credential.title	Verifiable Credentials
+xlsx.verifiable-credential.tab-present	Present
+xlsx.verifiable-credential.tab-issue	Issue
+xlsx.verifiable-credential.tab-verify	Verify
+xlsx.verifiable-credential.template	Template
+xlsx.verifiable-credential.template-pid	PID (identity)
+xlsx.verifiable-credential.template-mdl	mDL (driving licence)
+xlsx.verifiable-credential.template-applied	The template is on the sheet.
+xlsx.verifiable-credential.claim-name	Claim name
+xlsx.verifiable-credential.bind-selective	Disclose the selection selectively
+xlsx.verifiable-credential.bind-always	Always disclose the selection
+xlsx.verifiable-credential.bound	Named {name}.
+xlsx.verifiable-credential.bind-error	The selection cannot be made a claim. Type a claim name (letters, digits and . _ -) or write a name in the cell on the left.
+xlsx.verifiable-credential.issuer	Issuer (iss)
+xlsx.verifiable-credential.type	Type (vct)
+xlsx.verifiable-credential.include-holder-key	Bind to the holder's key (cnf)
+xlsx.verifiable-credential.issuer-key	Issuer's key
+xlsx.verifiable-credential.holder-key	Holder's key
+xlsx.verifiable-credential.no-key	None
+xlsx.verifiable-credential.create-key	Create
+xlsx.verifiable-credential.import-key	Import…
+xlsx.verifiable-credential.copy-public-key	Copy public key
+xlsx.verifiable-credential.delete-key	Delete
+xlsx.verifiable-credential.key-created	The key was created.
+xlsx.verifiable-credential.key-imported	The key was imported.
+xlsx.verifiable-credential.key-deleted	The key was deleted.
+xlsx.verifiable-credential.error.not-a-private-key	This is not an EC P-256 private key (a JWK with d).
+xlsx.verifiable-credential.error.key-seal-lost	The key cannot be opened (its seal changed or is gone). Create or import the key again.
+xlsx.verifiable-credential.error.key-unavailable	The key cannot be kept (the settings folder cannot be written).
+xlsx.verifiable-credential.file-unreadable	The file cannot be read.
+xlsx.verifiable-credential.no-issuer-key-guide	There is no issuer's key. Create one, or import a JWK file.
+xlsx.verifiable-credential.no-holder-key-guide	There is no holder's key. Create one, or import a JWK file.
+xlsx.verifiable-credential.no-claims	The sheet has no claims. Use a template, or make a range a claim.
+xlsx.verifiable-credential.issue-credential	Issue
+xlsx.verifiable-credential.issued#one	Issued ({count} claim, {selective} selectively disclosed).
+xlsx.verifiable-credential.issued#other	Issued ({count} claims, {selective} selectively disclosed).
+xlsx.verifiable-credential.copy-sd-jwt	Copy SD-JWT
+xlsx.verifiable-credential.copy-mdoc	Copy mdoc
+xlsx.verifiable-credential.copied	Copied.
+xlsx.verifiable-credential.request	OpenID4VP request
+xlsx.verifiable-credential.read-request	Read request
+xlsx.verifiable-credential.request-invalid	This cannot be read as an OpenID4VP request.
+xlsx.verifiable-credential.request-read#one	Read the request of {verifier} ({count} claim asked for).
+xlsx.verifiable-credential.request-read#other	Read the request of {verifier} ({count} claims asked for).
+xlsx.verifiable-credential.refusal.no-audience	The request names no verifier (client_id), so no presentation is made.
+xlsx.verifiable-credential.refusal.no-nonce	The request has no nonce, so no presentation is made (it could be replayed).
+xlsx.verifiable-credential.claims	Claims to disclose
+xlsx.verifiable-credential.create-presentation	Create presentation
+xlsx.verifiable-credential.presented#one	The presentation was made ({count} claim disclosed).
+xlsx.verifiable-credential.presented#other	The presentation was made ({count} claims disclosed).
+xlsx.verifiable-credential.copy-vp-token	Copy vp_token
+xlsx.verifiable-credential.send	Send to verifier
+xlsx.verifiable-credential.sending	Sending…
+xlsx.verifiable-credential.sent	Sent (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Sent (HTTP {status}). The verifier continues at: {uri}
+xlsx.verifiable-credential.send-refused	The verifier did not accept it (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	The request has no response_uri. Copy the vp_token and hand it over.
+xlsx.verifiable-credential.uri.empty	The response_uri is empty.
+xlsx.verifiable-credential.uri.too-long	The response_uri is too long.
+xlsx.verifiable-credential.uri.bad-character	The response_uri has a character that is not allowed.
+xlsx.verifiable-credential.uri.bad-host	The host of the response_uri is not valid.
+xlsx.verifiable-credential.uri.not-encrypted	An unencrypted response_uri (http://) is used only on this computer.
+xlsx.verifiable-credential.uri.not-http	The response_uri must be https://.
+xlsx.verifiable-credential.net.unreachable	The verifier cannot be reached.
+xlsx.verifiable-credential.net.timeout	The verifier did not answer in time.
+xlsx.verifiable-credential.net.tls	The encrypted connection to the verifier cannot be trusted.
+xlsx.verifiable-credential.net.failed	It could not be sent.
+xlsx.verifiable-credential.too-long	It is too long (up to 512 KB).
+xlsx.verifiable-credential.credential	Credential (SD-JWT or mdoc)
+xlsx.verifiable-credential.issuer-public-key	Issuer's public key (JWK)
+xlsx.verifiable-credential.expected-audience	Audience (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Verify
+xlsx.verifiable-credential.verified	Verified.
+xlsx.verifiable-credential.not-verified	It could not be verified.
+xlsx.verifiable-credential.read-failed	This cannot be read as an SD-JWT or an mdoc.
+xlsx.verifiable-credential.import	Import into the sheet
+xlsx.verifiable-credential.import-unverified	Import even if not verified
+xlsx.verifiable-credential.imported	Imported into the sheet.
+xlsx.verifiable-credential.failure.no-issuer-key	There is no issuer's public key, so the signature was not checked.
+xlsx.verifiable-credential.failure.issuer-signature	The issuer's signature does not match.
+xlsx.verifiable-credential.failure.hash-algorithm	The hash algorithm (_sd_alg) is not supported.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	A disclosure is not referenced by the signed payload.
+xlsx.verifiable-credential.failure.repeated-disclosure	A disclosure appears twice.
+xlsx.verifiable-credential.failure.expired	It has expired (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	It is not valid yet (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	The holder's signature (Key Binding JWT) is missing.
+xlsx.verifiable-credential.failure.key-binding-form	The holder's signature (Key Binding JWT) is malformed.
+xlsx.verifiable-credential.failure.key-binding-signature	The holder's signature (Key Binding JWT) does not match the key in cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	The holder's signature is not for this credential (sd_hash).
+xlsx.verifiable-credential.failure.audience	The audience (aud) differs.
+xlsx.verifiable-credential.failure.nonce	The nonce differs.
+xlsx.verifiable-credential.failure.digests	The digests of the mdoc's items do not match.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Claim (PID)
+xlsx.verifiable-credential.template.header-element	Element (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Value
+xlsx.verifiable-credential.template.header-disclose	Disclose
+xlsx.verifiable-credential.template.always	Always
+xlsx.verifiable-credential.template.vct	Credential type
+xlsx.verifiable-credential.template.iss	Issuer
+xlsx.verifiable-credential.template.family-name	Family name
+xlsx.verifiable-credential.template.given-name	Given name
+xlsx.verifiable-credential.template.birth-date	Date of birth
+xlsx.verifiable-credential.template.country	Country code
+xlsx.verifiable-credential.template.region	Region
+xlsx.verifiable-credential.template.locality	Locality
+xlsx.verifiable-credential.template.postal-code	Postal code
+xlsx.verifiable-credential.template.age-over-20	Age 20 or over
+xlsx.verifiable-credential.template.age-over-18	Age 18 or over
+xlsx.verifiable-credential.template.nationalities	Nationalities
+xlsx.verifiable-credential.template.issuing-country	Issuing country
+xlsx.verifiable-credential.template.issuing-authority	Issuing authority
+xlsx.verifiable-credential.template.document-number	Licence number
+xlsx.verifiable-credential.template.issue-date	Issue date
+xlsx.verifiable-credential.template.expiry-date	Expiry date
+xlsx.verifiable-credential.template.driving-privileges	Driving privileges
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokyo
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Tokyo Public Safety Commission
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Enter a number of 0 or more for the margins.
+xlsx.cell.calculating	Calculating…

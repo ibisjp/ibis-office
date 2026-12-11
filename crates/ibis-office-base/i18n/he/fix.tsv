@@ -44,16 +44,24 @@ fix.help-panels.start	התחל מ
 fix.dedupe-edit.select-all	בחר הכול
 fix.validation.clear-all	נקה הכול
 fix.pivot.settings	הגדרות
-dedupe.done	נמצאו והוסרו {gone} ערכים כפולים; נותרו {left} ערכים ייחודיים.
+dedupe.done#one	נמצא והוסר ערך כפול אחד; {left}
+dedupe.done#two	נמצאו והוסרו שני ערכים כפולים; {left}
+dedupe.done#other	נמצאו והוסרו {gone} ערכים כפולים; {left}
 dedupe.column-heading	עמודה {column} ({heading})
 dedupe.column	עמודה {column}
-text-columns.done	פוצלו {rows} שורות.
+text-columns.done#one	פוצלה {rows} שורה.
+text-columns.done#two	פוצלו {rows} שורות.
+text-columns.done#other	פוצלו {rows} שורות.
 text-columns.source	תאים לפיצול: {cells}
 text-columns.quote	מזהה טקסט: {quote}
 text-columns.format	תבנית נתוני עמודה: {format}
-goto-special.done	נבחרו {count} תאים.
+goto-special.done#one	נבחר {count} תא.
+goto-special.done#two	נבחרו {count} תאים.
+goto-special.done#other	נבחרו {count} תאים.
 edit.refused	לא ניתן לבצע פעולה זו ({error}).
-flash-fill.done	מילוי מהיר: מולאו {count} תאים.
+flash-fill.done#one	מילוי מהיר: מולא {count} תא.
+flash-fill.done#two	מילוי מהיר: מולאו {count} תאים.
+flash-fill.done#other	מילוי מהיר: מולאו {count} תאים.
 fix.misc.flash-fill-couldn-t-recognize	מילוי מהיר לא זיהה תבנית. הקלד דוגמה בעמודה ונסה שוב.
 fix.validation.any-value	כל ערך
 fix.validation.whole-number	מספר שלם
@@ -548,7 +556,9 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	תיקייה זו מכילה {count} קבצים שאינם חלק מ-ibisOffice. העדכון לא ימחק אותם. לביטחון, מומלץ להעביר אותם לתיקייה אחרת.
+fix.update.user-files#one	תיקייה זו מכילה {count} קובץ שאינו חלק מ-ibisOffice. העדכון לא ימחק אותו. לביטחון, מומלץ להעביר אותו לתיקייה אחרת.
+fix.update.user-files#two	תיקייה זו מכילה {count} קבצים שאינם חלק מ-ibisOffice. העדכון לא ימחק אותם. לביטחון, מומלץ להעביר אותם לתיקייה אחרת.
+fix.update.user-files#other	תיקייה זו מכילה {count} קבצים שאינם חלק מ-ibisOffice. העדכון לא ימחק אותם. לביטחון, מומלץ להעביר אותם לתיקייה אחרת.
 fix.update.manual	גרסה חדשה {version} זמינה.
 fix.update.flatpak.detail	מדף ההורדה, קבל את קובץ ה-.flatpak המתאים למערכת שלך (x86_64 או aarch64) והתקן אותו מחדש בעזרת הפקודה: {command}
 fix.update.source.detail	עדכן את קוד המקור ובנה אותו מחדש. דף ההורדה: {url}
@@ -575,7 +585,9 @@ docx.form-fill.export-csv	כתוב כ-CSV
 docx.form-fill.export-json	כתוב כ-JSON
 docx.form-fill.exported	נכתב
 docx.form-fill.load-csv	קרא CSV
-docx.form-fill.csv-loaded	נקראו {count} שורות מה-CSV; הראשונה ממלאת את הטופס.
+docx.form-fill.csv-loaded#one	נקראה {count} שורה מה-CSV; הראשונה ממלאת את הטופס.
+docx.form-fill.csv-loaded#two	נקראו {count} שורות מה-CSV; הראשונה ממלאת את הטופס.
+docx.form-fill.csv-loaded#other	נקראו {count} שורות מה-CSV; הראשונה ממלאת את הטופס.
 docx.form-fill.csv-empty	ה-CSV לא מכיל שורות.
 docx.form-fill.csv-native-only	קריאת CSV עדיין אינה זמינה בדפדפן.
 docx.form-fill.prev	השורה הקודמת
@@ -584,11 +596,17 @@ docx.form-fill.write-documents	כתוב מסמכים מלאים
 docx.form-fill.write-needs-file	שמור תחילה את הטופס; הקובץ שלו הוא התבנית של המסמכים.
 docx.form-fill.write-needs-csv	קרא תחילה CSV; כל שורה יוצרת מסמך אחד.
 docx.form-fill.write-definition	בחר את הגדרת הטופס (JSON או YAML)
-docx.form-fill.write-done	נכתבו {count} מסמכים (record-1.docx ...) לתיקייה.
+docx.form-fill.write-done#one	נכתב {count} מסמך (record-1.docx ...) לתיקייה.
+docx.form-fill.write-done#two	נכתבו {count} מסמכים (record-1.docx ...) לתיקייה.
+docx.form-fill.write-done#other	נכתבו {count} מסמכים (record-1.docx ...) לתיקייה.
 docx.form-fill.load-definition	קרא הגדרת טופס
 docx.form-fill.make-definition	צור הגדרת טופס (כל שדה כטקסט)
-docx.form-fill.definition-loaded	נקראה הגדרה של {count} שדות (סוג, maxChars, format).
-docx.form-fill.too-long	{chars} תווים; המגבלה היא {max}.
+docx.form-fill.definition-loaded#one	נקראה הגדרה של {count} שדה (סוג, maxChars, format).
+docx.form-fill.definition-loaded#two	נקראה הגדרה של {count} שדות (סוג, maxChars, format).
+docx.form-fill.definition-loaded#other	נקראה הגדרה של {count} שדות (סוג, maxChars, format).
+docx.form-fill.too-long#one	{chars} תו; המגבלה היא {max}.
+docx.form-fill.too-long#two	{chars} תווים; המגבלה היא {max}.
+docx.form-fill.too-long#other	{chars} תווים; המגבלה היא {max}.
 docx.form-fill.not-number	הזן מספר (ספרות ונקודה עשרונית, בלי פסיקים או יחידות).
 docx.form-fill.export-refused	לא נכתב: תקן תחילה את השדות האלה: {fields}
 fix.update.log-none	עדיין אין יומן עדכון.

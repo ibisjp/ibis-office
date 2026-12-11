@@ -31,6 +31,8 @@ type Rels = HashMap<String, Relationship>;
 
 /// EMU per twentieth of a point (twip).
 const EMU_PER_TWIP: i64 = 635;
+/// The side margin of a table's cells where no Normal Table (default table style) is in effect and nothing says one: 0.48 pt (see `table`).
+const NO_TABLE_STYLE_SIDE_MARGIN: i64 = 48 * 12_700 / 100;
 
 /// WordprocessingML qualifies attributes by URI, independently of prefix.
 fn wattr<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
@@ -70,7 +72,7 @@ fn w14color(node: Node, theme: &Theme) -> Option<(Rgb, u8)> {
     };
     let mods: Vec<(&str, f32)> = c.children().filter(Node::is_element).map(|m| (m.tag_name().name(), w14attr(m, "val").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0))).collect();
     let color = ibis_doc_model::apply_color_modifiers(ibis_doc_model::Color::opaque(base), &mods);
-    Some((color.rgb, color.alpha))
+    Some((color.rgb, color.alpha.u8()))
 }
 
 /// A run's `w14:` text effects (outline, glow, shadow, gradient fill), `None` when it has none.
@@ -563,6 +565,9 @@ fn para_format(ppr: Node, theme: &Theme) -> ParaFormat {
                 f.borders[i] = Some(border(edge, Some(theme)));
             }
         }
+        if let Some(edge) = child(bdr, "between") {
+            f.border_between = Some(border(edge, Some(theme)));
+        }
     }
     if let Some(num) = child(ppr, "numPr") {
         f.num_id = wval(num, "numId").and_then(|v| v.parse().ok());
@@ -584,18 +589,9 @@ fn theme_color(theme: &Theme, name: &str, tint: Option<&str>, shade: Option<&str
         other => other,
     };
     let base = theme.color(key)?;
-    let byte = |v: Option<&str>| v.and_then(|v| u8::from_str_radix(v, 16).ok()).map(|b| b as f32 / 255.0);
-    let channels = [(base.0 >> 16) & 0xff, (base.0 >> 8) & 0xff, base.0 & 0xff].map(|c| {
-        let mut c = c as f32;
-        if let Some(t) = byte(tint) {
-            c += (255.0 - c) * (1.0 - t);
-        }
-        if let Some(s) = byte(shade) {
-            c *= s;
-        }
-        c.round().clamp(0.0, 255.0) as u32
-    });
-    Some(Rgb((channels[0] << 16) | (channels[1] << 8) | channels[2]))
+    // Word's tint and shade are the model's (`FlowThemeColor::resolve`, measured against Word): the colour a file opens with is the one the
+    // editor gives when the same square of the colour table is chosen (#290 T36: Grayscale's accent 1 lighter was EAEAEA read, EBEBEB chosen).
+    ibis_doc_model::FlowThemeColor::new(key, tint, shade).resolve(&[(key.to_string(), base)])
 }
 
 /// The components of a shading (`w:shd`): (fill, pattern, pattern color).
@@ -815,6 +811,9 @@ fn border(edge: Node, theme: Option<&Theme>) -> Option<FlowBorder> {
     } else {
         wattr(edge, "color").and_then(hex).unwrap_or(Rgb::BLACK)
     };
+    // The colour as the file names it (K0151 T14): automatic, or a theme colour (kept to be written back as it was).
+    let auto = wattr(edge, "color").is_none_or(|c| c == "auto") && wattr(edge, "themeColor").is_none();
+    let theme_ref = wattr(edge, "themeColor").and_then(|t| ibis_doc_model::ThemeRef::from_word(t, wattr(edge, "themeTint"), wattr(edge, "themeShade"), color));
     Some(FlowBorder {
         width: size * 12_700 / 8,
         color,
@@ -823,6 +822,8 @@ fn border(edge: Node, theme: Option<&Theme>) -> Option<FlowBorder> {
         // A cell's art border is drawn as a plain line; the room it takes is its `w:sz` in points
         // (see `art_room`).
         art: ArtBorder::from_name(kind),
+        auto,
+        theme: theme_ref,
     })
 }
 
@@ -839,6 +840,9 @@ fn relative_path(node: Node, ancestor: Node) -> Vec<u32> {
     path
 }
 
+/// Where the ids of a text box's blocks start (`Reader::box_id`).
+const BOX_ID_BASE: u32 = 0x8000_0000;
+
 struct Reader<'p, 'd, 'i> {
     package: &'p Package<'p>,
     theme: &'p Theme,
@@ -851,6 +855,9 @@ struct Reader<'p, 'd, 'i> {
     theme_node: Option<Node<'d, 'i>>,
     /// The last id given to a paragraph or table.
     last_id: u32,
+    /// The ids of the blocks of a text box's content (`text_box_blocks`) count from `BOX_ID_BASE`, apart from the body's, so that reading them takes none
+    /// of the ids the body's paragraphs and tables would have had (the ids a document is read with do not change for a text box in it).
+    box_id: u32,
     /// The part being read, and where things came from.
     part: String,
     sources: SourceMap,
@@ -865,6 +872,17 @@ struct Reader<'p, 'd, 'i> {
     /// The tables of a nest that are read already, innermost first (`blocks` takes the table of its node from here: a nest is read from inside out by a loop, not by each table calling the
     /// reader of the one inside it, which took a stack of its own for every level: GitHub issue #351).
     table_cache: HashMap<roxmltree::NodeId, FlowTable>,
+    /// Reading a text box's content as blocks (`text_box_blocks`): a text box inside it (Word makes none) is read as its text only, so the content is not
+    /// read, laid out and drawn inside itself without end.
+    in_text_box: bool,
+}
+
+/// A row's cells (`w:tc`), in a content control (`w:sdt`) too.
+fn table_cells<'a, 'i>(tr: Node<'a, 'i>) -> Vec<Node<'a, 'i>> {
+    elements(tr)
+        .filter(|n| n.has_tag_name("tc") || n.has_tag_name("sdt"))
+        .flat_map(|n| if n.has_tag_name("sdt") { child(n, "sdtContent").map(|c| children(c, "tc").collect::<Vec<_>>()).unwrap_or_default() } else { vec![n] })
+        .collect()
 }
 
 /// Whether `node` is a table of the document's own namespace (`w:tbl`).
@@ -997,7 +1015,7 @@ fn page_setup(sect: Node) -> PageSetup {
                     color,
                     style: BorderStyle::Single,
                     space: space_pt * 12_700,
-                    art: Some(art_border),
+                    art: Some(art_border), auto: false, theme: None
                 })
             } else {
                 edge.and_then(|e| border(e, None))
@@ -1052,7 +1070,28 @@ fn section_setup(sect: Node) -> SectionSetup {
         page_chapter: page_chapter(numbers),
         title_page: toggle(sect, "titlePg").unwrap_or(false),
         parts: Default::default(),
+        page_revision: page_revision(sect),
     }
+}
+
+/// The page setup `before` a tracked change with the settings' part of `page` (見開きページ, 複数ページ, とじしろの位置, the drawing grid:
+/// `w:settings`, not the section's, so not changed by it).
+fn with_settings(before: &mut PageSetup, page: &PageSetup) {
+    before.mirror_margins = page.mirror_margins;
+    before.multiple_pages = page.multiple_pages;
+    before.book_fold_sheets = page.book_fold_sheets;
+    before.gutter_at_top = page.gutter_at_top;
+    before.drawing_grid = page.drawing_grid;
+}
+
+/// A section's page setup changed as a tracked change (`w:sectPrChange`, #396 S6): the setup before, in the change's own `w:sectPr`.
+fn page_revision(sect: Node) -> Option<ibis_doc_model::PageRevision> {
+    let change = child(sect, "sectPrChange")?;
+    Some(ibis_doc_model::PageRevision {
+        before: child(change, "sectPr").map(page_setup).unwrap_or_default(),
+        author: wattr(change, "author").unwrap_or_default().to_string(),
+        date: wattr(change, "date").unwrap_or_default().to_string(),
+    })
 }
 
 /// The part a section's header or footer of `kind` is in.
@@ -1140,6 +1179,10 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
 
     fn blocks(&mut self, parent: Node, parent_path: &[u32], rels: &Rels, table_style: Option<&str>, out: &mut Vec<Block>) {
         for (index, node) in elements(parent).enumerate() {
+            // Where the host bounds the memory (a Quick Look extension) the rest is left unread when what is left is what the later stages need of what is made: the document is cut here.
+            if index > 0 && ibis_ooxml::memory_guard::stop_reading() {
+                break;
+            }
             let mut path = parent_path.to_vec();
             path.push(index as u32);
             match node.tag_name().name() {
@@ -1212,7 +1255,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
     }
 
     fn paragraph(&mut self, p: Node, path: &[u32], rels: &Rels, table_style: Option<&str>) -> FlowParagraph {
-        let ppr = child(p, "pPr");
+        let ppr = paragraph_properties(p);
         let style = ppr.and_then(|p| wval(p, "pStyle")).map(str::to_string);
         let (_, base_run) = self.styles.paragraph_base(style.as_deref(), table_style);
         let mut read = ParaRead { p, atoms: Vec::new(), field_start: None, field_end: false, field_dirty: false, bookmark_at: Vec::new() };
@@ -1255,7 +1298,22 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
             table_style: table_style.map(str::to_string),
             direct: ppr.map(|p| para_format(p, self.theme)).unwrap_or_default(),
             mark_format: ppr.and_then(|p| child(p, "rPr")).map(|r| run_format(r, self.theme)).unwrap_or_default(),
-            mark_revision: ppr.and_then(|p| child(p, "rPr")).and_then(|r| child(r, "del")).map(|d| ibis_doc_model::flow::Revision { kind: RevisionKind::Delete, author: wattr(d, "author").unwrap_or_default().to_string(), date: wattr(d, "date").unwrap_or_default().to_string() }),
+            // The mark deleted, inserted (Enter with the changes recorded), or moved away or here (#123, #396 S2).
+            mark_revision: ppr.and_then(|p| child(p, "rPr")).and_then(|r| {
+                [("del", RevisionKind::Delete), ("ins", RevisionKind::Insert), ("moveFrom", RevisionKind::MoveFrom), ("moveTo", RevisionKind::MoveTo)]
+                    .into_iter()
+                    .find_map(|(name, kind)| child(r, name).map(|e| (kind, e)))
+            }).map(|(kind, d)| ibis_doc_model::flow::Revision { kind, author: wattr(d, "author").unwrap_or_default().to_string(), date: wattr(d, "date").unwrap_or_default().to_string() }),
+            // The formatting changed as a tracked change: the style and formatting before, in the change's own `w:pPr` (#396 S3).
+            format_revision: ppr.and_then(|p| child(p, "pPrChange")).map(|c| {
+                let before = child(c, "pPr");
+                ibis_doc_model::flow::ParaRevision {
+                    style: before.and_then(|b| wval(b, "pStyle")).map(str::to_string),
+                    direct: before.map(|b| para_format(b, self.theme)).unwrap_or_default(),
+                    author: wattr(c, "author").unwrap_or_default().to_string(),
+                    date: wattr(c, "date").unwrap_or_default().to_string(),
+                }
+            }),
             runs,
             bookmarks: p.descendants().filter(|n| n.is_element() && n.tag_name().name() == "bookmarkStart").filter_map(|n| wattr(n, "name")).map(str::to_string).collect(),
             bookmark_at: zeros_are_none(p.descendants().filter(|n| n.is_element() && n.tag_name().name() == "bookmarkStart").filter_map(|n| wattr(n, "name")).map(|name| read.bookmark_at.iter().find(|(n, _)| n == name).map_or(0, |(_, at)| *at)).collect::<Vec<usize>>()),
@@ -1339,6 +1397,20 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                     let math = crate::math_xml::read_math(node);
                     read.atoms.push(AtomSource::Field { nodes: vec![relative_path(node, read.p)] });
                     out.push(FlowRun { kind: FlowRunKind::Math { math, display: node.tag_name().name() == "oMathPara" }, style, format, char_style: None, link: link.clone(), revision: self.revision.clone(), show_field_code: false, field_locked: false, control: None });
+                }
+                // A `w:br` directly in the paragraph, outside any run (GitHub issue #400 G1, `tasks/doc/test-design/issue-400-paragraph-borders.md` B1, B2): Word
+                // breaks the line there (a page there with `w:type="page"`), as it does for one in a run; it takes the paragraph's run formatting. One there is
+                // one position kept by its element. A `w:tab` there Word ignores (B3), and a `w:cr` there Word will not open (B4): neither is read.
+                "br" if node.tag_name().namespace() == parent.tag_name().namespace() => {
+                    let kind = match wattr(node, "type") {
+                        Some("page") => FlowRunKind::PageBreak,
+                        Some("column") => FlowRunKind::ColumnBreak,
+                        _ => FlowRunKind::LineBreak,
+                    };
+                    let format = RunFormat::default();
+                    let style = self.styles.run_format(base, None, &format).style();
+                    read.atoms.push(AtomSource::Field { nodes: vec![relative_path(node, read.p)] });
+                    out.push(FlowRun { kind, style, format, char_style: None, link: link.clone(), revision: self.revision.clone(), show_field_code: false, field_locked: false, control: None });
                 }
                 // A tracked move is a moveFrom where the text was and a moveTo where it went.
                 "ins" | "del" | "moveFrom" | "moveTo" => {
@@ -1761,6 +1833,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                         size,
                         raise,
                         align: ibis_doc_model::RubyAlign::from_name(pr.and_then(|p| wval(p, "rubyAlign")).unwrap_or("center")),
+                        font: Self::ruby_font(child(node, "rt")),
                     };
                     read.atoms.push(AtomSource::Field { nodes: vec![relative_path(node, read.p)] });
                     out.push(FlowRun { kind, style, format, char_style, link: link.clone(), revision: self.revision.clone(), show_field_code: false, field_locked: false, control: None });
@@ -1772,8 +1845,9 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
 
     /// A ruby's size and its raise (hundredths of a point) from `w:rubyPr` (ECMA-376 §17.3.3.26): `w:hps` is the ruby's size; without it the ruby is the
     /// size its own run has (`w:rt`'s, else the paragraph's) when that is smaller than `w:hpsBaseText` (the base's size, which is the base run's `w:sz` when
-    /// it is not written), else half of that, in half points rounded down. `w:hpsRaise` raises it that many half points, in whole points rounded down;
-    /// without it the raise is half of `w:hpsBaseText` less one point (Word's XPS, GitHub issue #179: base sizes of 6 to 72 pt, run sizes of 9 to 14 pt).
+    /// it is not written), else half of that, in half points rounded down. `w:hpsRaise` raises it that many half points (kept as they are: Word draws them in whole
+    /// points rounded down, `ibis_doc_model::ruby_drawn_raise`, GitHub issue #380 keeps the file's value); without it the raise is half of `w:hpsBaseText` less one
+    /// point (Word's XPS, GitHub issue #179: base sizes of 6 to 72 pt, run sizes of 9 to 14 pt).
     fn ruby_size_and_raise(&self, pr: Option<Node>, rt: Option<Node>, base: &RunFormat, base_size: u32) -> (u32, u32) {
         let number = |name: &str| pr.and_then(|p| wval(p, name)).and_then(|v| v.parse::<u32>().ok());
         let base_half = number("hpsBaseText").unwrap_or(base_size / 50);
@@ -1787,11 +1861,19 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
             let run_half = self.styles.run_format(base, char_style.as_deref(), &own).style().size / 50;
             if run_half < base_half { run_half } else { base_half / 2 }
         });
-        let raise_points = match number("hpsRaise") {
-            Some(r) => r / 2,
-            None => (base_half / 2).saturating_sub(1),
+        let raise = match number("hpsRaise") {
+            Some(r) => r * 50,
+            None => (base_half / 2).saturating_sub(1) * 100,
         };
-        (size_half * 50, raise_points * 100)
+        (size_half * 50, raise)
+    }
+
+    /// The ruby's own typefaces: the `w:rFonts` of `w:rt`'s run (`w:ascii`, else `w:hAnsi`, as the Latin one; `w:eastAsia`), `None` where it names none (GitHub issue #380).
+    fn ruby_font(rt: Option<Node>) -> Option<ibis_doc_model::RubyFonts> {
+        let fonts = rt?.descendants().find(|d| d.is_element() && d.tag_name().name() == "rFonts")?;
+        let attr = |name: &str| fonts.attributes().find(|a| a.name() == name).map(|a| a.value().to_string()).filter(|f| !f.is_empty());
+        let found = ibis_doc_model::RubyFonts { latin: attr("ascii").or_else(|| attr("hAnsi")), east_asian: attr("eastAsia") };
+        (found != ibis_doc_model::RubyFonts::default()).then_some(found)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -2158,6 +2240,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                         size,
                         raise,
                         align: ibis_doc_model::RubyAlign::from_name(pr.and_then(|p| wval(p, "rubyAlign")).unwrap_or("center")),
+                        font: Self::ruby_font(child(node, "rt")),
                     };
                     read.in_run(r, node, 1);
                     // The base's formatting is the run's (styles are
@@ -2171,8 +2254,14 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                             // A picture that is the result of an `INCLUDEPICTURE "file"` field remembers the file.
                             if let FlowRunKind::Picture { look, .. } = drawing {
                                 look.linked_file = field.frames.iter().rev().filter(|f| f.showing).find_map(|f| {
-                                    let words: Vec<&str> = f.instruction.split_whitespace().collect();
-                                    (words.first().is_some_and(|w| w.eq_ignore_ascii_case("INCLUDEPICTURE"))).then(|| words.get(1).map(|w| w.trim_matches('"').replace("\\\\", "/")))?
+                                    // The file is the first argument: a quoted one whole (a name with spaces), else the first word.
+                                    let rest = f.instruction.trim_start();
+                                    let rest = rest.get(..14).filter(|k| k.eq_ignore_ascii_case("INCLUDEPICTURE")).map(|_| rest[14..].trim_start())?;
+                                    let file = match rest.strip_prefix('"') {
+                                        Some(q) => q.split('"').next().unwrap_or(""),
+                                        None => rest.split_whitespace().next().unwrap_or(""),
+                                    };
+                                    (!file.is_empty()).then(|| file.replace("\\\\", "/"))
                                 });
                             }
                         }
@@ -2196,9 +2285,16 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                     }
                 }
                 "pict" => {
-                    if let Some(shape) = self.vml_picture(node, rels).or_else(|| self.vml_shape(node)) {
+                    if let Some(shape) = self.vml_picture(node, rels).or_else(|| self.vml_shape(node, rels)) {
                         read.in_run(r, node, 1);
                         out.push(make(shape));
+                    }
+                }
+                // An embedded object (OLE: a MathType equation, an Excel sheet…): its preview picture, inline; the w:object and its embedding stay as they were (#402).
+                "object" => {
+                    if let Some(picture) = self.ole_object_preview(node, rels) {
+                        read.in_run(r, node, 1);
+                        out.push(make(picture));
                     }
                 }
                 "AlternateContent" => {
@@ -2445,7 +2541,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                         [num(off, "x").unwrap_or(ch_x), num(off, "y").unwrap_or(ch_y)],
                         [num(ext, "cx").unwrap_or(ch_cx), num(ext, "cy").unwrap_or(ch_cy)],
                     );
-                    let colors = crate::theme::Colors::new(self.theme, None, &[]);
+                    let colors = crate::theme::Colors::new(self.theme, None, &[]).keeping_theme_refs();
                     let mut look = self.picture_look(node, &colors);
                     let nv = child(node, "nvPicPr").and_then(|n| child(n, "cNvPr"));
                     look.name = nv.and_then(|c| attr(c, "name")).unwrap_or("").to_string();
@@ -2511,7 +2607,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
         let part = rels.get(rid).filter(|r| !r.external)?.target.clone();
         let xml = self.package.read_xml(&part).ok()?;
         let doc = parse(&part, &xml).ok()?;
-        let colors = crate::theme::Colors::new(self.theme, None, &[]);
+        let colors = crate::theme::Colors::new(self.theme, None, &[]).keeping_theme_refs();
         // As Excel draws a chart of the old defaults (its thin grey border, its
         // 10 pt text): Word draws them so (DCHT).
         let mut chart = crate::chart::read(doc.root_element(), &colors)?;
@@ -2638,10 +2734,13 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         let cx = extent.attribute("cx").and_then(|v| v.parse().ok()).unwrap_or(0);
         let cy = extent.attribute("cy").and_then(|v| v.parse().ok()).unwrap_or(0);
         let size = EmuSize::new(cx, cy);
-        let blip = holder.descendants().find(|n| n.is_element() && n.tag_name().name() == "blip")?;
+        // (Not a picture inside a text box of the drawing: that is the box's content, read with it (#402), and the drawing is the box.)
+        let blip = holder
+            .descendants()
+            .find(|n| n.is_element() && n.tag_name().name() == "blip" && !n.ancestors().take_while(|a| *a != holder).any(|a| a.tag_name().name() == "txbxContent"))?;
         let (media, _) = self.media(rels, blip_embed(blip)?)?;
         let floating = Self::parse_floating_anchor(holder);
-        let colors = crate::theme::Colors::new(self.theme, None, &[]);
+        let colors = crate::theme::Colors::new(self.theme, None, &[]).keeping_theme_refs();
         let mut look = self.picture_look(holder, &colors);
         if let Some(e) = child(holder, "effectExtent") {
             let side = |name: &str| e.attribute(name).and_then(|v| v.parse::<i64>().ok()).unwrap_or(0).max(0);
@@ -2785,7 +2884,9 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         let flip_v = xfrm.and_then(|x| attr(x, "flipV")).is_some_and(|v| v == "1" || v == "true");
 
         let style = child(wsp, "style");
-        let colors = crate::theme::Colors::new(self.theme, None, &[]);
+        let colors = crate::theme::Colors::new(self.theme, None, &[]).keeping_theme_refs();
+        // Made as a text box (挿入 > テキスト ボックス), not a shape with text typed in (GitHub issue #366: a click anywhere in it edits).
+        let text_box = child(wsp, "cNvSpPr").and_then(|c| attr(c, "txBox")).is_some_and(|v| v == "1" || v == "true");
 
         let geometry_node = sp_pr.and_then(|p| child(p, "prstGeom").or_else(|| child(p, "custGeom")));
         let geometry = crate::geometry::geometry(geometry_node);
@@ -2793,7 +2894,7 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         let fill = sp_pr.and_then(|p| self.shape_fill(p, style, &colors, rels));
         let stroke = self.shape_stroke(sp_pr.and_then(|p| child(p, "ln")), style, &colors);
 
-        let text = self.shape_text(wsp, Some(rels), &colors);
+        let text = self.shape_text(wsp, rels, &colors, (rotation, flip_v));
 
         // The effects (the shape's own `a:effectLst` or its style's), as a slide's shape has them.
         let (effects, bevel) = crate::drawing_props::shape_effects(&colors, self.theme_node, &sp_pr.into_iter().collect::<Vec<_>>(), style);
@@ -2830,6 +2931,7 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
                     soft_edge,
                     reflection,
                     bevel,
+                    text_box,
                 }),
                 floating,
             }
@@ -2854,7 +2956,33 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         Some(FlowRunKind::Picture { media, size, look: ibis_doc_model::PictureLook::default() })
     }
 
-    fn vml_shape(&mut self, pict: Node) -> Option<FlowRunKind> {
+    /// The preview picture of an embedded OLE object (`w:object`: a MathType equation `Equation.DSMT4`, `Equation.3`, an embedded sheet…), drawn inline
+    /// (GitHub issue #402): its `v:imagedata`, at the size of its VML shape's `style` (width, height), else `w:dxaOrig` / `w:dyaOrig` (twips). The `w:object`
+    /// and its embedding (`word/embeddings/oleObject*.bin`) are kept as they were on save. After masanork's 7d5de83 of sorane-dev/docs (CLA agreed 2026-11-13).
+    fn ole_object_preview(&mut self, object: Node, rels: &Rels) -> Option<FlowRunKind> {
+        let data = object.descendants().find(|n| n.is_element() && n.tag_name().name() == "imagedata")?;
+        let rid = rattr(data, "id").or_else(|| attr(data, "relid"))?;
+        let (media, _) = self.media(rels, rid)?;
+        let shape_style = data
+            .ancestors()
+            .skip(1)
+            .find(|n| n.is_element() && matches!(n.tag_name().name(), "shape" | "rect" | "oval" | "roundrect"))
+            .and_then(|s| s.attribute("style"))
+            .map(vml_style);
+        let style_len = |key: &str| shape_style.as_ref().and_then(|s| s.get(key)).and_then(|v| vml_length(v)).filter(|v| *v > 0);
+        let orig_emu = |key: &str| {
+            wattr(object, key)
+                .or_else(|| attr(object, key))
+                .and_then(|v| v.trim().parse::<i64>().ok())
+                .filter(|v| *v > 0)
+                .map(|twips| twips.saturating_mul(EMU_PER_TWIP))
+        };
+        let width = style_len("width").or_else(|| orig_emu("dxaOrig"))?;
+        let height = style_len("height").or_else(|| orig_emu("dyaOrig"))?;
+        Some(FlowRunKind::Picture { media, size: EmuSize::new(width, height), look: ibis_doc_model::PictureLook::default() })
+    }
+
+    fn vml_shape(&mut self, pict: Node, rels: &Rels) -> Option<FlowRunKind> {
         let vml = elements(pict).find(|n| matches!(n.tag_name().name(), "rect" | "roundrect" | "oval" | "line" | "polyline" | "shape"))?;
         let name = vml.tag_name().name();
         let type_id = vml.attribute("type").map(|t| t.trim_start_matches('#')).filter(|t| !t.is_empty());
@@ -2906,7 +3034,7 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
             let first = color("fillcolor", Some(0xFFFFFF)).unwrap_or(ibis_doc_model::Rgb(0xFFFFFF));
             let second = fill_el.and_then(|f| f.attribute("color2")).and_then(vml_color);
             let kind = fill_el.and_then(|f| f.attribute("type")).unwrap_or("");
-            let alpha = fill_el.and_then(|f| f.attribute("opacity")).map_or(255, vml_opacity);
+            let alpha = fill_el.and_then(|f| f.attribute("opacity")).map_or(ibis_doc_model::Alpha::OPAQUE, vml_opacity);
             let with = |rgb: ibis_doc_model::Rgb| ibis_doc_model::Color { rgb, alpha, theme: None };
             let stop = |position: u32, rgb| ibis_doc_model::GradientStop { position, color: with(rgb) };
             match (kind.starts_with("gradient"), second) {
@@ -3033,7 +3161,7 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         let shadow = child(vml, "shadow").filter(|sh| sh.attribute("on").is_some_and(|v| matches!(v, "t" | "true" | "1" | "on"))).and_then(|sh| {
             let (ox, oy) = point(Some(sh.attribute("offset").unwrap_or("2pt,2pt")))?;
             let rgb = sh.attribute("color").and_then(vml_color).unwrap_or(ibis_doc_model::Rgb(0x808080));
-            let alpha = sh.attribute("opacity").map_or(255, vml_opacity);
+            let alpha = sh.attribute("opacity").map_or(ibis_doc_model::Alpha::OPAQUE, vml_opacity);
             let distance = ((ox as f64).hypot(oy as f64)).round() as i64;
             let direction = ((oy as f64).atan2(ox as f64).to_degrees().rem_euclid(360.0) * 60_000.0) as i32;
             Some(ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb, alpha, theme: None }, 0, distance, direction))
@@ -3044,8 +3172,8 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
             flip_v |= f.contains('y');
         }
         // A text box: its paragraphs, its margins and where the text sits.
-        let colors = crate::theme::Colors::new(self.theme, None, &[]);
-        let mut text = self.shape_text(vml, None, &colors);
+        let colors = crate::theme::Colors::new(self.theme, None, &[]).keeping_theme_refs();
+        let mut text = self.shape_text(vml, rels, &colors, (rotation, flip_v));
         if let (Some(body), Some(tb)) = (text.as_mut(), child(vml, "textbox")) {
             if let Some(inset) = tb.attribute("inset") {
                 let parts: Vec<Option<i64>> = inset.split(',').map(|p| if p.trim().is_empty() { None } else { vml_length(p) }).collect();
@@ -3081,6 +3209,8 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
             behind_doc: style.get("z-index").and_then(|z| z.trim().parse::<i64>().ok()).is_some_and(|z| z < 0),
             ..Default::default()
         });
+        // VML's text box: the shape type 202 (`#_x0000_t202`, `o:spt="202"`): a click anywhere in it edits (GitHub issue #366).
+        let text_box = type_id.is_some_and(|t| t.ends_with("_x0000_t202")) || vml_attr("spt") == Some("202");
         let frame = EmuRect::new(floating.as_ref().map_or(0, |f| f.offset_x), floating.as_ref().map_or(0, |f| f.offset_y), width, height);
         let id = ShapeId(self.new_id() as u64);
         let shape = match (name, &stroke) {
@@ -3092,7 +3222,7 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
                 rotation,
                 flip_h,
                 flip_v,
-                kind: ShapeKind::Auto(AutoShape { geometry, fill, stroke, text, tilt: None, shadow, glow: None, inner_shadow: None, soft_edge: None, reflection: None, bevel: None }),
+                kind: ShapeKind::Auto(AutoShape { geometry, fill, stroke, text, tilt: None, shadow, glow: None, inner_shadow: None, soft_edge: None, reflection: None, bevel: None, text_box }),
                 floating,
             },
         };
@@ -3170,13 +3300,13 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
     }
 
     fn txbx_paragraph(&self, p: Node, rels: Option<&Rels>, out: &mut Vec<Paragraph>) {
-        let ppr = child(p, "pPr");
+        let ppr = paragraph_properties(p);
         // The paragraph as Word resolves it: the document's defaults, its style, then its own
         // properties (the spacing between paragraphs, the line spacing, the typeface).
         let (mut para, base_run) = self.styles.paragraph_base(ppr.and_then(|pr| wval(pr, "pStyle")), None);
-        if let Some(pr) = ppr {
-            para.overlay(&para_format(pr, self.theme));
-        }
+        let direct = ppr.map(|pr| para_format(pr, self.theme)).unwrap_or_default();
+        let from_style = para.clone();
+        para.overlay(&direct);
         let align = Some(match para.align {
             Some(FlowAlign::Center) => TextAlign::Center,
             Some(FlowAlign::Right) => TextAlign::Right,
@@ -3211,6 +3341,8 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
                 underline_kind,
                 // A text fill of Word's text effects (`w14:textFill`): a solid one is the colour, a gradient one the fill (`color` keeps its first stop).
                 color: f.effects.as_ref().and_then(|e| e.as_ref()).and_then(|e| e.solid_fill.map(|(c, _)| c).or_else(|| e.gradient.as_ref().and_then(|(stops, _)| stops.first().map(|s| s.1)))).or(f.color),
+                // The run's own `w:color` of a theme colour (`w:themeColor`): it follows the theme (GitHub issue #389). A text fill of the effects has none.
+                color_theme: f.effects.as_ref().and_then(|e| e.as_ref()).is_none_or(|e| e.solid_fill.is_none() && e.gradient.is_none()).then_some(()).and_then(|_| f.color.zip(f.theme_color.as_ref().and_then(|t| t.theme_ref()))).map(|(rgb, t)| t.resolved_to(rgb, ibis_doc_model::Alpha::OPAQUE)),
                 fill: f.effects.as_ref().and_then(|e| e.as_ref()).and_then(|e| e.gradient.as_ref()).map(|(stops, angle)| ibis_doc_model::Fill::Linear {
                     angle: *angle,
                     scaled: false,
@@ -3238,17 +3370,37 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
                 ),
                 // Word 2010's text effects (`w14:textOutline`, `w14:shadow`, `w14:glow`).
                 outline: f.effects.as_ref().and_then(|e| e.as_ref()).and_then(|e| e.outline).map(|(w, c)| (ibis_doc_model::Color::opaque(c), w)),
-                shadow: f.effects.as_ref().and_then(|e| e.as_ref()).and_then(|e| e.shadow).map(|s| ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: s.color, alpha: s.alpha, theme: None }, s.blur, s.distance, s.direction)),
-                glow: f.effects.as_ref().and_then(|e| e.as_ref()).and_then(|e| e.glow).map(|(r, c, a)| (ibis_doc_model::Color { rgb: c, alpha: a, theme: None }, r)),
+                shadow: f.effects.as_ref().and_then(|e| e.as_ref()).and_then(|e| e.shadow).map(|s| ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: s.color, alpha: ibis_doc_model::Alpha::from_u8(s.alpha), theme: None }, s.blur, s.distance, s.direction)),
+                glow: f.effects.as_ref().and_then(|e| e.as_ref()).and_then(|e| e.glow).map(|(r, c, a)| (ibis_doc_model::Color { rgb: c, alpha: ibis_doc_model::Alpha::from_u8(a), theme: None }, r)),
+                reflection: f.effects.as_ref().and_then(|e| e.as_ref()).and_then(|e| e.reflection),
                 ..Default::default()
             }
         };
         // The paragraph mark's own size, for an empty paragraph's line.
         let end_style = style_of(ppr.and_then(|pr| child(pr, "rPr")), true);
+        // A list item of a bullet (`w:numPr`): its bullet, the typeface of a symbol one (Wingdings, Symbol) kept so that it is drawn as a slide's is (GitHub issue #385),
+        // and the level's indents where the paragraph sets none of its own.
+        let level = self.styles.numbering.level_of(&direct, &from_style).map(|(_, l)| l).filter(|l| l.format == "bullet" && l.pic_bullet.is_none());
+        let bullet = level.map(|l| ibis_doc_model::text::Bullet {
+            text: l.text.clone(),
+            picture: None,
+            size: (crate::style::bullet_scale(l.symbol.as_ref().map(|(f, _)| f.as_str())) * 100_000.0) as u32,
+            color: None,
+            color_theme: None,
+            auto: None,
+            symbol: l.symbol.as_ref().map(|(f, c)| ibis_doc_model::SymbolBullet {
+                font: f.clone(),
+                code: c.to_string(),
+                stand_in_percent: (crate::style::bullet_scale(Some(f)) * 100.0).round() as u32,
+            }),
+            font: None,
+        });
+        let (level_left, level_first) = level.map_or((None, None), |l| (l.para.left, l.para.first_line));
         let new_paragraph = |line_break: bool| Paragraph {
             align,
-            margin_left: para.left.unwrap_or(0),
-            indent: para.first_line.unwrap_or(0),
+            bullet: bullet.clone(),
+            margin_left: para.left.or(level_left).unwrap_or(0),
+            indent: para.first_line.or(level_first).unwrap_or(0),
             space_before: hundredths(para.before),
             space_before_exact: true,
             space_after: hundredths(para.after),
@@ -3316,19 +3468,25 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         out.extend(done);
     }
 
-    fn shape_text(&self, wsp: Node, rels: Option<&Rels>, colors: &crate::theme::Colors) -> Option<TextBody> {
+    /// `turn`: the shape's turn and whether it is upside down; a box that is turned has its text set by the shape (`TextBody::flows_as_body`), not as the body's blocks.
+    fn shape_text(&mut self, wsp: Node, rels: &Rels, colors: &crate::theme::Colors, turn: (i32, bool)) -> Option<TextBody> {
         let txbx = child(wsp, "txbx").or_else(|| child(wsp, "textbox"));
         let tx_body = child(wsp, "txBody");
         let body_pr = child(wsp, "bodyPr");
 
         let mut paragraphs = Vec::new();
+        let mut flow_blocks = None;
 
         if let Some(tb) = txbx {
             let container = child(tb, "txbxContent").unwrap_or(tb);
-            self.txbx_paragraphs(container, rels, &mut paragraphs);
+            self.txbx_paragraphs(container, Some(rels), &mut paragraphs);
+            // A turned or upside-down box is not set as the body's blocks: the shape turns its own text (`TextBody::flows_as_body`).
+            if !self.in_text_box && ibis_doc_model::TextBody::flows_as_body(turn.0, turn.1) {
+                flow_blocks = Some(self.text_box_blocks(container, rels));
+            }
         } else if let Some(tb) = tx_body {
             for p in elements(tb).filter(|n| n.tag_name().name() == "p") {
-                let ppr = child(p, "pPr");
+                let ppr = paragraph_properties(p);
                 let align = ppr.and_then(|pr| attr(pr, "algn")).map(|v| match v {
                     "ctr" | "center" => TextAlign::Center,
                     "r" | "right" => TextAlign::Right,
@@ -3396,7 +3554,9 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
             bottom: body_pr.and_then(|b| crate::xml::attr_i64(b, "bIns")).unwrap_or(45720),
         };
         let wrap = body_pr.and_then(|b| attr(b, "wrap")).is_none_or(|w| w != "none");
+        let flow = flow_blocks.map(|blocks| std::sync::Arc::new(ibis_doc_model::FlowText { blocks, read_as: paragraphs.clone() }));
         let mut body = TextBody {
+            flow,
             paragraphs,
             style: TextStyle::default(),
             insets,
@@ -3448,6 +3608,20 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         Some(body)
     }
 
+    /// A text box's content (`w:txbxContent`) read as the body's blocks are (#402: its pictures, objects and tables as the body has them), for the layout to set
+    /// as it sets the body. The file is saved from the box's paragraphs (`txbx_paragraphs`) still: nothing of these blocks is looked for in the file to save.
+    fn text_box_blocks(&mut self, container: Node, rels: &Rels) -> Vec<Block> {
+        let mut blocks = Vec::new();
+        self.in_text_box = true;
+        std::mem::swap(&mut self.last_id, &mut self.box_id);
+        self.blocks(container, &[], rels, None, &mut blocks);
+        std::mem::swap(&mut self.last_id, &mut self.box_id);
+        self.in_text_box = false;
+        self.sources.tables.retain(|id, _| *id < BOX_ID_BASE);
+        self.sources.paragraphs.retain(|id, _| *id < BOX_ID_BASE);
+        blocks
+    }
+
     fn table(&mut self, tbl: Node, path: &[u32], rels: &Rels) -> Option<FlowTable> {
         let id = self.new_id();
         self.sources.tables.insert(id, TableSource { part: self.part.clone(), path: path.to_vec() });
@@ -3472,11 +3646,19 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         let default_id = self.styles.default_table.as_deref();
         let is_normal = |s: &Node| wval(*s, "name") == Some("Normal Table") || (default_id.is_some() && wattr(*s, "styleId") == default_id);
         let normal_table: Vec<Node> = in_effect.iter().copied().filter(|s| is_normal(s)).filter_map(|s| child(s, "tblPr")).collect();
-        // (A file with no styles.xml, or none that is a default table style: 0. Windows Word's XPS of one-factor tests (`tasks/doc/requests/2026-11-18-227-margin-s1-result.md`):
+        // (A file with no styles.xml, or none that is a default table style: not 108 (0.48 pt, below). Windows Word's XPS of one-factor tests (`tasks/doc/requests/2026-11-18-227-margin-s1-result.md`):
         // styles.xml absent or empty, settings, docGrid, tblPr, the cell's content, pgMar and cols change nothing: the margin is 108 only where a `w:default="1"` table style is in the
         // file. The earlier 108 for a file without styles followed a misreading of the probe's PDF.)
-        let mut margins = if in_effect.iter().any(|s| is_normal(s)) { [0i64, 108 * EMU_PER_TWIP, 0, 108 * EMU_PER_TWIP] } else { [0i64; 4] };
+        // Without the Normal Table the sides are not 0 but 0.48 pt each (Windows Word's PDFs, K0145: a cell's text starts 0.48 pt from the middle of its left
+        // border and ends 0.48 pt from the right edge, with borders of none, 0.5, 1.5, 3 and 6 pt (a thicker border's half is more and wins, see the layout), text of
+        // 8, 14 and 28 pt in 游明朝, ＭＳ 明朝 and Arial, left and right aligned, compatibility modes none, 12, 14 and 15, in the body and in a header; a `tblCellMar` or `tcMar` of 0 takes it away). A default of Word's; where the value
+        // comes from (4 pixels of 600 dpi, 10 twips rounded?) is not found. The XPS that gave 0 earlier did not part 0.48 pt from 0.
+        let mut margins = if in_effect.iter().any(|s| is_normal(s)) { [0i64, 108 * EMU_PER_TWIP, 0, 108 * EMU_PER_TWIP] } else { [0, NO_TABLE_STYLE_SIDE_MARGIN, 0, NO_TABLE_STYLE_SIDE_MARGIN] };
         let mut indent = 0;
+        // Whether a `tblInd` is said (the table's, its style's or the default table style's): where none is, Word puts the table's edge at the margin
+        // in every mode, not its first cell's text (Word's PDFs, K0145: no styles, compatibility modes none, 12, 14 and 15: the text 0.48 pt in from the
+        // margin; with `tblInd` 0 it is at the margin before mode 15, 0.48 pt in at 15).
+        let mut indent_said = in_effect.iter().filter_map(|s| child(*s, "tblPr")).any(|pr| child(pr, "tblInd").is_some());
         let mut align = FlowAlign::Left;
         let mut cell_spacing = None;
         for pr in &chain {
@@ -3501,6 +3683,7 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
             }
             if let Some(ind) = child(*pr, "tblInd").and_then(|i| twips(i, "w")) {
                 indent = ind;
+                indent_said = true;
             }
             if let Some(jc) = wval(*pr, "jc") {
                 align = match jc {
@@ -3548,6 +3731,10 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         let mut preferred: Vec<Vec<PreferredWidth>> = Vec::new();
         let mut shifted = false;
         for (row_index, tr) in row_nodes.into_iter().enumerate() {
+            // (As in `blocks`: the rows after this are left unread when the room is what the later stages need.)
+            if row_index > 0 && ibis_ooxml::memory_guard::stop_reading() {
+                break;
+            }
             let row_id = self.new_id();
             let mut grid_at = child(tr, "trPr").and_then(|p| wval(p, "gridBefore")).and_then(|v| v.parse::<usize>().ok()).unwrap_or(0);
             preferred.push(Vec::new());
@@ -3563,9 +3750,7 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
             });
             let header = tr_pr.and_then(|p| toggle(p, "tblHeader")).unwrap_or(false);
             let cant_split = tr_pr.and_then(|p| toggle(p, "cantSplit")).unwrap_or(false);
-            let cell_nodes: Vec<Node> = elements(tr).filter(|n| n.has_tag_name("tc") || n.has_tag_name("sdt")).flat_map(|n| {
-                if n.has_tag_name("sdt") { child(n, "sdtContent").map(|c| children(c, "tc").collect::<Vec<_>>()).unwrap_or_default() } else { vec![n] }
-            }).collect();
+            let cell_nodes = table_cells(tr);
             let mut cells = Vec::new();
             for tc in cell_nodes {
                 let tc_pr = child(tc, "tcPr");
@@ -3629,13 +3814,19 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
                 self.blocks(tc, &tc_path, rels, style_id.as_deref(), &mut blocks);
                 cells.push(FlowCell { id: cell_id, own_borders, span, merge, blocks, borders: [None; 4], shading, shading_fill, shading_pattern, shading_color, anchor, margins: cell_margin, diagonals, style_fill: None, direction: tc_pr.and_then(|p| wval(p, "textDirection")).map_or_default(ibis_doc_model::CellDirection::from_name), no_wrap: tc_pr.and_then(|p| toggle(p, "noWrap")).unwrap_or(false) });
             }
-            rows.push(FlowRow { id: row_id, height, header, cant_split, cells, ..FlowRow::default() });
+            // A row inserted or deleted as a tracked change (`w:trPr/w:ins`, `w:trPr/w:del`, #393); deleted wins when a row says both.
+            let revision = tr_pr.and_then(|p| child(p, "del").map(|d| (RevisionKind::Delete, d)).or_else(|| child(p, "ins").map(|i| (RevisionKind::Insert, i)))).map(|(kind, e)| ibis_doc_model::flow::Revision {
+                kind,
+                author: wattr(e, "author").unwrap_or_default().to_string(),
+                date: wattr(e, "date").unwrap_or_default().to_string(),
+            });
+            rows.push(FlowRow { id: row_id, height, header, cant_split, cells, revision, ..FlowRow::default() });
         }
         // The model's indent is to the table's left edge, as Word 2013 and
         // later read `w:tblInd`; before, it is to the first cell's text.
         // (A table in a cell stays at the cell's text in every mode: Word's XPS of nested tables, GitHub issue #178.)
         let nested = tbl.parent().is_some_and(|p| p.tag_name().name() == "tc");
-        let indent = if self.sources.table_indent_to_edge || nested { indent } else { indent - rows.first().and_then(|r: &FlowRow| r.cells.first()).map_or(0, |c| c.margins[3]) };
+        let indent = if self.sources.table_indent_to_edge || nested || !indent_said { indent } else { indent - rows.first().and_then(|r: &FlowRow| r.cells.first()).map_or(0, |c| c.margins[3]) };
         // 自動調整 (unless fixed): from the content and preferred widths
         // when the grid does not say the widths.
         let fixed = chain.iter().rev().find_map(|pr| child(*pr, "tblLayout")).is_some_and(|l| wattr(l, "type") == Some("fixed"));
@@ -3719,7 +3910,7 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
         let autofit = (!fixed && !shifted).then(|| AutoFit { width, cells: preferred, grid_trusted, grid_given });
         // The style's parts (its cells' fills, their paragraphs'
         // formatting) are found from the options (FlowTable::apply_style).
-        let style = style_id.map(|id| ibis_doc_model::TableStyleRef { id, look, row_band: row_band as u32, col_band: col_band as u32 });
+        let style = style_id.map(|id| ibis_doc_model::TableStyleRef { id, row_band: row_band as u32, col_band: col_band as u32 });
         // 浮動の表 (w:tblpPr).
         let floating = tbl_pr.and_then(|p| child(p, "tblpPr")).map(|f| {
             let anchor = |name: &str| match wattr(f, name) {
@@ -3747,10 +3938,72 @@ fn parse_floating_anchor(holder: Node) -> Option<ibis_doc_model::FloatingAnchor>
             }
         });
         let fit_to_page = !fixed && matches!(width, PreferredWidth::Auto | PreferredWidth::Nil);
-        let mut table = FlowTable { id, borders, columns, indent, align, rows, autofit, style, floating, cell_spacing, fit_to_page, fixed_percent };
+        let mut table = FlowTable { id, borders, columns, indent, align, rows, autofit, style, look, floating, cell_spacing, fit_to_page, fixed_percent, format_revision: None };
         table.apply_style(self.styles);
         table.resolve_borders();
+        table.format_revision = self.table_format_revision(tbl, &table, path, rels);
         Some(table)
+    }
+
+    /// A table's formatting changed as a tracked change (`w:tblPrChange`, `w:tblGridChange`, `w:tblPrExChange`, `w:trPrChange`,
+    /// `w:tcPrChange`, #396 S4): the table as it was before, read as a table of the changes' own properties (the properties with no change
+    /// where there is none; the cells' contents left out), its rows and cells named as `now`'s so that rejecting puts their formatting back.
+    fn table_format_revision(&mut self, tbl: Node, now: &FlowTable, path: &[u32], rels: &Rels) -> Option<ibis_doc_model::TableRevision> {
+        /// The change of properties `p` holds.
+        fn change_in<'a, 'i>(p: Node<'a, 'i>) -> Option<Node<'a, 'i>> {
+            const CHANGES: [&str; 5] = ["tblPrChange", "tblGridChange", "tblPrExChange", "trPrChange", "tcPrChange"];
+            elements(p).find(|c| CHANGES.contains(&c.tag_name().name()))
+        }
+        let rows: Vec<Node> = children(tbl, "tr").collect();
+        let mut props: Vec<Node> = child(tbl, "tblPr").into_iter().chain(child(tbl, "tblGrid")).collect();
+        for tr in &rows {
+            props.extend(child(*tr, "tblPrEx").into_iter().chain(child(*tr, "trPr")));
+            props.extend(table_cells(*tr).into_iter().filter_map(|tc| child(tc, "tcPr")));
+        }
+        let changes: Vec<Node> = props.iter().filter_map(|p| change_in(*p)).collect();
+        let first = changes.iter().find(|c| wattr(**c, "author").is_some()).or(changes.first())?;
+        let (author, date) = (wattr(*first, "author").unwrap_or_default().to_string(), wattr(*first, "date").unwrap_or_default().to_string());
+        let input = tbl.document().input_text();
+        // The properties as they were: the change's own copy where there is one, else the properties as they are.
+        let before = |p: Option<Node>| -> &str {
+            p.map_or("", |p| match change_in(p) {
+                Some(c) => elements(c).next().map_or("", |inner| &input[inner.range()]),
+                None => &input[p.range()],
+            })
+        };
+        let prefix = tbl.tag_name().namespace().and_then(|uri| tbl.lookup_prefix(uri)).filter(|p| !p.is_empty()).map_or(String::new(), |p| format!("{p}:"));
+        let mut xml = format!("<{prefix}body");
+        for ns in tbl.namespaces() {
+            match ns.name() {
+                Some(name) => xml.push_str(&format!(" xmlns:{name}=\"{}\"", ns.uri())),
+                None => xml.push_str(&format!(" xmlns=\"{}\"", ns.uri())),
+            }
+        }
+        xml.push_str(&format!("><{prefix}tbl>{}{}", before(child(tbl, "tblPr")), before(child(tbl, "tblGrid"))));
+        for tr in &rows {
+            xml.push_str(&format!("<{prefix}tr>{}{}", before(child(*tr, "tblPrEx")), before(child(*tr, "trPr"))));
+            for tc in table_cells(*tr) {
+                xml.push_str(&format!("<{prefix}tc>{}<{prefix}p/></{prefix}tc>", before(child(tc, "tcPr"))));
+            }
+            xml.push_str(&format!("</{prefix}tr>"));
+        }
+        xml.push_str(&format!("</{prefix}tbl></{prefix}body>"));
+        let doc = parse("tblPrChange", &xml).ok()?;
+        let node = doc.root_element().children().find(|n| is_table(*n))?;
+        let last = self.last_id;
+        let mut was = self.table(node, path, rels);
+        // (Read for its formatting only: nothing of it is found in the file to save.)
+        self.sources.tables.retain(|id, _| *id <= last);
+        self.sources.paragraphs.retain(|id, _| *id <= last);
+        let was = was.as_mut()?;
+        was.id = now.id;
+        for (row, now) in was.rows.iter_mut().zip(&now.rows) {
+            row.id = now.id;
+            for (cell, now) in row.cells.iter_mut().zip(&now.cells) {
+                cell.id = now.id;
+            }
+        }
+        Some(ibis_doc_model::TableRevision { before: Box::new(was.format_snapshot()), author, date })
     }
 }
 
@@ -4046,6 +4299,13 @@ fn parse_ff_data(ff_data: Node) -> Option<ibis_doc_model::FormFieldData> {
     None
 }
 
+/// A paragraph's properties: its `w:pPr`, which Word reads only as the paragraph's first element (the schema's place, CT_P). One after the runs
+/// is not read: GitHub issue #402's `thesis-euler.docx`, a heading's `w:pPr` (Heading1, centred, a line before and after) after its first run, is
+/// read by Word as 標準, left, no space before (its `Paragraph.Style`, `Alignment`, `SpaceBefore`, `scripts/issue402/ppr_word.ps1`).
+fn paragraph_properties<'a, 'i>(p: Node<'a, 'i>) -> Option<Node<'a, 'i>> {
+    p.children().find(|n| n.is_element()).filter(|n| n.tag_name().name() == "pPr")
+}
+
 /// The complex fields open (nested), across paragraphs.
 #[derive(Default)]
 struct FieldState {
@@ -4169,6 +4429,7 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, Sour
         media: HashMap::new(),
         theme_node: theme_doc.as_ref().map(|d| d.root_element()),
         last_id: 0,
+        box_id: BOX_ID_BASE,
         part: main.clone(),
         sources,
         fields: FieldState::default(),
@@ -4176,6 +4437,7 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, Sour
         revision: None,
         shape_groups: Vec::new(),
         table_cache: HashMap::new(),
+        in_text_box: false,
     };
     let mut blocks = Vec::new();
     reader.blocks(body, &body_path, &rels, None, &mut blocks);
@@ -4206,7 +4468,7 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, Sour
     // when it refers to a part the section before does not (else it is
     // the previous one's: 前と同じ).
     // The paragraphs' `w:sectPr`, in the order they were read.
-    let section_nodes: Vec<Node> = body.descendants().filter(|n| n.is_element() && n.tag_name().name() == "sectPr" && n.parent().is_some_and(|p| p.tag_name().name() == "pPr")).collect();
+    let section_nodes: Vec<Node> = body.descendants().filter(|n| n.is_element() && n.tag_name().name() == "sectPr" && n.parent().is_some_and(|p| p.tag_name().name() == "pPr" && p.parent().and_then(paragraph_properties) == Some(p))).collect();
     let mut chain: Vec<(u32, Option<Node>)> = std::mem::take(&mut reader.sections).into_iter().zip(section_nodes).map(|(id, n)| (id, Some(n))).collect();
     chain.push((0, sect));
     let mut previous: [Option<String>; 6] = Default::default();
@@ -4617,6 +4879,9 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, Sour
             section.page.book_fold_sheets = book_fold_sheets;
             section.page.gutter_at_top = gutter_at_top;
             section.page.drawing_grid = drawing_grid;
+            if let Some(r) = section.page_revision.as_mut() {
+                with_settings(&mut r.before, &section.page);
+            }
         }
     }
 
@@ -4627,6 +4892,11 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, Sour
         file_name: None,
         file_size: Some(package.file_len() as u64),
         page,
+        // Its page setup changed as a tracked change (#396 S6).
+        page_revision: sect.and_then(page_revision).map(|mut r| {
+            with_settings(&mut r.before, &page);
+            r
+        }),
         header,
         footer,
         body: blocks,
@@ -4889,9 +5159,9 @@ mod namespace_tests {
 
     /// The side margins of a table's cells with no `tblStyle`, `tblCellMar` or `tcMar` (Windows Word's XPS, one factor at a time,
     /// `tasks/doc/requests/2026-11-18-227-margin-s1-result.md`): 108 twips only where a `w:default="1"` table style is in the file; no styles.xml, an empty one, and one with
-    /// only a paragraph style, give 0.
+    /// only a paragraph style, give 0.48 pt (Word's PDFs, K0145; the XPS did not part it from 0).
     #[test]
-    fn a_tables_side_margins_are_108_only_with_a_default_table_style() {
+    fn a_tables_side_margins_are_108_with_a_default_table_style_else_0_48_pt() {
         if ibis_doc_model::test_fixture::folder("editing").is_none() { return; }
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let source = std::fs::read(root.join("test/editing/docx-report.docx")).unwrap();
@@ -4900,12 +5170,12 @@ mod namespace_tests {
         let paragraph = r#"<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>"#;
         let styles = |body: &str| Some(format!(r#"<w:styles xmlns:w="{w}">{body}</w:styles>"#));
         let cases: [(&str, Option<String>, i64); 4] = [
-            ("no styles.xml", None, 0),
-            ("an empty styles.xml", styles(""), 0),
-            ("a paragraph style only", styles(paragraph), 0),
-            ("a default table style", styles(&format!("{paragraph}{normal_table}")), 108),
+            ("no styles.xml", None, NO_TABLE_STYLE_SIDE_MARGIN),
+            ("an empty styles.xml", styles(""), NO_TABLE_STYLE_SIDE_MARGIN),
+            ("a paragraph style only", styles(paragraph), NO_TABLE_STYLE_SIDE_MARGIN),
+            ("a default table style", styles(&format!("{paragraph}{normal_table}")), 108 * EMU_PER_TWIP),
         ];
-        for (what, styles, twips) in cases {
+        for (what, styles, margin) in cases {
             let mut package = ibis_ooxml::Package::open(source.clone()).unwrap();
             match styles {
                 Some(xml) => package.set_bytes("word/styles.xml", xml.into_bytes()),
@@ -4918,7 +5188,29 @@ mod namespace_tests {
             let data = package.save(ibis_ooxml::SaveOptions::default()).unwrap();
             let doc = crate::read_docx(&data).unwrap().flow.unwrap();
             let cell = doc.body.iter().rev().find_map(|b| match b { ibis_doc_model::Block::Table(t) => t.rows.first().and_then(|r| r.cells.first()).cloned(), _ => None }).expect("the table");
-            assert_eq!((cell.margins[1], cell.margins[3]), (twips * EMU_PER_TWIP, twips * EMU_PER_TWIP), "{what}");
+            assert_eq!((cell.margins[1], cell.margins[3]), (margin, margin), "{what}");
+        }
+    }
+
+    /// Where a table's left edge is before Word 2013's mode with no default table style and a `tblCellMar` of 10 pt (Word's PDF, K0145): with no `tblInd` the
+    /// edge is at the margin (the model's indent 0); a `tblInd` of 0 puts the first cell's text there (the edge 10 pt out).
+    #[test]
+    fn a_table_without_tbl_ind_has_its_edge_at_the_margin() {
+        if ibis_doc_model::test_fixture::folder("editing").is_none() { return; }
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let source = std::fs::read(root.join("test/editing/docx-report.docx")).unwrap();
+        for (ind, indent) in [("", 0), (r#"<w:tblInd w:w="0" w:type="dxa"/>"#, -200 * EMU_PER_TWIP)] {
+            let mut package = ibis_ooxml::Package::open(source.clone()).unwrap();
+            package.remove("word/styles.xml");
+            package.remove("word/settings.xml");
+            let table = format!(r#"<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="dxa"/>{ind}<w:tblCellMar><w:left w:w="200" w:type="dxa"/><w:right w:w="200" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="5000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="5000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>a</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"#);
+            let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+            let at = xml.rfind("<w:sectPr").unwrap();
+            package.set_bytes("word/document.xml", format!("{}{}{}", &xml[..at], table, &xml[at..]).into_bytes());
+            let data = package.save(ibis_ooxml::SaveOptions::default()).unwrap();
+            let doc = crate::read_docx(&data).unwrap().flow.unwrap();
+            let t = doc.body.iter().rev().find_map(|b| match b { ibis_doc_model::Block::Table(t) => Some(t.clone()), _ => None }).expect("the table");
+            assert_eq!(t.indent, indent, "tblInd {ind:?}");
         }
     }
 
@@ -5148,10 +5440,11 @@ mod namespace_tests {
         let tint_dark1 = theme_color(&theme, "dark1", Some("99"), None).expect("tint dark1");
         assert_eq!(tint_dark1, Rgb(0x666666), "Word themeTint dark1 99 must match sRGB gamma direct interpolation (102, 102, 102)");
 
-        // 2. Shades scale RGB channels
-        assert_eq!(theme_color(&theme, "accent1", None, Some("BF")), Some(Rgb(0x335593)));
-        assert_eq!(theme_color(&theme, "accent4", None, Some("BF")), Some(Rgb(0xbf9000)));
-        assert_eq!(theme_color(&theme, "accent6", None, Some("BF")), Some(Rgb(0x548235)));
+        // 2. A shade scales the colour's lightness (HSL), as Word does (`FlowThemeColor::resolve`): Word's colour table of the Office 2013 - 2022
+        // scheme has Blue, Accent 1, Darker 25% 2F5496 (the channels scaled gave 335593).
+        assert_eq!(theme_color(&theme, "accent1", None, Some("BF")), Some(Rgb(0x2f5496)));
+        assert_eq!(theme_color(&theme, "accent4", None, Some("BF")), Some(Rgb(0xbf8f00)));
+        assert_eq!(theme_color(&theme, "accent6", None, Some("BF")), Some(Rgb(0x538135)));
         assert_eq!(theme_color(&theme, "light1", None, Some("BF")), Some(Rgb(0xbfbfbf)));
     }
 
@@ -5215,7 +5508,7 @@ mod namespace_tests {
         let rpr_accent1 = child(doc_accent1.root_element(), "rPr").unwrap();
         let f_accent1 = run_format(rpr_accent1, &theme);
         assert_eq!(f_accent1.underline, Some(true));
-        assert_eq!(f_accent1.underline_color, Some(Some(Rgb(0x335593))));
+        assert_eq!(f_accent1.underline_color, Some(Some(Rgb(0x2f5496))));
 
         // Underline with explicit color
         let xml_color = r#"<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:rPr><w:u w:val="single" w:color="FF0000"/></w:rPr></w:r>"#;
@@ -5487,13 +5780,13 @@ pub(crate) fn vml_length(value: &str) -> Option<i64> {
 }
 
 /// A VML opacity (`.5` or `32768f`, the fraction of 65536) as an alpha, 0 to 255.
-pub(crate) fn vml_opacity(value: &str) -> u8 {
+pub(crate) fn vml_opacity(value: &str) -> ibis_doc_model::Alpha {
     let v = value.trim();
     let fraction = match v.strip_suffix('f') {
         Some(n) => n.parse::<f64>().map(|x| x / 65536.0),
         None => v.parse::<f64>(),
     };
-    (fraction.unwrap_or(1.0).clamp(0.0, 1.0) * 255.0).round() as u8
+    ibis_doc_model::Alpha::from_fraction(fraction.unwrap_or(1.0))
 }
 
 /// A step of a VML path.
@@ -5637,9 +5930,9 @@ mod vml_tests {
         assert_eq!(vml_length("10px"), Some(95_250));
         assert_eq!(vml_length("0"), Some(0));
         assert_eq!(vml_length("12em"), None);
-        assert_eq!(vml_opacity(".5"), 128);
-        assert_eq!(vml_opacity("32768f"), 128);
-        assert_eq!(vml_opacity("1"), 255);
+        assert_eq!(vml_opacity(".5"), ibis_doc_model::Alpha::from_ooxml(50_000));
+        assert_eq!(vml_opacity("32768f"), ibis_doc_model::Alpha::from_ooxml(50_000));
+        assert_eq!(vml_opacity("1"), ibis_doc_model::Alpha::OPAQUE);
         let path = vml_path("m0,21600l10800,0,21600,21600xe");
         assert_eq!(path.len(), 4);
         assert!(matches!(path[0], VmlPath::Move(0, 21600)) && matches!(path[2], VmlPath::Line(21600, 21600)) && matches!(path[3], VmlPath::Close));

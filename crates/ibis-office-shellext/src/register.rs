@@ -314,33 +314,68 @@ pub fn status_merged(store: &Store, ext: &str, kind: Kind) -> State {
     }
 }
 
-/// The program ID of the kind a file extension belongs to (the same three the app registers when it starts: `open_with.rs`), the icon
-/// resource of the executable, and the name Explorer shows as the type.
+/// The program ID of the kind a file extension belongs to, the icon resource of the executable, and the name Explorer shows as the type: the one rule of
+/// `ibis_formats::document_types::windows_kind` (K0185; the app's start asks it too). An extension the app does not open is a document.
 pub fn progid_of(ext: &str) -> (&'static str, u32, &'static str) {
-    let ext = ext.trim_start_matches('.').to_ascii_lowercase();
-    match ext.as_str() {
-        "xlsx" | "xlsm" | "xltx" | "xltm" | "xls" | "xlt" | "ods" | "ots" | "csv" | "tsv" => ("ibisOffice.Spreadsheet", 3, "ibisOffice spreadsheet"),
-        "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm" | "ppt" | "pps" | "pot" | "odp" | "otp" => ("ibisOffice.Presentation", 4, "ibisOffice presentation"),
-        _ => ("ibisOffice.Document", 2, "ibisOffice document"),
-    }
+    let kind = ibis_formats::document_types::windows_kind(ext).unwrap_or(&ibis_formats::document_types::WINDOWS_KINDS[0]);
+    (kind.progid, kind.icon, kind.name)
 }
 
 /// ibisOffice among the programs `ext` can be opened with: the kind's program ID (the type's name, its icon from the executable, how it
 /// opens) and the extension's `OpenWithProgids` entry. The default program is not taken over (Windows keeps that for the user: the settings).
 pub fn register_open_with(store: &Store, exe: &Path, ext: &str) -> Result<(), String> {
+    add_open_with(store, exe, ext).map(|_| ())
+}
+
+/// [`register_open_with`], writing only what is not there yet or not what it should be, and the number of writes (K0185: a start of a newer version in the
+/// same folder adds the kinds and extensions the older one did not have, and a start with nothing to change writes nothing). What other programs put in
+/// the extension's `OpenWithProgids` stays; one of ibisOffice's own program IDs that is not the extension's kind (an older version's) is taken out of it.
+pub fn add_open_with(store: &Store, exe: &Path, ext: &str) -> Result<usize, String> {
     let (progid, icon, name) = progid_of(ext);
     let exe = exe.to_string_lossy();
     let key = format!("{}\\{progid}", store.classes);
-    set(&key, "", name)?;
-    set(&format!("{key}\\DefaultIcon"), "", &format!("\"{exe}\",-{icon}"))?;
-    set(&format!("{key}\\shell\\open\\command"), "", &format!("\"{exe}\" \"%1\""))?;
-    set_none(&format!("{}\\.{}\\OpenWithProgids", store.classes, ext.trim_start_matches('.')), progid)
+    let mut writes = 0;
+    for (path, value) in [
+        (key.clone(), name.to_string()),
+        (format!("{key}\\DefaultIcon"), format!("\"{exe}\",-{icon}")),
+        (format!("{key}\\shell\\open\\command"), format!("\"{exe}\" \"%1\"")),
+    ] {
+        if get(&path, "").as_deref() != Some(value.as_str()) {
+            set(&path, "", &value)?;
+            writes += 1;
+        }
+    }
+    let list = format!("{}\\.{}\\OpenWithProgids", store.classes, ext.trim_start_matches('.'));
+    for other in ibis_formats::document_types::WINDOWS_KINDS.iter().map(|k| k.progid).filter(|p| *p != progid) {
+        if has_value(&list, other) {
+            delete_value(&list, other);
+            writes += 1;
+        }
+    }
+    if !has_value(&list, progid) {
+        set_none(&list, progid)?;
+        writes += 1;
+    }
+    Ok(writes)
 }
 
-/// Take ibisOffice out of the programs `ext` opens with (the program ID's own keys stay: the other extensions of the kind use them).
+/// Take ibisOffice out of the programs `ext` opens with, by every program ID of its own (an older version's kind of the extension too; the program IDs' own keys
+/// stay: the other extensions of the kind use them).
 pub fn unregister_open_with(store: &Store, ext: &str) {
-    let (progid, _, _) = progid_of(ext);
-    delete_value(&format!("{}\\.{}\\OpenWithProgids", store.classes, ext.trim_start_matches('.')), progid);
+    let list = format!("{}\\.{}\\OpenWithProgids", store.classes, ext.trim_start_matches('.'));
+    for kind in &ibis_formats::document_types::WINDOWS_KINDS {
+        delete_value(&list, kind.progid);
+    }
+}
+
+/// Whether the extension's `OpenWithProgids` lists `progid` (any program's).
+pub fn open_with_lists(store: &Store, ext: &str, progid: &str) -> bool {
+    has_value(&format!("{}\\.{}\\OpenWithProgids", store.classes, ext.trim_start_matches('.')), progid)
+}
+
+/// For the tests: `progid` in the extension's `OpenWithProgids` (what an older version or another program put there).
+pub fn put_open_with_progid(store: &Store, ext: &str, progid: &str) -> Result<(), String> {
+    set_none(&format!("{}\\.{}\\OpenWithProgids", store.classes, ext.trim_start_matches('.')), progid)
 }
 
 /// Whether `ext` lists ibisOffice among the programs it opens with.
@@ -396,12 +431,22 @@ pub fn registered_exe_with(store: &Store) -> Option<PathBuf> {
 mod tests {
     use super::*;
 
+    /// The test's branch goes away when the test ends, also when an assertion fails on the way.
+    struct Gone(String);
+
+    impl Drop for Gone {
+        fn drop(&mut self) {
+            Store::remove_test_branch(&self.0);
+        }
+    }
+
     /// Taking one extension out of "Open with" leaves the program ID's own keys (the type's name, icon, command) and the other extensions of its
     /// kind as they are; what the app itself registered at start (the same keys) is treated the same.
     #[test]
     fn unregistering_one_extension_keeps_the_program_id_and_the_others() {
         let name = format!("k{}", std::process::id());
         let store = Store::test(&name);
+        let _gone = Gone(name.clone());
         let exe = Path::new("C:\\x\\ibisOffice.exe");
         register_open_with(&store, exe, "pptx").unwrap();
         register_open_with(&store, exe, "odp").unwrap();
@@ -415,11 +460,34 @@ mod tests {
         Store::remove_test_branch(&name);
     }
 
+    /// K0185: a newer version adds what an older one did not write. `.pdf` listed by an older version as a document becomes a viewer, another program's entry in
+    /// the extension's list stays, and a second time nothing is written.
+    #[test]
+    fn a_newer_version_adds_what_is_missing_and_keeps_other_programs() {
+        let name = format!("a{}", std::process::id());
+        let store = Store::test(&name);
+        let _gone = Gone(name.clone());
+        let exe = Path::new("C:\\x\\ibisOffice.exe");
+        let list = format!("{}\\.pdf\\OpenWithProgids", store.classes);
+        set_none(&list, "ibisOffice.Document").unwrap();
+        set_none(&list, "Other.Reader").unwrap();
+        assert!(add_open_with(&store, exe, "pdf").unwrap() > 0);
+        assert!(has_value(&list, "ibisOffice.Viewer"), "the viewer kind");
+        assert!(!has_value(&list, "ibisOffice.Document"), "the older version's kind of .pdf is taken out");
+        assert!(has_value(&list, "Other.Reader"), "another program's entry stays");
+        assert_eq!(get(&format!("{}\\ibisOffice.Viewer\\DefaultIcon", store.classes), "").as_deref(), Some("\"C:\\x\\ibisOffice.exe\",-2"));
+        assert_eq!(add_open_with(&store, exe, "pdf").unwrap(), 0, "nothing to change, nothing written");
+        unregister_open_with(&store, "pdf");
+        assert!(has_value(&list, "Other.Reader") && !has_value(&list, "ibisOffice.Viewer"));
+        Store::remove_test_branch(&name);
+    }
+
     /// The "open with" registration: the program ID and the extension's entry are written, and taken away again.
     #[test]
     fn open_with_registers_and_unregisters() {
         let name = format!("o{}", std::process::id());
         let store = Store::test(&name);
+        let _gone = Gone(name.clone());
         let exe = Path::new("C:\\x\\ibisOffice.exe");
         assert!(!open_with_registered(&store, "pptx"));
         register_open_with(&store, exe, "pptx").unwrap();
@@ -431,6 +499,15 @@ mod tests {
         assert!(!open_with_registered(&store, "pptx"));
         assert_eq!(progid_of("md").0, "ibisOffice.Document");
         assert_eq!(progid_of(".xlsx").0, "ibisOffice.Spreadsheet");
+        // K0185: every openable extension is registered under the kind of its group (`ibis_formats::document_types::windows_kinds`), the converted texts as documents.
+        for (progid, extensions) in ibis_formats::document_types::windows_kinds() {
+            for ext in extensions {
+                assert_eq!(progid_of(&ext).0, progid, "{ext}");
+            }
+        }
+        for ext in ibis_formats::Kind::OPENABLE_EXTENSIONS {
+            assert!(ibis_formats::document_types::windows_kinds().iter().any(|(p, e)| *p == progid_of(ext).0 && e.contains(&format!(".{ext}"))), "{ext}");
+        }
         Store::remove_test_branch(&name);
     }
 
@@ -440,6 +517,7 @@ mod tests {
     fn registers_backs_up_and_restores() {
         let name = format!("t{}", std::process::id());
         let store = Store::test(&name);
+        let _gone = Gone(name.clone());
         let (dll, exe) = (Path::new("C:\\x\\ibis_office_shellext.dll"), Path::new("C:\\x\\ibisOffice.exe"));
         // Another program's thumbnail handler is there already.
         set(&ext_key(&store, "pptx", Kind::Thumbnail), "", "{AAAAAAAA-0000-0000-0000-000000000000}").unwrap();

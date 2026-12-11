@@ -975,7 +975,9 @@ xlsx.chart-3d-depth	Глубина
 xlsx.chart-3d-reset-defaults	Восстановить значения по умолчанию
 _xlsx.radar-style	Стиль лепестковой диаграммы
 xlsx.import-text	Из текста/CSV…
-import-text.done	Импортировано строк: {rows}.
+import-text.done#one	Импортировано строк: {rows}.
+import-text.done#few	Импортировано строк: {rows}.
+import-text.done#many	Импортировано строк: {rows}.
 import-text.file	Файл: {file}
 import-text.encoding	Источник файла: {encoding}
 import-text.delimiter	Разделитель: {delimiter}
@@ -1062,7 +1064,9 @@ _xlsx.hidden-hide-the-formula	Скрытая (скрыть формулу)
 xlsx.cf-icons-reverse-menu	Обратные наборы значков
 _xlsx.unnamed	(Без имени)
 _xlsx.name-seconds-s	{name}, {seconds} с
-_xlsx.count-shapes-selected	Выбрано фигур: {count}
+_xlsx.count-shapes-selected#one	Выбрано фигур: {count}
+_xlsx.count-shapes-selected#few	Выбрано фигур: {count}
+_xlsx.count-shapes-selected#many	Выбрано фигур: {count}
 _xlsx.hex-width-pt-dashed	#{hex}, {width} пт{dashed}
 _xlsx.dashed	, пунктирная
 _xlsx.general	Общий
@@ -1087,7 +1091,9 @@ _xlsx.fill-fill-desc	Заливка ({fill_desc})
 _xlsx.protection-protect-desc	Защита ({protect_desc})
 _xlsx.name-custom	{name} (настраиваемый)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: диапазон ячеек превышает ограничение старой версии (65 536 строк / 256 столбцов) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	На этом листе {count} ячеек за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	На этом листе {count} ячейка за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#few	На этом листе {count} ячейки за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#many	На этом листе {count} ячеек за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: содержит неподдерживаемую функцию «{func}»
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Функция «{func}» не поддерживается в Excel 97–2003 и при открытии в старой версии вызывает ошибку #ИМЯ?.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: задано четыре или более правил условного форматирования
@@ -1097,7 +1103,9 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: таблица «{tbl_name}» будет преобразована в обычный диапазон
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: спарклайны не отображаются в старых версиях ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: градиентные заливки будут преобразованы в сплошные цвета ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	На этом листе {count} ячеек с градиентной заливкой. Excel 97–2003 заменяет их приблизительным сплошным цветом (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	На этом листе {count} ячейка с градиентной заливкой. Excel 97–2003 заменяет ее приблизительным сплошным цветом (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#few	На этом листе {count} ячейки с градиентной заливкой. Excel 97–2003 заменяет их приблизительным сплошным цветом (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#many	На этом листе {count} ячеек с градиентной заливкой. Excel 97–2003 заменяет их приблизительным сплошным цветом (первая ячейка: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Имя «{name}»: содержит неподдерживаемую функцию «{func}»
 _xlsx.the-function-func-in-this-defined-name-s-formula	Функция «{func}» в формуле этого имени не поддерживается в Excel 97–2003.
 _xlsx.formula-n	Формула{n}
@@ -1152,7 +1160,9 @@ _xlsx.mark-left-column	{mark} Левый столбец
 _xlsx.mark-create-links-to-source-data	{mark} Создать связи с исходными данными
 _xlsx.this-name-cannot-be-used-name	Это имя нельзя использовать: {name}
 _xlsx.cannot-find-query	Не удалось найти «{query}»
-_xlsx.replaced-n-occurrence-s	Заменено вхождений: {n}
+_xlsx.replaced-n-occurrence-s#one	Заменено вхождений: {n}
+_xlsx.replaced-n-occurrence-s#few	Заменено вхождений: {n}
+_xlsx.replaced-n-occurrence-s#many	Заменено вхождений: {n}
 _xlsx.rotate-90-clockwise	Повернуть на 90° по часовой стрелке
 _xlsx.rotate-90-counterclockwise	Повернуть на 90° против часовой стрелки
 _xlsx.2-2-table	Таблица 2 × 2
@@ -1359,7 +1369,9 @@ _xlsx.unhide-workbook	Отобразить книгу
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Чтобы снова показать книгу, выберите «Отобразить окно».
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Введите диапазон списка правильно (например, A1:C10).
 _xlsx.advanced	Дополнительно
-_xlsx.min-to-max-arguments	От {min} до {max} аргументов
+_xlsx.min-to-max-arguments#one	От {min} до {max} аргумента
+_xlsx.min-to-max-arguments#few	От {min} до {max} аргументов
+_xlsx.min-to-max-arguments#many	От {min} до {max} аргументов
 _xlsx.style-name	Имя стиля
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Введите целое число от 0 до 500 для интервала между элементами.
 _xlsx.apply-template	Применить шаблон…
@@ -1439,7 +1451,9 @@ _xlsx.clear-validation-circles	Убрать круги проверки
 _xlsx.unhide-window	Отобразить окно
 _xlsx.enter-a-valid-extract-range-for-example-h1	Введите допустимый диапазон извлечения (например, H1).
 _xlsx.criteria-range	Диапазон условий
-_xlsx.n-arguments	Аргументов: {n}
+_xlsx.n-arguments#one	Аргументов: {n}
+_xlsx.n-arguments#few	Аргументов: {n}
+_xlsx.n-arguments#many	Аргументов: {n}
 _xlsx.enter-a-style-name	Введите имя стиля.
 _xlsx.new-cell-style	Новый стиль ячейки
 _xlsx.marker	Маркер
@@ -1897,12 +1911,18 @@ xlsx.slicer-settings.height	Высота кнопки
 xlsx.slicer-settings.connections	Подключения к отчетам: сводные таблицы, которые фильтрует срез
 xlsx.slicer-settings.bad-number	Столбцы: целое число от 1 до 20; высота: от 5 до 200 пт.
 xlsx.slicer-settings.connect-one	Подключите хотя бы одну сводную таблицу.
-xlsx.links-banner.text	Предупреждение системы безопасности: эта книга связана с книгами ({count}). Показаны значения, сохраненные в последний раз.
+xlsx.links-banner.text#one	Предупреждение системы безопасности: эта книга связана с {count} другой книгой. Показаны значения, сохраненные в последний раз.
+xlsx.links-banner.text#few	Предупреждение системы безопасности: эта книга связана с {count} другими книгами. Показаны значения, сохраненные в последний раз.
+xlsx.links-banner.text#many	Предупреждение системы безопасности: эта книга связана с {count} другими книгами. Показаны значения, сохраненные в последний раз.
 xlsx.links-banner.update	Обновить значения
 xlsx.links-banner.edit	Изменить связи...
 xlsx.links-banner.close	Скрыть
-xlsx.links-banner.updated	Обновлены значения связей: {count}.
-xlsx.links-banner.partly	Обновлено связей: {count}. Не найдены файлы: {missing}
+xlsx.links-banner.updated#one	Обновлены значения связей: {count}.
+xlsx.links-banner.updated#few	Обновлены значения связей: {count}.
+xlsx.links-banner.updated#many	Обновлены значения связей: {count}.
+xlsx.links-banner.partly#one	Обновлено связей: {count}. Не найдены файлы: {missing}
+xlsx.links-banner.partly#few	Обновлено связей: {count}. Не найдены файлы: {missing}
+xlsx.links-banner.partly#many	Обновлено связей: {count}. Не найдены файлы: {missing}
 xlsx.query-from-table	Из таблицы или диапазона…
 xlsx.query-from-sqlite	Из файла SQLite
 query.sqlite-tables	Выберите таблицу SQLite
@@ -1925,7 +1945,9 @@ query.refresh	Обновить
 query.delete	Удалить
 query.deleted	Запрос {name} удален. Лист, в который он был загружен, сохранен.
 query.refresh-failed	Не удалось обновить {name}: {error}
-query.refreshed	Обновлен {name} (строк: {rows}).
+query.refreshed#one	Обновлен {name} (строк: {rows}).
+query.refreshed#few	Обновлен {name} (строк: {rows}).
+query.refreshed#many	Обновлен {name} (строк: {rows}).
 query.queries-title	Запросы и подключения
 query.editor-title	Редактор запросов
 query.close-and-load	Закрыть и загрузить
@@ -1950,7 +1972,7 @@ query.source	Источник
 query.source-blank	Пустой запрос
 query.ok	ОК
 query.hint	Выберите действие выше. Чтобы использовать столбцы, сначала выберите их по заголовкам.
-query.status	Столбцов: {columns}, строк: {rows}
+query.status	{columns}, {rows}
 query.tab.home	Главная
 query.tab.transform	Преобразование
 query.tab.add	Добавить столбец
@@ -2155,10 +2177,18 @@ import-text.to-this-sheet	Загрузить в: этот лист
 import-text.to-new-sheet	Загрузить в: новый лист
 xlsx.export-xls	Книга Excel 97–2003 (.xls, вся книга)
 xls.left-out	Сохранено. Старый формат (.xls) не может хранить следующее, поэтому это не сохранено: {items}
-xls.item.drawings	рисунков, диаграмм или фигур: {n}
-xls.item.other	примечаний, условных форматов, проверок или таблиц: {n}
-xls.item.formulas	формул, сохраненных как значения: {n}
-xls.item.cells	ячеек за пределами ограничений строк и столбцов: {n}
+xls.item.drawings#one	рисунков, диаграмм или фигур: {n}
+xls.item.drawings#few	рисунков, диаграмм или фигур: {n}
+xls.item.drawings#many	рисунков, диаграмм или фигур: {n}
+xls.item.other#one	примечаний, условных форматов, проверок или таблиц: {n}
+xls.item.other#few	примечаний, условных форматов, проверок или таблиц: {n}
+xls.item.other#many	примечаний, условных форматов, проверок или таблиц: {n}
+xls.item.formulas#one	формул, сохраненных как значения: {n}
+xls.item.formulas#few	формул, сохраненных как значения: {n}
+xls.item.formulas#many	формул, сохраненных как значения: {n}
+xls.item.cells#one	ячеек за пределами ограничений строк и столбцов: {n}
+xls.item.cells#few	ячеек за пределами ограничений строк и столбцов: {n}
+xls.item.cells#many	ячеек за пределами ограничений строк и столбцов: {n}
 xls.separator	; 
 xlsx.timeline.all-periods	Все периоды
 xlsx.timeline.level.years	Годы
@@ -2453,7 +2483,9 @@ _xlsx.pivot-style-applied	Применен стиль сводной табли�
 _xlsx.cannot-use-on-multiple-selections	Эту команду нельзя использовать для нескольких выделений
 xlsx.match-entire-cell	Сравнивать все содержимое ячейки
 xlsx.find-all	Найти все
-_xlsx.find-matches-count	Найдено ячеек: {n}
+_xlsx.find-matches-count#one	Найдено ячеек: {n}
+_xlsx.find-matches-count#few	Найдено ячеек: {n}
+_xlsx.find-matches-count#many	Найдено ячеек: {n}
 xlsx.find-results	Результаты поиска
 xlsx.comment-new	Новое примечание
 xlsx.comment-reply	Ответить на примечание…
@@ -2589,7 +2621,9 @@ xlsx.solver.reset-all	Сбросить все
 xlsx.pivot.sum-of	Сумма: {name}
 xlsx.pivot.count-of	Количество: {name}
 xlsx.size.preset-default-row	18,75 пт (по умолчанию)
-xlsx.size.preset-chars	{n} символов
+xlsx.size.preset-chars#one	{n} символ
+xlsx.size.preset-chars#few	{n} символа
+xlsx.size.preset-chars#many	{n} символов
 xlsx.size.preset-default-column	8,43 символа (по умолчанию)
 _xlsx.data-validation	Проверка данных
 _xlsx.clear-all	Очистить все
@@ -2750,7 +2784,6 @@ xlsx.sort-level.edit	Изменить условие сортировки
 
 xlsx.sort.has-header	Использовать первую строку как заголовки
 
-xlsx.sort-realtime	Обновлять в реальном времени
 
 text-columns.quote-label	Ограничитель текста
 text-columns.column-label	Столбец {n}
@@ -2798,7 +2831,9 @@ xlsx.names.filter.kind-lambda	Тип: LAMBDA
 xlsx.names.filter.errors-only	Только имена с ошибками
 xlsx.names.filter.hide-helpers	Скрыть служебные имена (начинающиеся с _ или ¥)
 xlsx.names.filter.clear	Очистить фильтры
-xlsx.names.count	Имен: {total}
+xlsx.names.count#one	Имен: {total}
+xlsx.names.count#few	Имен: {total}
+xlsx.names.count#many	Имен: {total}
 xlsx.names.count-filtered	Показано {shown} из {total}
 xlsx.names.col.name	Имя
 xlsx.names.col.value	Значение
@@ -2819,7 +2854,9 @@ xlsx.names.dialog.current-value	Текущее значение
 xlsx.names.dialog.lambda-args	Параметры
 xlsx.names.dialog.arg-required	Обязательный
 xlsx.names.dialog.arg-optional	Необязательный
-xlsx.names.dialog.length	Символов: {n}
+xlsx.names.dialog.length#one	Символов: {n}
+xlsx.names.dialog.length#few	Символов: {n}
+xlsx.names.dialog.length#many	Символов: {n}
 xlsx.names.dialog.error-ref	Лист или ячейка, на которые ссылалось имя, были удалены. Выберите новую ссылку.
 xlsx.names.action.add	Добавить
 xlsx.names.action.update	Обновить
@@ -2827,7 +2864,9 @@ xlsx.names.action.cancel	Отмена
 xlsx.names.action.edit-row	Изменить: {name}
 xlsx.names.action.delete-row	Удалить: {name}
 xlsx.names.action.more	Другие действия
-xlsx.names.menu.paste	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
+xlsx.names.menu.paste#one	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
+xlsx.names.menu.paste#few	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
+xlsx.names.menu.paste#many	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
 xlsx.names.menu.copy	Копировать показанные имена как TSV
 xlsx.names.menu.create-from-selection	Создать из выделенного (верхняя строка)
 xlsx.names.menu.create-left	Создать из выделенного (левый столбец)
@@ -2844,9 +2883,15 @@ xlsx.names.status.invalid-name	«{name}» нельзя использовать 
 xlsx.names.toast.added	Добавлено имя «{name}»
 xlsx.names.toast.updated	Имя «{name}» обновлено
 xlsx.names.toast.deleted	Имя «{name}» удалено (отмена восстановит его)
-xlsx.names.toast.pasted	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
-xlsx.names.toast.deleted-errors	Удалено имен с ошибками: {n} (отмена восстановит их)
-xlsx.names.toast.copied	Скопировано имен: {n}
+xlsx.names.toast.pasted#one	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
+xlsx.names.toast.pasted#few	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
+xlsx.names.toast.pasted#many	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
+xlsx.names.toast.deleted-errors#one	Удалено имен с ошибками: {n} (отмена восстановит их)
+xlsx.names.toast.deleted-errors#few	Удалено имен с ошибками: {n} (отмена восстановит их)
+xlsx.names.toast.deleted-errors#many	Удалено имен с ошибками: {n} (отмена восстановит их)
+xlsx.names.toast.copied#one	Скопировано имен: {n}
+xlsx.names.toast.copied#few	Скопировано имен: {n}
+xlsx.names.toast.copied#many	Скопировано имен: {n}
 xlsx.cf.fill-color	Цвет заливки
 xlsx.cf.text-color	Цвет текста
 xlsx.cf.stop-if-true	Остановить, если истина
@@ -2857,8 +2902,12 @@ xlsx.format-pane.tab-protection	Защита
 xlsx.table-design.tab-design	Конструктор
 xlsx.table-design.tab-commands	Команды
 xlsx.pivot-fields.search-placeholder	Поиск полей
-xlsx.pivot-fields.count-all	Полей: {n}
-xlsx.pivot-fields.count-found	Найдено полей: {n} из {total}
+xlsx.pivot-fields.count-all#one	Полей: {n}
+xlsx.pivot-fields.count-all#few	Полей: {n}
+xlsx.pivot-fields.count-all#many	Полей: {n}
+xlsx.pivot-fields.count-found#one	Найдено полей: {n} из {total}
+xlsx.pivot-fields.count-found#few	Найдено полей: {n} из {total}
+xlsx.pivot-fields.count-found#many	Найдено полей: {n} из {total}
 xlsx.pivot-fields.hint	Перетащите поле или отметьте его, чтобы разместить
 xlsx.pivot-fields.column-field	Поле
 xlsx.pivot-fields.column-area	Размещено в
@@ -2911,7 +2960,6 @@ xlsx.pivot.name-exists	Имя поля сводной таблицы уже су
 xlsx.pivot.name-null	В отчете сводной таблицы нельзя ввести пустое значение как имя элемента или поля.
 xlsx.pivot.name-formula	В отчете сводной таблицы нельзя ввести формулу как имя элемента или поля.
 xlsx.pivot.not-an-item	«{item}» не является элементом этого поля.
-xlsx.format-pane.live-update	Обновлять на лету
 xlsx.format-pane.rotation-numeric	Число
 xlsx.format-pane.underline	Подчеркивание
 xlsx.format-pane.stop-color	Цвет остановки
@@ -2941,13 +2989,12 @@ xlsx.grid.plus-column	Добавить столбец (правый щелчок
 xlsx.grid.plus-row	Добавить строку (правый щелчок: несколько)
 xlsx.grid.at-limit-columns	Таблица уже имеет максимально возможное количество столбцов.
 xlsx.grid.at-limit-rows	Таблица уже имеет максимально возможное количество строк.
-xlsx.grid.paste-trimmed	Вставляемые данные больше самой большой таблицы ({columns} столбцов на {rows} строк): то, что за ее пределами, не вставлено.
+xlsx.grid.paste-trimmed	Вставляемые данные больше самой большой таблицы ({columns} на {rows}): то, что за ее пределами, не вставлено.
 xlsx.machine-readability-check	Цифровое агентство: проверить машиночитаемость…
 xlsx.machine.title	Машиночитаемость
 xlsx.machine.desc	Проверяет соответствие правилу «{rule}» Цифрового агентства. Эквивалентно {tool} ver.{version}.
 xlsx.machine.rule-link	Правила машиночитаемости административных данных
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Проверка в реальном времени
 xlsx.machine.passed	Проблем машиночитаемости не найдено.
 xlsx.machine.passed-sub	Объединенных ячеек, скрытых строк или столбцов, формул и объектов не найдено.
 xlsx.machine.scope-note	Проверяются только пункты, которые можно определить по содержимому листа. Таблицы кодов, коды регионов, единицы измерения и подобное не проверяются.
@@ -3071,10 +3118,12 @@ query.sql-alias-twice	Имя входных данных «{alias}» испол�
 query.sql-bad-max	Введите предел целым числом
 query.sql-unknown-file	«{name}» — тип файла, который нельзя прочитать
 query.sql-web-csv-only	Версия для браузера может читать для SQL только файлы CSV и TSV (другие типы требуют настольной версии)
-query.sql-too-many	Не больше {max} входных данных
+query.sql-too-many#one	Не больше {max} входных данных
+query.sql-too-many#few	Не больше {max} входных данных
+query.sql-too-many#many	Не больше {max} входных данных
 query.sql-file-missing	Файл «{name}» для «{alias}» не выбран
 query.sql-check-over	Проверка «{name}» превышает предел: {value} (предел {max}). Ничего не загружено.
-query.refreshed-change	Обновлен {name} (строк: {before} → {rows}).
+query.refreshed-change	Обновлен {name} ({before} → {rows}).
 xlsx.refresh-sql-queries	Обновить все SQL-запросы…
 query.sql-none	В этой книге нет SQL-запросов
 query.sql-refreshed-all	SQL-запросы обновлены: {done}; не обновлены: {failed}.
@@ -3127,3 +3176,132 @@ xlsx.cell-style.currency0	Денежный [0]
 xlsx.cell-style.percent	Процентный
 docname.sheet	Лист{n}
 docname.series	Ряд{n}
+xlsx.show-verifiable-credentials	Проверяемые учётные данные…
+xlsx.verifiable-credential.title	Проверяемые учётные данные
+xlsx.verifiable-credential.tab-present	Предъявить
+xlsx.verifiable-credential.tab-issue	Выпустить
+xlsx.verifiable-credential.tab-verify	Проверить
+xlsx.verifiable-credential.template	Шаблон
+xlsx.verifiable-credential.template-pid	PID (личность)
+xlsx.verifiable-credential.template-mdl	mDL (водительское удостоверение)
+xlsx.verifiable-credential.template-applied	Шаблон помещён на лист.
+xlsx.verifiable-credential.claim-name	Имя утверждения
+xlsx.verifiable-credential.bind-selective	Выборочно раскрывать выделенное
+xlsx.verifiable-credential.bind-always	Всегда раскрывать выделенное
+xlsx.verifiable-credential.bound	Назначено имя {name}.
+xlsx.verifiable-credential.bind-error	Выделенное нельзя сделать утверждением. Введите имя (буквы, цифры и . _ -) или напишите имя в ячейке слева.
+xlsx.verifiable-credential.issuer	Издатель (iss)
+xlsx.verifiable-credential.type	Тип (vct)
+xlsx.verifiable-credential.include-holder-key	Привязать к ключу владельца (cnf)
+xlsx.verifiable-credential.issuer-key	Ключ издателя
+xlsx.verifiable-credential.holder-key	Ключ владельца
+xlsx.verifiable-credential.no-key	Нет
+xlsx.verifiable-credential.create-key	Создать
+xlsx.verifiable-credential.import-key	Импорт…
+xlsx.verifiable-credential.copy-public-key	Копировать открытый ключ
+xlsx.verifiable-credential.delete-key	Удалить
+xlsx.verifiable-credential.key-created	Ключ создан.
+xlsx.verifiable-credential.key-imported	Ключ импортирован.
+xlsx.verifiable-credential.key-deleted	Ключ удалён.
+xlsx.verifiable-credential.error.not-a-private-key	Это не закрытый ключ EC P-256 (JWK с d).
+xlsx.verifiable-credential.error.key-seal-lost	Не удаётся открыть ключ (его печать изменилась или пропала). Создайте или импортируйте ключ заново.
+xlsx.verifiable-credential.error.key-unavailable	Не удаётся сохранить ключ (папка настроек недоступна для записи).
+xlsx.verifiable-credential.file-unreadable	Не удаётся прочитать файл.
+xlsx.verifiable-credential.no-issuer-key-guide	Нет ключа издателя. Создайте его или импортируйте файл JWK.
+xlsx.verifiable-credential.no-holder-key-guide	Нет ключа владельца. Создайте его или импортируйте файл JWK.
+xlsx.verifiable-credential.no-claims	На листе нет утверждений. Используйте шаблон или сделайте диапазон утверждением.
+xlsx.verifiable-credential.issue-credential	Выпустить
+xlsx.verifiable-credential.issued#one	Выпущено (утверждений: {count}, выборочно раскрываемых: {selective}).
+xlsx.verifiable-credential.issued#few	Выпущено (утверждений: {count}, выборочно раскрываемых: {selective}).
+xlsx.verifiable-credential.issued#many	Выпущено (утверждений: {count}, выборочно раскрываемых: {selective}).
+xlsx.verifiable-credential.copy-sd-jwt	Копировать SD-JWT
+xlsx.verifiable-credential.copy-mdoc	Копировать mdoc
+xlsx.verifiable-credential.copied	Скопировано.
+xlsx.verifiable-credential.request	Запрос OpenID4VP
+xlsx.verifiable-credential.read-request	Прочитать запрос
+xlsx.verifiable-credential.request-invalid	Не удаётся прочитать это как запрос OpenID4VP.
+xlsx.verifiable-credential.request-read#one	Запрос {verifier} прочитан (запрошено утверждений: {count}).
+xlsx.verifiable-credential.request-read#few	Запрос {verifier} прочитан (запрошено утверждений: {count}).
+xlsx.verifiable-credential.request-read#many	Запрос {verifier} прочитан (запрошено утверждений: {count}).
+xlsx.verifiable-credential.refusal.no-audience	В запросе не указан проверяющий (client_id), предъявление не создаётся.
+xlsx.verifiable-credential.refusal.no-nonce	В запросе нет nonce, предъявление не создаётся (его можно было бы использовать повторно).
+xlsx.verifiable-credential.claims	Раскрываемые утверждения
+xlsx.verifiable-credential.create-presentation	Создать предъявление
+xlsx.verifiable-credential.presented#one	Предъявление создано (раскрыто утверждений: {count}).
+xlsx.verifiable-credential.presented#few	Предъявление создано (раскрыто утверждений: {count}).
+xlsx.verifiable-credential.presented#many	Предъявление создано (раскрыто утверждений: {count}).
+xlsx.verifiable-credential.copy-vp-token	Копировать vp_token
+xlsx.verifiable-credential.send	Отправить проверяющему
+xlsx.verifiable-credential.sending	Отправка…
+xlsx.verifiable-credential.sent	Отправлено (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Отправлено (HTTP {status}). Проверяющий продолжает по адресу: {uri}
+xlsx.verifiable-credential.send-refused	Проверяющий не принял (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	В запросе нет response_uri. Скопируйте vp_token и передайте его.
+xlsx.verifiable-credential.uri.empty	response_uri пуст.
+xlsx.verifiable-credential.uri.too-long	response_uri слишком длинный.
+xlsx.verifiable-credential.uri.bad-character	response_uri содержит недопустимый символ.
+xlsx.verifiable-credential.uri.bad-host	Недопустимый узел в response_uri.
+xlsx.verifiable-credential.uri.not-encrypted	Незашифрованный response_uri (http://) используется только на этом компьютере.
+xlsx.verifiable-credential.uri.not-http	response_uri должен начинаться с https://.
+xlsx.verifiable-credential.net.unreachable	Проверяющий недоступен.
+xlsx.verifiable-credential.net.timeout	Проверяющий не ответил вовремя.
+xlsx.verifiable-credential.net.tls	Зашифрованному соединению с проверяющим нельзя доверять.
+xlsx.verifiable-credential.net.failed	Не удалось отправить.
+xlsx.verifiable-credential.too-long	Слишком длинно (не более 512 КБ).
+xlsx.verifiable-credential.credential	Учётные данные (SD-JWT или mdoc)
+xlsx.verifiable-credential.issuer-public-key	Открытый ключ издателя (JWK)
+xlsx.verifiable-credential.expected-audience	Получатель (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Проверить
+xlsx.verifiable-credential.verified	Проверено.
+xlsx.verifiable-credential.not-verified	Не удалось проверить.
+xlsx.verifiable-credential.read-failed	Не удаётся прочитать это ни как SD-JWT, ни как mdoc.
+xlsx.verifiable-credential.import	Импортировать на лист
+xlsx.verifiable-credential.import-unverified	Импортировать даже без проверки
+xlsx.verifiable-credential.imported	Импортировано на лист.
+xlsx.verifiable-credential.failure.no-issuer-key	Нет открытого ключа издателя, подпись не проверялась.
+xlsx.verifiable-credential.failure.issuer-signature	Подпись издателя не совпадает.
+xlsx.verifiable-credential.failure.hash-algorithm	Алгоритм хеширования (_sd_alg) не поддерживается.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Раскрытие не упоминается в подписанном содержимом.
+xlsx.verifiable-credential.failure.repeated-disclosure	Раскрытие встречается дважды.
+xlsx.verifiable-credential.failure.expired	Срок действия истёк (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Ещё не действует (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Нет подписи владельца (Key Binding JWT).
+xlsx.verifiable-credential.failure.key-binding-form	Подпись владельца (Key Binding JWT) имеет неверный формат.
+xlsx.verifiable-credential.failure.key-binding-signature	Подпись владельца (Key Binding JWT) не совпадает с ключом в cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	Подпись владельца относится не к этим учётным данным (sd_hash).
+xlsx.verifiable-credential.failure.audience	Получатель (aud) не совпадает.
+xlsx.verifiable-credential.failure.nonce	Nonce не совпадает.
+xlsx.verifiable-credential.failure.digests	Хеши элементов mdoc не совпадают.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Утверждение (PID)
+xlsx.verifiable-credential.template.header-element	Элемент (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Значение
+xlsx.verifiable-credential.template.header-disclose	Раскрыть
+xlsx.verifiable-credential.template.always	Всегда
+xlsx.verifiable-credential.template.vct	Тип учётных данных
+xlsx.verifiable-credential.template.iss	Издатель
+xlsx.verifiable-credential.template.family-name	Фамилия
+xlsx.verifiable-credential.template.given-name	Имя
+xlsx.verifiable-credential.template.birth-date	Дата рождения
+xlsx.verifiable-credential.template.country	Код страны
+xlsx.verifiable-credential.template.region	Регион
+xlsx.verifiable-credential.template.locality	Населённый пункт
+xlsx.verifiable-credential.template.postal-code	Почтовый индекс
+xlsx.verifiable-credential.template.age-over-20	20 лет и старше
+xlsx.verifiable-credential.template.age-over-18	18 лет и старше
+xlsx.verifiable-credential.template.nationalities	Гражданства
+xlsx.verifiable-credential.template.issuing-country	Страна выдачи
+xlsx.verifiable-credential.template.issuing-authority	Выдавший орган
+xlsx.verifiable-credential.template.document-number	Номер удостоверения
+xlsx.verifiable-credential.template.issue-date	Дата выдачи
+xlsx.verifiable-credential.template.expiry-date	Дата окончания
+xlsx.verifiable-credential.template.driving-privileges	Категории прав
+xlsx.verifiable-credential.template.sample-family-name	Ямада
+xlsx.verifiable-credential.template.sample-given-name	Таро
+xlsx.verifiable-credential.template.sample-region	Токио
+xlsx.verifiable-credential.template.sample-locality	Тиёда
+xlsx.verifiable-credential.template.sample-authority	Комиссия общественной безопасности Токио
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Введите для полей число не меньше 0.
+xlsx.cell.calculating	Вычисление…

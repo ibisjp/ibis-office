@@ -46,7 +46,7 @@ pub fn interpolated(stops: &[GradientStop], position: u32) -> Color {
                 | (mix(a.color.rgb.0 >> 8 & 255, b.color.rgb.0 >> 8 & 255) << 8)
                 | mix(a.color.rgb.0 & 255, b.color.rgb.0 & 255),
         ),
-        alpha: mix(a.color.alpha as u32, b.color.alpha as u32) as u8, theme: None }
+        alpha: ibis_doc_model::Alpha::from_ooxml((a.color.alpha.ooxml() as f64 + (b.color.alpha.ooxml() as f64 - a.color.alpha.ooxml() as f64) * t).round() as i64), theme: None }
 }
 
 /// Clicking empty track adds a stop; drag a knob to move it. The owner supplies colour/position
@@ -68,7 +68,7 @@ pub fn gradient_slider<T: 'static>(
             let width = (bounds.size.width - inset * 2.).max(px(1.));
             let origin = bounds.origin + point(inset, px(3.));
             let bar = Bounds::new(origin, size(width, px(20.)));
-            let color = |c: Color| rgba(((crate::cmyk::shown(c.rgb).0 & 0xffffff) << 8) | c.alpha as u32);
+            let color = |c: Color| rgba(((crate::cmyk::shown(c.rgb).0 & 0xffffff) << 8) | c.alpha.u8() as u32);
             let mut points = stops.clone();
             points.sort_by_key(|s| s.position);
             if let Some(first) = points.first().cloned() {

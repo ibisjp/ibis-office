@@ -1,0 +1,22 @@
+# Microsoft Word 16 for Mac (Microsoft 365), PDF written by Word through scripts/office-check/office-open.sh, 2026-12-05. Single spacing, no grid, no spacing before or after. pitch = distance of the tops of the Hangul words of consecutive paragraphs of one size (pdftotext -bbox; the page is cut to 0.24 pt). Run by tasks/scratch/lh297 probes (lh297-*.docx in test/corpus-report/docx).
+file	typeface_slots	size_pt	pitch_pt_1	pitch_pt_2	em
+lh297-malgun	Malgun Gothic (all four slots)	10.5	18.0	18.24	1.7257
+lh297-malgun	Malgun Gothic (all four slots)	16	27.6	27.84	1.7325
+lh297-malgun	Malgun Gothic (all four slots)	26	44.88	45.12	1.7308
+lh297-malgun	Malgun Gothic (all four slots)	40	69.12	69.12	1.728
+lh297-gulim	Gulim	10.5	13.68	13.68	1.3029
+lh297-gulim	Gulim	16	20.88	20.88	1.305
+lh297-gulim	Gulim	26	33.84	33.84	1.3015
+lh297-gulim	Gulim	40	52.08	52.08	1.302
+lh297-batang	Batang	10.5	13.68	13.68	1.3029
+lh297-batang	Batang	16	20.88	20.88	1.305
+lh297-batang	Batang	26	33.84	33.84	1.3015
+lh297-batang	Batang	40	52.08	52.08	1.302
+lh297-msmincho-hangul	ＭＳ 明朝 (ascii/eastAsia), Hangul text	10.5	18.0	18.24	1.7257
+lh297-msmincho-hangul	ＭＳ 明朝 (ascii/eastAsia), Hangul text	16	27.6	27.84	1.7325
+lh297-msmincho-hangul	ＭＳ 明朝 (ascii/eastAsia), Hangul text	26	44.88	45.12	1.7308
+lh297-msmincho-hangul	ＭＳ 明朝 (ascii/eastAsia), Hangul text	40	69.12	69.12	1.728
+lh297-arial-hangul	Arial, Hangul text	10.5	18.0	18.24	1.7257
+lh297-arial-hangul	Arial, Hangul text	16	27.6	27.84	1.7325
+lh297-arial-hangul	Arial, Hangul text	26	44.88	45.12	1.7308
+lh297-arial-hangul	Arial, Hangul text	40	69.12	69.12	1.728

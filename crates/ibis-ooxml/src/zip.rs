@@ -71,6 +71,13 @@ pub struct Entry {
     central: std::ops::Range<usize>,
 }
 
+impl Entry {
+    /// Where the compressed data of the entry is in the archive's file (checked to be inside it when the archive was opened).
+    pub fn data(&self) -> std::ops::Range<usize> {
+        self.data_offset..self.data_offset + self.compressed_size
+    }
+}
+
 /// An archive read from bytes.
 #[derive(Clone)]
 pub struct Archive {
@@ -106,32 +113,7 @@ pub fn expansion_limit(file_len: usize) -> u64 {
 impl Archive {
     /// An archive in memory (the whole file is held).
     pub fn new(data: Arc<[u8]>) -> Result<Self, Error> {
-        let bad = || Error::new("ZIP 形式ではないか、壊れています");
-        let d = &data[..];
-        // The end record is 22 bytes plus a comment of up to 64 KiB.
-        let search_from = d.len().saturating_sub(22 + 0xffff);
-        let end = find_end(&d[search_from..], search_from, d.len()).ok_or_else(bad)?;
-        let (count, at) = end_record(d, end)?;
-        let shift = prefix_shift(u32_at(d, end + 12), end, at);
-        let at = at + shift;
-        let central = d.get(at..end).ok_or_else(bad)?;
-        let entries = parse_entries(central, at, shift, count, &mut |local, compressed_size, flags, name| {
-            if u32_at(d, local) != Some(LOCAL_FILE_HEADER) {
-                return Err(Error::new(format!("{name} の位置が正しくありません")));
-            }
-            // The local header repeats name and extra field with its own lengths.
-            let local_name = u16_at(d, local + 26).ok_or_else(bad)? as usize;
-            let local_extra = u16_at(d, local + 28).ok_or_else(bad)? as usize;
-            let data_offset = local + 30 + local_name + local_extra;
-            let data_end = data_offset + compressed_size;
-            if data_end > d.len() {
-                return Err(Error::new(format!("{name} が途中で切れています")));
-            }
-            let descriptor_len = descriptor_length(flags, d.get(data_end..data_end + 4));
-            Ok((data_offset, data_end..(data_end + descriptor_len).min(d.len())))
-        })?;
-        let comment_len = u16_at(d, end + 20).unwrap_or(0) as usize;
-        let comment = d.get(end + 22..end + 22 + comment_len).unwrap_or(&[]).to_vec();
+        let (entries, comment) = entries_of(&data)?;
         Self::finish(Data::Memory(data), entries, comment)
     }
 
@@ -149,20 +131,14 @@ impl Archive {
         let end = find_end(&tail, search_from, len).ok_or_else(bad)?;
         let (count, at) = end_record(&tail, end - search_from)?;
         let shift = prefix_shift(u32_at(&tail, end - search_from + 12), end, at);
-        let at = at + shift;
+        let at = at.checked_add(shift).ok_or_else(bad)?;
         let central = if at <= end { file.read_exact_at(at as u64, end - at).map_err(|_| bad())? } else { return Err(bad()) };
         let entries = parse_entries(&central, at, shift, count, &mut |local, compressed_size, flags, name| {
             let head = file.read_exact_at(local as u64, 30).map_err(|_| Error::new(format!("{name} の位置が正しくありません")))?;
             if u32_at(&head, 0) != Some(LOCAL_FILE_HEADER) {
                 return Err(Error::new(format!("{name} の位置が正しくありません")));
             }
-            let local_name = u16_at(&head, 26).ok_or_else(bad)? as usize;
-            let local_extra = u16_at(&head, 28).ok_or_else(bad)? as usize;
-            let data_offset = local + 30 + local_name + local_extra;
-            let data_end = data_offset + compressed_size;
-            if data_end > len {
-                return Err(Error::new(format!("{name} が途中で切れています")));
-            }
+            let (data_offset, data_end) = data_span(&head, local, compressed_size, len, name)?;
             let probe = if flags & FLAG_DATA_DESCRIPTOR == 0 { None } else { file.read_exact_at(data_end as u64, 4.min(len - data_end)).ok() };
             let descriptor_len = descriptor_length(flags, probe.as_deref());
             Ok((data_offset, data_end..(data_end + descriptor_len).min(len)))
@@ -173,10 +149,7 @@ impl Archive {
     }
 
     fn finish(data: Data, entries: Vec<Entry>, comment: Vec<u8>) -> Result<Self, Error> {
-        let limit = expansion_limit(data.len());
-        if entries.iter().fold(0u64, |sum, e: &Entry| sum.saturating_add(e.size as u64)) > limit {
-            return Err(Error::new(format!("展開すると {limit} バイトを超える（ファイルの {MAX_EXPANSION} 倍より大きい）ので読み込めません"))); // i18n-ok（読めないファイルの理由）
-        }
+        let limit = limit_of(&entries, data.len())?;
         Ok(Self { data, entries, comment, limit })
     }
 
@@ -220,20 +193,12 @@ impl Archive {
 
     /// The uncompressed bytes of `entry`.
     pub fn read(&self, entry: &Entry) -> Result<Vec<u8>, Error> {
-        let bad = || Error::new(format!("{} を展開できません", entry.name));
         if entry.size as u64 > self.limit {
             return Err(Error::new(format!("{} が大きすぎます", entry.name)));
         }
-        let raw = self.raw(entry)?;
-        let bytes = match entry.method {
-            STORED => raw.to_vec(),
-            DEFLATED => miniz_oxide::inflate::decompress_to_vec_with_limit(&raw, entry.size.max(1)).map_err(|_| bad())?,
-            _ => return Err(Error::new(format!("{} の圧縮方式には対応していません", entry.name))),
-        };
-        if bytes.len() != entry.size {
-            return Err(bad());
-        }
-        Ok(bytes)
+        // Where the host bounds the memory (a Quick Look extension): the part is refused when its bytes do not fit in what is left (no more than the bytes of the entry are asked for).
+        let _claim = crate::memory_guard::claim_part(&entry.name, entry.size as u64).map_err(Error::new)?;
+        decode(entry, &self.raw(entry)?)
     }
 
     /// The uncompressed bytes of `entry` as a stream (#323 (c)): what is inflated goes to the reader as it is made, so a picture's decoder can read from it without the part being
@@ -321,6 +286,79 @@ impl FileData {
     }
 }
 
+/// The entries and the comment of a zip held in memory (`d`), each entry's local header, data and descriptor checked to be inside the file and apart from the others (#374). The one
+/// reader of a zip's central directory in memory: `Archive::new`, and the borrowing reader of ibis-formats, use it.
+pub fn entries_of(d: &[u8]) -> Result<(Vec<Entry>, Vec<u8>), Error> {
+    let bad = || Error::new("ZIP 形式ではないか、壊れています");
+    // The end record is 22 bytes plus a comment of up to 64 KiB.
+    let search_from = d.len().saturating_sub(22 + 0xffff);
+    let end = find_end(&d[search_from..], search_from, d.len()).ok_or_else(bad)?;
+    let (count, at) = end_record(d, end)?;
+    let shift = prefix_shift(u32_at(d, end + 12), end, at);
+    let at = at.checked_add(shift).ok_or_else(bad)?;
+    let central = d.get(at..end).ok_or_else(bad)?;
+    let entries = parse_entries(central, at, shift, count, &mut |local, compressed_size, flags, name| {
+        if u32_at(d, local) != Some(LOCAL_FILE_HEADER) {
+            return Err(Error::new(format!("{name} の位置が正しくありません")));
+        }
+        let head = d.get(local..).ok_or_else(bad)?;
+        let (data_offset, data_end) = data_span(head, local, compressed_size, d.len(), name)?;
+        let descriptor_len = descriptor_length(flags, d.get(data_end..).and_then(|after| after.get(..4)));
+        Ok((data_offset, data_end..data_end.saturating_add(descriptor_len).min(d.len())))
+    })?;
+    let comment_len = u16_at(d, end + 20).unwrap_or(0) as usize;
+    let comment = d.get(end + 22..).and_then(|c| c.get(..comment_len)).unwrap_or(&[]).to_vec();
+    Ok((entries, comment))
+}
+
+/// Where the data of an entry is (`head` is its local header, at `local` in a file of `len` bytes): from after the header's name and extra field, `compressed_size` bytes, all inside
+/// the file. The sums are checked (on a 32-bit target, wasm, a length near 4 GiB would wrap round).
+fn data_span(head: &[u8], local: usize, compressed_size: usize, len: usize, name: &str) -> Result<(usize, usize), Error> {
+    let bad = || Error::new("ZIP 形式ではないか、壊れています");
+    let local_name = u16_at(head, 26).ok_or_else(bad)? as usize;
+    let local_extra = u16_at(head, 28).ok_or_else(bad)? as usize;
+    let data_offset = local.checked_add(30 + local_name + local_extra).ok_or_else(bad)?;
+    match data_offset.checked_add(compressed_size) {
+        Some(data_end) if data_end <= len => Ok((data_offset, data_end)),
+        _ => Err(Error::new(format!("{name} が途中で切れています"))),
+    }
+}
+
+/// The most the entries of a file of `file_len` bytes may expand to (`expansion_limit`), or the reason they are not read: their declared sizes add up to more.
+pub fn limit_of(entries: &[Entry], file_len: usize) -> Result<u64, Error> {
+    let limit = expansion_limit(file_len);
+    if entries.iter().fold(0u64, |sum, e: &Entry| sum.saturating_add(e.size as u64)) > limit {
+        return Err(Error::new(format!("展開すると {limit} バイトを超える（ファイルの {MAX_EXPANSION} 倍より大きい）ので読み込めません"))); // i18n-ok（読めないファイルの理由）
+    }
+    Ok(limit)
+}
+
+/// The uncompressed bytes of `entry` from its compressed bytes `raw` (stored or deflated), no more than its declared size, and exactly that.
+pub fn decode(entry: &Entry, raw: &[u8]) -> Result<Vec<u8>, Error> {
+    let bad = || Error::new(format!("{} を展開できません", entry.name));
+    let bytes = match entry.method {
+        STORED => raw.to_vec(),
+        DEFLATED if entry.size > 0 => {
+            // Into a buffer of the size the entry says, once: the growing buffer of `decompress_to_vec_with_limit` holds the old one and the new one together while it grows, which is up to twice
+            // the part in memory at once (and what a bounded host has asked for, `memory_guard::claim_part`, is the part's size).
+            // limit-ok: both callers (`Archive::read` here, `ibis_formats::zip::Zip::read_bounded`) refuse an entry whose size is over the archive's limit before they decode it
+            let mut out = vec![0u8; entry.size];
+            let mut state = miniz_oxide::inflate::core::DecompressorOxide::new();
+            let (status, _, written) = miniz_oxide::inflate::core::decompress(&mut state, raw, &mut out, 0, miniz_oxide::inflate::core::inflate_flags::TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF);
+            if status != miniz_oxide::inflate::TINFLStatus::Done || written != entry.size {
+                return Err(bad());
+            }
+            out
+        }
+        DEFLATED => miniz_oxide::inflate::decompress_to_vec_with_limit(raw, entry.size.max(1)).map_err(|_| bad())?,
+        _ => return Err(Error::new(format!("{} の圧縮方式には対応していません", entry.name))),
+    };
+    if bytes.len() != entry.size {
+        return Err(bad());
+    }
+    Ok(bytes)
+}
+
 /// The offset of the end record in `window` (the last bytes of a file of `total` bytes, beginning at `base`): a signature whose comment ends where the file ends (#323 MD04) and, of those,
 /// the one whose central directory ends right where it begins (offset + size is its own place); failing that the last of them. A signature inside the comment of the real record (the
 /// bytes of a zip in a comment) has a comment that reaches the end too, but names no central directory that ends at it.
@@ -395,14 +433,15 @@ fn parse_entries(central: &[u8], base: usize, shift: usize, count: usize, local:
         let name_len = f16(28)? as usize;
         let extra_len = f16(30)? as usize;
         let comment_len = f16(32)? as usize;
-        let local_offset = f32(42)? as usize + shift;
-        let name = central.get(at + 46..at + 46 + name_len).ok_or_else(bad)?;
-        let name = String::from_utf8_lossy(name).into_owned();
-        let (data_offset, descriptor) = local(local_offset, compressed_size, meta.flags, &name)?;
+        // The record with its name, extra field and comment is inside the central directory before anything it says is followed (#374).
         let central_len = 46 + name_len + extra_len + comment_len;
         if at + central_len > central.len() {
             return Err(bad());
         }
+        let local_offset = (f32(42)? as usize).checked_add(shift).ok_or_else(bad)?;
+        let name = central.get(at + 46..at + 46 + name_len).ok_or_else(bad)?;
+        let name = String::from_utf8_lossy(name).into_owned();
+        let (data_offset, descriptor) = local(local_offset, compressed_size, meta.flags, &name)?;
         entries.push(Entry {
             name,
             method,
@@ -416,6 +455,15 @@ fn parse_entries(central: &[u8], base: usize, shift: usize, count: usize, local:
             central: base + at..base + at + central_len,
         });
         at += central_len;
+    }
+    // Each entry's local header, data and descriptor end before the central directory begins, and no two of them share a byte (#374): two records naming one local header, or data
+    // that runs into the next entry or into the directory, would read a part from another's bytes.
+    let mut spans: Vec<(usize, usize, &str)> = entries.iter().map(|e| (e.local_header.start, e.descriptor.end, e.name.as_str())).collect();
+    spans.sort_unstable();
+    for (i, &(_, end, name)) in spans.iter().enumerate() {
+        if end > base || spans.get(i + 1).is_some_and(|&(next, _, _)| next < end) {
+            return Err(Error::new(format!("{name} が他の部分と重なっています")));
+        }
     }
     Ok(entries)
 }
@@ -858,6 +906,19 @@ mod tests {
         w.set_comment(a.comment());
         w.copy(&a, &a.entries()[0]).unwrap();
         assert_eq!(w.finish().unwrap(), z);
+    }
+
+    /// #374 T16 (R6, V19, the web version where `usize` is 32 bits): the sums of a place and a length are checked, so a place near the end of the address space and a length that
+    /// passes it is an error, not a wrapped range; the same on a 64-bit machine with `usize::MAX`. (No test runs on wasm32 in this repository yet; `cargo check --target
+    /// wasm32-unknown-unknown` builds this code.)
+    #[test]
+    fn issue374_t16_sums_that_pass_the_address_space_are_errors() {
+        let mut head = vec![0u8; 30];
+        head[26..28].copy_from_slice(&0xffffu16.to_le_bytes());
+        assert!(data_span(&head, usize::MAX - 40, 0, usize::MAX, "a").is_err(), "the header's end passes usize::MAX");
+        assert!(data_span(&head, 0, usize::MAX, usize::MAX, "a").is_err(), "the data's end passes usize::MAX");
+        assert!(data_span(&head, 0xffff_ffc0, 0xffff, 0xffff_ffff, "a").is_err(), "V19's numbers: past a 32-bit file");
+        assert!(data_span(&[0u8; 30], 0, 10, 40, "a").is_ok());
     }
 
     #[test]

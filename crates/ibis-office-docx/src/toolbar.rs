@@ -72,6 +72,15 @@ pub(super) const THEME_COLORS: &[(&str, &str, u32, &str, Option<&str>, Option<&s
 /// The theme rows of the text colour table (the document's ten theme colours, then each one lighter and darker): used by the toolbar's palette and the format menu's. A square of the first row
 /// picks the theme colour, one of the other rows the theme colour with Word's `w:themeTint` or `w:themeShade` (it follows a later change of the scheme).
 fn text_theme_rows(editor: &BaseEditor, cur_theme_color: Option<&ibis_doc_model::FlowThemeColor>, current: Option<Rgb>, disabled: bool) -> Vec<Vec<crate::shell::color_palette::Swatch>> {
+    word_theme_rows(editor, cur_theme_color, current, disabled, std::rc::Rc::new(|this, rgb, tc, cx| this.set_theme_color(rgb, tc, cx)))
+}
+
+/// What picking a square of Word's theme rows does: the colour it gives and the theme colour (`w:themeColor` and its tint or shade).
+pub(super) type PickThemeColor = std::rc::Rc<dyn Fn(&mut BaseEditor, Rgb, ibis_doc_model::FlowThemeColor, &mut Context<BaseEditor>)>;
+
+/// The theme rows of Word's colour table (the text colour's, the borders' of 線種と網かけ, K0151 T14): the document's ten theme colours,
+/// then each lighter and darker, each square a theme colour as Word writes it.
+pub(super) fn word_theme_rows(editor: &BaseEditor, cur_theme_color: Option<&ibis_doc_model::FlowThemeColor>, current: Option<Rgb>, disabled: bool, pick: PickThemeColor) -> Vec<Vec<crate::shell::color_palette::Swatch>> {
     use crate::shell::color_palette::{Swatch, THEME_TINTS};
     // Word's order: background 1, text 1, background 2, text 2, accents 1 to 6.
     let order = ["docx.theme-color.bg1", "docx.theme-color.text1", "docx.theme-color.bg2", "docx.theme-color.text2", "docx.theme-color.accent1", "docx.theme-color.accent2", "docx.theme-color.accent3", "docx.theme-color.accent4", "docx.theme-color.accent5", "docx.theme-color.accent6"];
@@ -86,7 +95,10 @@ fn text_theme_rows(editor: &BaseEditor, cur_theme_color: Option<&ibis_doc_model:
                 let rgb_val = ten[column].0;
                 let checked = cur_theme_color.is_some_and(|tc| tc.name == theme_name && tc.tint.as_deref() == tint && tc.shade.as_deref() == shade);
                 let tc = ibis_doc_model::FlowThemeColor::new(theme_name, tint, shade);
-                Swatch { rgb: Rgb(rgb_val), item: MenuItem::new(item_id, crate::shell::i18n::text(label)).disabled(disabled).checked(checked).on(move |this, _, cx| this.set_theme_color(Rgb(rgb_val), tc.clone(), cx)) }
+                Swatch { rgb: Rgb(rgb_val), item: MenuItem::new(item_id, crate::shell::i18n::text(label)).disabled(disabled).checked(checked).on({
+                    let pick = pick.clone();
+                    move |this, _, cx| pick(this, Rgb(rgb_val), tc.clone(), cx)
+                }) }
             })
             .collect(),
     );
@@ -98,7 +110,10 @@ fn text_theme_rows(editor: &BaseEditor, cur_theme_color: Option<&ibis_doc_model:
                 // The square's colour is what picking it gives (Word's lightness arithmetic, `FlowThemeColor::resolve`).
                 let rgb = tc.resolve(&editor.presentation().theme_colors).unwrap_or_else(|| ibis_formats::tinted(ten[i], tint));
                 let checked = cur_theme_color.is_some_and(|c| *c == tc);
-                Swatch { rgb, item: MenuItem::new("docx.theme-color.tint", format!("#{:06X}", rgb.0)).disabled(disabled).checked(checked || current == Some(rgb)).on(move |this, _, cx| this.set_theme_color(rgb, tc.clone(), cx)) }
+                Swatch { rgb, item: MenuItem::new("docx.theme-color.tint", format!("#{:06X}", rgb.0)).disabled(disabled).checked(checked || current == Some(rgb)).on({
+                    let pick = pick.clone();
+                    move |this, _, cx| pick(this, rgb, tc.clone(), cx)
+                }) }
             }).collect());
         }
     }
@@ -421,15 +436,6 @@ pub(crate) const PICTURE_SATURATIONS: &[(&str, Option<i32>)] = &[
     ("docx.picture.saturation.300", Some(300_000)),
 ];
 
-pub(crate) const PICTURE_TRANSPARENCIES: &[(&str, Option<i32>)] = &[
-    ("docx.picture.transparency.0", None),
-    ("docx.picture.transparency.15", Some(85_000)),
-    ("docx.picture.transparency.30", Some(70_000)),
-    ("docx.picture.transparency.50", Some(50_000)),
-    ("docx.picture.transparency.65", Some(35_000)),
-    ("docx.picture.transparency.80", Some(20_000)),
-];
-
 pub(crate) const PICTURE_SOFT_EDGES: &[(&str, Option<i64>)] = &[
     ("docx.picture.soft-edge.none", None),
     ("docx.picture.soft-edge.1pt", Some(12_700)),
@@ -446,6 +452,8 @@ pub fn editing_tools_enabled(editor: &BaseEditor) -> bool {
 
 pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     let editing = editing_tools_enabled(editor);
+    // #326 (4): Word's 原稿用紙 greys the size and the styles (`genko_fixes_text_size`).
+    let size_fixed = editor.genko_fixes_text_size();
     let in_table = editor.table_at_caret().is_some();
     let current = editor.current_format();
     let style = current.as_ref().map(|(_, s)| s.clone());
@@ -542,20 +550,14 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
         .collect();
     let font = editor.selection_font_label();
     let leading = vec![
-        MenuItem::tr("docx.font.custom").on(|this, window, cx| this.open_font_edit(window, cx)).into(),
+        MenuItem::tr("docx.font.custom").disabled(editor.genko_fixes_text_size()).on(|this, window, cx| this.open_font_edit(window, cx)).into(),
     ];
     let font_menu = crate::shell::font_list::build_font_menu_entries(
         "docx.font",
         leading,
         (!font.is_empty()).then_some(font.as_str()),
         |f, this, _, cx| {
-            // A Japanese font is set for both scripts, as Word does;
-            // a Latin one for Latin text only.
-            let change = if f.is_ascii() && !crate::render::shape_view::is_east_asian_typeface(f) {
-                ibis_doc_model::RunChange::Font(f.to_string())
-            } else {
-                ibis_doc_model::RunChange::AllFonts(f.to_string())
-            };
+            let change = picked_font_change(&this.resources, f);
             this.apply_run_change(change, cx);
         },
     );
@@ -700,7 +702,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
         .quick_off(list_kind == Some(false), |this, _, cx| this.toggle_list(false, cx));
     vec![
         sep(),
-        ToolItem::Select { id: "style", value: style_label(editor), width: 112.0, tooltip: crate::shell::i18n::text("_shell.styles"), menu: style_menu, disabled: !editing },
+        ToolItem::Select { id: "style", value: style_label(editor), width: 112.0, tooltip: crate::shell::i18n::text("_shell.styles"), menu: style_menu, disabled: !editing || size_fixed },
         sep(),
         ToolItem::Select { id: "font", value: font.into(), width: 128.0, tooltip: crate::shell::i18n::text("_shell.font"), menu: font_menu, disabled: !editing },
         sep(),
@@ -708,6 +710,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
             value: editor.selection_font_size_label(),
             smaller: editing.then(|| handler(|this, _, cx| this.step_text_size(false, cx))),
             larger: editing.then(|| handler(|this, _, cx| this.step_text_size(true, cx))),
+            disabled: size_fixed,
         },
         sep(),
         ToolButton::new("bold", "format_bold", crate::shell::i18n::text("_shell.bold-b")).on(style.as_ref().is_some_and(|s| s.bold)).disabled(!editing).click(|this, _, cx| this.toggle_bold(cx)).into(),
@@ -736,7 +739,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
         valign_b,
         valign_drop,
         ToolButton::new("line-spacing", "format_line_spacing", crate::shell::i18n::text("_shell.line-paragraph-spacing")).disabled(!editing).menu(vec![spacing("docx.spacing.1", "1", 1.0), spacing("docx.spacing.1.15", "1.15", 1.15), spacing("docx.spacing.1.5", "1.5", 1.5), spacing("docx.spacing.2", "2", 2.0), MenuEntry::Separator,
-            MenuItem::tr("docx.paragraph.details").on(|this, window, cx| this.open_paragraph_edit(None, window, cx)).into(),
+            MenuItem::tr("docx.paragraph.details").disabled(editor.genko_fixes_text_size()).on(|this, window, cx| this.open_paragraph_edit(None, window, cx)).into(),
             MenuItem::tr("docx.spacing.before-add").on(|this, _, cx| this.apply_para_change(ibis_doc_model::ParaChange::SpaceBefore(12 * 12_700), cx)).into(),
             MenuItem::tr("docx.spacing.after-remove").on(|this, _, cx| this.apply_para_change(ibis_doc_model::ParaChange::SpaceAfter(0), cx)).into(),
             MenuItem::new("docx.spacing.contextual", crate::shell::i18n::text("fix.toolbar.don-t-add-space-between")).checked(contextual_spacing).on(move |this, _, cx| this.apply_para_change(ibis_doc_model::ParaChange::ContextualSpacing(!contextual_spacing), cx)).into()]).into(),
@@ -1114,7 +1117,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
 
         let picture_zorder_items: Vec<MenuEntry> = PICTURE_ZORDERS.iter().map(|&(id, label, action)| {
             MenuItem::new(id, crate::shell::i18n::text(label))
-                .disabled(!is_floating)
+                .disabled(editor.selected_floating_shapes().is_empty())
                 .on(move |this, _, cx| this.reorder_picture_zorder(action, cx))
                 .into()
         }).collect();
@@ -1181,7 +1184,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
             ToolButton::new("picture-distance", "space_bar", crate::shell::i18n::text("docx.toolbar.distance-text-picture")).menu(picture_dist_items).into(),
             ToolButton::new("picture-zorder", "flip_to_front", crate::shell::i18n::text("docx.toolbar.order-picture")).menu(picture_zorder_items).into(),
             ToolButton::new("picture-crop", "crop", crate::shell::i18n::text("_shell.crop-mode")).click(|this, window, cx| this.begin_crop_mode(window, cx)).into(),
-            ToolButton::new("picture-size", "aspect_ratio", crate::shell::i18n::text("docx.picture-panel.picture-size")).click(|this, window, cx| this.open_picture_edit(window, cx)).into(),
+            ToolButton::new("picture-size", "aspect_ratio", crate::shell::i18n::text("docx.picture-panel.picture-size")).click(|this, window, cx| this.open_picture_size(window, cx)).into(),
             ToolButton::new("picture-replace", "swap_horiz", crate::shell::i18n::text("_docx.change-picture")).click(|this, window, cx| this.doc_pick_replacement_picture(window, cx)).into(),
         ]
     }).into_iter().flatten())
@@ -1232,9 +1235,17 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.review.spelling-grammar", |this, window, cx| this.open_doc_spelling(window, cx));
     menus.connect("docx.review.thesaurus", |this, window, cx| this.open_thesaurus_panel(window, cx));
     menus.connect("insert.symbol", |this, _, cx| this.open_symbols(cx));
-    menus.connect("edit.cut", |this, _, cx| this.cut_text(cx));
-    menus.connect("edit.copy", |this, _, cx| this.copy_text(cx));
-    menus.connect("edit.paste", |this, _, cx| this.paste_text(cx));
+    // While the ruby dialog is open, 切り取り・コピー・貼り付け are its (K0211 R11, R13, R14: its menus' lines are these commands).
+    menus.connect("edit.cut", |this, window, cx| if this.ruby_dialog_open() { this.cut_in_ruby_dialog(window, cx) } else { this.cut_text(cx) });
+    // 編集 > 削除 is the Delete key's (K0141 T29): the shapes selected, or the letters selected. The shell's default reads the sheet's and the slide's own selection, which the
+    // document does not have, so it was never on here.
+    menus.connect("edit.delete", |this, _, cx| this.delete_char(true, cx));
+    let can_delete = _editor.shape_is_selected() || _editor.ordered_selection().is_some_and(|(a, b)| a != b);
+    if let Some(item) = menus.find_mut("edit.delete") {
+        item.disabled = !can_delete;
+    }
+    menus.connect("edit.copy", |this, _, cx| if this.ruby_dialog_open() { this.copy_in_ruby_dialog(cx); } else { this.copy_text(cx) });
+    menus.connect("edit.paste", |this, window, cx| if this.ruby_dialog_open() { this.paste_in_ruby_dialog(window, cx) } else { this.paste_text(cx) });
     menus.connect("edit.paste-plain", |this, _, cx| this.paste_plain_text(cx));
     menus.connect("edit.paste-match", |this, _, cx| this.paste_match_format(cx));
     menus.connect("edit.copy-format", |this, _, cx| this.copy_format(cx));
@@ -1919,8 +1930,13 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.picture.allow-overlap", |this, _, cx| this.toggle_picture_allow_overlap(cx));
     menus.connect("docx.picture.lock-anchor", |this, _, cx| this.toggle_picture_locked(cx));
     menus.connect("docx.picture.layout-in-cell", |this, _, cx| this.toggle_picture_layout_in_cell(cx));
+    // 前面へ and the other three act on the shapes selected, of every kind (K0142): on when a floating one is selected.
+    let can_order = !_editor.selected_floating_shapes().is_empty();
     for &(id, _, action) in PICTURE_ZORDERS {
         menus.connect(id, move |this, _, cx| this.reorder_picture_zorder(action, cx));
+        if let Some(item) = menus.find_mut(id) {
+            item.disabled = !can_order;
+        }
     }
     menus.connect("docx.picture.align.left", |this, _, cx| this.set_picture_floating_align_h(Some("left"), cx));
     menus.connect("docx.picture.align.center", |this, _, cx| this.set_picture_floating_align_h(Some("center"), cx));
@@ -1939,9 +1955,6 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     }
     for &(id, sat) in PICTURE_SATURATIONS {
         menus.connect(id, move |this, _, cx| this.set_picture_saturation(sat, cx));
-    }
-    for &(id, opac) in PICTURE_TRANSPARENCIES {
-        menus.connect(id, move |this, _, cx| this.set_picture_opacity(opac, cx));
     }
     for &(id, soft) in PICTURE_SOFT_EDGES {
         menus.connect(id, move |this, _, cx| this.set_picture_soft_edge(soft, cx));
@@ -2081,8 +2094,11 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.selection-pane")
         .icon("layers")
         .on(|this, _, cx| this.open_selection_pane(cx)).into());
+    // 図形の書式設定… (the right-click's first item) in the menus too, so the command search finds it as on the other two screens (GitHub issue #365 T8).
+    menus.items_mut(MenuId::Format).push(MenuItem::tr(crate::shell::shape_format_pane::SHAPE_FORMAT_ITEM).icon("format_shapes")
+        .disabled(_editor.text_box_at_caret().is_none() && _editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_doc_shape_format(window,cx)).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.size")
-        .disabled(_editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_picture_edit(window,cx)).into());
+        .disabled(_editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_picture_size(window,cx)).into());
     menus.items_mut(MenuId::Format).push(MenuItem::new("docx.picture.crop-mode", "_shell.crop-mode")
         .icon("crop").disabled(!_editor.can_crop_mode()).on(|this,window,cx|this.begin_crop_mode(window,cx)).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.alt-text")
@@ -2216,7 +2232,6 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     let lum_now = look_now.as_ref().and_then(|l| l.luminance);
     let bilevel_now = look_now.as_ref().and_then(|l| l.effects.bilevel);
     let sat_now = look_now.as_ref().and_then(|l| l.effects.saturation);
-    let opac_now = look_now.as_ref().and_then(|l| l.effects.opacity);
     let soft_now = look_now.as_ref().and_then(|l| l.soft_edge);
 
     let recolor_items: Vec<MenuEntry> = PICTURE_RECOLORS.iter().map(|&(id, recolor)| {
@@ -2252,19 +2267,6 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .into()
     }).collect();
     menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.saturation", "palette", sat_items).into());
-
-    let trans_items: Vec<MenuEntry> = PICTURE_TRANSPARENCIES.iter().map(|&(id, opac)| {
-        let is_selected = match opac {
-            None => opac_now.is_none(),
-            Some(o) => opac_now == Some(o),
-        };
-        MenuItem::tr(id)
-            .disabled(!has_pic)
-            .checked(has_pic && is_selected)
-            .on(move |this, window, cx| this.set_picture_opacity_shown(opac, window, cx))
-            .into()
-    }).collect();
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.transparency", "opacity", trans_items).into());
 
     let soft_items: Vec<MenuEntry> = PICTURE_SOFT_EDGES.iter().map(|&(id, soft)| {
         let is_selected = soft_now == soft;
@@ -2377,7 +2379,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     );
     let zorder_items: Vec<MenuEntry> = PICTURE_ZORDERS.iter().map(|&(id, _, action)| {
         MenuItem::tr(id)
-            .disabled(!has_pic || !is_floating_pic)
+            .disabled(_editor.selected_floating_shapes().is_empty())
             .on(move |this, _, cx| this.reorder_picture_zorder(action, cx))
             .into()
     }).collect();
@@ -2843,7 +2845,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             }
             sub.items.push(MenuItem::new("docx.align.fit-text", crate::shell::i18n::text("docx.fit-text.title")).disabled(!editing).on(|e, w, cx| e.open_fit_text(w, cx)).into());
             sub.items.push(MenuEntry::Separator);
-            sub.items.push(MenuItem::new("docx.paragraph.details", crate::shell::i18n::text("docx.paragraph.details#2")).disabled(!editing)
+            sub.items.push(MenuItem::new("docx.paragraph.details", crate::shell::i18n::text("docx.paragraph.details#2")).disabled(!editing || _editor.genko_fixes_text_size())
                 .on(|this, window, cx| this.open_paragraph_edit(None, window, cx)).into());
             sub.items.push(MenuItem::new("docx.tabs", crate::shell::i18n::text("docx.paragraph-panel.tabs")).disabled(!editing)
                 .on(|this, window, cx| this.open_tab_edit(window, cx)).into());
@@ -2852,7 +2854,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             for (id, label, rule) in [("docx.line.multiple", "docx.toolbar.multiple", super::paragraph_panel::LineRule::Multiple),
                 ("docx.line.atleast", "docx.toolbar.least", super::paragraph_panel::LineRule::AtLeast),
                 ("docx.line.exact", "docx.toolbar.exactly", super::paragraph_panel::LineRule::Exact)] {
-                sub.items.push(MenuItem::new(id, crate::shell::i18n::text(label)).disabled(!editing).on(move |this, window, cx| this.open_paragraph_edit(Some(rule), window, cx)).into());
+                sub.items.push(MenuItem::new(id, crate::shell::i18n::text(label)).disabled(!editing || _editor.genko_fixes_text_size()).on(move |this, window, cx| this.open_paragraph_edit(Some(rule), window, cx)).into());
             }
             sub.items.push(MenuEntry::Separator);
             sub.items.push(MenuItem::new("docx.spacing.contextual", crate::shell::i18n::text("fix.toolbar.don-t-add-space-between")).checked(contextual_spacing).disabled(!editing).on(move |this, _, cx| this.apply_para_change(ibis_doc_model::ParaChange::ContextualSpacing(!contextual_spacing), cx)).into());
@@ -3527,9 +3529,9 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     }
     menus.connect("docx.design.themes", |this, window, cx| this.open_docx_theme_panel(window, cx));
     menus.connect("docx.design.themes.customize", |this, window, cx| this.open_docx_theme_panel(window, cx));
-    for preset in &crate::editing::DOCX_THEME_COLORS_PRESETS {
+    for preset in crate::shell::theme_panel::THEME_PALETTES.iter() {
         let pid = preset.id;
-        menus.connect(preset.action_id, move |this, _, cx| this.apply_docx_theme_colors(pid, cx));
+        menus.connect(preset.docx_command, move |this, _, cx| this.apply_docx_theme_colors(pid, cx));
     }
     menus.connect("docx.design.theme-colors", |this, window, cx| this.open_docx_theme_panel(window, cx));
     menus.connect("docx.design.theme-colors.customize", |this, window, cx| this.open_docx_theme_panel(window, cx));
@@ -4173,9 +4175,9 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         .into(),
     );
     // 表スタイルのオプション (Word's テーブル デザイン): the parts its style
-    // formats, where the caret's table has a style that formats parts.
+    // formats. Any table has them, with a style or without (Word's ribbon takes them on a table without a style and writes w:tblLook, K0151).
     {
-        let look = _editor.caret_table().and_then(|t| t.style.as_ref()).map(|s| s.look);
+        let look = _editor.caret_table().map(|t| t.look);
         type Flag = fn(&mut ibis_doc_model::TableLook) -> &mut bool;
         let options: [(&'static str, &'static str, Flag); 6] = [
             ("table.header-row", "docx.table-design.header-row", |l| &mut l.first_row),
@@ -4189,7 +4191,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .into_iter()
             .map(|(id, label, flag)| {
                 // The bands' options are on when their "no" flag is off.
-                let negated = id.ends_with("-bands");
+                let negated = id.starts_with("table.banded-");
                 let checked = look.is_some_and(|mut l| *flag(&mut l) != negated);
                 let item = MenuItem::new(id, crate::shell::i18n::text(label)).checked(checked);
                 match look {
@@ -4571,10 +4573,10 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         },
         {
             let current_color = _editor.current_docx_theme_colors_preset();
-            let mut tc_menu: Vec<MenuEntry> = crate::editing::DOCX_THEME_COLORS_PRESETS
+            let mut tc_menu: Vec<MenuEntry> = crate::shell::theme_panel::THEME_PALETTES
                 .iter()
                 .map(|preset| {
-                    MenuItem::tr(preset.label_key)
+                    MenuItem::new(preset.docx_command, crate::shell::i18n::text(preset.label_key))
                         .lead(crate::shell::chrome::lead_marks::accent_chips(&preset.colors))
                         .checked(current_color == Some(preset.id))
                         .on(move |this, _, cx| this.apply_docx_theme_colors(preset.id, cx))
@@ -4962,4 +4964,14 @@ pub(crate) fn underline_type_items(now: Option<(bool, ibis_doc_model::UnderlineS
     types.push(MenuItem::tr("docx.underline.none").checked(now.is_some_and(|(on, _)| !on)).disabled(!editing)
         .on(|this, _, cx| this.set_underline_style(None, cx)).into());
     types
+}
+
+/// The change a typeface picked from the font box makes (GitHub issue #387): an East Asian typeface (by the code pages of its font,
+/// `Resources::is_east_asian_code_page_typeface`) is set for both scripts, as Word does; a Latin one for Latin text only.
+pub(crate) fn picked_font_change(res: &crate::render::shape_view::Resources, name: &str) -> ibis_doc_model::RunChange {
+    if res.is_east_asian_code_page_typeface(name) {
+        ibis_doc_model::RunChange::AllFonts(name.to_string())
+    } else {
+        ibis_doc_model::RunChange::Font(name.to_string())
+    }
 }

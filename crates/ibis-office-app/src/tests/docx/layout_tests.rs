@@ -549,7 +549,8 @@ fn a_numbered_line_of_ms_gothic_has_its_baseline_where_a_plain_line_has_it() {
     let pages = laid_out("list-number-ms-gothic-baseline.docx");
     let gs = glyphs(&pages.pages[0]);
     let (a, b, c) = (find(&gs, "補講の実施"), find(&gs, "補講の上限"), find(&gs, "補講の方法")); // i18n-ok（試験の文書の文字）
-    assert!(near(b - a, c - b, 0.05), "the numbered line's baseline is a line above the next: {} against {}", b - a, c - b);
+    // The printed baselines are on whole 600 dpi pixels (`snap_baselines_to_pixels`, as Word's): the distances are the same to a pixel (0.12 pt); the fault was 1.65 pt.
+    assert!(near(b - a, c - b, 0.05 + 0.12), "the numbered line's baseline is a line above the next: {} against {}", b - a, c - b);
 }
 
 /// A closing bracket does not hang past the edge of a table's cell: the line takes the character before it down too (Word's PDF of corpus 023 page 10:
@@ -626,7 +627,8 @@ fn an_empty_paragraph_that_carries_a_continuous_section_break_takes_no_room() {
     let pages = laid_out("continuous-break-paragraph-no-height.docx");
     let gs = glyphs(&pages.pages[0]);
     let (a, b, c, d) = (find(&gs, "あ"), find(&gs, "い"), find(&gs, "う"), find(&gs, "え")); // i18n-ok（試験の文書の文字）
-    assert!(near(b - a, d - c, 0.05) && near(c - b, d - c, 0.05), "the lines are one line apart: {} {} {}", b - a, c - b, d - c);
+    // The printed baselines are on whole 600 dpi pixels (`snap_baselines_to_pixels`, as Word's): one line apart to a pixel (0.12 pt); the fault was a line (11.5 pt).
+    assert!(near(b - a, d - c, 0.05 + 0.12) && near(c - b, d - c, 0.05 + 0.12), "the lines are one line apart: {} {} {}", b - a, c - b, d - c);
 }
 
 /// The last line of a paragraph that took its last word by narrowing its spaces is drawn narrowed, as the same line is when more text follows (Word's PDF of
@@ -725,6 +727,7 @@ fn a_line_does_not_break_next_to_the_reference_mark_between_latin_letters() {
 
 /// GitHub issue #142: the 15 bullets of the menu are written with a typeface that fits the character (Unicode with none or an ordinary typeface, a private use
 /// code point only in a symbol typeface); a Unicode character in Wingdings was a box on Windows and another character in Word. (Also a `#[test]` in `list_formats`.)
+#[cfg_attr(windows, test)]
 fn every_bullet_of_the_menu_has_a_typeface_that_fits_its_character() {
     use crate::docx::list_formats::{BULLET_LIBRARY, bullet_font_fits};
     assert_eq!(BULLET_LIBRARY.len(), 15);
@@ -735,6 +738,7 @@ fn every_bullet_of_the_menu_has_a_typeface_that_fits_its_character() {
 }
 
 /// ※ between Latin letters: no break in Word and PowerPoint, a break next to it in Excel (their PDFs of `star-break-probe`). (Also a `#[test]` of `line_break`.)
+#[cfg_attr(windows, test)]
 fn a_reference_mark_between_latin_letters_breaks_in_excel_only() {
     use crate::render::line_break::{Kinsoku, LatinBreaks, may_break};
     let plain = LatinBreaks::default();
@@ -745,6 +749,7 @@ fn a_reference_mark_between_latin_letters_breaks_in_excel_only() {
 }
 
 /// ＝ (U+FF1D) is drawn with the font's vertical glyph in vertical writing, as Word's PDF of test-gakusyosi.docx does (the turned form); § and ○ keep theirs.
+#[cfg_attr(windows, test)]
 fn a_full_width_form_takes_the_vertical_glyph() {
     use crate::render::vertical_text::vertical_glyph;
     assert!(vertical_glyph('＝') && vertical_glyph('＜') && vertical_glyph('、'));
@@ -753,6 +758,7 @@ fn a_full_width_form_takes_the_vertical_glyph() {
 
 /// The 15 lines of the bullet menu show their symbol as a `LeadMark::Glyph` (drawn in the symbol typeface, GitHub issue #142: the heavy check mark in the line's text was a
 /// purple emoji on Windows, where the variation selector U+FE0E is not honoured), and the line's own text names it without the symbol.
+#[cfg_attr(windows, test)]
 fn every_bullet_menu_line_has_its_symbol_as_a_glyph_mark() {
     use crate::docx::list_formats::BULLET_LIBRARY;
     use crate::shell::chrome::lead_marks::{LeadMark, bullet_glyph};
@@ -918,7 +924,7 @@ fn inline_picture_stretches_to_the_explicit_frame_when_rendered() {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     crate::export::export(presentation, &options).unwrap();
     let png = std::fs::read(out_dir.join("picture-frame-01.png")).unwrap();

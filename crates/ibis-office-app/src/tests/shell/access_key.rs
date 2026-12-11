@@ -124,15 +124,23 @@ fn message_box_keys_ask_and_alert() {
     ask(&mut s, true);
     s.key("enter");
     assert!(s.with(|e, _| e.ask.is_none()) && ran.get() == 1, "Enter answers yes");
-    // Alert: one button; Tab stays, Enter and Esc close it.
+    // Alert: OK and コピー (the ring on OK); Enter, Space and Esc close it. Tab puts the ring on コピー: Enter there copies and the alert stays, Esc still closes it (it is not
+    // the cancel: a message box's Esc never copies).
     for key in ["enter", "escape", "space"] {
         s.update(|e, _, cx| e.show_alert("t".into(), "m".into(), cx));
         s.settle();
-        s.key("tab");
-        assert!(s.with(|e, _| e.alert.is_some()), "Tab keeps the alert");
         s.key(key);
         assert!(s.with(|e, _| e.alert.is_none()), "{key} closes the alert");
     }
+    s.update(|e, _, cx| e.show_alert("t".into(), "m".into(), cx));
+    s.settle();
+    s.key("tab");
+    s.settle();
+    s.key("enter");
+    s.settle();
+    assert!(s.with(|e, _| e.alert.is_some()), "Enter on コピー copies and keeps the alert");
+    s.key("escape");
+    assert!(s.with(|e, _| e.alert.is_none()), "Esc closes the alert with the ring on コピー");
 }
 
 fn dialog() {

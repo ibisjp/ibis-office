@@ -975,7 +975,7 @@ xlsx.chart-3d-depth	深度
 xlsx.chart-3d-reset-defaults	重設為預設值
 _xlsx.radar-style	雷達圖樣式
 xlsx.import-text	從文字/CSV…
-import-text.done	已匯入 {rows} 列。
+import-text.done#other	已匯入 {rows} 列。
 import-text.file	檔案：{file}
 import-text.encoding	檔案來源：{encoding}
 import-text.delimiter	分隔符號：{delimiter}
@@ -1062,7 +1062,7 @@ _xlsx.hidden-hide-the-formula	隱藏 (隱藏公式)
 xlsx.cf-icons-reverse-menu	反向圖示集
 _xlsx.unnamed	(未命名)
 _xlsx.name-seconds-s	{name}，{seconds} 秒
-_xlsx.count-shapes-selected	已選取 {count} 個圖案
+_xlsx.count-shapes-selected#other	已選取 {count} 個圖案
 _xlsx.hex-width-pt-dashed	#{hex}，{width} pt{dashed}
 _xlsx.dashed	，虛線
 _xlsx.general	通用格式
@@ -1087,7 +1087,7 @@ _xlsx.fill-fill-desc	填滿 ({fill_desc})
 _xlsx.protection-protect-desc	保護 ({protect_desc})
 _xlsx.name-custom	{name} (自訂)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}：儲存格範圍超過舊版限制 (65,536 列 / 256 欄) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	此工作表有 {count} 個儲存格超出 Excel 97-2003 的大小上限 (65,536 列、256 欄)。以舊版開啟時，範圍外的資料會遺失 (第一個儲存格：{cell_ref})。
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	此工作表有 {count} 個儲存格超出 Excel 97-2003 的大小上限 (65,536 列、256 欄)。以舊版開啟時，範圍外的資料會遺失 (第一個儲存格：{cell_ref})。
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}：包含不支援的函數「{func}」
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Excel 97-2003 不支援函數「{func}」，以舊版開啟時會發生 #NAME? 錯誤。
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}：已設定四個以上的設定格式化的條件規則
@@ -1097,7 +1097,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}�
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}：表格「{tbl_name}」將轉換成一般範圍
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}：舊版不會顯示走勢圖 ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}：漸層填滿將轉換成純色 ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	此工作表有 {count} 個儲存格使用漸層填滿。Excel 97-2003 會以近似的純色取代 (第一個儲存格：{cell_ref})。
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	此工作表有 {count} 個儲存格使用漸層填滿。Excel 97-2003 會以近似的純色取代 (第一個儲存格：{cell_ref})。
 _xlsx.name-name-contains-unsupported-function-func	名稱「{name}」：包含不支援的函數「{func}」
 _xlsx.the-function-func-in-this-defined-name-s-formula	Excel 97-2003 不支援此已定義名稱之公式中的函數「{func}」。
 _xlsx.formula-n	公式{n}
@@ -1152,7 +1152,7 @@ _xlsx.mark-left-column	{mark} 最左欄
 _xlsx.mark-create-links-to-source-data	{mark} 建立來源資料的連結
 _xlsx.this-name-cannot-be-used-name	無法使用此名稱：{name}
 _xlsx.cannot-find-query	找不到「{query}」
-_xlsx.replaced-n-occurrence-s	已取代 {n} 個項目
+_xlsx.replaced-n-occurrence-s#other	已取代 {n} 個項目
 _xlsx.rotate-90-clockwise	順時針旋轉 90°
 _xlsx.rotate-90-counterclockwise	逆時針旋轉 90°
 _xlsx.2-2-table	2 × 2 表格
@@ -1359,7 +1359,7 @@ _xlsx.unhide-workbook	取消隱藏活頁簿
 _xlsx.to-show-the-workbook-again-choose-unhide-window	若要再次顯示活頁簿，請選擇「取消隱藏視窗」。
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	請正確輸入清單範圍 (例如 A1:C10)。
 _xlsx.advanced	進階
-_xlsx.min-to-max-arguments	{min} 到 {max} 個引數
+_xlsx.min-to-max-arguments#other	{min} 到 {max} 個引數
 _xlsx.style-name	樣式名稱
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	請為項目間距輸入 0 到 500 的整數。
 _xlsx.apply-template	套用範本…
@@ -1439,7 +1439,7 @@ _xlsx.clear-validation-circles	清除驗證圈選
 _xlsx.unhide-window	取消隱藏視窗
 _xlsx.enter-a-valid-extract-range-for-example-h1	請輸入有效的擷取範圍 (例如 H1)。
 _xlsx.criteria-range	準則範圍
-_xlsx.n-arguments	{n} 個引數
+_xlsx.n-arguments#other	{n} 個引數
 _xlsx.enter-a-style-name	請輸入樣式名稱。
 _xlsx.new-cell-style	新增儲存格樣式
 _xlsx.marker	標記
@@ -1897,12 +1897,12 @@ xlsx.slicer-settings.height	按鈕高度
 xlsx.slicer-settings.connections	報表連線：交叉分析篩選器所篩選的樞紐分析表
 xlsx.slicer-settings.bad-number	欄數：1 到 20 的整數；高度：5 到 200 pt。
 xlsx.slicer-settings.connect-one	請至少連接一個樞紐分析表。
-xlsx.links-banner.text	安全性警告：此活頁簿連結到 {count} 個其他活頁簿。顯示的是上次儲存的值。
+xlsx.links-banner.text#other	安全性警告：此活頁簿連結到 {count} 個其他活頁簿。顯示的是上次儲存的值。
 xlsx.links-banner.update	更新值
 xlsx.links-banner.edit	編輯連結...
 xlsx.links-banner.close	關閉
-xlsx.links-banner.updated	已更新 {count} 個連結的值。
-xlsx.links-banner.partly	已更新 {count} 個連結。找不到的檔案：{missing}
+xlsx.links-banner.updated#other	已更新 {count} 個連結的值。
+xlsx.links-banner.partly#other	已更新 {count} 個連結。找不到的檔案：{missing}
 xlsx.query-from-table	從表格/範圍…
 xlsx.query-from-sqlite	從 SQLite 檔案
 query.sqlite-tables	選取 SQLite 表格
@@ -1925,7 +1925,7 @@ query.refresh	重新整理
 query.delete	刪除
 query.deleted	已刪除查詢 {name}。其載入的工作表會保留。
 query.refresh-failed	無法重新整理 {name}：{error}
-query.refreshed	已重新整理 {name} ({rows} 列)。
+query.refreshed#other	已重新整理 {name} ({rows} 列)。
 query.queries-title	查詢與連線
 query.editor-title	查詢編輯器
 query.close-and-load	關閉並載入
@@ -1950,7 +1950,7 @@ query.source	來源
 query.source-blank	空白查詢
 query.ok	確定
 query.hint	請在上方選擇一項作業。若要使用欄，請先按標題選取。
-query.status	{columns} 欄，{rows} 列
+query.status	{columns}，{rows}
 query.tab.home	常用
 query.tab.transform	轉換
 query.tab.add	新增欄
@@ -2155,10 +2155,10 @@ import-text.to-this-sheet	載入到：此工作表
 import-text.to-new-sheet	載入到：新工作表
 xlsx.export-xls	Excel 97-2003 活頁簿 (.xls，整個活頁簿)
 xls.left-out	已儲存。舊格式 (.xls) 無法包含下列項目，因此已省略：{items}
-xls.item.drawings	{n} 個圖片、圖表或圖案
-xls.item.other	{n} 個備註、設定格式化的條件、驗證或表格
-xls.item.formulas	{n} 個公式已儲存為其值
-xls.item.cells	{n} 個超出列和欄上限的儲存格
+xls.item.drawings#other	{n} 個圖片、圖表或圖案
+xls.item.other#other	{n} 個備註、設定格式化的條件、驗證或表格
+xls.item.formulas#other	{n} 個公式已儲存為其值
+xls.item.cells#other	{n} 個超出列和欄上限的儲存格
 xls.separator	；
 xlsx.timeline.all-periods	所有期間
 xlsx.timeline.level.years	年
@@ -2453,7 +2453,7 @@ _xlsx.pivot-style-applied	已套用樞紐分析表樣式「{style}」
 _xlsx.cannot-use-on-multiple-selections	此命令無法用於多重選取範圍
 xlsx.match-entire-cell	完全符合儲存格內容
 xlsx.find-all	尋找全部
-_xlsx.find-matches-count	找到 {n} 個儲存格
+_xlsx.find-matches-count#other	找到 {n} 個儲存格
 xlsx.find-results	搜尋結果
 xlsx.comment-new	新增註解
 xlsx.comment-reply	回覆註解…
@@ -2589,7 +2589,7 @@ xlsx.solver.reset-all	全部重設
 xlsx.pivot.sum-of	{name} 的加總
 xlsx.pivot.count-of	{name} 的計數
 xlsx.size.preset-default-row	18.75 pt (預設)
-xlsx.size.preset-chars	{n} 個字元
+xlsx.size.preset-chars#other	{n} 個字元
 xlsx.size.preset-default-column	8.43 個字元 (預設)
 _xlsx.data-validation	資料驗證
 _xlsx.clear-all	全部清除
@@ -2750,7 +2750,6 @@ xlsx.sort-level.edit	編輯排序條件
 
 xlsx.sort.has-header	將第一列用作標題
 
-xlsx.sort-realtime	即時更新
 
 text-columns.quote-label	文字辨識符號
 text-columns.column-label	欄 {n}
@@ -2798,7 +2797,7 @@ xlsx.names.filter.kind-lambda	類型：LAMBDA
 xlsx.names.filter.errors-only	僅顯示有錯誤的名稱
 xlsx.names.filter.hide-helpers	隱藏輔助名稱 (以 _ 或 ¥ 開頭)
 xlsx.names.filter.clear	清除篩選
-xlsx.names.count	{total} 個名稱
+xlsx.names.count#other	{total} 個名稱
 xlsx.names.count-filtered	顯示 {shown} / {total}
 xlsx.names.col.name	名稱
 xlsx.names.col.value	值
@@ -2819,7 +2818,7 @@ xlsx.names.dialog.current-value	目前的值
 xlsx.names.dialog.lambda-args	參數
 xlsx.names.dialog.arg-required	必要
 xlsx.names.dialog.arg-optional	選用
-xlsx.names.dialog.length	{n} 個字元
+xlsx.names.dialog.length#other	{n} 個字元
 xlsx.names.dialog.error-ref	參照的工作表或儲存格已被刪除。請選擇新的參照。
 xlsx.names.action.add	新增
 xlsx.names.action.update	更新
@@ -2827,7 +2826,7 @@ xlsx.names.action.cancel	取消
 xlsx.names.action.edit-row	編輯：{name}
 xlsx.names.action.delete-row	刪除：{name}
 xlsx.names.action.more	更多動作
-xlsx.names.menu.paste	將清單貼到工作表 ({cell} 處的 {n} 個顯示名稱)
+xlsx.names.menu.paste#other	將清單貼到工作表 ({cell} 處的 {n} 個顯示名稱)
 xlsx.names.menu.copy	將顯示的名稱複製為 TSV
 xlsx.names.menu.create-from-selection	依選取範圍建立 (頂端列)
 xlsx.names.menu.create-left	依選取範圍建立 (最左欄)
@@ -2844,9 +2843,9 @@ xlsx.names.status.invalid-name	「{name}」無法用作名稱
 xlsx.names.toast.added	已新增名稱「{name}」
 xlsx.names.toast.updated	已更新名稱「{name}」
 xlsx.names.toast.deleted	已刪除名稱「{name}」(復原即可還原)
-xlsx.names.toast.pasted	已在 {cell} 貼上 {n} 個名稱 (復原即可還原)
-xlsx.names.toast.deleted-errors	已刪除 {n} 個有錯誤的名稱 (復原即可還原)
-xlsx.names.toast.copied	已複製 {n} 個名稱
+xlsx.names.toast.pasted#other	已在 {cell} 貼上 {n} 個名稱 (復原即可還原)
+xlsx.names.toast.deleted-errors#other	已刪除 {n} 個有錯誤的名稱 (復原即可還原)
+xlsx.names.toast.copied#other	已複製 {n} 個名稱
 xlsx.cf.fill-color	填滿色彩
 xlsx.cf.text-color	文字色彩
 xlsx.cf.stop-if-true	如果為 True 則停止
@@ -2857,8 +2856,8 @@ xlsx.format-pane.tab-protection	保護
 xlsx.table-design.tab-design	設計
 xlsx.table-design.tab-commands	命令
 xlsx.pivot-fields.search-placeholder	搜尋欄位
-xlsx.pivot-fields.count-all	{n} 個欄位
-xlsx.pivot-fields.count-found	{total} 個欄位中的 {n} 個
+xlsx.pivot-fields.count-all#other	{n} 個欄位
+xlsx.pivot-fields.count-found#other	{total} 個欄位中的 {n} 個
 xlsx.pivot-fields.hint	拖曳欄位或勾選即可放置
 xlsx.pivot-fields.column-field	欄位
 xlsx.pivot-fields.column-area	放置於
@@ -2911,7 +2910,6 @@ xlsx.pivot.name-exists	樞紐分析表欄位名稱已存在。
 xlsx.pivot.name-null	樞紐分析表報表中的項目或欄位名稱不可輸入 Null 值。
 xlsx.pivot.name-formula	樞紐分析表報表中的項目或欄位名稱不可輸入公式。
 xlsx.pivot.not-an-item	「{item}」不是此欄位中的項目。
-xlsx.format-pane.live-update	即時更新
 xlsx.format-pane.rotation-numeric	數值
 xlsx.format-pane.underline	底線
 xlsx.format-pane.stop-color	停駐點色彩
@@ -2941,13 +2939,12 @@ xlsx.grid.plus-column	新增一欄 (按一下滑鼠右鍵：多欄)
 xlsx.grid.plus-row	新增一列 (按一下滑鼠右鍵：多列)
 xlsx.grid.at-limit-columns	格線的欄數已達上限。
 xlsx.grid.at-limit-rows	格線的列數已達上限。
-xlsx.grid.paste-trimmed	貼上的內容大於最大格線 ({columns} 欄 x {rows} 列)：超出範圍的部分已省略。
+xlsx.grid.paste-trimmed	貼上的內容大於最大格線 ({columns} x {rows})：超出範圍的部分已省略。
 xlsx.machine-readability-check	日本數位廳：檢查機器可讀性…
 xlsx.machine.title	機器可讀性
 xlsx.machine.desc	檢查是否符合日本數位廳的「{rule}」。相當於 {tool} ver.{version}。
 xlsx.machine.rule-link	行政資料機器可讀性相關規則
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	即時檢查
 xlsx.machine.passed	找不到機器可讀性問題。
 xlsx.machine.passed-sub	找不到合併儲存格、隱藏列或欄、公式或物件。
 xlsx.machine.scope-note	僅檢查能從工作表內容判斷的項目。代碼表、區域代碼、單位等不在檢查範圍內。
@@ -3071,10 +3068,10 @@ query.sql-alias-twice	輸入名稱「{alias}」重複使用
 query.sql-bad-max	請以整數輸入上限
 query.sql-unknown-file	「{name}」不是可讀取的檔案類型
 query.sql-web-csv-only	瀏覽器版可讀取 CSV 和 TSV 檔案進行 SQL (其他類型需要桌面版)
-query.sql-too-many	最多 {max} 個輸入
+query.sql-too-many#other	最多 {max} 個輸入
 query.sql-file-missing	尚未選取「{alias}」的檔案「{name}」
 query.sql-check-over	檢查「{name}」超過上限：{value} (上限 {max})。未載入任何內容。
-query.refreshed-change	已重新整理 {name} ({before} 列 -> {rows} 列)。
+query.refreshed-change	已重新整理 {name} ({before} -> {rows})。
 xlsx.refresh-sql-queries	重新整理所有 SQL 查詢…
 query.sql-none	此活頁簿沒有 SQL 查詢
 query.sql-refreshed-all	SQL 查詢已重新整理：{done}；未重新整理：{failed}。
@@ -3127,3 +3124,126 @@ xlsx.cell-style.currency0	貨幣[0]
 xlsx.cell-style.percent	百分比
 docname.sheet	Sheet{n}
 docname.series	數列{n}
+xlsx.show-verifiable-credentials	可驗證憑證…
+xlsx.verifiable-credential.title	可驗證憑證
+xlsx.verifiable-credential.tab-present	出示
+xlsx.verifiable-credential.tab-issue	簽發
+xlsx.verifiable-credential.tab-verify	驗證
+xlsx.verifiable-credential.template	範本
+xlsx.verifiable-credential.template-pid	PID（身分）
+xlsx.verifiable-credential.template-mdl	mDL（駕照）
+xlsx.verifiable-credential.template-applied	範本已放入工作表。
+xlsx.verifiable-credential.claim-name	聲明名稱
+xlsx.verifiable-credential.bind-selective	選擇性公開所選內容
+xlsx.verifiable-credential.bind-always	一律公開所選內容
+xlsx.verifiable-credential.bound	已命名為 {name}。
+xlsx.verifiable-credential.bind-error	無法將所選內容設為聲明。請輸入聲明名稱（字母、數字和 . _ -），或在左側儲存格中寫入名稱。
+xlsx.verifiable-credential.issuer	簽發者 (iss)
+xlsx.verifiable-credential.type	類型 (vct)
+xlsx.verifiable-credential.include-holder-key	繫結到持有者的金鑰 (cnf)
+xlsx.verifiable-credential.issuer-key	簽發者金鑰
+xlsx.verifiable-credential.holder-key	持有者金鑰
+xlsx.verifiable-credential.no-key	無
+xlsx.verifiable-credential.create-key	建立
+xlsx.verifiable-credential.import-key	匯入…
+xlsx.verifiable-credential.copy-public-key	複製公開金鑰
+xlsx.verifiable-credential.delete-key	刪除
+xlsx.verifiable-credential.key-created	已建立金鑰。
+xlsx.verifiable-credential.key-imported	已匯入金鑰。
+xlsx.verifiable-credential.key-deleted	已刪除金鑰。
+xlsx.verifiable-credential.error.not-a-private-key	這不是 EC P-256 私密金鑰（含 d 的 JWK）。
+xlsx.verifiable-credential.error.key-seal-lost	無法開啟金鑰（其封存已變更或遺失）。請重新建立或匯入金鑰。
+xlsx.verifiable-credential.error.key-unavailable	無法保存金鑰（無法寫入設定資料夾）。
+xlsx.verifiable-credential.file-unreadable	無法讀取檔案。
+xlsx.verifiable-credential.no-issuer-key-guide	沒有簽發者金鑰。請建立一個，或匯入 JWK 檔案。
+xlsx.verifiable-credential.no-holder-key-guide	沒有持有者金鑰。請建立一個，或匯入 JWK 檔案。
+xlsx.verifiable-credential.no-claims	工作表中沒有聲明。請使用範本，或將某個範圍設為聲明。
+xlsx.verifiable-credential.issue-credential	簽發
+xlsx.verifiable-credential.issued#other	已簽發（{count} 個聲明，其中 {selective} 個可選擇性公開）。
+xlsx.verifiable-credential.copy-sd-jwt	複製 SD-JWT
+xlsx.verifiable-credential.copy-mdoc	複製 mdoc
+xlsx.verifiable-credential.copied	已複製。
+xlsx.verifiable-credential.request	OpenID4VP 要求
+xlsx.verifiable-credential.read-request	讀取要求
+xlsx.verifiable-credential.request-invalid	無法將其讀取為 OpenID4VP 要求。
+xlsx.verifiable-credential.request-read#other	已讀取 {verifier} 的要求（要求 {count} 個聲明）。
+xlsx.verifiable-credential.refusal.no-audience	要求中沒有驗證者（client_id），因此不建立出示。
+xlsx.verifiable-credential.refusal.no-nonce	要求中沒有 nonce，因此不建立出示（以防被重放）。
+xlsx.verifiable-credential.claims	要公開的聲明
+xlsx.verifiable-credential.create-presentation	建立出示
+xlsx.verifiable-credential.presented#other	已建立出示（公開 {count} 個聲明）。
+xlsx.verifiable-credential.copy-vp-token	複製 vp_token
+xlsx.verifiable-credential.send	傳送給驗證者
+xlsx.verifiable-credential.sending	正在傳送…
+xlsx.verifiable-credential.sent	已傳送（HTTP {status}）。
+xlsx.verifiable-credential.sent-redirect	已傳送（HTTP {status}）。驗證者的後續 URL：{uri}
+xlsx.verifiable-credential.send-refused	驗證者未接受（HTTP {status}）。
+xlsx.verifiable-credential.no-response-uri	要求中沒有 response_uri。請複製 vp_token 後交給對方。
+xlsx.verifiable-credential.uri.empty	response_uri 為空。
+xlsx.verifiable-credential.uri.too-long	response_uri 太長。
+xlsx.verifiable-credential.uri.bad-character	response_uri 含有不允許的字元。
+xlsx.verifiable-credential.uri.bad-host	response_uri 的主機無效。
+xlsx.verifiable-credential.uri.not-encrypted	未加密的 response_uri（http://）僅用於本機。
+xlsx.verifiable-credential.uri.not-http	response_uri 必須是 https://。
+xlsx.verifiable-credential.net.unreachable	無法連線到驗證者。
+xlsx.verifiable-credential.net.timeout	驗證者未及時回應。
+xlsx.verifiable-credential.net.tls	無法信任與驗證者的加密連線。
+xlsx.verifiable-credential.net.failed	無法傳送。
+xlsx.verifiable-credential.too-long	太長（最多 512 KB）。
+xlsx.verifiable-credential.credential	憑證（SD-JWT 或 mdoc）
+xlsx.verifiable-credential.issuer-public-key	簽發者公開金鑰（JWK）
+xlsx.verifiable-credential.expected-audience	對象 (aud)
+xlsx.verifiable-credential.expected-nonce	nonce
+xlsx.verifiable-credential.verify-credential	驗證
+xlsx.verifiable-credential.verified	已驗證。
+xlsx.verifiable-credential.not-verified	無法驗證。
+xlsx.verifiable-credential.read-failed	無法作為 SD-JWT 或 mdoc 讀取。
+xlsx.verifiable-credential.import	匯入到工作表
+xlsx.verifiable-credential.import-unverified	即使未驗證也匯入
+xlsx.verifiable-credential.imported	已匯入到工作表。
+xlsx.verifiable-credential.failure.no-issuer-key	沒有簽發者公開金鑰，因此未檢查簽章。
+xlsx.verifiable-credential.failure.issuer-signature	簽發者簽章不符。
+xlsx.verifiable-credential.failure.hash-algorithm	不支援該雜湊演算法（_sd_alg）。
+xlsx.verifiable-credential.failure.unreferenced-disclosure	包含簽署內容中未參照的公開項。
+xlsx.verifiable-credential.failure.repeated-disclosure	同一公開項出現了兩次。
+xlsx.verifiable-credential.failure.expired	已過期（exp）。
+xlsx.verifiable-credential.failure.not-yet-valid	尚未生效（nbf）。
+xlsx.verifiable-credential.failure.key-binding-missing	缺少持有者簽章（Key Binding JWT）。
+xlsx.verifiable-credential.failure.key-binding-form	持有者簽章（Key Binding JWT）格式不正確。
+xlsx.verifiable-credential.failure.key-binding-signature	持有者簽章（Key Binding JWT）與 cnf 中的金鑰不符。
+xlsx.verifiable-credential.failure.key-binding-hash	持有者簽章不屬於此憑證（sd_hash）。
+xlsx.verifiable-credential.failure.audience	對象（aud）不一致。
+xlsx.verifiable-credential.failure.nonce	nonce 不一致。
+xlsx.verifiable-credential.failure.digests	mdoc 項目的摘要不符。
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	屬性 (PID Claim)
+xlsx.verifiable-credential.template.header-element	項目 (ISO 18013-5 Element)
+xlsx.verifiable-credential.template.header-value	值 (Value)
+xlsx.verifiable-credential.template.header-disclose	公開 (Disclose)
+xlsx.verifiable-credential.template.always	一律
+xlsx.verifiable-credential.template.vct	憑證類型
+xlsx.verifiable-credential.template.iss	簽發者
+xlsx.verifiable-credential.template.family-name	姓
+xlsx.verifiable-credential.template.given-name	名
+xlsx.verifiable-credential.template.birth-date	出生日期
+xlsx.verifiable-credential.template.country	國家代碼
+xlsx.verifiable-credential.template.region	都道府縣
+xlsx.verifiable-credential.template.locality	市區町村
+xlsx.verifiable-credential.template.postal-code	郵遞區號
+xlsx.verifiable-credential.template.age-over-20	20 歲以上
+xlsx.verifiable-credential.template.age-over-18	18 歲以上
+xlsx.verifiable-credential.template.nationalities	國籍清單
+xlsx.verifiable-credential.template.issuing-country	簽發國
+xlsx.verifiable-credential.template.issuing-authority	簽發機關
+xlsx.verifiable-credential.template.document-number	駕照號碼
+xlsx.verifiable-credential.template.issue-date	簽發日期
+xlsx.verifiable-credential.template.expiry-date	有效期限
+xlsx.verifiable-credential.template.driving-privileges	准駕車種表
+xlsx.verifiable-credential.template.sample-family-name	山田
+xlsx.verifiable-credential.template.sample-given-name	太郎
+xlsx.verifiable-credential.template.sample-region	東京都
+xlsx.verifiable-credential.template.sample-locality	千代田區
+xlsx.verifiable-credential.template.sample-authority	東京都公安委員會
+xlsx.margin-value	{side}：{length}
+xlsx.page-setup.margin-negative	請為邊界輸入 0 或更大的數字。
+xlsx.cell.calculating	正在計算…

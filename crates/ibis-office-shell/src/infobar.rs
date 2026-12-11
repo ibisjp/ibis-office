@@ -47,6 +47,8 @@ pub enum InfoBarKind {
     /// Every screen: the host that embeds the editor says the document is read-only (the file is open for somebody else, no permission, ...).
     /// The words are the host's (`host.read_only`); the button is 名前を付けて保存, which opens the host's file window.
     HostReadOnly,
+    /// PDF: the file draws Japanese, Chinese or Korean in fonts it does not embed and the PC has none of them (#362): the button opens the fonts' download (Help > Setup).
+    MissingCjkFont,
     /// Every screen: a notice of the host (`notify`: no connection to the server, the lock was lost, ...); the words are the host's.
     HostNotice,
 }
@@ -99,6 +101,7 @@ impl InfoBarKind {
             InfoBarKind::CmykProfileMissing => ("infobar-cmyk-missing", "infobar-btn-cmyk-choose", "shell.infobar.cmyk.title", "shell.infobar.cmyk.missing.message", "shell.infobar.cmyk.choose-short"),
             InfoBarKind::DigitalSignature => ("infobar-signature", "infobar-btn-signature-inspect", "shell.infobar.signature.title", "shell.infobar.signature.message", "shell.infobar.signature.inspect"),
             InfoBarKind::HostReadOnly => ("host-infobar-readonly", "infobar-btn-host-save-as", "shell.infobar.host.readonly.title", "shell.infobar.host.readonly.message", "shell.infobar.host.save-as"),
+            InfoBarKind::MissingCjkFont => ("pdf-infobar-cjk-font", "infobar-btn-cjk-font-download", "shell.infobar.cjk-font.title", "shell.infobar.cjk-font.message", "shell.infobar.cjk-font.download"),
             InfoBarKind::HostNotice => ("host-infobar-notice", "infobar-btn-host-notice", "shell.infobar.host.notice.title", "shell.infobar.host.notice.message", "shell.infobar.host.notice.title"),
             InfoBarKind::ProtectReadOnly => ("docx-infobar-protected-readonly", "infobar-btn-stop-protection", "docx.infobar.protect.readonly.title", "docx.infobar.protect.readonly.message", "docx.infobar.protect.stop"),
             InfoBarKind::ProtectComments => ("docx-infobar-protected-comments", "infobar-btn-stop-protection", "docx.infobar.protect.comments.title", "docx.infobar.protect.comments.message", "docx.infobar.protect.stop"),
@@ -269,6 +272,7 @@ impl BaseEditor {
             InfoBarKind::HostReadOnly => self.open_host_file_dialog(crate::host_file_dialog::Mode::SaveAs, None, window, cx),
             InfoBarKind::HostNotice => {}
             InfoBarKind::DigitalSignature => self.show_signature_report(cx),
+            InfoBarKind::MissingCjkFont => self.open_font_setup(window, cx),
             InfoBarKind::CmykProfileHint | InfoBarKind::CmykProfileMissing => {}
             _ => with_format!(self, infobar_action(self, kind, window, cx)),
         }

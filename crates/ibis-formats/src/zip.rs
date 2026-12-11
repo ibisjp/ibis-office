@@ -1,139 +1,100 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! A minimal ZIP reader: the central directory, stored and deflated entries.
+//! A ZIP reader by name over bytes that are borrowed (or over an archive read by position from a file): the central directory is read by `ibis_ooxml::zip` (`entries_of`), the one
+//! reader of it (#374), so a zip whose lengths or places point outside the file, or whose entries overlap, is refused here when it is opened just as there.
 //!
-//! OOXML packages need nothing more (no encryption, no multi-disk archives).
-//! ZIP64 is not supported; packages over 4 GiB are rejected.
+//! OOXML packages need nothing more (no encryption, no multi-disk archives). ZIP64 is not supported; packages over 4 GiB are rejected.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
+
+use ibis_ooxml::zip::Entry;
 
 use crate::Error;
 
-const END_OF_CENTRAL_DIRECTORY: u32 = 0x0605_4b50;
-const CENTRAL_DIRECTORY_HEADER: u32 = 0x0201_4b50;
-const LOCAL_FILE_HEADER: u32 = 0x0403_4b50;
+fn from_ooxml_error(e: ibis_ooxml::Error) -> Error {
+    Error::new(e.message().to_string())
+}
 
-#[derive(Clone, Copy, Debug)]
-struct Entry {
-    method: u16,
-    crc: u32,
-    compressed_size: usize,
-    size: usize,
-    local_header: usize,
+/// Where the entries' bytes are.
+enum Source<'a> {
+    /// The whole file, borrowed, and its entries.
+    Bytes(&'a [u8], Vec<Entry>),
+    /// An archive read by position from a file (`from_ooxml`, #323 (d)).
+    Positioned(&'a ibis_ooxml::zip::Archive),
 }
 
 pub struct Archive<'a> {
-    data: &'a [u8],
-    entries: HashMap<String, Entry>,
+    source: Source<'a>,
+    /// The index of each entry by its name (of the same name twice, the last, as before).
+    names: HashMap<String, usize>,
     /// The most an entry may expand to, and all of them together: 20 times the file, 64 MiB at least (`ibis_ooxml::zip::expansion_limit`). There is no way to read
     /// more: a zip entry declares its own size and the inflater stops there, so a few kilobytes could declare gigabytes (#340).
     limit: usize,
-    /// An archive read by position from a file (`from_ooxml`, #323 (d)): then `data` and `entries` are empty and every call goes to it (and its entries by name).
-    positioned: Option<(&'a ibis_ooxml::zip::Archive, HashMap<String, usize>)>,
 }
 
-fn u16_at(data: &[u8], at: usize) -> Option<u16> {
-    Some(u16::from_le_bytes(data.get(at..)?.get(..2)?.try_into().ok()?))
-}
-
-fn u32_at(data: &[u8], at: usize) -> Option<u32> {
-    Some(u32::from_le_bytes(data.get(at..)?.get(..4)?.try_into().ok()?))
+fn names_of(entries: &[Entry]) -> HashMap<String, usize> {
+    entries.iter().enumerate().map(|(i, e)| (e.name.clone(), i)).collect()
 }
 
 impl<'a> Archive<'a> {
     pub fn new(data: &'a [u8]) -> Result<Self, Error> {
-        let bad = || Error::new("ZIP 形式ではないか、壊れています");
-        // The end record is 22 bytes plus a comment of up to 64 KiB.
-        let search_from = data.len().saturating_sub(22 + 0xffff);
-        // The end record (#323 MD04, as `ibis_ooxml::zip`): a signature whose comment ends where the file ends and, of those, the one whose central directory ends right where it begins;
-        // failing that the last. A signature inside the comment of the real record is not it.
-        let candidates: Vec<usize> = (search_from..data.len().saturating_sub(21))
-            .rev()
-            .filter(|&i| u32_at(data, i) == Some(END_OF_CENTRAL_DIRECTORY) && u16_at(data, i + 20).is_some_and(|comment| i + 22 + comment as usize == data.len()))
-            .collect();
-        let ends_here = |i: usize| u32_at(data, i + 16).zip(u32_at(data, i + 12)).is_some_and(|(at, size)| at as u64 + size as u64 == i as u64);
-        let end = candidates.iter().copied().find(|&i| ends_here(i)).or_else(|| candidates.first().copied()).ok_or_else(bad)?;
-        let count = u16_at(data, end + 10).ok_or_else(bad)? as usize;
-        let mut at = u32_at(data, end + 16).ok_or_else(bad)? as usize;
-        if at == 0xffff_ffff {
-            return Err(Error::new("ZIP64 形式には対応していません"));
-        }
-        // Data before the zip (a self-extracting program, a mail; #323 MD04): the offsets count from where the zip begins. The central directory ends where the end record begins, so
-        // where it begins is known by its size; the difference from the offset that was written is how much is before.
-        let shift = match end.checked_sub(u32_at(data, end + 12).ok_or_else(bad)? as usize) {
-            Some(begins) if begins > at => begins - at,
-            _ => 0,
-        };
-        at += shift;
-
-        let mut entries = HashMap::with_capacity(count);
-        for _ in 0..count {
-            let record = data.get(at..end).ok_or_else(bad)?;
-            if u32_at(record, 0) != Some(CENTRAL_DIRECTORY_HEADER) {
-                return Err(bad());
-            }
-            let field16 = |offset| u16_at(record, offset).ok_or_else(bad);
-            let field32 = |offset| u32_at(record, offset).ok_or_else(bad);
-            let method = field16(10)?;
-            let crc = field32(16)?;
-            let compressed_size = field32(20)? as usize;
-            let size = field32(24)? as usize;
-            let name_len = field16(28)? as usize;
-            let extra_len = field16(30)? as usize;
-            let comment_len = field16(32)? as usize;
-            let local_header = field32(42)? as usize + shift;
-            let len = 46 + name_len + extra_len + comment_len;
-            let record = record.get(..len).ok_or_else(bad)?;
-            let name = &record[46..46 + name_len];
-            let name = String::from_utf8_lossy(name).into_owned();
-            entries.insert(name, Entry { method, crc, compressed_size, size, local_header });
-            at += len;
-        }
-        let limit = usize::try_from(ibis_ooxml::zip::expansion_limit(data.len())).unwrap_or(usize::MAX);
-        let total = entries.values().fold(0u64, |sum, entry: &Entry| sum.saturating_add(entry.size as u64));
-        if total > limit as u64 {
-            return Err(Error::new(format!("展開すると {limit} バイトを超える（ファイルの {} 倍より大きい）ので読み込めません", ibis_ooxml::zip::MAX_EXPANSION))); // i18n-ok（読めないファイルの理由）
-        }
-        Ok(Self { data, entries, limit, positioned: None })
+        let (entries, _comment) = ibis_ooxml::zip::entries_of(data).map_err(from_ooxml_error)?;
+        let limit = ibis_ooxml::zip::limit_of(&entries, data.len()).map_err(from_ooxml_error)?;
+        Ok(Self { names: names_of(&entries), source: Source::Bytes(data, entries), limit: usize::try_from(limit).unwrap_or(usize::MAX) })
     }
 
     /// A reader over an archive that is read by position from a file (`ibis_ooxml::zip::Archive::open_file`): the file is not held in memory, a part is read when it is asked for.
     pub fn from_ooxml(archive: &'a ibis_ooxml::zip::Archive) -> Self {
-        let names = archive.entries().iter().enumerate().map(|(i, e)| (e.name.clone(), i)).collect();
-        Self { data: &[], entries: HashMap::new(), limit: usize::try_from(archive.limit()).unwrap_or(usize::MAX), positioned: Some((archive, names)) }
+        Self { names: names_of(archive.entries()), source: Source::Positioned(archive), limit: usize::try_from(archive.limit()).unwrap_or(usize::MAX) }
+    }
+
+    fn entries(&self) -> &[Entry] {
+        match &self.source {
+            Source::Bytes(_, entries) => entries,
+            Source::Positioned(archive) => archive.entries(),
+        }
+    }
+
+    fn entry(&self, name: &str) -> Option<&Entry> {
+        self.names.get(name).map(|&at| &self.entries()[at])
+    }
+
+    /// The compressed bytes of `entry` (inside the file: checked when the archive was opened).
+    fn raw(&self, entry: &Entry) -> Result<Cow<'_, [u8]>, Error> {
+        match &self.source {
+            Source::Bytes(data, _) => data.get(entry.data()).map(Cow::Borrowed).ok_or_else(|| Error::new(format!("{} を展開できません", entry.name))),
+            Source::Positioned(archive) => archive.raw(entry).map_err(from_ooxml_error),
+        }
     }
 
     /// The size of the file, in bytes.
     pub fn file_len(&self) -> usize {
-        match &self.positioned {
-            Some((archive, _)) => archive.file_len(),
-            None => self.data.len(),
+        match &self.source {
+            Source::Bytes(data, _) => data.len(),
+            Source::Positioned(archive) => archive.file_len(),
         }
     }
 
     /// The entries' names (in no particular order).
     pub fn names(&self) -> Vec<String> {
-        if let Some((archive, _)) = &self.positioned {
-            return archive.entries().iter().map(|e| e.name.clone()).collect();
-        }
-        self.entries.keys().cloned().collect()
+        self.names.keys().cloned().collect()
     }
 
     /// The sum of the entries' declared uncompressed sizes (saturating). A reader checks it against its limit before it expands
     /// anything: the inflater stops at each entry's declared size, so the sum is what could be allocated.
     pub fn expanded_size(&self) -> u64 {
-        if let Some((archive, _)) = &self.positioned {
-            return archive.entries().iter().fold(0u64, |sum, e| sum.saturating_add(e.size as u64));
-        }
-        self.entries.values().fold(0u64, |sum, entry| sum.saturating_add(entry.size as u64))
+        self.names.values().fold(0u64, |sum, &at| sum.saturating_add(self.entries()[at].size as u64))
+    }
+
+    /// The declared uncompressed size of `name` (`None` when there is no such entry).
+    pub fn size_of(&self, name: &str) -> Option<u64> {
+        self.entry(name).map(|e| e.size as u64)
     }
 
     pub fn contains(&self, name: &str) -> bool {
-        if let Some((_, names)) = &self.positioned {
-            return names.contains_key(name);
-        }
-        self.entries.contains_key(name)
+        self.names.contains_key(name)
     }
 
     /// The uncompressed contents of `name`, or `None` if there is no such entry. Not beyond the archive's limit (20 times the file, 64 MiB at least).
@@ -144,66 +105,41 @@ impl<'a> Archive<'a> {
     /// The uncompressed contents of `name` as a stream (#323 (c)): see `ibis_ooxml::zip::Archive::open` (the declared size and the archive's limit counted in the stream, the CRC-32
     /// checked at its end). `None` when there is no such entry.
     pub fn open(&self, name: &str) -> Result<Option<ibis_ooxml::zip::EntryReader<'_>>, Error> {
-        if let Some((archive, names)) = &self.positioned {
-            let Some(&at) = names.get(name) else { return Ok(None) };
-            return archive.open(&archive.entries()[at]).map(Some).map_err(|e| Error::new(e.message().to_string()));
-        }
-        let Some((key, entry)) = self.entries.get_key_value(name) else { return Ok(None) };
-        let bad = || Error::new(format!("{name} を展開できません"));
-        let local = self.data.get(entry.local_header..).ok_or_else(bad)?;
-        if u32_at(local, 0) != Some(LOCAL_FILE_HEADER) {
-            return Err(bad());
-        }
-        let name_len = u16_at(local, 26).ok_or_else(bad)? as usize;
-        let extra_len = u16_at(local, 28).ok_or_else(bad)? as usize;
-        let start = 30 + name_len + extra_len;
-        let raw = local.get(start..).and_then(|tail| tail.get(..entry.compressed_size)).ok_or_else(bad)?;
-        let reader = ibis_ooxml::zip::EntryReader::from_parts(key, raw, entry.method, entry.size as u64, self.limit as u64, entry.crc).map_err(|e| Error::new(e.message().to_string()))?;
-        Ok(Some(reader))
+        let Some(entry) = self.entry(name) else { return Ok(None) };
+        let reader = match &self.source {
+            Source::Positioned(archive) => archive.open(entry),
+            Source::Bytes(data, _) => {
+                let raw = data.get(entry.data()).ok_or_else(|| Error::new(format!("{name} を展開できません")))?;
+                ibis_ooxml::zip::EntryReader::from_parts(&entry.name, raw, entry.method, entry.size as u64, self.limit as u64, entry.crc)
+            }
+        };
+        reader.map(Some).map_err(from_ooxml_error)
     }
 
     /// Read an entry with a cap on its uncompressed size.
     pub fn read_bounded(&self, name: &str, limit: usize) -> Result<Option<Vec<u8>>, Error> {
-        if let Some((archive, names)) = &self.positioned {
-            let Some(&at) = names.get(name) else { return Ok(None) };
-            let entry = &archive.entries()[at];
-            if entry.size > limit.min(self.limit) || (entry.method == 0 && entry.compressed_size > limit.min(self.limit)) {
-                return Err(Error::new(format!("{name} が大きすぎます")));
-            }
-            return archive.read(entry).map(Some).map_err(|e| Error::new(e.message().to_string()));
-        }
-        let Some(entry) = self.entries.get(name) else { return Ok(None) };
+        let Some(entry) = self.entry(name) else { return Ok(None) };
         let limit = limit.min(self.limit);
         if entry.size > limit || (entry.method == 0 && entry.compressed_size > limit) {
             return Err(Error::new(format!("{name} が大きすぎます")));
         }
-        let bad = || Error::new(format!("{name} を展開できません"));
-        let local = self.data.get(entry.local_header..).ok_or_else(bad)?;
-        if u32_at(local, 0) != Some(LOCAL_FILE_HEADER) {
-            return Err(bad());
-        }
-        // The local header repeats name and extra field with its own lengths.
-        let name_len = u16_at(local, 26).ok_or_else(bad)? as usize;
-        let extra_len = u16_at(local, 28).ok_or_else(bad)? as usize;
-        let start = 30 + name_len + extra_len;
-        let raw = local.get(start..).and_then(|tail| tail.get(..entry.compressed_size)).ok_or_else(bad)?;
-        let bytes = match entry.method {
-            0 if raw.len() == entry.size => raw.to_vec(),
-            0 => return Err(bad()),
-            8 => miniz_oxide::inflate::decompress_to_vec_with_limit(raw, entry.size.max(1))
-                .map_err(|_| bad())?,
-            _ => return Err(Error::new(format!("{name} の圧縮方式には対応していません"))),
-        };
-        if bytes.len() != entry.size {
-            return Err(bad());
-        }
-        Ok(Some(bytes))
+        // Where the host bounds the memory (a Quick Look extension): the part is refused when its bytes do not fit in what is left (no more than the bytes of the entry are asked for).
+        let _claim = ibis_ooxml::memory_guard::claim_part(&entry.name, entry.size as u64).map_err(Error::new)?;
+        ibis_ooxml::zip::decode(entry, &self.raw(entry)?).map(Some).map_err(from_ooxml_error)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const END_OF_CENTRAL_DIRECTORY: u32 = 0x0605_4b50;
+    const CENTRAL_DIRECTORY_HEADER: u32 = 0x0201_4b50;
+    const LOCAL_FILE_HEADER: u32 = 0x0403_4b50;
+
+    fn u32_at(data: &[u8], at: usize) -> Option<u32> {
+        Some(u32::from_le_bytes(data.get(at..)?.get(..4)?.try_into().ok()?))
+    }
 
     /// A one-entry archive, stored without compression.
     fn stored_zip(name: &str, body: &[u8]) -> Vec<u8> {
@@ -279,7 +215,7 @@ mod tests {
         let mut zip = stored_zip("xml", b"<x/>");
         let cd = u32_at(&zip, zip.len() - 6).unwrap() as usize;
         zip[cd + 42..cd + 46].copy_from_slice(&u32::MAX.to_le_bytes());
-        assert!(Archive::new(&zip).unwrap().read_bounded("xml", 10).is_err());
+        assert!(Archive::new(&zip).is_err(), "refused when it is opened (#374)");
     }
 
     #[test]

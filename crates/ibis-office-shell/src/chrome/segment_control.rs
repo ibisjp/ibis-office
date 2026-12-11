@@ -193,6 +193,15 @@ fn centered(icon_only: bool, natural: f32, available: f32) -> bool {
 }
 
 impl SegmentControl {
+    /// The control's width with its items side by side (nothing wrapped), as it lays them out (K0215: the row's record).
+    #[cfg_attr(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))), allow(dead_code))]
+    pub(crate) fn natural_width(&self, window: &mut Window, cx: &mut App) -> f32 {
+        if self.items.is_empty() {
+            return 0.;
+        }
+        let natural = self.natural_widths(window, cx);
+        widths(&natural, Mode::Intrinsic).0
+    }
     fn natural_widths(&self, window: &mut Window, cx: &mut App) -> Vec<f32> {
         self.items
             .iter()
@@ -459,7 +468,16 @@ impl RenderOnce for SegmentControl {
                     if let Some(click) = item.click {
                         button = button.on_click(move |event, window, cx| click(event, window, cx));
                     }
-                    button
+                    if item.disabled {
+                        div()
+                            .relative()
+                            .flex_none()
+                            .child(button)
+                            .child(super::disabled_pointer_shield())
+                            .into_any_element()
+                    } else {
+                        button.into_any_element()
+                    }
                 },
             ))
             .into_any_element()
@@ -477,11 +495,7 @@ struct SelectionMotion {
 }
 impl SelectionMotion {
     fn at(&self) -> ([f32; 4], bool) {
-        let t = (self.started.elapsed().as_secs_f32() / 0.18).min(1.);
-        let eased = 1. - (1. - t).powi(3);
-        (
-            std::array::from_fn(|i| self.from[i] + (self.to[i] - self.from[i]) * eased),
-            t < 1.,
-        )
+        let (eased, moving) = super::motion::selection_progress(self.started.elapsed().as_secs_f32());
+        (std::array::from_fn(|i| self.from[i] + (self.to[i] - self.from[i]) * eased), moving)
     }
 }

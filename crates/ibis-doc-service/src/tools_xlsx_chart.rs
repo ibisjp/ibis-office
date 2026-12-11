@@ -49,6 +49,25 @@ fn legend_schema() -> Value {
 pub(crate) fn edit_tools() -> Vec<Tool> {
     vec![
         Tool {
+            name: "xlsx_insert_shape",
+            description: "Add a drawn shape to a sheet with its frame in points (from the sheet's top-left corner) and optional text: kind is text_box, a preset shape's name (ECMA-376 ST_ShapeType, such as rect, roundRect, ellipse, triangle, rightArrow, star5) or line (from the frame's top-left to its bottom-right corner). A shape gets the theme's accent 1 fill and outline. The result has its shape_id. Read the shapes with xlsx_list_shapes.",
+            access: Access::Edit,
+            returns_content: false,
+            schema: &|| {
+                object(
+                    &[
+                        document_id(),
+                        ("sheet", string("The sheet's name.")),
+                        ("kind", string("text_box, a preset shape's name, or line.")),
+                        ("frame", json!({ "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "width": { "type": "number" }, "height": { "type": "number" } }, "required": ["x", "y", "width", "height"] })),
+                        ("text", string("The text (paragraphs separated by line breaks).")),
+                    ],
+                    &["document_id", "sheet", "kind", "frame"],
+                )
+            },
+            run: insert_shape,
+        },
+        Tool {
             name: "xlsx_insert_chart",
             description: "Insert a chart of a range of cells (the first row and column are taken as the names when they are text, and the series run along the columns unless the range is wider than tall, as Excel takes them). kind: column, stacked_column, percent_stacked_column, bar, stacked_bar, percent_stacked_bar, line, stacked_line, area, stacked_area, pie, doughnut, scatter, scatter_smooth, scatter_lines, radar, radar_filled. The chart follows its cells. Returns its shape id; xlsx_list_charts reads it.",
             access: Access::Edit,
@@ -160,6 +179,20 @@ pub(crate) fn title_of(chart: &mut ibis_doc_model::Chart, value: &Value) -> Resu
         _ => return Err(ToolError::invalid("title is text, or null")),
     }
     Ok(())
+}
+
+fn insert_shape(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    only_known(args, &["document_id", "sheet", "kind", "frame", "text"])?;
+    let id = args.str_arg("document_id")?;
+    let kind = args.str_arg("kind")?.to_string();
+    let text = args.opt_str("text")?.unwrap_or("");
+    let open = service.open_document(id)?;
+    let (slide, _) = sheet_id(open, args.str_arg("sheet")?)?;
+    let shape_id = open.document.ids().new_shape_id();
+    let shape = crate::tools_pptx::drawn_shape(open, shape_id, &kind, args.get("frame"), text)?;
+    let index = open.document.presentation().slide(slide).map_or(0, |s| s.shapes.len());
+    execute(open, vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }])?;
+    Ok(edited(id, open, json!({ "shape": shape_id.0 }), Vec::new()))
 }
 
 fn insert_chart(service: &mut Service, args: &Value) -> Result<Value, ToolError> {

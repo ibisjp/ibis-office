@@ -64,10 +64,11 @@ fn k0111_android_package_constant_matches_the_manifest() {
     assert_eq!(ANDROID_PACKAGE, package);
 }
 
-/// T6 (R2, R3): the Mac page's rows are the document types `bundle-macos.sh` declares, and no more.
+/// T6 (R2, R3): the Mac page's types are declared by the app (`ibis_formats::document_types::macos_fragment`, which `bundle-macos.sh` writes into Info.plist): an identifier is a
+/// declared `<string>`, an extension (no dot) is one of a declared entry.
 #[test]
 fn k0111_mac_formats_are_the_declared_document_types() {
-    let plist = std::fs::read_to_string(root().join("scripts/bundle-macos.sh")).unwrap();
+    let plist = ibis_formats::document_types::macos_fragment();
     for (key, _, utis) in mac_formats() {
         assert!(!utis.is_empty(), "{key}");
         for uti in *utis {
@@ -75,8 +76,37 @@ fn k0111_mac_formats_are_the_declared_document_types() {
         }
     }
     let keys: Vec<_> = mac_formats().iter().map(|(k, _, _)| *k).collect();
-    for left_out in ["settings.assoc.pdf", "settings.assoc.rtf", "settings.assoc.markdown", "settings.assoc.text"] {
-        assert!(!keys.contains(&left_out));
+    for left_out in ["settings.assoc.rtf", "settings.assoc.text"] {
+        assert!(!keys.contains(&left_out), "{left_out}: converted, not declared");
+    }
+}
+
+/// T1 (the vsdx report): every extension the app opens is in a row of the Mac table, by the type of its entry (the identifier, or the extension where there is none).
+#[test]
+fn mac_formats_cover_every_openable_extension() {
+    let types: Vec<&str> = mac_formats().iter().flat_map(|(_, _, t)| t.iter().copied()).collect();
+    for extension in ibis_formats::Kind::OPENABLE_EXTENSIONS {
+        let group = ibis_formats::document_types::group_of(extension).unwrap_or_else(|| panic!("{extension} is in no group"));
+        let entry = group.entries.iter().find(|e| e.extension == *extension).unwrap();
+        let want = entry.uti.unwrap_or(entry.extension);
+        assert!(types.contains(&want), "{extension}: no row has {want}");
+    }
+}
+
+/// T2/T3 (table): vsdx has a row (by its extension), and the rows of docx, xlsx, csv, pptx, ofd, xps and xdw are there, first type as before.
+#[test]
+fn mac_formats_keep_the_old_rows_and_add_vsdx() {
+    let find = |id: &str| mac_formats().iter().find(|(_, i, _)| *i == id).map(|(_, _, t)| *t).unwrap_or_else(|| panic!("{id}: no row"));
+    assert_eq!(find("visio"), &["vsdx"]);
+    assert_eq!(find("docx")[0], "org.openxmlformats.wordprocessingml.document");
+    assert_eq!(find("xlsx")[0], "org.openxmlformats.spreadsheetml.sheet");
+    assert_eq!(find("csv")[0], "public.comma-separated-values-text");
+    assert_eq!(find("pptx")[0], "org.openxmlformats.presentationml.presentation");
+    assert_eq!(find("ofd"), &["ofd"]);
+    assert!(find("xps").contains(&"jp.ne.ibis.ibisOffice.xps"));
+    assert!(find("xdw").contains(&"jp.ne.ibis.ibisOffice.xdw"));
+    for p in ["docx", "xlsx", "csv", "pptx", "ofd", "xps", "xdw", "pdf", "markdown", "hangul", "ichitaro", "epub", "oasys"] {
+        assert!(mac_formats().iter().any(|(_, i, _)| *i == p), "{p}");
     }
 }
 
@@ -98,4 +128,25 @@ fn k0111_i18n_keys_exist_in_both_languages() {
         }
     }
     assert!(i18n_text("ja", "settings.assoc.android-note").contains("既定になっている形式の解除はこの画面で"));
+}
+
+/// K0203: the table of 設定 > 拡張子の関連付け is the shared `DataTable`, one way of building it for the Windows, Linux and Mac pages (`associations_table`): no row of it is a
+/// hand-built `h_flex` any more (the Mac's rows were, and their columns did not line up when a row had one button and another two).
+#[test]
+fn k0203_the_associations_table_is_the_shared_data_table() {
+    let source = std::fs::read_to_string(root().join("crates/ibis-office-shell/src/settings_associations.rs")).unwrap();
+    let code = &source[..source.find("#[cfg(test)]").unwrap_or(source.len())];
+    assert_eq!(code.matches("DataTable::virtualized(").count(), 1, "one place builds the table, for every OS");
+    assert!(code.matches("associations_table(").count() >= 3, "the Windows/Linux check table and the Mac page use it");
+    // The old hand-built table: a heading row and the rows as `h_flex` with the columns' widths written in each.
+    for old in ["let mut head = h_flex()", "let mut row = h_flex()", "all_row = h_flex()", "border_color(rgb(0xdddddd))", "border_color(rgb(0xeeeeee))", "w(px(190.))", "flex_wrap()"] {
+        assert!(!code.contains(old), "a hand-built table is left: {old}");
+    }
+    // The headings come from the table's own heading row (`TABLE_HEADER_BG`), with the columns the design names: the format, who is the default now, the buttons.
+    for key in ["settings.assoc.col-format", "settings.assoc.col-current", "settings.assoc.col-actions"] {
+        assert!(code.contains(key), "{key}");
+        for lang in ["ja", "en"] {
+            assert!(!i18n_text(lang, key).trim().is_empty(), "{lang}: {key}");
+        }
+    }
 }

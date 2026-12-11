@@ -40,11 +40,11 @@ fn format_cells(s: &mut Scenario, range: CellRange) {
 fn through_dialog(s: &mut Scenario, kind: PasteType) {
     s.key("cmd-alt-v");
     assert!(s.with(|e, _| e.wb().panels.paste_special_dialog.is_some()), "the dialog opened");
-    s.update(move |e, _, cx| {
+    s.update(move |e, w, cx| {
         if let Some(d) = e.sheet_state_mut().and_then(|s| s.panels.paste_special_dialog.as_mut()) {
             d.paste_type = kind;
         }
-        e.apply_paste_special_dialog(cx);
+        e.apply_paste_special_dialog(w, cx);
     });
 }
 

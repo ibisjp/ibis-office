@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! touch: every press here is a finger's (`tap`: a press and a release, no move before it), so nothing here needs a hover (testRule.md, section 9).
 //! K0153 (`tasks/doc/test-design/K0153-mobile-touch-batch4.md`, B4-xx): item 1, a tap outside an open menu only closes it, with fingers; item 3, a finger's touch-down shows the active colour (a
 //! colour that can be told from the background), and a long press gives a button no focus ring.
 use crate::shell::scenario::{Scenario, button_probe as probe};
@@ -107,13 +108,13 @@ fn check_outside(s: &mut Scenario, what: &str, reopen: &dyn Fn(&mut Scenario)) {
     probe::dry_run(true);
     // B4-01-01 and -04.
     assert!(popup_open(), "{what}: setup: the popup is open");
-    let (sel, keyboard) = (selection(s), s.update(|_, w, cx| w.text_input_accepted(cx)));
+    let (sel, keyboard) = (selection(s), s.text_input_accepted());
     tap(s, OUTSIDE.0, OUTSIDE.1);
     draw(s);
     assert!(!popup_open(), "{what}: the tap outside did not close the popup");
     assert_eq!(selection(s), sel, "{what}: the tap that closed the popup also selected the cell under it");
     // (The sheet takes the focus back when the popup goes, which is no field that takes text; what must not be is the keyboard's check saying it does.)
-    let after = s.update(|_, w, cx| w.text_input_accepted(cx));
+    let after = s.text_input_accepted();
     assert_ne!(after, Some(true), "{what}: the tap that closed the popup asked for the keyboard (before it {keyboard:?}, after {after:?})");
     // B4-01-04: the tap after the closing one reaches the sheet (another cell, so that it is told from the one the first tap was on).
     let before_next = selection(s);
@@ -275,11 +276,11 @@ fn mouse_outside_menu() {
     draw(&mut s);
     open_bar_menu(&mut s);
     let sel = selection(&mut s);
-    s.click(OUTSIDE);
+    s.tap(OUTSIDE);
     draw(&mut s);
     assert!(!popup_open(), "with a mouse the press outside did not close the menu");
     assert_eq!(selection(&mut s), sel, "with a mouse the press that closed the menu also selected the cell under it");
-    s.click(OUTSIDE);
+    s.tap(OUTSIDE);
     assert_ne!(selection(&mut s), sel, "with a mouse the next press did not reach the sheet");
 }
 

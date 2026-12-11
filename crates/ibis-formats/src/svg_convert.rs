@@ -95,6 +95,7 @@ pub fn convert_svg_to_shapes(
             soft_edge: None,
             reflection: None,
             bevel: None,
+            text_box: false,
         };
 
         let shape = Shape {
@@ -314,7 +315,7 @@ fn parse_fill(s: &str, opacity: f64) -> Option<Fill> {
         return Some(Fill::None);
     }
     let rgb = parse_color_rgb(s)?;
-    let alpha = (opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let alpha = ibis_doc_model::Alpha::from_fraction(opacity);
     Some(Fill::Solid(Color { rgb, alpha, theme: None }))
 }
 
@@ -324,7 +325,7 @@ fn parse_stroke(s: &str, opacity: f64, width: i64) -> Option<Stroke> {
         return None;
     }
     let rgb = parse_color_rgb(s)?;
-    let alpha = (opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let alpha = ibis_doc_model::Alpha::from_fraction(opacity);
     Some(Stroke::solid(Color { rgb, alpha, theme: None }, width))
 }
 

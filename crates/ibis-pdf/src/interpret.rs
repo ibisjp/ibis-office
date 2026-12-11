@@ -15,9 +15,10 @@ use hayro_interpret::pattern::Pattern;
 use hayro_interpret::shading::ShadingType;
 use hayro_interpret::hayro_cmap::BfString;
 use hayro_interpret::hayro_syntax::Pdf;
+use hayro_interpret::font::GlyphRun;
 use hayro_interpret::{
-    BlendMode, ClipPath, Context, Device, FillRule as HayroFillRule, GlyphDrawMode, Image,
-    ImageData, InterpreterCache, InterpreterSettings, LumaData, Paint, PathDrawMode, SoftMask,
+    BlendMode, ClipPath, Context, Device, DrawMode, DrawProps, FillRule as HayroFillRule, Image,
+    ImageData, ImageDrawProps, InterpreterCache, InterpreterSettings, LumaData, Paint, SoftMask,
     interpret_page,
 };
 use kurbo::{Affine, BezPath, PathEl, Rect, Shape};
@@ -127,10 +128,16 @@ fn settings_with_cjk_fallback(scan: &Arc<crate::cjk_font::FontScan>) -> Interpre
     let default_cmaps = settings.cmap_resolver.clone();
     settings.cmap_resolver = Arc::new(move |name| {
         use hayro_interpret::hayro_cmap::CMapName;
-        match name {
-            CMapName::Custom(b"UniJIS2004-UTF16-H") => default_cmaps(CMapName::UniJisUtf16H),
-            CMapName::Custom(b"UniJIS2004-UTF16-V") => default_cmaps(CMapName::UniJisUtf16V),
+        use crate::ucs2_base::{BASE_PREFIX, utf16_with_selectors};
+        let resolve = |n: CMapName<'_>| match n {
+            CMapName::Custom(b) if b.starts_with(BASE_PREFIX) => default_cmaps(CMapName::from_bytes(&b[BASE_PREFIX.len()..])),
             other => default_cmaps(other),
+        };
+        match name {
+            // The UTF-16 CMaps with the variation selectors in the text read as one code each (`ucs2_base::utf16_with_selectors`).
+            CMapName::Custom(b"UniJIS2004-UTF16-H") => utf16_with_selectors(CMapName::UniJisUtf16H, &resolve),
+            CMapName::Custom(b"UniJIS2004-UTF16-V") => utf16_with_selectors(CMapName::UniJisUtf16V, &resolve),
+            other => utf16_with_selectors(other, &resolve).or_else(|| resolve(other)),
         }
     });
     let default = settings.font_resolver.clone();
@@ -155,13 +162,14 @@ struct SceneDevice {
     op_counter: usize,
     purpose: Purpose,
     page: Rect,
-    /// The soft mask in force for what is drawn next, as a picture of the page.
-    active_mask: Option<Rc<MaskRaster>>,
     /// The soft mask of each open transparency group and where in the display list the group starts.
     group_masks: Vec<Option<(Rc<MaskRaster>, usize)>>,
     masks: HashMap<u128, Rc<MaskRaster>>,
     /// Set for the device a mask's own group is drawn into: no masks inside masks.
     in_mask: bool,
+    /// The run last filled (where its glyphs are, how many, the first one's matrix): text drawn filled and stroked (`2 Tr`) comes as the run filled and
+    /// then the same run stroked, and its text is read once.
+    last_filled_run: Option<(usize, usize, Option<[f64; 6]>)>,
 }
 
 impl SceneDevice {
@@ -173,7 +181,7 @@ impl SceneDevice {
             op_counter: 0,
             purpose,
             page: Rect::new(0.0, 0.0, 0.0, 0.0),
-            active_mask: None,
+            last_filled_run: None,
             group_masks: Vec::new(),
             masks: HashMap::new(),
             in_mask: false,
@@ -220,15 +228,25 @@ impl SceneDevice {
         }
     }
 
+    // limit-ok: one step: a path filled and stroked is the fill and then the stroke, and neither calls again
     fn push_bezpath(
         &mut self,
         path: &BezPath,
         transform: Affine,
         paint: &Paint<'_>,
-        draw_mode: &PathDrawMode,
+        draw_mode: &DrawMode,
     ) {
+        // Both (hayro 0.10 gives the two together for a path filled and stroked): the fill, then the line over it.
+        if let DrawMode::FillAndStroke(rule, stroke) = draw_mode {
+            self.push_bezpath(path, transform, paint, &DrawMode::Fill(*rule));
+            self.push_bezpath(path, transform, paint, &DrawMode::Stroke(stroke.clone()));
+            return;
+        }
+        if matches!(draw_mode, DrawMode::Invisible) {
+            return;
+        }
         let transformed = transform * path;
-        if let (Paint::Pattern(pattern), PathDrawMode::Fill(rule)) = (paint, draw_mode)
+        if let (Paint::Pattern(pattern), DrawMode::Fill(rule)) = (paint, draw_mode)
             && let Pattern::Shading(shading_pattern) = &**pattern
             && let Some(cmd) = crate::gradient::bake(&transformed, shading_pattern, matches!(rule, HayroFillRule::EvenOdd))
         {
@@ -262,7 +280,7 @@ impl SceneDevice {
         }
         let rgba = paint_rgba(paint);
         let (fill_rule, fill_rgba, stroke_rgba, stroke_width) = match draw_mode {
-            PathDrawMode::Fill(rule) => (
+            DrawMode::Fill(rule) => (
                 match rule {
                     HayroFillRule::NonZero => FillRule::NonZero,
                     HayroFillRule::EvenOdd => FillRule::EvenOdd,
@@ -274,7 +292,8 @@ impl SceneDevice {
             // The line width is in user space, as the matrix is when the path is stroked (a `w` before a `cm` that scales is by the `cm` at the stroke: macOS's Quartz writes
             // `19050 w` and then `0.0000787 0 0 -0.0000787 1 177 cm` for a 1.5 point line, which was a line of 19050 points over the whole page), so it goes through the
             // matrix with the path: by the scale of the matrix (the square root of the area it gives to a unit square).
-            PathDrawMode::Stroke(props) => (FillRule::NonZero, None, Some(rgba), props.line_width * transform_scale(transform)),
+            DrawMode::Stroke(props) => (FillRule::NonZero, None, Some(rgba), props.line_width * transform_scale(transform)),
+            DrawMode::FillAndStroke(..) | DrawMode::Invisible => return,
         };
         self.display_list.push(DisplayCmd::DrawPath {
             bounds,
@@ -313,74 +332,42 @@ fn paint_rgba(paint: &Paint<'_>) -> [u8; 4] {
 /// The colour a pattern is drawn in where the display list has only flat fills: an axial or radial shading (the gradients of Segoe UI Emoji's colour
 /// glyphs that Krilla writes into an exported PDF) in the colour its function gives half way along its domain, anything else black as before. A flat
 /// colour is an approximation of a gradient, but it keeps the picture in colour (a black silhouette before, K0066 e6 on Windows).
+// limit-ok: sized by the outputs of a function already read (the length of its own lists), not by a number in the file
 fn pattern_rgba(pattern: &Pattern<'_>) -> [u8; 4] {
     const BLACK: [u8; 4] = [0, 0, 0, 255];
     let Pattern::Shading(shading_pattern) = pattern else { return BLACK };
     let shading = &shading_pattern.shading;
     let ShadingType::RadialAxial { domain, function, .. } = &*shading.shading_type else { return BLACK };
     let middle = (domain[0] + domain[1]) / 2.0;
-    let Some(components) = function.eval(&std::iter::once(middle).collect()) else { return BLACK };
-    shading.color_space.to_rgba(&components, shading_pattern.opacity, false).to_rgba8()
+    let mut components = vec![0.0; function.num_outputs()];
+    if function.eval(&[middle], &mut components).is_none() {
+        return BLACK;
+    }
+    shading.color_space.to_rgba(&components, shading_pattern.opacity).to_rgba8()
 }
 
-impl<'a> Device<'a> for SceneDevice {
-    fn set_soft_mask(&mut self, mask: Option<SoftMask<'a>>) {
-        self.active_mask = mask.and_then(|m| self.raster_of(&m));
-    }
-
-    fn set_blend_mode(&mut self, _blend_mode: BlendMode) {}
-
-    fn draw_path(
-        &mut self,
-        path: &BezPath,
-        transform: Affine,
-        paint: &Paint<'a>,
-        draw_mode: &PathDrawMode,
-    ) {
+impl SceneDevice {
+    /// One glyph of a run: `glyph_transform` places it in text space, `props.transform` is the page's matrix.
+    /// `read_text`: false for the stroke of text filled and stroked (its text was read with the fill).
+    fn draw_glyph<'a>(&mut self, glyph: &Glyph<'a>, glyph_transform: Affine, props: &DrawProps<'a>, draw_mode: &DrawMode, read_text: bool) {
         self.op_counter += 1;
-        if self.purpose != Purpose::Text {
-            let start = self.display_list.len();
-            self.push_bezpath(path, transform, paint, draw_mode);
-            if let Some(mask) = self.active_mask.clone() {
-                self.mask_from(start, &mask);
-            }
-        }
-    }
-
-    fn push_clip_path(&mut self, clip_path: &ClipPath) {
-        if self.purpose == Purpose::Text {
-            return;
-        }
-        let bounds = rect_to_pdf_rect(clip_path.path.bounding_box());
-        self.display_list.push(DisplayCmd::PushClip(bounds));
-    }
-
-    fn push_transparency_group(
-        &mut self,
-        opacity: f32,
-        mask: Option<SoftMask<'a>>,
-        _blend_mode: BlendMode,
-    ) {
-        if self.purpose == Purpose::Text {
-            return;
-        }
-        let raster = mask.and_then(|m| self.raster_of(&m));
-        self.group_masks.push(raster.map(|r| (r, self.display_list.len() + 1)));
-        self.display_list
-            .push(DisplayCmd::PushTransparencyGroup { opacity });
-    }
-
-    fn draw_glyph(
-        &mut self,
-        glyph: &Glyph<'a>,
-        transform: Affine,
-        glyph_transform: Affine,
-        paint: &Paint<'a>,
-        draw_mode: &GlyphDrawMode,
-    ) {
-        self.op_counter += 1;
+        let transform = props.transform;
+        let paint = &props.paint;
         let combined = transform * glyph_transform;
         let coeffs = combined.as_coeffs();
+
+        // A variation selector in the text (read as one code of the `.notdef`: `ucs2_base::utf16_with_selectors`) has no glyph of its own (Unicode: a
+        // default-ignorable character): nothing is drawn; the page's text has it after its kanji, in the kanji's box.
+        if let Glyph::Outline(outline) = glyph
+            && outline.glyph_id() == hayro_interpret::font::GlyphId::NOTDEF
+            && let Some(selector) = crate::ucs2_base::selector_of_code(glyph.char_code())
+        {
+            // (Not twice: the kanji's CID may stand for it and the selector already, 辻 U+E0100 in Adobe-Japan1-UCS2.)
+            if read_text && let Some(last) = self.text_index.chars.last().cloned().filter(|last| last.ch != selector) {
+                self.text_index.chars.push(CharBox { ch: selector, stream_op_index: self.op_counter, ..last });
+            }
+            return;
+        }
 
         // Always index text (including invisible OCR text layers) for search and selection.
         if let Some(unicode) = glyph.as_unicode() {
@@ -400,7 +387,7 @@ impl<'a> Device<'a> for SceneDevice {
             // and its advance runs down the page: it reads as vertical text.
             let rect_pt = glyph_cell(combined, advance);
             let vertical = coeffs[1].abs() > coeffs[0].abs();
-            for ch in text.chars() {
+            for ch in text.chars().filter(|_| read_text) {
                 self.text_index.chars.push(CharBox {
                     ch,
                     rect_pt,
@@ -418,9 +405,8 @@ impl<'a> Device<'a> for SceneDevice {
 
         // Emit vector outlines / Type3 instructions for GPUI rendering unless invisible.
         let path_mode = match draw_mode {
-            GlyphDrawMode::Fill => Some(PathDrawMode::Fill(HayroFillRule::NonZero)),
-            GlyphDrawMode::Stroke(props) => Some(PathDrawMode::Stroke(props.clone())),
-            GlyphDrawMode::Invisible => None,
+            DrawMode::Invisible => None,
+            mode => Some(mode.clone()),
         };
         if let Some(mode) = path_mode {
             match glyph {
@@ -434,8 +420,60 @@ impl<'a> Device<'a> for SceneDevice {
             }
         }
     }
+}
 
-    fn draw_image(&mut self, image: Image<'a, '_>, transform: Affine) {
+impl<'a> Device<'a> for SceneDevice {
+    fn draw_path(&mut self, path: &BezPath, props: DrawProps<'a>, draw_mode: &DrawMode) {
+        self.op_counter += 1;
+        if self.purpose != Purpose::Text {
+            // The soft mask in force (hayro 0.10 gives it with each drawing), as a picture of the page.
+            let mask = props.soft_mask.as_ref().and_then(|m| self.raster_of(m));
+            let start = self.display_list.len();
+            self.push_bezpath(path, props.transform, &props.paint, draw_mode);
+            if let Some(mask) = mask {
+                self.mask_from(start, &mask);
+            }
+        }
+    }
+
+    fn push_clip_path(&mut self, clip_path: &ClipPath) {
+        if self.purpose == Purpose::Text {
+            return;
+        }
+        let bounds = rect_to_pdf_rect(clip_path.path.bounding_box());
+        self.display_list.push(DisplayCmd::PushClip(bounds));
+    }
+
+    fn push_transparency_group(
+        &mut self,
+        opacity: f32,
+        mask: Option<SoftMask<'a>>,
+        _blend_mode: BlendMode,
+        _isolated: bool,
+        _knockout: bool,
+    ) {
+        if self.purpose == Purpose::Text {
+            return;
+        }
+        let raster = mask.and_then(|m| self.raster_of(&m));
+        self.group_masks.push(raster.map(|r| (r, self.display_list.len() + 1)));
+        self.display_list
+            .push(DisplayCmd::PushTransparencyGroup { opacity });
+    }
+
+    fn draw_glyph_run(&mut self, glyph_run: &GlyphRun<'_, 'a>, props: DrawProps<'a>, draw_mode: &DrawMode) {
+        let glyphs = glyph_run.glyphs();
+        let run = (glyphs.as_ptr() as usize, glyphs.len(), glyphs.first().map(|g| g.transform().as_coeffs()));
+        let read_text = !(matches!(draw_mode, DrawMode::Stroke(_)) && self.last_filled_run == Some(run));
+        self.last_filled_run = matches!(draw_mode, DrawMode::Fill(_)).then_some(run);
+        for positioned in glyphs {
+            self.draw_glyph(positioned, positioned.transform(), &props, draw_mode, read_text);
+        }
+    }
+
+    fn draw_image(&mut self, image: Image<'a, '_>, props: ImageDrawProps<'a>) {
+        let transform = props.transform;
+        let mask = if self.purpose == Purpose::Text { None } else { props.soft_mask.as_ref().and_then(|m| self.raster_of(m)) };
         let start = self.display_list.len();
         self.op_counter += 1;
         if self.purpose == Purpose::Text {
@@ -483,12 +521,12 @@ impl<'a> Device<'a> for SceneDevice {
                 }
             }
         }
-        if let Some(mask) = self.active_mask.clone() {
+        if let Some(mask) = mask {
             self.mask_from(start, &mask);
         }
     }
 
-    fn pop_clip_path(&mut self) {
+    fn pop_clip(&mut self) {
         if self.purpose != Purpose::Text {
             self.display_list.push(DisplayCmd::PopClip);
         }

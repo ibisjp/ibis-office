@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! 類義語辞典パネル（文書画面。校閲 > 類義語辞典 / Shift+F7 / docx.review.thesaurus）の状態と操作。辞書と検索は `shell/thesaurus.rs`。
 
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
@@ -64,15 +64,13 @@ impl BaseEditor {
         });
 
         let mut subscriptions = Vec::new();
-        let sub = cx.subscribe_in(&query_input, window, |this, _, event: &InputEvent, window, cx| {
-            if let InputEvent::PressEnter { .. } = event {
-                let q = this.doc_state()
-                    .and_then(|s| s.thesaurus.as_ref())
-                    .map(|ts| ts.query_input.read(cx).value().trim().to_string())
-                    .unwrap_or_default();
-                if !q.is_empty() {
-                    this.thesaurus_search(&q, window, cx);
-                }
+        let sub = crate::shell::dialog::on_field_enter(&query_input, window, cx, |this, _, window, cx| {
+            let q = this.doc_state()
+                .and_then(|s| s.thesaurus.as_ref())
+                .map(|ts| ts.query_input.read(cx).value().trim().to_string())
+                .unwrap_or_default();
+            if !q.is_empty() {
+                this.thesaurus_search(&q, window, cx);
             }
         });
         subscriptions.push(sub);
@@ -301,6 +299,7 @@ impl BaseEditor {
             .gap_2()
             .items_center()
             .pt(px(8.))
+            // ui-row-ok: the search box of the thesaurus, beside its search button
             .child(div().flex_1().child(crate::shell::chrome::text_field(&query_input).full_width()))
             .child(
                 crate::shell::chrome::primary_button("thesaurus-search-btn")

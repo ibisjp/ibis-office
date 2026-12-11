@@ -64,3 +64,7 @@ pub fn probe_child(id: &'static str) -> impl IntoElement {
 
 /// A radio or a check box was drawn (the scenarios' probe keeps them; the browser test has no use for them).
 pub fn record_toggle(_id: &ElementId, _on: bool, _disabled: bool, _radio: bool) {}
+
+/// A disabled control was drawn (the scenarios' probe keeps them; the browser test has no use for them).
+pub fn record_disabled(_id: &ElementId) {}
+pub(crate) fn record_disabled_input(_input: &Entity<gpui_kit::component::input::InputState>) {}

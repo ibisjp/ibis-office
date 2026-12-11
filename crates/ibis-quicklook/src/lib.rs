@@ -114,8 +114,10 @@ pub struct Request<'a> {
     /// The file's name (its end tells the format).
     pub name: &'a str,
     pub input: &'a Input,
-    /// Where the PDF of the first page goes.
+    /// Where the PDF goes.
     pub out: &'a Path,
+    /// How many pages from the first are drawn: 0 is every page (the preview), 1 the first only (the thumbnail), N a cap (the preview on an iPhone, which has little memory).
+    pub max_pages: u32,
     /// Always false in an extension: the downloaded fonts are not read.
     pub read_downloaded_fonts: bool,
 }
@@ -142,8 +144,8 @@ pub fn render_with(request: &Request) -> Status {
     }
 }
 
-/// The first page of the file at `path` as a PDF at `out`, within `limits`.
-pub fn render_first_page_pdf(path: &Path, out: &Path, limits: Limits) -> Status {
+/// The file at `path` as a PDF at `out` (the first `max_pages` pages, 0 for all of them), within `limits`.
+pub fn render_pdf(path: &Path, out: &Path, limits: Limits, max_pages: u32) -> Status {
     guarded(|| {
         let input = match read_input(path, limits) {
             Ok(input) => input,
@@ -151,7 +153,7 @@ pub fn render_first_page_pdf(path: &Path, out: &Path, limits: Limits) -> Status 
         };
         let Some(renderer) = RENDERER.get() else { return Status::Unsupported };
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        renderer(&Request { name, input: &input, out, read_downloaded_fonts: false })
+        renderer(&Request { name, input: &input, out, max_pages, read_downloaded_fonts: false })
     })
 }
 
@@ -175,6 +177,64 @@ pub fn memory_ok(needed: u64) -> bool {
     }
 }
 
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+unsafe extern "C" {
+    fn mach_task_self() -> u32;
+    fn task_info(task: u32, flavor: u32, info: *mut u32, count: *mut u32) -> i32;
+}
+
+/// The process's physical footprint in bytes (`phys_footprint` of `TASK_VM_INFO`: the dirty and compressed memory, what the limit of an extension counts); 0 where it is not known.
+pub fn footprint() -> u64 {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        const TASK_VM_INFO: u32 = 22;
+        // `task_vm_info_data_t`: `phys_footprint` is the 19th 8-byte field (byte 144): virtual_size, region_count + page_size, then 16 counters.
+        let mut info = [0u64; 64];
+        let mut count = (info.len() * 2) as u32;
+        let rc = unsafe { task_info(mach_task_self(), TASK_VM_INFO, info.as_mut_ptr() as *mut u32, &mut count) };
+        if rc == 0 && count as usize * 4 >= 152 { info[18] } else { 0 }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    {
+        0
+    }
+}
+
+/// The memory an extension may use in all (iOS: about 120 MB, the design's figure Q6; the system gives the exact remainder on a device, `os_proc_available_memory`).
+pub const EXTENSION_LIMIT: u64 = 120 << 20;
+
+static LIMIT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn left_now() -> u64 {
+    #[cfg(target_os = "ios")]
+    {
+        // A device says what is left; the simulator says 0 (it does not count): the limit less the footprint stands in for it.
+        let left = unsafe { os_proc_available_memory() } as u64;
+        if left > 0 {
+            return left;
+        }
+    }
+    LIMIT.load(std::sync::atomic::Ordering::Relaxed).saturating_sub(footprint())
+}
+
+/// Gives back to the system what the process has freed and the allocator still holds (it counts in the footprint, which is what the limit of an extension is held against).
+fn relieve() {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        unsafe extern "C" {
+            fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize;
+        }
+        unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) };
+    }
+}
+
+/// Bound the process to `limit` bytes of footprint: the readers refuse the parts that do not fit, the parsers stop a tree that would not, and the layout stops when what is left is what
+/// the drawing of the pages asked for needs (`ibis_ooxml::memory_guard`); the request ends as `Status::LowMemory` or with the pages laid out so far, instead of the system killing the extension.
+pub fn bound_memory(limit: u64) {
+    LIMIT.store(limit, std::sync::atomic::Ordering::Relaxed);
+    ibis_ooxml::memory_guard::install(left_now, relieve);
+}
+
 fn path_of(p: *const c_char) -> Option<std::path::PathBuf> {
     if p.is_null() {
         return None;
@@ -183,16 +243,24 @@ fn path_of(p: *const c_char) -> Option<std::path::PathBuf> {
     Some(std::path::PathBuf::from(s))
 }
 
-/// C: the first page of the file `path` as a PDF at `out_path`; the `Status` as an integer. A limit of 0 is the default (1 MB text, 20 MB binary).
+/// C: the file `path` as a PDF at `out_path` (the first `max_pages` pages; 0 is every page); the `Status` as an integer. A limit of 0 is the default (1 MB text, 20 MB binary).
 ///
 /// # Safety
 /// `path` and `out_path` are NUL-terminated strings.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn ibis_ql_render_first_page_pdf(path: *const c_char, out_path: *const c_char, text_limit: u64, binary_limit: u64) -> i32 {
+pub unsafe extern "C" fn ibis_ql_render_pdf(path: *const c_char, out_path: *const c_char, text_limit: u64, binary_limit: u64, max_pages: u32) -> i32 {
     let (Some(path), Some(out)) = (path_of(path), path_of(out_path)) else { return Status::Failed as i32 };
     let defaults = Limits::default();
     let limits = Limits { text: if text_limit == 0 { defaults.text } else { text_limit }, binary: if binary_limit == 0 { defaults.binary } else { binary_limit } };
-    render_first_page_pdf(&path, &out, limits) as i32
+    render_pdf(&path, &out, limits, max_pages) as i32
+}
+
+/// C: make what the drawing needs of the main thread (macOS: GPUI's platform). Call it on the main thread, once, before the first `ibis_ql_render_pdf`; the drawing then runs on the caller's own
+/// thread and does not hold the main queue (K0068 Q07).
+#[unsafe(no_mangle)]
+pub extern "C" fn ibis_ql_prepare() {
+    #[cfg(any(target_os = "macos", windows, target_os = "linux", target_os = "ios"))]
+    ibis_office_app::quicklook_prepare();
 }
 
 /// C: whether `needed` bytes of memory are left (1) or not (0).
@@ -203,11 +271,11 @@ pub extern "C" fn ibis_ql_memory_ok(needed: u64) -> i32 {
 
 #[cfg(any(target_os = "macos", windows, target_os = "linux", target_os = "ios"))]
 fn app_renderer(request: &Request) -> Status {
-    match ibis_office_app::quicklook_first_page_pdf(request.name, &request.input.bytes, request.out, request.read_downloaded_fonts) {
+    match ibis_office_app::quicklook_pdf(request.name, &request.input.bytes, request.out, request.max_pages, request.read_downloaded_fonts) {
         Ok(()) => Status::Ok,
         Err(message) => {
             eprintln!("ibisQL: {}: {message}", request.name);
-            Status::Failed
+            if message.contains(ibis_ooxml::memory_guard::LOW_MEMORY) { Status::LowMemory } else { Status::Failed }
         }
     }
 }
@@ -234,5 +302,8 @@ pub fn use_app_renderer() -> bool {
 /// C: register the renderer (1) or say there is none on this system (0).
 #[unsafe(no_mangle)]
 pub extern "C" fn ibis_ql_init() -> i32 {
+    // An extension on iOS is killed at about 120 MB: bounded, the readers and the layout answer to what is left.
+    #[cfg(target_os = "ios")]
+    bound_memory(EXTENSION_LIMIT);
     use_app_renderer() as i32
 }

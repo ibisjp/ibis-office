@@ -44,16 +44,16 @@ fix.help-panels.start	Bắt đầu từ
 fix.dedupe-edit.select-all	Chọn tất cả
 fix.validation.clear-all	Xóa tất cả
 fix.pivot.settings	Cài đặt
-dedupe.done	Đã tìm thấy và xóa {gone} giá trị trùng lặp; còn lại {left} giá trị duy nhất.
+dedupe.done#other	Đã tìm thấy và xóa {gone} giá trị trùng lặp; {left}
 dedupe.column-heading	Cột {column} ({heading})
 dedupe.column	Cột {column}
-text-columns.done	Đã tách {rows} hàng.
+text-columns.done#other	Đã tách {rows} hàng.
 text-columns.source	Các ô cần tách: {cells}
 text-columns.quote	Ký tự bao văn bản: {quote}
 text-columns.format	Định dạng dữ liệu cột: {format}
-goto-special.done	Đã chọn {count} ô.
+goto-special.done#other	Đã chọn {count} ô.
 edit.refused	Không thể thực hiện ({error}).
-flash-fill.done	Điền Flash: đã điền {count} ô.
+flash-fill.done#other	Điền Flash: đã điền {count} ô.
 fix.misc.flash-fill-couldn-t-recognize	Điền Flash không nhận ra mẫu. Nhập một ví dụ trong cột rồi thử lại.
 fix.validation.any-value	Giá trị bất kỳ
 fix.validation.whole-number	Số nguyên
@@ -548,7 +548,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Thư mục này chứa {count} tệp không thuộc ibisOffice. Cập nhật sẽ không xóa chúng. Để an toàn, chúng tôi khuyên bạn chuyển chúng sang thư mục khác.
+fix.update.user-files#other	Thư mục này chứa {count} tệp không thuộc ibisOffice. Cập nhật sẽ không xóa chúng. Để an toàn, chúng tôi khuyên bạn chuyển chúng sang thư mục khác.
 fix.update.manual	Đã có phiên bản mới {version}.
 fix.update.flatpak.detail	Từ trang tải xuống, lấy tệp .flatpak phù hợp với hệ thống (x86_64 hoặc aarch64) rồi cài đặt lại bằng lệnh sau: {command}
 fix.update.source.detail	Cập nhật mã nguồn và biên dịch lại. Trang tải xuống: {url}
@@ -575,7 +575,7 @@ docx.form-fill.export-csv	Ghi thành CSV
 docx.form-fill.export-json	Ghi thành JSON
 docx.form-fill.exported	Đã ghi
 docx.form-fill.load-csv	Đọc CSV
-docx.form-fill.csv-loaded	Đã đọc {count} hàng CSV; hàng đầu tiên điền vào biểu mẫu.
+docx.form-fill.csv-loaded#other	Đã đọc {count} hàng CSV; hàng đầu tiên điền vào biểu mẫu.
 docx.form-fill.csv-empty	CSV không có hàng nào.
 docx.form-fill.csv-native-only	Hiện chưa hỗ trợ đọc CSV trong phiên bản trình duyệt.
 docx.form-fill.prev	Hàng trước
@@ -584,11 +584,11 @@ docx.form-fill.write-documents	Ghi các tài liệu đã điền
 docx.form-fill.write-needs-file	Hãy lưu biểu mẫu trước; tệp của nó là mẫu của các tài liệu.
 docx.form-fill.write-needs-csv	Hãy đọc CSV trước; mỗi hàng tạo một tài liệu.
 docx.form-fill.write-definition	Chọn định nghĩa biểu mẫu (JSON hoặc YAML)
-docx.form-fill.write-done	Đã ghi {count} tài liệu (record-1.docx ...) vào thư mục.
+docx.form-fill.write-done#other	Đã ghi {count} tài liệu (record-1.docx ...) vào thư mục.
 docx.form-fill.load-definition	Đọc định nghĩa biểu mẫu
 docx.form-fill.make-definition	Tạo định nghĩa biểu mẫu (mọi trường là văn bản)
-docx.form-fill.definition-loaded	Đã đọc định nghĩa của {count} trường (kiểu, maxChars, định dạng).
-docx.form-fill.too-long	{chars} ký tự; giới hạn là {max}.
+docx.form-fill.definition-loaded#other	Đã đọc định nghĩa của {count} trường (kiểu, maxChars, định dạng).
+docx.form-fill.too-long#other	{chars} ký tự; giới hạn là {max}.
 docx.form-fill.not-number	Nhập một số (chữ số và dấu thập phân, không có dấu phẩy hoặc đơn vị).
 docx.form-fill.export-refused	Chưa ghi: hãy sửa các trường sau trước: {fields}
 fix.update.log-none	Chưa có nhật ký cập nhật.

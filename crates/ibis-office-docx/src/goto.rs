@@ -294,12 +294,11 @@ impl BaseEditor {
     }
 
     /// ジャンプパネルを閉じる。
-    pub(crate) fn close_go_to_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_go_to_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.doc_state_mut() {
             s.helper.go_to = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 移動先（GoToTarget）を変更。
@@ -660,10 +659,7 @@ impl BaseEditor {
 
         // 3. 入力欄セクション
         body = body.child(
-            v_flex()
-                .gap_1()
-                .child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(theme.muted_foreground).child(text(current_target.input_label_key())))
-                .child(mark("goto-input", crate::shell::chrome::text_field(&p.value_input).full_width().into_any_element()))
+            crate::shell::chrome::control_row(text(current_target.input_label_key()), mark("goto-input", crate::shell::chrome::text_field(&p.value_input).full_width().into_any_element()))
         );
 
         // 4. ブックマークまたは見出し選択可能リスト

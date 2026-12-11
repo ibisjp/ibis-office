@@ -153,7 +153,7 @@ impl BaseEditor {
         let text = if gone == 0 {
             crate::shell::i18n::text("_xlsx.no-duplicate-values-were-found").to_string()
         } else {
-            crate::shell::i18n::format("dedupe.done", &[("gone", &gone), ("left", &(rows - gone))])
+            crate::shell::i18n::plural("dedupe.done", Some(gone as u64), &[("gone", &gone), ("left", &crate::shell::i18n::plural("dedupe.unique-left", Some((rows - gone) as u64), &[]))])
         };
         self.dedupe_message(text, cx);
     }

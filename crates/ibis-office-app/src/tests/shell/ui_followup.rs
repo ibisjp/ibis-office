@@ -137,7 +137,7 @@ fn action_bar_insets(){
  let _probe=buttons::Probe::new();let mut s=Scenario::open("test/editing/docx-report.docx");s.size(1200.,800.);
  s.update(|e,_,cx|e.open_update_toc_panel(cx));
  check_action_bar(&mut s,"toc-update-ok","update-toc");
- s.update(|e,w,cx|{e.close_update_toc_panel(cx);e.open_user_info_panel(w,cx);});
+ s.update(|e,w,cx|{e.close_update_toc_panel(w, cx);e.open_user_info_panel(w,cx);});
  check_action_bar(&mut s,"user-info-apply","user-info");
  drop(s);let mut s=Scenario::open("test/editing/xlsx-sales.xlsx");s.size(1200.,800.);s.update(|e,w,cx|e.open_sparkline_panel(None,w,cx));check_action_bar(&mut s,"xlsx.sparkline.apply","sparkline");
  s.update(|e,_,cx|e.open_cells_dialog(true,cx));check_action_bar(&mut s,"cells-ok","insert-cells");

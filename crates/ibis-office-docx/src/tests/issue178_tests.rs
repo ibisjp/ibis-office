@@ -23,6 +23,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue178_a_width_of_the_texts_has_the_end_borders_inside", a_width_of_the_texts_has_the_end_borders_inside),
         ("docx::issue178_nested_table_percent_is_of_the_cells_text", nested_table_percent_is_of_the_cells_text),
         ("docx::issue178_fixed_table_widened_by_tcw_and_cut_inside_the_margins", fixed_table_widened_by_tcw_and_cut_inside_the_margins),
+        ("docx::issue351_nested_tables_cells_are_measured_once_per_level", nested_tables_cells_are_measured_once_per_level),
     ]
 }
 
@@ -286,5 +287,23 @@ fn compat14_left_line_is_on_the_cell_edge_whatever_its_width() {
         let borders = BORDERS.replace(r#"w:sz="4""#, &format!(r#"w:sz="{sz}""#));
         let xs = verticals(&pages_of(&make(&format!("compat14-border-{sz}"), 14, &table(&format!(r#"<w:tblW w:w="6000" w:type="dxa"/>{borders}"#), &[3000, 3000], &["", ""]))));
         near(xs[0], 66.6, 0.15, &format!("the left line of sz {sz}"));
+    }
+}
+
+/// Tables nested in each other's cells (GitHub issue #351, #400 G7 R-B): a table in a cell is measured for its least and its most width, and each measures the cells of the
+/// table it holds. The cells of a table are measured once for both (`cell_content_widths`), so the measures grow as the depth squared (each level, when it is laid out, measures
+/// the levels inside it once: 1 + 2 + ... + d), not as 2 to the power of the depth (twice at each level: 6 levels 64 times, 16 levels 65 536 times).
+fn nested_tables_cells_are_measured_once_per_level() {
+    let nested = |depth: usize| {
+        let mut body = para(KANA2);
+        for _ in 0..depth {
+            body = format!(r#"<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/></w:tblPr><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>{body}<w:p/></w:tc></w:tr></w:tbl>"#);
+        }
+        body
+    };
+    for depth in [6usize, 12, 24] {
+        let measures = pages_of(&make(&format!("nest-{depth}"), 15, &nested(depth))).cell_measures;
+        assert!(measures >= depth, "depth {depth}: every level is measured at least once ({measures})");
+        assert!(measures <= depth * (depth + 1), "depth {depth}: {measures} measures, as many as the depth squared at most ({})", depth * (depth + 1));
     }
 }

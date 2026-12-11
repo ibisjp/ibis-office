@@ -1,0 +1,33 @@
+# GitHub issue #364, the room under the last baseline of bottom-aligned cells of 10 more cell fonts under 3 Normal fonts: Excel for Windows 365 (a development PC, 2026-12-07), A4, default margins, rows of 80 pt.
+# Made by scripts/corpus/excel_print_364_win.ps1 -Normals -CellFontList, read by scripts/corpus/excel_print_scale_364.py (gap_px: printer pixels from the baseline of "Ag" to the top of the thin border under it).
+normal_font	normal_size	row	cell_font	cell_size	gap_px	pdf	pdf_sha256
+Calibri	11	1	游明朝	11	39.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	2	Calibri	11	25.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	3	游ゴシック	11	45.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	4	Arial	11	19.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	5	ＭＳ Ｐゴシック	11	13.08	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	6	Segoe UI	9	19.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	7	Verdana	9	12.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	8	Tahoma	9	12.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	9	Yu Gothic UI	9	19.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+Calibri	11	10	Arial	18	39.92	s-0.pdf	78dd056a055f351bd43958c40e4ebb83a8fad1c736824a806227f3c0cd4d365b
+ＭＳ Ｐゴシック	11	1	游明朝	11	41.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	2	Calibri	11	27.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	3	游ゴシック	11	48.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	4	Arial	11	20.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	5	ＭＳ Ｐゴシック	11	13.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	6	Segoe UI	9	20.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	7	Verdana	9	13.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	8	Tahoma	9	13.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	9	Yu Gothic UI	9	20.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+ＭＳ Ｐゴシック	11	10	Arial	18	41.92	s-1.pdf	b1636335c0bb214a0b9798491a552e18f06f79dfef1f4068bfc5ad287ef71e23
+游ゴシック	11	1	游明朝	11	36.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	2	Calibri	11	24.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	3	游ゴシック	11	42.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	4	Arial	11	17.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	5	ＭＳ Ｐゴシック	11	11.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	6	Segoe UI	9	17.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	7	Verdana	9	11.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	8	Tahoma	9	11.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	9	Yu Gothic UI	9	17.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984
+游ゴシック	11	10	Arial	18	36.92	s-2.pdf	541e2d36046ae29c8748d0709dff321355ab9ee1a7d5b8576611d63946cb9984

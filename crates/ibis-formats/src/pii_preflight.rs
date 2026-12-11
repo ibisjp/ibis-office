@@ -83,7 +83,7 @@ pub fn inspect_presentation_pii(presentation: &Presentation) -> PiiPreflightRepo
             report.findings.push(PiiFinding {
                 kind: PiiFindingKind::SlideComment,
                 location: crate::words::format("medical.pii.location.comments", &[("no", &slide_no)]),
-                detail: crate::words::format("medical.pii.detail.comments", &[("count", &slide.comments.len())]),
+                detail: crate::words::plural("medical.pii.detail.comments", slide.comments.len() as u64, &[("count", &slide.comments.len())]),
             });
         }
 
@@ -126,7 +126,7 @@ pub fn inspect_presentation_pii(presentation: &Presentation) -> PiiPreflightRepo
             report.findings.push(PiiFinding {
                 kind: PiiFindingKind::DocumentComment,
                 location: crate::words::text("medical.pii.location.document"),
-                detail: crate::words::format("medical.pii.detail.comments", &[("count", &flow.comments.len())]),
+                detail: crate::words::plural("medical.pii.detail.comments", flow.comments.len() as u64, &[("count", &flow.comments.len())]),
             });
         }
         let mut number = 0usize;

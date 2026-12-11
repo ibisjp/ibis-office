@@ -10,7 +10,7 @@
 //! refresh from the file.)
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::editor::BaseEditor;
-use gpui_kit::component::input::{InputState,InputEvent};
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -188,8 +188,9 @@ impl BaseEditor {
             input
         };
         let file_path=input(String::new(),"_xlsx.no-file-chosen",window,cx);
-        let path_subscription=cx.subscribe_in(&file_path,window,|e,input,event:&InputEvent,w,cx|{
-            if matches!(event,InputEvent::PressEnter{..}){e.load_import_text_path(std::path::PathBuf::from(input.read(cx).value().to_string()),w,cx);}
+        // Enter in the path loads the file (it does not submit the form): `on_field_enter` marks it as the field's.
+        let path_subscription=crate::shell::dialog::on_field_enter(&file_path,window,cx,|e,input,w,cx|{
+            e.load_import_text_path(std::path::PathBuf::from(input.read(cx).value().to_string()),w,cx);
         });
         let panel = ImportTextPanel {
             name: None,
@@ -224,11 +225,6 @@ impl BaseEditor {
         state.panels.import_text = Some(panel);
         self.sidebar_open = true;
         cx.notify();
-    }
-
-    /// Whether the import dialog's file path field has the focus (Enter there loads the file, as the field's own).
-    pub(crate) fn import_text_path_focused(&self,window:&Window,cx:&App)->bool{
-        self.sheet_state().and_then(|s|s.panels.import_text.as_ref()).is_some_and(|p|p.file_path.read(cx).focus_handle(cx).is_focused(window))
     }
 
     fn load_import_text_path(&mut self,path:std::path::PathBuf,w:&mut Window,cx:&mut Context<Self>){
@@ -376,7 +372,7 @@ impl BaseEditor {
                 p.slide = slide;
             }
         }
-        self.import_text_message(crate::shell::i18n::format("import-text.done", &[("rows", &rows)]), cx);
+        self.import_text_message(crate::shell::i18n::plural("import-text.done", Some(rows as u64), &[("rows", &rows)]), cx);
     }
 
     pub fn import_text_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -444,12 +440,17 @@ impl BaseEditor {
             .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("_xlsx.start-at-row"),crate::shell::chrome::text_field(&p.start_row).spinner("import-text-start-row",crate::shell::chrome::SpinnerSpec::new(1., 3).range(1.,1_048_576.).integer_only(),cx,|_,_,_,cx|cx.notify())))
             ;
         if p.query {
-            body = body.child(crate::shell::chrome::checkbox_row("", [gpui_kit::component::checkbox::Checkbox::new("query-delimited-headers")
-                .label(crate::shell::i18n::text("query.delimited-headers")).checked(p.headers)
-                .on_change(cx.listener(|this, checked, _, cx| {
-                    if let Some(panel) = this.wb_mut().panels.import_text.as_mut() { panel.headers = *checked; }
+            let on = p.headers;
+            body = body.child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button(
+                "query-delimited-headers",
+                crate::shell::i18n::text("query.delimited-headers"),
+                on,
+                false,
+                cx.listener(move |this, _, _, cx| {
+                    if let Some(panel) = this.wb_mut().panels.import_text.as_mut() { panel.headers = !on; }
                     cx.notify();
-                }))]));
+                }),
+            )]));
         } else {
         body = body.child(crate::shell::i18n::text("_xlsx.column-data-format-click-to-change"));
         let shown = preview.iter().map(Vec::len).max().unwrap_or(0).min(8);
@@ -479,7 +480,7 @@ impl BaseEditor {
             ));
         }
         if p.fixed {
-            body = body.child(crate::shell::i18n::text("import-text.breaks")).child(mark("breaks", crate::shell::chrome::text_field(&p.breaks).full_width().into_any_element()));
+            body = body.child(crate::shell::chrome::control_row(crate::shell::i18n::text("import-text.breaks"), mark("breaks", crate::shell::chrome::text_field(&p.breaks).full_width().into_any_element())));
         }
         body = body.child(button(
             "import-text-new-sheet".into(),

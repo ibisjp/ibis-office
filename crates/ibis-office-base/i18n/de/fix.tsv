@@ -44,16 +44,20 @@ fix.help-panels.start	Beginnen bei
 fix.dedupe-edit.select-all	Alle auswählen
 fix.validation.clear-all	Alle löschen
 fix.pivot.settings	Einstellungen
-dedupe.done	{gone} doppelte Werte gefunden und entfernt; {left} eindeutige Werte verbleiben.
+dedupe.done#one	{gone} doppelter Wert gefunden und entfernt; {left}
+dedupe.done#other	{gone} doppelte Werte gefunden und entfernt; {left}
 dedupe.column-heading	Spalte {column} ({heading})
 dedupe.column	Spalte {column}
-text-columns.done	{rows} Zeilen geteilt.
+text-columns.done#one	{rows} Zeile geteilt.
+text-columns.done#other	{rows} Zeilen geteilt.
 text-columns.source	Zu teilende Zellen: {cells}
 text-columns.quote	Textqualifizierer: {quote}
 text-columns.format	Datenformat der Spalte: {format}
-goto-special.done	{count} Zellen ausgewählt.
+goto-special.done#one	{count} Zelle ausgewählt.
+goto-special.done#other	{count} Zellen ausgewählt.
 edit.refused	Das ist nicht möglich ({error}).
-flash-fill.done	Auto-Ausfüllen: {count} Zellen ausgefüllt.
+flash-fill.done#one	Auto-Ausfüllen: {count} Zelle ausgefüllt.
+flash-fill.done#other	Auto-Ausfüllen: {count} Zellen ausgefüllt.
 fix.misc.flash-fill-couldn-t-recognize	Das Auto-Ausfüllen konnte kein Muster erkennen. Geben Sie in der Spalte ein Beispiel ein und versuchen Sie es erneut.
 fix.validation.any-value	Beliebiger Wert
 fix.validation.whole-number	Ganze Zahl
@@ -548,7 +552,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Dieser Ordner enthält {count} Datei(en), die nicht zu ibisOffice gehören. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
+fix.update.user-files#one	Dieser Ordner enthält {count} Datei, die nicht zu ibisOffice gehört. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
+fix.update.user-files#other	Dieser Ordner enthält {count} Dateien, die nicht zu ibisOffice gehören. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
 fix.update.manual	Eine neue Version {version} ist verfügbar.
 fix.update.flatpak.detail	Holen Sie sich auf der Downloadseite die .flatpak-Datei für Ihr System (x86_64 oder aarch64) und installieren Sie sie mit diesem Befehl erneut: {command}
 fix.update.source.detail	Aktualisieren Sie den Quellcode und erstellen Sie ihn erneut. Downloadseite: {url}
@@ -575,7 +580,8 @@ docx.form-fill.export-csv	Als CSV schreiben
 docx.form-fill.export-json	Als JSON schreiben
 docx.form-fill.exported	Geschrieben
 docx.form-fill.load-csv	CSV lesen
-docx.form-fill.csv-loaded	{count} Zeilen der CSV gelesen; die erste füllt das Formular aus.
+docx.form-fill.csv-loaded#one	{count} Zeile der CSV gelesen; die erste füllt das Formular aus.
+docx.form-fill.csv-loaded#other	{count} Zeilen der CSV gelesen; die erste füllt das Formular aus.
 docx.form-fill.csv-empty	Die CSV enthält keine Zeilen.
 docx.form-fill.csv-native-only	Das Lesen einer CSV ist in der Browserversion noch nicht verfügbar.
 docx.form-fill.prev	Vorige Zeile
@@ -584,11 +590,14 @@ docx.form-fill.write-documents	Ausgefüllte Dokumente schreiben
 docx.form-fill.write-needs-file	Speichern Sie das Formular zuerst; seine Datei ist die Vorlage der Dokumente.
 docx.form-fill.write-needs-csv	Lesen Sie zuerst eine CSV; jede Zeile ergibt ein Dokument.
 docx.form-fill.write-definition	Wählen Sie die Formulardefinition (JSON oder YAML)
-docx.form-fill.write-done	{count} Dokumente (record-1.docx ...) in den Ordner geschrieben.
+docx.form-fill.write-done#one	{count} Dokument (record-1.docx ...) in den Ordner geschrieben.
+docx.form-fill.write-done#other	{count} Dokumente (record-1.docx ...) in den Ordner geschrieben.
 docx.form-fill.load-definition	Eine Formulardefinition lesen
 docx.form-fill.make-definition	Formulardefinition erstellen (jedes Feld als Text)
-docx.form-fill.definition-loaded	Die Definition von {count} Feldern gelesen (Typ, maxChars, Format).
-docx.form-fill.too-long	{chars} Zeichen; die Grenze ist {max}.
+docx.form-fill.definition-loaded#one	Die Definition von {count} Feld gelesen (Typ, maxChars, Format).
+docx.form-fill.definition-loaded#other	Die Definition von {count} Feldern gelesen (Typ, maxChars, Format).
+docx.form-fill.too-long#one	{chars} Zeichen; die Grenze ist {max}.
+docx.form-fill.too-long#other	{chars} Zeichen; die Grenze ist {max}.
 docx.form-fill.not-number	Geben Sie eine Zahl ein (Ziffern und ein Dezimalpunkt, keine Kommas oder Einheiten).
 docx.form-fill.export-refused	Nicht geschrieben: Korrigieren Sie zuerst diese Felder: {fields}
 fix.update.log-none	Es gibt noch kein Update-Protokoll.

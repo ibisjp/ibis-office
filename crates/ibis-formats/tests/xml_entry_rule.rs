@@ -43,5 +43,8 @@ fn xml_parts_come_through_the_package() {
     let ppt = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ppt.rs")).unwrap();
     assert_eq!(ppt.matches("archive.read(").count(), 1, "ppt.rs reads an archive entry outside `xml_bytes`");
     assert_eq!(package.matches("archive.read(").count(), 2, "package.rs reads an entry in a third place: check its nesting too");
-    assert_eq!(package.matches("element_nesting_exceeds(").count(), 2, "each of them checks");
+    // The third is `read_xml_stepped` (GitHub issue #418, D2): it unpacks a big part a slice at a time through `archive.open(` (so it is not one of the two `archive.read(` above) and checks the nesting
+    // of the whole part before it gives it back. `read_head` also opens an entry, for the first bytes only (what stands at the start of a part); it hands no part to a parser, so it needs no check.
+    assert_eq!(package.matches("archive.open(").count(), 2, "package.rs opens an entry in a third place (`read_xml_stepped`, `read_head`): say what it does and check its nesting");
+    assert_eq!(package.matches("element_nesting_exceeds(").count(), 3, "each of them (`read`, `relationships`, `read_xml_stepped`) checks");
 }

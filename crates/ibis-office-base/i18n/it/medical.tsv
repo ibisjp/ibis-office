@@ -19,6 +19,7 @@ medical.dicom.params-heading	Parametri di imaging e dell'immagine (non informazi
 medical.dicom.params-head	| Voce | Valore |
 medical.dicom.warning.compressed	La sintassi di trasferimento `{ts_uid}` è compressa, quindi l'immagine non è stata decodificata in modalità Wasm o leggera e sono stati estratti solo i metadati (usa un'immagine non compressa o converti nella versione desktop).
 medical.dicom.warning.size	Le dimensioni dell'immagine sono fuori dall'intervallo supportato, quindi l'anteprima è stata saltata.
+medical.dicom.warning.pixels-short	I dati dell'immagine sono più corti delle dimensioni dichiarate, quindi l'anteprima è stata saltata.
 medical.dicom.warning.pixel-format	Il formato dei pixel (samples={samples}, bits={bits}) non è supportato, quindi sono stati estratti solo i metadati.
 medical.dicom.warning.j2k-unreadable	I dati dei pixel JPEG 2000 non possono essere letti, quindi sono stati estratti solo i metadati.
 medical.dicom.warning.jls-unreadable	I dati dei pixel JPEG-LS non possono essere letti, quindi sono stati estratti solo i metadati.
@@ -27,15 +28,19 @@ medical.dicom.warning.j2k-decode	La decodifica JPEG 2000 non è riuscita, quindi
 medical.dicom.warning.jls-decode	La decodifica JPEG-LS non è riuscita, quindi sono stati estratti solo i metadati: {error}
 medical.dicom.warning.jxl-header	L'intestazione JPEG-XL non può essere letta, quindi sono stati estratti solo i metadati: {error}
 medical.dicom.warning.jxl-frame	Un frame JPEG-XL non può essere visualizzato, quindi sono stati estratti solo i metadati: {error}
-medical.dicom.warning.j2k-channels	Un'immagine JPEG 2000 con {count} canali non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
-medical.dicom.warning.jls-channels	Un'immagine JPEG-LS con {count} componenti non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
-medical.dicom.warning.jxl-channels	Un'immagine JPEG-XL con {count} canali non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
+medical.dicom.warning.j2k-channels#one	Un'immagine JPEG 2000 con {count} canale non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
+medical.dicom.warning.j2k-channels#other	Un'immagine JPEG 2000 con {count} canali non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
+medical.dicom.warning.jls-channels#one	Un'immagine JPEG-LS con {count} componente non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
+medical.dicom.warning.jls-channels#other	Un'immagine JPEG-LS con {count} componenti non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
+medical.dicom.warning.jxl-channels#one	Un'immagine JPEG-XL con {count} canale non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
+medical.dicom.warning.jxl-channels#other	Un'immagine JPEG-XL con {count} canali non può essere convertita in PNG, quindi sono stati estratti solo i metadati.
 medical.fhir.default-title	Documento HL7 FHIR
 medical.fhir.default-title-xml	Documento XML HL7 FHIR
 medical.cda.default-title	Documento di controllo sanitario specifico (HL7 CDA)
 medical.fhir.default-title-docx	Lettera di invio
 medical.fhir.notice	Questa vista è una trascrizione strutturata fedele dei dati HL7 FHIR e non supporta decisioni su diagnosi o trattamento.
-medical.fhir.authenticity	**Autenticità (provenienza/firma)**: {provenance} provenienza, {signatures} elementi di firma (firmato da: {signers})
+medical.fhir.authenticity#one	**Autenticità (provenienza/firma)**: {provenance} provenienza, {signatures} elemento di firma (firmato da: {signers})
+medical.fhir.authenticity#other	**Autenticità (provenienza/firma)**: {provenance} provenienza, {signatures} elementi di firma (firmato da: {signers})
 medical.fhir.patient-heading	Informazioni sul paziente
 medical.fhir.patient-head	| Voce | Contenuto |
 medical.fhir.patient-id	ID paziente
@@ -126,7 +131,8 @@ medical.pii.location.document	Documento
 medical.pii.location.paragraph	Paragrafo {no}
 medical.pii.detail.hidden-slide	Contiene una diapositiva nascosta
 medical.pii.detail.notes	Le note del relatore contengono testo
-medical.pii.detail.comments	Contiene {count} commenti
+medical.pii.detail.comments#one	Contiene {count} commento
+medical.pii.detail.comments#other	Contiene {count} commenti
 medical.pii.detail.hidden-sheet	Contiene un foglio di lavoro nascosto
 medical.pii.detail.personal-number	Trovata una stringa di 12 cifre nella forma di un numero individuale (My Number)
 medical.pii.detail.patient-id	Trovato testo con un ID paziente o un numero di assicurato

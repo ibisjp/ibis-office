@@ -275,7 +275,7 @@ fn format_comparison(table: &mut FlowTable, available: ibis_doc_model::Emu) {
         color: Rgb(0),
         style: BorderStyle::Single,
         space: 0,
-        art: None,
+        art: None, auto: false, theme: None
     };
     table.borders = [Some(Some(rule)); 6];
     table.borders[4] = Some(None);

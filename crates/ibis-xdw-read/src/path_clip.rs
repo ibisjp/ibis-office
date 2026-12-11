@@ -8,6 +8,9 @@ use ibis_pdf::{
     DisplayCmd, PdfRect,
     scene::{FillRule, PathCmd},
 };
+/// How many pixels a clipped drawing is rasterized at for each point of the page.
+const PIXELS_PER_POINT: f32 = 4.0;
+
 use tiny_skia::{IntSize, Mask, Paint, Path, PathBuilder, Pixmap, PixmapPaint, Stroke, Transform};
 
 use crate::{Error, Result};
@@ -32,6 +35,14 @@ pub(crate) fn apply(
     bounds: PdfRect,
     budget: &mut u64,
 ) -> Result<Option<DisplayCmd>> {
+    // A picture kept as its file is read here at the size this raster is made at (4 pixels a point of the place it is drawn in), never at its own size.
+    let command = match command {
+        DisplayCmd::DrawPicture { bounds: place, width, height, matrix, bytes } => {
+            let read = ibis_pixels::read_placed(&bytes, (width, height), matrix, [place.x0, place.y0, place.x1, place.y1], Some(f64::from(PIXELS_PER_POINT))).map_err(|_| Error::Invalid)?;
+            DisplayCmd::DrawImage { bounds: place, width: read.width(), height: read.height(), rgba: read.into_raw() }
+        }
+        other => other,
+    };
     let (draw, margin) = match &command {
         DisplayCmd::DrawPath {
             bounds,
@@ -48,6 +59,8 @@ pub(crate) fn apply(
         ),
         DisplayCmd::DrawImage { bounds, .. } => (*bounds, 0.0),
         DisplayCmd::SetClipRect(_) => return Ok(Some(command)),
+        // (A picture kept as its file is made into an image first, above.)
+        DisplayCmd::DrawPicture { .. } => unreachable!(),
         _ => return Err(Error::UnsupportedDrawing),
     };
     let bounds = PdfRect {
@@ -59,7 +72,6 @@ pub(crate) fn apply(
     if bounds.x1 <= bounds.x0 || bounds.y1 <= bounds.y0 {
         return Ok(None);
     }
-    const PIXELS_PER_POINT: f32 = 4.0;
     let width = ((bounds.x1 - bounds.x0) * PIXELS_PER_POINT).ceil() as u32;
     let height = ((bounds.y1 - bounds.y0) * PIXELS_PER_POINT).ceil() as u32;
     *budget = budget

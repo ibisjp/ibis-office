@@ -12,8 +12,12 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::k0142_t03_esc_ends_the_insert_mode_sheet_and_slide", k0142_t03_esc),
         ("shell::k0142_t04_enter_places_nothing_and_a_click_puts_72pt_sheet_and_slide", k0142_t04_enter),
+        ("shell::k0142_t02_a_click_puts_an_empty_text_box_that_fits_its_text_sheet_and_slide", k0142_t02_text_box_fits),
+        ("shell::k0142_t02_the_fit_of_an_empty_box_is_office_s_in_every_font_and_size", k0142_t02_fit_formula),
+        ("shell::k0142_a_word_text_boxs_line_of_a_typeface_the_pc_lacks_is_excels_line_of_it", word_line_of_a_missing_typeface),
         ("shell::k0141_t01_users_steps_delete_removes_the_drawn_selection_sheet_and_slide", k0141_t01_sheet_and_slide),
-        ("shell::k0132_t4_one_click_on_the_body_edits_the_text_on_a_sheet_and_a_slide", t4_one_click_edits),
+        ("shell::k0141_t02_t04_t09_t11_t12_t29_every_operation_acts_on_the_drawn_selection_sheet_and_slide", k0141_paths_sheet_and_slide),
+        ("shell::k0132_t4_a_double_click_on_the_body_edits_the_text_on_a_sheet_and_a_slide", t4_one_click_edits),
         ("shell::k0132_t5_a_selected_shape_takes_no_typing", t5_selected_takes_no_typing),
         ("shell::k0132_t1_t2_the_eight_handles_are_light_blue_when_editing_and_white_when_selected", t1_t2_handle_pixels),
         ("shell::k0132_t6_t12b_states_of_a_shape_on_a_sheet_and_a_slide", t6_t12b_states),
@@ -33,11 +37,12 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0132_t19_cut_and_copy_act_on_the_text_when_editing_and_on_the_shape_when_selected", t19_cut_copy),
         ("shell::k0132_t21_paste_from_the_system_clipboard", t21_system_clipboard),
         ("shell::k0132_t22_paste_into_another_document_and_another_screen", t22_other_screen),
-        ("shell::k0132_t23_every_closed_preset_is_editable_with_one_click_on_every_screen", t23_every_preset),
+        ("shell::k0132_t23_every_closed_preset_is_editable_with_a_double_click_on_every_screen", t23_every_preset),
         ("shell::k0132_t22b_shapes_made_by_office_are_editable", t22b_office_shapes),
         ("shell::k0132_t31_pictures_of_the_two_states_on_the_sheet_and_the_slide", t31_pictures),
         ("shell::k0132_t2b_one_function_decides_the_handle_colours", t2b_one_function_decides_the_handle_colours),
         ("shell::k0132_t13_t14_cut_and_copy_then_paste_keep_the_shape_editable", t13_t14_paste_stays_editable),
+        ("shell::k0132_t33_a_shape_cut_or_copied_and_pasted_in_its_file_keeps_its_look", t33_paste_keeps_the_look),
         ("shell::issue327_t14_an_arrow_key_moves_the_selected_shape_by_the_measured_amount", issue327_t14_moves_by_the_amount),
         ("shell::issue327_t16_several_selected_shapes_move_together", issue327_t16_several_move_together),
         ("shell::issue327_t20_single_presses_undo_one_by_one", issue327_t20_undo),
@@ -63,7 +68,7 @@ fn with_preset(kind: ibis_formats::Kind, preset: &str) -> (Scenario, usize) {
     let index = s.update(|e, w, cx| {
         e.new_file(kind, w, cx);
         e.zoom = Some(1.);
-        let shape = new_shape(e.document.ids().new_shape_id(), preset, EmuRect::new(1_000_000, 1_000_000, 2_400_000, 800_000));
+        let shape = new_shape(e.document.ids().new_shape_id(), preset, EmuRect::new(1_000_000, 1_000_000, 2_400_000, 800_000), &crate::shell::format::theme_ten(e));
         let at = e.slide().shapes.len();
         e.run(vec![Command::InsertShape { slide: e.current_slide, shapes: vec![(at, shape)] }], cx);
         e.set_selection(Vec::new());
@@ -89,8 +94,8 @@ fn last(s: &mut Scenario) -> usize {
 fn t4_one_click_edits() {
     for (name, kind) in KINDS {
         let (mut s, me) = with_rect(kind);
-        s.click_shape(me);
-        assert!(editing(&mut s), "{name}: one click on the body of an empty shape edits its text");
+        s.double_click_shape(me);
+        assert!(editing(&mut s), "{name}: a double click on the body of an empty shape edits its text (one click selects it: #366)");
         s.type_text("ab");
         assert_eq!(texts(&mut s)[me], "ab", "{name}: the letters went into the shape");
     }
@@ -99,7 +104,7 @@ fn t4_one_click_edits() {
 fn t5_selected_takes_no_typing() {
     for (name, kind) in KINDS {
         let (mut s, me) = with_rect(kind);
-        s.click_shape(me);
+        s.double_click_shape(me);
         s.key("escape");
         assert!(!editing(&mut s), "{name}: Esc leaves the editing");
         assert_eq!(s.with(|e, _| e.selected_ids().len()), 1, "{name}: and the shape selected");
@@ -115,7 +120,7 @@ fn t13_t14_paste_stays_editable() {
         for cut in [false, true] {
             let (mut s, me) = with_rect(kind);
             let before = s.with(|e, _| e.slide().shapes.len());
-            s.click_shape(me);
+            s.double_click_shape(me);
             s.type_text("a");
             s.key("escape");
             s.key(if cut { "cmd-x" } else { "cmd-c" });
@@ -124,13 +129,41 @@ fn t13_t14_paste_stays_editable() {
             let n = s.with(|e, _| e.slide().shapes.len());
             assert_eq!(n, before + if cut { 0 } else { 1 }, "{name} cut={cut}: the shapes");
             assert_eq!(texts(&mut s)[pasted], "a", "{name} cut={cut}: the pasted shape has the text");
-            s.click_shape(pasted);
-            assert!(editing(&mut s), "{name} cut={cut}: one click on the pasted shape edits its text");
+            s.double_click_shape(pasted);
+            assert!(editing(&mut s), "{name} cut={cut}: a double click on the pasted shape edits its text");
             s.type_text("b");
             assert!(texts(&mut s)[pasted].contains('b'), "{name} cut={cut}: the letter went into the pasted shape");
             if !cut {
                 assert_eq!(texts(&mut s)[me], "a", "{name}: the other shape is not changed by it");
             }
+        }
+    }
+}
+
+/// T33 (Windows, the real window, 2026-12-06): a rectangle on a sheet of a file whose shapes' letters are not the blank presentation's, given "ab", cut or copied and pasted
+/// in the same file, is the same shape (its letters came back in Aptos: the clipboard's bytes are read back as a blank presentation). The slide's is the same check.
+fn t33_paste_keeps_the_look() {
+    for file in ["test/editing/xlsx-sales.xlsx", "test/editing/pptx-plan.pptx"] {
+        for cut in [true, false] {
+            let mut s = Scenario::open(file);
+            let me = s.update(|e, _, cx| {
+                e.zoom = Some(1.);
+                let shape = new_shape(e.document.ids().new_shape_id(), "rect", EmuRect::new(1_000_000, 1_000_000, 2_400_000, 800_000), &crate::shell::format::theme_ten(e));
+                let at = e.slide().shapes.len();
+                e.run(vec![Command::InsertShape { slide: e.current_slide, shapes: vec![(at, shape)] }], cx);
+                e.set_selection(Vec::new());
+                at
+            });
+            s.settle();
+            s.double_click_shape(me);
+            s.type_text("ab");
+            s.key("escape");
+            let before = s.with(|e, _| format!("{:?}", e.slide().shapes[me].kind));
+            s.key(if cut { "cmd-x" } else { "cmd-c" });
+            s.key("cmd-v");
+            let pasted = last(&mut s);
+            let after = s.with(|e, _| format!("{:?}", e.slide().shapes[pasted].kind));
+            assert_eq!(after, before, "{file} cut={cut}: the pasted shape is the one copied (fill, line, letters)");
         }
     }
 }
@@ -176,7 +209,7 @@ fn t1_t2_handle_pixels() {
             let a = if dark { gpui_kit::WindowAppearance::Dark } else { gpui_kit::WindowAppearance::Light };
             s.with_app(|app| crate::shell::palette::follow(a, None, app));
             s.settle();
-            s.click_shape(me);
+            s.double_click_shape(me);
             assert!(editing(&mut s), "{name}");
             let edited = handle_pixels(&mut s, me);
             assert!(edited.iter().all(|p| *p == [0x80, 0xd4, 0xff]), "{name} dark={dark}: editing: {edited:?}");
@@ -198,7 +231,7 @@ fn point_at(s: &mut Scenario, x: i64, y: i64) -> (f32, f32) {
 /// A second rectangle holding "bb", to the right of the first.
 fn add_second(s: &mut Scenario) -> usize {
     s.update(|e, _, cx| {
-        let mut shape = new_shape(e.document.ids().new_shape_id(), "rect", EmuRect::new(4_500_000, 1_000_000, 2_400_000, 800_000));
+        let mut shape = new_shape(e.document.ids().new_shape_id(), "rect", EmuRect::new(4_500_000, 1_000_000, 2_400_000, 800_000), &crate::shell::format::theme_ten(e));
         if let ibis_doc_model::ShapeKind::Auto(a) = &mut shape.kind {
             a.text = Some(ibis_doc_model::TextBody::plain("bb", ibis_doc_model::TextStyle::default()));
         }
@@ -218,11 +251,11 @@ fn t6_t12b_states() {
         let b = add_second(&mut s);
         let selected = |s: &mut Scenario| s.with(|e, _| e.selected_ids().len());
         // T6: select by Esc, then click the body: editing.
-        s.click_shape(a);
+        s.double_click_shape(a);
         s.key("escape");
         assert!(!editing(&mut s) && selected(&mut s) == 1, "{name}: white");
-        s.click_shape(a);
-        assert!(editing(&mut s), "{name} T6: a click on the body of a selected shape edits it");
+        s.double_click_shape(a);
+        assert!(editing(&mut s), "{name} T6: a double click on the body of a selected shape edits it (#366)");
         // T12b: the caret blinks while edited.
         s.use_test_clock();
         s.type_text("x");
@@ -237,9 +270,9 @@ fn t6_t12b_states() {
         s.key("escape");
         assert_eq!(selected(&mut s), 0, "{name} T9: the second Esc selects nothing");
         // T10: edit A, click on another shape B: A is not selected and keeps its text, B edits.
-        s.click_shape(a);
+        s.double_click_shape(a);
         s.type_text("y");
-        s.click_shape(b);
+        s.double_click_shape(b);
         assert!(editing(&mut s) && s.with(|e, _| e.selected_ids()) == s.with(|e, _| vec![e.slide().shapes[b].id]), "{name} T10: B is edited, A left");
         assert!(texts(&mut s)[a].contains('y'), "{name}: A keeps what was typed");
         // Click outside: nothing selected, the text stays.
@@ -254,7 +287,7 @@ fn t6_t12b_states() {
         let after = s.with(|e, _| e.slide().shapes[a].frame);
         assert!(after.x > before.x && !editing(&mut s), "{name} T11: moved, not editing");
         // T12: two shapes selected together are white and take no typing.
-        s.click_shape(b);
+        s.double_click_shape(b);
         s.key("escape");
         let pa = s.shape_position(a);
         s.shift_click(pa);
@@ -278,9 +311,9 @@ fn t24_gallery() {
     for (name, kind) in KINDS {
         for preset in &presets {
             let (mut s, me) = with_preset(kind, preset);
-            s.click_shape(me);
+            s.double_click_shape(me);
             if !editing(&mut s) {
-                failures.push(format!("{name} {preset}: one click did not edit it"));
+                failures.push(format!("{name} {preset}: a double click did not edit it"));
                 continue;
             }
             s.type_text("a");
@@ -303,7 +336,7 @@ fn t24_gallery() {
 fn t27_rotation_handle() {
     for (name, kind) in KINDS {
         let (mut s, me) = with_rect(kind);
-        s.click_shape(me);
+        s.double_click_shape(me);
         s.key("escape");
         // The handle: 22 px over the middle of the top edge; drag it to the right of the centre (a quarter turn clockwise).
         let (handle, centre) = s.with(|e, _| {
@@ -408,10 +441,10 @@ fn t3_placed_state() {
     }
 }
 
-/// Click the body of shape `index` and type `text` into it.
+/// Double-click the body of shape `index` (an empty shape is selected by one click: GitHub issue #366) and type `text` into it.
 fn click_and_type(s: &mut Scenario, index: usize, text: &str, name: &str) {
-    s.click_shape(index);
-    assert!(editing(s), "{name}: one click edits the shape");
+    s.double_click_shape(index);
+    assert!(editing(s), "{name}: a double click edits the shape (#366)");
     s.type_text(text);
 }
 
@@ -544,8 +577,8 @@ def", ibis_doc_model::TextStyle::default())),
                 e.set_selection(Vec::new());
             });
             s.settle();
-            s.click_shape(me);
-            assert!(editing(&mut s), "{name} {variant}: one click edits it");
+            s.double_click_shape(me);
+            assert!(editing(&mut s), "{name} {variant}: a double click edits it (#366)");
             s.type_text("x");
             assert!(texts(&mut s)[me].contains('x'), "{name} {variant}: the letter went in: {:?}", texts(&mut s)[me]);
             s.key("escape");
@@ -596,7 +629,7 @@ fn t28_no_text() {
             e.set_selection(Vec::new());
         });
         s.settle();
-        s.click_shape(me);
+        s.double_click_shape(me);
         assert!(!editing(&mut s), "{name}: a line is not edited");
         s.type_text("zz");
         assert!(!editing(&mut s), "{name}: typing starts no edit (a cell's either)");
@@ -612,7 +645,7 @@ fn t29_ime() {
         for pasted in [false, true] {
             let (mut s, me) = with_rect(kind);
             let target = if pasted {
-                s.click_shape(me);
+                s.double_click_shape(me);
                 s.key("escape");
                 s.key("cmd-c");
                 s.key("cmd-v");
@@ -620,7 +653,7 @@ fn t29_ime() {
             } else {
                 me
             };
-            s.click_shape(target);
+            s.double_click_shape(target);
             assert!(editing(&mut s), "{name} pasted={pasted}");
             s.ime_compose("にほ");
             assert!(s.with(|e, _| e.text_editing().is_some_and(|t| t.marked.is_some())), "{name} pasted={pasted}: the composing text is marked");
@@ -671,7 +704,7 @@ fn t19_cut_copy() {
         s.key("escape");
         s.key("cmd-c");
         let b = add_second(&mut s);
-        s.click_shape(b);
+        s.double_click_shape(b);
         assert!(editing(&mut s), "{name}");
         s.key("cmd-v");
         assert_eq!(s.with(|e, _| e.slide().shapes.len()), count + 2, "{name}: a shape pasted while editing is a shape (question 7, A)");
@@ -728,7 +761,7 @@ fn closed_presets() -> Vec<String> {
     ibis_formats::preset_names().into_iter().filter(|n| ibis_formats::preset_geometry(n).is_some_and(|g| !crate::shell::shape_items::is_connector_geometry(&g))).collect()
 }
 
-/// T23 (R10, the whole list: for the morning's time, 04:00 to 11:00): every closed preset of ECMA-376 (the list is read from the data, so a new one is covered) is edited by one click on the middle of its frame, takes
+/// T23 (R10, the whole list: for the morning's time, 04:00 to 11:00): every closed preset of ECMA-376 (the list is read from the data, so a new one is covered) is edited by a double click on the middle of its frame (one click selects an empty shape: #366), takes
 /// the typed letter and goes to white with Esc, on the sheet and the slide. All the failures are reported at once.
 fn t23_every_preset() {
     let presets = closed_presets();
@@ -737,9 +770,9 @@ fn t23_every_preset() {
     for (name, kind) in KINDS {
         for preset in &presets {
             let (mut s, me) = with_preset(kind, preset);
-            s.click_shape(me);
+            s.double_click_shape(me);
             if !editing(&mut s) {
-                failures.push(format!("{name} {preset}: one click did not edit it"));
+                failures.push(format!("{name} {preset}: a double click did not edit it"));
                 continue;
             }
             s.type_text("a");
@@ -774,9 +807,9 @@ fn t22b_office_shapes() {
         let mut failures = Vec::new();
         for index in shapes {
             let had = texts(&mut s)[index].clone();
-            s.click_shape(index);
+            s.double_click_shape(index);
             if !editing(&mut s) {
-                failures.push(format!("{name} shape {index}: one click did not edit it"));
+                failures.push(format!("{name} shape {index}: a double click did not edit it"));
                 continue;
             }
             s.type_text("z");
@@ -796,7 +829,7 @@ fn t22b_office_shapes() {
 fn t31_pictures() {
     for (name, kind) in KINDS {
         let (mut s, me) = with_rect(kind);
-        s.click_shape(me);
+        s.double_click_shape(me);
         s.type_text("abc");
         s.screenshot(&format!("k0132-{name}-editing"));
         s.key("escape");
@@ -816,7 +849,7 @@ fn arrow_frame(s: &mut Scenario, index: usize) -> ibis_doc_model::EmuRect {
 
 /// A white (selected, not edited) shape: one click edits, Esc makes it white.
 fn arrow_white(s: &mut Scenario, index: usize) {
-    s.click_shape(index);
+    s.double_click_shape(index);
     s.key("escape");
     assert!(s.with(|e, _| e.text_editing().is_none() && e.selected_ids().len() == 1), "white");
 }
@@ -881,7 +914,7 @@ fn issue327_t20_undo() {
 fn issue327_t21_edit_or_move() {
     for (name, kind) in KINDS {
         let (mut s, a) = with_rect(kind);
-        s.click_shape(a);
+        s.double_click_shape(a);
         s.type_text("abc");
         assert!(s.with(|e, _| e.text_editing().is_some()), "{name}: editing");
         let before = arrow_frame(&mut s, a);
@@ -939,9 +972,9 @@ fn issue327_t15_snap() {
         }
         // Ctrl and an arrow is a pixel still, on the sheet too (where it is the cell cursor's jump with no shape selected).
         let before = arrow_frame(&mut s, a);
-        s.key("ctrl-left");
+        s.key("cmd-left");
         assert_eq!(before.x - arrow_frame(&mut s, a).x, ARROW_STEP, "{name}: Ctrl and Left is a pixel with the grid on");
-        s.key("ctrl-right");
+        s.key("cmd-right");
         crate::shell::settings::set(crate::shell::settings_dialog::SNAP_TO_GRID_KEY, "0");
         let h = arrow_frame(&mut s, a);
         s.key("right");
@@ -973,7 +1006,7 @@ fn top_side_blue_share(s: &mut Scenario, index: usize) -> f32 {
 fn t32_solid_and_dashed() {
     for (name, kind) in KINDS {
         let (mut s, a) = with_rect(kind);
-        s.click_shape(a);
+        s.double_click_shape(a);
         assert!(editing(&mut s), "{name}");
         let dashed = top_side_blue_share(&mut s, a);
         s.key("escape");
@@ -988,10 +1021,10 @@ fn k0141_t01_sheet_and_slide() {
     for (name, kind) in KINDS {
         let (mut s, a) = with_rect(kind);
         let b = add_second(&mut s);
-        s.click_shape(b);
+        s.double_click_shape(b);
         assert!(editing(&mut s), "{name}: B is edited");
         s.ime_compose("あ"); // i18n-ok: Japanese IME composition fixture (K0141).
-        s.click_shape(a);
+        s.double_click_shape(a);
         assert!(editing(&mut s), "{name}: A is edited");
         s.key("escape");
         let (a_id, b_id) = s.with(|e, _| (e.slide().shapes[a].id, e.slide().shapes[b].id));
@@ -1049,7 +1082,7 @@ fn k0142_t04_enter() {
 /// whatever the zoom is (the pixel over the zoom, rounded to a whole EMU: at 161% ten presses are 10 x 5916 EMU).
 fn issue327_t30_ten_presses() {
     for (name, kind) in KINDS {
-        for keys in ["right", "ctrl-right"] {
+        for keys in ["right", "cmd-right"] {
             let (mut s, a) = with_rect(kind);
             arrow_white(&mut s, a);
             let zoom = s.with(|e, _| e.current_zoom());
@@ -1062,4 +1095,312 @@ fn issue327_t30_ten_presses() {
             assert_eq!((g.x - f.x, g.y - f.y), (10 * step, 0), "{name} {keys}: ten presses are ten steps (zoom {zoom})");
         }
     }
+}
+
+// ---- K0141 (tasks/doc/test-design/K0141-shape-selection-single-state.md 4-6) on the sheet and the slide: the paths that change the selection, and the operations that read it ----
+
+/// The shapes drawn selected, from the pixels of their eight handles (white or light blue), with whether they are light blue.
+fn k0141_drawn(s: &mut Scenario) -> Vec<(ibis_doc_model::ShapeId, bool)> {
+    let n = s.with(|e, _| e.slide().shapes.len());
+    let width = s.update(|_, w, _| f32::from(w.viewport_size().width));
+    let (w, img) = s.picture();
+    let h = img.len() as u32 / 4 / w;
+    let scale = w as f32 / width;
+    let mut out = Vec::new();
+    for i in 0..n {
+        let points: Vec<(f32, f32)> = s.with(|e, _| {
+            let f = e.slide().shapes[i].frame;
+            let l = e.slide_layout().expect("laid out");
+            let (x0, x1, xm) = (f.x, f.x + f.width, f.x + f.width / 2);
+            let (y0, y1, ym) = (f.y, f.y + f.height, f.y + f.height / 2);
+            [(x0, y0), (xm, y0), (x1, y0), (x0, ym), (x1, ym), (x0, y1), (xm, y1), (x1, y1)].iter().map(|&(x, y)| (f32::from(l.origin.x + l.to_px(x)), f32::from(l.origin.y + l.to_px(y)))).collect()
+        });
+        // (A handle outside the window is not drawn there.)
+        let px: Vec<[u8; 3]> = points
+            .iter()
+            .map(|&(x, y)| {
+                let (cx, cy) = ((x * scale).round() as i64, (y * scale).round() as i64);
+                if cx < 0 || cy < 0 || cx >= w as i64 || cy >= h as i64 {
+                    return [0, 0, 0];
+                }
+                let i = ((cy as u32 * w + cx as u32) * 4) as usize;
+                [img[i], img[i + 1], img[i + 2]]
+            })
+            .collect();
+        let id = s.with(|e, _| e.slide().shapes[i].id);
+        if px.iter().all(|p| *p == [0xff, 0xff, 0xff]) {
+            out.push((id, false));
+        } else if px.iter().all(|p| *p == [0x80, 0xd4, 0xff]) {
+            out.push((id, true));
+        }
+    }
+    out
+}
+
+fn k0141_looks(s: &mut Scenario) -> std::collections::BTreeMap<ibis_doc_model::ShapeId, (EmuRect, i32, String)> {
+    let t = texts(s);
+    // (The sheet's grid is a shape of the slide too: it is the page, not a shape the selection takes.)
+    s.with(|e, _| e.slide().shapes.iter().enumerate().filter(|(_, sh)| !matches!(sh.kind, ibis_doc_model::ShapeKind::Sheet(_) | ibis_doc_model::ShapeKind::Page { .. })).map(|(i, sh)| (sh.id, (sh.frame, sh.rotation, t[i].clone()))).collect())
+}
+
+/// Runs `op` and gives the shapes it changed (gone, moved, resized, their text changed; for a copy and a paste, the shapes of the copy's size). `None`: no such entry on this screen.
+fn k0141_operate(s: &mut Scenario, op: &str) -> Option<Vec<ibis_doc_model::ShapeId>> {
+    let before = k0141_looks(s);
+    match op {
+        "delete" | "backspace" | "right" => s.key(op),
+        "cut" => s.key("cmd-x"),
+        "copy-paste" => {
+            s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("z".to_string())));
+            s.key("cmd-c");
+            s.key("cmd-v");
+        }
+        "type" => s.type_text("q"),
+        "menu-delete" | "menu-cut" => {
+            let id = if op == "menu-delete" { "edit.delete" } else { "edit.cut" };
+            // (Disabled, as it is with nothing selected: nothing to act on, nothing changes.)
+            if !s.with(|e, _| e.menus().find_mut(id).is_some_and(|i| i.enabled())) {
+                return None;
+            }
+            s.menu(id);
+        }
+        other => panic!("no operation {other}"),
+    }
+    s.settle();
+    let after = k0141_looks(s);
+    let mut changed: Vec<_> = before.iter().filter(|(id, look)| after.get(id) != Some(look)).map(|(id, _)| *id).collect();
+    if op == "copy-paste" {
+        let new: Vec<_> = after.iter().filter(|(id, _)| !before.contains_key(id)).map(|(_, l)| (l.0.width, l.0.height)).collect();
+        changed.extend(before.iter().filter(|(_, l)| new.contains(&(l.0.width, l.0.height))).map(|(id, _)| *id));
+    }
+    changed.sort();
+    changed.dedup();
+    Some(changed)
+}
+
+/// S2: the selection the keys read is the one drawn; an operation changes only shapes drawn selected, takes every one drawn white, and typing goes into the one drawn light blue only.
+fn k0141_check(s: &mut Scenario, op: &str, label: &str) {
+    let drawn = k0141_drawn(s);
+    let mut ids: Vec<_> = drawn.iter().map(|d| d.0).collect();
+    ids.sort();
+    let mut named = s.with(|e, _| e.selected_ids());
+    named.sort();
+    assert_eq!(named, ids, "{label} {op}: the selection the keys read is the one drawn ({drawn:?})");
+    let editing = drawn.iter().any(|d| d.1);
+    // With nothing selected a copy copies cells (or nothing on a slide), and the paste reads the system's clipboard, where Office's shapes of an earlier copy can still be (the shell's
+    // write of a letter does not clear them): what it pastes then is not a shape of this selection.
+    if op == "copy-paste" && ids.is_empty() {
+        println!("{label} {op}: nothing selected, not checked (the system clipboard)");
+        return;
+    }
+    let Some(changed) = k0141_operate(s, op) else {
+        println!("{label} {op}: no such entry on this screen");
+        return;
+    };
+    assert!(changed.iter().all(|c| ids.contains(c)), "{label} {op}: shapes not drawn selected changed: {changed:?} (drawn {drawn:?})");
+    if !editing && op != "type" && !ids.is_empty() {
+        assert_eq!(changed, ids, "{label} {op}: the operation takes every shape drawn white");
+    }
+    if op == "type" {
+        let expect: Vec<_> = if editing { ids.clone() } else { Vec::new() };
+        assert_eq!(changed, expect, "{label} {op}: typing goes into the shape drawn light blue only");
+    }
+}
+
+/// A (empty) and B ("bb") and C ("cc") of three widths, nothing selected.
+fn k0141_abc(kind: ibis_formats::Kind) -> (Scenario, [usize; 3]) {
+    let (mut s, a) = with_rect(kind);
+    let b = add_second(&mut s);
+    let c = s.update(|e, _, cx| {
+        let mut shape = new_shape(e.document.ids().new_shape_id(), "rect", EmuRect::new(1_000_000, 2_500_000, 2_800_000, 800_000), &crate::shell::format::theme_ten(e));
+        if let ibis_doc_model::ShapeKind::Auto(a) = &mut shape.kind {
+            a.text = Some(ibis_doc_model::TextBody::plain("cc", ibis_doc_model::TextStyle::default()));
+        }
+        let at = e.slide().shapes.len();
+        e.run(vec![Command::InsertShape { slide: e.current_slide, shapes: vec![(at, shape)] }], cx);
+        e.set_selection(Vec::new());
+        at
+    });
+    s.update(|e, _, cx| {
+        let mut f = e.slide().shapes[b].frame;
+        f.width = 2_600_000;
+        e.run(vec![Command::SetFrame { slide: e.current_slide, frames: vec![(e.slide().shapes[b].id, f)], with_attached: false }], cx);
+        e.set_selection(Vec::new());
+    });
+    s.settle();
+    (s, [a, b, c])
+}
+
+const K0141_OPS: [&str; 8] = ["delete", "backspace", "cut", "copy-paste", "right", "type", "menu-delete", "menu-cut"];
+
+/// T02, T03, T04, T09, T11, T12, T29 on the sheet and the slide: B edited with 「あ」 composing, A clicked (light blue: T02); A's frame clicked after it (T03 has no frame click of its
+/// own on these screens: Esc is its white); Esc twice (T04); A deleted (T09); a click outside (T11); composing in B then a click outside (T12). After each, every operation.
+fn k0141_paths_sheet_and_slide() {
+    type Path = fn(&mut Scenario, [usize; 3]);
+    let p1: Path = |s, abc| {
+        s.double_click_shape(abc[1]);
+        s.ime_compose("あ"); // i18n-ok: Japanese IME composition fixture (K0141).
+        s.double_click_shape(abc[0]);
+    };
+    let paths: [(&str, Path); 6] = [
+        ("T02 P1", p1),
+        ("T04 Esc once", |s, abc| {
+            s.double_click_shape(abc[1]);
+            s.ime_compose("あ"); // i18n-ok
+            s.double_click_shape(abc[0]);
+            s.key("escape");
+        }),
+        ("T04 Esc twice", |s, abc| {
+            s.double_click_shape(abc[0]);
+            s.key("escape");
+            s.key("escape");
+        }),
+        ("T09 A deleted", |s, abc| {
+            s.select_shape(abc[0]);
+            s.key("delete");
+        }),
+        ("T11 a click outside", |s, abc| {
+            s.select_shape(abc[0]);
+            let outside = s.with(|e, _| {
+                let l = e.slide_layout().expect("laid out");
+                (f32::from(l.origin.x + l.to_px(6_000_000)), f32::from(l.origin.y + l.to_px(4_500_000)))
+            });
+            s.click(outside);
+        }),
+        ("T12 composing then outside", |s, abc| {
+            s.double_click_shape(abc[1]);
+            s.ime_compose("あ"); // i18n-ok
+            let outside = s.with(|e, _| {
+                let l = e.slide_layout().expect("laid out");
+                (f32::from(l.origin.x + l.to_px(6_000_000)), f32::from(l.origin.y + l.to_px(4_500_000)))
+            });
+            s.click(outside);
+        }),
+    ];
+    for (name, kind) in KINDS {
+        for (path, run) in paths {
+            for op in K0141_OPS {
+                let (mut s, abc) = k0141_abc(kind);
+                run(&mut s, abc);
+                k0141_check(&mut s, op, &format!("{name} {path}"));
+            }
+        }
+    }
+}
+
+fn k0142_t02_text_box_fits() {
+    let points = |emu: i64| emu as f64 / 12_700.0;
+    for (name, kind) in KINDS {
+        let mut s = Scenario::start_view();
+        s.update(|e, w, cx| e.new_file(kind, w, cx));
+        s.settle();
+        let before = s.with(|e, _| e.slide().shapes.len());
+        s.menu("insert.text-box");
+        if kind == ibis_formats::Kind::Presentation {
+            let a = point_at(&mut s, 1_000_000, 1_000_000);
+            s.click(a);
+        } else {
+            s.place_armed();
+        }
+        s.settle();
+        assert_eq!(s.with(|e, _| e.slide().shapes.len()), before + 1, "{name}: the click placed the box");
+        let (frame, wrap, fit) = s.with(|e, _| {
+            let shape = e.slide().shapes.last().expect("a shape");
+            let body = shape.text_body().expect("a body");
+            (shape.frame, body.wrap, body.autofit)
+        });
+        // (A new workbook's Normal font is the app's, 游ゴシック 11, whose box Excel gives 25.86008 pt high; Calibri 11's is 20.8315.)
+        let sheet_font = s.with(|e, _| e.presentation().workbook.as_ref().and_then(|w| w.default_style.clone()).and_then(|d| d.font).unwrap_or_else(|| "Calibri".into()).to_string());
+        let (want_w, want_h) = if kind == ibis_formats::Kind::Presentation { (14.54575, 29.08126) } else if sheet_font == "Calibri" { (14.54575, 20.8315) } else { (14.54575, 25.86008) };
+        println!("K0142 T02 {name}: {} x {} pt", points(frame.width), points(frame.height));
+        assert!(!wrap && fit == ibis_doc_model::TextAutofit::ResizeShape, "{name}: not wrapped, fitting itself");
+        assert!((points(frame.width) - want_w).abs() < 0.02, "{name}: width {} against Office's {want_w}", points(frame.width));
+        assert!((points(frame.height) - want_h).abs() < 0.02, "{name}: height {} against Office's {want_h}", points(frame.height));
+        s.type_text("abcdefghij");
+        s.settle();
+        let grown = s.with(|e, _| e.slide().shapes.last().map(|sh| sh.frame)).expect("a shape");
+        assert!(grown.width > frame.width + 12_700 * 20 && grown.x == frame.x && grown.y == frame.y, "{name}: typing widened the box to the right: {frame:?} -> {grown:?}");
+    }
+}
+
+/// K0142 T02 (the fit of an empty box): the formula of the size Office gives a box that fits an empty text, in other typefaces and sizes than the click's: PowerPoint 365 (the line 1.2 times the size whatever the
+/// typeface) and Excel 365 (the typeface's own line, `sheet_line_em`), heights read by COM (`TextFrame.AutoSize`, no wrap, 2026-12-01, `tasks/doc/test-design/K0142-office.md`); the width of an empty box is the same
+/// everywhere. All to 0.02 pt.
+fn k0142_t02_fit_formula() {
+    let slide = [(11, 20.59921), (18, 29.08126), (24, 36.35157), (36, 50.8922)];
+    let sheet = [("Calibri", 11, 20.8315), ("Calibri", 18, 29.45992), ("Calibri", 36, 51.64449), ("Arial", 11, 20.04386), ("Arial", 18, 28.17244), ("Arial", 36, 49.07465), ("MS Mincho", 11, 21.71), ("MS Mincho", 18, 30.89882), ("MS Mincho", 36, 54.53244), ("Yu Gothic", 11, 25.86008), ("Yu Gothic", 18, 37.68449), ("Yu Gothic", 36, 68.09362)];
+    let fit = |s: &mut Scenario, font: Option<&str>, size: u32, sheet_lines: bool| {
+        let mut style = ibis_doc_model::TextStyle { font_size: size * 100, ..Default::default() };
+        style.font = font.map(Into::into);
+        let mut body = ibis_doc_model::TextBody::plain("", style);
+        body.wrap = false;
+        body.sheet_lines = sheet_lines;
+        s.with(|e, _| e.fitted_text_size(&body, 0))
+    };
+    let mut s = Scenario::start_view();
+    s.update(|e, w, cx| e.new_file(ibis_formats::Kind::Presentation, w, cx));
+    s.settle();
+    let mut wrong = Vec::new();
+    for font in [None, Some("Arial"), Some("MS Mincho")] {
+        for (size, want) in slide {
+            let (w, h) = fit(&mut s, font, size, false);
+            let (w, h) = (w as f64 / 12_700.0, h as f64 / 12_700.0);
+            if (h - want).abs() > 0.02 || (w - 14.54575).abs() > 0.02 {
+                wrong.push(format!("slide {font:?} {size}: {w} x {h} against 14.54575 x {want}"));
+            }
+        }
+    }
+    for (font, size, want) in sheet {
+        let (w, h) = fit(&mut s, Some(font), size, true);
+        let (w, h) = (w as f64 / 12_700.0, h as f64 / 12_700.0);
+        if (h - want).abs() > 0.02 || (w - 14.54575).abs() > 0.02 {
+            wrong.push(format!("sheet {font} {size}: {w} x {h} against 14.54575 x {want}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The line of `name` in ems as the text system of the scenario gives it (`sheet_line_em`).
+fn e_line(s: &mut Scenario, name: &str) -> Option<(f32, bool)> {
+    s.with(|e, _| e.resources.sheet_line_em(name))
+}
+
+/// A Word document's text box has the line Word gives a typeface, which is Excel's line of it (`Piece::word_line` is `sheet_line_em`'s). Of ＭＳ 明朝 and ＭＳ ゴシック (a Mac has neither) it is the line
+/// of the table of the typefaces Office ships, as the worksheet's text box has it (the T02 above, read by COM), not that of the typeface that stands in for them: the typeface asked for is the one
+/// whose line is taken (`Resources::line_typeface`), and both the worksheet's pieces and Word's take it (one way to choose the typeface of a line).
+fn word_line_of_a_missing_typeface() {
+    let mut s = Scenario::start_view();
+    s.update(|e, w, cx| e.new_file(ibis_formats::Kind::Presentation, w, cx));
+    s.settle();
+    let mut wrong = Vec::new();
+    // The families this PC has, as the text system lists them (the one list every part asks): decided without `line_typeface`, which is what is tested.
+    let installed: Vec<String> = s.update(|_, _, cx| cx.text_system().all_font_names());
+    for (asked, japanese) in [("MS Mincho", "ＭＳ 明朝"), ("MS Gothic", "ＭＳ ゴシック")] {
+        let has_it = installed.iter().any(|f| f.eq_ignore_ascii_case(asked) || f.trim() == japanese);
+        let (taken, want, same, with_own_family) = s.with(|e, _| {
+            let taken = e.resources.line_typeface(Some(asked), "A Stand-In Face");
+            (taken.clone(), e.resources.sheet_line_em(japanese), e.resources.sheet_line_em(&taken), e.resources.line_typeface(Some(asked), asked))
+        });
+        if has_it {
+            // A PC that has the typeface draws the text in it: the line is taken of the family drawn (here a stand-in name, which is then what is asked for), and for the
+            // text drawn in the typeface itself it is the typeface's, which is Office's line of it.
+            if taken != "A Stand-In Face" {
+                wrong.push(format!("{asked}: this PC has it, so the line is of the family drawn (\"A Stand-In Face\"), not {taken:?}"));
+            }
+            if with_own_family != asked || want.is_none() || e_line(&mut s, asked) != want {
+                wrong.push(format!("{asked}: drawn in itself the line is {with_own_family:?} ({:?}), Office's is {want:?}", e_line(&mut s, asked)));
+            }
+        } else if taken != asked || want.is_none() || want != same {
+            wrong.push(format!("{asked}: the line is taken of {taken:?} ({same:?}), Office's is {want:?}"));
+        }
+    }
+    // The typeface of a line is chosen in one place: both the worksheet's pieces and Word's go through it.
+    let source = include_str!("../../../../ibis-office-render/src/shape_view.rs");
+    for line in source.lines().filter(|l| l.contains("word_line = if") || l.contains("sheet_line_em = if") || l.trim_start().starts_with("word_line: if")) {
+        let at = source.find(line).unwrap_or(0);
+        let rest = &source[at..(at + 700).min(source.len())];
+        if !rest.contains("line_typeface(") {
+            wrong.push(format!("a piece's line is made without `line_typeface`: {}", line.trim()));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

@@ -279,16 +279,10 @@ impl BaseEditor {
 
         body = body
             .child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("_xlsx.name")))
-                    .child(crate::shell::chrome::text_field(&p.name_input).full_width())
+                crate::shell::chrome::text_field_row(text("_xlsx.name"), crate::shell::chrome::text_field(&p.name_input).full_width())
             )
             .child(
-                v_flex()
-                    .gap_1()
-                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("_xlsx.formula")))
-                    .child(crate::shell::chrome::text_field(&p.formula_input).full_width())
+                crate::shell::chrome::text_field_row(text("_xlsx.formula"), crate::shell::chrome::text_field(&p.formula_input).full_width())
             );
 
         // Fields list (left) and Items list (right)

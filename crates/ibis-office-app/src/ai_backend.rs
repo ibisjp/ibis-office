@@ -1,26 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! The tools of the AIアシスタント (#229, #231): a chosen core of `ibis-doc-service`'s catalog (the MCP server's tools), run on the document of the window the
+//! The tools of the AIアシスタント (#229, #231): `ibis-doc-service`'s catalog (the MCP server's tools; K0194: all of it, found by categories), run on the document of the window the
 //! AI is in, through the same `LiveHost` the link of `--running-app` uses (`live_link.rs`): the edit is the window's own and Undo takes it back.
 //! The shell asks for them through `ibis_office_shell::ai::tools`.
 
 use std::cell::RefCell;
 
 use gpui_kit::App;
+use ibis_doc_service::categories::{FINDERS, NOT_FOR_THE_AI};
 use ibis_doc_service::{Access, LiveHost, LivePolicy, Limits, catalog};
 use ibis_office_shell::ai::tools::{Backend, ToolDef};
 use serde_json::Value;
-
-/// The tools the AI is given: the reading and the common edits of each screen (a hundred and seventy tools would take the AI's whole attention).
-const CORE: &[&str] = &[
-    "xlsx_list_sheets", "xlsx_get_used_range", "xlsx_get_cells", "xlsx_find_text", "xlsx_replace_text", "xlsx_set_cells", "xlsx_clear_cells", "xlsx_set_format", "xlsx_add_sheet", "xlsx_rename_sheet",
-    "xlsx_insert_rows", "xlsx_insert_columns", "xlsx_delete_rows", "xlsx_delete_columns", "xlsx_merge_cells",
-    "docx_get_outline", "docx_get_text", "docx_list_paragraphs", "docx_get_paragraph", "docx_find_text", "docx_insert_text", "docx_delete_text", "docx_replace_text", "docx_set_run_format",
-    "docx_set_paragraph_style", "docx_set_paragraph_format", "docx_insert_paragraph", "docx_insert_table", "docx_set_table_cell",
-    "pptx_list_slides", "pptx_get_slide", "pptx_get_shape_text", "pptx_get_notes", "pptx_set_shape_text", "pptx_replace_text", "pptx_set_notes", "pptx_add_slide", "pptx_delete_slide", "pptx_copy_slide",
-    "pptx_move_slide", "pptx_insert_shape", "pptx_set_fill",
-];
 
 /// The schema without what the AI does not give: the document (it is the window it is in) and the revision (the window's own Undo keeps the order).
 fn schema_for_ai(mut schema: Value) -> Value {
@@ -34,45 +25,124 @@ fn schema_for_ai(mut schema: Value) -> Value {
     schema
 }
 
+/// The AI is told the two tools that find tools and the screen's reading tools with their arguments (K0194: a simple read then takes no search); every other tool of the catalog (the MCP server's) is
+/// listed in the guide, found in its category and called by its name.
 fn definitions(screen: &str) -> Vec<ToolDef> {
-    let prefix = format!("{screen}_");
-    catalog()
-        .iter()
-        .filter(|t| CORE.contains(&t.name) && t.name.starts_with(&prefix))
-        .map(|t| ToolDef { name: t.name.to_string(), description: t.description.to_string(), parameters: schema_for_ai((t.schema)()), edits: t.access != Access::Read })
-        .collect()
+    let told = |name: &str| FINDERS.contains(&name) || is_told(name, screen);
+    catalog().iter().filter(|t| told(t.name)).map(|t| ToolDef { name: t.name.to_string(), description: t.description.to_string(), parameters: schema_for_ai((t.schema)()), edits: t.access == Access::Edit || t.access == Access::File }).collect()
+}
+
+/// A tool of the screen that only reads is told with its arguments.
+fn is_told(name: &str, screen: &str) -> bool {
+    name.starts_with(&format!("{screen}_")) && catalog().iter().any(|t| t.name == name && t.access == Access::Read)
+}
+
+/// The first sentence of a description, short.
+fn one_sentence(description: &str) -> String {
+    let first = description.split(". ").next().unwrap_or(description).trim_end_matches('.');
+    if first.chars().count() > 90 { first.chars().take(90).collect::<String>() + "…" } else { first.to_string() }
+}
+
+/// The lines for the system words: each tool of the screen (and the `app_` ones) that was not given with its arguments, with its category: `[category] name: sentence`.
+fn guide(screen: &str) -> String {
+    let mut lines = Vec::new();
+    for t in catalog() {
+        let ours = t.name.starts_with(&format!("{screen}_")) || t.name.starts_with("app_");
+        if !ours || FINDERS.contains(&t.name) || NOT_FOR_THE_AI.contains(&t.name) || is_told(t.name, screen) {
+            continue;
+        }
+        if let Some(category) = ibis_doc_service::categories::category_of(t.name) {
+            lines.push(format!("[{category}] {}: {}", t.name, one_sentence(t.description)));
+        }
+    }
+    lines.join("\n")
+}
+
+fn edit_names() -> Vec<String> {
+    catalog().iter().filter(|t| matches!(t.access, Access::Edit | Access::File) && !NOT_FOR_THE_AI.contains(&t.name)).map(|t| t.name.to_string()).collect()
 }
 
 thread_local! {
     static HOST: RefCell<Option<LiveHost>> = const { RefCell::new(None) };
 }
 
-fn call(cx: &mut App, window_id: &str, name: &str, args: &Value) -> Result<Value, String> {
-    if !CORE.contains(&name) {
+fn call(cx: &mut App, window_id: &str, name: &str, args: &Value, allow: &[std::path::PathBuf]) -> Result<Value, String> {
+    // Every tool of the catalog but the ones that instruct the Assistant itself.
+    let Some(tool) = catalog().iter().find(|t| t.name == name).filter(|t| !NOT_FOR_THE_AI.contains(&t.name)) else {
         return Err(format!("no tool {name}"));
-    }
+    };
     let mut args = args.clone();
     if !args.is_object() {
         args = Value::Object(Default::default());
     }
-    args["document_id"] = Value::String(window_id.to_string());
-    let policy = LivePolicy { allow_dirs: Vec::new(), read_only: false, limits: Limits::default() };
+    // The document is the window the AI is in, unless it names another document (another window's, or a file it opened itself).
+    let schema = (tool.schema)();
+    let needs_document = schema["required"].as_array().is_some_and(|r| r.iter().any(|n| n == "document_id"));
+    if needs_document {
+        let named = args.get("document_id").and_then(Value::as_str).filter(|id| !id.is_empty()).map(str::to_string);
+        args["document_id"] = Value::String(named.unwrap_or_else(|| window_id.to_string()));
+    }
+    let policy = LivePolicy { allow_dirs: allow.to_vec(), read_only: false, limits: Limits::default() };
     HOST.with(|host| {
         let mut host = host.borrow_mut();
         let host = host.get_or_insert_with(|| LiveHost::new(env!("CARGO_PKG_VERSION"), None));
         host.call(&mut crate::live_windows::AppWindows(cx), policy, name, &args).map_err(|e| e.to_string())
     })
+    .map(|mut result| {
+        // The Assistant is not told of the tools that instruct itself.
+        if let Some(list) = result.get_mut("tools").and_then(Value::as_array_mut) {
+            list.retain(|t| !t["name"].as_str().is_some_and(|n| NOT_FOR_THE_AI.contains(&n)));
+            // The schemas as the AI is given them: without the document and the revision (it names neither).
+            for t in list.iter_mut() {
+                if let Some(schema) = t.get_mut("inputSchema") {
+                    *schema = schema_for_ai(schema.take());
+                }
+            }
+        }
+        if name == "app_list_tool_categories" {
+            order_categories(&mut result, screen_of_window(cx, window_id));
+        }
+        result
+    })
+}
+
+/// The screen (`docx`, `xlsx`, `pptx`) of a window's document.
+fn screen_of_window(cx: &mut App, window_id: &str) -> Option<&'static str> {
+    ibis_office_shell::live_access::list(cx).into_iter().find(|w| w.id == window_id).and_then(|w| ibis_office_shell::ai::tools::screen_of(w.kind))
+}
+
+/// The categories as the AI is told them: the tools of the screen it is in first (it looks in them first, and a send holds only so many characters), the `app_` ones next, the other screens' last;
+/// the one the Assistant is not given anything of (its own prompts) is left out.
+fn order_categories(result: &mut Value, screen: Option<&str>) {
+    let Some(list) = result.get_mut("categories").and_then(Value::as_array_mut) else { return };
+    list.retain(|c| c["id"].as_str().is_some_and(|id| id != "app-assistant"));
+    let rank = |c: &Value| {
+        let id = c["id"].as_str().unwrap_or_default();
+        if screen.is_some_and(|s| id.starts_with(&format!("{s}-"))) { 0 } else if id.starts_with("app-") { 1 } else { 2 }
+    };
+    list.sort_by_key(rank);
 }
 
 /// Hand the tools to the shell.
 pub(crate) fn register() {
-    ibis_office_shell::ai::tools::register(Backend { definitions, call });
+    ibis_office_shell::ai::tools::register(Backend { definitions, guide, edit_names, call });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use ibis_office_shell::ai::chat::gemini_schema;
+
+    /// K0196: `app_add_document` makes a document: the AI is not told it with its arguments from the start (that is the screen's reading tools), it is in the guide to find; and it is not a change
+    /// that waits for 適用 (it is made at once).
+    #[test]
+    fn k0196_the_tool_that_makes_a_document_is_in_the_guide_and_not_in_the_first_list() {
+        for screen in ["docx", "xlsx", "pptx"] {
+            assert!(!definitions(screen).iter().any(|d| d.name == "app_add_document"), "{screen}: not in the tools told from the start");
+            assert!(guide(screen).contains("app_add_document"), "{screen}: in the guide");
+        }
+        assert!(!edit_names().iter().any(|n| n == "app_add_document"), "a change that waits for 適用 does not include it");
+    }
 
     /// The keys of Gemini's `parameters` (a subset of OpenAPI's Schema): nothing else may be left in what is sent, or the whole send is a 400 (INVALID_ARGUMENT).
     const GEMINI_KEYS: [&str; 24] = [

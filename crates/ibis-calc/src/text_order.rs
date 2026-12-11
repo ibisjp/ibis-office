@@ -51,7 +51,7 @@ pub fn sort_key(text: &str, phonetic: Option<&str>) -> String {
         if c.len() > 200_000 {
             c.clear();
         }
-        let k = reading(text).map_or_else(|| text.to_lowercase(), |r| fold(&r));
+        let k = sort_reading(text).map_or_else(|| text.to_lowercase(), |r| fold(&r));
         c.insert(text.to_string(), k.clone());
         k
     })
@@ -80,7 +80,7 @@ pub fn compare_for_sort_with_case(
     pb: Option<&str>,
     match_case: bool,
 ) -> Ordering {
-    // Windows has no reading to give (see `reading`): texts with kanji go by the system's Japanese order.
+    // Windows orders texts with kanji by the system's Japanese order (its IME's readings are not the sort's: `sort_reading`).
     #[cfg(windows)]
     if pa.is_none() && pb.is_none() && (has_kanji(a) || has_kanji(b)) {
         let ord = crate::collation::compare(a, b);
@@ -103,14 +103,73 @@ pub fn compare_for_sort_with_case(
     }
 }
 
+/// The reading the sort orders text with kanji by: the system's on macOS; none on Windows, whose order is its `ja-JP` collation (`collation`), as
+/// Excel's there is, though its IME has readings (the ルビ dialog's).
+fn sort_reading(text: &str) -> Option<String> {
+    if cfg!(windows) { None } else { reading(text) }
+}
+
+/// The reading of `text` in hiragana from the system (each word of kanji as its reading, the rest as it is), `None` where the system has none. The one
+/// place the application asks the system for a Japanese reading: the order of the sort here and the ルビ dialog's rubies (GitHub issue #380, T28) both
+/// come through it.
+pub fn japanese_reading(text: &str) -> Option<String> {
+    reading(text)
+}
+
 #[cfg(target_os = "macos")]
 fn reading(text: &str) -> Option<String> {
     mac::reading(text)
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn reading(text: &str) -> Option<String> {
+    windows_ime::reading(text)
+}
+
+/// Linux and the browser have no system reading (R24): the ルビ dialog leaves the rubies for the user to type, the sort compares the text as it is.
+#[cfg(not(any(target_os = "macos", windows)))]
 fn reading(_text: &str) -> Option<String> {
     None
+}
+
+/// The reading from Microsoft IME (`IFELanguage` of `MSIME.Japan`, the IME that comes with Windows), opened once a thread and kept.
+#[cfg(windows)]
+mod windows_ime {
+    use std::cell::RefCell;
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CLSIDFromProgID, CoCreateInstance, CoInitializeEx};
+    use windows::Win32::UI::Input::Ime::IFELanguage;
+    use windows::core::{BSTR, w};
+
+    thread_local! {
+        /// The IME opened on this thread (`Some(None)` once it could not be: no Japanese IME on this system).
+        static IME: RefCell<Option<Option<IFELanguage>>> = const { RefCell::new(None) };
+    }
+
+    fn open() -> Option<IFELanguage> {
+        unsafe {
+            // The thread may be in COM already (the window's thread is, as OLE's); a thread in another mode keeps its own.
+            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+            let clsid = CLSIDFromProgID(w!("MSIME.Japan")).ok()?;
+            let ime: IFELanguage = CoCreateInstance(&clsid, None, CLSCTX_INPROC_SERVER).ok()?;
+            ime.Open().ok()?;
+            Some(ime)
+        }
+    }
+
+    /// The reading of `text` in hiragana (the IME answers it in katakana or hiragana, by its settings).
+    pub(super) fn reading(text: &str) -> Option<String> {
+        if text.is_empty() {
+            return None;
+        }
+        IME.with(|cell| {
+            let mut cell = cell.borrow_mut();
+            let ime = cell.get_or_insert_with(open).as_ref()?;
+            let mut out = BSTR::new();
+            unsafe { ime.GetPhonetic(&BSTR::from(text), 1, -1, &mut out) }.ok()?;
+            let found: String = out.to_string().chars().map(|c| if ('\u{30A1}'..='\u{30F6}').contains(&c) { char::from_u32(c as u32 - 0x60).unwrap_or(c) } else { c }).collect();
+            (!found.is_empty()).then_some(found)
+        })
+    }
 }
 
 #[cfg(target_os = "macos")]

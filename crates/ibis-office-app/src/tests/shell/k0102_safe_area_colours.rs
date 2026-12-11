@@ -13,7 +13,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::k0102_wide_document_bands_are_title_row_and_status_bar", wide_document),
         ("shell::k0102_narrow_touch_document_bottom_band_is_the_bars_colour", narrow_document),
-        ("shell::k0102_narrow_touch_worksheet_bottom_band_is_the_formula_bars_colour", narrow_worksheet),
+        ("shell::k0102_narrow_touch_worksheet_bottom_band_is_the_bars_colour", narrow_worksheet),
     ]
 }
 
@@ -70,7 +70,7 @@ fn narrow_document() {
     assert_bands(&mut s, 390., 844., crate::shell::chrome::APP_BG, crate::shell::chrome::APP_BG, "a narrow touch document");
 }
 
-/// A narrow touch window of a worksheet: the formula bar is the last row (K0089), its colour is the window's background.
+/// A narrow touch window of a worksheet: the toolbar is the last row, as on every screen (K0164 moved the formula bar above the sheet tabs), so the band below is the app's colour.
 fn narrow_worksheet() {
     let _area = ForcedSafeArea::new([0., TOP, 0., BOTTOM]);
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
@@ -80,6 +80,5 @@ fn narrow_worksheet() {
         cx.notify();
     });
     s.settle();
-    let background = s.with(|_, cx| rgb_of(cx.theme().background));
-    assert_bands(&mut s, 390., 844., crate::shell::chrome::APP_BG, background, "a narrow touch worksheet");
+    assert_bands(&mut s, 390., 844., crate::shell::chrome::APP_BG, crate::shell::chrome::APP_BG, "a narrow touch worksheet");
 }

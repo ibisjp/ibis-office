@@ -101,7 +101,7 @@ fn phonetic_reopen() {
     s.update(|e, w, cx| {
         let input = e.wb().panels.phonetic.as_ref().unwrap().input.clone();
         input.update(cx, |i, cx| i.set_value("あいびす", w, cx)); // i18n-ok: Japanese document fixture content and expected values, not UI labels.
-        e.apply_phonetic(cx);
+        e.apply_phonetic(w, cx);
     });
     s.menu("xlsx.phonetic-edit");
     assert_eq!(s.with(|e, _| e.dialog.key), Some("phonetic_panel"));
@@ -168,6 +168,8 @@ fn large_filter() {
         }
     );
     let start = crate::clock::Instant::now();
+    // With リアルタイム更新 on (K0187, the default): each tick shows on the 40,000 rows at once, and that too must stay interactive.
+    crate::shell::settings::set("xlsx.filter.live-update", "1");
     s.update(|e, w, cx| e.open_filter_menu(0, point(px(100.), px(200.)), w, cx));
     s.update(|e, _, cx| e.filter_panel_tick(None, false, cx));
     for query in ["19", "199", "399", "3999"] {

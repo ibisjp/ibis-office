@@ -136,6 +136,7 @@ impl BaseEditor {
             open.seen = now;
         }
         let Some(workbook_source) = workbook_source else { return };
+        // save-bytes-ok: the chart's own workbook, inside the document (no file of a name).
         let bytes = match workbook_source.save(&book, ibis_formats::SaveOptions::default()) {
             Ok(b) => b,
             Err(err) => return log::warn!("Cannot save the chart data workbook: {err}"),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! The way in to the open folder's files for the AI Assistant's `folder_list` and `folder_read` (GitHub issue #283; design `tasks/doc/design/283-okf-folder.md`).
+//! The way in to the open folder's files for the AI Assistant's `app_list_folder_files` and `app_get_folder_file` (GitHub issue #283; design `tasks/doc/design/283-okf-folder.md`).
 //!
 //! This module is only the socket, in the same form as `assistant_access`: the Assistant (`ai/`, #229) implements [`FolderPort`] and registers it once with [`register`];
 //! whoever lists or reads the open folder goes through [`list`] and [`read`] on the UI thread. Without a registered port, every call answers `folder_unavailable`.
@@ -17,10 +17,10 @@ pub type Refused = (&'static str, String);
 
 /// What the Assistant's folder tools give. Every method runs on the UI thread.
 pub trait FolderPort {
-    /// `folder_list`: the files of the open folder whose path contains `query` (or, for `type:<kind>`, whose OKF knowledge item has that type), 50 from `offset`.
+    /// `app_list_folder_files`: the files of the open folder whose path contains `query` (or, for `type:<kind>`, whose OKF knowledge item has that type), 50 from `offset`.
     /// Answers `{"files": [...], "next": <offset or null>}`.
     fn list(&self, cx: &mut App, query: &str, offset: usize) -> Result<Value, Refused>;
-    /// `folder_read`: the file `path` of the open folder. With `from` (a file of the folder), `path` is an OKF URI reference (relative to `from`, or `/…` from the folder's root)
+    /// `app_get_folder_file`: the file `path` of the open folder. With `from` (a file of the folder), `path` is an OKF URI reference (relative to `from`, or `/…` from the folder's root)
     /// or a Wiki link (`[[name]]`, `[[folder/name]]`), resolved by `ibis_formats::okf::reference_path`; it never leaves the folder.
     fn read(&self, cx: &mut App, path: &str, from: Option<&str>, offset: usize, limit: usize) -> Result<Value, Refused>;
 }

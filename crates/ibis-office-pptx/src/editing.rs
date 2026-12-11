@@ -526,138 +526,21 @@ impl BaseEditor {
             })
             .unwrap_or_else(|| Stroke::solid(Color::BLACK, 12_700));
 
-        let mut table = (*table).clone();
-        for r in r0..=r1 {
-            for c in c0..=c1 {
-                let Some(target) = table.rows.get_mut(r).and_then(|row| row.cells.get_mut(c)) else { continue };
-                let b = &mut target.borders;
-                match placement {
-                    BorderPlacement::All => {
-                        b.left = Some(current_stroke.clone());
-                        b.right = Some(current_stroke.clone());
-                        b.top = Some(current_stroke.clone());
-                        b.bottom = Some(current_stroke.clone());
-                    }
-                    BorderPlacement::None => {
-                        b.left = None;
-                        b.right = None;
-                        b.top = None;
-                        b.bottom = None;
-                        b.tl_to_br = None;
-                        b.bl_to_tr = None;
-                    }
-                    BorderPlacement::Outside => {
-                        if r == r0 { b.top = Some(current_stroke.clone()); }
-                        if r == r1 { b.bottom = Some(current_stroke.clone()); }
-                        if c == c0 { b.left = Some(current_stroke.clone()); }
-                        if c == c1 { b.right = Some(current_stroke.clone()); }
-                    }
-                    BorderPlacement::Inside => {
-                        if r > r0 { b.top = Some(current_stroke.clone()); }
-                        if r < r1 { b.bottom = Some(current_stroke.clone()); }
-                        if c > c0 { b.left = Some(current_stroke.clone()); }
-                        if c < c1 { b.right = Some(current_stroke.clone()); }
-                    }
-                    BorderPlacement::Top => {
-                        if r == r0 { b.top = Some(current_stroke.clone()); }
-                    }
-                    BorderPlacement::Bottom => {
-                        if r == r1 { b.bottom = Some(current_stroke.clone()); }
-                    }
-                    BorderPlacement::Left => {
-                        if c == c0 { b.left = Some(current_stroke.clone()); }
-                    }
-                    BorderPlacement::Right => {
-                        if c == c1 { b.right = Some(current_stroke.clone()); }
-                    }
-                    BorderPlacement::DiagonalDown => {
-                        b.tl_to_br = Some(current_stroke.clone());
-                    }
-                    BorderPlacement::DiagonalUp => {
-                        b.bl_to_tr = Some(current_stroke.clone());
-                    }
-                }
-            }
-        }
-        // Synchronize outer adjacent cells' opposing borders
-        match placement {
-            BorderPlacement::None => {
-                if r0 > 0 {
-                    for c in c0..=c1 {
-                        if let Some(target) = table.rows.get_mut(r0 - 1).and_then(|row| row.cells.get_mut(c)) {
-                            target.borders.bottom = None;
-                        }
-                    }
-                }
-                if r1 + 1 < num_rows {
-                    for c in c0..=c1 {
-                        if let Some(target) = table.rows.get_mut(r1 + 1).and_then(|row| row.cells.get_mut(c)) {
-                            target.borders.top = None;
-                        }
-                    }
-                }
-                if c0 > 0 {
-                    for r in r0..=r1 {
-                        if let Some(target) = table.rows.get_mut(r).and_then(|row| row.cells.get_mut(c0 - 1)) {
-                            target.borders.right = None;
-                        }
-                    }
-                }
-                if c1 + 1 < num_cols {
-                    for r in r0..=r1 {
-                        if let Some(target) = table.rows.get_mut(r).and_then(|row| row.cells.get_mut(c1 + 1)) {
-                            target.borders.left = None;
-                        }
-                    }
-                }
-            }
-            BorderPlacement::All | BorderPlacement::Outside | BorderPlacement::Top => {
-                if r0 > 0 {
-                    for c in c0..=c1 {
-                        if let Some(target) = table.rows.get_mut(r0 - 1).and_then(|row| row.cells.get_mut(c)) {
-                            target.borders.bottom = Some(current_stroke.clone());
-                        }
-                    }
-                }
-            }
-            _ => {}
-        }
-        match placement {
-            BorderPlacement::All | BorderPlacement::Outside | BorderPlacement::Bottom => {
-                if r1 + 1 < num_rows {
-                    for c in c0..=c1 {
-                        if let Some(target) = table.rows.get_mut(r1 + 1).and_then(|row| row.cells.get_mut(c)) {
-                            target.borders.top = Some(current_stroke.clone());
-                        }
-                    }
-                }
-            }
-            _ => {}
-        }
-        match placement {
-            BorderPlacement::All | BorderPlacement::Outside | BorderPlacement::Left => {
-                if c0 > 0 {
-                    for r in r0..=r1 {
-                        if let Some(target) = table.rows.get_mut(r).and_then(|row| row.cells.get_mut(c0 - 1)) {
-                            target.borders.right = Some(current_stroke.clone());
-                        }
-                    }
-                }
-            }
-            _ => {}
-        }
-        match placement {
-            BorderPlacement::All | BorderPlacement::Outside | BorderPlacement::Right => {
-                if c1 + 1 < num_cols {
-                    for r in r0..=r1 {
-                        if let Some(target) = table.rows.get_mut(r).and_then(|row| row.cells.get_mut(c1 + 1)) {
-                            target.borders.left = Some(current_stroke.clone());
-                        }
-                    }
-                }
-            }
-            _ => {}
-        }
+        use ibis_doc_model::range_edges::RangeEdges;
+        let edges = match placement {
+            BorderPlacement::All => RangeEdges::ALL,
+            BorderPlacement::None => RangeEdges { diagonal_down: true, diagonal_up: true, ..RangeEdges::ALL },
+            BorderPlacement::Outside => RangeEdges { top: true, bottom: true, left: true, right: true, ..RangeEdges::default() },
+            BorderPlacement::Inside => RangeEdges { inside_horizontal: true, inside_vertical: true, ..RangeEdges::default() },
+            BorderPlacement::Top => RangeEdges { top: true, ..RangeEdges::default() },
+            BorderPlacement::Bottom => RangeEdges { bottom: true, ..RangeEdges::default() },
+            BorderPlacement::Left => RangeEdges { left: true, ..RangeEdges::default() },
+            BorderPlacement::Right => RangeEdges { right: true, ..RangeEdges::default() },
+            BorderPlacement::DiagonalDown => RangeEdges { diagonal_down: true, ..RangeEdges::default() },
+            BorderPlacement::DiagonalUp => RangeEdges { diagonal_up: true, ..RangeEdges::default() },
+        };
+        let line = (placement != BorderPlacement::None).then_some(current_stroke);
+        let table = table.with_borders((r0, r1), (c0, c1), edges, line);
         self.run(vec![Command::SetShapeKind { slide, shape: id, kind: Box::new(ShapeKind::Table(Box::new(table))) }], cx);
     }
 
@@ -697,7 +580,7 @@ impl BaseEditor {
 
     pub(crate) fn default_text_shadow() -> ibis_doc_model::Shadow {
         ibis_doc_model::Shadow {
-            color: ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 102, theme: None },
+            color: ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None },
             blur: 25_400,
             distance: 19_050,
             direction: 5_400_000,
@@ -834,7 +717,7 @@ impl BaseEditor {
         style.bold = preset.bold;
 
         let shadow = preset.shadow.map(|(dir, dist, blur)| ibis_doc_model::Shadow {
-            color: Color { rgb: Rgb(0), alpha: 102, theme: None },
+            color: Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None },
             blur,
             distance: dist,
             direction: dir,
@@ -898,7 +781,7 @@ impl BaseEditor {
         let look = body.style.with_run(&run);
         let format = ibis_doc_model::CharacterFormat {
             font_size: Some(look.font_size), bold: Some(look.bold), italic: Some(look.italic),
-            underline: Some(run.underline), underline_kind: Some(run.underline_kind), color: Some(look.color), font: None,
+            underline: Some(run.underline), underline_kind: Some(run.underline_kind), color: Some(look.color), font: None, latin_font: None,
             script_fonts: Some(if east_asian { (look.fallback_font, look.font) } else { (look.font, look.fallback_font) }),
             highlight: Some(run.highlight), outline: Some(run.outline), baseline: Some(run.baseline), spacing: Some(run.spacing),
             strike: Some(run.strike), caps: Some(run.caps), shadow: Some(run.shadow), glow: Some(run.glow), link: None, link_tooltip: None,
@@ -1310,7 +1193,7 @@ impl BaseEditor {
         let target = replace.then(|| (self.current_slide, self.selected_ids().to_vec()));
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()) });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("_shell.insert").to_string().into()), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -1452,7 +1335,7 @@ impl BaseEditor {
         self.end_text_edit(window, cx);
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("pptx.common.fill").to_string().into()) });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("pptx.common.fill").to_string().into()), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -1532,7 +1415,7 @@ impl BaseEditor {
         let slide = self.current_slide;
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.background").to_string().into()) });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("_shell.background").to_string().into()), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -1627,6 +1510,7 @@ impl BaseEditor {
         let chosen = self.selected_slide_ids();
         // The file as it is now, and the slides' parts in it.
         let saved = self.source.as_ref().and_then(|source| {
+            // save-bytes-ok: the presentation as it is now, read again for a picture (no file of a name).
             let data: std::sync::Arc<[u8]> = source.save(self.presentation(), ibis_formats::SaveOptions::default()).ok()?.into();
             let opened = ibis_formats::open(data.clone()).ok()?;
             let parts = opened.source.slide_parts(&opened.presentation);
@@ -1885,9 +1769,8 @@ impl BaseEditor {
 
     pub(crate) fn table_insert_column(&mut self, right: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.change_table(window, cx, |t, (r, c)| {
-            let at = if right { c + 1 } else { c };
             let width = t.columns.get(c).copied().unwrap_or(0);
-            Some((t.with_column_inserted(at)?, (width, 0), (r, at)))
+            Some((t.with_column_added(c, right)?, (width, 0), (r, c + usize::from(right))))
         });
     }
 
@@ -2322,7 +2205,7 @@ impl BaseEditor {
                 VideoStylePreset::DropShadow => {
                     pic.stroke = None;
                     pic.corner = 0;
-                    pic.shadow = Some(Shadow::simple(Color { rgb: Rgb(0), alpha: 128, theme: None }, 50_800, 50_800, 2_700_000));
+                    pic.shadow = Some(Shadow::simple(Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 50_800, 50_800, 2_700_000));
                     pic.reflection = None;
                     pic.soft_edge = None;
                 }
@@ -2343,7 +2226,7 @@ impl BaseEditor {
                 VideoStylePreset::RoundedShadow => {
                     pic.stroke = None;
                     pic.corner = 20_000;
-                    pic.shadow = Some(Shadow::simple(Color { rgb: Rgb(0), alpha: 128, theme: None }, 50_800, 50_800, 2_700_000));
+                    pic.shadow = Some(Shadow::simple(Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 50_800, 50_800, 2_700_000));
                     pic.reflection = None;
                     pic.soft_edge = None;
                 }

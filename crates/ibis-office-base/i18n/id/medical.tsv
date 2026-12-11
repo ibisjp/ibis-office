@@ -19,6 +19,7 @@ medical.dicom.params-heading	Parameter pencitraan dan gambar (bukan informasi pr
 medical.dicom.params-head	| Item | Nilai |
 medical.dicom.warning.compressed	Sintaks transfer `{ts_uid}` terkompresi, sehingga gambar tidak didekode dalam mode Wasm atau ringan dan hanya metadata yang diekstrak (gunakan gambar tanpa kompresi atau konversi di versi desktop).
 medical.dicom.warning.size	Ukuran gambar di luar rentang yang didukung, sehingga pratinjau dilewati.
+medical.dicom.warning.pixels-short	Data gambar lebih pendek daripada ukuran yang dinyatakan, sehingga pratinjau dilewati.
 medical.dicom.warning.pixel-format	Format piksel (samples={samples}, bits={bits}) tidak didukung, sehingga hanya metadata yang diekstrak.
 medical.dicom.warning.j2k-unreadable	Data piksel JPEG 2000 tidak dapat dibaca, sehingga hanya metadata yang diekstrak.
 medical.dicom.warning.jls-unreadable	Data piksel JPEG-LS tidak dapat dibaca, sehingga hanya metadata yang diekstrak.
@@ -27,15 +28,15 @@ medical.dicom.warning.j2k-decode	Dekode JPEG 2000 gagal, sehingga hanya metadata
 medical.dicom.warning.jls-decode	Dekode JPEG-LS gagal, sehingga hanya metadata yang diekstrak: {error}
 medical.dicom.warning.jxl-header	Header JPEG-XL tidak dapat dibaca, sehingga hanya metadata yang diekstrak: {error}
 medical.dicom.warning.jxl-frame	Bingkai JPEG-XL tidak dapat dirender, sehingga hanya metadata yang diekstrak: {error}
-medical.dicom.warning.j2k-channels	Gambar JPEG 2000 dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
-medical.dicom.warning.jls-channels	Gambar JPEG-LS dengan {count} komponen tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
-medical.dicom.warning.jxl-channels	Gambar JPEG-XL dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.j2k-channels#other	Gambar JPEG 2000 dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.jls-channels#other	Gambar JPEG-LS dengan {count} komponen tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.jxl-channels#other	Gambar JPEG-XL dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
 medical.fhir.default-title	Dokumen HL7 FHIR
 medical.fhir.default-title-xml	Dokumen XML HL7 FHIR
 medical.cda.default-title	Dokumen pemeriksaan kesehatan khusus (HL7 CDA)
 medical.fhir.default-title-docx	Surat rujukan
 medical.fhir.notice	Tampilan ini adalah transkripsi terstruktur yang setia dari data HL7 FHIR dan tidak mendukung keputusan tentang diagnosis atau pengobatan.
-medical.fhir.authenticity	**Keaslian (Provenance/Tanda Tangan)**: {provenance} Provenance, {signatures} elemen tanda tangan (ditandatangani oleh: {signers})
+medical.fhir.authenticity#other	**Keaslian (Provenance/Tanda Tangan)**: {provenance} Provenance, {signatures} elemen tanda tangan (ditandatangani oleh: {signers})
 medical.fhir.patient-heading	Informasi pasien
 medical.fhir.patient-head	| Item | Isi |
 medical.fhir.patient-id	ID Pasien
@@ -126,7 +127,7 @@ medical.pii.location.document	Dokumen
 medical.pii.location.paragraph	Paragraf {no}
 medical.pii.detail.hidden-slide	Berisi slide tersembunyi
 medical.pii.detail.notes	Catatan pembicara berisi teks
-medical.pii.detail.comments	Berisi {count} komentar
+medical.pii.detail.comments#other	Berisi {count} komentar
 medical.pii.detail.hidden-sheet	Berisi lembar kerja tersembunyi
 medical.pii.detail.personal-number	Ditemukan string 12 digit berbentuk Nomor Individu (My Number)
 medical.pii.detail.patient-id	Ditemukan teks berisi ID pasien atau nomor peserta asuransi

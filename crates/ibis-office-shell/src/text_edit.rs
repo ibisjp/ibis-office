@@ -354,6 +354,9 @@ impl BaseEditor {
                 e.is_new = false;
             }
         }
+        if edit.cell.is_none() {
+            self.fit_shape_to_text(edit.shape);
+        }
         if self.format_info().several_windows.as_ref().is_some_and(|w| w.follow_shape_edits) {
             self.sync_peers(cx);
         }
@@ -551,7 +554,7 @@ impl BaseEditor {
         self.end_text_edit(window, cx);
         let mut inserted = Vec::new();
         for path in paths {
-            let ok = path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg" | "gif" | "bmp" | "svg"));
+            let ok = is_dropped_picture(path);
             let Ok(data) = std::fs::read(path).map_err(|e| log::warn!("{}: {e}", path.display())) else { continue };
             if !ok {
                 continue;
@@ -580,7 +583,7 @@ impl BaseEditor {
     }
 
     /// What the system's clipboard holds, as a number (to tell that something else was copied since).
-    fn system_clipboard_stamp(cx: &Context<Self>) -> u64 {
+    pub(crate) fn system_clipboard_stamp(cx: &Context<Self>) -> u64 {
         use std::hash::{Hash, Hasher};
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         if let Some(item) = cx.read_from_clipboard() {
@@ -1002,6 +1005,71 @@ pub(crate) fn ime_formats(body: &mut TextBody, at: usize, marked: &str, clauses:
 pub struct CaretGeometry {
     pub caret: Bounds<Pixels>,
     pub selection: Vec<Bounds<Pixels>>,
+}
+
+/// What Office makes of the size of a text box that fits itself to its text (`a:spAutoFit`): the text's extent and the insets, together, times 517/512 (1.009766). Measured in PowerPoint 365 and Excel 365
+/// on 2026-12-01 (`tasks/doc/test-design/K0142-office.md`, "the fit of an empty box"): with the box not wrapped and its text empty, "x" or "あ", in Calibri, Arial, Yu Gothic and MS Mincho at 11, 18, 24
+/// and 36 pt, every height is (line + 7.2 pt) x 517/512 to six digits (PowerPoint: the line 1.2 times the size whatever the typeface; Excel: the typeface's `hhea` total, `sheet_line_em`) and every
+/// width is (text + 14.4 pt) x 517/512 (an empty box 14.4 x 517/512 = 14.5406 against the 14.5458 read, 0.005 pt). The ratio is the same in both programs and every size and typeface, so it is not a
+/// property of a font; why Office has it is not found (the insets read back as 7.2 and 3.6 pt, the shape's size is 1 per cent larger than its parts).
+/// A measured value the user allowed as an exception (2026-12-08, board d-K0142 answer A; docs/rule/implimentationRule.md "測った係数を使ってよい例外"): only here.
+pub const AUTOFIT_SCALE: (i64, i64) = (517, 512);
+
+impl BaseEditor {
+    /// The size (EMU) a text box with `body` has to fit its text (`a:spAutoFit`): its lines as they are drawn and the insets around them, times `AUTOFIT_SCALE`. The width is the widest line (an empty line: 0)
+    /// where the text is not wrapped, `frame_width` where it is.
+    pub fn fitted_text_size(&self, body: &TextBody, frame_width: i64) -> (i64, i64) {
+        let text = self.resources.window_text_system();
+        let inner = if body.wrap { (frame_width - body.insets.left - body.insets.right).max(1) as f64 } else { f64::from(u32::MAX) };
+        let (widest, height) = self.resources.body_extent(body, inner, 1.0, &text);
+        let to_emu = |points: f32| (points as f64 * ibis_doc_model::EMU_PER_POINT as f64).round() as i64;
+        let scaled = |emu: i64| (emu as i128 * AUTOFIT_SCALE.0 as i128 / AUTOFIT_SCALE.1 as i128) as i64;
+        let width = if body.wrap { frame_width } else { scaled(to_emu(widest) + body.insets.left + body.insets.right) };
+        (width, scaled(to_emu(height) + body.insets.top + body.insets.bottom))
+    }
+
+    /// The frame of a text box put by a click at `at` (its top left): empty, as big as one empty line of `body` with its insets (Office's: it grows with what is typed, `fit_shape_to_text`).
+    pub fn click_text_box_frame(&self, body: &TextBody, at: ibis_doc_model::EmuPoint) -> ibis_doc_model::EmuRect {
+        let (w, h) = self.fitted_text_size(body, 0);
+        ibis_doc_model::EmuRect::new(at.x, at.y, w, h)
+    }
+
+    /// A slide's text box put by a click at `at` (its top left), not dragged out: empty, not wrapped and fitting itself to its text (`wrap="none"`, `a:spAutoFit`), as one empty line of its font high and
+    /// its insets wide, as Office makes it (PowerPoint's: 14.55 x 29.08 pt at 18 pt). The slide's text box defaults apply.
+    pub fn click_text_box(&self, id: ShapeId, at: ibis_doc_model::EmuPoint) -> ibis_doc_model::Shape {
+        let mut shape = self.presentation().object_defaults.apply_to_text_box(ibis_doc_model::Shape::text_box(id, ibis_doc_model::EmuRect::new(at.x, at.y, 0, 0), ""));
+        if let ShapeKind::TextBox(body) = &mut shape.kind {
+            body.wrap = false;
+            body.autofit = ibis_doc_model::TextAutofit::ResizeShape;
+            shape.frame = self.click_text_box_frame(body, at);
+        }
+        shape
+    }
+
+    /// A shape whose text fits itself (`TextAutofit::ResizeShape`) takes the size its text needs, the edge its text is aligned to staying where it is (a centred text keeps the centre) and the top staying
+    /// where it is. Joins the last undo step (typing and its fit are one step).
+    pub(crate) fn fit_shape_to_text(&mut self, shape: ShapeId) {
+        let slide = self.current_slide;
+        let Some(found) = self.slide().shape(shape) else { return };
+        let Some(body) = found.text_body() else { return };
+        if body.autofit != ibis_doc_model::TextAutofit::ResizeShape || body.vertical || body.sideways != 0 || found.rotation != 0 {
+            return;
+        }
+        let frame = found.frame;
+        let align = body.paragraphs.first().and_then(|p| p.align).unwrap_or(body.style.align);
+        let (width, height) = self.fitted_text_size(body, frame.width);
+        if (width, height) == (frame.width, frame.height) {
+            return;
+        }
+        let x = match align {
+            ibis_doc_model::TextAlign::Center => frame.x + (frame.width - width) / 2,
+            ibis_doc_model::TextAlign::Right => frame.x + frame.width - width,
+            _ => frame.x,
+        };
+        if let Err(err) = self.document.amend_last(vec![Command::SetFrame { slide, frames: vec![(shape, ibis_doc_model::EmuRect::new(x, frame.y, width, height))], with_attached: false }]) {
+            log::warn!("fit rejected: {err}");
+        }
+    }
 }
 
 impl BaseEditor {
@@ -1704,4 +1772,9 @@ mod k0121_f05_tests {
         let text: Vec<char> = "e\u{301}abc d".chars().collect();
         assert_eq!(word_boundary(&text, 0, true), 5);
     }
+}
+
+/// A file a slide takes as a picture when it is dropped on it (`drop_picture_files`); other files are opened as the window opens them.
+pub fn is_dropped_picture(path: &std::path::Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg" | "gif" | "bmp" | "svg"))
 }

@@ -3,6 +3,8 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 use std::path::PathBuf;
 
+mod common;
+use common::pixels;
 use ibis_pdf::DisplayCmd;
 use ibis_xdw_read::Document;
 
@@ -10,7 +12,7 @@ use ibis_xdw_read::Document;
 /// A page whose commands do not is blank, however many commands it has (#254: a page that was `Ok` and blank passed the tests that only asked for `Ok`).
 fn draws_something(command: &DisplayCmd) -> bool {
     match command {
-        DisplayCmd::DrawImage { rgba, .. } => rgba.chunks_exact(4).any(|p| p[3] != 0 && (p[0] < 250 || p[1] < 250 || p[2] < 250)),
+        DisplayCmd::DrawImage { .. } | DisplayCmd::DrawPicture { .. } => pixels(command).is_some_and(|(_, _, rgba)| rgba.chunks_exact(4).any(|p| p[3] != 0 && (p[0] < 250 || p[1] < 250 || p[2] < 250))),
         DisplayCmd::DrawPath { fill_rgba, stroke_rgba, .. } => fill_rgba.is_some_and(|c| c[3] != 0) || stroke_rgba.is_some_and(|c| c[3] != 0),
         DisplayCmd::DrawStyledGlyphRun { text, .. } => !text.trim().is_empty(),
         _ => false,

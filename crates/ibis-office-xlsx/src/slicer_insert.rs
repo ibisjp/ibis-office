@@ -77,7 +77,7 @@ impl BaseEditor {
     }
 
     /// OK: a slicer for each field checked.
-    pub(crate) fn apply_slicer_insert_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_slicer_insert_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.slicer_insert.as_ref()) else { return };
         let Some(source) = p.source.clone() else { return };
         let chosen: Vec<String> = p.fields.iter().zip(&p.checked).filter(|(_, c)| **c).map(|(f, _)| f.clone()).collect();
@@ -124,7 +124,7 @@ impl BaseEditor {
         }
         self.wb_mut().panels.slicer_insert = None;
         self.sync_shape_formulas(cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn slicer_insert_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -173,7 +173,7 @@ impl BaseEditor {
         if !p.message.is_empty() {
             body = body.children(crate::shell::chrome::panel_message(&p.message));
         }
-        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("slicer-insert-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("OK")).on_click(cx.listener(|this, _, _, cx| this.apply_slicer_insert_panel(cx)))))
+        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("slicer-insert-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(text("OK")).on_click(cx.listener(|this, _, window, cx| this.apply_slicer_insert_panel(window, cx)))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("xlsx.slicer-insert.title"), body.into_any_element(), panel_terminal_actions))
     }

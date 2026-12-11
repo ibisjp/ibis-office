@@ -233,18 +233,15 @@ fn embedded_icons_keep_their_pixels_positions_and_reused_relationship() {
         .display_list
         .iter()
         .filter_map(|cmd| match cmd {
-            DisplayCmd::DrawImage {
-                bounds,
-                width,
-                height,
-                rgba,
-            } => {
+            // Kept as its file (a picture that is not turned by an angle): read here at its own size to see what it holds.
+            DisplayCmd::DrawPicture { bounds, width, height, bytes, matrix } => {
                 assert_eq!((*width, *height), (112, 112));
-                assert_eq!(rgba.len(), 112 * 112 * 4);
-                assert!(rgba.chunks_exact(4).any(|pixel| pixel[3] > 0));
+                let rgba = image::load_from_memory(bytes).unwrap().to_rgba8();
+                assert_eq!(rgba.as_raw().len(), 112 * 112 * 4);
+                assert!(rgba.as_raw().chunks_exact(4).any(|pixel| pixel[3] > 0));
                 assert!(near(bounds.width(), 0.551181 * 72.0));
                 assert!(near(bounds.height(), 0.551181 * 72.0));
-                Some((bounds, rgba))
+                Some((bounds, (bytes.clone(), ibis_pixels::picture_turn(*matrix))))
             }
             _ => None,
         })
@@ -292,29 +289,17 @@ fn rotated_embedded_icon_keeps_its_center_and_transparent_corners() {
     }
     let document = VsdxContainer::from_bytes(zip.finish().unwrap().into()).unwrap();
     let scene = document.interpret_page_scene(0).unwrap();
-    let icon = scene
-        .display_list
-        .iter()
-        .find(|cmd| matches!(cmd, DisplayCmd::DrawImage { .. }));
-    let Some(DisplayCmd::DrawImage {
-        bounds,
-        width,
-        height,
-        rgba,
-    }) = icon
-    else {
+    // Kept as its file, with its frame (its own size about its middle) and the angle (45 degrees counter-clockwise on the drawing: minus 45 on the page), turned when it is drawn.
+    let icon = scene.display_list.iter().find(|cmd| matches!(cmd, DisplayCmd::DrawPicture { .. }));
+    let Some(DisplayCmd::DrawPicture { bounds, width, height, matrix, .. }) = icon else {
         panic!("the rotated image must still appear on the page");
     };
-    assert_eq!((*width, *height), (159, 159));
-    assert!(near((bounds.x0 + bounds.x1) / 2.0, 0.718504 * 72.0));
-    assert!(near(
-        (bounds.y0 + bounds.y1) / 2.0,
-        scene.info.crop_box.height() - 1.043307 * 72.0
-    ));
-    assert!(near(
-        bounds.width(),
-        0.551181 * 72.0 * std::f32::consts::SQRT_2
-    ));
-    assert_eq!(rgba[3], 0);
-    assert!(rgba.chunks_exact(4).any(|pixel| pixel[3] == 255));
+    assert_eq!((*width, *height), (112, 112));
+    let ibis_pixels::PictureTurn::Frame { centre, size, angle, mirrored } = ibis_pixels::picture_turn(*matrix) else { panic!("a turn by an angle") };
+    assert!(!mirrored && (angle + std::f32::consts::FRAC_PI_4).abs() < 1e-5, "angle {angle}");
+    assert!(near(centre.0, 0.718504 * 72.0));
+    assert!(near(centre.1, scene.info.crop_box.height() - 1.043307 * 72.0));
+    assert!(near(size.0, 0.551181 * 72.0) && near(size.1, 0.551181 * 72.0));
+    // The box around the turned picture.
+    assert!(near(bounds.width(), 0.551181 * 72.0 * std::f32::consts::SQRT_2));
 }

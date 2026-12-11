@@ -124,7 +124,6 @@ fn read_document(data: &[u8], presentation: &mut Presentation) -> Result<FlowDoc
         presentation,
         images: HashMap::new(),
         remaining_images: 64 * 1024 * 1024,
-        remaining_warp: 64 * 1024 * 1024,
         remaining_cells: 100_000,
         shape_groups: Vec::new(),
     };
@@ -951,7 +950,6 @@ struct Importer<'a, 'package> {
     presentation: &'a mut Presentation,
     images: HashMap<&'package str, Option<MediaId>>,
     remaining_images: usize,
-    remaining_warp: usize,
     remaining_cells: usize,
     shape_groups: Vec<ShapeGroup>,
 }
@@ -1454,7 +1452,6 @@ impl Importer<'_, '_> {
                             |picture, original, frame, matrix| {
                                 shared::warp_group_picture(
                                     self.presentation,
-                                    &mut self.remaining_warp,
                                     picture,
                                     original,
                                     frame,
@@ -2123,6 +2120,6 @@ fn read_border(node: Node<'_, '_>) -> Option<FlowBorder> {
             .and_then(color)
             .unwrap_or(Rgb::BLACK),
         space: 0,
-        art: None,
+        art: None, auto: false, theme: None
     })
 }

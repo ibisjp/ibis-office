@@ -188,7 +188,7 @@ impl BaseEditor {
         let state = SetupState { rows, table: TableState::default(), phase, message: None, received: 0, sidebar: self.sidebar_open, cancel: Arc::new(AtomicBool::new(false)) };
         self.document_memory.set(MEMORY_KEY, Some(Rc::new(RefCell::new(state))));
         self.sidebar_open = true;
-        self.dialog = Default::default();
+        self.reset_dialog_state();
         cx.notify();
     }
 
@@ -233,13 +233,9 @@ impl BaseEditor {
 
     /// Close the dialog (a download that runs is cancelled).
     pub(crate) fn close_font_setup(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(state) = self.font_setup_state() {
-            self.sidebar_open = state.borrow().sidebar;
-        }
+        let keep_sidebar = self.font_setup_state().is_some_and(|state| state.borrow().sidebar);
         self.font_setup_discard();
-        self.dialog = Default::default();
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.finish_dialog_close(keep_sidebar, window, cx);
     }
 
     /// The dialog went away by its × or Escape: its state is dropped and a download that runs stops.
@@ -426,13 +422,15 @@ impl BaseEditor {
             None => Shown::Mixed,
         };
         let header_editor = editor.clone();
-        let header_check = chrome::Checkbox::new("font-setup-all")
-            .accessibility_label(text("shell.font-setup.select-all"))
-            .shown(&all)
-            .disabled(!idle || rows.is_empty())
-            .on_click(move |_, _, cx| {
+        let header_check = chrome::checkbox_button_a11y(
+            "font-setup-all",
+            text("shell.font-setup.select-all"),
+            &all,
+            !idle || rows.is_empty(),
+            move |_, _, cx| {
                 header_editor.update(cx, |e, cx| e.font_setup_toggle_all(cx)).ok();
-            });
+            },
+        );
         let heading = |label: &'static str| {
             div().h_full().flex().items_center().text_xs().font_weight(FontWeight::MEDIUM).text_color(chrome::text_secondary()).child(text(label)).into_any_element()
         };
@@ -451,13 +449,15 @@ impl BaseEditor {
                     .map(|(i, row)| {
                         let file = row.entry.file.clone();
                         let (check_editor, check_file) = (editor.clone(), file.clone());
-                        let check = chrome::Checkbox::new(SharedString::from(format!("font-setup-check-{i}")))
-                            .accessibility_label(SharedString::from(row.entry.display_name().to_string()))
-                            .checked(row.checked)
-                            .disabled(!idle)
-                            .on_click(move |_, _, cx| {
+                        let check = chrome::checkbox_button_a11y(
+                            SharedString::from(format!("font-setup-check-{i}")),
+                            SharedString::from(row.entry.display_name().to_string()),
+                            &Shown::One(row.checked),
+                            !idle,
+                            move |_, _, cx| {
                                 check_editor.update(cx, |e, cx| e.font_setup_toggle(&check_file, cx)).ok();
-                            });
+                            },
+                        );
                         let name = div()
                             .w_full()
                             .pr_1()

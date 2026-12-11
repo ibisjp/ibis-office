@@ -11,7 +11,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, v_flex};
 use gpui_kit::*;
@@ -59,8 +59,7 @@ impl BaseEditor {
     pub(crate) fn toggle_custom_views_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.wb().panels.custom_views.is_some() {
             self.wb_mut().panels.custom_views = None;
-            self.sidebar_open = false;
-            cx.notify();
+            self.close_dialog(window, cx);
         } else {
             self.open_custom_views_panel(window, cx);
         }
@@ -427,8 +426,7 @@ impl BaseEditor {
             CustomViewDialogMode::Add => {
                 body = body.child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.add-view")));
 
-                body = body.child(div().text_sm().child(text("_xlsx.name")));
-                body = body.child(mark("custom-view-name", crate::shell::chrome::text_field(&p.name_input).full_width().into_any_element()));
+                body = body.child(crate::shell::chrome::control_row(text("_xlsx.name"), mark("custom-view-name", crate::shell::chrome::text_field(&p.name_input).full_width().into_any_element())));
 
                 let inc_print = p.include_print_settings;
                 let inc_hidden = p.include_hidden;
@@ -437,12 +435,10 @@ impl BaseEditor {
 
                 body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                     "custom-view-opt-print",
-                    Checkbox::new("cv-opt-print")
-                        .label(text("_xlsx.print-settings"))
-                        .checked(inc_print)
-                        .on_click(cx.listener(|this, checked: &bool, _, cx| {
+                    checkbox_button("cv-opt-print", text("_xlsx.print-settings"), inc_print, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.custom_views.as_mut() {
-                                p.include_print_settings = *checked;
+                                p.include_print_settings = !inc_print;
                             }
                             cx.notify();
                         }))
@@ -451,12 +447,10 @@ impl BaseEditor {
 
                 body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                     "custom-view-opt-hidden",
-                    Checkbox::new("cv-opt-hidden")
-                        .label(text("_xlsx.hidden-rows-and-columns-and-filter-settings"))
-                        .checked(inc_hidden)
-                        .on_click(cx.listener(|this, checked: &bool, _, cx| {
+                    checkbox_button("cv-opt-hidden", text("_xlsx.hidden-rows-and-columns-and-filter-settings"), inc_hidden, false,
+                        cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.custom_views.as_mut() {
-                                p.include_hidden = *checked;
+                                p.include_hidden = !inc_hidden;
                             }
                             cx.notify();
                         }))

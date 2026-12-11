@@ -7,7 +7,6 @@
 use crate::shell::chrome::{MenuEntry, MenuItem};
 use crate::shell::editor::BaseEditor;
 use gpui_kit::*;
-use ibis_calc::input::{Typed, parse_input};
 use ibis_doc_model::error_check::{ErrorKind, Rules, errors_at};
 use ibis_doc_model::{CellEdit, CellInput, CellRange, CellValue, Command, SheetCommand, StyleChange};
 use crate::ext::*;
@@ -95,7 +94,6 @@ impl BaseEditor {
         }
         let Some(range) = self.selected_range() else { return };
         let Some((_, sheet)) = self.current_sheet() else { return };
-        let date1904 = self.presentation().workbook.as_ref().is_some_and(|w| w.date1904);
         let mut edits = Vec::new();
         let mut formats: Vec<(CellRange, String)> = Vec::new();
         for row in range.first_row..=range.last_row {
@@ -104,7 +102,8 @@ impl BaseEditor {
                     continue;
                 }
                 let Some(CellValue::Text(t)) = sheet.cell(row, column).map(|c| c.value.clone()) else { continue };
-                if let Typed::Value(CellValue::Number(n), format) = parse_input(t.trim(), date1904) {
+                // The reading of the green triangle and of the number buttons (K0197 E9: one rule).
+                if let Some((n, format)) = ibis_doc_model::number_text::text_number(&t) {
                     if let Some(code) = format {
                         formats.push((CellRange { first_row: row, last_row: row, first_column: column, last_column: column }, code.to_string()));
                     }

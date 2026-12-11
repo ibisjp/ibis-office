@@ -187,6 +187,8 @@ pub enum Purpose {
     Open,
     SaveAs,
     Export,
+    /// K0212: the AI Assistant's folder tools list the document's folder (the host can record it and judge it apart).
+    Ai,
 }
 
 impl Purpose {
@@ -195,6 +197,7 @@ impl Purpose {
             Self::Open => "open",
             Self::SaveAs => "saveAs",
             Self::Export => "export",
+            Self::Ai => "ai",
         }
     }
 }
@@ -347,6 +350,9 @@ pub trait HostBridge {
     /// whose list is paged answers without the list; optional, see `HostCapabilities::check_save_target`).
     fn check_save_target(&self, folder_id: String, name: String, purpose: Purpose) -> HostFuture<Result<SaveTarget, HostFailure>>;
     fn open_file(&self, file_id: String) -> HostFuture<Result<(), HostFailure>>;
+    /// K0212: the contents of a file of the host's storage, only read (the open document is not replaced and no lock moves; `purpose: 'ai'`): the AI Assistant's folder tools. A file larger than
+    /// `max_bytes` is refused by the host (`tooLarge`) without being sent.
+    fn read_file(&self, file_id: String, max_bytes: u64) -> HostFuture<Result<Vec<u8>, HostFailure>>;
     /// Save the open file's contents; the new version.
     fn save_file(&self, bytes: Vec<u8>, base_version: String, trigger: SaveTrigger) -> HostFuture<Result<String, HostFailure>>;
     fn save_file_as(&self, request: SaveAsRequest) -> HostFuture<Result<SavedAs, HostFailure>>;
@@ -381,6 +387,8 @@ pub struct HostCapabilities {
     /// Optional: without it the file window decides from the list it holds (the rest of the pages are read first).
     pub check_save_target: bool,
     pub open_file: bool,
+    /// K0212: `readFile` (with `listFolder` and the document's folder, the AI Assistant's folder tools work in the browser).
+    pub read_file: bool,
     pub save_file: bool,
     pub save_file_as: bool,
     pub rename_file: bool,
@@ -400,7 +408,7 @@ pub struct HostCapabilities {
 impl HostCapabilities {
     /// All of them (a host that implements everything; the tests').
     pub fn all() -> Self {
-        Self { list_folder: true, check_save_target: true, open_file: true, save_file: true, save_file_as: true, rename_file: true, get_file_location: true, open_url: true, print_pdf: true, before_local_save: true, list_recent_files: true, add_recent_file: true, ai_get_status: false, ai_stream_chat: false }
+        Self { list_folder: true, check_save_target: true, open_file: true, read_file: true, save_file: true, save_file_as: true, rename_file: true, get_file_location: true, open_url: true, print_pdf: true, before_local_save: true, list_recent_files: true, add_recent_file: true, ai_get_status: false, ai_stream_chat: false }
     }
 
     pub fn from_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Self {
@@ -410,6 +418,7 @@ impl HostCapabilities {
                 "listFolder" => caps.list_folder = true,
                 "checkSaveTarget" => caps.check_save_target = true,
                 "openFile" => caps.open_file = true,
+                "readFile" => caps.read_file = true,
                 "saveFile" => caps.save_file = true,
                 "saveFileAs" => caps.save_file_as = true,
                 "renameFile" => caps.rename_file = true,
@@ -692,6 +701,9 @@ struct MemoryState {
     /// K0130: while true `beforeLocalSave` does not answer (a slow host); the waker is woken when it is let go (`hold_local_saves(false)`).
     local_save_hold: bool,
     local_save_waker: Option<std::task::Waker>,
+    /// K0200 T12: while true `saveFile` does not answer (a slow upload); the waker is woken when it is let go (`hold_saves(false)`).
+    save_hold: bool,
+    save_waker: Option<std::task::Waker>,
     events: Vec<HostEvent>,
     opened_urls: Vec<String>,
     recent: Vec<RecentFile>,
@@ -774,6 +786,18 @@ impl MemoryHost {
             let mut s = self.state.borrow_mut();
             s.local_save_hold = hold;
             if hold { None } else { s.local_save_waker.take() }
+        };
+        if let Some(waker) = waker {
+            waker.wake();
+        }
+    }
+
+    /// K0200 T12: a slow upload: while `hold` is true `saveFile` does not answer; letting it go (false) lets the waiting call answer.
+    pub fn hold_saves(&self, hold: bool) {
+        let waker = {
+            let mut s = self.state.borrow_mut();
+            s.save_hold = hold;
+            if hold { None } else { s.save_waker.take() }
         };
         if let Some(waker) = waker {
             waker.wake();
@@ -976,9 +1000,34 @@ impl HostBridge for MemoryHost {
         })
     }
 
+    fn read_file(&self, file_id: String, max_bytes: u64) -> HostFuture<Result<Vec<u8>, HostFailure>> {
+        let this = self.clone();
+        Box::pin(async move {
+            if let Some(failure) = this.take_failure("readFile") {
+                return Err(failure);
+            }
+            let s = this.state.borrow();
+            let Some((_, file)) = s.files.iter().find(|(id, _)| *id == file_id) else { return Err(HostFailure::new(HostReason::NotFound, "file not found")) };
+            if file.bytes.len() as u64 > max_bytes {
+                return Err(HostFailure::new(HostReason::TooLarge, "the file is too large"));
+            }
+            Ok(file.bytes.clone())
+        })
+    }
+
     fn save_file(&self, bytes: Vec<u8>, base_version: String, _trigger: SaveTrigger) -> HostFuture<Result<String, HostFailure>> {
         let this = self.clone();
         Box::pin(async move {
+            std::future::poll_fn(|cx| {
+                let mut s = this.state.borrow_mut();
+                if s.save_hold {
+                    s.save_waker = Some(cx.waker().clone());
+                    std::task::Poll::Pending
+                } else {
+                    std::task::Poll::Ready(())
+                }
+            })
+            .await;
             if let Some(failure) = this.take_failure("saveFile") {
                 return Err(failure);
             }
@@ -1314,6 +1363,21 @@ mod js_host {
                 let params = Object::new();
                 set(&params, "fileId", file_id.as_str());
                 call("openFile", params, None).await.map(|_| ())
+            })
+        }
+
+        fn read_file(&self, file_id: String, max_bytes: u64) -> HostFuture<Result<Vec<u8>, HostFailure>> {
+            Box::pin(async move {
+                let params = Object::new();
+                set(&params, "fileId", file_id.as_str());
+                set(&params, "maxBytes", max_bytes as f64);
+                set(&params, "purpose", "ai");
+                let answer = call("readFile", params, None).await?;
+                let bytes = get(&answer, "bytes");
+                if !bytes.is_instance_of::<js_sys::ArrayBuffer>() && !bytes.is_instance_of::<js_sys::Uint8Array>() {
+                    return Err(HostFailure::new(HostReason::Other, "readFile gave no bytes"));
+                }
+                Ok(js_sys::Uint8Array::new(&bytes).to_vec())
             })
         }
 

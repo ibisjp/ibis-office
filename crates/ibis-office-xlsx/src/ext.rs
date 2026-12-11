@@ -136,6 +136,7 @@ pub(crate) use super::phonetic::PhoneticCrate as _;
 pub(crate) use super::pivot::PivotCrate as _;
 pub use super::pivot::Pivot2 as _;
 pub(crate) use super::pivot::Pivot2Crate as _;
+pub use super::pivot::Pivot3 as _;
 pub(crate) use super::pivot::Pivot3Crate as _;
 pub use super::pivot_calc_field::PivotCalcField as _;
 pub(crate) use super::pivot_calc_field::PivotCalcFieldCrate as _;
@@ -228,6 +229,8 @@ pub use super::trace::Trace as _;
 pub(crate) use super::trace::TraceCrate as _;
 pub use super::validation::ValidationExt as _;
 pub(crate) use super::validation::ValidationExtCrate as _;
+#[cfg(not(target_family = "wasm"))]
+pub use super::verifiable_credentials::VerifiableCredentials as _;
 pub(crate) use super::view_position::ViewPositionCrate as _;
 pub(crate) use super::view_state::ViewStateCrate as _;
 pub use super::window_hide::WindowHide as _;

@@ -570,6 +570,9 @@ pub struct Axis {
     /// Labels show values divided by this (`c:dispUnits`, such as 10 000).
     pub display_unit: Option<Number>,
     pub format: String,
+    /// The number format follows the cells the chart plots (`c:numFmt sourceLinked="1"`): `format` is then the first series' value cells' format
+    /// (`chart_refresh::linked_axis_formats` puts it there on loading and after each edit), and the file's `formatCode` is only what the writer last saw.
+    pub source_linked: bool,
     pub show_labels: bool,
     /// Labels sit at the far end of the crossing axis (`tickLblPos="high"`),
     /// such as on the right of a chart for a vertical value axis.

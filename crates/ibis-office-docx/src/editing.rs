@@ -29,6 +29,8 @@ use crate::ext::*;
 
 /// Key context of a document's workspace while its text is edited.
 pub(crate) const TEXT_CONTEXT: &str = "DocumentText";
+/// Key context of a document's workspace while the text of a shape or a text box is edited (its keys are the shell's text keys, `text_keys.rs`, but Tab is the document's: K0141).
+pub(crate) const BOX_CONTEXT: &str = "DocumentShapeText";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum TocType {
@@ -223,6 +225,8 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("enter", NewParagraph, c),
         KeyBinding::new("shift-enter", InsertLineBreak, c),
         KeyBinding::new("tab", InsertTab, c),
+        // In the text of a shape Tab puts a tab in, as Word does (it took the focus to the window's buttons, and the next letters went nowhere: K0141).
+        KeyBinding::new("tab", InsertTab, Some(BOX_CONTEXT)),
         KeyBinding::new("shift-tab", OutdentList, c),
         KeyBinding::new(&m("enter"), InsertPageBreak, c),
         KeyBinding::new("ctrl-shift-enter", InsertColumnBreak, c),
@@ -283,8 +287,8 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new(&m("space"), ClearFormatting, c),
         KeyBinding::new(&m("f"), OpenFind, c),
         KeyBinding::new(&m("k"), OpenLink, c),
-        // Replace: ⇧⌘H on a Mac, Ctrl+H on Windows and Linux (Ctrl+Shift+H is the hidden text's, as Word's).
-        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-shift-h" } else { "ctrl-h" }, OpenFind, c),
+        // Replace: the panel on its replace row (`shell::find::replace_key`, the three screens' one key).
+        KeyBinding::new(crate::shell::find::replace_key(), crate::shell::find::OpenReplace, c),
         // ⌘G / ⇧⌘G are Mac only (Windows and Linux: F3 / Shift+F3; Ctrl+G is not Find Next).
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-g", FindNext, c),
@@ -294,7 +298,7 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("shift-f3", FindPrevious, c),
         // The same keys with the focus in the find panel's fields.
         KeyBinding::new(&m("f"), OpenFind, p),
-        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-shift-h" } else { "ctrl-h" }, OpenFind, p),
+        KeyBinding::new(crate::shell::find::replace_key(), crate::shell::find::OpenReplace, p),
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-g", FindNext, p),
         #[cfg(target_os = "macos")]
@@ -335,6 +339,21 @@ pub fn key_bindings() -> Vec<KeyBinding> {
     ]
 }
 
+/// The width of the mark that ends a cell or a row (as a paragraph's mark: `doc_ui::selection_boxes` shows a selected paragraph mark as this much extra).
+pub(crate) const CELL_END_MARK: f32 = 4.0;
+
+/// K0224: where a drag has got to, past the end mark of the caret's cell or out of the table's last column (`row`), and the selection (anchor, caret) it was seen for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct CellEnd {
+    pub(crate) selection: (FlowPos, FlowPos),
+    /// The pointer is past the end of the caret's cell (the cell is selected whole).
+    pub(crate) mark: bool,
+    /// The row's end mark is in the selection: the pointer is, or the press was, out of the table's last column.
+    pub(crate) row: bool,
+    /// The press was out of the table's last column.
+    pub(crate) pressed_out: bool,
+}
+
 /// A line of text on a page, from the layout (points from the page's
 /// top-left corner).
 #[derive(Clone, Debug)]
@@ -351,6 +370,8 @@ pub struct LineGeom {
     /// The baseline's distance from `y` (a horizontal line) and how far the line's text can run from its start.
     pub(crate) base: f32,
     pub(crate) avail: f32,
+    /// A line laid out in another order than the text's (K0129): each character's position and its left and right edge (the distance from `x`), the selection's boxes.
+    pub(crate) boxes: Option<Arc<[(usize, f32, f32)]>>,
 }
 
 impl LineGeom {
@@ -539,6 +560,7 @@ pub(super) fn visible_chars(view: &crate::flow_layout::MarkupView, p: &FlowParag
 }
 
 fn selected_paragraph_text(view: &crate::flow_layout::MarkupView, p: &FlowParagraph, from: usize, to: usize) -> String {
+    // A ruby's base is in the paragraph's text, a character a position (K0211 R25, R56: the user's 「徳川家康と豊臣秀吉は戦った。」 is copied as it reads).
     visible_chars(view, p).into_iter().filter(|(o, c)| from <= *o && *o < to && *c != '\u{fffc}')
         .map(|(_, c)| if matches!(c, '\u{b}' | '\u{c}' | '\u{e}') { '\n' } else { c }).collect()
 }
@@ -702,8 +724,8 @@ impl BaseEditor {
             let mut out = Vec::new();
             for (page, pg) in pagination.pages.iter().enumerate() {
                 for item in &pg.items {
-                    if let Item::Line { para, x, y, h, stops, vertical, list_tab, base, avail, .. } = item {
-                        out.push(LineGeom { page, para: *para, x: *x, y: *y, h: *h, stops: stops.clone(), vertical: *vertical, list_tab: *list_tab, base: *base, avail: *avail });
+                    if let Item::Line { para, x, y, h, stops, vertical, list_tab, base, avail, boxes, .. } = item {
+                        out.push(LineGeom { page, para: *para, x: *x, y: *y, h: *h, stops: stops.clone(), vertical: *vertical, list_tab: *list_tab, base: *base, avail: *avail, boxes: boxes.clone() });
                     }
                 }
             }
@@ -1219,8 +1241,8 @@ impl BaseEditor {
     // ----- Editing ----------------------------------------------------------
 
     pub fn run_flow(&mut self, commands: Vec<FlowCommand>, cx: &mut Context<Self>) -> bool {
-        if self.is_jtd_read_only() && commands.iter().any(|c| !matches!(c, FlowCommand::SetViewMode(_))) {
-            self.set_status(crate::shell::i18n::text("file.jtd-read-only").to_string(), cx);
+        if self.is_foreign_read_only() && commands.iter().any(|c| !matches!(c, FlowCommand::SetViewMode(_))) {
+            self.set_status(self.foreign_read_only_message().to_string(), cx);
             return false;
         }
         // Edits move the offsets the other ranges of a selection hold.
@@ -1318,6 +1340,15 @@ impl BaseEditor {
         let started = crate::debug_timing::start();
         let before = self.flow().map(|d| marked(d));
         let redefine = self.auto_redefine_targets(&commands);
+        // With the changes recorded, a change of paragraph or table formatting keeps the formatting before (`w:pPrChange`, #396 S3;
+        // `w:tblPrChange` and the like, S4).
+        let commands = match self.flow().filter(|d| d.track_changes) {
+            Some(doc) => {
+                let who = crate::comments::comment_author();
+                flow_command::track_format_changes(doc, commands, &who.author, &who.date)
+            }
+            None => commands,
+        };
         let result = self.document.execute(commands.into_iter().map(Command::Flow).collect());
         crate::debug_timing::report("edit", started);
         if let Err(err) = &result {
@@ -1499,6 +1530,7 @@ impl BaseEditor {
             state.comments = None;
             state.control = None;
             state.autocorrect = None;
+            state.borders_shading = None;
             state.helper = Default::default();
         }
     }
@@ -1913,6 +1945,16 @@ impl BaseEditor {
             let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone() };
             commands.push(FlowCommand::MarkRevision { from: start, to: FlowPos::new(start.para, start.offset + typed), revision: Some(revision) });
         }
+        // Enter (or text of lines) with the changes recorded (#396 S2): the mark of each paragraph it ends is inserted (`w:pPr/w:rPr/w:ins`),
+        // as Word records it, and the text typed with it too; the last paragraph keeps the mark the paragraph had.
+        if track && breaks > 0 && replacement.is_none() {
+            let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone() };
+            if text.chars().any(|c| c != '\n') {
+                commands.push(FlowCommand::MarkRevision { from: start, to: FlowPos::new(first_new + breaks as u32 - 1, typed), revision: Some(revision.clone()) });
+            }
+            let ended = std::iter::once(start.para).chain((0..breaks as u32 - 1).map(|i| first_new + i));
+            commands.extend(ended.map(|para| FlowCommand::MarkParagraph { para, revision: Some(revision.clone()) }));
+        }
         if self.run_flow(commands, cx) {
             let caret = if let Some((length, ref to)) = replacement { FlowPos::new(start.para, start.offset + 1 - length + to.chars().count()) } else if breaks == 0 { FlowPos::new(start.para, prompt_start.unwrap_or(start.offset) + typed) } else { FlowPos::new(first_new + breaks as u32 - 1, typed) };
             self.set_caret(caret, false, cx);
@@ -1996,6 +2038,11 @@ impl BaseEditor {
 
     /// Tab: a list item's level down at its start, else a tab.
     pub(crate) fn tab_key(&mut self, cx: &mut Context<Self>) {
+        // In the text of a shape or a text box: a tab character there, as Word does.
+        if self.doc_state().is_some_and(|s| s.box_edit.is_some()) {
+            self.shape_type_text("\t", cx);
+            return;
+        }
         // In a table: to the next cell (a new row after the last), as Word.
         if let Some((table, row, cell)) = self.table_at_caret() {
             let next = |e: &Self| -> Option<Option<u32>> {
@@ -2142,7 +2189,7 @@ impl BaseEditor {
         };
         let mut line = p.clone();
         line.runs.clear();
-        line.direct.borders[2] = Some(Some(FlowBorder { style, width, color: ibis_doc_model::Rgb(0), space: 12_700, art: None }));
+        line.direct.borders[2] = Some(Some(FlowBorder { style, width, color: ibis_doc_model::Rgb(0), space: 12_700, art: None, auto: false, theme: None }));
         line.resolve(&doc.styles);
         let mut next = p.clone();
         next.id = doc.new_id();
@@ -2698,13 +2745,7 @@ impl BaseEditor {
     pub(crate) fn doc_pick_replace_picture_control(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions {
-                files: true,
-                directories: false,
-                extensions: Vec::new(),
-                multiple: false,
-                prompt: Some(crate::shell::i18n::text("_shell.insert")),
-            });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("_shell.insert")), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -3208,7 +3249,7 @@ impl BaseEditor {
     /// Apply the built-in style `name` that the document lacks: the definitions it needs (`ibis_formats::builtin_styles`, the data Word's own definitions were measured into) and the style on the paragraphs
     /// of the selection are one `run_flow`, so one undo takes both back. Nothing happens for a name that is not a built-in style (or that the document has: that is `apply_named_style`).
     pub(crate) fn apply_builtin_style(&mut self, name: &str, cx: &mut Context<Self>) {
-        if self.active_shape_text_target().is_some() {
+        if self.active_shape_text_target().is_some() || self.genko_fixes_text_size() {
             return;
         }
         let Some((added, id)) = self.flow().and_then(|d| ibis_formats::builtin_styles::missing_for(&d.styles, name)) else { return };
@@ -3220,6 +3261,22 @@ impl BaseEditor {
             state.anchor = (a != c).then_some(a);
             state.caret = Some(c);
         }
+    }
+
+    /// Whether the run at `pos` is a floating shape or picture (its place in the text, not a character).
+    fn floating_anchor_at(&self, pos: FlowPos) -> bool {
+        let Some(p) = self.paragraph_of(pos.para) else { return false };
+        let mut at = 0;
+        for r in &p.runs {
+            if at == pos.offset && r.len() == 1 {
+                return matches!(&r.kind, FlowRunKind::Shape(sh) if sh.floating.is_some());
+            }
+            at += r.len();
+            if at > pos.offset {
+                return false;
+            }
+        }
+        false
     }
 
     /// Backspace (`forward` false) or Delete.
@@ -3289,6 +3346,21 @@ impl BaseEditor {
         }
         let other = self.step(start, forward);
         let (mut a, mut b) = if forward { (start, other) } else { (other, start) };
+        // K0141: the place of a floating shape is not a character of the text (Word keeps it on the paragraph): Delete and Backspace in the text pass over it and take the next letter, never the
+        // shape, which has no handles (Delete next to it took it after Esc, Esc, or after an undo).
+        let mut guard = 0;
+        while a.para == b.para && b.offset == a.offset + 1 && self.floating_anchor_at(a) && guard < 256 {
+            let from = if forward { b } else { a };
+            let next = self.step(from, forward);
+            if next == from {
+                return;
+            }
+            (a, b) = if forward { (from, next) } else { (next, from) };
+            guard += 1;
+        }
+        if a.para == b.para && b.offset == a.offset + 1 && self.floating_anchor_at(a) {
+            return;
+        }
         // Backspace leaves what Word's leaves: a flag's first regional indicator, a base without its last combining mark (`rich_text::backspace_boundary`).
         if !forward && a.para == b.para && b.offset > a.offset + 1 && let Some(p) = self.paragraph_of(b.para) {
             let t: Vec<char> = p.text().chars().collect();
@@ -3514,7 +3586,7 @@ impl BaseEditor {
                 width: 4 * 12_700 / 8, // 0.5 pt
                 color: ibis_doc_model::Rgb(0x000000),
                 space: 0,
-                art: None,
+                art: None, auto: false, theme: None
             })
         };
         self.apply_run_change(RunChange::Border(border), cx);
@@ -3590,30 +3662,15 @@ impl BaseEditor {
                             _ => None,
                         };
                         if let Some(body) = body {
-                            let default_font = body.style.font.clone().unwrap_or_else(|| "游明朝".to_string()); // i18n-ok（フォント名（既定の字形。ファイルに保存される））
-                            let default_size = body.style.font_size;
-                            let mut shape_out = Vec::new();
-                            let mut pos = 0usize;
-                            for para in &body.paragraphs {
-                                for r in &para.runs {
-                                    let n = r.text.chars().count();
-                                    let in_range = match range {
-                                        Some((from, to)) => pos < to && pos + n > from && n > 0,
-                                        None => n > 0,
-                                    };
-                                    if in_range {
-                                        let f = r.style.font.clone().or_else(|| r.style.fallback_font.clone()).unwrap_or_else(|| default_font.clone());
-                                        let sz = r.style.font_size.unwrap_or(default_size);
-                                        shape_out.push((f, sz));
-                                    }
-                                    pos += n;
-                                }
-                                pos += 1;
+                            // Each character's slot, as the document's own text (GitHub issue #387); while the box is edited, the caret's character too.
+                            let shown = if is_box_edit {
+                                self.doc_state().and_then(|st| st.box_edit.as_ref()).map(|edit| edit.edit.range()).map(|r| (r.start, r.end)).or(range)
+                            } else {
+                                range
+                            };
+                            for (f, sz) in body.shown_typefaces(shown) {
+                                out.push((f.unwrap_or_else(|| DEFAULT_FIELD_TYPEFACE.to_string()), sz));
                             }
-                            if shape_out.is_empty() {
-                                shape_out.push((default_font, default_size));
-                            }
-                            out.extend(shape_out);
                         }
                     }
                     offset += run.len();
@@ -3625,12 +3682,11 @@ impl BaseEditor {
         }
         let Some((start, end)) = self.ordered_selection() else { return Vec::new() };
         if start == end {
+            // The caret: the slot of the character before it (what typing continues), or after it at the paragraph's start (GitHub issue #387).
+            let near = self.paragraph_of(start.para).and_then(|p| caret_neighbour_char(p, start.offset));
             return self
                 .current_format()
-                .map(|(_, s)| {
-                    let f = s.east_asian_font.or(s.font).unwrap_or_else(|| "游明朝".to_string()); // i18n-ok（フォント名（既定の字形。ファイルに保存される））
-                    vec![(f, s.size)]
-                })
+                .map(|(_, s)| vec![(field_typeface(&s, near), s.size)])
                 .unwrap_or_default();
         }
         let Some(doc) = self.flow() else { return Vec::new() };
@@ -3647,10 +3703,20 @@ impl BaseEditor {
             let mut off = 0usize;
             for run in &p.runs {
                 let len = run.len();
-                if off < to_off && off + len > from_off && len > 0 && matches!(run.kind, FlowRunKind::Text(_)) {
-                    let style = &run.style;
-                    let f = style.east_asian_font.clone().or_else(|| style.font.clone()).unwrap_or_else(|| "游明朝".to_string()); // i18n-ok（フォント名（既定の字形。ファイルに保存される））
-                    out.push((f, style.size));
+                if off < to_off && off + len > from_off && len > 0
+                    && let FlowRunKind::Text(text) = &run.kind
+                {
+                    // Each selected character's slot (GitHub issue #387): Latin letters show the Latin typeface, ideographs the East Asian one. White space
+                    // is left out where the run has other characters (a space between Chinese words does not make the box empty).
+                    let (a, b) = (from_off.saturating_sub(off), (to_off - off).min(len));
+                    let chars: Vec<char> = text.chars().skip(a).take(b.saturating_sub(a)).collect();
+                    let shown: Vec<char> = if chars.iter().all(|c| c.is_whitespace()) { chars } else { chars.into_iter().filter(|c| !c.is_whitespace()).collect() };
+                    for c in shown {
+                        let f = field_typeface(&run.style, Some(c));
+                        if !out.iter().any(|(g, sz): &(String, u32)| *g == f && *sz == run.style.size) {
+                            out.push((f, run.style.size));
+                        }
+                    }
                 }
                 off += len;
             }
@@ -3662,10 +3728,7 @@ impl BaseEditor {
     pub(crate) fn selection_font_label(&self) -> String {
         let items = self.target_run_fonts_and_sizes();
         let Some((first_font, _)) = items.first() else {
-            return self
-                .current_format()
-                .and_then(|(_, s)| s.east_asian_font.or(s.font))
-                .unwrap_or_else(|| "游明朝".to_string()); // i18n-ok（フォント名（既定の字形。ファイルに保存される））
+            return self.current_format().map(|(_, s)| field_typeface(&s, None)).unwrap_or_else(|| DEFAULT_FIELD_TYPEFACE.to_string());
         };
         if items.iter().all(|(f, _)| f == first_font) {
             first_font.clone()
@@ -3688,7 +3751,18 @@ impl BaseEditor {
         }
     }
 
+    /// Whether the screen's size controls and styles are off: the document is Word's 原稿用紙 (the header's `Genko:…` drawing, `FlowDocument::genko`). Word 365
+    /// (16.0.20625, measured on its screen 12-08, `scripts/corpus/issue326_word_genko_size_win.ps1`) disables the size box, grow and shrink (their keys too), the
+    /// font dialog, the styles and the paragraph dialog there, in a new one and in one opened again; its COM sets any size, so only the screen's ways are off
+    /// here (#326 point 4): the size box and its − +, `GrowFont`・`ShrinkFont`, the mini toolbar's A▲ A▼, the styles, the font dialog and the paragraph dialog.
+    pub(crate) fn genko_fixes_text_size(&self) -> bool {
+        self.flow().is_some_and(|d| d.genko.is_some())
+    }
+
     pub fn step_text_size(&mut self, grow: bool, cx: &mut Context<Self>) {
+        if self.genko_fixes_text_size() {
+            return;
+        }
         if self.active_shape_text_target().is_some() {
             self.mutate_active_shape_text(
                 move |body, range| {
@@ -3974,6 +4048,9 @@ impl BaseEditor {
     }
 
     pub(crate) fn apply_style(&mut self, id: Option<String>, cx: &mut Context<Self>) {
+        if self.genko_fixes_text_size() {
+            return;
+        }
         self.apply_para_change(ParaChange::Style(id), cx);
     }
 
@@ -4676,11 +4753,17 @@ impl BaseEditor {
     }
 
     /// The shapes of a paste in Office's clipboard format (`BaseEditor::paste_office_shapes`) put at the caret: one
-    /// stays in the line; several float, each where it was from the others.
-    pub(crate) fn paste_shapes_at_caret(&mut self, shapes: Vec<ibis_doc_model::Shape>, cx: &mut Context<Self>) -> bool {
+    /// stays in the line; several float, each where it was from the others; `groups` (of the shapes' ids) stay groups (#367: Word keeps a pasted group a group, `wpg:wgp`).
+    pub(crate) fn paste_shapes_at_caret(&mut self, shapes: Vec<ibis_doc_model::Shape>, groups: Vec<ibis_doc_model::ShapeGroup>, cx: &mut Context<Self>) -> bool {
         let Some((_, caret)) = self.text_selection() else {
             return false;
         };
+        // Tables are the document's tables (W4a, Word 365 for Windows 2026-12-05: a slide's table pasted in a document is a Word table).
+        if !shapes.is_empty() && shapes.iter().all(|s| matches!(s.kind, ibis_doc_model::ShapeKind::Table(_))) {
+            return self.paste_tables_at_caret(&shapes, caret, cx);
+        }
+        // A picture alone is in the line (W4a: Word pastes a slide's or a sheet's picture as an inline picture; a shape floats, #327).
+        let inline_picture = shapes.len() == 1 && matches!(shapes[0].kind, ibis_doc_model::ShapeKind::Picture(_));
         let multiple = shapes.len() > 1;
         let left = shapes.iter().map(|s| s.frame.x).min().unwrap_or(0);
         let top = shapes.iter().map(|s| s.frame.y).min().unwrap_or(0);
@@ -4689,11 +4772,14 @@ impl BaseEditor {
         // a pasted shape floats, in front, at the place of the copied one, and is the selection). One that stayed in the line could not be selected at all.
         let (first_id, first_height) = self.flow().map_or((1, 1), |d| (d.new_shape_id(), ibis_doc_model::flow_command::next_floating_relative_height(d)));
         let count = shapes.len();
+        let mut ids = std::collections::HashMap::new();
         let commands = shapes
             .into_iter()
             .enumerate()
             .map(|(i, mut shape)| {
-                shape.id = ibis_doc_model::ShapeId(first_id + i as u64);
+                let new = ibis_doc_model::ShapeId(first_id + i as u64);
+                ids.insert(shape.id, new);
+                shape.id = new;
                 shape.floating = Some(if multiple {
                     ibis_doc_model::FloatingAnchor {
                         offset_x: shape.frame.x - left,
@@ -4713,9 +4799,25 @@ impl BaseEditor {
                     kind: FlowRunKind::Shape(Box::new(shape)),
                 }
             })
-            .collect();
+            .collect::<Vec<_>>();
+        let mut commands = commands;
+        if inline_picture {
+            commands.push(FlowCommand::SetPictureWrap { at: caret, wrap: ibis_doc_model::PictureWrapType::Inline });
+        }
+        let grouped = !groups.is_empty();
+        if grouped && let Some(doc) = self.flow() {
+            let mut all = doc.shape_groups.clone();
+            let mut used = ibis_doc_model::shape_group::native_ids(&all);
+            all.extend(groups.iter().map(|g| ibis_doc_model::shape_group::copy_group(g, &ids, &mut used)));
+            commands.push(FlowCommand::SetShapeGroups(all));
+        }
         if !self.run_flow(commands, cx) {
             return false;
+        }
+        if inline_picture {
+            self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
+            cx.notify();
+            return true;
         }
         // The pasted shape is the selection (Word: the shape range of the paste), the caret after it as for an inserted one.
         if count == 1 {
@@ -4724,6 +4826,78 @@ impl BaseEditor {
                 state.box_edit = None;
             }
             self.select_shape(caret, &[]);
+        } else if grouped {
+            // A pasted group is the selection, one box (K0142 `group_selection`), as Word selects the pasted group.
+            let all: Vec<FlowPos> = (0..count).map(|i| FlowPos::new(caret.para, caret.offset + i)).collect();
+            self.set_caret(FlowPos::new(caret.para, caret.offset + count), false, cx);
+            if let Some(state) = self.doc_state_mut() {
+                state.box_edit = None;
+            }
+            self.select_flow_shapes(&all);
+        }
+        cx.notify();
+        true
+    }
+
+    /// Tables of slides (`ShapeKind::Table`) as tables of the document, after the caret's paragraph (before it where the caret is at its start): a cell's paragraphs are its
+    /// text, a merged cell's place spans (`span`) as the drawing's does across; the columns are the drawing's widths. One step of undo.
+    fn paste_tables_at_caret(&mut self, shapes: &[ibis_doc_model::Shape], caret: FlowPos, cx: &mut Context<Self>) -> bool {
+        use ibis_doc_model::{FlowBorder, FlowCell, FlowRow, FlowTable};
+        let Some(doc) = self.flow() else { return false };
+        let Some((Container::Body, index)) = flow_command::locate(doc, caret.para) else { return false };
+        let Some(Block::Paragraph(template)) = flow_command::blocks(doc, Container::Body).and_then(|l| l.get(index)).cloned() else { return false };
+        let styles = doc.styles.clone();
+        let mut next = doc.new_id();
+        let mut id = || {
+            next += 1;
+            next - 1
+        };
+        let line = FlowBorder { width: 12_700 / 2, color: Rgb::BLACK, style: ibis_doc_model::BorderStyle::Single, space: 0, art: None, auto: false, theme: None };
+        let mut blocks = Vec::new();
+        for shape in shapes {
+            let ibis_doc_model::ShapeKind::Table(t) = &shape.kind else { continue };
+            let mut table = FlowTable { id: id(), borders: [Some(Some(line)); 6], columns: t.columns.clone(), ..FlowTable::default() };
+            for r in &t.rows {
+                let mut row = FlowRow { id: id(), ..FlowRow::default() };
+                let mut i = 0;
+                while i < r.cells.len() {
+                    let cell = &r.cells[i];
+                    // A cell spanning columns covers the next ones (theirs are not cells of Word's row); one covered from above is an empty cell.
+                    let span = if cell.merged { 1 } else { (cell.column_span.max(1) as usize).min(r.cells.len() - i) };
+                    let text = if cell.merged { &[][..] } else { &cell.text.paragraphs[..] };
+                    let paragraphs: Vec<Block> = text
+                        .iter()
+                        .map(|p| {
+                            let runs = p.runs.iter().filter(|r| !r.text.is_empty()).map(|r| FlowRun { kind: FlowRunKind::Text(r.text.clone()), style: Default::default(), format: Default::default(), char_style: None, link: None, revision: None, show_field_code: false, field_locked: false, control: None }).collect();
+                            let mut para = FlowParagraph { id: id(), runs, section: None, section_break: ibis_doc_model::SectionBreak::None, bookmarks: Vec::new(), field_start: None, field_end: false, table_style: styles.default_table.clone(), ..template.clone() };
+                            para.resolve(&styles);
+                            para.normalize();
+                            Block::Paragraph(para)
+                        })
+                        .collect();
+                    let blocks = if paragraphs.is_empty() {
+                        let mut para = FlowParagraph { id: id(), runs: Vec::new(), section: None, section_break: ibis_doc_model::SectionBreak::None, bookmarks: Vec::new(), field_start: None, field_end: false, table_style: styles.default_table.clone(), ..template.clone() };
+                        para.resolve(&styles);
+                        vec![Block::Paragraph(para)]
+                    } else {
+                        paragraphs
+                    };
+                    row.cells.push(FlowCell { id: id(), span: span as u32, margins: [0, 108 * 635, 0, 108 * 635], blocks, ..FlowCell::default() });
+                    i += span;
+                }
+                table.rows.push(row);
+            }
+            table.resolve_borders();
+            blocks.push(Block::Table(table));
+        }
+        if blocks.is_empty() {
+            return false;
+        }
+        // A paragraph after the last table, as Word keeps one after a table.
+        let at = if caret.offset == 0 { index } else { index + 1 };
+        let command = FlowCommand::ReplaceBlockRange { container: Container::Body, index: at, remove: 0, blocks };
+        if !self.run_flow(vec![command], cx) {
+            return false;
         }
         cx.notify();
         true
@@ -4826,12 +5000,14 @@ impl BaseEditor {
                     let margins = t.rows.get(row)?.cells.get(cell).map_or(0, |c| c.margins[1] + c.margins[3]);
                     Some((col_w - margins).max(360_000))
                 })
-                .unwrap_or_else(|| doc.page.size.width - doc.page.left - doc.page.right)
+                .unwrap_or_else(|| doc.new_table_width())
         } else {
-            doc.page.size.width - doc.page.left - doc.page.right
+            doc.new_table_width()
         };
         let first = doc.new_id();
-        if self.run_flow(vec![FlowCommand::InsertTable { at: caret, rows, columns, width }], cx) {
+        let mut commands = vec![FlowCommand::InsertTable { at: caret, rows, columns, width }];
+        commands.extend(self.tracked_new_table(first, rows));
+        if self.run_flow(commands, cx) {
             // The caret into the first cell (its paragraph is the table's
             // first id after the table's, row's and cell's).
             let para = first + 2;
@@ -4980,7 +5156,8 @@ impl BaseEditor {
         let caret = self.text_selection().map(|(_, c)| c);
         // #355: a command on the cell the caret is in goes to every cell the selection covers (a row, a column, a rectangle of cells), in this one place.
         let edit = self.on_selected_cells(table, edit(row, cell, column));
-        self.run_flow(vec![FlowCommand::EditTable { table, edit }], cx);
+        let commands = self.tracked_table_edit(table, edit);
+        self.run_flow(commands, cx);
         // The caret stays if its paragraph does; else it goes to the start.
         if let Some(c) = caret
             && self.flow().is_some_and(|d| flow_command::paragraph(d, c.para).is_none())
@@ -4994,6 +5171,11 @@ impl BaseEditor {
     /// row or column chosen by 選択, cells dragged over, the whole table), or just the caret's cell when the selection is within one cell. `None` outside a table.
     pub(crate) fn selected_table_cells(&self) -> Option<(u32, Vec<(usize, usize)>)> {
         let (anchor, caret) = self.text_selection()?;
+        self.table_cells_between(anchor, caret)
+    }
+
+    /// `selected_table_cells` of the selection from `anchor` to `caret`.
+    fn table_cells_between(&self, anchor: FlowPos, caret: FlowPos) -> Option<(u32, Vec<(usize, usize)>)> {
         let doc = self.flow()?;
         let (Container::Cell { table, row, cell }, _) = flow_command::locate(doc, caret.para)? else { return None };
         let (r0, c0) = match flow_command::locate(doc, anchor.para) {
@@ -5020,6 +5202,76 @@ impl BaseEditor {
         Some((table, out))
     }
 
+    /// K0224: the pointer of a drag (at `x`, `y` on page `page`) is past the end mark of the caret's cell, or out of the table's last column (its row's end mark): remembered with the
+    /// selection it is for (the cells it selects are painted whole: `selection_cell_boxes`).
+    pub(crate) fn note_cell_end(&mut self, page: usize, x: f32, press: bool) {
+        let pressed_before = !press && self.doc_state().and_then(|s| s.cell_end).is_some_and(|e| e.pressed_out);
+        let end = (|| {
+            let (anchor, caret) = self.text_selection()?;
+            let doc = self.flow()?;
+            let (Container::Cell { table, row, cell }, _) = flow_command::locate(doc, caret.para)? else { return None };
+            let cells = self.flow_cells();
+            let mine: Vec<_> = cells.iter().filter(|g| g.page == page && g.table == table && g.row as usize == row).collect();
+            let right = mine.iter().map(|g| g.x + g.w).fold(f32::MIN, f32::max);
+            let inside = mine.iter().find(|g| x >= g.x && x < g.x + g.w);
+            // The cell is selected when the pointer is past the right end of the cell's last character (of its longest line when it wraps; an empty cell: past its first position).
+            let t = doc.body.iter().chain(doc.header.iter()).chain(doc.footer.iter()).find_map(|b| find_table(b, table))?;
+            let ids: Vec<u32> = crate::block_tree::paragraphs(&t.rows.get(row)?.cells.get(cell)?.blocks).into_iter().map(|p| p.id).collect();
+            let lines = self.flow_lines_arc();
+            let text_end = lines.iter().filter(|l| l.page == page && ids.contains(&l.para) && !l.vertical).map(|l| l.right_edge()).reduce(f32::max)?;
+            let past_mark = x > text_end;
+            let out_of_table = x >= right && !mine.is_empty();
+            let mark = !press && (inside.is_some() && past_mark || out_of_table);
+            let pressed_out = if press { out_of_table } else { pressed_before };
+            (mark || pressed_out).then_some(CellEnd { selection: (anchor, caret), mark, row: !press && out_of_table || pressed_out, pressed_out })
+        })();
+        if let Some(s) = self.doc_state_mut() {
+            s.cell_end = end;
+        }
+    }
+
+    /// K0224: the boxes of the cells the selection paints whole on page `page` and the paragraphs of those cells (their text is not painted again), with the row's end mark when the
+    /// drag went out of the table (`marks`: shown). The one place the selection of cells is made into boxes. `None` when the selection is not over cells of one table.
+    pub(crate) fn selection_cell_boxes(&self, page: usize, marks: bool) -> Option<(Vec<(f32, f32, f32, f32)>, Vec<u32>)> {
+        let (anchor, caret) = self.text_selection()?;
+        let doc = self.flow()?;
+        let (Container::Cell { table, row, cell }, _) = flow_command::locate(doc, caret.para)? else { return None };
+        match flow_command::locate(doc, anchor.para) {
+            Some((Container::Cell { table: t, .. }, _)) if t == table => {}
+            _ => return None,
+        }
+        let (_, selected) = self.table_cells_between(anchor, caret)?;
+        let end = self.doc_state().and_then(|s| s.cell_end).filter(|e| e.selection == (anchor, caret));
+        let t = doc.body.iter().chain(doc.header.iter()).chain(doc.footer.iter()).find_map(|b| find_table(b, table))?;
+        // The caret's cell is whole when the selection reaches its end: the caret at the end of its last paragraph, or the pointer past the end mark.
+        let at_end = |r: usize, c: usize| -> bool {
+            let Some(Block::Paragraph(last)) = t.rows.get(r).and_then(|x| x.cells.get(c)).and_then(|x| x.blocks.last()) else { return false };
+            caret.para == last.id && caret.offset >= last.len()
+        };
+        let single = selected.len() == 1;
+        let whole: Vec<(usize, usize)> = selected.iter().copied().filter(|&(r, c)| if (r, c) == (row, cell) { end.is_some_and(|e| e.mark) || !single && at_end(r, c) } else { true }).collect();
+        if whole.is_empty() {
+            return None;
+        }
+        let cells = self.flow_cells();
+        let mut boxes = Vec::new();
+        let mut paragraphs = Vec::new();
+        for &(r, c) in &whole {
+            let column: usize = t.rows[r].cells[..c].iter().map(|x| x.span.max(1) as usize).sum();
+            for g in cells.iter().filter(|g| g.page == page && g.table == table && g.row as usize == r && g.col as usize == column) {
+                boxes.push((g.x, g.y, g.w, g.h));
+            }
+            paragraphs.extend(crate::block_tree::paragraphs(&t.rows[r].cells[c].blocks).into_iter().map(|p| p.id));
+        }
+        if marks && end.is_some_and(|e| e.row) {
+            let mine: Vec<_> = cells.iter().filter(|g| g.page == page && g.table == table && g.row as usize == row).collect();
+            if let (Some(right), Some(first)) = (mine.iter().map(|g| g.x + g.w).reduce(f32::max), mine.first()) {
+                boxes.push((right, first.y, CELL_END_MARK, first.h));
+            }
+        }
+        Some((boxes, paragraphs))
+    }
+
     /// `edit`, a command on the caret's cell (`cells: [that cell]`), made for every selected cell: shading, vertical alignment, text direction, margins, no-wrap.
     fn on_selected_cells(&self, table: u32, mut edit: ibis_doc_model::TableEdit) -> ibis_doc_model::TableEdit {
         use ibis_doc_model::TableEdit as E;
@@ -5034,9 +5286,59 @@ impl BaseEditor {
         edit
     }
 
+    /// A table edit, with the changes recorded as Word records them (#396 S1): rows deleted are marked deleted (`w:trPr/w:del`), not removed;
+    /// a row inserted is marked inserted; a cell deleted shifting up or inserted shifting down moves the text as tracked changes (S5). Other edits, and every edit with the changes not recorded, are as they are.
+    fn tracked_table_edit(&self, table: u32, edit: ibis_doc_model::TableEdit) -> Vec<FlowCommand> {
+        use ibis_doc_model::TableEdit as E;
+        if !self.flow().is_some_and(|d| d.track_changes) {
+            return vec![FlowCommand::EditTable { table, edit }];
+        }
+        let who = crate::comments::comment_author();
+        let revision = |kind| ibis_doc_model::Revision { kind, author: who.author.clone(), date: who.date.clone() };
+        match edit {
+            E::DeleteRows { first, last } => vec![FlowCommand::TrackRows { table, first, last, revision: revision(ibis_doc_model::RevisionKind::Delete) }],
+            E::InsertRow { row, below } => {
+                let at = if below { row + 1 } else { row };
+                vec![FlowCommand::EditTable { table, edit: E::InsertRow { row, below } }, FlowCommand::TrackRows { table, first: at, last: at, revision: revision(ibis_doc_model::RevisionKind::Insert) }]
+            }
+            // A cell deleted shifting up, or inserted shifting down: the text moves as tracked deletions and insertions (#396 S5, as Word does).
+            E::DeleteCellShiftUp { row, cell } => vec![FlowCommand::TrackCellShift { table, row, cell, down: false, author: who.author.clone(), date: who.date.clone() }],
+            E::InsertCellShiftDown { row, cell } => vec![FlowCommand::TrackCellShift { table, row, cell, down: true, author: who.author.clone(), date: who.date.clone() }],
+            // The rest as they are: Word records no change for a cell deleted shifting left, cells merged or split, or a column deleted; a column
+            // or a cell inserted shifting right is recorded as a change of the table's formatting (`flow_command::track_format_changes`).
+            edit => vec![FlowCommand::EditTable { table, edit }],
+        }
+    }
+
+    /// The commands that delete the table: with the changes recorded, every row marked deleted (#396 S1).
+    pub(crate) fn delete_table_commands(&self, table: u32) -> Vec<FlowCommand> {
+        let rows = self.flow().and_then(|d| d.body.iter().chain(d.header.iter()).chain(d.footer.iter()).find_map(|b| find_table(b, table)).map(|t| t.rows.len())).unwrap_or(0);
+        if self.flow().is_some_and(|d| d.track_changes) && rows > 0 {
+            let who = crate::comments::comment_author();
+            let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Delete, author: who.author, date: who.date };
+            return vec![FlowCommand::TrackRows { table, first: 0, last: rows - 1, revision }];
+        }
+        vec![FlowCommand::DeleteTable { table }]
+    }
+
+    /// The commands that mark the rows of a table just inserted (`table`, `rows` of them) as inserted, when the changes are recorded (#396 S1).
+    pub(crate) fn tracked_new_table(&self, table: u32, rows: usize) -> Vec<FlowCommand> {
+        if !self.flow().is_some_and(|d| d.track_changes) || rows == 0 {
+            return Vec::new();
+        }
+        let who = crate::comments::comment_author();
+        let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author, date: who.date };
+        vec![FlowCommand::TrackRows { table, first: 0, last: rows - 1, revision }]
+    }
+
     pub(crate) fn delete_table(&mut self, cx: &mut Context<Self>) {
         let Some((table, _, _)) = self.table_at_caret() else { return };
-        self.run_flow(vec![FlowCommand::DeleteTable { table }], cx);
+        let tracked = self.flow().is_some_and(|d| d.track_changes);
+        let commands = self.delete_table_commands(table);
+        self.run_flow(commands, cx);
+        if tracked {
+            return;
+        }
         if let Some(start) = self.document_edge(false) {
             self.set_caret(start, false, cx);
         }
@@ -5298,7 +5600,7 @@ impl BaseEditor {
     pub(crate) fn doc_pick_picture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.insert")) });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("_shell.insert")), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -5379,7 +5681,7 @@ impl BaseEditor {
     pub(crate) fn doc_pick_picture_bullet(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("docx.bullet.picture").to_string().into()) });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("docx.bullet.picture").to_string().into()), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -5400,7 +5702,7 @@ impl BaseEditor {
         let _ = target;
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_docx.change-picture").to_string().into()) });
+            let picked = self.pick_image_paths(false, Some(crate::shell::i18n::text("_docx.change-picture").to_string().into()), cx);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -5427,6 +5729,14 @@ pub(crate) enum PageBorderPreset {
 }
 
 /// Page setup.
+/// The page a quarter turn: clockwise (`clockwise`, the text turned to 縦書き) or back. The paper's sides swap and each margin goes to the next side
+/// (clockwise: the top's to the right, the right's to the bottom, the bottom's to the left, the left's to the top).
+pub(crate) fn turn_page(p: &mut ibis_doc_model::PageSetup, clockwise: bool) {
+    p.size = ibis_doc_model::EmuSize::new(p.size.height, p.size.width);
+    let (t, r, b, l) = (p.top, p.right, p.bottom, p.left);
+    (p.top, p.right, p.bottom, p.left) = if clockwise { (l, t, r, b) } else { (r, b, l, t) };
+}
+
 #[ibis_office_macros::editor_ext(EditingExt4)]
 impl BaseEditor {
     /// The section the caret is in (the paragraph that ends it; 0 for the
@@ -5612,7 +5922,7 @@ impl BaseEditor {
                     color: Rgb::BLACK,
                     style,
                     space: default_space,
-                    art: None,
+                    art: None, auto: false, theme: None
                 };
                 match preset {
                     PageBorderPreset::None => {
@@ -5725,10 +6035,17 @@ impl BaseEditor {
     }
 
     /// Text direction: across (LrTb) or vertical (TbRl).
+    /// The page turns with the text, as Word does (measured in Word 365, `scripts/corpus/genko_vertical_word_win.ps1`, 2026-12-06: A4 portrait, of 原稿用紙 20 x 20
+    /// and a plain one alike, turned to 縦書き became A4 landscape, the margins a quarter turn clockwise: the top's 99.25 pt became the right's; back to across,
+    /// the page as it was), so the lines of 原稿用紙's squares run down the page as they ran across it; the counts stay.
     pub(crate) fn set_text_direction(&mut self, vertical: bool, cx: &mut Context<Self>) {
         self.set_page(
             |p| {
+                let was = p.direction == ibis_doc_model::CellDirection::TbRl;
                 p.direction = if vertical { ibis_doc_model::CellDirection::TbRl } else { ibis_doc_model::CellDirection::LrTb };
+                if was != vertical {
+                    turn_page(p, vertical);
+                }
             },
             cx,
         );
@@ -5813,7 +6130,7 @@ impl BaseEditor {
         if colors.is_empty() {
             return Some("office");
         }
-        for preset in &DOCX_THEME_COLORS_PRESETS {
+        for preset in crate::shell::theme_panel::THEME_PALETTES.iter() {
             let matched = preset.colors.iter().all(|(name, rgb)| {
                 colors
                     .iter()
@@ -5829,7 +6146,7 @@ impl BaseEditor {
 
     /// ドキュメントのテーマ色を適用（DOCX-STYLE-013）。
     pub(crate) fn apply_docx_theme_colors(&mut self, preset_id: &str, cx: &mut Context<Self>) {
-        let Some(preset) = DOCX_THEME_COLORS_PRESETS.iter().find(|p| p.id == preset_id) else { return };
+        let Some(preset) = crate::shell::theme_panel::THEME_PALETTES.iter().find(|p| p.id == preset_id) else { return };
         let mut colors = self.presentation().theme_colors.clone();
         for (name, rgb) in preset.colors {
             if let Some(entry) = colors.iter_mut().find(|(n, _)| n.eq_ignore_ascii_case(name)) {
@@ -5865,7 +6182,7 @@ impl BaseEditor {
     /// ドキュメントの文書テーマ（色・フォント・効果）を一括適用（DOCX-STYLE-012、1ステップUndo/Redo）。
     pub(crate) fn apply_docx_theme(&mut self, theme_id: &str, cx: &mut Context<Self>) {
         let Some(theme) = DOCX_DOCUMENT_THEME_PRESETS.iter().find(|t| t.id == theme_id) else { return };
-        let Some(color_preset) = DOCX_THEME_COLORS_PRESETS.iter().find(|p| p.id == theme.color_id) else { return };
+        let Some(color_preset) = crate::shell::theme_panel::THEME_PALETTES.iter().find(|p| p.id == theme.color_id) else { return };
         let Some(font_preset) = DOCX_THEME_FONTS_PRESETS.iter().find(|p| p.id == theme.font_id) else { return };
         let mut colors = self.presentation().theme_colors.clone();
         for (name, rgb) in color_preset.colors {
@@ -5904,7 +6221,7 @@ impl BaseEditor {
         use gpui_kit::component::input::InputState;
         let p = self.presentation();
         let have = p.theme_colors.clone();
-        let default_colors = DOCX_THEME_COLORS_PRESETS[0].colors;
+        let default_colors = crate::shell::theme_panel::THEME_PALETTES[0].colors;
         let colors = crate::shell::theme_panel::COLORS
             .iter()
             .map(|(name, label)| {
@@ -5955,9 +6272,7 @@ impl BaseEditor {
         if let Some(s) = self.doc_state_mut() {
             s.theme_panel = None;
         }
-        self.sidebar_open = false;
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn apply_docx_theme_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -6145,187 +6460,6 @@ impl BaseEditor {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct DocxThemeColorsPreset {
-    pub(crate) id: &'static str,
-    pub(crate) action_id: &'static str,
-    pub(crate) label_key: &'static str,
-    pub(crate) colors: [(&'static str, ibis_doc_model::Rgb); 12],
-}
-
-pub(crate) const DOCX_THEME_COLORS_PRESETS: [DocxThemeColorsPreset; 13] = [
-    DocxThemeColorsPreset {
-        id: "office",
-        action_id: "docx.design.theme-colors.office",
-        label_key: "docx.design.theme-colors.office",
-        // The Microsoft 365 default "Office" (2023): tasks/doc/requests/2026-11-24-290-office-colour-scheme-result.md (clrScheme of a new presentation, PowerPoint 16.0.20625).
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x0e2841)), ("lt2", ibis_doc_model::Rgb(0xe8e8e8)),
-            ("accent1", ibis_doc_model::Rgb(0x156082)), ("accent2", ibis_doc_model::Rgb(0xe97132)),
-            ("accent3", ibis_doc_model::Rgb(0x196b24)), ("accent4", ibis_doc_model::Rgb(0x0f9ed5)),
-            ("accent5", ibis_doc_model::Rgb(0xa02b93)), ("accent6", ibis_doc_model::Rgb(0x4ea72e)),
-            ("hlink", ibis_doc_model::Rgb(0x467886)), ("folHlink", ibis_doc_model::Rgb(0x96607d)),
-        ],
-    },
-    // Office 2013 - 2022: the colours "Office" had before Microsoft 365's 2023 theme (#290).
-    DocxThemeColorsPreset {
-        id: "office_2013_2022",
-        action_id: "docx.design.theme-colors.office_2013_2022",
-        label_key: "docx.design.theme-colors.office_2013_2022",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x44546a)), ("lt2", ibis_doc_model::Rgb(0xe7e6e6)),
-            ("accent1", ibis_doc_model::Rgb(0x4472c4)), ("accent2", ibis_doc_model::Rgb(0xed7d31)),
-            ("accent3", ibis_doc_model::Rgb(0xa5a5a5)), ("accent4", ibis_doc_model::Rgb(0xffc000)),
-            ("accent5", ibis_doc_model::Rgb(0x5b9bd5)), ("accent6", ibis_doc_model::Rgb(0x70ad47)),
-            ("hlink", ibis_doc_model::Rgb(0x0563c1)), ("folHlink", ibis_doc_model::Rgb(0x954f72)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "office_2007_2010",
-        action_id: "docx.design.theme-colors.office_2007_2010",
-        label_key: "docx.design.theme-colors.office_2007_2010",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x1f497d)), ("lt2", ibis_doc_model::Rgb(0xeeece1)),
-            ("accent1", ibis_doc_model::Rgb(0x4f81bd)), ("accent2", ibis_doc_model::Rgb(0xc0504d)),
-            ("accent3", ibis_doc_model::Rgb(0x9bbb59)), ("accent4", ibis_doc_model::Rgb(0x8064a2)),
-            ("accent5", ibis_doc_model::Rgb(0x4bacc6)), ("accent6", ibis_doc_model::Rgb(0xf79646)),
-            ("hlink", ibis_doc_model::Rgb(0x0000ff)), ("folHlink", ibis_doc_model::Rgb(0x800080)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "grayscale",
-        action_id: "docx.design.theme-colors.grayscale",
-        label_key: "docx.design.theme-colors.grayscale",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x333333)), ("lt2", ibis_doc_model::Rgb(0xe6e6e6)),
-            ("accent1", ibis_doc_model::Rgb(0x595959)), ("accent2", ibis_doc_model::Rgb(0x7f7f7f)),
-            ("accent3", ibis_doc_model::Rgb(0x999999)), ("accent4", ibis_doc_model::Rgb(0xb2b2b2)),
-            ("accent5", ibis_doc_model::Rgb(0xcccccc)), ("accent6", ibis_doc_model::Rgb(0xd9d9d9)),
-            ("hlink", ibis_doc_model::Rgb(0x404040)), ("folHlink", ibis_doc_model::Rgb(0x737373)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "blue_warm",
-        action_id: "docx.design.theme-colors.blue_warm",
-        label_key: "docx.design.theme-colors.blue_warm",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x232d4b)), ("lt2", ibis_doc_model::Rgb(0xe8edf5)),
-            ("accent1", ibis_doc_model::Rgb(0x4a66ac)), ("accent2", ibis_doc_model::Rgb(0x629dd1)),
-            ("accent3", ibis_doc_model::Rgb(0x297fd5)), ("accent4", ibis_doc_model::Rgb(0x7f8fa9)),
-            ("accent5", ibis_doc_model::Rgb(0x5a6e85)), ("accent6", ibis_doc_model::Rgb(0x8898ab)),
-            ("hlink", ibis_doc_model::Rgb(0x2b579a)), ("folHlink", ibis_doc_model::Rgb(0x604878)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "blue",
-        action_id: "docx.design.theme-colors.blue",
-        label_key: "docx.design.theme-colors.blue",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x263859)), ("lt2", ibis_doc_model::Rgb(0xe8eef5)),
-            ("accent1", ibis_doc_model::Rgb(0x386fa4)), ("accent2", ibis_doc_model::Rgb(0x59a5d8)),
-            ("accent3", ibis_doc_model::Rgb(0x84d2f6)), ("accent4", ibis_doc_model::Rgb(0x91e5f6)),
-            ("accent5", ibis_doc_model::Rgb(0x133c55)), ("accent6", ibis_doc_model::Rgb(0x588b8b)),
-            ("hlink", ibis_doc_model::Rgb(0x1a759f)), ("folHlink", ibis_doc_model::Rgb(0x184e77)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "blue_green",
-        action_id: "docx.design.theme-colors.blue_green",
-        label_key: "docx.design.theme-colors.blue_green",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x1e3f47)), ("lt2", ibis_doc_model::Rgb(0xe6f2f5)),
-            ("accent1", ibis_doc_model::Rgb(0x3494ba)), ("accent2", ibis_doc_model::Rgb(0x58b6c0)),
-            ("accent3", ibis_doc_model::Rgb(0x75bda7)), ("accent4", ibis_doc_model::Rgb(0x7a8c8e)),
-            ("accent5", ibis_doc_model::Rgb(0x84acb6)), ("accent6", ibis_doc_model::Rgb(0x2683c6)),
-            ("hlink", ibis_doc_model::Rgb(0x1f7a8c)), ("folHlink", ibis_doc_model::Rgb(0x4b6584)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "green",
-        action_id: "docx.design.theme-colors.green",
-        label_key: "docx.design.theme-colors.green",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x29421e)), ("lt2", ibis_doc_model::Rgb(0xebf2e6)),
-            ("accent1", ibis_doc_model::Rgb(0x549e39)), ("accent2", ibis_doc_model::Rgb(0x8ab833)),
-            ("accent3", ibis_doc_model::Rgb(0xc0cf3a)), ("accent4", ibis_doc_model::Rgb(0x029676)),
-            ("accent5", ibis_doc_model::Rgb(0x4ab5c4)), ("accent6", ibis_doc_model::Rgb(0x0989b1)),
-            ("hlink", ibis_doc_model::Rgb(0x3b7a26)), ("folHlink", ibis_doc_model::Rgb(0x5a734c)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "orange",
-        action_id: "docx.design.theme-colors.orange",
-        label_key: "docx.design.theme-colors.orange",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x52311c)), ("lt2", ibis_doc_model::Rgb(0xf7eee8)),
-            ("accent1", ibis_doc_model::Rgb(0xe48312)), ("accent2", ibis_doc_model::Rgb(0xbd582c)),
-            ("accent3", ibis_doc_model::Rgb(0x865640)), ("accent4", ibis_doc_model::Rgb(0x9b8357)),
-            ("accent5", ibis_doc_model::Rgb(0xc2bc80)), ("accent6", ibis_doc_model::Rgb(0x94a088)),
-            ("hlink", ibis_doc_model::Rgb(0xc65911)), ("folHlink", ibis_doc_model::Rgb(0x833c0c)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "red_orange",
-        action_id: "docx.design.theme-colors.red_orange",
-        label_key: "docx.design.theme-colors.red_orange",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x4f211c)), ("lt2", ibis_doc_model::Rgb(0xf5e8e6)),
-            ("accent1", ibis_doc_model::Rgb(0xd34817)), ("accent2", ibis_doc_model::Rgb(0x9b2d1f)),
-            ("accent3", ibis_doc_model::Rgb(0xa28e6a)), ("accent4", ibis_doc_model::Rgb(0x956251)),
-            ("accent5", ibis_doc_model::Rgb(0x918485)), ("accent6", ibis_doc_model::Rgb(0x855d5d)),
-            ("hlink", ibis_doc_model::Rgb(0xb83810)), ("folHlink", ibis_doc_model::Rgb(0x7a2518)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "violet",
-        action_id: "docx.design.theme-colors.violet",
-        label_key: "docx.design.theme-colors.violet",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x3b2847)), ("lt2", ibis_doc_model::Rgb(0xf0eaf5)),
-            ("accent1", ibis_doc_model::Rgb(0x8064a2)), ("accent2", ibis_doc_model::Rgb(0xa088b7)),
-            ("accent3", ibis_doc_model::Rgb(0xb2a1c7)), ("accent4", ibis_doc_model::Rgb(0x5c4776)),
-            ("accent5", ibis_doc_model::Rgb(0x9c85c0)), ("accent6", ibis_doc_model::Rgb(0x705697)),
-            ("hlink", ibis_doc_model::Rgb(0x6b4c9a)), ("folHlink", ibis_doc_model::Rgb(0x4a356b)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "aspect",
-        action_id: "docx.design.theme-colors.aspect",
-        label_key: "docx.design.theme-colors.aspect",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x242852)), ("lt2", ibis_doc_model::Rgb(0xe3e3e3)),
-            ("accent1", ibis_doc_model::Rgb(0xf0a22e)), ("accent2", ibis_doc_model::Rgb(0xa56110)),
-            ("accent3", ibis_doc_model::Rgb(0x90a437)), ("accent4", ibis_doc_model::Rgb(0x43896a)),
-            ("accent5", ibis_doc_model::Rgb(0x427891)), ("accent6", ibis_doc_model::Rgb(0x4e4273)),
-            ("hlink", ibis_doc_model::Rgb(0xd86a14)), ("folHlink", ibis_doc_model::Rgb(0x745a45)),
-        ],
-    },
-    DocxThemeColorsPreset {
-        id: "median",
-        action_id: "docx.design.theme-colors.median",
-        label_key: "docx.design.theme-colors.median",
-        colors: [
-            ("dk1", ibis_doc_model::Rgb(0x000000)), ("lt1", ibis_doc_model::Rgb(0xffffff)),
-            ("dk2", ibis_doc_model::Rgb(0x444444)), ("lt2", ibis_doc_model::Rgb(0xefefef)),
-            ("accent1", ibis_doc_model::Rgb(0x775f55)), ("accent2", ibis_doc_model::Rgb(0x8c786e)),
-            ("accent3", ibis_doc_model::Rgb(0xa19187)), ("accent4", ibis_doc_model::Rgb(0xb6aaa1)),
-            ("accent5", ibis_doc_model::Rgb(0xcbc3bb)), ("accent6", ibis_doc_model::Rgb(0xe0ddd5)),
-            ("hlink", ibis_doc_model::Rgb(0x93381e)), ("folHlink", ibis_doc_model::Rgb(0x5f2e23)),
-        ],
-    },
-];
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct DocxDocumentThemePreset {
@@ -7278,12 +7412,32 @@ impl BaseEditor {
         let mut seen: std::collections::HashSet<(u32, usize)> = std::collections::HashSet::new();
         let mut commands = Vec::new();
         let mut matched = range.is_none();
-        for story in stories {
+        for (n, story) in stories.into_iter().enumerate() {
             if range.is_some_and(|(a, b)| !contains(story, a.para) || !contains(story, b.para)) { continue; }
             matched = true;
             view.body = story.to_vec();
             for command in flow_command::resolve_revisions_filter(&view, range, accept, filter) {
-                let FlowCommand::ReplaceBlockRange { remove, blocks, .. } = command else { return None };
+                // A table whose tracked rows are settled (#393), or that goes with them: its place is the body's once the text before is
+                // settled, as `resolve_revisions_filter` gave it (the body is the first story, its containers the document's own).
+                if let FlowCommand::ReplaceBlockRange { blocks, .. } = &command
+                    && !matches!(blocks.first(), Some(Block::Paragraph(_)))
+                {
+                    if n == 0 {
+                        commands.push(command);
+                    }
+                    continue;
+                }
+                let (remove, blocks) = match command {
+                    FlowCommand::ReplaceBlockRange { remove, blocks, .. } => (remove, blocks),
+                    // The last section's page setup changed (#396 S6): the document's own, settled with the body.
+                    page @ (FlowCommand::SetPageRevision(_) | FlowCommand::SetPage { .. }) => {
+                        if n == 0 {
+                            commands.push(page);
+                        }
+                        continue;
+                    }
+                    _ => return None,
+                };
                 let Some(Block::Paragraph(p)) = blocks.first() else { return None };
                 let Some((container, index)) = flow_command::locate(doc, p.id) else { return None };
                 if seen.insert((p.id, remove)) { commands.push(FlowCommand::ReplaceBlockRange { container, index, remove, blocks }); }
@@ -7694,7 +7848,7 @@ impl BaseEditor {
         if self.run_flow(commands, cx) {
             let key = if replace { "docx.reference.bibliography.updated" } else { "docx.reference.bibliography.inserted" };
             let count_str = count.to_string();
-            let msg = crate::shell::i18n::format(key, &[("count", &count_str)]);
+            let msg = crate::shell::i18n::plural(key, Some(count as u64), &[("count", &count_str)]);
             self.status = Some(msg.into());
             cx.notify();
         }
@@ -8376,6 +8530,11 @@ impl BaseEditor {
             self.cancel_doc_format_brush(cx);
             return;
         }
+        // 線種と網かけ (K0151 T21): Esc closes the panel, the document keeps the focus.
+        if self.doc_state().is_some_and(|s| s.borders_shading.is_some()) {
+            self.close_borders_shading(window, cx);
+            return;
+        }
         // Nothing to cancel: in a host (ibisWorks) with a close button Esc closes the editor when nothing is unsaved (K0037).
         self.host_escape_closes(window, cx);
     }
@@ -8866,8 +9025,7 @@ impl BaseEditor {
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(div().text_sm().child(t("docx.master-doc.target-label")))
-            .child(crate::shell::chrome::text_field(&target_input).full_width())
+            .p_0().child(crate::shell::chrome::text_field_row(t("docx.master-doc.target-label"), crate::shell::chrome::text_field(&target_input).full_width()))
             .child(
                 h_flex()
                     .gap_1()
@@ -9148,4 +9306,62 @@ struct DropCapGeometry {
     pitch: f64,
     size: u32,
     raise: Option<i32>,
+}
+
+#[cfg(test)]
+mod issue290_tests {
+    /// #290 (T28, T29 for the document): the design tab's colour schemes are the shared list (Office's), one command per scheme; the
+    /// document has no list or colour values of its own.
+    #[test]
+    fn issue290r_docx_uses_the_shared_list() {
+        let shared: Vec<&str> = crate::shell::theme_panel::THEME_PALETTES.iter().map(|p| p.id).collect();
+        // The command names are the document's (kept from before the list was Office's), one per scheme.
+        for p in crate::shell::theme_panel::THEME_PALETTES.iter() {
+            assert_eq!(p.docx_command, format!("docx.design.theme-colors.{}", p.id));
+            assert_eq!(p.pptx_command, format!("pptx.theme.palette.{}", p.id));
+            assert_eq!(p.xlsx_command, format!("xlsx.theme-palette.{}", p.id.replace('_', "-")));
+        }
+        // Every document theme's colours are one of the list's schemes.
+        for theme in &super::DOCX_DOCUMENT_THEME_PRESETS {
+            assert!(shared.contains(&theme.color_id), "{}: {}", theme.id, theme.color_id);
+        }
+        // No other table of scheme colours in the program (the rule of one list).
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        for file in ["editing.rs", "toolbar.rs", "lib.rs"] {
+            let text = std::fs::read_to_string(src.join(file)).unwrap();
+            for old in [concat!("DOCX_THEME_COLORS_", "PRESETS"), concat!("DocxThemeColors", "Preset {")] {
+                assert!(!text.contains(old), "{file} has a list of its own ({old})");
+            }
+        }
+    }
+}
+
+/// What a font box shows where a run has no typeface at all (the documents of ibisOffice start in it).
+const DEFAULT_FIELD_TYPEFACE: &str = "游明朝"; // i18n-ok（フォント名（既定の字形。ファイルに保存される））
+
+/// The typeface the font box shows for character `c` of a run of `style` (`FlowRunStyle::slot_typeface`, GitHub issue #387). With no character (an empty
+/// paragraph) the East Asian one, as before: the slot of what is typed next is not known until it is typed.
+pub(crate) fn field_typeface(style: &ibis_doc_model::FlowRunStyle, c: Option<char>) -> String {
+    match c {
+        Some(c) => style.slot_typeface(c),
+        None => style.east_asian_font.as_deref().or(style.font.as_deref()),
+    }
+    .unwrap_or(DEFAULT_FIELD_TYPEFACE)
+    .to_string()
+}
+
+/// The character whose slot the caret at `offset` of `p` shows: the one before it (its format is what typing continues), or at the paragraph's start the one
+/// after it; white space is passed over to the next letter in that direction, as a space typed after Chinese text stays in its typeface. `None` in an empty paragraph.
+fn caret_neighbour_char(p: &ibis_doc_model::FlowParagraph, offset: usize) -> Option<char> {
+    let mut chars: Vec<(usize, char)> = Vec::new();
+    let mut off = 0usize;
+    for run in &p.runs {
+        if let FlowRunKind::Text(t) = &run.kind {
+            chars.extend(t.chars().enumerate().map(|(i, c)| (off + i, c)));
+        }
+        off += run.len();
+    }
+    let before = chars.iter().rev().filter(|(at, _)| *at < offset).find(|(_, c)| !c.is_whitespace());
+    let after = || chars.iter().filter(|(at, _)| *at >= offset).find(|(_, c)| !c.is_whitespace());
+    before.or_else(after).map(|(_, c)| *c)
 }

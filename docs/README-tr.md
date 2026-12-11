@@ -28,33 +28,33 @@ Amacımız basit: Microsoft Office'te hazırlanmış bir belge, ibisOffice'te a�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Windows için indir" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip"><code>ibisOffice-0.8.11-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64 bit)</small><br>
       <small>ARM64: aşağıdaki bağlantıya bakın</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Mac için indir" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip"><code>ibisOffice-0.8.11-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
       <small>macOS 11 veya üzeri (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Linux için indir" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage"><code>ibisOffice-0.8.11-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: `ibisOffice-0.8.11-Windows.zip` dosyasını indirip açın, ardından `ibisOffice` klasöründeki `ibisOffice.exe` dosyasını çalıştırın. Windows on ARM bilgisayarlarda (Snapdragon ve diğerleri) aynı şekilde [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) dosyasını kullanın.
-- **macOS**: `ibisOffice-0.8.11-macOS.zip` dosyasını indirip açın, ardından `ibisOffice.app` dosyasını Uygulamalar klasörünüze taşıyın.
-- **Linux**: `ibisOffice-0.8.11-Linux.AppImage` dosyasını indirin, program olarak çalıştırılmasına izin verin (`chmod +x`) ve çift tıklayın. Başlıca masaüstü Linux dağıtımlarında çalışır (glibc 2.31 veya üzeri: Ubuntu, Debian, Fedora, Arch Linux vb.). Kurulum veya FUSE gerekmez.
+- **Windows**: `ibisOffice-0.8.12-Windows.zip` dosyasını indirip açın, ardından `ibisOffice` klasöründeki `ibisOffice.exe` dosyasını çalıştırın. Windows on ARM bilgisayarlarda (Snapdragon ve diğerleri) aynı şekilde [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) dosyasını kullanın.
+- **macOS**: `ibisOffice-0.8.12-macOS.zip` dosyasını indirip açın, ardından `ibisOffice.app` dosyasını Uygulamalar klasörünüze taşıyın.
+- **Linux**: `ibisOffice-0.8.12-Linux.AppImage` dosyasını indirin, program olarak çalıştırılmasına izin verin (`chmod +x`) ve çift tıklayın. Başlıca masaüstü Linux dağıtımlarında çalışır (glibc 2.31 veya üzeri: Ubuntu, Debian, Fedora, Arch Linux vb.). Kurulum veya FUSE gerekmez.
   NixOS'ta [ibisOffice on NixOS](nixos.md) sayfasına bakın (yalnızca İngilizce).
 - **Web sürümünü deneyin**: [playground](https://ibisjp.github.io/ibis-office/) adresini tarayıcınızda açın — kurulum gerekmez (WebGPU destekleyen bir tarayıcı gerekir). Örnek Word, Excel ve PowerPoint belgelerini açın ve hemen deneyin.
 - **Değişiklik günlüğü**: sürüm notları ve son güncellemeler için [CHANGELOG.md](../CHANGELOG.md) dosyasına bakın.
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) paketi, düzenleyiciyi ve sayfanızın içe aktardığı yükleyiciyi içerir. `npx ibis-office-copy public/ibisoffice` düzenleyiciyi sunucunuzun sunduğu klasöre kopyalar, `npm update` ise bir sonraki sürümü alır. npm kullanmıyorsanız aşağıdaki arşivi kullanın.
 
-Tarayıcı sürümü bir dizi statik dosyadır. [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) dosyasını indirin ([v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11) sürümünün tarayıcı sürümü), [SHA-256 değeriyle](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) doğrulayın ve kendi web sunucunuza koyun. Sayfanız bunu bir `iframe` içinde yükler ve ibisOffice'e birkaç işlev (dosyaları listeleme, açma ve kaydetme) sağlar; dosyaları, oturum açmayı ve izinleri sisteminiz yönetir, düzenleyici ise ziyaretçinin tarayıcısında çalışır.
+Tarayıcı sürümü bir dizi statik dosyadır. [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) dosyasını indirin ([v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12) sürümünün tarayıcı sürümü), [SHA-256 değeriyle](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) doğrulayın ve kendi web sunucunuza koyun. Sayfanız bunu bir `iframe` içinde yükler ve ibisOffice'e birkaç işlev (dosyaları listeleme, açma ve kaydetme) sağlar; dosyaları, oturum açmayı ve izinleri sisteminiz yönetir, düzenleyici ise ziyaretçinin tarayıcısında çalışır.
 
 [Web sürümünü gömme](web-embedding.md) (yalnızca İngilizce) sayfasında indirme ve doğrulama, en küçük kurulum (dosyaların nereye konacağı, sunucu ayarları, bir belge açan en küçük sayfa) ile tüm seçenek, işlev ve olaylar anlatılmaktadır.
 

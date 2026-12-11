@@ -162,6 +162,7 @@ impl BaseEditor {
                     let toggle=editor.clone();
                     let eye=no_drag(chrome::action_button(format!("xlsx-selpane-eye-{index}")).w(px(28.)).h(px(28.)).px_0().icon(Material(if hidden{"visibility_off"}else{"visibility"})).on_click(move |_,_,cx|{let _=toggle.update(cx,|e,cx|e.toggle_sheet_shape_hidden(id,cx));})).into_any_element();
                     let pick=editor.clone();
+                    // ui-row-ok: the name of an item renamed in place, inside the list
                     let name=if renaming_id==Some(id) {no_drag(div().w_full().min_w_0().child(chrome::text_field(renaming_field.as_ref().unwrap()).full_width())).w_full().into_any_element()} else {
                         div().w_full().min_w_0().truncate().text_sm().when(hidden,|d|d.text_color(rgb(0x888888))).child(SharedString::from(label.clone())).into_any_element()
                     };

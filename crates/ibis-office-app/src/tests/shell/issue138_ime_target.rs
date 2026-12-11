@@ -93,7 +93,7 @@ fn in_document(){
     s.update(|e,w,cx|with_format!(e,set_ime_clauses(e,word_like(),w,cx)));
     s.update(|e,w,cx|e.doc_replace_text_in_range(None,"確定",w,cx)); // i18n-ok: IME commit fixture.
     assert!(s.with(|e,_|e.doc_state().unwrap().marked_clauses.is_empty()));
-    // Vertical writing: the same spans, drawn on the column's left (`paint_column`).
+    // Vertical writing: the same spans, drawn by the page as the run's underline (`flow_layout::with_ime_text`).
     s.menu("docx.page.direction.vertical");
     s.update(|e,w,cx|e.doc_replace_and_mark_text_in_range(None,TEXT,Some(0..0),w,cx));
     s.update(|e,w,cx|with_format!(e,set_ime_clauses(e,word_like(),w,cx)));

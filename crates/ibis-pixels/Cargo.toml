@@ -1,0 +1,24 @@
+[package]
+name = "ibis-pixels"
+description = "Pictures read at the size they are shown at, for ibisOffice: JPEG, PNG and GIF decoded row by row to a smaller size, without making the picture's whole RGBA first."
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ibis-ooxml.workspace = true
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff", "bmp"] }
+# The GIF decoder `image` uses (the same version): `GifStream` holds it directly, as the decoder of `image` is not `Send`.
+gif = "0.14"
+# jpeg-decoder's DCT scaling (MIT OR Apache-2.0) and png's rows one at a time (MIT OR Apache-2.0); both are packages Cargo.lock already has. rayon (jpeg-decoder's default) is left out.
+jpeg-decoder = { version = "0.3.2", default-features = false }
+png = "0.17"
+# TIFF strips one at a time (the package `image` already has; its version is the one in Cargo.lock).
+tiff = { version = "0.11", default-features = false }
+
+[dev-dependencies]
+# The test builds an interlaced (Adam7) PNG by hand (the same package ibis-ooxml has).
+miniz_oxide = "0.8"
+# The test writes a bitmap with the encoder.
+image = { version = "0.25", default-features = false, features = ["bmp", "png", "gif", "jpeg", "tiff"] }

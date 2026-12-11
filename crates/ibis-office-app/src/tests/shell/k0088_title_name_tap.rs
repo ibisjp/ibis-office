@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! touch: every press here is a finger's (`tap`: a press and a release, no move before it), so nothing here needs a hover (testRule.md, section 9).
 //! K0088 (iOS and Android's edit screens; design: `tasks/doc/test-design/K0088.md`; the numbers FN1... are that document's): the ▾ right of the file name
 //! in the title bar stays out, and a tap on the file name opens the menu the ▾ opens (ファイル名をコピー, ファイルパスをコピー, ファイル名を変更…).
 //! A computer is as it was: the ▾, and nothing at the name. The mobile OS is `mobile_os::ForcedMobileOs` (K0076); the name is found by where it is drawn
@@ -183,7 +184,7 @@ fn d1_computer() {
         let mut s = open(f);
         assert!(caret_drawn(&mut s), "{:?}: the ▾", f.0);
         let c = name_at(&mut s);
-        s.click((f32::from(c.x), f32::from(c.y)));
+        s.tap((f32::from(c.x), f32::from(c.y)));
         assert!(!menu_open(&mut s), "{:?}: a click on the name opens nothing", f.0);
         buttons::click(&mut s, "title-file-menu");
         assert!(menu_open(&mut s), "{:?}: the ▾ opens the menu", f.0);

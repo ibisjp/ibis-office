@@ -316,7 +316,7 @@ impl BaseEditor {
                         .items_center()
                         .gap_2()
                         .child(Icon::new(Material("link")).size(px(16.)).text_color(text_color))
-                        .child(div().text_xs().font_weight(FontWeight::MEDIUM).text_color(text_color).child(crate::shell::i18n::format("xlsx.links-banner.text", &[("count", &count)]))),
+                        .child(div().text_xs().font_weight(FontWeight::MEDIUM).text_color(text_color).child(crate::shell::i18n::plural("xlsx.links-banner.text", Some(count as u64), &[("count", &count)]))),
                 )
                 .child(
                     h_flex()
@@ -359,9 +359,9 @@ impl BaseEditor {
             state.links_notice = false;
         }
         let text = if missing.is_empty() {
-            crate::shell::i18n::format("xlsx.links-banner.updated", &[("count", &updated)])
+            crate::shell::i18n::plural("xlsx.links-banner.updated", Some(updated as u64), &[("count", &updated)])
         } else {
-            crate::shell::i18n::format("xlsx.links-banner.partly", &[("count", &updated), ("missing", &missing.join(", "))])
+            crate::shell::i18n::plural("xlsx.links-banner.partly", Some(updated as u64), &[("count", &updated), ("missing", &missing.join(", "))])
         };
         self.set_status(text.to_string(), cx);
     }
@@ -428,9 +428,9 @@ impl BaseEditor {
         body = body.children(crate::shell::chrome::panel_message(&p.message));
         let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("close".into(), crate::shell::chrome::ActionDefinition::new("external-links-close", "", crate::shell::chrome::ActionButtonKind::Normal)
                 .label(crate::shell::i18n::text("_shell.close"))
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(|this, _, window, cx| {
                     this.wb_mut().panels.external_links = None;
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 }))));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("_xlsx.workbook-links"), body.into_any_element(), panel_terminal_actions))
     }

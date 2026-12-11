@@ -218,7 +218,7 @@ fn record(positions: &crate::rich_text::TextPositions, paragraphs: usize, cells:
                 });
             }
             let line = lines.len() - 1;
-            chars.push(CharPosition { x: oy + spots[i].1, advance: cells[i].h, line, rtl: false, ink: None });
+            chars.push(CharPosition { x: oy + spots[i].1, advance: cells[i].h, line, rtl: false, ink: None, blank: cells[i].c.is_whitespace() });
             lines[line].end = local + 1;
         }
         if lines.is_empty() {
@@ -228,12 +228,14 @@ fn record(positions: &crate::rich_text::TextPositions, paragraphs: usize, cells:
         }
         let (min_x, max_x) = (lines.iter().map(|l| l.left).fold(f32::MAX, f32::min), lines.iter().map(|l| l.right).fold(f32::MIN, f32::max));
         let (min_y, max_y) = (lines.iter().map(|l| l.top).fold(f32::MAX, f32::min), lines.iter().map(|l| l.top + l.height).fold(f32::MIN, f32::max));
+        let skip_ink = slot.borrow().skip_ink;
         *slot.borrow_mut() = ParagraphPositions {
             bounds: Bounds::new(point(px(min_x), px(min_y)), size(px(max_x - min_x), px(max_y - min_y))),
             chars,
             lines,
             turn: Some(whole),
             rtl: false,
+            skip_ink,
         };
     }
 }

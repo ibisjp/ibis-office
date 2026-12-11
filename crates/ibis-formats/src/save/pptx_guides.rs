@@ -137,6 +137,16 @@ pub(crate) fn read_notes_pane(text: &str) -> ibis_doc_model::NotesPaneOpening {
     ibis_doc_model::NotesPaneOpening::from_view(top, normal.attribute("horzBarState"))
 }
 
+/// How the slide list stands when the file is opened (#356): `p:normalViewPr`'s `vertBarState="minimized"` hides it, and `restoredLeft@sz` with
+/// `autoAdjust="0"` is the width the user gave it (`SlideListView`).
+pub(crate) fn read_slide_list(text: &str) -> ibis_doc_model::SlideListView {
+    let Ok(doc) = roxmltree::Document::parse(text) else { return Default::default() };
+    let Some(normal) = doc.root_element().children().find(|n| n.is_element() && n.tag_name().name() == "normalViewPr") else { return Default::default() };
+    let left = normal.children().find(|n| n.is_element() && n.tag_name().name() == "restoredLeft");
+    let width_share = left.filter(|n| matches!(n.attribute("autoAdjust"), Some("0") | Some("false"))).and_then(|n| n.attribute("sz")).and_then(|v| v.parse().ok());
+    ibis_doc_model::SlideListView { hidden: normal.attribute("vertBarState") == Some("minimized"), width_share }
+}
+
 /// Write the zoom of the slide pane (`percent`) into the `scale` of `viewProps.xml` (as `sx` and `sy`, `n` percent over 100), as PowerPoint
 /// keeps what the user zoomed to; a file with no slide view gets one. The part is there (`write_notes_pane` makes it).
 pub(crate) fn write_view_scale(package: &mut ibis_ooxml::Package, presentation: &str, percent: Option<u16>) -> Result<(), Error> {
@@ -253,6 +263,34 @@ pub(crate) fn write_notes_pane(package: &mut ibis_ooxml::Package, presentation: 
             doc.set_attr(normal, "horzBarState", if matches!(save, NotesPaneSave::Minimized(_)) { "minimized" } else { "maximized" });
         }
         NotesPaneSave::Shown => doc.remove_attr(normal, "horzBarState"),
+    }
+    Ok(())
+}
+
+/// What the user did to the slide list (#356), written to `p:normalViewPr` of `viewProps.xml` (made by `write_notes_pane` before): hidden is
+/// `vertBarState="minimized"`, shown has none; a width the user gave it is `restoredLeft@sz` (1/1000 % of the window) and `autoAdjust="0"`.
+pub(crate) fn write_slide_list(package: &mut ibis_ooxml::Package, presentation: &str, save: Option<ibis_doc_model::SlideListView>) -> Result<(), Error> {
+    let Some(save) = save else { return Ok(()) };
+    let Some(part) = view_props_part(package, presentation) else { return Ok(()) };
+    let doc = package.xml_mut(&part)?;
+    let Some(root) = doc.root_element() else { return Ok(()) };
+    let Some(normal) = doc.elements(root).find(|&n| doc.local_name(n) == "normalViewPr") else { return Ok(()) };
+    if save.hidden {
+        doc.set_attr(normal, "vertBarState", "minimized");
+    } else {
+        doc.remove_attr(normal, "vertBarState");
+    }
+    if let Some(sz) = save.width_share {
+        let existing = doc.elements(normal).find(|&n| doc.local_name(n) == "restoredLeft");
+        let left = match existing {
+            Some(left) => left,
+            None => {
+                let name = doc.name(normal).replace("normalViewPr", "restoredLeft");
+                doc.insert_element(normal, 0, &name)
+            }
+        };
+        doc.set_attr(left, "sz", &sz.to_string());
+        doc.set_attr(left, "autoAdjust", "0");
     }
     Ok(())
 }

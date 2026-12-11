@@ -13,6 +13,8 @@ ibis-xps.workspace = true
 ibis-vsdx.workspace = true
 ibis-office-base.workspace = true
 ibis-office-shell.workspace = true
+ibis-office-render.workspace = true
+ttf-parser = "0.25"
 ibis-office-docx.workspace = true
 ibis-doc-model.workspace = true
 ibis-formats.workspace = true
@@ -20,7 +22,12 @@ gpui-kit.workspace = true
 image = { version = "0.25", default-features = false, features = ["png"] }
 base64 = "0.22"
 ibis-xdw.workspace = true
+ibis-pixels.workspace = true
 
 [dev-dependencies]
+ibis-doc-service.workspace = true
 ibis-ooxml.workspace = true
 encoding_rs = "0.8"
+ttf-parser = "0.25"
+# T33 (#362): the 225 kanji listed by the test itself from Adobe's CMaps, as ibis-pdf reads them (the same version, not a second one).
+hayro-interpret = { version = "0.10", default-features = false, features = ["embed-cmaps"] }

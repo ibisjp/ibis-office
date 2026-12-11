@@ -255,6 +255,8 @@ impl PlatformWindow for IosWindow {
 
     fn resize(&mut self, _size: Size<Pixels>) {}
 
+    fn move_to(&mut self, _origin: Point<Pixels>) {}
+
     fn scale_factor(&self) -> f32 {
         self.inner.display_state.lock().scale_factor.max(1.0)
     }

@@ -12,6 +12,8 @@
 //! * Limits: the body (10 MiB, as the tunnel's), the requests a minute (600, as the tunnel's), the requests at once, and the time one waits for an answer (120 s).
 //! * The tools are those of the standard input and output (reads and writes, the same folders and rules). An `initialize` of a version the server does not
 //!   speak is an error.
+//! * A request of 2026-07-28 has its headers (`MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`) checked against its body, and its errors are sent with the
+//!   statuses that version gives them (`protocol.rs`, #371).
 
 use std::collections::VecDeque;
 use std::io::Read;
@@ -24,7 +26,7 @@ use ibis_doc_service::Service;
 use serde_json::Value;
 use tiny_http::{Header, Method, Request, Response, Server as Listener, StatusCode};
 
-use crate::protocol::Server;
+use crate::protocol::{Answer, Headers, Server};
 
 /// The path the server answers on.
 const PATH: &str = "/mcp";
@@ -137,12 +139,15 @@ impl Stopper {
     }
 }
 
+/// A body to answer, its headers, and where the answer goes.
+type Job = (String, Headers, Sender<Option<Answer>>);
+
 /// A listening HTTP server of the MCP; [`HttpServer::run`] serves until [`HttpServer::stopper`].
 pub struct HttpServer {
     listener: Arc<Listener>,
     config: HttpConfig,
     port: u16,
-    work: Sender<(String, Sender<Option<String>>)>,
+    work: Sender<Job>,
 }
 
 impl HttpServer {
@@ -150,12 +155,12 @@ impl HttpServer {
     pub fn bind(service: Service, config: HttpConfig) -> std::io::Result<Self> {
         let listener = Listener::http(SocketAddr::from(([127, 0, 0, 1], config.port))).map_err(|e| std::io::Error::other(e.to_string()))?;
         let port = listener.server_addr().to_ip().map_or(config.port, |a| a.port());
-        let (work, jobs) = mpsc::channel::<(String, Sender<Option<String>>)>();
+        let (work, jobs) = mpsc::channel::<Job>();
         std::thread::Builder::new().name("mcp-http-service".into()).spawn(move || {
             let mut server = Server::new(service);
             server.set_strict_versions(true);
-            while let Ok((body, answer)) = jobs.recv() {
-                let _ = answer.send(server.handle(&body));
+            while let Ok((body, headers, answer)) = jobs.recv() {
+                let _ = answer.send(server.handle_http(&body, &headers));
             }
         })?;
         Ok(Self { listener: Arc::new(listener), config, port, work })
@@ -215,7 +220,7 @@ fn respond(request: Request, status: u16, reason: &str, body: Option<String>) {
     let _ = request.respond(response);
 }
 
-fn serve_request(config: &HttpConfig, work: &Sender<(String, Sender<Option<String>>)>, mut request: Request) {
+fn serve_request(config: &HttpConfig, work: &Sender<Job>, mut request: Request) {
     let method = if *request.method() == Method::Post { "POST" } else { "OTHER" };
     let length = request.body_length();
     if let Err(refusal) = check(config, method, request.url(), header_value(&request, "Host").as_deref(), header_value(&request, "Origin").as_deref(), header_value(&request, "Content-Type").as_deref(), length) {
@@ -232,14 +237,15 @@ fn serve_request(config: &HttpConfig, work: &Sender<(String, Sender<Option<Strin
     let Ok(text) = String::from_utf8(body) else {
         return respond(request, 400, "the body is not UTF-8", None);
     };
+    let headers = Headers { protocol_version: header_value(&request, "MCP-Protocol-Version"), method: header_value(&request, "Mcp-Method"), name: header_value(&request, "Mcp-Name") };
     let (answer, wait) = mpsc::channel();
-    if work.send((text, answer)).is_err() {
+    if work.send((text, headers, answer)).is_err() {
         return respond(request, 500, "the server is stopping", None);
     }
     match wait.recv_timeout(config.timeout) {
-        Ok(Some(body)) => {
+        Ok(Some(Answer { status, body })) => {
             debug_assert!(serde_json::from_str::<Value>(&body).is_ok());
-            respond(request, 200, "", Some(body))
+            respond(request, status, "", Some(body))
         }
         Ok(None) => {
             let _ = request.respond(Response::empty(StatusCode(202)));

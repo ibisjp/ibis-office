@@ -54,6 +54,7 @@ fn view_start(editor: &BaseEditor) -> Vec<MenuEntry> {
         item("pptx.snap-to-shape", "").checked(editor.is_pptx_snap_to_shape_enabled()).on(|this, _, cx| this.toggle_pptx_snap_to_shape(cx)).into(),
         item("pptx.grid-guides.settings", "tune").on(|this, w, cx| this.open_grid_guides_panel(w, cx)).into(),
         SEP,
+        item("pptx.thumbnails-pane", "dock_to_right").into(),
         item("pptx.notes", "").into(),
         SEP,
         sub("pptx.color-mode", "contrast", vec![

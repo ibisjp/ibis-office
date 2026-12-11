@@ -194,12 +194,61 @@ impl Shadow {
     }
 }
 
+/// The opacity of a colour in 100 000ths, as OOXML keeps it (`a:alpha val`, `w14:alpha`: 100 000 opaque, 0 clear), so that a value read is written
+/// back as it was and a whole percent typed is a whole thousand (50 % is 50 000, as Office writes it; GitHub issue #365). The ONE place it is turned
+/// into the 256 steps of a pixel and from the 8 bits of a source that has only those (VML, a metafile, a picture's pixels).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Alpha(u32);
+
+impl Alpha {
+    pub const OPAQUE: Self = Self(100_000);
+    pub const CLEAR: Self = Self(0);
+
+    /// An opacity in OOXML's 100 000ths (`a:alpha val`), held to 0 ... 100 000.
+    pub const fn from_ooxml(value: i64) -> Self {
+        Self(if value < 0 { 0 } else if value > 100_000 { 100_000 } else { value as u32 })
+    }
+
+    /// The opacity in 100 000ths (what `a:alpha val` and `w14:alpha` take).
+    pub const fn ooxml(self) -> u32 {
+        self.0
+    }
+
+    /// An opacity of 0.0 (clear) ... 1.0 (opaque), to the nearest 100 000th.
+    pub fn from_fraction(value: f64) -> Self {
+        if value.is_nan() { Self::OPAQUE } else { Self((value.clamp(0.0, 1.0) * 100_000.0).round() as u32) }
+    }
+
+    /// The opacity as 0.0 (clear) ... 1.0 (opaque).
+    pub fn fraction(self) -> f32 {
+        self.0 as f32 / 100_000.0
+    }
+
+    /// An opacity of a source that has 8 bits (0 clear, 255 opaque).
+    pub const fn from_u8(value: u8) -> Self {
+        Self((value as u32 * 100_000 + 127) / 255)
+    }
+
+    /// The opacity in the 8 bits of a pixel (0 clear, 255 opaque), rounded.
+    pub const fn u8(self) -> u8 {
+        ((self.0 * 255 + 50_000) / 100_000) as u8
+    }
+
+    pub const fn is_opaque(self) -> bool {
+        self.0 >= 100_000
+    }
+
+    pub const fn is_clear(self) -> bool {
+        self.0 == 0
+    }
+}
+
 /// A colour with opacity.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Color {
     pub rgb: Rgb,
-    /// 0 is transparent, 255 opaque.
-    pub alpha: u8,
+    /// How opaque it is (`Alpha::OPAQUE`, `Alpha::CLEAR`, 100 000ths between).
+    pub alpha: Alpha,
     /// The theme colour this one follows (`a:schemeClr` with its transforms); `rgb` and `alpha` are what it worked out to
     /// (see [`Color::theme_ref`]). `None` for a colour chosen directly.
     pub theme: Option<crate::theme_color::ThemeRef>,
@@ -210,7 +259,7 @@ impl Color {
     pub const WHITE: Self = Self::opaque(Rgb::WHITE);
 
     pub const fn opaque(rgb: Rgb) -> Self {
-        Self { rgb, alpha: 255, theme: None }
+        Self { rgb, alpha: Alpha::OPAQUE, theme: None }
     }
 }
 
@@ -282,9 +331,9 @@ impl Fill {
             })
         };
         match self {
-            Fill::Solid(c) if c.alpha == 255 => Some(c.rgb),
+            Fill::Solid(c) if c.alpha.is_opaque() => Some(c.rgb),
             Fill::Linear { stops, .. } | Fill::TileLinear { stops, .. } | Fill::Path { stops, .. } => mean(stops),
-            Fill::Pattern { background, .. } if background.alpha == 255 => Some(background.rgb),
+            Fill::Pattern { background, .. } if background.alpha.is_opaque() => Some(background.rgb),
             _ => None,
         }
     }

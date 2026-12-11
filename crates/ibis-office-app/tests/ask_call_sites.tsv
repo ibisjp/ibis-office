@@ -1,4 +1,4 @@
-# K0134 P-22: where a confirmation box (ask, ask_yes_no, ask_with_buttons, ask_number, show_alert, show_panel_message) is asked in the source (not in tests): file, number of calls.
+# K0134 P-22: where a confirmation box (ask, ask_yes_no, ask_with_buttons, ask_count (a whole number: shell/count_question.rs), show_alert, show_panel_message) is asked in the source (not in tests): file, number of calls.
 # A box is a layer above the dialog (InteractionLayer::Ask, Alert, Message), so the dialog stays open under it; a call added or removed changes this table (tests/child_dialog_pairs_rule.rs).
 ibis-office-docx/src/editing.rs	1
 ibis-office-docx/src/fit_text_panel.rs	1

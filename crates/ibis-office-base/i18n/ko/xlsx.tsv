@@ -975,7 +975,7 @@ xlsx.chart-3d-depth	깊이
 xlsx.chart-3d-reset-defaults	기본값으로 다시 설정
 _xlsx.radar-style	방사형 스타일
 xlsx.import-text	텍스트/CSV에서…
-import-text.done	행 {rows}개를 가져왔습니다.
+import-text.done#other	행 {rows}개를 가져왔습니다.
 import-text.file	파일: {file}
 import-text.encoding	파일 원본: {encoding}
 import-text.delimiter	구분 기호: {delimiter}
@@ -1062,7 +1062,7 @@ _xlsx.hidden-hide-the-formula	숨김(수식 숨기기)
 xlsx.cf-icons-reverse-menu	반대 아이콘 집합
 _xlsx.unnamed	(이름 없음)
 _xlsx.name-seconds-s	{name}, {seconds}초
-_xlsx.count-shapes-selected	도형 {count}개 선택됨
+_xlsx.count-shapes-selected#other	도형 {count}개 선택됨
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, 파선
 _xlsx.general	일반
@@ -1087,7 +1087,7 @@ _xlsx.fill-fill-desc	채우기({fill_desc})
 _xlsx.protection-protect-desc	보호({protect_desc})
 _xlsx.name-custom	{name}(사용자 지정)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: 셀 범위가 이전 버전의 한계(65,536행 / 256열)를 넘습니다({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	이 시트에는 Excel 97-2003의 최대 크기(65,536행, 256열)를 넘는 셀이 {count}개 있습니다. 이전 버전에서 열면 범위 밖의 데이터가 손실됩니다(첫 셀: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	이 시트에는 Excel 97-2003의 최대 크기(65,536행, 256열)를 넘는 셀이 {count}개 있습니다. 이전 버전에서 열면 범위 밖의 데이터가 손실됩니다(첫 셀: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: 지원되지 않는 함수 “{func}”이(가) 있습니다
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	함수 “{func}”은(는) Excel 97-2003에서 지원되지 않으며, 이전 버전에서 열면 #NAME? 오류가 발생합니다.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: 조건부 서식 규칙이 4개 이상 설정되어 있습니다
@@ -1097,7 +1097,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: 표 “{tbl_name}”은(는) 일반 범위로 변환됩니다
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: 스파크라인은 이전 버전에서 표시되지 않습니다({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: 그라데이션 채우기는 단색으로 변환됩니다({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	이 시트에는 그라데이션 채우기를 쓴 셀이 {count}개 있습니다. Excel 97-2003에서는 비슷한 단색으로 바뀝니다(첫 셀: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	이 시트에는 그라데이션 채우기를 쓴 셀이 {count}개 있습니다. Excel 97-2003에서는 비슷한 단색으로 바뀝니다(첫 셀: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	이름 “{name}”: 지원되지 않는 함수 “{func}”이(가) 있습니다
 _xlsx.the-function-func-in-this-defined-name-s-formula	이 정의된 이름의 수식에 있는 함수 “{func}”은(는) Excel 97-2003에서 지원되지 않습니다.
 _xlsx.formula-n	수식{n}
@@ -1152,7 +1152,7 @@ _xlsx.mark-left-column	{mark} 왼쪽 열
 _xlsx.mark-create-links-to-source-data	{mark} 원본 데이터에 연결 만들기
 _xlsx.this-name-cannot-be-used-name	이 이름은 사용할 수 없습니다: {name}
 _xlsx.cannot-find-query	"{query}"을(를) 찾을 수 없습니다
-_xlsx.replaced-n-occurrence-s	{n}개를 바꾸었습니다
+_xlsx.replaced-n-occurrence-s#other	{n}개를 바꾸었습니다
 _xlsx.rotate-90-clockwise	시계 방향으로 90° 회전
 _xlsx.rotate-90-counterclockwise	반시계 방향으로 90° 회전
 _xlsx.2-2-table	2 × 2 표
@@ -1359,7 +1359,7 @@ _xlsx.unhide-workbook	통합 문서 숨기기 취소
 _xlsx.to-show-the-workbook-again-choose-unhide-window	통합 문서를 다시 표시하려면 창 숨기기 취소를 선택하십시오.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	목록 범위를 올바르게 입력하십시오(예: A1:C10).
 _xlsx.advanced	고급
-_xlsx.min-to-max-arguments	인수 {min}~{max}개
+_xlsx.min-to-max-arguments#other	인수 {min}~{max}개
 _xlsx.style-name	스타일 이름
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	요소 간격에 0~500 사이의 정수를 입력하십시오.
 _xlsx.apply-template	서식 파일 적용…
@@ -1439,7 +1439,7 @@ _xlsx.clear-validation-circles	유효성 표시 원 지우기
 _xlsx.unhide-window	창 숨기기 취소
 _xlsx.enter-a-valid-extract-range-for-example-h1	올바른 추출 범위를 입력하십시오(예: H1).
 _xlsx.criteria-range	조건 범위
-_xlsx.n-arguments	인수 {n}개
+_xlsx.n-arguments#other	인수 {n}개
 _xlsx.enter-a-style-name	스타일 이름을 입력하십시오.
 _xlsx.new-cell-style	새 셀 스타일
 _xlsx.marker	표식
@@ -1897,12 +1897,12 @@ xlsx.slicer-settings.height	단추 높이
 xlsx.slicer-settings.connections	보고서 연결: 슬라이서가 필터링하는 피벗 테이블
 xlsx.slicer-settings.bad-number	열: 1~20 사이의 정수, 높이: 5~200pt.
 xlsx.slicer-settings.connect-one	피벗 테이블을 하나 이상 연결하십시오.
-xlsx.links-banner.text	보안 경고: 이 통합 문서는 다른 통합 문서 {count}개에 연결되어 있습니다. 표시되는 값은 마지막으로 저장된 값입니다.
+xlsx.links-banner.text#other	보안 경고: 이 통합 문서는 다른 통합 문서 {count}개에 연결되어 있습니다. 표시되는 값은 마지막으로 저장된 값입니다.
 xlsx.links-banner.update	값 업데이트
 xlsx.links-banner.edit	링크 편집...
 xlsx.links-banner.close	닫기
-xlsx.links-banner.updated	링크 {count}개의 값을 업데이트했습니다.
-xlsx.links-banner.partly	링크 {count}개를 업데이트했습니다. 찾을 수 없는 파일: {missing}
+xlsx.links-banner.updated#other	링크 {count}개의 값을 업데이트했습니다.
+xlsx.links-banner.partly#other	링크 {count}개를 업데이트했습니다. 찾을 수 없는 파일: {missing}
 xlsx.query-from-table	표/범위에서…
 xlsx.query-from-sqlite	SQLite 파일에서
 query.sqlite-tables	SQLite 표 선택
@@ -1925,7 +1925,7 @@ query.refresh	새로 고침
 query.delete	삭제
 query.deleted	쿼리 {name}을(를) 삭제했습니다. 불러온 시트는 남아 있습니다.
 query.refresh-failed	{name}을(를) 새로 고칠 수 없습니다: {error}
-query.refreshed	{name}을(를) 새로 고쳤습니다({rows}행).
+query.refreshed#other	{name}을(를) 새로 고쳤습니다({rows}행).
 query.queries-title	쿼리 및 연결
 query.editor-title	쿼리 편집기
 query.close-and-load	닫기 및 로드
@@ -1950,7 +1950,7 @@ query.source	원본
 query.source-blank	빈 쿼리
 query.ok	확인
 query.hint	위에서 작업을 선택하십시오. 사용하려면 먼저 머리글로 열을 선택하십시오.
-query.status	열 {columns}개, 행 {rows}개
+query.status	{columns}, {rows}
 query.tab.home	홈
 query.tab.transform	변환
 query.tab.add	열 추가
@@ -2155,10 +2155,10 @@ import-text.to-this-sheet	불러올 위치: 현재 시트
 import-text.to-new-sheet	불러올 위치: 새 시트
 xlsx.export-xls	Excel 97-2003 통합 문서(.xls, 전체 통합 문서)
 xls.left-out	저장했습니다. 이전 형식(.xls)에는 다음을 담을 수 없어 제외했습니다: {items}
-xls.item.drawings	그림, 차트 또는 도형 {n}개
-xls.item.other	노트, 조건부 서식, 유효성 검사 또는 표 {n}개
-xls.item.formulas	값으로 저장된 수식 {n}개
-xls.item.cells	행 및 열 한계를 넘는 셀 {n}개
+xls.item.drawings#other	그림, 차트 또는 도형 {n}개
+xls.item.other#other	노트, 조건부 서식, 유효성 검사 또는 표 {n}개
+xls.item.formulas#other	값으로 저장된 수식 {n}개
+xls.item.cells#other	행 및 열 한계를 넘는 셀 {n}개
 xls.separator	;
 xlsx.timeline.all-periods	모든 기간
 xlsx.timeline.level.years	연도
@@ -2453,7 +2453,7 @@ _xlsx.pivot-style-applied	피벗 테이블 스타일 "{style}"을(를) 적용했
 _xlsx.cannot-use-on-multiple-selections	이 명령은 여러 선택 영역에서 사용할 수 없습니다
 xlsx.match-entire-cell	셀 내용 전체 일치
 xlsx.find-all	모두 찾기
-_xlsx.find-matches-count	셀 {n}개를 찾았습니다
+_xlsx.find-matches-count#other	셀 {n}개를 찾았습니다
 xlsx.find-results	검색 결과
 xlsx.comment-new	새 메모
 xlsx.comment-reply	메모에 답글…
@@ -2589,7 +2589,7 @@ xlsx.solver.reset-all	모두 다시 설정
 xlsx.pivot.sum-of	{name}의 합계
 xlsx.pivot.count-of	{name}의 개수
 xlsx.size.preset-default-row	18.75pt(기본)
-xlsx.size.preset-chars	{n}자
+xlsx.size.preset-chars#other	{n}자
 xlsx.size.preset-default-column	8.43자(기본)
 _xlsx.data-validation	데이터 유효성 검사
 _xlsx.clear-all	모두 지우기
@@ -2750,7 +2750,6 @@ xlsx.sort-level.edit	정렬 조건 편집
 
 xlsx.sort.has-header	첫 행을 머리글로 사용
 
-xlsx.sort-realtime	실시간으로 업데이트
 
 text-columns.quote-label	텍스트 한정자
 text-columns.column-label	열 {n}
@@ -2798,7 +2797,7 @@ xlsx.names.filter.kind-lambda	종류: LAMBDA
 xlsx.names.filter.errors-only	오류가 있는 이름만
 xlsx.names.filter.hide-helpers	도우미 이름 숨기기(_ 또는 ¥로 시작)
 xlsx.names.filter.clear	필터 지우기
-xlsx.names.count	이름 {total}개
+xlsx.names.count#other	이름 {total}개
 xlsx.names.count-filtered	{total}개 중 {shown}개 표시
 xlsx.names.col.name	이름
 xlsx.names.col.value	값
@@ -2819,7 +2818,7 @@ xlsx.names.dialog.current-value	현재 값
 xlsx.names.dialog.lambda-args	매개 변수
 xlsx.names.dialog.arg-required	필수
 xlsx.names.dialog.arg-optional	선택
-xlsx.names.dialog.length	{n}자
+xlsx.names.dialog.length#other	{n}자
 xlsx.names.dialog.error-ref	참조한 시트나 셀이 삭제되었습니다. 새 참조를 선택하십시오.
 xlsx.names.action.add	추가
 xlsx.names.action.update	업데이트
@@ -2827,7 +2826,7 @@ xlsx.names.action.cancel	취소
 xlsx.names.action.edit-row	편집: {name}
 xlsx.names.action.delete-row	삭제: {name}
 xlsx.names.action.more	추가 작업
-xlsx.names.menu.paste	목록을 시트에 붙여넣기(표시된 이름 {n}개, {cell} 위치)
+xlsx.names.menu.paste#other	목록을 시트에 붙여넣기(표시된 이름 {n}개, {cell} 위치)
 xlsx.names.menu.copy	표시된 이름을 TSV로 복사
 xlsx.names.menu.create-from-selection	선택 영역에서 만들기(첫 행)
 xlsx.names.menu.create-left	선택 영역에서 만들기(왼쪽 열)
@@ -2844,9 +2843,9 @@ xlsx.names.status.invalid-name	"{name}"은(는) 이름으로 사용할 수 없�
 xlsx.names.toast.added	이름 "{name}"을(를) 추가했습니다
 xlsx.names.toast.updated	이름 "{name}"을(를) 업데이트했습니다
 xlsx.names.toast.deleted	이름 "{name}"을(를) 삭제했습니다(실행 취소로 복원)
-xlsx.names.toast.pasted	이름 {n}개를 {cell}에 붙여넣었습니다(실행 취소로 복원)
-xlsx.names.toast.deleted-errors	오류가 있는 이름 {n}개를 삭제했습니다(실행 취소로 복원)
-xlsx.names.toast.copied	이름 {n}개를 복사했습니다
+xlsx.names.toast.pasted#other	이름 {n}개를 {cell}에 붙여넣었습니다(실행 취소로 복원)
+xlsx.names.toast.deleted-errors#other	오류가 있는 이름 {n}개를 삭제했습니다(실행 취소로 복원)
+xlsx.names.toast.copied#other	이름 {n}개를 복사했습니다
 xlsx.cf.fill-color	채우기 색
 xlsx.cf.text-color	텍스트 색
 xlsx.cf.stop-if-true	참이면 중지
@@ -2857,8 +2856,8 @@ xlsx.format-pane.tab-protection	보호
 xlsx.table-design.tab-design	디자인
 xlsx.table-design.tab-commands	명령
 xlsx.pivot-fields.search-placeholder	필드 검색
-xlsx.pivot-fields.count-all	필드 {n}개
-xlsx.pivot-fields.count-found	필드 {total}개 중 {n}개
+xlsx.pivot-fields.count-all#other	필드 {n}개
+xlsx.pivot-fields.count-found#other	필드 {total}개 중 {n}개
 xlsx.pivot-fields.hint	필드를 끌거나 체크하여 배치하십시오
 xlsx.pivot-fields.column-field	필드
 xlsx.pivot-fields.column-area	배치 위치
@@ -2911,7 +2910,6 @@ xlsx.pivot.name-exists	피벗 테이블 필드 이름이 이미 있습니다.
 xlsx.pivot.name-null	피벗 테이블 보고서의 항목이나 필드 이름에 null 값을 입력할 수 없습니다.
 xlsx.pivot.name-formula	피벗 테이블 보고서의 항목이나 필드 이름에 수식을 입력할 수 없습니다.
 xlsx.pivot.not-an-item	'{item}'은(는) 이 필드의 항목이 아닙니다.
-xlsx.format-pane.live-update	실시간 업데이트
 xlsx.format-pane.rotation-numeric	숫자
 xlsx.format-pane.underline	밑줄
 xlsx.format-pane.stop-color	중지점 색
@@ -2941,13 +2939,12 @@ xlsx.grid.plus-column	열 추가(오른쪽 클릭: 여러 개)
 xlsx.grid.plus-row	행 추가(오른쪽 클릭: 여러 개)
 xlsx.grid.at-limit-columns	격자의 열이 최대입니다.
 xlsx.grid.at-limit-rows	격자의 행이 최대입니다.
-xlsx.grid.paste-trimmed	붙여넣기 내용이 가장 큰 격자({columns}열 × {rows}행)보다 큽니다. 격자 밖의 내용은 제외했습니다.
+xlsx.grid.paste-trimmed	붙여넣기 내용이 가장 큰 격자({columns} × {rows})보다 큽니다. 격자 밖의 내용은 제외했습니다.
 xlsx.machine-readability-check	디지털청: 기계 판독성 검사…
 xlsx.machine.title	기계 판독성
 xlsx.machine.desc	디지털청의 “{rule}”에 맞는지 검사합니다. {tool} 버전 {version}과(와) 같습니다.
 xlsx.machine.rule-link	행정 데이터의 기계 판독성에 관한 규칙
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	실시간 검사
 xlsx.machine.passed	기계 판독성 문제가 없습니다.
 xlsx.machine.passed-sub	병합된 셀, 숨긴 행이나 열, 수식 또는 개체가 없습니다.
 xlsx.machine.scope-note	시트 내용으로 판단할 수 있는 항목만 검사합니다. 코드표, 지역 코드, 단위 등은 검사하지 않습니다.
@@ -3071,10 +3068,10 @@ query.sql-alias-twice	입력 이름 "{alias}"이(가) 두 번 쓰였습니다
 query.sql-bad-max	한도는 정수로 입력하십시오
 query.sql-unknown-file	"{name}"은(는) 읽을 수 있는 파일 형식이 아닙니다
 query.sql-web-csv-only	웹 브라우저 버전은 SQL용으로 CSV와 TSV 파일만 읽을 수 있습니다(다른 형식은 데스크톱 버전이 필요합니다)
-query.sql-too-many	입력은 최대 {max}개
+query.sql-too-many#other	입력은 최대 {max}개
 query.sql-file-missing	"{alias}"용 파일 "{name}"을(를) 선택하지 않았습니다
 query.sql-check-over	검사 "{name}"이(가) 한도를 넘었습니다: {value}(한도 {max}). 아무것도 불러오지 않았습니다.
-query.refreshed-change	{name}을(를) 새로 고쳤습니다({before}행 → {rows}행).
+query.refreshed-change	{name}을(를) 새로 고쳤습니다({before} → {rows}).
 xlsx.refresh-sql-queries	SQL 쿼리 모두 새로 고침…
 query.sql-none	이 통합 문서에는 SQL 쿼리가 없습니다
 query.sql-refreshed-all	SQL 쿼리를 새로 고쳤습니다: {done}; 새로 고치지 않음: {failed}.
@@ -3127,3 +3124,126 @@ xlsx.cell-style.currency0	통화 [0]
 xlsx.cell-style.percent	백분율
 docname.sheet	Sheet{n}
 docname.series	계열{n}
+xlsx.show-verifiable-credentials	검증 가능한 자격 증명…
+xlsx.verifiable-credential.title	검증 가능한 자격 증명
+xlsx.verifiable-credential.tab-present	제시
+xlsx.verifiable-credential.tab-issue	발급
+xlsx.verifiable-credential.tab-verify	검증
+xlsx.verifiable-credential.template	서식
+xlsx.verifiable-credential.template-pid	PID(신원)
+xlsx.verifiable-credential.template-mdl	mDL(운전면허증)
+xlsx.verifiable-credential.template-applied	서식을 시트에 넣었습니다.
+xlsx.verifiable-credential.claim-name	클레임 이름
+xlsx.verifiable-credential.bind-selective	선택 영역을 선택적으로 공개
+xlsx.verifiable-credential.bind-always	선택 영역을 항상 공개
+xlsx.verifiable-credential.bound	{name}(으)로 지정했습니다.
+xlsx.verifiable-credential.bind-error	선택 영역을 클레임으로 만들 수 없습니다. 클레임 이름(영문자, 숫자, . _ -)을 입력하거나 왼쪽 셀에 이름을 쓰세요.
+xlsx.verifiable-credential.issuer	발급자 (iss)
+xlsx.verifiable-credential.type	종류 (vct)
+xlsx.verifiable-credential.include-holder-key	보유자 키에 연결 (cnf)
+xlsx.verifiable-credential.issuer-key	발급자 키
+xlsx.verifiable-credential.holder-key	보유자 키
+xlsx.verifiable-credential.no-key	없음
+xlsx.verifiable-credential.create-key	만들기
+xlsx.verifiable-credential.import-key	가져오기…
+xlsx.verifiable-credential.copy-public-key	공개 키 복사
+xlsx.verifiable-credential.delete-key	삭제
+xlsx.verifiable-credential.key-created	키를 만들었습니다.
+xlsx.verifiable-credential.key-imported	키를 가져왔습니다.
+xlsx.verifiable-credential.key-deleted	키를 삭제했습니다.
+xlsx.verifiable-credential.error.not-a-private-key	EC P-256 개인 키(d를 포함한 JWK)가 아닙니다.
+xlsx.verifiable-credential.error.key-seal-lost	키를 열 수 없습니다(봉인이 바뀌었거나 없어졌습니다). 키를 다시 만들거나 가져오세요.
+xlsx.verifiable-credential.error.key-unavailable	키를 보관할 수 없습니다(설정 폴더에 쓸 수 없습니다).
+xlsx.verifiable-credential.file-unreadable	파일을 읽을 수 없습니다.
+xlsx.verifiable-credential.no-issuer-key-guide	발급자 키가 없습니다. 키를 만들거나 JWK 파일을 가져오세요.
+xlsx.verifiable-credential.no-holder-key-guide	보유자 키가 없습니다. 키를 만들거나 JWK 파일을 가져오세요.
+xlsx.verifiable-credential.no-claims	시트에 클레임이 없습니다. 서식을 사용하거나 범위를 클레임으로 만드세요.
+xlsx.verifiable-credential.issue-credential	발급
+xlsx.verifiable-credential.issued#other	발급했습니다(클레임 {count}개, 그중 선택적 공개 {selective}개).
+xlsx.verifiable-credential.copy-sd-jwt	SD-JWT 복사
+xlsx.verifiable-credential.copy-mdoc	mdoc 복사
+xlsx.verifiable-credential.copied	복사했습니다.
+xlsx.verifiable-credential.request	OpenID4VP 요청
+xlsx.verifiable-credential.read-request	요청 읽기
+xlsx.verifiable-credential.request-invalid	OpenID4VP 요청으로 읽을 수 없습니다.
+xlsx.verifiable-credential.request-read#other	{verifier}의 요청을 읽었습니다(요청된 클레임 {count}개).
+xlsx.verifiable-credential.refusal.no-audience	요청에 검증자(client_id)가 없어 제시를 만들지 않습니다.
+xlsx.verifiable-credential.refusal.no-nonce	요청에 nonce가 없어 제시를 만들지 않습니다(재사용될 수 있기 때문입니다).
+xlsx.verifiable-credential.claims	공개할 클레임
+xlsx.verifiable-credential.create-presentation	제시 만들기
+xlsx.verifiable-credential.presented#other	제시를 만들었습니다(공개하는 클레임 {count}개).
+xlsx.verifiable-credential.copy-vp-token	vp_token 복사
+xlsx.verifiable-credential.send	검증자에게 보내기
+xlsx.verifiable-credential.sending	보내는 중…
+xlsx.verifiable-credential.sent	보냈습니다(HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	보냈습니다(HTTP {status}). 검증자의 다음 URL: {uri}
+xlsx.verifiable-credential.send-refused	검증자가 받아들이지 않았습니다(HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	요청에 response_uri가 없습니다. vp_token을 복사해 전달하세요.
+xlsx.verifiable-credential.uri.empty	response_uri가 비어 있습니다.
+xlsx.verifiable-credential.uri.too-long	response_uri가 너무 깁니다.
+xlsx.verifiable-credential.uri.bad-character	response_uri에 허용되지 않는 문자가 있습니다.
+xlsx.verifiable-credential.uri.bad-host	response_uri의 호스트가 올바르지 않습니다.
+xlsx.verifiable-credential.uri.not-encrypted	암호화되지 않은 response_uri(http://)는 이 컴퓨터 안에서만 사용합니다.
+xlsx.verifiable-credential.uri.not-http	response_uri는 https://여야 합니다.
+xlsx.verifiable-credential.net.unreachable	검증자에 연결할 수 없습니다.
+xlsx.verifiable-credential.net.timeout	검증자가 제시간에 응답하지 않았습니다.
+xlsx.verifiable-credential.net.tls	검증자와의 암호화된 연결을 신뢰할 수 없습니다.
+xlsx.verifiable-credential.net.failed	보내지 못했습니다.
+xlsx.verifiable-credential.too-long	너무 깁니다(최대 512KB).
+xlsx.verifiable-credential.credential	자격 증명(SD-JWT 또는 mdoc)
+xlsx.verifiable-credential.issuer-public-key	발급자 공개 키(JWK)
+xlsx.verifiable-credential.expected-audience	대상 (aud)
+xlsx.verifiable-credential.expected-nonce	nonce
+xlsx.verifiable-credential.verify-credential	검증
+xlsx.verifiable-credential.verified	검증되었습니다.
+xlsx.verifiable-credential.not-verified	검증하지 못했습니다.
+xlsx.verifiable-credential.read-failed	SD-JWT로도 mdoc으로도 읽을 수 없습니다.
+xlsx.verifiable-credential.import	시트로 가져오기
+xlsx.verifiable-credential.import-unverified	검증되지 않아도 가져오기
+xlsx.verifiable-credential.imported	시트로 가져왔습니다.
+xlsx.verifiable-credential.failure.no-issuer-key	발급자 공개 키가 없어 서명을 확인하지 않았습니다.
+xlsx.verifiable-credential.failure.issuer-signature	발급자 서명이 일치하지 않습니다.
+xlsx.verifiable-credential.failure.hash-algorithm	해시 방식(_sd_alg)을 지원하지 않습니다.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	서명된 내용에 없는 공개가 포함되어 있습니다.
+xlsx.verifiable-credential.failure.repeated-disclosure	같은 공개가 두 번 포함되어 있습니다.
+xlsx.verifiable-credential.failure.expired	유효 기간(exp)이 지났습니다.
+xlsx.verifiable-credential.failure.not-yet-valid	아직 유효하지 않습니다(nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	보유자 서명(Key Binding JWT)이 없습니다.
+xlsx.verifiable-credential.failure.key-binding-form	보유자 서명(Key Binding JWT)의 형식이 올바르지 않습니다.
+xlsx.verifiable-credential.failure.key-binding-signature	보유자 서명(Key Binding JWT)이 cnf의 키와 맞지 않습니다.
+xlsx.verifiable-credential.failure.key-binding-hash	보유자 서명이 이 자격 증명의 것이 아닙니다(sd_hash).
+xlsx.verifiable-credential.failure.audience	대상(aud)이 다릅니다.
+xlsx.verifiable-credential.failure.nonce	nonce가 다릅니다.
+xlsx.verifiable-credential.failure.digests	mdoc 항목의 해시가 맞지 않습니다.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	속성 (PID Claim)
+xlsx.verifiable-credential.template.header-element	항목 (ISO 18013-5 Element)
+xlsx.verifiable-credential.template.header-value	값 (Value)
+xlsx.verifiable-credential.template.header-disclose	공개 (Disclose)
+xlsx.verifiable-credential.template.always	항상
+xlsx.verifiable-credential.template.vct	자격 증명 종류
+xlsx.verifiable-credential.template.iss	발급자
+xlsx.verifiable-credential.template.family-name	성
+xlsx.verifiable-credential.template.given-name	이름
+xlsx.verifiable-credential.template.birth-date	생년월일
+xlsx.verifiable-credential.template.country	국가 코드
+xlsx.verifiable-credential.template.region	광역 행정구역
+xlsx.verifiable-credential.template.locality	시군구
+xlsx.verifiable-credential.template.postal-code	우편번호
+xlsx.verifiable-credential.template.age-over-20	20세 이상
+xlsx.verifiable-credential.template.age-over-18	18세 이상
+xlsx.verifiable-credential.template.nationalities	국적 목록
+xlsx.verifiable-credential.template.issuing-country	발급 국가
+xlsx.verifiable-credential.template.issuing-authority	발급 기관
+xlsx.verifiable-credential.template.document-number	면허 번호
+xlsx.verifiable-credential.template.issue-date	발급일
+xlsx.verifiable-credential.template.expiry-date	만료일
+xlsx.verifiable-credential.template.driving-privileges	면허 종류 표
+xlsx.verifiable-credential.template.sample-family-name	야마다
+xlsx.verifiable-credential.template.sample-given-name	타로
+xlsx.verifiable-credential.template.sample-region	도쿄도
+xlsx.verifiable-credential.template.sample-locality	지요다구
+xlsx.verifiable-credential.template.sample-authority	도쿄도 공안위원회
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	여백에는 0 이상의 숫자를 입력하세요.
+xlsx.cell.calculating	계산 중…

@@ -119,6 +119,7 @@ impl BaseEditor {
         if let Some(source)=self.source.as_ref() {
             let mut candidate=ibis_doc_model::Document::new(self.presentation().clone());
             if candidate.execute(vec![ibis_doc_model::Command::Flow(command.clone())]).is_err() {return;}
+            // save-bytes-ok: an edit tried on a copy (nothing is written).
             if let Err(error)=source.save(candidate.presentation(),ibis_formats::SaveOptions::default()) {
                 self.status=Some(crate::shell::i18n::format("docx.cell-structure.merging-splitting-cells-can-t", &[("error", &error)]).into());cx.notify();return;
             }

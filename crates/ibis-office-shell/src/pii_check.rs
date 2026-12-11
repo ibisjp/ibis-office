@@ -25,7 +25,7 @@ impl BaseEditor {
         if report.is_clean() {
             return (text("pii.clean").to_string(), 0);
         }
-        let mut lines = vec![format("pii.found", &[("count", &report.findings.len())]).to_string(), String::new()];
+        let mut lines = vec![crate::i18n::plural("pii.found", Some(report.findings.len() as u64), &[("count", &report.findings.len())]).to_string(), String::new()];
         lines.extend(report.findings.iter().take(LISTED).map(|f| format!("• {}: {}", f.location, f.detail)));
         if report.findings.len() > LISTED {
             lines.push(format("pii.more", &[("count", &(report.findings.len() - LISTED))]).to_string());

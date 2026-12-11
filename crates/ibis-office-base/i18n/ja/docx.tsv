@@ -426,13 +426,6 @@ docx.picture.saturation.50	彩度 50%
 docx.picture.saturation.100	彩度 100%（標準）
 docx.picture.saturation.200	彩度 200%
 docx.picture.saturation.300	彩度 300%
-docx.picture.transparency	透明度
-docx.picture.transparency.0	透明度 0%（不透明）
-docx.picture.transparency.15	透明度 15%
-docx.picture.transparency.30	透明度 30%
-docx.picture.transparency.50	透明度 50%
-docx.picture.transparency.65	透明度 65%
-docx.picture.transparency.80	透明度 80%
 docx.picture.soft-edge	ぼかし（ソフトエッジ）
 docx.picture.soft-edge.none	なし
 docx.picture.soft-edge.1pt	1 pt
@@ -869,7 +862,7 @@ docx.shape.elbow-arrow	カギ線矢印コネクタ
 docx.shape.curved	曲線コネクタ
 docx.shape.curved-arrow	曲線矢印コネクタ
 docx.mail-merge	差し込み印刷…
-merge.done	{n} 件の差し込み結果を保存しました
+merge.done#other	{n} 件の差し込み結果を保存しました
 docx.index	索引
 docx.index.mark	索引登録
 docx.kinsoku.menu	禁則文字の設定…
@@ -1052,8 +1045,8 @@ docx.context-menu.delete-column	列を削除
 docx.paragraph-panel.align-indent	配置とインデント
 docx.cell-structure.merging-splitting-cells-can-t	この文書ではセルの結合・分割を保存できません: {error}
 docx.find.i-n	{i} / {n} 件
-docx.find.n-results	{n} 件
-docx.mod.n-characters	文字数 {n}
+docx.find.n-results#other	{n} 件
+docx.mod.n-characters#other	文字数 {n}
 docx.style-panel.modify-style-name	スタイルの変更：{name}
 docx.help-panels.heading-n	見出し {n}
 docx.toolbar.toc-n	目次 {n}
@@ -1068,6 +1061,19 @@ docx.toolbar.phonetic-guide	ルビ…
 docx.ruby-panel.phonetic-guide	ルビ
 docx.ruby-panel.ruby-text	ルビ（ふりがな）
 docx.ruby-panel.remove-ruby	ルビの削除
+docx.ruby-panel.unify	オフセット・サイズ等は書類全体で統一する
+docx.ruby-panel.offset	オフセット
+docx.ruby-panel.font	フォント
+docx.ruby-panel.size	サイズ
+docx.ruby-panel.alignment	配置
+docx.ruby-panel.align-center	中央揃え
+docx.ruby-panel.align-distribute-1	均等割り付け 1
+docx.ruby-panel.align-distribute-2	均等割り付け 2
+docx.ruby-panel.align-left	左揃え
+docx.ruby-panel.align-right	右揃え
+docx.ruby-panel.align-right-vertical	右側
+docx.ruby-panel.split	分割
+docx.ruby-panel.join	結合
 docx.ruby-panel.select-text-add-phonetic-guide	ルビを付ける文字を選択してください
 docx.conditional-quick.text-contains	文字列…
 docx.conditional-quick.duplicate-values	重複する値
@@ -1205,7 +1211,7 @@ _docx.moved-to-item-name-idx	{item_name} {idx} に移動しました
 _docx.moved-to-bookmark-name	ブックマーク「{name}」に移動しました
 _docx.picture-n	図 {n}
 _docx.heading-level	見出し {level}
-_docx.table-rows-rows-columns-columns	表 ({rows} 行 × {columns} 列)
+_docx.table-rows-rows-columns-columns	表 ({rows} × {columns})
 _docx.author-text	{author}：{text}
 _docx.merged-result-n	差し込み結果 {n}
 _docx.style-st	スタイル: {st}
@@ -1224,7 +1230,7 @@ _docx.form-item-2	項目 2
 _docx.form-item-3	項目 3
 _docx.heading-level-skipped-from-prev-to-curr-title	見出しレベルが {prev} から {curr} にスキップされています（{title}）
 _docx.unclear-link-text-text-use-descriptive-text-that	分かりにくいリンク文字列です（「{text}」）。リンク先の内容が分かる説明的なテキストを使用してください。
-_docx.check-results-errors-errors-warnings-warnings-no	検査結果: エラー {errors}件、警告 {warnings}件、ヒント {notices}件
+_docx.check-results-errors-errors-warnings-warnings-no	検査結果: {errors}、{warnings}、{notices}
 _docx.index-heading-symbols	記号
 _docx.no-index-entries-found	索引登録がありません。
 _docx.hyphen	ハイフン
@@ -1272,7 +1278,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	変更履歴の記録が�
 _docx.enter-a-field-code	フィールド コードを入力してください。
 _docx.caption-text	キャプションの文字列
 _docx.caption-text-2	キャプション文字列
-_docx.count-results	{count} 件の結果
+_docx.count-results#other	{count} 件の結果
 _docx.in-line-with-text	行内
 _docx.tab-stop-position-pt	タブ位置
 _docx.distribute-horizontally	左右に整列（水平方向に均等配置）
@@ -1403,8 +1409,8 @@ docx.merge-panel.range-current	現在の宛先
 docx.merge-panel.range-from-to	範囲指定
 docx.merge-panel.print-from	開始
 docx.merge-panel.print-to	終了
-docx.merge.printed-count	{n} 件の文書を印刷しました
-docx.merge.exported-pdf-count	{n} 件の文書を PDF に書き出しました
+docx.merge.printed-count#other	{n} 件の文書を印刷しました
+docx.merge.exported-pdf-count#other	{n} 件の文書を PDF に書き出しました
 docx.merge.print-failed	差し込み印刷に失敗しました: {error}
 docx.merge.pdf-failed	差し込み印刷の PDF 書き出しに失敗しました: {error}
 docx.merge.printing	差し込み印刷を処理中…
@@ -1461,7 +1467,7 @@ docx.compress.print-220-ppi	印刷用（220 ppi）
 docx.compress.web-150-ppi	Web 用（150 ppi）
 docx.compress.email-96-ppi	電子メール用（96 ppi）
 docx.compress.no-smaller	これ以上小さくできる画像はありません
-docx.compress.compressed-n	{n} 枚の画像を圧縮しました（{before} KB → {after} KB）
+docx.compress.compressed-n#other	{n} 枚の画像を圧縮しました（{before} KB → {after} KB）
 docx.options.image-quality	画像の品質と圧縮設定…
 docx.options.image-quality.heading	画像のサイズと品質
 docx.options.image.do-not-compress	ファイル内の画像を圧縮しない
@@ -1529,8 +1535,8 @@ docx.merge-panel.check-errors	エラーチェック
 docx.merge-panel.error-check.no-recipients	宛先リストが読み込まれていません。
 docx.merge-panel.error-check.no-fields	文書内に差し込みフィールドがありません。
 docx.merge-panel.error-check.missing-fields	宛先リストに見つからないフィールドがあります: {fields}
-docx.merge-panel.error-check.empty-records	空白のレコードが {count} 件あります。
-docx.merge-panel.error-check.passed	差し込み印刷のエラーは見つかりませんでした（{count} 件のレコード、{field_count} 個のフィールド）。
+docx.merge-panel.error-check.empty-records#other	空白のレコードが {count} 件あります。
+docx.merge-panel.error-check.passed	差し込み印刷のエラーは見つかりませんでした（{count}、{field_count}）。
 docx.picture.artistic-effects	アート効果
 docx.picture.artistic-effects.applied	アート効果を適用しました。
 docx.picture.artistic-effects.none	なし
@@ -1625,8 +1631,8 @@ docx.reference.insert-citation	引用文献の挿入
 docx.reference.bibliography	文献目録
 docx.reference.bibliography.update	文献目録の更新
 docx.reference.citation.inserted	引用文献「{tag}」を挿入しました。
-docx.reference.bibliography.inserted	文献目録を挿入しました（{count} 件）。
-docx.reference.bibliography.updated	文献目録を更新しました（{count} 件）。
+docx.reference.bibliography.inserted#other	文献目録を挿入しました（{count} 件）。
+docx.reference.bibliography.updated#other	文献目録を更新しました（{count} 件）。
 docx.reference.bibliography.heading	文献目録
 docx.reference.bibliography.no-citations	文書内に引用文献は見つかりませんでした。
 docx.reference.citation.default-tag	文献
@@ -1787,9 +1793,9 @@ _docx.company-value	会社: {value}
 _docx.last-modified-by-value	最終更新者: {value}
 _docx.custom-properties-count	カスタムプロパティ ({count} 件)
 _docx.found-details	検出: {details}
-_docx.count-comments-found	{count} 件のコメントが見つかりました
-_docx.count-revisions-found	{count} 件の変更履歴が見つかりました
-_docx.count-headers-footers-found	{count} か所のヘッダー・フッターが見つかりました
+_docx.count-comments-found#other	{count} 件のコメントが見つかりました
+_docx.count-revisions-found#other	{count} 件の変更履歴が見つかりました
+_docx.count-headers-footers-found#other	{count} か所のヘッダー・フッターが見つかりました
 _docx.count-hidden-text-found	{count} か所の隠し文字が見つかりました
 _docx.items	件
 _docx.para-item	段落 {para}
@@ -1822,13 +1828,13 @@ docx.print-panel.nup.8	8 ページ/枚
 docx.print-panel.nup.16	16 ページ/枚
 docx.print-panel.page-border	ページの境界線を描画
 docx.print-panel.section.options	印刷オプション
-docx.print-panel.summary	{pages} / {total} ページ ({copies} 部)
+docx.print-panel.summary#other	{pages} / {total} ページ ({copies})
 docx.print-panel.print	印刷
 docx.print-panel.no-pages-selected	印刷対象のページがありません。
 docx.print-panel.invalid-range-token	無効なページ指定です: '{token}'
 docx.print-panel.section-not-found	指定されたセクションが見つかりません: '{section}'
 docx.print-panel.page-in-section-not-found	セクション {section} 内にページ {page} が見つかりません
-docx.print-panel.page-out-of-range	指定されたページ {page} は範囲外です (全 {total} ページ)
+docx.print-panel.page-out-of-range#other	指定されたページ {page} は範囲外です (全 {total} ページ)
 docx.reference.source-manager	資料文献の管理…
 docx.source-manager.title	資料文献の管理
 docx.source-manager.master-list	マスター一覧
@@ -2007,19 +2013,6 @@ docx.design.themes.slice	スライス
 docx.design.themes.customize	テーマの色とフォントの編集…
 docx.design.themes.applied	テーマ「{name}」を適用しました
 docx.design.theme-colors	配色
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	グレースケール
-docx.design.theme-colors.blue_warm	ブルー ウォーム
-docx.design.theme-colors.blue	ブルー
-docx.design.theme-colors.blue_green	ブルー グリーン
-docx.design.theme-colors.green	グリーン
-docx.design.theme-colors.orange	オレンジ
-docx.design.theme-colors.red_orange	レッド オレンジ
-docx.design.theme-colors.violet	バイオレット
-docx.design.theme-colors.aspect	アスペクト
-docx.design.theme-colors.median	メディアン
 docx.design.theme-colors.customize	色のカスタマイズ…
 docx.design.theme-colors.applied	テーマ色「{name}」を適用しました
 docx.design.theme-colors.custom-applied	カスタムのテーマ色とフォントを適用しました
@@ -2075,7 +2068,7 @@ docx.ink.erase-all	すべてのインクを消去
 docx.ink.status.drawn	インク ストロークを追加しました
 docx.ink.status.converted-shape	インクを図形に変換しました
 docx.ink.status.erased	インクを消去しました
-docx.ink.status.selected-count	{count} 個のインクを選択しました
+docx.ink.status.selected-count#other	{count} 個のインクを選択しました
 docx.ink.status.gesture-delete	ジェスチャ：取り消し線でテキストを削除しました
 docx.ink.status.gesture-select	ジェスチャ：丸囲みでテキストを選択しました
 docx.ink.status.gesture-highlight	ジェスチャ：テキストに蛍光ペンを適用しました
@@ -2164,7 +2157,7 @@ docx.source-manager.saved-current	現在の文書に「{tag}」を保存しま�
 docx.source-manager.citation-inserted	引用文献「{tag}」を挿入しました
 docx.list-style.default-name	カスタム リスト
 docx.print-panel.range.no-selection	未選択
-docx.print-panel.pages-of-total	{total} ページ中
+docx.print-panel.pages-of-total#other	{total} ページ中
 docx.template.parse-error	パースエラー: {error}
 docx.template.no-word-data	テンプレートに Word 文書データがありません
 docx.template.no-document	文書が開かれていません
@@ -2202,7 +2195,7 @@ merge.flow.formats	対応形式：XLSX・CSV・TSV・XLS・XLSM
 merge.flow.equation	宛先の一覧 ＋ この文書 → 宛先ごとの案内状
 merge.flow.edit-recipients	宛先を編集…
 merge.flow.count	対象 {n}件 ／ 全{total}件
-merge.flow.target-count	対象の宛先 {n}件
+merge.flow.target-count#other	対象の宛先 {n}件
 merge.flow.new-list	宛先を新しく作る…
 merge.flow.name	氏名
 merge.flow.company	会社名
@@ -2258,13 +2251,13 @@ merge.flow.filter-value	検索する値
 merge.review.fields-list	挿入する差し込み項目
 merge.review.row-number	宛先{n}
 merge.review.no-issues	差し込み項目に問題はありません。
-merge.review.issue-count	確認が必要な項目 {n}件
+merge.review.issue-count#other	確認が必要な項目 {n}件
 merge.review.empty-field	{name}：{field} が未入力
 merge.review.missing-field	項目「{field}」が宛先一覧にありません
 merge.review.more-issues	ほかにも未入力があります。宛先一覧で確認してください。
 merge.review.continue-empty	未入力のまま出力する
 merge.review.fix-missing	項目をクリックして本文を確認し、項目または宛先一覧を修正してください。
-merge.review.actual-output	今回の出力：{n}件
+merge.review.actual-output#other	今回の出力：{n}件
 merge.review.more-recipients	ほか {n}件
 merge.review.invalid-range	対象一覧内の順番で、開始・終了を指定してください。
 merge.review.output-range	出力する宛先（対象一覧内の順番）
@@ -2362,7 +2355,9 @@ docx.view.marks.optional-hyphens	任意指定のハイフン
 docx.view.marks.anchors	アンカー（オブジェクトの位置）
 docx.page-setup.tab-other	その他
 docx.page-setup.columns	段数
-docx.page-setup.columns-unit	段
+docx.page-setup.columns-n#other	{n} 段
+docx.page-setup.chars-unit#other	字
+docx.page-setup.lines-unit#other	行
 docx.page-setup.grid-spec	文字数と行数の指定
 docx.page-setup.grid-default	標準の文字数を使う
 docx.page-setup.grid-lines	行数だけを指定する
@@ -2399,10 +2394,28 @@ docx.style-panel.theme-body-latin	+本文のフォント
 docx.style-panel.theme-heading-latin	+見出しのフォント
 docx.style-panel.theme-body-east-asian	+本文の日本語のフォント
 docx.style-panel.theme-heading-east-asian	+見出しの日本語のフォント
-docx.odt-unkept.headers	ヘッダー・フッター
-docx.odt-unkept.notes	脚注・文末脚注
-docx.odt-unkept.comments	コメント
 docx.odt-unkept.shapes	図形・テキスト ボックス
-docx.odt-unkept.layout	ページの設定・段落の字下げと間隔・番号・表の罫線と幅
-docx.odt-unkept.controls	フォーム・コンテンツ コントロール（チェック ボックス・ドロップダウン リストなど。見える文字は残るが、コントロールではなくなる）
-docx.odt-unkept.table-styles	表のスタイル（見出し行・縞などの条件つきの書式。表の見た目はそのまま残る）
+docx.odt-unkept.row-lines	表の行の中に引いた線（一太郎の文書から）
+docx.odt-unkept.format-changes	段落・表・ページ設定の書式の変更履歴
+docx.print.comment-balloon	コメントの追加 [{mark}]:
+docx.show-borders-and-shading	線種と網かけ…
+docx.borders-shading.title	線種と網かけ
+docx.borders-shading.setting	種類
+docx.borders-shading.box	囲む
+docx.borders-shading.all	すべて
+docx.borders-shading.grid	格子
+docx.borders-shading.custom	指定
+docx.borders-shading.edges	罫線
+docx.borders-shading.inside-horizontal	内側の横罫線
+docx.borders-shading.inside-vertical	内側の縦罫線
+docx.borders-shading.style	線の種類
+docx.borders-shading.width	線の太さ
+docx.borders-shading.color	色
+docx.borders-shading.shading	網かけの色
+docx.borders-shading.no-color	色なし
+docx.borders-shading.apply-to	設定対象
+docx.borders-shading.cell	セル
+docx.borders-shading.table	表
+docx.borders-shading.paragraph	段落
+docx.ruby-panel.help-mouse	プレビューで親文字列を選択し右クリックで結合できます。赤い縦線が表示されているときに右クリックで分割できます。
+docx.ruby-panel.help-touch	プレビューで親文字列を選択し長押しで結合できます。赤い縦線が表示されているときに長押しで分割できます。

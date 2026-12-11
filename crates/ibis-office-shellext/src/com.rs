@@ -410,7 +410,7 @@ pub extern "system" fn DllCanUnloadNow() -> HRESULT {
 #[unsafe(no_mangle)]
 pub extern "system" fn DllRegisterServer() -> HRESULT {
     let (Some(dll), Some(exe)) = (crate::render::dll_path(), crate::render::exe_path()) else { return E_FAIL };
-    let exts: Vec<&str> = crate::render::KNOWN.to_vec();
+    let exts: Vec<&str> = ibis_formats::document_types::drawn_extensions();
     match crate::register::register(&dll, &exe, &exts, &[Kind::Thumbnail, Kind::Preview]) {
         Ok(()) => S_OK,
         Err(_) => E_FAIL,
@@ -419,7 +419,7 @@ pub extern "system" fn DllRegisterServer() -> HRESULT {
 
 #[unsafe(no_mangle)]
 pub extern "system" fn DllUnregisterServer() -> HRESULT {
-    let exts: Vec<&str> = crate::render::KNOWN.to_vec();
+    let exts: Vec<&str> = ibis_formats::document_types::drawn_extensions();
     crate::register::unregister(&exts, &[Kind::Thumbnail, Kind::Preview]);
     crate::register::unregister_classes();
     S_OK

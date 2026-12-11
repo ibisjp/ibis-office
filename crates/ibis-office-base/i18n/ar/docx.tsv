@@ -458,8 +458,18 @@ docx.context-menu.delete-column	حذف العمود
 docx.paragraph-panel.align-indent	المحاذاة والمسافة البادئة
 docx.cell-structure.merging-splitting-cells-can-t	لا يمكن حفظ دمج الخلايا أو تقسيمها في هذا المستند: {error}
 docx.find.i-n	{i} من {n}
-docx.find.n-results	{n} نتيجة
-docx.mod.n-characters	{n} حرف
+docx.find.n-results#zero	{n} نتيجة
+docx.find.n-results#one	نتيجة واحدة
+docx.find.n-results#two	نتيجتان
+docx.find.n-results#few	{n} نتائج
+docx.find.n-results#many	{n} نتيجةً
+docx.find.n-results#other	{n} نتيجة
+docx.mod.n-characters#zero	{n} حرف
+docx.mod.n-characters#one	حرف واحد
+docx.mod.n-characters#two	حرفان
+docx.mod.n-characters#few	{n} أحرف
+docx.mod.n-characters#many	{n} حرفًا
+docx.mod.n-characters#other	{n} حرف
 docx.style-panel.modify-style-name	تعديل النمط: {name}
 docx.help-panels.heading-n	العنوان {n}
 docx.toolbar.toc-n	جدول المحتويات {n}
@@ -474,6 +484,19 @@ docx.toolbar.phonetic-guide	الدليل الصوتي…
 docx.ruby-panel.phonetic-guide	الدليل الصوتي
 docx.ruby-panel.ruby-text	نص الدليل الصوتي
 docx.ruby-panel.remove-ruby	حذف الدليل الصوتي
+docx.ruby-panel.unify	تطبيق الإزاحة والحجم والخط على المستند بأكمله
+docx.ruby-panel.offset	الإزاحة
+docx.ruby-panel.font	الخط
+docx.ruby-panel.size	الحجم
+docx.ruby-panel.alignment	المحاذاة
+docx.ruby-panel.align-center	توسيط
+docx.ruby-panel.align-distribute-1	موزع 1
+docx.ruby-panel.align-distribute-2	موزع 2
+docx.ruby-panel.align-left	يسار
+docx.ruby-panel.align-right	يمين
+docx.ruby-panel.align-right-vertical	يمين عمودي
+docx.ruby-panel.split	تقسيم
+docx.ruby-panel.join	دمج
 docx.ruby-panel.select-text-add-phonetic-guide	حدّد النص الذي تريد إضافة دليل صوتي إليه
 xlsx.table-to-range	التحويل إلى نطاق
 xlsx.conditional-menu	التنسيق الشرطي
@@ -676,13 +699,6 @@ docx.picture.saturation.50	تشبع 50%
 docx.picture.saturation.100	تشبع 100% (عادي)
 docx.picture.saturation.200	تشبع 200%
 docx.picture.saturation.300	تشبع 300%
-docx.picture.transparency	شفافية الصورة
-docx.picture.transparency.0	الشفافية 0% (معتمة)
-docx.picture.transparency.15	الشفافية 15%
-docx.picture.transparency.30	الشفافية 30%
-docx.picture.transparency.50	الشفافية 50%
-docx.picture.transparency.65	الشفافية 65%
-docx.picture.transparency.80	الشفافية 80%
 docx.picture.soft-edge	حواف ناعمة
 docx.picture.soft-edge.none	بدون
 docx.picture.soft-edge.1pt	1 نقطة
@@ -1162,7 +1178,12 @@ docx.merge-panel.there-no-recipient-list	لا توجد قائمة مستلمين
 docx.merge-panel.there-no-document	لا يوجد مستند
 docx.merge-panel.mail-merge	دمج المراسلات
 docx.mail-merge	دمج المراسلات…
-merge.done	تم حفظ نتائج {n} من المستلمين
+merge.done#zero	تم حفظ نتائج {n} مستلم
+merge.done#one	تم حفظ نتائج مستلم واحد
+merge.done#two	تم حفظ نتائج مستلمَين
+merge.done#few	تم حفظ نتائج {n} مستلمين
+merge.done#many	تم حفظ نتائج {n} مستلمًا
+merge.done#other	تم حفظ نتائج {n} مستلم
 docx.picture-panel.picture-corrections	تصحيحات الصورة
 docx.picture-panel.brightness-10-percent	السطوع −10%
 docx.picture-panel.brightness-plus-10-percent	السطوع +10%
@@ -1214,7 +1235,7 @@ _docx.moved-to-item-name-idx	تم النقل إلى {item_name} {idx}
 _docx.moved-to-bookmark-name	تم النقل إلى الإشارة المرجعية "{name}"
 _docx.picture-n	الصورة {n}
 _docx.heading-level	العنوان {level}
-_docx.table-rows-rows-columns-columns	جدول ({rows} صفوف × {columns} أعمدة)
+_docx.table-rows-rows-columns-columns	جدول ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	نتيجة الدمج {n}
 _docx.style-st	النمط: {st}
@@ -1233,7 +1254,7 @@ _docx.form-item-2	العنصر 2
 _docx.form-item-3	العنصر 3
 _docx.heading-level-skipped-from-prev-to-curr-title	تم تخطي مستوى العنوان من {prev} إلى {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	نص ارتباط غير واضح ("{text}"). استخدم نصًا وصفيًا يوضح وجهة الارتباط.
-_docx.check-results-errors-errors-warnings-warnings-no	نتائج الفحص: {errors} أخطاء، {warnings} تحذيرات، {notices} تلميحات
+_docx.check-results-errors-errors-warnings-warnings-no	نتائج الفحص: {errors}، {warnings}، {notices}
 _docx.index-heading-symbols	رموز
 _docx.no-index-entries-found	لم يُعثر على إدخالات فهرس.
 _docx.hyphen	شرطة واصلة
@@ -1281,7 +1302,12 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	لا يمكن قبول ا
 _docx.enter-a-field-code	أدخل رمز حقل.
 _docx.caption-text	نص التسمية التوضيحية
 _docx.caption-text-2	نص التسمية التوضيحية
-_docx.count-results	{count} نتيجة
+_docx.count-results#zero	{count} نتيجة
+_docx.count-results#one	نتيجة واحدة
+_docx.count-results#two	نتيجتان
+_docx.count-results#few	{count} نتائج
+_docx.count-results#many	{count} نتيجةً
+_docx.count-results#other	{count} نتيجة
 _docx.in-line-with-text	في السطر مع النص
 _docx.tab-stop-position-pt	موضع توقف الجدولة
 _docx.distribute-horizontally	توزيع أفقي
@@ -1412,8 +1438,18 @@ docx.merge-panel.range-current	المستلم الحالي
 docx.merge-panel.range-from-to	من - إلى
 docx.merge-panel.print-from	من
 docx.merge-panel.print-to	إلى
-docx.merge.printed-count	تمت طباعة {n} مستندات مدمجة
-docx.merge.exported-pdf-count	تم تصدير {n} مستندات مدمجة إلى PDF
+docx.merge.printed-count#zero	تمت طباعة {n} مستند مدمج
+docx.merge.printed-count#one	تمت طباعة مستند مدمج واحد
+docx.merge.printed-count#two	تمت طباعة مستندين مدمجين
+docx.merge.printed-count#few	تمت طباعة {n} مستندات مدمجة
+docx.merge.printed-count#many	تمت طباعة {n} مستندًا مدمجًا
+docx.merge.printed-count#other	تمت طباعة {n} مستند مدمج
+docx.merge.exported-pdf-count#zero	تم تصدير {n} مستند مدمج إلى PDF
+docx.merge.exported-pdf-count#one	تم تصدير مستند مدمج واحد إلى PDF
+docx.merge.exported-pdf-count#two	تم تصدير مستندين مدمجين إلى PDF
+docx.merge.exported-pdf-count#few	تم تصدير {n} مستندات مدمجة إلى PDF
+docx.merge.exported-pdf-count#many	تم تصدير {n} مستندًا مدمجًا إلى PDF
+docx.merge.exported-pdf-count#other	تم تصدير {n} مستند مدمج إلى PDF
 docx.merge.print-failed	تعذّرت طباعة المستندات المدمجة: {error}
 docx.merge.pdf-failed	تعذّر تصدير PDF المدمج: {error}
 docx.merge.printing	جارٍ معالجة المستندات المدمجة…
@@ -1470,7 +1506,12 @@ docx.compress.print-220-ppi	طباعة (220 ppi)
 docx.compress.web-150-ppi	ويب (150 ppi)
 docx.compress.email-96-ppi	بريد إلكتروني (96 ppi)
 docx.compress.no-smaller	لا يمكن تصغير أي صورة
-docx.compress.compressed-n	تم ضغط {n} صورة ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#zero	تم ضغط {n} صورة ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#one	تم ضغط صورة واحدة ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#two	تم ضغط صورتين ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#few	تم ضغط {n} صور ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#many	تم ضغط {n} صورةً ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#other	تم ضغط {n} صورة ({before} كيلوبايت ← {after} كيلوبايت)
 docx.options.image-quality	حجم الصورة وجودتها…
 docx.options.image-quality.heading	حجم الصورة وجودتها
 docx.options.image.do-not-compress	عدم ضغط الصور في الملف
@@ -1538,8 +1579,13 @@ docx.merge-panel.check-errors	التحقق من الأخطاء
 docx.merge-panel.error-check.no-recipients	لم يتم تحميل قائمة مستلمين.
 docx.merge-panel.error-check.no-fields	لم يُعثر على حقول دمج في المستند.
 docx.merge-panel.error-check.missing-fields	حقول غير موجودة في قائمة المستلمين: {fields}
-docx.merge-panel.error-check.empty-records	تم العثور على {count} سجلات فارغة.
-docx.merge-panel.error-check.passed	لم يُعثر على أخطاء في دمج المراسلات ({count} سجلات، {field_count} حقول).
+docx.merge-panel.error-check.empty-records#zero	تم العثور على {count} سجل فارغ.
+docx.merge-panel.error-check.empty-records#one	تم العثور على سجل فارغ واحد.
+docx.merge-panel.error-check.empty-records#two	تم العثور على سجلين فارغين.
+docx.merge-panel.error-check.empty-records#few	تم العثور على {count} سجلات فارغة.
+docx.merge-panel.error-check.empty-records#many	تم العثور على {count} سجلًا فارغًا.
+docx.merge-panel.error-check.empty-records#other	تم العثور على {count} سجل فارغ.
+docx.merge-panel.error-check.passed	لم يُعثر على أخطاء في دمج المراسلات ({count}، {field_count}).
 docx.picture.artistic-effects	التأثيرات الفنية
 docx.picture.artistic-effects.applied	تم تطبيق التأثير الفني.
 docx.picture.artistic-effects.none	بدون
@@ -1634,8 +1680,18 @@ docx.reference.insert-citation	إدراج استشهاد
 docx.reference.bibliography	المراجع
 docx.reference.bibliography.update	تحديث المراجع
 docx.reference.citation.inserted	تم إدراج الاستشهاد "{tag}".
-docx.reference.bibliography.inserted	تم إدراج قائمة المراجع ({count} مدخلات).
-docx.reference.bibliography.updated	تم تحديث قائمة المراجع ({count} مدخلات).
+docx.reference.bibliography.inserted#zero	تم إدراج قائمة المراجع ({count} مدخل).
+docx.reference.bibliography.inserted#one	تم إدراج قائمة المراجع (مدخل واحد).
+docx.reference.bibliography.inserted#two	تم إدراج قائمة المراجع (مدخلان).
+docx.reference.bibliography.inserted#few	تم إدراج قائمة المراجع ({count} مدخلات).
+docx.reference.bibliography.inserted#many	تم إدراج قائمة المراجع ({count} مدخلًا).
+docx.reference.bibliography.inserted#other	تم إدراج قائمة المراجع ({count} مدخل).
+docx.reference.bibliography.updated#zero	تم تحديث قائمة المراجع ({count} مدخل).
+docx.reference.bibliography.updated#one	تم تحديث قائمة المراجع (مدخل واحد).
+docx.reference.bibliography.updated#two	تم تحديث قائمة المراجع (مدخلان).
+docx.reference.bibliography.updated#few	تم تحديث قائمة المراجع ({count} مدخلات).
+docx.reference.bibliography.updated#many	تم تحديث قائمة المراجع ({count} مدخلًا).
+docx.reference.bibliography.updated#other	تم تحديث قائمة المراجع ({count} مدخل).
 docx.reference.bibliography.heading	المراجع
 docx.reference.bibliography.no-citations	لا توجد مصادر في المستند الحالي.
 docx.reference.citation.default-tag	مصدر
@@ -1796,9 +1852,24 @@ _docx.company-value	الشركة: {value}
 _docx.last-modified-by-value	آخر تعديل بواسطة: {value}
 _docx.custom-properties-count	الخصائص المخصصة ({count})
 _docx.found-details	تم العثور على: {details}
-_docx.count-comments-found	تم العثور على {count} تعليقات
-_docx.count-revisions-found	تم العثور على {count} تغييرات متتبعة
-_docx.count-headers-footers-found	تم العثور على {count} ترويسات وتذييلات
+_docx.count-comments-found#zero	تم العثور على {count} تعليق
+_docx.count-comments-found#one	تم العثور على تعليق واحد
+_docx.count-comments-found#two	تم العثور على تعليقين
+_docx.count-comments-found#few	تم العثور على {count} تعليقات
+_docx.count-comments-found#many	تم العثور على {count} تعليقًا
+_docx.count-comments-found#other	تم العثور على {count} تعليق
+_docx.count-revisions-found#zero	تم العثور على {count} تغيير متتبع
+_docx.count-revisions-found#one	تم العثور على تغيير متتبع واحد
+_docx.count-revisions-found#two	تم العثور على تغييرين متتبعين
+_docx.count-revisions-found#few	تم العثور على {count} تغييرات متتبعة
+_docx.count-revisions-found#many	تم العثور على {count} تغييرًا متتبعًا
+_docx.count-revisions-found#other	تم العثور على {count} تغيير متتبع
+_docx.count-headers-footers-found#zero	تم العثور على {count} ترويسة وتذييل
+_docx.count-headers-footers-found#one	تم العثور على ترويسة أو تذييل واحد
+_docx.count-headers-footers-found#two	تم العثور على {count} من الترويسات والتذييلات
+_docx.count-headers-footers-found#few	تم العثور على {count} ترويسات وتذييلات
+_docx.count-headers-footers-found#many	تم العثور على {count} من الترويسات والتذييلات
+_docx.count-headers-footers-found#other	تم العثور على {count} ترويسة وتذييل
 _docx.count-hidden-text-found	تم العثور على {count} مقاطع نص مخفية
 _docx.items	عناصر
 _docx.para-item	الفقرة {para}
@@ -1831,13 +1902,23 @@ docx.print-panel.nup.8	8 صفحات لكل ورقة
 docx.print-panel.nup.16	16 صفحة لكل ورقة
 docx.print-panel.page-border	رسم حدود الصفحة
 docx.print-panel.section.options	خيارات الطباعة
-docx.print-panel.summary	{pages} من {total} صفحة ({copies} نسخة)
+docx.print-panel.summary#zero	{pages} من {total} صفحة ({copies})
+docx.print-panel.summary#one	{pages} من صفحة واحدة ({copies})
+docx.print-panel.summary#two	{pages} من صفحتين ({copies})
+docx.print-panel.summary#few	{pages} من {total} صفحات ({copies})
+docx.print-panel.summary#many	{pages} من {total} صفحةً ({copies})
+docx.print-panel.summary#other	{pages} من {total} صفحة ({copies})
 docx.print-panel.print	طباعة
 docx.print-panel.no-pages-selected	لم يتم تحديد صفحات للطباعة.
 docx.print-panel.invalid-range-token	مواصفات صفحات غير صالحة: '{token}'
 docx.print-panel.section-not-found	المقطع المحدد غير موجود: '{section}'
 docx.print-panel.page-in-section-not-found	الصفحة {page} غير موجودة في المقطع {section}
-docx.print-panel.page-out-of-range	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحة)
+docx.print-panel.page-out-of-range#zero	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحة)
+docx.print-panel.page-out-of-range#one	الصفحة المحددة {page} خارج النطاق (إجمالي صفحة واحدة)
+docx.print-panel.page-out-of-range#two	الصفحة المحددة {page} خارج النطاق (إجمالي صفحتين)
+docx.print-panel.page-out-of-range#few	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحات)
+docx.print-panel.page-out-of-range#many	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحةً)
+docx.print-panel.page-out-of-range#other	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحة)
 docx.reference.source-manager	مدير المصادر…
 docx.source-manager.title	مدير المصادر
 docx.source-manager.master-list	القائمة الرئيسية
@@ -2016,19 +2097,6 @@ docx.design.themes.slice	شريحة
 docx.design.themes.customize	تحرير ألوان السمة وخطوطها…
 docx.design.themes.applied	تم تطبيق السمة "{name}"
 docx.design.theme-colors	الألوان
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	تدرج الرمادي
-docx.design.theme-colors.blue_warm	أزرق دافئ
-docx.design.theme-colors.blue	أزرق
-docx.design.theme-colors.blue_green	أزرق مخضر
-docx.design.theme-colors.green	أخضر
-docx.design.theme-colors.orange	برتقالي
-docx.design.theme-colors.red_orange	أحمر برتقالي
-docx.design.theme-colors.violet	بنفسجي
-docx.design.theme-colors.aspect	الجانب
-docx.design.theme-colors.median	الوسيط
 docx.design.theme-colors.customize	تخصيص الألوان…
 docx.design.theme-colors.applied	تم تطبيق ألوان السمة "{name}"
 docx.design.theme-colors.custom-applied	تم تطبيق ألوان وخطوط سمة مخصصة
@@ -2084,7 +2152,12 @@ docx.ink.erase-all	مسح كل الحبر
 docx.ink.status.drawn	تمت إضافة خط حبر
 docx.ink.status.converted-shape	تم تحويل الحبر إلى شكل
 docx.ink.status.erased	تم مسح الحبر
-docx.ink.status.selected-count	تم تحديد {count} خط حبر
+docx.ink.status.selected-count#zero	تم تحديد {count} خط حبر
+docx.ink.status.selected-count#one	تم تحديد خط حبر واحد
+docx.ink.status.selected-count#two	تم تحديد خطي حبر
+docx.ink.status.selected-count#few	تم تحديد {count} خطوط حبر
+docx.ink.status.selected-count#many	تم تحديد {count} خطَّ حبر
+docx.ink.status.selected-count#other	تم تحديد {count} خط حبر
 docx.ink.status.gesture-delete	إيماءة: تم حذف النص بخط يتوسطه
 docx.ink.status.gesture-select	إيماءة: تم تحديد النص بدائرة
 docx.ink.status.gesture-highlight	إيماءة: تم تمييز النص
@@ -2173,7 +2246,12 @@ docx.source-manager.saved-current	تم حفظ "{tag}" في المستند الح
 docx.source-manager.citation-inserted	تم إدراج الاستشهاد "{tag}".
 docx.list-style.default-name	قائمة مخصصة
 docx.print-panel.range.no-selection	لا يوجد تحديد
-docx.print-panel.pages-of-total	من {total} صفحة
+docx.print-panel.pages-of-total#zero	من {total} صفحة
+docx.print-panel.pages-of-total#one	من صفحة واحدة
+docx.print-panel.pages-of-total#two	من صفحتين
+docx.print-panel.pages-of-total#few	من {total} صفحات
+docx.print-panel.pages-of-total#many	من {total} صفحةً
+docx.print-panel.pages-of-total#other	من {total} صفحة
 docx.template.parse-error	خطأ في التحليل: {error}
 docx.template.no-word-data	لا تحتوي القالب على بيانات مستند Word.
 docx.template.no-document	لا يوجد مستند مفتوح.
@@ -2211,7 +2289,12 @@ merge.flow.formats	التنسيقات: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	قائمة المستلمين + هذا المستند ← رسائل مخصصة
 merge.flow.edit-recipients	تحرير المستلمين…
 merge.flow.count	{n} محدد / {total} إجمالاً
-merge.flow.target-count	تم تحديد {n} مستلمين
+merge.flow.target-count#zero	تم تحديد {n} مستلم
+merge.flow.target-count#one	تم تحديد مستلم واحد
+merge.flow.target-count#two	تم تحديد مستلمَين
+merge.flow.target-count#few	تم تحديد {n} مستلمين
+merge.flow.target-count#many	تم تحديد {n} مستلمًا
+merge.flow.target-count#other	تم تحديد {n} مستلم
 merge.flow.new-list	إنشاء قائمة مستلمين…
 merge.flow.name	الاسم
 merge.flow.company	الشركة
@@ -2267,13 +2350,23 @@ merge.flow.filter-value	القيمة المطابقة
 merge.review.fields-list	حقول الدمج للإدراج
 merge.review.row-number	المستلم {n}
 merge.review.no-issues	لم يُعثر على مشكلات في حقول الدمج.
-merge.review.issue-count	{n} عناصر تحتاج إلى مراجعة
+merge.review.issue-count#zero	{n} عنصر بحاجة إلى مراجعة
+merge.review.issue-count#one	عنصر واحد بحاجة إلى مراجعة
+merge.review.issue-count#two	عنصران بحاجة إلى مراجعة
+merge.review.issue-count#few	{n} عناصر بحاجة إلى مراجعة
+merge.review.issue-count#many	{n} عنصرًا بحاجة إلى مراجعة
+merge.review.issue-count#other	{n} عنصر بحاجة إلى مراجعة
 merge.review.empty-field	{name}: {field} فارغ
 merge.review.missing-field	الحقل "{field}" غير موجود في قائمة المستلمين
 merge.review.more-issues	لا تزال هناك حقول فارغة. راجع قائمة المستلمين.
 merge.review.continue-empty	الإخراج مع حقول فارغة
 merge.review.fix-missing	حدّد عنصرًا لفحص المستند وتصحيح الحقل أو قائمة المستلمين.
-merge.review.actual-output	هذا الإخراج: {n} مستلمين
+merge.review.actual-output#zero	هذا الإخراج: {n} مستلم
+merge.review.actual-output#one	هذا الإخراج: مستلم واحد
+merge.review.actual-output#two	هذا الإخراج: مستلمان
+merge.review.actual-output#few	هذا الإخراج: {n} مستلمين
+merge.review.actual-output#many	هذا الإخراج: {n} مستلمًا
+merge.review.actual-output#other	هذا الإخراج: {n} مستلم
 merge.review.more-recipients	و{n} آخرين
 merge.review.invalid-range	أدخل موضع بداية ونهاية صالحين ضمن قائمة المستلمين المحددة.
 merge.review.output-range	المستلمون المراد إخراجهم (المواضع في قائمة الهدف)
@@ -2371,7 +2464,24 @@ docx.view.marks.optional-hyphens	الواصلات الاختيارية
 docx.view.marks.anchors	مراسي الكائنات
 docx.page-setup.tab-other	التخطيط
 docx.page-setup.columns	الأعمدة
-docx.page-setup.columns-unit	أعمدة
+docx.page-setup.columns-n#zero	{n} عمود
+docx.page-setup.columns-n#one	عمود واحد
+docx.page-setup.columns-n#two	عمودان
+docx.page-setup.columns-n#few	{n} أعمدة
+docx.page-setup.columns-n#many	{n} عمودًا
+docx.page-setup.columns-n#other	{n} عمود
+docx.page-setup.chars-unit#zero	حرف
+docx.page-setup.chars-unit#one	حرف
+docx.page-setup.chars-unit#two	حرفان
+docx.page-setup.chars-unit#few	أحرف
+docx.page-setup.chars-unit#many	حرفًا
+docx.page-setup.chars-unit#other	حرف
+docx.page-setup.lines-unit#zero	سطر
+docx.page-setup.lines-unit#one	سطر
+docx.page-setup.lines-unit#two	سطران
+docx.page-setup.lines-unit#few	أسطر
+docx.page-setup.lines-unit#many	سطرًا
+docx.page-setup.lines-unit#other	سطر
 docx.page-setup.grid-spec	الشبكة
 docx.page-setup.grid-default	بدون شبكة
 docx.page-setup.grid-lines	تحديد شبكة الأسطر فقط
@@ -2408,10 +2518,28 @@ docx.style-panel.theme-body-latin	+النص الأساسي
 docx.style-panel.theme-heading-latin	+العناوين
 docx.style-panel.theme-body-east-asian	+النص الأساسي الآسيوي
 docx.style-panel.theme-heading-east-asian	+العناوين الآسيوية
-docx.odt-unkept.headers	الرؤوس والتذييلات
-docx.odt-unkept.notes	الحواشي السفلية والحواشي الختامية
-docx.odt-unkept.comments	التعليقات
 docx.odt-unkept.shapes	الأشكال ومربعات النص
-docx.odt-unkept.layout	إعداد الصفحة، وتباعد الفقرات وإزاحتها، والترقيم، وحدود الجداول وعرضها
-docx.odt-unkept.controls	عناصر تحكم النماذج والمحتوى (خانات الاختيار والقوائم المنسدلة وغيرها؛ يبقى ما تعرضه كنص)
-docx.odt-unkept.table-styles	أنماط الجداول (تنسيق صفوف العناوين والأشرطة؛ تحتفظ الجداول بمظهرها)
+docx.odt-unkept.row-lines	الخطوط المرسومة داخل صفوف الجداول (من مستندات Ichitaro)
+docx.odt-unkept.format-changes	تعقب التغييرات في تنسيق الفقرات والجداول وإعداد الصفحة
+docx.print.comment-balloon	تم التعليق [{mark}]:
+docx.show-borders-and-shading	الحدود والتظليل…
+docx.borders-shading.title	الحدود والتظليل
+docx.borders-shading.setting	الإعداد
+docx.borders-shading.box	مربع
+docx.borders-shading.all	الكل
+docx.borders-shading.grid	شبكة
+docx.borders-shading.custom	مخصص
+docx.borders-shading.edges	الحدود
+docx.borders-shading.inside-horizontal	حد أفقي داخلي
+docx.borders-shading.inside-vertical	حد عمودي داخلي
+docx.borders-shading.style	النمط
+docx.borders-shading.width	العرض
+docx.borders-shading.color	اللون
+docx.borders-shading.shading	تعبئة
+docx.borders-shading.no-color	بلا لون
+docx.borders-shading.apply-to	تطبيق على
+docx.borders-shading.cell	خلية
+docx.borders-shading.table	جدول
+docx.borders-shading.paragraph	فقرة
+docx.ruby-panel.help-mouse	حدّد النص الأساسي في المعاينة ثم انقر بزر الماوس الأيمن للدمج. عند ظهور الخط العمودي الأحمر، انقر بزر الماوس الأيمن للتقسيم.
+docx.ruby-panel.help-touch	حدّد النص الأساسي في المعاينة ثم اضغط مطولًا للدمج. عند ظهور الخط العمودي الأحمر، اضغط مطولًا للتقسيم.

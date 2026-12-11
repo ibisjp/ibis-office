@@ -103,7 +103,7 @@ impl BaseEditor {
     }
 
     /// Set what the panel says on its control and close it.
-    pub(crate) fn apply_control_properties(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_control_properties(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some((para, at, title, tag, lock, gallery_meta, repeating_meta)) = self.doc_state().and_then(|s| s.control.as_ref()).map(|c| {
             let g = c.gallery_fields.as_ref().map(|(g, cat)| (g.read(cx).value().trim().to_string(), cat.read(cx).value().trim().to_string()));
             let r = c.repeating_fields.as_ref().map(|(st, no_edit)| (st.read(cx).value().trim().to_string(), *no_edit));
@@ -125,7 +125,7 @@ impl BaseEditor {
         if let Some(state) = self.doc_state_mut() {
             state.control = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn control_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -144,23 +144,18 @@ impl BaseEditor {
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(div().text_sm().child(text("docx.control-panel.title")))
-            .child(crate::shell::chrome::text_field(&title).full_width())
-            .child(div().text_sm().child(text("docx.control-panel.tag")))
-            .child(crate::shell::chrome::text_field(&tag).full_width());
+            .p_0().child(crate::shell::chrome::text_field_row(text("docx.control-panel.title"), crate::shell::chrome::text_field(&title).full_width()))
+            .child(crate::shell::chrome::text_field_row(text("docx.control-panel.tag"), crate::shell::chrome::text_field(&tag).full_width()));
 
         if let Some((gallery_in, category_in)) = gallery_fields {
             body = body
-                .child(div().text_sm().child(text("docx.control-panel.gallery")))
-                .child(crate::shell::chrome::text_field(&gallery_in).full_width())
-                .child(div().text_sm().child(text("docx.control-panel.category")))
-                .child(crate::shell::chrome::text_field(&category_in).full_width());
+                .child(crate::shell::chrome::text_field_row(text("docx.control-panel.gallery"), crate::shell::chrome::text_field(&gallery_in).full_width()))
+                .child(crate::shell::chrome::text_field_row(text("docx.control-panel.category"), crate::shell::chrome::text_field(&category_in).full_width()));
         }
 
         if let Some((section_title_in, no_edit)) = repeating_fields {
             body = body
-                .child(div().text_sm().child(text("docx.control-panel.section-title")))
-                .child(crate::shell::chrome::text_field(&section_title_in).full_width())
+                .child(crate::shell::chrome::text_field_row(text("docx.control-panel.section-title"), crate::shell::chrome::text_field(&section_title_in).full_width()))
                 .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("control-repeating-no-insert-delete", text("docx.control-panel.no-insert-delete"), no_edit, false, cx.listener(move |this, _, _, cx| {
                     if let Some(state) = this.doc_state_mut().and_then(|s| s.control.as_mut()) {
                         if let Some((_, ref mut flag)) = state.repeating_fields {
@@ -180,12 +175,12 @@ impl BaseEditor {
                 choice("control-lock-both", "docx.control-panel.lock-both", ControlLock::Both, cx),
             ]));
         let panel_actions = crate::shell::chrome::action_bar()
-                    .action(crate::shell::chrome::ActionDefinition::new("control-apply", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_control_properties(cx))))
-                    .action(crate::shell::chrome::ActionDefinition::new("control-cancel", text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| {
+                    .action(crate::shell::chrome::ActionDefinition::new("control-apply", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, window, cx| this.apply_control_properties(window, cx))))
+                    .action(crate::shell::chrome::ActionDefinition::new("control-cancel", text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, window, cx| {
                         if let Some(state) = this.doc_state_mut() {
                             state.control = None;
                         }
-                        cx.notify();
+                        this.close_dialog(window, cx);
                     })));
         Some(SidebarPanel::with_footer(text("docx.control-panel.panel-title"), body.into_any_element(), panel_actions))
     }

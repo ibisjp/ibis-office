@@ -28,6 +28,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue192_border_box_of_a_script_run_is_the_full_size_box_on_the_line_baseline", border_box_of_a_script_run_is_the_full_size_box_on_the_line_baseline),
         ("docx::issue192_border_grows_the_line_above_and_below_by_its_room", border_grows_the_line_above_and_below_by_its_room),
         ("docx::issue192_underline_of_an_east_asian_typeface_is_seven_tenths_of_its_win_descent_and_half_a_point_down", underline_of_an_east_asian_typeface_is_seven_tenths_of_its_win_descent_and_half_a_point_down),
+        ("docx::issue192_n3_s5j_and_the_others_from_the_marker_as_word", n3_s5j_and_the_others_from_the_marker_as_word),
+        ("docx::issue192_a_raise_grows_the_line_of_an_east_asian_face_by_itself", a_raise_grows_the_line_of_an_east_asian_face_by_itself),
         ("docx::issue192_dump", dump),
     ]
 }
@@ -449,4 +451,66 @@ fn dump() {
             }
         }
     }
+}
+
+/// The reopen (DrK-Labo, issuecomment-7509519690): the issue's `n3-text-decoration.docx` (test/github-issue/192, not committed: skipped where it is
+/// not), from each marker's baseline to its paragraph's line's: `S5j` (游ゴシック 10.5 pt, the middle run raised 12 pt) is Word's 31.92 (its PDF on this PC,
+/// `scripts/corpus/office_truth_win.ps1`; 0.8.11 had 33.65 on the reporter's PC, 35.28 here: the raise and the face's room below), and the others keep what
+/// 0.8.10 had (ＭＳ 明朝, whose lead is 0: `S5a` to `S5i`; the borders `S6`; the underlines and strikes `S7`), each within 0.25 pt of Word's PDF.
+fn n3_s5j_and_the_others_from_the_marker_as_word() {
+    marker_gaps_as_word("test/github-issue/192/n3-text-decoration.docx", &N3_WORD);
+}
+
+fn marker_gaps_as_word(file: &str, word: &[(&str, f32)]) {
+    use crate::ext::*;
+    if !std::path::Path::new(file).exists() {
+        eprintln!("{file} is not here (the issue's files are not committed): skipped");
+        return;
+    }
+    let mut s = crate::shell::scenario::Scenario::open(file);
+    let gaps = s.with(|e, _| {
+        let pages = crate::flow_layout::pages(e.flow().expect("a document"), &e.resources);
+        let mut out = std::collections::BTreeMap::new();
+        for page in &pages.pages {
+            let texts: Vec<(f32, f32, String)> = page.items.iter().filter_map(|it| if let Item::Text { x, y, text, .. } = it { Some((*x, *y, text.to_string())) } else { None }).collect();
+            for (_, y, t) in &texts {
+                let Some(name) = t.trim().strip_prefix('#') else { continue };
+                // The next line: the texts within 14 pt of the first below the marker. Its baseline is its first run's, which no paragraph here raises or lowers:
+                // a raised run's is above it, a lowered one's below (S5d, S5f).
+                let Some(first) = texts.iter().map(|(_, v, _)| *v).filter(|v| *v > y + 0.5).reduce(f32::min) else { continue };
+                let Some((_, line, _)) = texts.iter().filter(|(_, v, _)| *v >= first && *v < first + 14.0).min_by(|a, b| a.0.total_cmp(&b.0)) else { continue };
+                out.insert(name.to_string(), line - y);
+            }
+        }
+        out
+    });
+    let wrong: Vec<String> = word
+        .iter()
+        .filter_map(|(name, w)| match gaps.get(*name) {
+            Some(g) if (g - w).abs() <= 0.25 => None,
+            got => Some(format!("{name}: {got:?}, Word {w}")),
+        })
+        .collect();
+    assert!(wrong.is_empty(), "from the marker's baseline to the line's: {wrong:?}");
+}
+
+/// `n3-text-decoration.docx`: Word's PDF on this PC, from each marker's baseline to its paragraph's line's.
+// The first run's baseline in Word's PDF. S5b and S5i (the middle run lowered by 24 half points) were written down as the lowered run's, 30.24 and 29.28: 12 pt more.
+const N3_WORD: [(&str, f32); 29] = [
+    ("S5a", 30.24), ("S5b", 18.24), ("S5c", 21.24), ("S5d", 18.24), ("S5e", 18.72), ("S5f", 18.36), ("S5g", 18.24), ("S5h", 17.28), ("S5i", 17.28), ("S5j", 31.92),
+    ("S6a", 18.86), ("S6b", 19.8), ("S6c", 22.68), ("S6d", 21.12), ("S6e", 22.32), ("S6f", 19.68), ("S6g", 20.52), ("S6h", 18.24),
+    ("S7a", 18.26), ("S7b", 20.04), ("S7c", 21.24), ("S7d", 23.76), ("S7e", 18.27), ("S7f", 18.24), ("S7g", 18.24), ("S7h", 18.24), ("S7i", 18.14), ("S7j", 23.64), ("S7k", 20.04),
+];
+
+/// Word's PDF of `test/editing/position-east-asian-raise.docx` (the issue's marker and paragraph, the middle run raised
+/// by `w:position` 0, 4, 8, 12, 16 and 24 in 游ゴシック, 游明朝, メイリオ and ＭＳ 明朝 10.5 pt): the line's room above grows by the raise and no more (20.04 + r in 游ゴシック),
+/// whatever room the face's 1.3 times line leaves. Before, ibisOffice's grew by the face's room below too once the raise passed it (S5j 35.28 for Word's 31.92).
+fn a_raise_grows_the_line_of_an_east_asian_face_by_itself() {
+    let word = [
+        ("P00", 20.04), ("P01", 22.08), ("P02", 24.0), ("P03", 26.04), ("P04", 28.08), ("P05", 32.04),
+        ("P06", 20.16), ("P07", 22.2), ("P08", 24.12), ("P09", 26.19), ("P10", 28.2), ("P11", 32.04),
+        ("P12", 21.24), ("P13", 23.16), ("P14", 25.23), ("P15", 27.24), ("P16", 29.16), ("P17", 33.26),
+        ("P18", 18.12), ("P19", 20.28), ("P20", 22.2), ("P21", 24.24), ("P22", 26.28), ("P23", 30.26),
+    ];
+    marker_gaps_as_word("test/editing/position-east-asian-raise.docx", &word);
 }

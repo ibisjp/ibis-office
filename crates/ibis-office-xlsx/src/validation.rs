@@ -139,6 +139,9 @@ pub(crate) struct ValidationChoices {
     pub(crate) selection_query: String,
     pub(crate) scroll: ScrollHandle,
     pub(crate) bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
+    /// Opened as the list (its button, ⌥↓ / Alt+↓, the context menu), and no item confirmed by a key yet: leaving it untyped (a click
+    /// or the wheel outside it) only closes it, as Excel does (GitHub issue #284: no check, no value, `dismiss_validation_list`).
+    pub(crate) opened: bool,
 }
 
 /// A pending confirmation for a data validation rule with style `warning` ("注意").
@@ -666,7 +669,7 @@ impl BaseEditor {
         }
         let original = self.cell_edit().map(|e| e.text.clone()).unwrap_or_default();
         if let Some(edit) = self.cell_edit_mut() { edit.anchor = Some(0); edit.caret = edit.text.encode_utf16().count(); }
-        self.wb_mut().validation_choices = Some(ValidationChoices { items, selected: 0, selection_query: original.clone(), original, scroll: ScrollHandle::new(), bounds: Default::default() });
+        self.wb_mut().validation_choices = Some(ValidationChoices { items, selected: 0, selection_query: original.clone(), original, scroll: ScrollHandle::new(), bounds: Default::default(), opened: true });
         self.focus_handle.focus(window, cx);
         let _ = (position, column, row);
         cx.notify();
@@ -680,7 +683,7 @@ impl BaseEditor {
         if items.is_empty() { return; }
         self.wb_mut().validation_choices = Some(ValidationChoices {
             items, selected: 0, original: String::new(), selection_query: String::new(),
-            scroll: ScrollHandle::new(), bounds: Default::default(),
+            scroll: ScrollHandle::new(), bounds: Default::default(), opened: false,
         });
     }
 
@@ -711,8 +714,36 @@ impl BaseEditor {
                 cx.notify(); true
             }
             "escape" => { self.wb_mut().validation_choices = None; self.cancel_cell_edit(cx); true }
+            // Enter or Tab takes the item the keys are on (the commit that follows enters it).
+            "enter" | "tab" => {
+                if let Some(p) = self.wb_mut().validation_choices.as_mut() { p.opened = false; }
+                false
+            }
             _ => false,
         }
+    }
+
+    /// Whether the wheel `event` moves the sheet (it is not already at its end that way, as at the top with the wheel turned up).
+    pub(crate) fn wheel_scrolls_sheet(&self, event: &ScrollWheelEvent) -> bool {
+        let (Some(content), Some(view)) = (self.workspace_content(), self.workspace_bounds) else { return false };
+        let delta = event.delta.pixel_delta(px(20.));
+        let offset = self.workspace_scroll.offset();
+        let can = |d: Pixels, at: Pixels, view: Pixels, content: Pixels| {
+            let least = (view - content).min(px(0.));
+            (d > px(0.) && at < px(0.)) || (d < px(0.) && at > least)
+        };
+        can(delta.y, offset.y, view.size.height, content.size.height) || can(delta.x, offset.x, view.size.width, content.size.width)
+    }
+
+    /// The list opened and left without anything typed or chosen (a click or the wheel outside it): it closes, the cell's edit is given up,
+    /// and nothing is checked or entered (Excel: no message, the value as it was, also for an empty cell that does not ignore blanks). Returns
+    /// whether it was so.
+    pub(crate) fn dismiss_validation_list(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(p) = self.sheet_state().and_then(|s| s.validation_choices.as_ref()) else { return false };
+        if !p.opened || self.cell_edit().is_none_or(|e| e.text != p.original) {
+            return false;
+        }
+        self.cancel_cell_edit(cx)
     }
 
     pub(crate) fn validation_cell_bounds(&self, column: u32, row: u32) -> Option<Bounds<Pixels>> {
@@ -734,6 +765,16 @@ impl BaseEditor {
         if items.is_empty() { return None; }
         let selected = self.validation_choice_index(items.len());
         let labels = items.clone();
+        // A press outside the list and outside the cells (the menu bar, the toolbar, the formula bar, the status bar) closes a list that was only opened, as the cells do
+        // (`on_sheet_down`, the headers, the edit box): Excel closes it on any press outside it (#284 W1). The cells keep their own handling (a press there also selects).
+        let entity = cx.entity().downgrade();
+        let on_outside: std::rc::Rc<dyn Fn(&MouseDownEvent, &mut Window, &mut App)> = std::rc::Rc::new(move |event: &MouseDownEvent, _: &mut Window, cx: &mut App| {
+            let _ = entity.update(cx, |this, cx| {
+                if !this.workspace_bounds.is_some_and(|b| b.contains(&event.position)) {
+                    this.dismiss_validation_list(cx);
+                }
+            });
+        });
         let rows = items.into_iter().enumerate().map(|(i,text)| {
             crate::shell::chrome::dropdown_list::option(("validation-choice",i), false, i==selected, true)
                 .child(div().flex_1().truncate().child(SharedString::from(text.clone())))
@@ -746,7 +787,7 @@ impl BaseEditor {
         }).collect();
         Some(crate::shell::chrome::dropdown_list::AnchoredDropdown {
             trigger: bounds, width: bounds.size.width+px(side+1.), rows, labels,
-            scroll: p.scroll.clone(), measured: p.bounds.clone(),
+            scroll: p.scroll.clone(), measured: p.bounds.clone(), on_outside: Some(on_outside),
         }.into_any_element())
     }
 
@@ -838,7 +879,7 @@ impl BaseEditor {
 
 
     /// The panel's rule over the selected ranges (OK).
-    pub(crate) fn apply_validation_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_validation_panel(&mut self, window: Option<&mut Window>, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.validation.as_ref()) else { return };
         let apply_to_same = p.apply_to_same;
         let date1904 = self.presentation().workbook.as_ref().is_some_and(|w| w.date1904);
@@ -892,7 +933,7 @@ impl BaseEditor {
         };
         // A list source Excel does not accept: asked once per file (the answer is kept in the file); キャンセル keeps the panel.
         if kind == "list" && !self.ibis_extensions_on() && formula1.as_deref().is_some_and(list_source_needs_ibis_extension) {
-            self.require_ibis_extensions_asking("xlsx.validation.list-needs-extension", |this, cx| this.apply_validation_panel(cx), cx);
+            self.require_ibis_extensions_asking("xlsx.validation.list-needs-extension", |this, cx| this.apply_validation_panel(None, cx), cx);
             return;
         }
         let rule = Validation {
@@ -915,7 +956,10 @@ impl BaseEditor {
         }
         self.status=Some(crate::shell::i18n::text("fix.validation.validation-rule-set").into());
         self.wb_mut().validation=None;
-        cx.notify();
+        match window {
+            Some(w) => self.close_dialog(w, cx),
+            None => self.close_dialog_deferred(cx),
+        }
     }
 
     /// A list over the selected range (items `a,b,c`), with a message if given.
@@ -1099,22 +1143,10 @@ impl BaseEditor {
                 _ => "chart.labels.show-value",
             };
             body = body
-                .child(
-                    h_flex()
-                        .items_center()
-                        .justify_between()
-                        .child(div().text_sm().child(text(label))),
-                )
-                .child(mark("items", crate::shell::chrome::text_field(&p.items).full_width().into_any_element()));
+                .child(crate::shell::chrome::control_row(text(label), mark("items", crate::shell::chrome::text_field(&p.items).full_width().into_any_element())));
             if compared && matches!(p.operator, "between" | "notBetween") {
                 body = body
-                    .child(
-                        h_flex()
-                            .items_center()
-                            .justify_between()
-                            .child(div().text_sm().child(text("_xlsx.max"))),
-                    )
-                    .child(mark("second", crate::shell::chrome::text_field(&p.second).full_width().into_any_element()));
+                    .child(crate::shell::chrome::control_row(text("_xlsx.max"), mark("second", crate::shell::chrome::text_field(&p.second).full_width().into_any_element())));
             }
             body = body.child(toggle("validation-blank", p.allow_blank, "fix.validation.ignore-blank", |p| p.allow_blank = !p.allow_blank));
             if p.kind == "list" {
@@ -1127,7 +1159,7 @@ impl BaseEditor {
         body = body
             .child(toggle("validation-show-prompt", p.show_prompt, "fix.validation.show-input-message-when-cell", |p| p.show_prompt = !p.show_prompt));
         if p.show_prompt {
-            body = body.child(mark("prompt-title", crate::shell::chrome::text_field(&p.prompt_title).full_width().into_any_element())).child(mark("prompt", crate::shell::chrome::text_field(&p.prompt).full_width().into_any_element()));
+            body = body.child(crate::shell::chrome::control_row(text("_shell.title"), mark("prompt-title", crate::shell::chrome::text_field(&p.prompt_title).full_width().into_any_element()))).child(crate::shell::chrome::control_row(text("fix.validation.input-message"), mark("prompt", crate::shell::chrome::text_field(&p.prompt).full_width().into_any_element())));
         }
         }
         if p.tab == 2 {
@@ -1136,20 +1168,20 @@ impl BaseEditor {
         if p.show_error {
             body = body
                 .child(choose("_shell.styles", "validation-style", &STYLES, p.style, |p, k| p.style = k))
-                .child(mark("error-title", crate::shell::chrome::text_field(&p.error_title).full_width().into_any_element()))
-                .child(mark("error-text", crate::shell::chrome::text_field(&p.error_text).full_width().into_any_element()));
+                .child(crate::shell::chrome::control_row(text("_shell.title"), mark("error-title", crate::shell::chrome::text_field(&p.error_title).full_width().into_any_element())))
+                .child(crate::shell::chrome::control_row(text("fix.validation.error-alert"), mark("error-text", crate::shell::chrome::text_field(&p.error_text).full_width().into_any_element())));
         }
         }
         body=body.children(crate::shell::chrome::panel_message(&p.message))
             .child(div().border_t_1().border_color(rgb(crate::shell::chrome::BORDER)).pt_2().child(text("xlsx.validation.tools")))
             .child(h_flex().gap_2().flex_wrap().children([
-                mark("circle-invalid",crate::shell::chrome::action_button("validation-circle").label(text("_xlsx.circle-invalid-data")).on_click(cx.listener(|e,_,_,cx|{e.circle_invalid_data(cx);e.wb_mut().validation=None;cx.notify();})).into_any_element()),
+                mark("circle-invalid",crate::shell::chrome::action_button("validation-circle").label(text("_xlsx.circle-invalid-data")).on_click(cx.listener(|e,_,w,cx|{e.circle_invalid_data(cx);e.wb_mut().validation=None;e.close_dialog(w,cx);})).into_any_element()),
                 mark("clear-circles",crate::shell::chrome::action_button("validation-clear-circles").label(text("_xlsx.clear-validation-circles")).on_click(cx.listener(|e,_,_,cx|e.clear_validation_circles(cx))).into_any_element()),
-                mark("next-invalid",crate::shell::chrome::action_button("validation-next-invalid").label(text("xlsx.validation.next-invalid")).on_click(cx.listener(|e,_,_,cx|{e.jump_to_next_invalid_cell(cx);e.wb_mut().validation=None;cx.notify();})).into_any_element()),
-                mark("select-same",crate::shell::chrome::action_button("validation-select-same").label(text("xlsx.validation.select-same")).on_click(cx.listener(|e,_,_,cx|{e.select_validation_cells(true,cx);e.wb_mut().validation=None;cx.notify();})).into_any_element()),
+                mark("next-invalid",crate::shell::chrome::action_button("validation-next-invalid").label(text("xlsx.validation.next-invalid")).on_click(cx.listener(|e,_,w,cx|{e.jump_to_next_invalid_cell(cx);e.wb_mut().validation=None;e.close_dialog(w,cx);})).into_any_element()),
+                mark("select-same",crate::shell::chrome::action_button("validation-select-same").label(text("xlsx.validation.select-same")).on_click(cx.listener(|e,_,w,cx|{e.select_validation_cells(true,cx);e.wb_mut().validation=None;e.close_dialog(w,cx);})).into_any_element()),
             ]));
         let footer=crate::shell::chrome::action_bar()
-            .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("validation-set", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").on_click(cx.listener(|e,_,_,cx|e.apply_validation_panel(cx)))))
+            .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("validation-set", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").on_click(cx.listener(|e,_,w,cx|e.apply_validation_panel(Some(w), cx)))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx))
             .action(mark_action("clear", crate::shell::chrome::ActionDefinition::new("validation-clear", "", crate::shell::chrome::ActionButtonKind::Destructive).label(text("fix.validation.clear-all")).on_click(cx.listener(|e,_,_,cx|e.clear_validation(cx)))));
         // The dialog's three tabs are in the panel header area.

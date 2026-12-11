@@ -46,21 +46,19 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub fn unhide_workbook_window(&mut self, cx: &mut Context<Self>) {
+    pub fn unhide_workbook_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.is_workbook_windows_locked() {
             return;
         }
         self.run_sheet(vec![Command::Sheet(SheetCommand::SetWindowHidden { hidden: false })], cx);
         self.wb_mut().panels.unhide_window = None;
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
-    pub(crate) fn toggle_unhide_window_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn toggle_unhide_window_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.wb().panels.unhide_window.is_some() {
             self.wb_mut().panels.unhide_window = None;
-            self.sidebar_open = false;
-            cx.notify();
+            self.close_dialog(window, cx);
         } else {
             self.open_unhide_window_panel(cx);
         }
@@ -170,15 +168,14 @@ impl BaseEditor {
         buttons_row = buttons_row.action(mark_action("unhide-window-ok", crate::shell::chrome::ActionDefinition::new("btn-unhide-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                 .disabled(!can_unhide)
                 .label(text("OK"))
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.unhide_workbook_window(cx);
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.unhide_workbook_window(window, cx);
                 }))));
         buttons_row = buttons_row.action(mark_action("unhide-window-cancel", crate::shell::chrome::ActionDefinition::new("btn-unhide-cancel", "", crate::shell::chrome::ActionButtonKind::Normal)
                 .label(text("_shell.cancel"))
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(|this, _, window, cx| {
                     this.wb_mut().panels.unhide_window = None;
-                    this.sidebar_open = false;
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 }))));
 
 

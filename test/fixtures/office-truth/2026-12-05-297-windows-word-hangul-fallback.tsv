@@ -1,0 +1,17 @@
+# Windows Word 365 (16.0 build 16.0.20625), ExportAsFixedFormat; fonts by poppler pdffonts 26.09. hangul_font: the PDF font that is neither the run's typeface nor YuMincho-Regular (the document defaults' paragraph mark); latin_font: the one that draws the Latin S10.5_0 etc.
+file	run_typeface	pdf_fonts	hangul_font	latin_font
+lh297w-fb-aptos	Aptos	Batang,Aptos,YuMincho-Regular	Batang	Aptos
+lh297w-fb-bizudgothic	BIZ UDGothic	MalgunGothic,BIZ-UDGothic,YuMincho-Regular	MalgunGothic	BIZ-UDGothic
+lh297w-fb-bizudmincho	BIZ UDMincho	Batang,Cambria,YuMincho-Regular	Batang	Cambria
+lh297w-fb-cambria	Cambria	Batang,Cambria,YuMincho-Regular	Batang	Cambria
+lh297w-fb-century	Century	Batang,Century,YuMincho-Regular	Batang	Century
+lh297w-fb-consolas	Consolas	Batang,Consolas,YuMincho-Regular	Batang	Consolas
+lh297w-fb-couriernew	Courier New	Batang,CourierNewPSMT,YuMincho-Regular	Batang	CourierNewPSMT
+lh297w-fb-georgia	Georgia	Batang,Georgia,YuMincho-Regular	Batang	Georgia
+lh297w-fb-mspmincho	MS PMincho	Batang,MS-PMincho,YuMincho-Regular	Batang	MS-PMincho
+lh297w-fb-segoeuisymbol	Segoe UI Symbol	Batang,SegoeUISymbol,YuMincho-Regular	Batang	SegoeUISymbol
+lh297w-fb-tahoma	Tahoma	Batang,Tahoma,YuMincho-Regular	Batang	Tahoma
+lh297w-fb-verdana	Verdana	Batang,Verdana,YuMincho-Regular	Batang	Verdana
+lh297w-fb-yumincho	Yu Mincho	Batang,YuMincho-Regular	Batang	YuMincho-Regular
+lh297w-latin-hcrdotum	HCR Dotum	Cambria,YuMincho-Regular		Cambria
+lh297w-latin-segoeui	Segoe UI	SegoeUI,YuMincho-Regular		SegoeUI

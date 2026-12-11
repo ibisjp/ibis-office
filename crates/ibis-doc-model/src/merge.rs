@@ -1226,11 +1226,13 @@ pub fn label_sheet_table(preset: LabelPreset, address_format: &str, next_id: &mu
         align: FlowAlign::Center,
         rows: table_rows,
         style: None,
+        look: Default::default(),
         floating: None,
         autofit: None,
         fit_to_page: true,
         fixed_percent: None,
         cell_spacing: None,
+        format_revision: None,
     }
 }
 

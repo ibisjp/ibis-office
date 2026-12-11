@@ -342,12 +342,13 @@ fn corpus_report_xlsx_a_sheet_naming_letter_is_laid_out_on_letter_and_drawn_on_a
     // paperSize none or 1 (Letter) on an A4 printer: Excel for Windows breaks the pages where Letter's would and draws them on
     // the A4 paper smaller (letter-a4 probes: 49 rows a page of 200 rows against A4's 52; columns, rows and text at 0.95 of the
     // scale, rounded down to a whole percent); not when the sheet is fitted to pages (paper1fit prints as paper9). The region's
-    // paper is asked of Windows (`locale_paper`), so on a Letter PC nothing changes.
+    // paper is asked of Windows (`locale_paper`), so on a Letter PC nothing changes. `letter_on_a4_factor` is the one place that
+    // says so (#364: a fitted sheet keeps `letter_on_a4` but has no factor, Excel's PDFs of 364-fit print at the A4 scale).
     let a4 = ibis_formats::locale_paper::default_paper_size() == 9;
     for (name, letter) in [("pagesetup-probe-orientation.xlsx", true), ("pagesetup-probe-paper1.xlsx", true), ("pagesetup-probe-scale82.xlsx", true), ("pagesetup-probe-paper9.xlsx", false), ("pagesetup-probe-paper1fit.xlsx", false), ("pagesetup-probe-paper5.xlsx", false)] {
         let p = ibis_formats::read(&std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/corpus-report/xlsx/pagesetup-probe").join(name)).unwrap()).unwrap();
         let (_, sheet) = first_sheet(&p);
-        assert_eq!(sheet.print.letter_on_a4, letter && a4, "{name}");
+        assert_eq!(sheet.print.letter_on_a4_factor().is_some(), letter && a4, "{name}");
     }
 }
 

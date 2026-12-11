@@ -1,0 +1,13 @@
+# GitHub issue #364, MapPaperSize with fitToPage: Excel for Windows 365 (16.0.20625.20174, a development PC, 2026-12-07), A4 region, MapPaperSize on (default).
+# Workbooks: scripts/corpus/gen_map_paper_364.py OUT --fit SUM... (the 150 x 20 sheet of the MapPaperSize table, fitToPage 1 x 0); f-<sum> has no paperSize (read as Letter), fa4-<sum> paperSize 9.
+# Exported by scripts/corpus/excel_print_364_win.ps1 -Files; scale = column pitch over v-a4.pdf at 100 % (60.493 pt). A fitted page is not shrunk: f and fa4 print at the same scale at every sum.
+margin_sum_in	scale_no_paper	scale_a4	pages_no_paper	pages_a4	columns	pdf	pdf_sha256	pdf_a4	pdf_a4_sha256
+0.0	49.008	49.008	2	2	20	f-0.0.pdf	7cca9d33a783fa4bf6c85d7a4abd3164acce42ae5e3f8aaa4f8973c3278d548c	fa4-0.0.pdf	59f4e2034ef8268af53ccd459a7165b5c8b8fac29baf3d995860bf6fe434fbc7
+0.5	46.032	46.032	2	2	20	f-0.5.pdf	5fb029ea98465c0bf2e2bda3b1e6ad292f259f176d8e603a268ee447a00ca833	fa4-0.5.pdf	0a755a3465e0e4d9b10ace519dcfbe819a9ba9ac7e762ee3b5f066747b1c61b6
+1.4	40.079	40.079	2	2	20	f-1.4.pdf	f98f72f81dbcfe858182671bbc7c841482ee854e1815669335542db338120218	fa4-1.4.pdf	49daf8c2f7304015fa8d4345fc97a30ee7b8d94aa66a5e344a2c462de058cfe1
+2.0	36.904	36.904	2	2	20	f-2.0.pdf	ebb244bb64aa75c29bd1dc19e73026140e5bb205c12b36a428b8248d02b98677	fa4-2.0.pdf	e0878f095fa27a8e1e802dc815055220505fa52b698fd54d877733bedef1f150
+3.0	30.953	30.953	1	1	20	f-3.0.pdf	3d3507ee264f2a8db48d5ba3863cda65f0277326c484f5143033a9a6c492b6fb	fa4-3.0.pdf	ace8f1cfd109b678d2f5eaf9e4392411d596662dcfd583c6af69d0b3a1d3817e
+4.0	25.001	25.001	1	1	20	f-4.0.pdf	83c0e95edfb55a7000f93579ce7668935b4014c486a01055cc181fc36f2103ef	fa4-4.0.pdf	fe4ae723fd11409a52e00f6aa3124d5f1b3a4393ef0b95d2b1b06bdb1b66b484
+5.0	19.048	19.048	1	1	20	f-5.0.pdf	5fd787167b06afbc3e3f4ac31c16db17959ad2454399b8c9f8bdace37020d279	fa4-5.0.pdf	e6305e285ce209bd3c05281ccfabfd56d3952608a3014736e409e3e08a5e974f
+6.0	13.094	13.094	1	1	20	f-6.0.pdf	89c4c10341d32a4890a08b77c48a6b5dcdc5856b924c30223b4c536d646648a9	fa4-6.0.pdf	0969a063c1e15eacbb425f1f77b521229a7e928762e8f4ba84b8a43210b357aa
+6.9	9.921	9.921	2	2	16	f-6.9.pdf	b7802962a5379909a46ee3a7d2c387c1b031509763194c76327970e295b154c2	fa4-6.9.pdf	6b1afb981270072be140246dbb192065e1541e09609035c0607a4265ceabf6ea

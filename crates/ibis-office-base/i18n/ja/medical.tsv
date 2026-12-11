@@ -19,6 +19,7 @@ medical.dicom.params-heading	撮像・画像パラメータ（非個人情報）
 medical.dicom.params-head	| 項目 | 値 |
 medical.dicom.warning.compressed	転送構文 `{ts_uid}` は圧縮形式のため Wasm/軽量モードでは画像デコードをスキップし、メタデータのみ抽出しました（非圧縮画像またはデスクトップ版での変換をご利用ください）。
 medical.dicom.warning.size	画像サイズがサポート範囲外のためプレビュー生成をスキップしました。
+medical.dicom.warning.pixels-short	画像のデータが宣言された大きさより少ないため、プレビュー生成をスキップしました。
 medical.dicom.warning.pixel-format	未対応の画素形式 (samples={samples}, bits={bits}) のためメタデータのみ抽出しました。
 medical.dicom.warning.j2k-unreadable	JPEG 2000 画素データの読み取りに失敗したため、メタデータのみ抽出しました。
 medical.dicom.warning.jls-unreadable	JPEG-LS 画素データの読み取りに失敗したため、メタデータのみ抽出しました。
@@ -27,15 +28,15 @@ medical.dicom.warning.j2k-decode	JPEG 2000 デコードに失敗したため、�
 medical.dicom.warning.jls-decode	JPEG-LS デコードに失敗したため、メタデータのみ抽出しました: {error}
 medical.dicom.warning.jxl-header	JPEG-XL ヘッダ解析に失敗したため、メタデータのみ抽出しました: {error}
 medical.dicom.warning.jxl-frame	JPEG-XL フレーム描画に失敗したため、メタデータのみ抽出しました: {error}
-medical.dicom.warning.j2k-channels	JPEG 2000 チャンネル数 {count} は PNG 変換未対応のためメタデータのみ抽出しました。
-medical.dicom.warning.jls-channels	JPEG-LS コンポーネント数 {count} は PNG 変換未対応のためメタデータのみ抽出しました。
-medical.dicom.warning.jxl-channels	JPEG-XL チャンネル数 {count} は PNG 変換未対応のためメタデータのみ抽出しました。
+medical.dicom.warning.j2k-channels#other	JPEG 2000 チャンネル数 {count} は PNG 変換未対応のためメタデータのみ抽出しました。
+medical.dicom.warning.jls-channels#other	JPEG-LS コンポーネント数 {count} は PNG 変換未対応のためメタデータのみ抽出しました。
+medical.dicom.warning.jxl-channels#other	JPEG-XL チャンネル数 {count} は PNG 変換未対応のためメタデータのみ抽出しました。
 medical.fhir.default-title	HL7 FHIR 文書
 medical.fhir.default-title-xml	HL7 FHIR XML 文書
 medical.cda.default-title	特定健診・HL7 CDA 文書
 medical.fhir.default-title-docx	診療情報提供書
 medical.fhir.notice	本表示は HL7 FHIR データの忠実な構造化転記であり、診断・治療の判断支援を行うものではありません。
-medical.fhir.authenticity	**真正性情報 (Provenance/Signature)**: Provenance {provenance} 件 / 署名要素 {signatures} 件（署名者: {signers}）
+medical.fhir.authenticity#other	**真正性情報 (Provenance/Signature)**: Provenance {provenance} 件 / 署名要素 {signatures} 件（署名者: {signers}）
 medical.fhir.patient-heading	患者情報
 medical.fhir.patient-head	| 項目 | 内容 |
 medical.fhir.patient-id	患者ID
@@ -126,7 +127,7 @@ medical.pii.location.document	文書
 medical.pii.location.paragraph	段落 {no}
 medical.pii.detail.hidden-slide	非表示スライドが含まれています
 medical.pii.detail.notes	発表者ノートにテキストが含まれています
-medical.pii.detail.comments	{count} 件のコメントが含まれています
+medical.pii.detail.comments#other	{count} 件のコメントが含まれています
 medical.pii.detail.hidden-sheet	非表示ワークシートが含まれています
 medical.pii.detail.personal-number	12桁の個人番号（マイナンバー）様式の数字列を検出
 medical.pii.detail.patient-id	患者ID／被保険者番号を含むテキストを検出

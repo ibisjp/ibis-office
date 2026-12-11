@@ -21,4 +21,10 @@ ignore = true
 # RUSTSEC-2026-0387: crypto-bigint 0.5.5 has operations that are not constant time. It comes in through sm2 0.13 (the OFD viewer, #235), which only
 # VERIFIES signatures over public data (no secret key is ever used), so the timing does not leak anything. The user accepted it (2026-11-17).
 # Remove this entry when sm2 0.14 or later (crypto-bigint 0.7.6 or later) is used (check at every release).
-ignore = [{ id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5.5 via sm2 0.13: signature verification of public data only; remove when sm2 0.14+ is used" }]
+# RUSTSEC-2026-0192: ttf-parser 0.25.1 is unmaintained (not a vulnerability; there is no fixed version). It comes in through
+# fontdb -> cosmic-text -> gpui-pre-wgpu (the Linux and Web text drawing). The user accepted it (2026-12-08, board d-rustsec-2026-0192).
+# Remove this entry when cosmic-text moves off ttf-parser (to skrifa) (check at every release).
+ignore = [
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5.5 via sm2 0.13: signature verification of public data only; remove when sm2 0.14+ is used" },
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser 0.25.1 unmaintained, via fontdb/cosmic-text (Linux and Web text); remove when cosmic-text uses skrifa" },
+]

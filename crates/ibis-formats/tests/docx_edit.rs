@@ -1481,7 +1481,7 @@ fn paragraph_decorations_preserve_unedited_properties() {
             let (container,index)=ibis_doc_model::flow_command::locate(doc,p.id).unwrap();
             let mut new=p.clone();
             new.direct.shading=Some(if remove {None}else{Some(Rgb(0xe2efd9))});
-            new.direct.borders[0]=Some(if remove {None}else{Some(ibis_doc_model::FlowBorder {style:ibis_doc_model::BorderStyle::Double,width:12700,color:Rgb(0x00ff00),space:25400,art:None})});
+            new.direct.borders[0]=Some(if remove {None}else{Some(ibis_doc_model::FlowBorder {style:ibis_doc_model::BorderStyle::Double,width:12700,color:Rgb(0x00ff00),space:25400,art:None, auto: false, theme: None})});
             new.resolve(&doc.styles);
             vec![FlowCommand::ReplaceBlockRange {container,index,remove:1,blocks:vec![Block::Paragraph(new)]}]
         });
@@ -1528,7 +1528,7 @@ fn cell_borders_and_diagonals() {
         for (k,v) in [("w:val","dotted"),("w:sz","7"),("w:color","123456")] {xml.set_attr(e,k,v);}
     }
     package.set_xml("word/document.xml",xml);let data=package.save(ibis_ooxml::SaveOptions::default()).unwrap();
-    for border in [Some(ibis_doc_model::FlowBorder {width:19050,color:Rgb(0x0070c0),style:ibis_doc_model::BorderStyle::Double,space:0,art:None}),None] {
+    for border in [Some(ibis_doc_model::FlowBorder {width:19050,color:Rgb(0x0070c0),style:ibis_doc_model::BorderStyle::Double,space:0,art:None, auto: false, theme: None}),None] {
         let outcome=scenario_data("b6-preservation",data.clone(),BODY,|doc| {
             let (index,table)=doc.body.iter().enumerate().find_map(|(i,b)|if let Block::Table(t)=b {Some((i,t))}else{None}).unwrap();
             let mut t=table.clone();
@@ -2015,7 +2015,7 @@ fn page_borders_edit_and_save_reopen() {
         color: Rgb(0x000000),
         style: ibis_doc_model::BorderStyle::Single,
         space: 24 * 12_700,
-        art: None,
+        art: None, auto: false, theme: None
     };
     let mut new_page = flow(document.presentation()).page;
     new_page.borders = [Some(border); 4];
@@ -2041,7 +2041,7 @@ fn page_borders_edit_and_save_reopen() {
         color: Rgb(0x1F497D),
         style: ibis_doc_model::BorderStyle::Double,
         space: 12_700,
-        art: None,
+        art: None, auto: false, theme: None
     };
     let mut text_page = reread_flow.page;
     text_page.borders = [Some(double_border); 4];
@@ -6548,8 +6548,8 @@ fn text_box_text_effects_are_saved_as_w14_and_read_again() {
     };
     document.execute(vec![Command::Flow(FlowCommand::InsertTextBox { at, size: ibis_doc_model::EmuSize::new(1_828_800, 914_400), text: "abcdef".into() })]).unwrap();
     let outline = (Color::opaque(Rgb(0x112233)), 25_400);
-    let glow = (Color { rgb: Rgb(0x4472c4), alpha: 102, theme: None }, 63_500);
-    let shadow = Shadow::simple(Color { rgb: Rgb(0), alpha: 102, theme: None }, 50_800, 38_100, 2_700_000);
+    let glow = (Color { rgb: Rgb(0x4472c4), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None }, 63_500);
+    let shadow = Shadow::simple(Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None }, 50_800, 38_100, 2_700_000);
     // The first three characters only.
     document.execute(vec![Command::Flow(FlowCommand::SetShapeCharacterFormat {
         at,
@@ -6621,7 +6621,7 @@ fn drawn_shape_insert_and_style() {
     let size = ibis_doc_model::EmuSize::new(1_270_000, 635_000);
     for (preset, name) in [("rightArrow", "rightArrow"), ("roundRect", "roundRect"), ("ellipse", "ellipse"), ("star5", "star5")] {
         let geometry = ibis_formats::preset_geometry(preset).unwrap();
-        document.execute(vec![Command::Flow(FlowCommand::InsertShape { at, size, geometry, fill: Some(Rgb(0x4472C4)), line: Some((Rgb(0x2F528F), 12_700)) })]).unwrap();
+        document.execute(vec![Command::Flow(FlowCommand::InsertShape { at, size, geometry, fill: Some(ibis_doc_model::Color::opaque(Rgb(0x4472C4))), line: Some((ibis_doc_model::Color::opaque(Rgb(0x2F528F)), 12_700)) })]).unwrap();
         let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
         let shape = shape_of(&ibis_formats::read(&saved).unwrap());
         assert_eq!((shape.frame.width, shape.frame.height), (1_270_000, 635_000), "{preset}");
@@ -6633,8 +6633,8 @@ fn drawn_shape_insert_and_style() {
         document.undo();
     }
     // Insert, then restyle: a filled red shape without a line; saved, read, restyled again (the old element).
-    document.execute(vec![Command::Flow(FlowCommand::InsertShape { at, size, geometry: ibis_formats::preset_geometry("triangle").unwrap(), fill: Some(Rgb(0x4472C4)), line: Some((Rgb(0x2F528F), 12_700)) })]).unwrap();
-    document.execute(vec![Command::Flow(FlowCommand::SetShapeStyle { at, fill: Some(Some(Rgb(0xC00000))), line: Some(None) })]).unwrap();
+    document.execute(vec![Command::Flow(FlowCommand::InsertShape { at, size, geometry: ibis_formats::preset_geometry("triangle").unwrap(), fill: Some(ibis_doc_model::Color::opaque(Rgb(0x4472C4))), line: Some((ibis_doc_model::Color::opaque(Rgb(0x2F528F)), 12_700)) })]).unwrap();
+    document.execute(vec![Command::Flow(FlowCommand::SetShapeStyle { at, fill: Some(Some(ibis_doc_model::Color::opaque(Rgb(0xC00000)))), line: Some(None) })]).unwrap();
     let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
     let shape = shape_of(&ibis_formats::read(&saved).unwrap());
     let ibis_doc_model::ShapeKind::Auto(a) = &shape.kind else { panic!() };
@@ -6642,7 +6642,7 @@ fn drawn_shape_insert_and_style() {
     assert!(a.stroke.is_none());
     let reopened = ibis_formats::open(saved.clone()).unwrap();
     let mut second = Document::new(reopened.presentation.clone());
-    second.execute(vec![Command::Flow(FlowCommand::SetShapeStyle { at, fill: Some(None), line: Some(Some((Rgb(0x00B050), 25_400))) }), Command::Flow(FlowCommand::SetShapeGeometry { at, size: Some(ibis_doc_model::EmuSize::new(2_000_000, 1_000_000)), offset: Some((100_000, 200_000)) })]).unwrap();
+    second.execute(vec![Command::Flow(FlowCommand::SetShapeStyle { at, fill: Some(None), line: Some(Some((ibis_doc_model::Color::opaque(Rgb(0x00B050)), 25_400))) }), Command::Flow(FlowCommand::SetShapeGeometry { at, size: Some(ibis_doc_model::EmuSize::new(2_000_000, 1_000_000)), offset: Some((100_000, 200_000)) })]).unwrap();
     let saved2 = reopened.source.save(second.presentation(), SaveOptions::default()).unwrap();
     let shape2 = shape_of(&ibis_formats::read(&saved2).unwrap());
     let ibis_doc_model::ShapeKind::Auto(a2) = &shape2.kind else { panic!() };
@@ -7466,31 +7466,32 @@ fn strict_first_and_last_chars_save_and_reopen() {
     let blank = ibis_formats::blank_file(ibis_formats::Kind::Document).unwrap();
     let opened = ibis_formats::open(blank).unwrap();
     let mut document = Document::new(opened.presentation.clone());
-    assert!(flow(document.presentation()).strict_first_and_last_chars);
-
-    // Set to false (standard rules)
-    document.execute(vec![Command::Flow(FlowCommand::SetStrictFirstAndLastChars(false))]).unwrap();
+    // A new document is 標準, as Word's (GitHub issue #388).
     assert!(!flow(document.presentation()).strict_first_and_last_chars);
+
+    // Set to true (strict rules)
+    document.execute(vec![Command::Flow(FlowCommand::SetStrictFirstAndLastChars(true))]).unwrap();
+    assert!(flow(document.presentation()).strict_first_and_last_chars);
 
     let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
     let reopened = ibis_formats::read(&saved).unwrap();
-    assert!(!flow(&reopened).strict_first_and_last_chars);
+    assert!(flow(&reopened).strict_first_and_last_chars);
 
     let settings_xml = ibis_formats::test_files::part_text(&saved, "word/settings.xml").unwrap();
-    assert!(!settings_xml.contains("<w:strictFirstAndLastChars"), "strictFirstAndLastChars removed when false");
+    assert!(settings_xml.contains("<w:strictFirstAndLastChars"), "strictFirstAndLastChars added when true");
 
-    // Set back to true (strict rules)
+    // Set back to false (standard rules)
     let opened2 = ibis_formats::open(saved).unwrap();
     let mut document2 = Document::new(opened2.presentation.clone());
-    document2.execute(vec![Command::Flow(FlowCommand::SetStrictFirstAndLastChars(true))]).unwrap();
-    assert!(flow(document2.presentation()).strict_first_and_last_chars);
+    document2.execute(vec![Command::Flow(FlowCommand::SetStrictFirstAndLastChars(false))]).unwrap();
+    assert!(!flow(document2.presentation()).strict_first_and_last_chars);
 
     let saved2 = opened2.source.save(document2.presentation(), SaveOptions::default()).unwrap();
     let reopened2 = ibis_formats::read(&saved2).unwrap();
-    assert!(flow(&reopened2).strict_first_and_last_chars);
+    assert!(!flow(&reopened2).strict_first_and_last_chars);
 
     let settings_xml2 = ibis_formats::test_files::part_text(&saved2, "word/settings.xml").unwrap();
-    assert!(settings_xml2.contains("<w:strictFirstAndLastChars"), "strictFirstAndLastChars added when true");
+    assert!(!settings_xml2.contains("<w:strictFirstAndLastChars"), "strictFirstAndLastChars removed when false");
 }
 
 #[test]
@@ -8084,7 +8085,7 @@ fn test_docx_ink_stroke_and_effects_roundtrip() {
             text_rect: None,
         }),
     });
-    let mut stroke = Stroke::solid(Color { rgb: Rgb(0xFF0000), alpha: 128, theme: None }, 57_150);
+    let mut stroke = Stroke::solid(Color { rgb: Rgb(0xFF0000), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 57_150);
     stroke.cap = LineCap::Round;
     stroke.join = LineJoin::Round;
     stroke.fill = Some(Fill::Linear {
@@ -8237,8 +8238,8 @@ fn test_docx_wpg_group_and_ungroup_roundtrip() {
                 at: at0,
                 size: EmuSize::new(914_400, 457_200),
                 geometry: Geometry::Rect,
-                fill: Some(Rgb(0x4472c4)),
-                line: Some((Rgb(0x1f4e79), 12_700)),
+                fill: Some(ibis_doc_model::Color::opaque(Rgb(0x4472c4))),
+                line: Some((ibis_doc_model::Color::opaque(Rgb(0x1f4e79)), 12_700)),
             }),
             Command::Flow(FlowCommand::SetShapePagePosition {
                 at: at0,
@@ -8250,8 +8251,8 @@ fn test_docx_wpg_group_and_ungroup_roundtrip() {
                 at: at1,
                 size: EmuSize::new(685_800, 685_800),
                 geometry: Geometry::Ellipse,
-                fill: Some(Rgb(0xed7d31)),
-                line: Some((Rgb(0xc55a11), 12_700)),
+                fill: Some(ibis_doc_model::Color::opaque(Rgb(0xed7d31))),
+                line: Some((ibis_doc_model::Color::opaque(Rgb(0xc55a11)), 12_700)),
             }),
             Command::Flow(FlowCommand::SetShapePagePosition {
                 at: at1,

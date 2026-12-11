@@ -19,10 +19,17 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue271_a_vertical_cell_sets_its_lines_between_the_borders_middles", vertical_cell_lines_between_borders),
         ("docx::issue271_lines_thicker_than_a_vertical_cells_room_are_centred", thick_lines_are_centred),
         ("docx::issue271_a_rows_pitch_is_its_content_and_the_thickest_border_of_the_joint_below", row_pitch_is_content_and_joint),
+        ("docx::k0145_x1_a_vertical_cell_keeps_its_row_low_and_wraps_at_the_rows_height_and_leaves_out_the_columns_past_it", vertical_cell_keeps_its_row_low),
+        ("docx::k0145_x4_a_vertical_cells_columns_are_a_vertical_sections_pitch_apart", vertical_cell_column_pitch),
     ]
 }
 
 fn make(name: &str, body: &str) -> String {
+    make_with_grid(name, body, r#"<w:docGrid w:type="lines" w:linePitch="360"/>"#)
+}
+
+/// `make` with the section's `w:docGrid` given (empty for none).
+fn make_with_grid(name: &str, body: &str, grid: &str) -> String {
     use ibis_formats::ibis_ooxml::zip::{EntryMeta, Writer};
     let ct = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>"#;
@@ -33,7 +40,7 @@ fn make(name: &str, body: &str) -> String {
     let w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     let styles = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="{w}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="ＭＳ 明朝" w:hAnsi="ＭＳ 明朝" w:eastAsia="ＭＳ 明朝" w:cs="ＭＳ 明朝"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-US" w:eastAsia="ja-JP" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>"#);
     let document = format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{w}"><w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="397" w:footer="397" w:gutter="0"/><w:docGrid w:type="lines" w:linePitch="360"/></w:sectPr></w:body></w:document>"#
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{w}"><w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="397" w:footer="397" w:gutter="0"/>{grid}</w:sectPr></w:body></w:document>"#
     );
     let mut z = Writer::new();
     z.add("[Content_Types].xml", EntryMeta::new(), ct.as_bytes()).unwrap();
@@ -216,4 +223,57 @@ fn row_pitch_is_content_and_joint() {
     near(&pitch(&table("joint-bottom", [(4, 24), (4, 24), (4, 4), (4, 4)], false)), [u + 2.5, v + 2.5, w], "bottom of rows 1 and 2");
     // The borders of a merge's continuation count (cell A of rows 2 to 4 continues row 1's).
     near(&pitch(&table("joint-merge", [(24, 24); 4], true)), [u + 2.5, v + 2.5, w + 2.5], "the continuation cells' borders");
+}
+
+/// K0145 X1 (Word's PDF, `scripts/corpus/gen_k0145_table_vertical_cells.py --per-direction`): a cell of vertical writing in a row of automatic
+/// height does not make the row taller; the row is as high as its across cells, and the text wraps at the row's height into columns across
+/// the cell. Rows of `tbRl`, `btLr` and `tbRlV` cells of 8 characters beside a cell of one across line: each row's pitch is the plain
+/// rows' (one line), and the 8 characters stand in more than one column.
+fn vertical_cell_keeps_its_row_low() {
+    let tc = |text: &str, direction: &str| {
+        let dir = if direction.is_empty() { String::new() } else { format!(r#"<w:textDirection w:val="{direction}"/>"#) };
+        format!(r#"<w:tc><w:tcPr><w:tcW w:w="1400" w:type="dxa"/>{dir}<w:tcBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/></w:tcBorders></w:tcPr><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:tc>"#)
+    };
+    for direction in ["tbRl", "btLr", "tbRlV"] {
+        let rows: String = [("縦書きの表のセル", direction, "a"), ("", "", "b"), ("", "", "c")]
+            .iter()
+            .map(|(v, d, mark)| format!("<w:tr>{}{}</w:tr>", tc(v, d), tc(mark, "")))
+            .collect();
+        let body = format!(r#"<w:tbl><w:tblPr><w:tblW w:w="2800" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="1400"/><w:gridCol w:w="1400"/></w:tblGrid>{rows}</w:tbl><w:p/>"#);
+        let d = drawn(&pages_of(&make(&format!("k0145-x1-{direction}"), &body)));
+        let y = of(&d, "abc");
+        let (first, plain) = (y[1].1 - y[0].1, y[2].1 - y[1].1);
+        assert!((first - plain).abs() < 0.5, "{direction}: the row of the vertical cell is {first} pt, a plain row {plain} pt");
+        // The row holds one character a column: 8 columns are wider than the cell (70 pt from the margin, 36 pt), and Word draws only those that begin in it
+        // (cut at its edge), leaving the rest out of its PDF rather than drawing them beside the table.
+        let shown: Vec<(f32, f32, char)> = d.iter().copied().filter(|c| "縦書きの表セル".contains(c.2)).collect();
+        let mut columns: Vec<i32> = shown.iter().map(|p| p.0.round() as i32).collect();
+        columns.sort_unstable();
+        columns.dedup_by(|a, b| (*a - *b).abs() < 3);
+        assert!(columns.len() > 1, "{direction}: the characters stand in one column: {d:?}");
+        assert!(shown.len() < 8, "{direction}: the columns past the cell are drawn: {shown:?}");
+        // A column that begins in the cell may stand over its edge (Word cuts it there): within a column's pitch (13.6 to 14.1 pt) of the cell.
+        assert!(shown.iter().all(|c| c.0 > 36.0 - 14.1 && c.0 < 36.0 + 70.0 + 14.1), "{direction}: a column outside the cell: {shown:?}");
+    }
+}
+
+/// K0145 (Word's PDFs of tbRl and btLr cells of three paragraphs, ＭＳ 明朝 / 游明朝 / メイリオ at 9 to 20 pt, compatibility modes none and 15): the columns of a
+/// vertical cell are as far apart as a vertical section's (10.5 pt ＭＳ 明朝: 14.04 pt, where the across lines beside them are 13.68 pt), and the first column
+/// stays where it is without the room the columns have more (that room is on the far side). No line grid, as in the probes.
+fn vertical_cell_column_pitch() {
+    let tc = |direction: &str| {
+        let dir = if direction.is_empty() { String::new() } else { format!(r#"<w:textDirection w:val="{direction}"/>"#) };
+        format!(r#"<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/>{dir}</w:tcPr><w:p><w:r><w:t>{0}</w:t></w:r></w:p><w:p><w:r><w:t>{1}</w:t></w:r></w:p><w:p><w:r><w:t>{2}</w:t></w:r></w:p></w:tc>"#, "あ", "い", "う")
+    };
+    for direction in ["tbRl", "btLr"] {
+        let body = format!(r#"<w:tbl><w:tblPr><w:tblW w:w="4800" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="2400"/><w:gridCol w:w="2400"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="1800" w:hRule="exact"/></w:trPr>{}{}</w:tr></w:tbl><w:p/>"#, tc(direction), tc(""));
+        let d = drawn(&pages_of(&make_with_grid(&format!("k0145-x4-{direction}"), &body, "")));
+        let vertical: Vec<(f32, f32)> = d.iter().filter(|c| c.0 < 36.0 + 120.0 && "あいう".contains(c.2)).map(|c| (c.0, c.1)).collect();
+        let across: Vec<(f32, f32)> = d.iter().filter(|c| c.0 >= 36.0 + 120.0 && "あいう".contains(c.2)).map(|c| (c.0, c.1)).collect();
+        assert_eq!((vertical.len(), across.len()), (3, 3), "{direction}: {d:?}");
+        let pitch = (vertical[1].0 - vertical[0].0).abs();
+        let line = (across[1].1 - across[0].1).abs();
+        assert!((pitch - 14.04).abs() < 0.1, "{direction}: the columns are {pitch} pt apart (Word 14.04)");
+        assert!(pitch - line > 0.3, "{direction}: the columns ({pitch}) are not farther apart than the across lines ({line})");
+    }
 }

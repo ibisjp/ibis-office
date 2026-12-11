@@ -122,11 +122,11 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn close_xlsx_repair_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_xlsx_repair_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(wb) = self.sheet_state_mut() {
             wb.panels.repair = None;
         }
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn set_xlsx_repair_mode(&mut self, mode: RepairMode, cx: &mut Context<Self>) {
@@ -337,40 +337,14 @@ impl BaseEditor {
                     .child(text("xlsx.repair.desc")),
             )
             .child(
-                v_flex()
-                    .gap_1()
-                    .child(div().font_weight(FontWeight::SEMIBOLD).text_sm().child(text("xlsx.repair.file-label")))
-                    .child(
-                        h_flex()
-                            .gap_1()
-                            .items_center()
-                            .child(div().flex_1().child(crate::shell::chrome::text_field(&file_input).full_width()))
-                            .child(
-                                crate::shell::chrome::action_button("repair-browse-btn")
-                                    .small()
-                                    .label(text("xlsx.repair.browse-btn"))
-                                    .on_click(cx.listener(|_this, _, window, cx| {
-                                        let picked = cx.prompt_for_paths(gpui::PathPromptOptions {
-                                            files: true,
-                                            directories: false, extensions: Vec::new(),
-                                            multiple: false,
-                                            prompt: Some(text("xlsx.repair.prompt-file").into()),
-                                        });
-                                        cx.spawn_in(window, async move |this, cx| {
-                                            let Ok(Ok(Some(paths))) = picked.await else { return };
-                                            let Some(path) = paths.into_iter().next() else { return };
-                                            this.update_in(cx, |this, window, cx| {
-                                                if let Some(panel) = this.wb_mut().panels.repair.as_mut() {
-                                                    let s = path.to_string_lossy().to_string();
-                                                    panel.file_path_input.update(cx, |input, cx| input.set_value(s, window, cx));
-                                                    panel.file_path = Some(path);
-                                                }
-                                                cx.notify();
-                                            }).ok();
-                                        }).detach();
-                                    })),
-                            ),
-                    ),
+                crate::shell::chrome::text_field_row(text("xlsx.repair.file-label"), crate::shell::chrome::text_field(&file_input).full_width().path_picker("repair-browse-btn", crate::shell::chrome::PathMode::File, &[], cx, |this, path, window, cx| {
+                    if let Some(panel) = this.wb_mut().panels.repair.as_mut() {
+                        let s = path.to_string_lossy().to_string();
+                        panel.file_path_input.update(cx, |input, cx| input.set_value(s, window, cx));
+                        panel.file_path = Some(path);
+                    }
+                    cx.notify();
+                })),
             )
             .child(
                 v_flex()

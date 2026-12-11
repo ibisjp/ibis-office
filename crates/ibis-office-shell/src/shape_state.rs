@@ -108,6 +108,9 @@ pub struct ContextPopup {
 
 #[derive(Default)]
 pub struct ShapeEditState {
+    /// The field being typed in (its key: the field, the slide and the selection) and the undo length before its first change and after its last: the
+    /// next key typed in it is merged into that step (`BaseEditor::typed_step`; GitHub issue #365 T12).
+    pub typed: Option<(String, usize, usize)>,
     pub selection: Vec<ShapeId>,
     pub drag: Option<Drag>,
     /// Shift is held (during a drag).
@@ -120,6 +123,9 @@ pub struct ShapeEditState {
     pub positions: crate::render::rich_text::TextPositions,
     pub(crate) goal_x: Option<(usize, f32)>,
     pub pending_click: Option<Point<Pixels>>,
+    /// What the press on a shape does if the mouse goes up without moving (`shape_click::decide_shape_click`, asked at the press, before
+    /// the press selects: GitHub issue #366).
+    pub click: Option<(ShapeId, crate::shape_click::ClickAnswer)>,
     /// The edited text last checked for spelling, and the words found wrong (as ranges of characters).
     pub(crate) spell_cache: std::cell::RefCell<Option<(String, Vec<std::ops::Range<usize>>)>>,
     pub guides: bool,
@@ -172,18 +178,33 @@ pub struct ShapeEditState {
 impl BaseEditor {
     /// A menu of `entries` open at `position` (the window's), as the slide's context menu is.
     pub fn open_popup_entries(&mut self, entries: Vec<MenuEntry>, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_popup_entries_returning(entries, position, None, window, cx);
+    }
+
+    /// [`Self::open_popup_entries`] whose closing gives the keys back to `back` (a dialog's own place, as the medical image dialog's
+    /// picture: its Delete and undo go on there), not to the editor.
+    pub fn open_popup_entries_returning(&mut self, entries: Vec<MenuEntry>, position: Point<Pixels>, back: Option<FocusHandle>, window: &mut Window, cx: &mut Context<Self>) {
         let entries = std::rc::Rc::new(entries);
         let editor = cx.entity().downgrade();
         let menu = gpui_kit::component::menu::PopupMenu::build(window, cx, move |menu, window, cx| {
             crate::chrome::fill_menu(menu.min_w(px(220.)), &entries, &editor, window, cx)
         });
-        let dismiss = cx.subscribe_in(&menu, window, |this, _, _: &DismissEvent, window, cx| {
+        let dismiss = cx.subscribe_in(&menu, window, move |this, _, _: &DismissEvent, window, cx| {
             this.shape_edit.popup = None;
             cx.notify();
-            this.focus_handle.focus(window, cx);
+            back.as_ref().unwrap_or(&this.focus_handle).focus(window, cx);
         });
         menu.read(cx).focus_handle(cx).focus(window, cx);
         self.shape_edit.popup = Some(ContextPopup { menu, position, _dismiss: dismiss });
         cx.notify();
+    }
+
+    /// The open context menu (`ShapeEditState::popup`), painted over everything in the window, a modal dialog too. The window paints it for every
+    /// format (`BaseEditor::render_window`); a slide show, which takes the window's place, paints it itself. No format paints it on its own: a
+    /// menu opened from a shared dialog was seen on the presentation screen only (K0216).
+    pub fn render_context_popup(&self) -> Option<AnyElement> {
+        self.shape_edit.popup.as_ref().map(|p| {
+            deferred(anchored().position(p.position).snap_to_window_with_margin(px(8.)).child(p.menu.clone())).with_priority(2).into_any_element()
+        })
     }
 }

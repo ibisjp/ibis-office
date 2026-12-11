@@ -28,6 +28,7 @@ pub(crate) fn script_fonts() -> Vec<Cow<'static, [u8]>> {
 }
 
 /// The family names the fonts above are known by (what the text system lists once they are added).
+#[cfg(test)] // Only the tests count the fonts by it.
 pub(crate) const FAMILIES: [&str; 4] = ["Noto Sans Devanagari", "Noto Sans Thai", "Noto Sans Arabic", "Noto Sans Hebrew"];
 
 #[cfg(test)]

@@ -121,7 +121,7 @@ impl BaseEditor {
                 }
             }
         }
-        // The bar has the focus: the arrows, Enter and Esc are its; any other key gives the focus back and goes on.
+        // The bar has the focus: the arrows, Enter, Esc and the letters are its; any other key gives the focus back and goes on.
         if let Some(at) = self.bar_keys.focus {
             let order = self.bar_navigation(window);
             let position = order.iter().position(|ix| *ix == at).unwrap_or(0);
@@ -146,6 +146,16 @@ impl BaseEditor {
                     _ => {}
                 }
             }
+            // A letter (Alt let go before it, as Windows' menu bar mode takes it: Alt, then F opens File in Notepad and Word) opens the menu that has it, as
+            // Alt+letter does; Esc then gives the focus back to that menu's name. A letter no menu has does nothing (Windows beeps) and is not typed.
+            if !m.alt && !m.control && !m.platform {
+                if let Some(letter) = single_letter(key) {
+                    if self.open_menu_by_letter(letter, window, cx) {
+                        self.bar_keys.reopen_focus = self.open_menu.as_ref().map(|open| open.index());
+                    }
+                    return true;
+                }
+            }
             self.bar_keys.focus = None;
             cx.notify();
         }
@@ -161,36 +171,48 @@ impl BaseEditor {
         }
         // Alt+letter.
         if m.alt && !m.control && !m.platform && !m.shift {
-            let mut chars = key.key.chars();
-            let (Some(c), None) = (chars.next(), chars.next()) else { return false };
-            let letter = c.to_ascii_lowercase();
-            if letter == 'd' {
-                self.close_menu(cx);
-                self.open_menu_at(DRAW_IX, window, cx);
-                return true;
-            }
-            let items = self.bar_items();
-            if letter == 'j' {
-                // The coloured menus, one after another; with none, nothing happens.
-                let contexts: Vec<usize> = items.iter().enumerate().filter(|(_, (m, _))| matches!(m, BarMenu::Context(_))).map(|(ix, _)| ix).collect();
-                if contexts.is_empty() {
-                    return false;
-                }
-                let next = match self.bar_keys.last_context.and_then(|last| contexts.iter().position(|ix| *ix == last)) {
-                    Some(at) => contexts[(at + 1) % contexts.len()],
-                    None => contexts[0],
-                };
-                self.bar_keys.last_context = Some(next);
-                self.close_menu(cx);
-                self.open_bar_menu(next, window, cx);
-                return true;
-            }
-            if let Some(ix) = items.iter().position(|(m, _)| matches!(m, BarMenu::Static(id) if id.access_letter() == Some(letter))) {
-                self.close_menu(cx);
-                self.open_bar_menu(ix, window, cx);
-                return true;
-            }
+            let Some(letter) = single_letter(key) else { return false };
+            return self.open_menu_by_letter(letter, window, cx);
         }
         false
     }
+
+    /// Open the menu that has the access letter `letter` (Alt+letter, or the letter in the bar mode): D the Draw button's menu, J the next coloured menu (one more at
+    /// each press), else the static menu with the letter (also one folded into the ▾). False when none has it.
+    fn open_menu_by_letter(&mut self, letter: char, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if letter == 'd' {
+            self.close_menu(cx);
+            self.open_menu_at(DRAW_IX, window, cx);
+            return true;
+        }
+        let items = self.bar_items();
+        if letter == 'j' {
+            // The coloured menus, one after another; with none, nothing happens.
+            let contexts: Vec<usize> = items.iter().enumerate().filter(|(_, (m, _))| matches!(m, BarMenu::Context(_))).map(|(ix, _)| ix).collect();
+            if contexts.is_empty() {
+                return false;
+            }
+            let next = match self.bar_keys.last_context.and_then(|last| contexts.iter().position(|ix| *ix == last)) {
+                Some(at) => contexts[(at + 1) % contexts.len()],
+                None => contexts[0],
+            };
+            self.bar_keys.last_context = Some(next);
+            self.close_menu(cx);
+            self.open_bar_menu(next, window, cx);
+            return true;
+        }
+        if let Some(ix) = items.iter().position(|(m, _)| matches!(m, BarMenu::Static(id) if id.access_letter() == Some(letter))) {
+            self.close_menu(cx);
+            self.open_bar_menu(ix, window, cx);
+            return true;
+        }
+        false
+    }
+}
+
+/// The key's one character, lower case (`f` for F and Shift+F), when it is a single character.
+fn single_letter(key: &Keystroke) -> Option<char> {
+    let mut chars = key.key.chars();
+    let (Some(c), None) = (chars.next(), chars.next()) else { return None };
+    Some(c.to_ascii_lowercase())
 }

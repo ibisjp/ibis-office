@@ -44,14 +44,14 @@ fn effect_dropdown() {
     s.update(|e, _, cx| e.set_panel_effect(L::Zoom, None, cx));
     s.settle();
     s.screenshot("dialog-after-zoom");
-    s.update(|e, _, cx| e.apply_animation_options_panel(cx));
+    s.update(|e, w, cx| e.apply_animation_options_panel(w, cx));
     let (class, look) = s.with(|e, _| (e.slide().animations[0].class, e.slide().animations[0].look));
     assert_eq!((class, look), (C::Entrance, L::Zoom), "the effect was changed in the dialog");
     // A catalogue effect: its preset and behaviours go with it.
     s.update(|e, _, cx| e.open_animation_options_panel(0, cx));
     let id = ibis_doc_model::animation_preset::FILTER_PRESETS[0].id;
     s.update(|e, _, cx| e.set_panel_effect(L::Preset, Some(id), cx));
-    s.update(|e, _, cx| e.apply_animation_options_panel(cx));
+    s.update(|e, w, cx| e.apply_animation_options_panel(w, cx));
     let a = s.with(|e, _| e.slide().animations[0].clone());
     assert_eq!((a.look, a.preset.0), (L::Preset, id));
     assert!(!a.behaviors.is_empty());

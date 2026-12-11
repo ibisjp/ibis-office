@@ -168,9 +168,7 @@ impl BaseEditor {
                 if let Some(s) = self.doc_state_mut() {
                     s.tate_edit = None;
                 }
-                self.sidebar_open = false;
-                self.focus_handle.focus(window, cx);
-                cx.notify();
+                self.close_dialog(window, cx);
             }
             return;
         }
@@ -182,9 +180,7 @@ impl BaseEditor {
             if let Some(s) = self.doc_state_mut() {
                 s.tate_edit = None;
             }
-            self.sidebar_open = false;
-            self.focus_handle.focus(window, cx);
-            cx.notify();
+            self.close_dialog(window, cx);
         }
     }
 

@@ -284,6 +284,21 @@ impl BaseEditor {
         self.pptx_mut().is_some_and(|s| s.clip_seek.is_none() && s.clip_hover.take().is_some())
     }
 
+    /// A press that is not on a bar (a finger has no hover to show one): the clip under it gets its bar, and a press on no clip takes the bar away, as the pointer's move does.
+    pub(crate) fn press_clip_hover(&mut self, position: Point<Pixels>, cx: &mut Context<Self>) {
+        let Some(layout) = self.slide_layout() else { return };
+        let next = self.clip_at(layout.to_emu(position));
+        let Some(state) = self.pptx_mut() else { return };
+        if state.clip_hover == next || state.clip_seek.is_some() {
+            return;
+        }
+        state.clip_hover = next;
+        if let Some(shape) = next {
+            self.prepare_clip(shape, false, cx);
+        }
+        cx.notify();
+    }
+
     /// A press on a bar. Whether it was on a bar.
     pub(crate) fn clip_bar_down(&mut self, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if event.button != MouseButton::Left {

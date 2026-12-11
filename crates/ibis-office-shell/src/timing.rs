@@ -15,6 +15,16 @@ pub fn enable(on: bool) {
     START.get_or_init(|| on.then(|| process_start().unwrap_or_else(crate::clock::system_now)));
 }
 
+/// The stages marked, in order (the scenarios count them: #384, the opening's marks come once each).
+#[cfg(feature = "scenarios")]
+static MARKS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// How many times `stage` was marked since the process started.
+#[cfg(feature = "scenarios")]
+pub fn marked(stage: &str) -> usize {
+    MARKS.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|s| *s == stage).count()
+}
+
 static QUIT_AFTER_DOCUMENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static FILE_READ_START: OnceLock<SystemTime> = OnceLock::new();
 
@@ -55,6 +65,8 @@ pub(crate) fn document_loaded(window: &mut gpui_kit::Window) {
 }
 
 pub fn mark(stage: &str) {
+    #[cfg(feature = "scenarios")]
+    MARKS.lock().unwrap_or_else(|e| e.into_inner()).push(stage.to_string());
     if let Some(Some(start)) = START.get() {
         let ms = crate::clock::system_now().duration_since(*start).unwrap_or(Duration::ZERO).as_secs_f64() * 1000.0;
         eprintln!("ibisOffice timing: {stage} {ms:.1}");

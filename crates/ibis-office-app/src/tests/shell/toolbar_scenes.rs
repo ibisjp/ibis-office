@@ -151,6 +151,12 @@ fn defaults_match_the_table() {
         assert_eq!(crate::shell::toolbar_defaults::keys(ext, scene).as_ref(), Some(keys), "the table's order of {ext}/{scene} is what the format makes (run with IBIS_DUMP_TOOLBAR_DEFAULTS=1 and copy target/toolbar-defaults.rs)");
     }
     for (id, icon, tip) in &buttons {
-        assert_eq!(crate::shell::toolbar_defaults::button(id), Some((icon.as_str(), tip.as_str())), "the table's button {id}");
+        // The tooltip the format wrote is only words (`tip` is the first id by id that has them, for the table's sake): another id with the same Japanese words is the same tooltip
+        // (罫線 is `docx.borders-shading.edges` since K0151, and `menu.group.borders` is what the table keeps for the presentation's button: worded alike in Japanese, worded
+        // by its own in the languages where the two differ, as the presentation's own tooltip is).
+        let words_of = |key: &str| crate::shell::i18n::lookup_in(crate::shell::i18n::Language::Japanese, key);
+        let table = crate::shell::toolbar_defaults::button(id);
+        let same = table.is_some_and(|(i, t)| i == icon.as_str() && (t == tip.as_str() || (words_of(t).is_some() && words_of(t) == words_of(tip))));
+        assert!(same, "the table's button {id}: {table:?} against {icon:?} {tip:?}");
     }
 }

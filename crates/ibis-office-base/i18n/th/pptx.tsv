@@ -228,6 +228,7 @@ pptx.normal-view	มุมมองปกติ
 pptx.grid-view	มุมมองตาราง
 pptx.reading-view	มุมมองการอ่าน
 pptx.reading.slide-count	สไลด์ {current} จาก {total}
+pptx.thumbnails-pane	ภาพขนาดย่อ
 pptx.notes	แสดงบันทึกย่อของผู้บรรยาย
 pptx.new-slide	สไลด์ใหม่
 pptx.duplicate-slide	ทำสไลด์ซ้ำ
@@ -862,7 +863,7 @@ fill.path.rect	กึ่งกลางน้ำเงินถึงขาว, 
 fill.path.shape	กึ่งกลางน้ำเงินถึงขาว, รูปร่าง
 pptx.chrome.clear-all-formatting	ล้างการจัดรูปแบบทั้งหมด (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} วินาที
-pptx.chrome.count-shapes-selected	เลือกรูปร่าง {count} รูปร่างแล้ว
+pptx.chrome.count-shapes-selected#other	เลือกรูปร่าง {count} รูปร่างแล้ว
 pptx.chrome.pattern-preset	ลวดลาย ({preset})
 pptx.chrome.slide-index	สไลด์ {index}
 pptx.grid-view.slide-n	สไลด์ {n}
@@ -1012,14 +1013,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	รูปร่างถูกปร�
 pptx.theme-colors	สีและแบบอักษรของธีม…
 pptx.theme.palette	จานสีธีม
 pptx.theme.palette-selected	ใช้สีธีมกับสไลด์ที่เลือก
-pptx.theme.palette.office	Office (มาตรฐาน)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	น้ำเงิน II
 pptx.theme.save-theme	บันทึกธีมปัจจุบัน...
 pptx.theme.effects	เอฟเฟกต์ธีม
 pptx.theme.effects.office	Office (มาตรฐาน)
@@ -1144,7 +1137,7 @@ pptx.replace-fonts	แทนที่แบบอักษร…
 pptx.replace-fonts.with	ด้วย
 pptx.replace-fonts.replace	แทนที่ด้วย
 pptx.replace-fonts.fonts-used-presentation	แบบอักษรที่ใช้ในงานนำเสนอ
-pptx.replace-fonts.replaced-fonts-n-location-s	แทนที่แบบอักษรใน {n} ตำแหน่งแล้ว
+pptx.replace-fonts.replaced-fonts-n-location-s#other	แทนที่แบบอักษรใน {n} ตำแหน่งแล้ว
 pptx.replace-fonts.font-replace-was-not-found	ไม่พบแบบอักษรที่จะแทนที่
 pptx.table-style-options	ตัวเลือกสไตล์ตาราง
 pptx.table-style	สไตล์ตาราง
@@ -1246,7 +1239,7 @@ pptx.misc.clear-all-ink-slide	ล้างหมึกทั้งหมดใ�
 pptx.slideshow.see-all-slides	ดูสไลด์ทั้งหมด
 pptx.misc.see-all-slides	ดูสไลด์ทั้งหมด
 pptx.grid-view.slide-sorter	ตัวจัดเรียงสไลด์
-pptx.grid-view.n-slides	{n} สไลด์
+pptx.grid-view.n-slides#other	{n} สไลด์
 pptx.gridlines	เส้นตาราง
 pptx.guides	แนวนำทาง
 pptx.snap-to-grid	เกาะตามตาราง
@@ -1594,7 +1587,7 @@ pptx.print-panel.current-slide	สไลด์ปัจจุบัน
 pptx.print-panel.custom-range	ช่วงกำหนดเอง
 pptx.print-panel.slides-placeholder	เช่น 1,3,5-8
 pptx.print-panel.full-page-slides	สไลด์เต็มหน้า
-pptx.print-panel.handouts-n-slides-per-page	เอกสารแจก ({n} สไลด์ต่อหน้า)
+pptx.print-panel.handouts-n-slides-per-page#other	เอกสารแจก ({n} สไลด์ต่อหน้า)
 pptx.print-panel.color	สี
 pptx.print-panel.grayscale	ระดับเทา
 pptx.print-panel.pure-black-white	ขาวดำล้วน
@@ -1620,7 +1613,7 @@ pptx.compress.web-150-ppi	เว็บ (150 ppi)
 pptx.compress.e-mail-96-ppi	อีเมล (96 ppi)
 pptx.compress.compress-pictures	บีบอัดรูปภาพ
 pptx.compress.no-pictures-can-made-smaller	ไม่มีรูปภาพที่ย่อขนาดได้
-pptx.compress.compressed-n-picture-s-before	บีบอัดรูปภาพ {n} รูป ({before} KB เป็น {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	บีบอัดรูปภาพ {n} รูป ({before} KB เป็น {after} KB)
 transition.morph	มอร์ฟ
 transition.dir.by-object	ออบเจ็กต์
 transition.dir.by-word	คำ
@@ -1751,15 +1744,15 @@ _pptx.company-value	บริษัท: {value}
 _pptx.last-modified-by-value	แก้ไขล่าสุดโดย: {value}
 _pptx.custom-properties-count	คุณสมบัติกำหนดเอง ({count})
 _pptx.found-details	พบ: {details}
-_pptx.count-comments-found	พบความคิดเห็น {count} รายการ
-_pptx.speaker-notes-found-on-count-slides	พบบันทึกย่อของผู้บรรยายในสไลด์ {count} สไลด์
-_pptx.count-hidden-slides-found	พบสไลด์ที่ซ่อน {count} สไลด์
+_pptx.count-comments-found#other	พบความคิดเห็น {count} รายการ
+_pptx.speaker-notes-found-on-count-slides#other	พบบันทึกย่อของผู้บรรยายในสไลด์ {count} สไลด์
+_pptx.count-hidden-slides-found#other	พบสไลด์ที่ซ่อน {count} สไลด์
 _pptx.count-off-slide-objects-found	พบออบเจ็กต์นอกสไลด์ {count} รายการ
 _pptx.series-number	ชุดข้อมูล {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} พอยต์{dash}
-_pptx.count-slides	({count} สไลด์)
+_pptx.count-slides#other	({count} สไลด์)
 _pptx.shape-n	รูปร่าง {n}
-_pptx.n-times	🔁{n} ครั้ง
+_pptx.n-times#other	🔁{n} ครั้ง
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ เมื่อคลิก: {name}
@@ -1774,7 +1767,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	สไลด์ {slide_nu
 _pptx.the-contrast-between-the-text-color-text-and-the	คอนทราสต์ระหว่างสีข้อความ (#{text}) และสีพื้นหลัง (#{background}) ต่ำ ({ratio}:1; แนะนำ {recommended}:1 ขึ้นไป) ข้อความอาจอ่านยาก โปรดปรับสีข้อความหรือสีพื้นหลัง
 _pptx.slide-slide-num-check-the-reading-order	สไลด์ {slide_num}: ตรวจสอบลำดับการอ่าน
 _pptx.slide-slide-num-duplicate-slide-title-title	สไลด์ {slide_num}: ชื่อเรื่องสไลด์ซ้ำ ({title})
-_pptx.checked-again-count-issues	ตรวจสอบอีกครั้ง: พบปัญหา {count} รายการ
+_pptx.checked-again-count-issues#other	ตรวจสอบอีกครั้ง: พบปัญหา {count} รายการ
 _pptx.slide-slide-num-shape-name	สไลด์ {slide_num} - {shape_name}
 _pptx.group-n	กลุ่ม {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1842,10 @@ _pptx.poster-image	ภาพโปสเตอร์
 _pptx.kind-background	พื้นหลัง{kind}
 _pptx.slide-n-of-total	สไลด์ {n} จาก {total}
 _pptx.left-indent-pt	การเยื้องซ้าย
-_pptx.outer-shadow-count-shapes	เงาด้านนอก ({count} รูปร่าง)
+_pptx.outer-shadow-count-shapes#other	เงาด้านนอก ({count} รูปร่าง)
 _pptx.100	100%
 _pptx.items	รายการ
-_pptx.kind-count-shapes	{kind} ({count} รูปร่าง)
+_pptx.kind-count-shapes#other	{kind} ({count} รูปร่าง)
 _pptx.return-to-normal-view	กลับไปยังมุมมองปกติ
 _pptx.first-line-indent-pt	การเยื้องบรรทัดแรก
 _pptx.custom-show	การนำเสนอแบบกำหนดเอง
@@ -1861,7 +1854,7 @@ _pptx.n-of-total	{n} จาก {total}
 _pptx.speaker-notes	บันทึกย่อของผู้บรรยาย
 _pptx.paragraph-line-spacing-spacing-indentation	ย่อหน้า (ระยะห่างบรรทัด ระยะห่าง การเยื้อง)
 _pptx.this-file-is-not-a-picture	ไฟล์นี้ไม่ใช่รูปภาพ
-_pptx.glow-count-shapes	การเรืองแสง ({count} รูปร่าง)
+_pptx.glow-count-shapes#other	การเรืองแสง ({count} รูปร่าง)
 _pptx.can-t-save	บันทึกไม่ได้
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	ป้อนค่าที่ถูกต้องเป็นพอยต์สำหรับระยะห่างบรรทัด ระยะห่างย่อหน้า หรือการเยื้อง
 _pptx.replace-fonts	แทนที่แบบอักษร
@@ -2035,7 +2028,7 @@ pptx.audio.insert-to-slide	แทรกลงในสไลด์
 pptx.audio.recorded-inserted	แทรกเสียง "{name}" แล้ว
 pptx.audio-record	บันทึกเสียง…
 pptx.media.section-title	บีบอัดสื่อและความเข้ากันได้
-pptx.media.media-count	สื่อ {count} ไฟล์
+pptx.media.media-count#other	สื่อ {count} ไฟล์
 pptx.media.compress	บีบอัดสื่อ
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2132,7 @@ pptx.compare.kind.line	เส้น
 pptx.compare.kind.shape	รูปร่าง
 pptx.compare.kind.table	ตาราง
 pptx.compare.kind.object	ออบเจ็กต์
-pptx.compare.title-count	{title} ({n} การเปลี่ยนแปลง)
+pptx.compare.title-count#other	{title} ({n} การเปลี่ยนแปลง)
 pptx.compare.slide-added	➕ [เพิ่มสไลด์] สไลด์ {n}: {title}
 pptx.compare.slide-deleted	➖ [ลบสไลด์] สไลด์ {n}: {title}
 pptx.compare.slide-modified	📝 สไลด์ {n}: {title}
@@ -2714,3 +2707,7 @@ pptx.grid-guides-panel.show-guides	แสดงแนวนำทางการ
 pptx.grid-guides-panel.smart-guides	แสดงแนวนำทางอัจฉริยะเมื่อจัดแนวรูปร่าง
 pptx.grid-guides-panel.spacing-error	ป้อนระยะห่างตารางเป็นตัวเลขตั้งแต่ 0.03 ซม. ถึง 14.2 ซม.
 pptx.links.enter-address	ป้อนที่อยู่ของลิงก์ หรือเลือกตำแหน่งในเอกสารนี้
+pptx.marp-theme	ธีม Marp…
+pptx.marp-theme.title	ธีม Marp
+pptx.marp-theme.theme	ธีม
+pptx.marp-theme.custom	(สีที่กำหนดเอง)

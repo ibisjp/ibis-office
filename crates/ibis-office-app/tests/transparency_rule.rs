@@ -79,6 +79,8 @@ fn the_screens_do_not_make_a_transparency_row_or_its_arithmetic_of_their_own() {
             }
         }
     }
+    // (The picture panel has two rows: the picture's and its outline's, T5.)
+    calls.dedup();
     assert_eq!(calls, ["ibis-office-docx/src/picture_panel.rs"], "only the document's picture panel (which is not the shared pane) calls transparency_row itself");
     assert!(loose.is_empty(), "a screen has a transparency of its own:\n{}", loose.join("\n"));
 }
@@ -91,9 +93,89 @@ fn the_shared_pane_makes_the_three_rows_and_every_screen_gives_it_inputs() {
     for field in ["fill_transparency", "line_transparency", "picture_transparency"] {
         assert!(pane.contains(&format!("pub {field}: Option<Entity<InputState>>")), "{field} is a field of the pane");
     }
-    assert_eq!(pane.matches("transparency_row(\"shape.").count(), 3, "the three rows are made by the one function");
+    // the picture's row is in the 画像 tab (K0180: `picture_tab`, which takes the field) and, for a pane without that tab, in the basic tab: two calls, one shown
+    for (row, calls) in [("shape.fill-transparency", 1), ("shape.line-transparency", 1), ("shape.picture-transparency", 2)] {
+        assert_eq!(pane.matches(&format!("transparency_row(\"{row}\"")).count(), calls, "the rows are made by the one function: {row}");
+    }
     for screen in SCREENS {
         let given = sources(&[screen]).into_iter().filter(|(_, t)| t.contains("fill_transparency:") && t.contains("line_transparency:")).count();
         assert!(given >= 1, "{screen} gives the shared pane its transparency inputs");
     }
+}
+
+/// T28 (revision 2): an alpha and the 100 000ths of the XML (`a:alpha val`, `a:alphaModFix amt`, `w14:alpha`) are turned into each other in one place; the readers, the writers, the model and
+/// the MCP tools do not each hold the arithmetic (`/ 255.0 * 100_000`, `* 100_000 / 255`, `alpha / 255` beside 100 000).
+#[test]
+fn alpha_in_xml_is_converted_once() {
+    let mut loose = Vec::new();
+    for (path, text) in sources(&["ibis-doc-model", "ibis-formats", "ibis-doc-service", "ibis-office-render", "ibis-office-shell", "ibis-odf"]) {
+        for (n, line) in text.lines().enumerate() {
+            let code = line.trim_start();
+            if code.starts_with("//") {
+                continue;
+            }
+            let compact: String = line.chars().filter(|c| !c.is_whitespace()).collect();
+            let hundred = compact.contains("100_000") || compact.contains("100000");
+            let by_255 = compact.contains("/255") || compact.contains("*255");
+            if hundred && by_255 && line.contains("alpha") {
+                loose.push(format!("{path}:{}: {}", n + 1, line.trim()));
+            }
+        }
+    }
+    assert!(loose.len() <= 1, "the alpha and the XML's 100 000ths are turned into each other in more than one place:\n{}", loose.join("\n"));
+}
+
+/// T29 (the user's decision 12-06): the 「図の透明度」 preset submenu is gone from the three screens, with its table, its words and its commands; the picture's
+/// transparency is set with the field of the pane only. No source of the shell or a screen, and no table of words, brings it back.
+#[test]
+fn no_picture_transparency_presets() {
+    let mut loose = Vec::new();
+    let mut crates = vec!["ibis-office-shell"];
+    crates.extend(SCREENS);
+    for (path, text) in sources(&crates) {
+        for (n, line) in text.lines().enumerate() {
+            if line.trim_start().starts_with("//") {
+                continue;
+            }
+            if ["PICTURE_TRANSPARENCY_PRESETS", "PICTURE_TRANSPARENCIES", "picture_transparency_menu", "set-picture-transparency", "picture.transparency.", "\"format.picture-transparency\""].iter().any(|k| line.contains(k)) {
+                loose.push(format!("{path}:{}: {}", n + 1, line.trim()));
+            }
+        }
+    }
+    let i18n = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ibis-office-base/i18n");
+    for language in std::fs::read_dir(&i18n).unwrap().flatten().filter(|l| l.path().is_dir()) {
+        for table in std::fs::read_dir(language.path()).unwrap().flatten() {
+            let text = std::fs::read_to_string(table.path()).unwrap_or_default();
+            for line in text.lines().filter(|l| l.starts_with("format.set-picture-transparency") || l.starts_with("format.picture-transparency	") || l.starts_with("docx.picture.transparency.")) {
+                loose.push(format!("{}: {line}", table.path().display()));
+            }
+        }
+    }
+    assert!(loose.is_empty(), "the preset submenu is back:
+{}", loose.join("
+"));
+}
+
+/// T28 (3) and (4): the transparency in percent of an alpha (`100_000 - alpha.ooxml()`, `100. - alpha.ooxml() / 1000.`) is made only by `transparency.rs` (the panes, the effects' fields and
+/// the MCP tools' reading call it), and the opacity a drawing uses (0.0 to 1.0) only by `Alpha::fraction` (the screen, the PDF and the PNG): no source divides `ooxml()` by 100 000 itself.
+#[test]
+fn the_percent_and_the_drawn_opacity_of_an_alpha_are_made_once() {
+    let mut loose = Vec::new();
+    for (path, text) in sources(&["ibis-doc-model", "ibis-formats", "ibis-doc-service", "ibis-office-render", "ibis-office-shell", "ibis-office-docx", "ibis-office-xlsx", "ibis-office-pptx", "ibis-office-app", "ibis-odf"]) {
+        if path == "ibis-doc-model/src/transparency.rs" || path == "ibis-doc-model/src/drawing.rs" {
+            continue;
+        }
+        for (n, line) in text.lines().enumerate() {
+            if line.trim_start().starts_with("//") {
+                continue;
+            }
+            let compact: String = line.chars().filter(|c| !c.is_whitespace()).collect();
+            let percent = compact.contains("ooxml()") && ["100_000-", "100000-", "100.-", "100.0-"].iter().any(|p| compact.contains(p));
+            let fraction = ["ooxml()asf32/", "ooxml()asf64/100_000", "ooxml()asf64/100000", "ooxml())/100_000"].iter().any(|p| compact.contains(p));
+            if percent || fraction {
+                loose.push(format!("{path}:{}: {}", n + 1, line.trim()));
+            }
+        }
+    }
+    assert!(loose.is_empty(), "the percent or the drawn opacity of an alpha is made outside `transparency.rs` and `Alpha::fraction`:\n{}", loose.join("\n"));
 }

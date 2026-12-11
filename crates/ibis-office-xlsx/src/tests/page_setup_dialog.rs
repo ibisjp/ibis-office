@@ -10,23 +10,23 @@ use crate::ext::*;
 
 const BOOK: &str = "test/editing/xlsx-sales.xlsx";
 
-/// Excel's Margins presets in EMU (914 400 per inch): Normal 0.7 / 0.7 / 0.75 / 0.75 in, Wide 1 in all round,
-/// Narrow 0.25 / 0.25 / 0.75 / 0.75 in (left, right, top, bottom).
-const NORMAL: [i64; 4] = [640_080, 640_080, 685_800, 685_800];
-const WIDE: [i64; 4] = [914_400; 4];
-const NARROW: [i64; 4] = [228_600, 228_600, 685_800, 685_800];
+/// Excel's Margins presets in EMU (914 400 per inch; left, right, top, bottom, header, footer): Normal 0.7 / 0.7 / 0.75 / 0.75 / 0.3 / 0.3 in,
+/// Wide 1 in all round with the header and footer 0.5 in, Narrow 0.25 / 0.25 / 0.75 / 0.75 / 0.3 / 0.3 in (#406: the six, not four).
+const NORMAL: [i64; 6] = [640_080, 640_080, 685_800, 685_800, 274_320, 274_320];
+const WIDE: [i64; 6] = [914_400, 914_400, 914_400, 914_400, 457_200, 457_200];
+const NARROW: [i64; 6] = [228_600, 228_600, 685_800, 685_800, 274_320, 274_320];
 
 pub(crate) fn margin_menu_presets() {
     let mut s = Scenario::open(BOOK);
     for (id, want) in [("xlsx.margins-wide", WIDE), ("xlsx.margins-narrow", NARROW), ("xlsx.margins-normal", NORMAL)] {
         s.menu(id);
-        assert_eq!(s.with(|e, _| e.current_print().unwrap().margins), want, "{id}");
+        assert_eq!(s.with(|e, _| crate::print::margins_of(&e.current_print().unwrap())), want, "{id}");
         assert!(!s.with(|e, _| e.wb().page_setup), "{id} sets the margins; it does not open the dialog");
     }
     // 「ユーザー設定の余白…」 opens the dialog (and leaves the margins).
     s.menu("xlsx.margins-custom");
     assert!(s.with(|e, _| e.wb().page_setup));
-    assert_eq!(s.with(|e, _| e.current_print().unwrap().margins), NORMAL);
+    assert_eq!(s.with(|e, _| crate::print::margins_of(&e.current_print().unwrap())), NORMAL);
 }
 
 /// Every control of the form starts at one x, and the label column is the widest unwrapped label (to a whole pixel).

@@ -171,52 +171,65 @@ pub fn open_android_default_settings() -> Result<(), String> {
     os.start(&intent)
 }
 
+// ---- Mac: the system's Quick Look settings (K0183) ----
+
+/// Where the button of the Mac page opens System Settings, in the order tried (the first the OS accepts): the Quick Look category of 機能拡張, the page of 機能拡張, then
+/// ログイン項目. Read from the strings of `LoginItems.appex` and `DefaultExtensionEnablement.appex` of macOS 26 (not run: tasks/doc/test-design/K0183.md S06 checks it on a Mac).
+pub const QUICK_LOOK_SETTINGS_URLS: [&str; 3] = [
+    "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.quicklook.preview",
+    "x-apple.systempreferences:com.apple.ExtensionsPreferences",
+    "x-apple.systempreferences:com.apple.LoginItems-Settings.extension",
+];
+
+/// Open System Settings at the Quick Look extensions: `open` is asked for each address in turn until one is accepted; the address that was, or `None` when none was
+/// (the button stays as it is). The app changes no setting: it only opens a page.
+pub fn open_quick_look_settings(open: &mut dyn FnMut(&str) -> bool) -> Option<&'static str> {
+    QUICK_LOOK_SETTINGS_URLS.into_iter().find(|url| open(url))
+}
+
+/// `open <url>` of the Mac (its exit code is whether the address was understood).
+#[cfg(target_os = "macos")]
+pub fn open_url_with_system(url: &str) -> bool {
+    std::process::Command::new("/usr/bin/open").arg(url).status().is_ok_and(|s| s.success())
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn open_url_with_system(_url: &str) -> bool {
+    false
+}
+
 // ---- Mac ----
 
-/// The formats of the Mac page (the key of the format's name, the settings' id, and the types it covers): the document types `scripts/bundle-macos.sh` declares in
-/// `CFBundleDocumentTypes`, and no more (a PDF, rich text, Markdown and text are not here: ibisOffice is no default for them, and the app does not declare them).
-/// A type with no dot is a file name extension (OFD, XPS and DocuWorks have no uniform type identifier of their own).
-pub fn mac_formats() -> &'static [(&'static str, &'static str, &'static [&'static str])] {
-    &[
-        (
-            "settings.assoc.docx",
-            "docx",
-            &[
-                "org.openxmlformats.wordprocessingml.document",
-                "com.microsoft.word.doc",
-                "com.microsoft.word.dot",
-                "org.oasis-open.opendocument.text",
-                "org.oasis-open.opendocument.text-template",
-            ],
-        ),
-        (
-            "settings.assoc.xlsx",
-            "xlsx",
-            &[
-                "org.openxmlformats.spreadsheetml.sheet",
-                "com.microsoft.excel.xls",
-                "com.microsoft.excel.xlt",
-                "org.oasis-open.opendocument.spreadsheet",
-                "org.oasis-open.opendocument.spreadsheet-template",
-            ],
-        ),
-        ("settings.assoc.csv", "csv", &["public.comma-separated-values-text", "public.tab-separated-values-text"]),
-        (
-            "settings.assoc.pptx",
-            "pptx",
-            &[
-                "org.openxmlformats.presentationml.presentation",
-                "com.microsoft.powerpoint.ppt",
-                "com.microsoft.powerpoint.pps",
-                "com.microsoft.powerpoint.pot",
-                "org.oasis-open.opendocument.presentation",
-                "org.oasis-open.opendocument.presentation-template",
-            ],
-        ),
-        ("settings.assoc.ofd", "ofd", &["ofd"]),
-        ("settings.assoc.xps", "xps", &["xps", "oxps"]),
-        ("settings.assoc.xdw", "xdw", &["xdw"]),
-    ]
+/// A row of the Mac page: the key of the format's name, the settings' id, and the types it covers.
+pub type MacFormat = (&'static str, &'static str, &'static [&'static str]);
+
+/// The formats of the Mac page: the rows of the settings page's table (`settings_associations::FORMATS`, the one Windows and Linux use), each with the types of its extensions
+/// as the app declares them (`ibis_formats::document_types::GROUPS`, which `scripts/bundle-macos.sh` writes into `CFBundleDocumentTypes`): the identifier of the entry's uniform
+/// type, or the extension itself where the entry has none (a type with no dot is a file name extension, which the Mac turns into the type its installed programs declare:
+/// `UTType(filenameExtension:)`; vsdx, OFD, Hangul and Ichitaro have no identifier of their own). A row none of whose extensions the app opens (rtf, txt) is not here.
+/// The table is not typed a second time: a new openable extension is in a row as soon as it is in `FORMATS` (a test says every openable extension is).
+pub fn mac_formats() -> &'static [MacFormat] {
+    static ROWS: std::sync::OnceLock<Vec<MacFormat>> = std::sync::OnceLock::new();
+    ROWS.get_or_init(|| {
+        let mut rows: Vec<MacFormat> = Vec::new();
+        for (key, extensions) in crate::settings_associations::FORMATS {
+            let mut types: Vec<&'static str> = Vec::new();
+            for extension in *extensions {
+                let Some(group) = ibis_formats::document_types::group_of(extension) else { continue };
+                let entry = group.entries.iter().find(|e| e.extension.eq_ignore_ascii_case(extension)).expect("group_of found the entry");
+                let t = entry.uti.unwrap_or(entry.extension);
+                if !types.contains(&t) {
+                    types.push(t);
+                }
+            }
+            if types.is_empty() {
+                continue;
+            }
+            let id = key.strip_prefix("settings.assoc.").unwrap_or(key);
+            rows.push((key, id, Box::leak(types.into_boxed_slice())));
+        }
+        rows
+    })
 }
 
 /// An app as the OS says it.
@@ -461,5 +474,50 @@ mod mac_real {
             let _: () = msg_send![workspace, setDefaultApplicationAtURL: url toOpenContentType: ty completionHandler: no_handler];
             SetOutcome::Done
         }
+    }
+}
+
+#[cfg(test)]
+mod quick_look_settings_tests {
+    use super::*;
+
+    fn source(file: &str) -> String {
+        std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src").join(file)).unwrap()
+    }
+
+    /// K0183 S04/S05: the first address is asked first; each refusal goes on to the next; every refusal is no failure and nothing is opened twice.
+    #[test]
+    fn s04_s05_the_addresses_are_tried_in_order() {
+        let mut asked = Vec::new();
+        assert_eq!(open_quick_look_settings(&mut |u| { asked.push(u.to_string()); true }), Some(QUICK_LOOK_SETTINGS_URLS[0]));
+        assert_eq!(asked, vec![QUICK_LOOK_SETTINGS_URLS[0]]);
+        let mut asked = Vec::new();
+        assert_eq!(open_quick_look_settings(&mut |u| { asked.push(u.to_string()); u == QUICK_LOOK_SETTINGS_URLS[2] }), Some(QUICK_LOOK_SETTINGS_URLS[2]));
+        assert_eq!(asked.len(), 3);
+        assert_eq!(open_quick_look_settings(&mut |_| false), None, "all refused: no panic, no address");
+        assert!(QUICK_LOOK_SETTINGS_URLS[0].contains("extensionPointIdentifier=com.apple.quicklook.preview"));
+    }
+
+    /// K0183 S03: the button only opens addresses: no call that changes a setting is in the code of the button or of this opening.
+    #[test]
+    fn s03_the_button_changes_no_setting() {
+        for file in ["default_app.rs", "settings_associations.rs"] {
+            let text = source(file);
+            let code: String = text.lines().take_while(|l| !l.starts_with("#[cfg(test)]")).collect::<Vec<_>>().join("\n");
+            for forbidden in ["pluginkit", "systemextensionsctl", "defaults write", "\"defaults\""] {
+                assert!(!code.contains(forbidden), "{file}: {forbidden}");
+            }
+        }
+    }
+
+    /// K0183 S01: the button is made in the Mac's page only (not in the Windows, Linux or Android pages), and the opener is the Mac's.
+    #[test]
+    fn s01_the_button_is_on_the_mac_page_only() {
+        let text = source("settings_associations.rs");
+        assert_eq!(text.matches("settings-assoc-open-quicklook").count(), 1);
+        let at = text.find("settings-assoc-open-quicklook").unwrap();
+        let start = text.rfind("fn ").map(|_| text[..at].rfind("    fn ").unwrap()).unwrap();
+        assert!(text[start..at].starts_with("    fn mac_associations"), "the button is inside mac_associations");
+        assert!(source("default_app.rs").contains("#[cfg(target_os = \"macos\")]\npub fn open_url_with_system"));
     }
 }

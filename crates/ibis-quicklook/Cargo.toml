@@ -7,8 +7,6 @@ edition.workspace = true
 publish.workspace = true
 
 [dev-dependencies]
-# The samples of the fixed layout formats are written by the tests (a ZIP of a page each), not kept in the repository.
-ibis-ooxml = { path = "../ibis-ooxml" }
 # The content streams of a PDF are read to count what is painted (already in the tree).
 miniz_oxide = "0.8"
 # The text of the PDF a first page makes, to see that the string the sample holds is in it.
@@ -18,11 +16,15 @@ ibis-office-pdf = { path = "../ibis-office-pdf" }
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
+# The memory the extension may still use (`ibis_ooxml::memory_guard`): the readers and the layout ask it; the samples of the fixed layout formats are written by the tests (a ZIP of a page each) with the same crate.
+ibis-ooxml = { path = "../ibis-ooxml" }
 
 # The drawing is the app's own export (`--export pdf --range 1`): the lib is linked as it is (design decision of 2026-11-28: the footprint of the existing executable,
 # which links the whole window, was measured at 55-90 MB for these formats without the downloaded fonts; the size of the link does not decide the resident memory).
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 ibis-office-app = { path = "../ibis-office-app" }
+# The clock (`ibis_office_base::clock`, the one place that reads the time; ql_render's --probe measures with it).
+ibis-office-base = { path = "../ibis-office-base" }
 
 # iOS: the same, with the app's iOS-only `quicklook-export` (the PDF drawn headless, with the platform's text system and no renderer).
 [target.'cfg(target_os = "ios")'.dependencies]

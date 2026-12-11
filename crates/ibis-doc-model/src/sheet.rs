@@ -221,6 +221,29 @@ impl Default for CellStyle {
 }
 
 impl CellStyle {
+    /// Whether a line of this style sits at the bottom of its cell, unturned: Excel sets such lines of a row on one baseline when it fits the row
+    /// (`ibis_formats::font_digit::screen_row_parts`, GitHub issue #189).
+    pub fn on_the_baseline(&self) -> bool {
+        self.vertical == CellVerticalAlign::Bottom && self.rotation == 0
+    }
+
+    /// The style a sheet printed in black and white (`pageSetup/@blackAndWhite`) prints a cell in: no fill, black text, black lines
+    /// (Excel for Mac's PDF of XPAGE-42: the header's blue fill gone, the grey borders black; Excel 365's PDF of GitHub issue #372's book:
+    /// the text's own colour, a number format's `[Red]` and a conditional format's colour all black).
+    pub fn black_and_white(&self) -> CellStyle {
+        let mut style = self.clone();
+        style.fill = None;
+        style.fill_theme = None;
+        style.gradient = None;
+        style.pattern = None;
+        style.color = Rgb::BLACK;
+        style.color_theme = None;
+        for border in [&mut style.left, &mut style.right, &mut style.top, &mut style.bottom, &mut style.diagonal_up, &mut style.diagonal_down].into_iter().flatten() {
+            border.color = Rgb::BLACK;
+        }
+        style
+    }
+
     /// Update effective fill and font colors according to theme color references.
     pub fn retheme(&mut self, colors: &[(String, Rgb)]) {
         if let Some(ft) = self.fill_theme {
@@ -396,8 +419,19 @@ impl From<SheetFloat> for f64 {
 }
 
 /// Precomputed formula dependency index for recalculation, shared across snapshots.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 pub struct CalcIndex(pub std::sync::Arc<std::sync::Mutex<Option<ibis_calc::recalc::DependencyIndex>>>, pub std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, Option<std::sync::Arc<ibis_calc::formula::Expr>>>>>);
+
+impl std::fmt::Debug for CalcIndex {
+    /// As derived; while the undo history counts a step (`command::step_bytes`) it writes only a mark and counts nothing: the index is a cache the
+    /// document and every copy of the workbook share, not something a step keeps (written out, it was 21 ms of every edit of `paste_scenarios`, 12-07).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if crate::command::add_counted_bytes(|| 0) {
+            return f.write_str("CalcIndex([shared])");
+        }
+        f.debug_tuple("CalcIndex").field(&self.0).field(&self.1).finish()
+    }
+}
 
 impl CalcIndex {
     /// Invalidate the cached dependency index. The formulas it had parsed
@@ -688,8 +722,18 @@ fn next_sheet_content_id() -> usize {
 }
 
 /// A sheet's cells, shared between copies of the sheet until one of them changes a cell: a copy of a sheet (the one the screen's layout holds, the one undo keeps) costs nothing while its cells are the same, and changing a column's width does not copy a million rows. Reads as a `Vec`; changing it copies the cells first if another copy holds them.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Cells(std::sync::Arc<Vec<SheetCell>>, usize);
+
+impl std::fmt::Debug for Cells {
+    /// As derived; while the undo history counts a step (`command::step_bytes`), the cells count themselves (`history_bytes`) and write only a mark.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if crate::command::add_counted_bytes(|| self.history_bytes()) {
+            return f.write_str("Cells([counted])");
+        }
+        f.debug_tuple("Cells").field(&self.0).field(&self.1).finish()
+    }
+}
 
 impl Default for Cells {
     fn default() -> Self {
@@ -733,6 +777,46 @@ impl Cells {
     /// Assign a fresh content identifier when the sheet's visual content or layout changes.
     pub fn bump_content_id(&mut self) {
         self.1 = next_sheet_content_id();
+    }
+
+    /// The bytes the undo history counts these cells as (#350): the list and each cell's own size, and the heap its texts hold. Every edit of a sheet keeps the sheet as it
+    /// was (`RestoreAll`), whose cells were written out as `Debug` text on each edit, seconds per edit of a sheet of a million cells (12-07: a filter on 840 000 cells 3 to
+    /// 12 s, `issue37_49`); counted so, and remembered by the content's identifier, which every change of a cell renews, so cells shared between copies of a sheet (the
+    /// history's, the workbook's context of each sheet) are counted once.
+    pub(crate) fn history_bytes(&self) -> usize {
+        // The last counts: an edit counts the workbook's sheets as they were before it (each sheet's context holds every sheet's cells again), which the edit before it left.
+        const REMEMBERED: usize = 256;
+        thread_local! {
+            static COUNTED: std::cell::RefCell<std::collections::VecDeque<(usize, usize)>> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
+        }
+        if let Some(bytes) = COUNTED.with(|c| c.borrow().iter().find(|(id, _)| *id == self.1).map(|(_, bytes)| *bytes)) {
+            return bytes;
+        }
+        let bytes = std::mem::size_of::<Vec<SheetCell>>() + self.0.capacity() * std::mem::size_of::<SheetCell>() + self.0.iter().map(SheetCell::heap_bytes).sum::<usize>();
+        COUNTED.with(|c| {
+            let mut c = c.borrow_mut();
+            if c.len() == REMEMBERED {
+                c.pop_front();
+            }
+            c.push_back((self.1, bytes));
+        });
+        bytes
+    }
+}
+
+impl SheetCell {
+    /// The heap a cell holds beyond its own size: its texts (value, shown text, formula, reading) and its rich text's runs (`Cells::history_bytes`).
+    fn heap_bytes(&self) -> usize {
+        // An `Arc`'s two counts are with its value on the heap.
+        const ARC: usize = 2 * std::mem::size_of::<usize>();
+        let value = match &self.value {
+            CellValue::Text(t) => t.capacity(),
+            _ => 0,
+        };
+        let runs = self.runs.as_ref().map_or(0, |runs| {
+            ARC + std::mem::size_of::<Vec<CellRun>>() + runs.capacity() * std::mem::size_of::<CellRun>() + runs.iter().map(|r| r.text.capacity() + r.font.as_ref().map_or(0, String::capacity)).sum::<usize>()
+        });
+        value + self.text.capacity() + self.formula.as_ref().map_or(0, String::capacity) + self.phonetic.as_ref().map_or(0, |p| ARC + p.len()) + runs
     }
 }
 
@@ -799,10 +883,13 @@ impl Eq for SheetBookContext {}
 /// 2026-11-09, `tasks/doc/row-height-rowprobe.txt`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DefaultRowRule {
-    /// The height the file has: `customHeight` on `<sheetFormatPr>` (the default row is its `defaultRowHeight`), or a sheet converted from an
-    /// .xls or .ods (a ROW record's height, DEFAULTROWHEIGHT's where there is none: Excel measured no font for them).
+    /// The height the file has, of a sheet converted from an .xls or .ods (a ROW record's height, DEFAULTROWHEIGHT's where there is none: Excel
+    /// measured no font for them).
     #[default]
     AsSaved,
+    /// `customHeight` on `<sheetFormatPr>`: the default row is its `defaultRowHeight`, and so is a row with no height of its own whatever is in it
+    /// (Excel fits it only when asked: `ibis-office-app`'s `xlsx::row_fit::fit_measured_rows`).
+    CustomHeight,
     /// The Normal font's row (ＭＳ Ｐゴシック 11 13.5 pt, 游ゴシック 11 18.75, Calibri 11 15): `<sheetFormatPr>` is there with no
     /// `customHeight`, so its `defaultRowHeight` is ignored (a reference value of the program that saved the file).
     ByFont,
@@ -977,6 +1064,9 @@ pub struct Sheet {
     /// The font sizes the styles had (hundredths of a point) before the printed layout rounded them to the printer's pixels (`printed`): Excel rounds a font at the scale it prints at,
     /// so a text printed at another scale than 100 % is sized from these (K0145, #325: a stacked text's em and pitch). Parallel to `styles`; empty where the sheet is not printed.
     pub printed_font_sizes: Unsaved<Vec<u32>>,
+    /// Printed (`printed`) on Excel for Windows, the workbook's Normal font's `S` (`print_scale_s`, GitHub issue #364): how many printer pixels a screen pixel under the last baseline of a
+    /// cell aligned to the bottom is. `None` for a Normal font not measured (the `ceil(600 / 96)` of before). Not saved.
+    pub printed_scale_s: Unsaved<Option<f64>>,
     /// The font of each `<col>` of the file (first column, last column, typeface, size in hundredths of a point; `None` and 0 when
     /// the column has no style of its own, so it is the Normal font): a cell no one wrote takes its column's style, and Excel
     /// measures a row by all the cells of it, the unwritten ones too. Not saved.
@@ -986,11 +1076,34 @@ pub struct Sheet {
     /// file keeps its `<col style>` when it is saved (the saver edits the file's own XML). Not saved.
     pub column_styles: Unsaved<Vec<(u32, u32, u32)>>,
     /// The font of the style of each row that has one of its own (`<row s customFormat="1">`; `None` and 0 for the Normal style):
-    /// the cells of the row no one wrote take it, not their column's. Not saved.
-    pub row_fonts: Unsaved<std::collections::BTreeMap<u32, (Option<String>, u32)>>,
+    /// the cells of the row no one wrote take it, not their column's; and whether that style is at the bottom (`CellStyle::on_the_baseline`). Not saved.
+    pub row_fonts: Unsaved<std::collections::BTreeMap<u32, (Option<String>, u32, bool)>>,
     /// The fonts (typeface, size in hundredths of a point) of the cells written in each row of the file, empty ones too, and the ones in
-    /// merged ranges of one row, but not the ones in ranges over several rows. Excel measures a row by them and by the cells no one wrote. Not saved.
-    pub written_fonts: Unsaved<std::collections::BTreeMap<u32, Vec<(Option<String>, u32)>>>,
+    /// merged ranges of one row, but not the ones in ranges over several rows, each with whether its style is at the bottom (`CellStyle::on_the_baseline`). Excel measures
+    /// a row by them and by the cells no one wrote. Not saved.
+    pub written_fonts: Unsaved<std::collections::BTreeMap<u32, Vec<(Option<String>, u32, bool)>>>,
+    /// Whether the cells no one wrote (the file's first cell format, `cellXfs[0]`, in the Normal font) are at the bottom (`CellStyle::on_the_baseline`): their line then stands on
+    /// the baseline of the row's bottom-aligned cells when Excel fits the row (GitHub issue #189). True where there is no file (a cell's default is the bottom). Not saved.
+    pub unwritten_on_the_baseline: Unsaved<bool>,
+    /// The format of the cells no one wrote (`cellXfs[0]`) where they are at the bottom (`unwritten_on_the_baseline`) and the file names the Normal cell style
+    /// (`<cellStyle builtinId="0">`): printed, they then stand on the row's last baseline (K0177: Excel 365's PDFs of two workbooks alike but for the `cellStyles`, `room0.xlsx`
+    /// without and `room1.xlsx` with: only room1's 9 pt cells stand 26 printer pixels up, on the Normal font's). `None` where there is no file. Not saved.
+    pub unwritten_on_the_printed_baseline: Unsaved<Option<CellStyle>>,
+    /// The Normal font's size (hundredths of a point) and its row on the screen (Excel for Windows' rule, `ibis_formats::font_digit::screen_row_px`) at each em of 1, 2, 3...
+    /// pixels, as far as the outline's buttons need it (`ibis_office_shell::sheet_metrics::outline_button_size`, GitHub issue #291). Set where the font can be measured
+    /// (`ibis-office-xlsx`'s `row_fit`); `None` for a sheet whose font cannot be. Not saved.
+    pub normal_font_rows: Unsaved<Option<(u32, std::sync::Arc<[u16]>)>>,
+    /// The rows are not yet fitted to what is in them (GitHub issue #418): a workbook opens with only the sheet it shows fitted, and the others
+    /// are fitted after the first frame or the moment anything shows, prints, saves or reads them (`ibis-office-xlsx`'s `row_fit::confirm_rows`,
+    /// the one place that clears it). Not saved.
+    pub rows_unconfirmed: Unsaved<bool>,
+    /// The sheet is not read yet (GitHub issue #418): a workbook opens with the sheet it shows read, the others stand in as empty sheets of
+    /// their names until they are read, after the first frame or the moment anything shows, prints, saves or reads them
+    /// (`ibis_formats::BookRest`, through `ibis-office-shell`'s `BaseEditor::confirm_rows`). Not saved.
+    pub unread: Unsaved<bool>,
+    /// The formulas of the sheet that have no value yet wait for the sheets not read (GitHub issue #418, T15, D5): the cells show that they are
+    /// being calculated, not an empty value, until the workbook is read to its end (`ibis_formats::BookRest::finish` clears it). Not saved.
+    pub calc_waiting: Unsaved<bool>,
     /// The height of each hidden row and the width of each hidden column
     /// (their size in `rows` and `columns` is 0), to show them at again.
     pub hidden_rows: std::collections::BTreeMap<u32, Emu>,
@@ -1111,12 +1224,19 @@ impl Default for Sheet {
             printed_text_extra: Unsaved::default(),
             printed_kerned: Default::default(),
             printed_font_sizes: Unsaved::default(),
+            printed_scale_s: Unsaved::default(),
             row_ids: Unsaved::default(),
             column_ids: Unsaved::default(),
             column_fonts: Unsaved::default(),
             column_styles: Unsaved::default(),
             row_fonts: Unsaved::default(),
             written_fonts: Unsaved::default(),
+            unwritten_on_the_baseline: Unsaved(true),
+            unwritten_on_the_printed_baseline: Unsaved(None),
+            normal_font_rows: Unsaved::default(),
+            rows_unconfirmed: Unsaved::default(),
+            unread: Unsaved::default(),
+            calc_waiting: Unsaved::default(),
             hidden_rows: std::collections::BTreeMap::new(),
             custom_rows: std::collections::BTreeSet::new(),
             custom_columns: std::collections::BTreeSet::new(),
@@ -2066,9 +2186,19 @@ pub struct SheetPrint {
     pub row_breaks: Vec<u32>,
     pub column_breaks: Vec<u32>,
     /// The file names Letter (or no paper), is not fitted to pages, and the printer is set for A4: Excel for Windows breaks
-    /// the pages where Letter's would and draws them on the A4 paper at 0.95 of the scale (rounded down to a whole percent), in
-    /// the middle of the printable height, from the left margin. Read from the file; not saved.
+    /// the pages where Letter's would and draws them on the A4 paper smaller by the percent its margins give (`letter_on_a4_factor`,
+    /// rounded down to a whole percent of the scale), in the middle of the printable height, from the left margin. Read from the file
+    /// (only where `letter_on_a4_percent` knows the margins); not saved.
     pub letter_on_a4: bool,
+}
+
+/// Why margins cannot be put on a sheet ([`SheetPrint::margins_problem`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MarginProblem {
+    /// A margin is less than 0.
+    Negative,
+    /// The margins meet or cross on the paper.
+    LargerThanPaper,
 }
 
 impl SheetPrint {
@@ -2083,6 +2213,188 @@ impl SheetPrint {
     pub fn page_size(&self) -> (Emu, Emu) {
         if self.landscape { (self.paper.1, self.paper.0) } else { self.paper }
     }
+
+    /// What is wrong with the margins, or `None` when the page can hold them (#406: the one check of the page setup dialog, the 余白 presets, the ruler
+    /// and MCP's xlsx_set_page_setup). A margin is not negative, and the left and right (the top and bottom) margins together leave some of the
+    /// paper as printed (`page_size`) between them; the header and footer margins are within the paper's height. A header margin larger than the
+    /// top margin is not wrong: Excel takes it and prints the header over the cells.
+    pub fn margins_problem(&self) -> Option<MarginProblem> {
+        let [left, right, top, bottom] = self.margins;
+        if [left, right, top, bottom, self.header_margin, self.footer_margin].iter().any(|&m| m < 0) {
+            return Some(MarginProblem::Negative);
+        }
+        let (width, height) = self.page_size();
+        if left + right >= width || top + bottom >= height || self.header_margin >= height || self.footer_margin >= height {
+            return Some(MarginProblem::LargerThanPaper);
+        }
+        None
+    }
+
+    /// What `letter_on_a4` draws Letter's pages at on the A4 paper, as a fraction of the scale (0.95 for 95 %), by the sum of the left and right
+    /// margins across the paper's short side (`letter_on_a4_percent`); `None` when the page is not laid out as Letter's on A4: not `letter_on_a4`, or fitted to pages (`fit_to`:
+    /// Excel lays a fitted sheet out on the A4 paper itself and does not shrink it, at every sum of 0 to 6.9 in:
+    /// test/fixtures/office-truth/2026-12-07-364-map-paper-size-fit.tsv). The one place that says whether a page is Letter's on A4.
+    pub fn letter_on_a4_factor(&self) -> Option<f64> {
+        if !self.letter_on_a4 || self.fit_to.is_some() {
+            return None;
+        }
+        // (The margins across the paper's short side: the left and right ones upright, the top and bottom ones landscape. Excel 365's PDFs of a landscape sheet with the
+        // top and bottom margins 0.25 in and the left and right 0.7 in print at 96 %, 0.75 and 0.7 at 95 %: test/fixtures/office-truth/2026-12-09-364-letter-on-a4-place.tsv.)
+        let across = if self.landscape { self.margins[2] + self.margins[3] } else { self.margins[0] + self.margins[1] };
+        letter_on_a4_percent(across).map(|p| f64::from(p) / 100.0)
+    }
+}
+
+/// GitHub issue #364, an exception the user allowed (docs/rule/implimentationRule.md, 12-07; the mechanism is Excel's option MapPaperSize, but no formula was
+/// found): the whole percent Excel for Windows draws a sheet laid out for Letter (a `<pageSetup>` with no size, or `paperSize="1"`) at on the A4 paper of an A4
+/// region, by the sum of the left and right margins. Each row is (from, to, percent), the sums in hundredths of an inch, both ends measured: Excel for Windows 365
+/// 16.0.20625.20174 on a development PC, 2026-12-07, A4 region, MapPaperSize on (the default), workbooks of scripts/corpus/gen_map_paper_364.py (150 x 20 bordered cells,
+/// Calibri 11, top and bottom margins 0.75 in, upright, 100 %), PDFs of scripts/corpus/excel_print_364_win.ps1 -Files read by scripts/corpus/excel_map_paper_364.py
+/// (the column pitch over the same sheet's on A4: 60.493 pt). The rows, with each PDF's SHA-256: test/fixtures/office-truth/2026-12-07-364-map-paper-size.tsv.
+/// The sums were measured every 0.1 in from 0 to 2, every 0.05 in from 2.5 to 7.5, and every 0.01 in on both sides of each step. The top and bottom margins,
+/// landscape (with the top and bottom margins' sum the same: landscape takes that sum, `letter_on_a4_factor`) and `paperSize="1"` did not change the percent; a scale of 80 % printed at 76 % (the percent of the scale, rounded down).
+const LETTER_ON_A4_PERCENT: [(u32, u32, u32); 12] = [
+    (0, 79, 96),
+    (80, 278, 95),
+    (279, 397, 94),
+    (398, 476, 93),
+    (477, 533, 92),
+    (534, 575, 91),
+    (576, 609, 90),
+    (610, 635, 89),
+    (636, 657, 88),
+    (658, 675, 87),
+    (676, 690, 86),
+    (691, 700, 85),
+];
+
+/// The percent of `LETTER_ON_A4_PERCENT` for the sum of the left and right margins `left_right`; `None` for a sum no row measured (past 7 in, or between two
+/// rows: the table is not interpolated, #364 R5).
+pub fn letter_on_a4_percent(left_right: Emu) -> Option<u32> {
+    let hundredths = left_right as f64 * 100.0 / crate::geometry::EMU_PER_INCH as f64;
+    LETTER_ON_A4_PERCENT.iter().find(|(from, to, _)| hundredths >= f64::from(*from) - 1e-6 && hundredths <= f64::from(*to) + 1e-6).map(|(_, _, p)| *p)
+}
+
+/// GitHub issue #364, the other exception the user allowed (docs/rule/implimentationRule.md, 12-07; no formula was found): Excel for Windows prints the last baseline of a cell
+/// aligned to the bottom `round(S * d)` printer pixels (1/600 in) over the cell's bottom, where `d` is the screen pixels the cell font's line has under its baseline (96 dpi) and `S`
+/// depends on the workbook's Normal font and size, not on the cell's font or the row's height (5.67 to 7.5; ＭＳ Ｐゴシック 11 is 7, the `ceil(600 / 96)` this was before).
+/// Each row is (Normal font, size in points, S), with the interval of S every measured gap allows in its comment. Measured: Excel for Windows 365 16.0.20625.20174 on a development PC,
+/// 2026-12-07, A4, the default margins, one workbook per Normal font and size of scripts/corpus/excel_print_364_win.ps1 -Normals (10 rows of 80 pt, "Ag" aligned to the
+/// bottom in Arial 8, 11, 14, 18, 24, 36 and 48, Times New Roman 36, ＭＳ Ｐゴシック 36 and 游ゴシック 36, a thin border under each), the gaps read by
+/// scripts/corpus/excel_print_scale_364.py (test/fixtures/office-truth/2026-12-07-364-print-scale-s.tsv, with each PDF's SHA-256), the rows made by
+/// scripts/corpus/print_scale_s_364.py (the simplest fraction in the interval). Rows of 60, 120 and 200 pt gave the same gaps for Calibri 11 and ＭＳ Ｐゴシック 11. A font or
+/// size not here is not guessed (`print_scale_s` gives `None`, #364 R5 and R6).
+const PRINT_SCALE_S: [(&str, f64, f64); 103] = [
+    ("ＭＳ Ｐゴシック", 9.0, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("ＭＳ Ｐゴシック", 10.0, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("ＭＳ Ｐゴシック", 10.5, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("ＭＳ Ｐゴシック", 11.0, 7.0), // 6.9773 to 7.0227 // i18n-ok (typeface names)
+    ("ＭＳ Ｐゴシック", 12.0, 7.3333), // 7.3214 to 7.3409 // i18n-ok (typeface names)
+    ("ＭＳ Ｐゴシック", 14.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("ＭＳ ゴシック", 9.0, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("ＭＳ ゴシック", 10.0, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("ＭＳ ゴシック", 10.5, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("ＭＳ ゴシック", 11.0, 7.0), // 6.9773 to 7.0227 // i18n-ok (typeface names)
+    ("ＭＳ ゴシック", 12.0, 7.3333), // 7.3214 to 7.3409 // i18n-ok (typeface names)
+    ("ＭＳ ゴシック", 14.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("ＭＳ Ｐ明朝", 9.0, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("ＭＳ Ｐ明朝", 10.0, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("ＭＳ Ｐ明朝", 10.5, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("ＭＳ Ｐ明朝", 11.0, 7.0), // 6.9773 to 7.0227 // i18n-ok (typeface names)
+    ("ＭＳ Ｐ明朝", 12.0, 7.3333), // 7.3214 to 7.3409 // i18n-ok (typeface names)
+    ("ＭＳ Ｐ明朝", 14.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("MS UI Gothic", 9.0, 6.3333), // 6.3214 to 6.3409
+    ("MS UI Gothic", 10.0, 6.6667), // 6.6591 to 6.6786
+    ("MS UI Gothic", 10.5, 6.6667), // 6.6591 to 6.6786
+    ("MS UI Gothic", 11.0, 7.0), // 6.9773 to 7.0227
+    ("MS UI Gothic", 12.0, 7.3333), // 7.3214 to 7.3409
+    ("MS UI Gothic", 14.0, 6.0), // 5.9773 to 6.0227
+    ("BIZ UDゴシック", 9.0, 5.6667), // 5.6591 to 5.6786 // i18n-ok (typeface names)
+    ("BIZ UDゴシック", 10.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("BIZ UDゴシック", 10.5, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("BIZ UDゴシック", 11.0, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("BIZ UDゴシック", 12.0, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("BIZ UDゴシック", 14.0, 7.3333), // 7.3214 to 7.3409 // i18n-ok (typeface names)
+    ("BIZ UDPゴシック", 9.0, 5.6667), // 5.6591 to 5.6786 // i18n-ok (typeface names)
+    ("BIZ UDPゴシック", 10.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("BIZ UDPゴシック", 10.5, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("BIZ UDPゴシック", 11.0, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("BIZ UDPゴシック", 12.0, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("BIZ UDPゴシック", 14.0, 7.3333), // 7.3214 to 7.3409 // i18n-ok (typeface names)
+    ("BIZ UD明朝 Medium", 9.0, 5.6667), // 5.6591 to 5.6786 // i18n-ok (typeface names)
+    ("BIZ UD明朝 Medium", 10.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("BIZ UD明朝 Medium", 10.5, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("BIZ UD明朝 Medium", 11.0, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("BIZ UD明朝 Medium", 12.0, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("BIZ UD明朝 Medium", 14.0, 7.3333), // 7.3214 to 7.3409 // i18n-ok (typeface names)
+    ("BIZ UDP明朝 Medium", 9.0, 5.6667), // 5.6591 to 5.6786 // i18n-ok (typeface names)
+    ("BIZ UDP明朝 Medium", 10.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("BIZ UDP明朝 Medium", 10.5, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("BIZ UDP明朝 Medium", 11.0, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("BIZ UDP明朝 Medium", 12.0, 6.6667), // 6.6591 to 6.6786 // i18n-ok (typeface names)
+    ("BIZ UDP明朝 Medium", 14.0, 7.3333), // 7.3214 to 7.3409 // i18n-ok (typeface names)
+    ("Calibri", 9.0, 7.0), // 6.9773 to 7.0227
+    ("Calibri", 10.0, 7.5), // 7.5000 to 7.5227
+    ("Calibri", 10.5, 6.4), // 6.3929 to 6.4167
+    ("Calibri", 11.0, 6.6), // 6.5833 to 6.6071
+    ("Calibri", 12.0, 7.0), // 6.9773 to 7.0227
+    ("Calibri", 14.0, 6.5), // 6.5000 to 6.5227
+    ("メイリオ", 9.0, 6.5714), // 6.5682 to 6.5833 // i18n-ok (typeface names)
+    ("メイリオ", 10.0, 6.25), // 6.2500 to 6.2917 // i18n-ok (typeface names)
+    ("メイリオ", 10.5, 6.5), // 6.5000 to 6.5227 // i18n-ok (typeface names)
+    ("メイリオ", 11.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("メイリオ", 12.0, 6.4444), // 6.4318 to 6.4500 // i18n-ok (typeface names)
+    ("メイリオ", 14.0, 6.6), // 6.5833 to 6.6071 // i18n-ok (typeface names)
+    ("Meiryo UI", 9.0, 7.25), // 7.2500 to 7.2917
+    ("Meiryo UI", 10.0, 6.0), // 5.9773 to 6.0227
+    ("Meiryo UI", 10.5, 6.2), // 6.1786 to 6.2045
+    ("Meiryo UI", 11.0, 6.6), // 6.5833 to 6.6071
+    ("Meiryo UI", 12.0, 7.0), // 6.9773 to 7.0227
+    ("Meiryo UI", 14.0, 6.6667), // 6.6591 to 6.6786
+    ("游ゴシック", 9.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("游ゴシック", 10.0, 6.4286), // 6.4167 to 6.4318 // i18n-ok (typeface names)
+    ("游ゴシック", 10.5, 6.8571), // 6.8500 to 6.8750 // i18n-ok (typeface names)
+    ("游ゴシック", 11.0, 6.1429), // 6.1250 to 6.1500 // i18n-ok (typeface names)
+    ("游ゴシック", 12.0, 6.375), // 6.3750 to 6.3864 // i18n-ok (typeface names)
+    ("游ゴシック", 14.0, 5.9), // 5.8929 to 5.9167 // i18n-ok (typeface names)
+    ("游ゴシック Medium", 9.0, 5.8571), // 5.8500 to 5.8750 // i18n-ok (typeface names)
+    ("游ゴシック Medium", 10.0, 6.4286), // 6.4167 to 6.4318 // i18n-ok (typeface names)
+    ("游ゴシック Medium", 10.5, 6.7143), // 6.7083 to 6.7500 // i18n-ok (typeface names)
+    ("游ゴシック Medium", 11.0, 6.8571), // 6.8500 to 6.8750 // i18n-ok (typeface names)
+    ("游ゴシック Medium", 12.0, 6.5), // 6.5000 to 6.5227 // i18n-ok (typeface names)
+    ("游ゴシック Medium", 14.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    ("游明朝", 9.0, 6.0), // 5.9773 to 6.0227 // i18n-ok (typeface names)
+    // ＭＳ 明朝 9: GitHub issue #189 (2026-12-08, the same probe, s-102; the Normal font of test/editing/xlsx-furigana-alignments.xlsx).
+    ("ＭＳ 明朝", 9.0, 6.3333), // 6.3214 to 6.3409 // i18n-ok (typeface names)
+    ("游明朝", 10.0, 6.4286), // 6.4167 to 6.4318 // i18n-ok (typeface names)
+    ("游明朝", 10.5, 6.8571), // 6.8500 to 6.8750 // i18n-ok (typeface names)
+    ("游明朝", 11.0, 7.0), // 6.9773 to 7.0227 // i18n-ok (typeface names)
+    ("游明朝", 12.0, 6.5), // 6.5000 to 6.5227 // i18n-ok (typeface names)
+    ("游明朝", 14.0, 5.9), // 5.8929 to 5.9167 // i18n-ok (typeface names)
+    ("Aptos", 9.0, 7.5), // 7.5000 to 7.5227
+    ("Aptos", 10.0, 6.4), // 6.3929 to 6.4167
+    ("Aptos", 10.5, 6.6), // 6.5833 to 6.6071
+    ("Aptos", 11.0, 6.8), // 6.7955 to 6.8214
+    ("Aptos", 12.0, 7.2), // 7.1786 to 7.2045
+    ("Aptos", 14.0, 6.8371), // 6.8333 to 6.8409
+    ("Arial", 9.0, 6.0), // 5.9773 to 6.0227
+    ("Arial", 10.0, 6.5), // 6.5000 to 6.5227
+    ("Arial", 10.5, 7.0), // 6.9773 to 7.0227
+    ("Arial", 11.0, 7.0), // 6.9773 to 7.0227
+    ("Arial", 12.0, 7.5), // 7.5000 to 7.5227
+    ("Arial", 14.0, 6.8), // 6.7955 to 6.8214
+    ("Times New Roman", 9.0, 6.5), // 6.5000 to 6.5227
+    ("Times New Roman", 10.0, 7.0), // 6.9773 to 7.0227
+    ("Times New Roman", 10.5, 7.25), // 7.2500 to 7.2917
+    ("Times New Roman", 11.0, 6.0), // 5.9773 to 6.0227
+    ("Times New Roman", 12.0, 6.4), // 6.3929 to 6.4167
+    ("Times New Roman", 14.0, 6.0), // 5.9773 to 6.0227
+];
+
+/// `S` of `PRINT_SCALE_S` for the Normal font `normal_font` at `size_pt`; `None` for a font or a size not measured (no interpolation, #364 R5).
+pub fn print_scale_s(normal_font: &str, size_pt: f64) -> Option<f64> {
+    let name = normal_font.trim();
+    PRINT_SCALE_S.iter().find(|(font, size, _)| *font == name && (size - size_pt).abs() < 1e-6).map(|(_, _, s)| *s)
 }
 
 impl Default for SheetPrint {
@@ -2116,6 +2428,24 @@ impl Default for SheetPrint {
 }
 
 impl Sheet {
+    /// A copy of the sheet without its lists of numbers per row or column (the sizes, the rows' and columns' identifiers, the rows measured, declared
+    /// and printed) and without its workbook context, and the bytes those lists hold: the undo history counts them by their length, the context on
+    /// its own (`command::context_bytes`) and the rest of the sheet by its `Debug` text (`command::sheet_bytes`: written out, a sheet of a million
+    /// rows was tens of milliseconds of every edit, 12-07). The copy shares the cells.
+    pub(crate) fn without_number_lists(&self) -> (Sheet, usize) {
+        let mut bare = self.clone();
+        bare.book_context = SheetBookContext::default();
+        let lists = std::mem::size_of_val(&*std::mem::take(&mut bare.columns))
+            + std::mem::size_of_val(&*std::mem::take(&mut bare.rows))
+            + std::mem::size_of_val(&*std::mem::take(&mut bare.measured_rows.0))
+            + std::mem::size_of_val(&*std::mem::take(&mut bare.row_ids.0))
+            + std::mem::size_of_val(&*std::mem::take(&mut bare.column_ids.0))
+            + std::mem::size_of_val(&*std::mem::take(&mut bare.declared_rows.0))
+            + std::mem::size_of_val(&*std::mem::take(&mut bare.printed_text_extra.0))
+            + std::mem::size_of_val(&*std::mem::take(&mut bare.printed_font_sizes.0));
+        (bare, lists)
+    }
+
     /// The ids made when rows or columns are inserted begin here (the ids of the rows the sheet had are `position + 1`, below it).
     pub const FRESH_LINE_ID: u32 = 1 << 31;
 
@@ -2546,3 +2876,7 @@ mod size_tests {
         assert_eq!(&*super::offsets_cached(&[3, 4]), &[0, 3, 7]);
     }
 }
+
+#[cfg(test)]
+#[path = "tests/letter_on_a4.rs"]
+mod letter_on_a4_tests;

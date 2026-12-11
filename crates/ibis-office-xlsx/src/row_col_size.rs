@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! 行の高さ・列の幅（Row Height & Column Width）の数値指定パネル・コマンド.
 
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
@@ -74,11 +74,7 @@ impl BaseEditor {
 
         let input = number.input(window, cx);
         input.update(cx, |i, cx| i.focus(window, cx));
-        let subscription = cx.subscribe_in(&input, window, move |this, _, event: &InputEvent, _, cx| {
-            if let InputEvent::PressEnter { .. } = event {
-                this.apply_row_col_size(cx);
-            }
-        });
+        let subscription = crate::shell::dialog::on_field_enter(&input, window, cx, |this, _, _, cx| this.apply_row_col_size(cx));
 
         self.wb_mut().panels.row_col_size = Some(RowColSizePanel {
             axis,
@@ -146,12 +142,11 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn close_row_col_size_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_row_col_size_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.sheet_state_mut() {
             s.panels.row_col_size = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn row_col_size_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -181,8 +176,7 @@ impl BaseEditor {
             .p_0().child(div().text_sm().text_color(cx.theme().muted_foreground).child(span_text))
             .child(
                 v_flex().gap(px(4.))
-                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(label))
-                    .child(crate::shell::chrome::text_field(&p.value).full_width().when_unit(matches!(axis, Axis::Rows), "pt", px(20.)).spinner("row-col-size-value", spec, cx, |this, _, _, cx| this.apply_row_col_size(cx))),
+                    .child(crate::shell::chrome::text_field_row(label, crate::shell::chrome::text_field(&p.value).full_width().when_unit(matches!(axis, Axis::Rows), "pt", px(20.)).spinner("row-col-size-value", spec, cx, |this, _, _, cx| this.apply_row_col_size(cx)))),
             );
 
         if !message.is_empty() {
@@ -192,10 +186,10 @@ impl BaseEditor {
         let presets = match axis {
             Axis::Rows => vec![("13.5 pt".to_string(), 13.5f32), (text("xlsx.size.preset-default-row").to_string(), 18.75), ("24 pt".to_string(), 24.0), ("30 pt".to_string(), 30.0)],
             Axis::Columns => vec![
-                (crate::shell::i18n::format("xlsx.size.preset-chars", &[("n", &4)]), 4.0f32),
+                (crate::shell::i18n::plural("xlsx.size.preset-chars", Some(4), &[]), 4.0f32),
                 (text("xlsx.size.preset-default-column").to_string(), 8.43),
-                (crate::shell::i18n::format("xlsx.size.preset-chars", &[("n", &12)]), 12.0),
-                (crate::shell::i18n::format("xlsx.size.preset-chars", &[("n", &20)]), 20.0),
+                (crate::shell::i18n::plural("xlsx.size.preset-chars", Some(12), &[]), 12.0),
+                (crate::shell::i18n::plural("xlsx.size.preset-chars", Some(20), &[]), 20.0),
             ],
         };
 

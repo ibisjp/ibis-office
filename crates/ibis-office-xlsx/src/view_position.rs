@@ -41,11 +41,18 @@ impl BaseEditor {
             self.set_current_slide(slide);
         }
         self.restore_sheet_group();
+        self.restore_views_of(None);
+    }
+
+    /// The views the file left `pages` at (`None`: every sheet) restored: `restore_sheet_views`, and a sheet of a workbook opened a sheet
+    /// at a time when it is read (`sheets_read`, GitHub issue #418).
+    pub(crate) fn restore_views_of(&mut self, pages: Option<&[SlideId]>) {
         let current = self.current_slide;
         let mut scrolls = Vec::new();
         let mut cells = Vec::new();
-        for slide in &self.presentation().slides {
-            let Some((shape, sheet)) = crate::shell::editor::sheet_of(slide) else { continue };
+        let mut later = Vec::new();
+        for slide in self.presentation().slides.iter().filter(|s| pages.is_none_or(|pages| pages.contains(&s.id))) {
+            let Some((_, sheet)) = crate::shell::editor::sheet_of(slide) else { continue };
             let view = &sheet.view;
             if let Some(active) = view.active_cell {
                 let end = view.selection.and_then(|r| {
@@ -54,22 +61,21 @@ impl BaseEditor {
                 });
                 cells.push((slide.id, active, end));
             }
-            // Split panes scroll each on their own: not mapped. Frozen panes: the scrolling pane's first cell is `pane/@topLeftCell`.
-            if sheet.split.is_some() {
+            // A sheet whose rows are fitted after the first frame (#418) is scrolled where the file left it when it is first shown
+            // (`file_view_scroll`, from `page_changed`): its rows' tops are not known yet.
+            if *sheet.rows_unconfirmed {
+                later.push(slide.id);
                 continue;
             }
-            let (frozen_columns, frozen_rows) = sheet.frozen.unwrap_or((0, 0));
-            let target = if sheet.frozen.is_some() { view.pane_top_left } else { view.top_left };
-            if let Some((column, row)) = target {
-                let g = self.view_geometry(sheet, (shape.frame.x, shape.frame.y));
-                let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-                let (default_column, default_row) = defaults(sheet);
-                let x = (offset_at(&xs, default_column, column) - axis_line(frozen_columns, &xs, default_column, g.frame.0)).max(0) as f32;
-                let y = (offset_at(&ys, default_row, row) - axis_line(frozen_rows, &ys, default_row, g.frame.1)).max(0) as f32;
-                scrolls.push((slide.id, point(px(-x * g.scale), px(-y * g.scale))));
+            if let Some(offset) = self.file_view_scroll(slide) {
+                scrolls.push((slide.id, offset));
             }
         }
         let Some(state) = self.sheet_state_mut() else { return };
+        if pages.is_none() {
+            state.scroll_from_file.clear();
+        }
+        state.scroll_from_file.extend(later);
         for (slide, active, end) in cells {
             state.cells.insert(slide, active);
             match end {
@@ -91,6 +97,24 @@ impl BaseEditor {
             }
             self.workspace_scroll.set_offset(offset);
         }
+    }
+
+    /// The scroll the file left the sheet of `slide` at (`sheetView/@topLeftCell`, the scrolling pane's with frozen panes), in the rows and
+    /// columns the sheet has now. `None` for split panes (each scrolls on its own: not mapped) and where the file gives none.
+    pub(crate) fn file_view_scroll(&self, slide: &ibis_doc_model::Slide) -> Option<Point<Pixels>> {
+        let (shape, sheet) = crate::shell::editor::sheet_of(slide)?;
+        if sheet.split.is_some() {
+            return None;
+        }
+        let view = &sheet.view;
+        let (frozen_columns, frozen_rows) = sheet.frozen.unwrap_or((0, 0));
+        let (column, row) = if sheet.frozen.is_some() { view.pane_top_left } else { view.top_left }?;
+        let g = self.view_geometry(sheet, (shape.frame.x, shape.frame.y));
+        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let (default_column, default_row) = defaults(sheet);
+        let x = (offset_at(&xs, default_column, column) - axis_line(frozen_columns, &xs, default_column, g.frame.0)).max(0) as f32;
+        let y = (offset_at(&ys, default_row, row) - axis_line(frozen_rows, &ys, default_row, g.frame.1)).max(0) as f32;
+        Some(point(px(-x * g.scale), px(-y * g.scale)))
     }
 
     /// Once the workspace is laid out, the scroll the file left the sheet at is put in force (the content is as big as the scroll

@@ -80,6 +80,8 @@ pub fn with_window_scale<R>(scale: f32, f: impl FnOnce() -> R) -> R {
 // The shell's own scenarios (they name no format); the app lists them with the formats' (`scenario_list.rs`).
 #[path = "tests/button_probe.rs"]
 pub mod button_probe;
+#[path = "tests/row_probe.rs"]
+pub mod row_probe;
 #[path = "tests/ui_text_probe.rs"]
 pub mod ui_text_probe;
 #[path = "tests/title_buttons.rs"]
@@ -88,12 +90,28 @@ pub mod title_buttons_scenarios;
 pub mod popup_guard_scenarios;
 #[path = "tests/settings_dialog.rs"]
 pub mod settings_dialog_scenarios;
+#[path = "tests/k0193_ai_select.rs"]
+pub mod k0193_ai_select_scenarios;
+#[path = "tests/k0194_ai_reach.rs"]
+pub mod k0194_ai_reach_scenarios;
+#[path = "tests/k0195_web_search.rs"]
+pub mod k0195_web_search_scenarios;
+#[path = "tests/k0196_ai_new_document.rs"]
+pub mod k0196_ai_new_document_scenarios;
+#[path = "tests/k0206_send_limit.rs"]
+pub mod k0206_send_limit_scenarios;
+#[path = "tests/k0207_ai_panel_look.rs"]
+pub mod k0207_ai_panel_look_scenarios;
+#[path = "tests/k0212_host_folder.rs"]
+pub mod k0212_host_folder_scenarios;
 #[path = "tests/toolbar_overflow.rs"]
 pub mod toolbar_overflow_scenarios;
 #[path = "tests/start_menu.rs"]
 pub mod start_menu_scenarios;
 #[path = "tests/segment_control_ui.rs"]
 pub mod segment_control_ui;
+#[path = "tests/k0215_fit_dropdown.rs"]
+pub mod k0215_fit_dropdown;
 #[path = "tests/input_components_rendering.rs"]
 pub mod input_components_rendering;
 #[path = "tests/menu_viewport.rs"]
@@ -210,6 +228,11 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         crate::access_key::reset_for_test();
         crate::recent_files::reset_for_test();
         crate::autorecover::reset_config_for_scenarios();
+        // The limited grid is a setting that is read once and kept (`LIMITED_GRID_CACHE`): a scenario that turned it on (by a press, by the setting) and did not put it back made the next one draw the
+        // + buttons (grid-add-row, grid-add-column) at the edge of the sheet (the gate of 2026-12-09: b2_08_08 and b3_01_06_09 failed in a whole run and passed alone). Each scenario starts from the
+        // app's own (off), and the cache is read again. (Here, before the scenario's function, not where a `Scenario` is made: a scenario puts the setting as it wants it and then opens its sheet.)
+        crate::settings::remove(crate::settings_dialog::LIMITED_GRID_KEY);
+        crate::settings_dialog::note_limited_grid_changed();
         ibis_office_base::touch_mode::reset_for_test();
         // What a scenario draws (the picture caches of the main thread, the limit, the downscale switch) is not the next one's start.
         ibis_office_render::forget_pictures_for_test();
@@ -398,6 +421,33 @@ pub struct ToolState {
 }
 
 /// A window with a document in it, driven step by step.
+/// The order in which the operating system adds its mouse events to a finger's moves (K0131): a phone's touch layer promotes a finger to a mouse in ways that differ between devices.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OsMouseOrder {
+    /// A `MouseMove` before each `Moved`.
+    BeforeMoved,
+    /// A `MouseMove` after each `Moved`.
+    AfterMoved,
+    /// One hover (a `MouseMove` with no button) before the finger goes down.
+    HoverBeforeStarted,
+    /// One hover 100 ms after the finger is lifted (inside half a second: still the finger's).
+    HoverAfterEnded,
+    /// One hover after the finger is lifted and the content has stopped coasting (a second and a half; the frames of a coast are the finger's use of the window): a real hover.
+    HoverLongAfterEnded,
+}
+
+/// All five orders.
+pub const OS_MOUSE_ORDERS: [OsMouseOrder; 5] = [OsMouseOrder::BeforeMoved, OsMouseOrder::AfterMoved, OsMouseOrder::HoverBeforeStarted, OsMouseOrder::HoverAfterEnded, OsMouseOrder::HoverLongAfterEnded];
+
+/// What has just happened in a `finger_swipe`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SwipePhase {
+    Hover,
+    Down,
+    Step(u32),
+    Up,
+}
+
 pub struct Scenario {
     // Dropped in this order: the editor's handle before the application,
     // which checks that no handle is left.
@@ -424,9 +474,27 @@ impl Drop for Scenario {
         // Close the window and let the application release the editor (its document, the pictures decoded for it and the
         // render caches): otherwise each scenario's whole world stays in memory (hundreds of MB for a document with pictures).
         let editor = self.editor.clone();
-        self.cx.update(|app| editor.update(app, |e, _| e.picture_watch = None));
+        self.cx.update(|app| editor.update(app, |e, _| { e.picture_watch = None; e.slide_hold = None; }));
         self.cx.update_window(self.window.into(), |_, window, _| window.remove_window()).ok();
         self.cx.run_until_parked();
+    }
+}
+
+impl Scenario {
+    /// The East Asian typefaces this PC has, of the candidates of its OS (the one place the tests that need "two East Asian typefaces" ask; GitHub issue #387).
+    /// Windows: the Chinese, Korean and Japanese ones Office installs; macOS: Hiragino, PingFang, Apple SD Gothic Neo; Linux: Noto CJK. A candidate counts when it is installed
+    /// and its font says it is East Asian (code pages), so a picked one goes to both slots.
+    pub fn east_asian_typefaces(&mut self) -> Vec<String> {
+        const CANDIDATES: &[&str] = if cfg!(windows) {
+            &["NSimSun", "SimSun", "Microsoft YaHei", "Malgun Gothic", "SimHei", "MS Mincho", "\u{ff2d}\u{ff33} \u{660e}\u{671d}", "\u{ff2d}\u{ff33} \u{30b4}\u{30b7}\u{30c3}\u{30af}"]
+        } else if cfg!(target_os = "macos") {
+            &["Hiragino Sans", "Hiragino Kaku Gothic ProN", "Hiragino Mincho ProN", "PingFang SC", "PingFang TC", "Apple SD Gothic Neo"]
+        } else {
+            &["Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Serif CJK JP", "Noto Sans CJK KR", "Noto Sans CJK TC"]
+        };
+        self.with(|e, _| {
+            CANDIDATES.iter().filter(|n| e.resources.has_typeface(n) && e.resources.is_east_asian_code_page_typeface(n)).map(|n| n.to_string()).collect()
+        })
     }
 }
 
@@ -442,6 +510,22 @@ impl Scenario {
 
     /// `open` in a window `width` points wide.
     pub fn open_sized(path: &str, width: f32) -> Self {
+        let mut s = Self::open_loading_sized(path, width);
+        // What a window finishes after the first frame (a workbook's other sheets fitted to their rows, #418) is finished, as it is
+        // a moment after a file opens: the scenarios read the document as opened.
+        s.update(|e, _, _| {
+            e.confirm_rows(None);
+        });
+        s
+    }
+
+    /// `open`, with what the window finishes after the first frame still to do (a workbook's sheets other than the one shown not yet
+    /// fitted to their rows, GitHub issue #418).
+    pub fn open_loading(path: &str) -> Self {
+        Self::open_loading_sized(path, 1200.0)
+    }
+
+    fn open_loading_sized(path: &str, width: f32) -> Self {
         let original = repo_root().join(path);
         // A document of the company's own (`test/editing/` ...) is not in the public repository: the scenario is skipped there (GitHub issue #348), not failed.
         if let Some(relative) = path.strip_prefix("test/") {
@@ -454,7 +538,9 @@ impl Scenario {
         if std::fs::canonicalize(&original).ok() != std::fs::canonicalize(&full).ok() {
             std::fs::copy(&original, &full).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
-        let mut loaded = crate::read_file::read_file(&full).unwrap_or_else(|e| panic!("{path}: {e}"));
+        // As a window opens a file (`open_path`): a workbook a sheet at a time (#418), whose rest `open` reads to its end.
+        let mut loaded = crate::read_file::read_file_staged(&full).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let rest = loaded.rest.take();
         // The scenarios' points are for the zoom a format opens at (fit the slide, 141% for a page): the zoom a file was saved at (GitHub issue #237) is
         // not used here, so that the scenarios do not depend on how the test files were last zoomed; it has a scenario of its own.
         loaded.presentation.view_zoom = None;
@@ -478,6 +564,7 @@ impl Scenario {
                 e.set_loaded_source(loaded.source);
                 e.set_file_path(Some(full.clone()));
             }
+            e.set_book_rest(rest, window);
             if full.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::is_slideshow) {
                 with_format!(e, show_start(e, window, cx));
             }
@@ -504,6 +591,18 @@ impl Scenario {
         s
     }
 
+    /// A window showing the start view with no frame settled yet (BS1 reads its first frame).
+    pub fn start_unsettled() -> Self {
+        Self::start()
+    }
+
+    /// The frame the window gives to the renderer now (the first one after `start_unsettled`).
+    pub fn first_frame(&mut self) -> image::RgbaImage {
+        self.cx.update_window(self.window.into(), |_, window, _| window.refresh()).ok();
+        self.cx.run_until_parked();
+        self.cx.capture_screenshot(self.window.into()).expect("a frame")
+    }
+
     fn start() -> Self {
         Self::start_sized(1200.0)
     }
@@ -517,6 +616,9 @@ impl Scenario {
         // The zoom the last window was at is kept in the scenarios' own settings file, which stays between runs: a file with no zoom of its own would
         // open at what an earlier scenario left (337% made the points of pptx scenarios miss the slide; GitHub issue #237). Each scenario starts from none.
         crate::settings::remove(crate::editor::LAST_ZOOM_KEY);
+        // The size and place of the last window are in it too (K0191: the scenarios of the window size set it); each scenario starts from none.
+        crate::settings::remove(crate::app::WINDOW_BOUNDS_KEY);
+        crate::settings::remove(crate::app::WINDOW_DISPLAY_KEY);
         // The formula bar's font is a setting too: shell::settings_dropdown_mouse_matrix picks one in the list (the second item, which is a font
         // when shell::dialog_font_and_color_staging has put one in the recent fonts first) and leaves it, and the pixel test of the thick line
         // (xlsx::k0020_the_formula_bar_thick_line...) then drew the bar's text in it and failed in a whole run only (2026-11-24, found by
@@ -687,6 +789,69 @@ impl Scenario {
         }
     }
 
+    /// #384: `ms` milliseconds of frames, each drawn only when the application asks for one (a `notify`), as a window on the screen is: the clock goes on 16 ms at a time, the pictures
+    /// being made are waited for, and nothing here refreshes the window (`settle`, `update`, `key` and `page` do, and draw what a real window would not draw). The screenshots read the
+    /// last frame drawn (`capture_screenshot` does not draw).
+    /// #384: what was asked for runs and the frames the application asked for are drawn, with no time passing and nothing waited for (the frame of a move, before its pictures are made).
+    pub fn draw_requested(&mut self) {
+        self.cx.run_until_parked();
+    }
+
+    /// The frames the window draws in the next `ms` milliseconds, as (the time in ms from now, the frame's pixels), one entry for each frame that was drawn (the number of `picture_cache::frame`
+    /// moved), and no other: nothing here asks for a frame (`settle`, `update` and `key` do, and draw what a real window would not). The clock goes on 16 ms at a time, with 16 ms of real time
+    /// for each step (the pictures are made on other threads, in real time). The pixels are what `capture_screenshot` reads: the last frame drawn. For the tests of a half-made slide that is
+    /// seen (`tasks/doc/test-design/pptx-page-flicker.md`).
+    pub fn record_frames(&mut self, ms: u64) -> Vec<(u64, image::RgbaImage)> {
+        self.record_frames_since(ibis_office_base::picture_cache::frame(), ms)
+    }
+
+    /// Runs `act` and records every frame drawn by `act` itself (at `0 ms`) and in the next `ms` milliseconds (see `record_frames`): `HeadlessAppContext::update_window` flushes
+    /// effects synchronously and draws dirty windows before returning, so capturing the frame counter before `act` catches the immediate frame too.
+    pub fn record_frames_of(&mut self, ms: u64, act: impl FnOnce(&mut Self)) -> Vec<(u64, image::RgbaImage)> {
+        let before = ibis_office_base::picture_cache::frame();
+        act(self);
+        self.record_frames_since(before, ms)
+    }
+
+    fn record_frames_since(&mut self, mut last: u64, ms: u64) -> Vec<(u64, image::RgbaImage)> {
+        let mut out = Vec::new();
+        let now = ibis_office_base::picture_cache::frame();
+        if now != last {
+            last = now;
+            if let Ok(image) = self.cx.capture_screenshot(self.window.into()) {
+                out.push((0, image));
+            }
+        }
+        let mut passed = 0;
+        while passed < ms {
+            self.cx.run_until_parked();
+            self.cx.advance_clock(std::time::Duration::from_millis(16));
+            self.cx.run_until_parked();
+            let now = ibis_office_base::picture_cache::frame();
+            if now != last {
+                last = now;
+                if let Ok(image) = self.cx.capture_screenshot(self.window.into()) {
+                    out.push((passed + 16, image));
+                }
+            }
+            passed += 16;
+            std::thread::sleep(std::time::Duration::from_millis(16));
+        }
+        out
+    }
+
+    pub fn frames_on_request(&mut self, ms: u64) {
+        let preload = self.cx.update(|app| self.editor.read(app).resources.preload.clone());
+        let mut passed = 0;
+        while passed < ms {
+            preload.wait_all();
+            self.cx.run_until_parked();
+            self.cx.advance_clock(std::time::Duration::from_millis(16));
+            self.cx.run_until_parked();
+            passed += 16;
+        }
+    }
+
     /// Let `ms` milliseconds pass on the scenario's clock (it is simulated:
     /// timers fire when it is advanced, not when real time passes), then
     /// settle.
@@ -715,6 +880,11 @@ impl Scenario {
     pub fn with<R>(&mut self, f: impl FnOnce(&BaseEditor, &App) -> R) -> R {
         let editor = self.editor.clone();
         self.cx.update(|app| f(editor.read(app), app))
+    }
+
+    /// Query the window's registered input handler outside `BaseEditor`'s entity lease (matching iOS / Android platform calls).
+    pub fn text_input_accepted(&mut self) -> Option<bool> {
+        self.cx.update_window(self.window.into(), |_, window, app| window.text_input_accepted(app)).ok().flatten()
     }
 
     /// データの編集: type into the chart's data grid (the spreadsheet screen's editor in the pane) the name of
@@ -805,6 +975,24 @@ impl Scenario {
         self.settle();
     }
 
+    /// `dispatch` without the settling after it: the events go to the window and the application's own requests are what draws (#384, with `frames_on_request`).
+    pub fn dispatch_without_drawing(&mut self, events: Vec<PlatformInput>) {
+        self.cx
+            .update_window(self.window.into(), |_, window, app| {
+                for event in events {
+                    window.dispatch_event(event, app);
+                }
+            })
+            .ok();
+    }
+
+    /// `key` without the settling after it (#384, with `frames_on_request`).
+    pub fn key_without_drawing(&mut self, keystroke: &str) {
+        let keystroke = platform_keystroke(keystroke);
+        let keystroke = Keystroke::parse(&keystroke).unwrap_or_else(|e| panic!("{keystroke}: {e:?}"));
+        self.cx.update_window(self.window.into(), |_, window, app| window.dispatch_keystroke(keystroke, app)).ok();
+    }
+
     fn press(position: Point<Pixels>, clicks: usize) -> Vec<PlatformInput> {
         vec![
             PlatformInput::MouseMove(MouseMoveEvent { position, ..Default::default() }),
@@ -813,18 +1001,127 @@ impl Scenario {
         ]
     }
 
-    /// A click at window position (`x`, `y`) in pixels.
+    /// A click of the POINTER at window position (`x`, `y`) in pixels: the pointer moves there first (a hover), then presses and releases. A finger's tap is `tap` (no hover first): a scenario that takes the
+    /// touch for granted taps (`docs/rule/testRule.md` 9, and its file says `touch:` at the top).
     pub fn click(&mut self, (x, y): (f32, f32)) {
         self.dispatch(Self::press(point(px(x), px(y)), 1));
     }
 
     /// A finger's tap at (`x`, `y`): a press and a release and NOTHING before them (a finger does not move over a control first: no hover, as on iOS and Android; `click` moves the pointer there first).
     pub fn tap(&mut self, (x, y): (f32, f32)) {
-        let position = point(px(x), px(y));
-        self.dispatch(vec![
+        self.dispatch(Self::tap_events(point(px(x), px(y))));
+    }
+
+    /// The events of a finger's tap: the press and the release, nothing before them.
+    pub fn tap_events(position: Point<Pixels>) -> Vec<PlatformInput> {
+        vec![
             PlatformInput::MouseDown(MouseDownEvent { button: MouseButton::Left, position, click_count: 1, ..Default::default() }),
             PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position, click_count: 1, ..Default::default() }),
-        ]);
+        ]
+    }
+
+    /// The raw event a finger makes (`TouchEvent`, as `gpui-ios` and `gpui-android` build it); finger `id` is any number that stays the same from `Started` to `Ended`.
+    pub fn finger_event(id: u64, phase: TouchPhase, at: Point<Pixels>) -> PlatformInput {
+        PlatformInput::Touch(TouchEvent { id: TouchId(id), phase, position: at, predicted_position: None, force: None })
+    }
+
+    /// A finger's tap at (`x`, `y`) made of RAW touch events (K0113 R8): down, 40 ms, up, 60 ms (inside a tap's time, so a second tap that follows is a second one and not a double).
+    /// `tap` is the mouse events of a tap; a test of what a finger does (the platforms build `TouchEvent`s) uses this one (`docs/rule/testRule.md` 9).
+    pub fn finger_tap(&mut self, (x, y): (f32, f32)) {
+        self.finger_tap_at(point(px(x), px(y)));
+    }
+
+    /// [`finger_tap`](Self::finger_tap) at a point.
+    pub fn finger_tap_at(&mut self, at: Point<Pixels>) {
+        self.dispatch(vec![Self::finger_event(1, TouchPhase::Started, at)]);
+        self.advance_ms(40);
+        self.dispatch(vec![Self::finger_event(1, TouchPhase::Ended, at)]);
+        self.advance_ms(60);
+    }
+
+    /// One finger from `from` to `to` in `ms` (steps of 16 ms), then still for 250 ms (so that nothing coasts), up, and the frames that settle after it.
+    pub fn finger_drag(&mut self, from: (f32, f32), to: (f32, f32), ms: u64) {
+        let (from, to) = (point(px(from.0), px(from.1)), point(px(to.0), px(to.1)));
+        self.finger_drag_at(from, f32::from(to.x - from.x), f32::from(to.y - from.y), ms);
+    }
+
+    /// [`finger_drag`](Self::finger_drag) from a point by (`dx`, `dy`).
+    pub fn finger_drag_at(&mut self, from: Point<Pixels>, dx: f32, dy: f32, ms: u64) {
+        let steps = (ms / 16).max(1);
+        self.dispatch(vec![Self::finger_event(1, TouchPhase::Started, from)]);
+        for i in 1..=steps {
+            let t = i as f32 / steps as f32;
+            self.dispatch(vec![Self::finger_event(1, TouchPhase::Moved, point(from.x + px(dx * t), from.y + px(dy * t)))]);
+            self.advance_ms(16);
+        }
+        self.advance_ms(250);
+        self.dispatch(vec![Self::finger_event(1, TouchPhase::Ended, point(from.x + px(dx), from.y + px(dy)))]);
+        for _ in 0..40 {
+            self.advance_ms(16);
+        }
+        self.settle();
+    }
+
+    /// A finger that goes down at (`x`, `y`), stays still for `ms`, and lifts (500 ms or more is the long press, the right click).
+    pub fn finger_long_press(&mut self, (x, y): (f32, f32), ms: u64) {
+        let at = point(px(x), px(y));
+        self.dispatch(vec![Self::finger_event(1, TouchPhase::Started, at)]);
+        self.advance_ms(ms);
+        self.dispatch(vec![Self::finger_event(1, TouchPhase::Ended, at)]);
+        self.advance_ms(60);
+    }
+
+    /// One finger's swipe from `from` to `to` in `steps` steps of `step_ms` (a `Started`, a `Moved` for each step, an `Ended`), with the mouse events the operating system adds to a finger's moves, in the
+    /// order `os_mouse` says (K0131: the one place that makes them; a phone's real order is not known for all devices, so each of the five is tried). `each` is called after every step, after the
+    /// lift and after the mouse event that comes late, with what has just happened: a test looks at what must not change.
+    pub fn finger_swipe(&mut self, from: (f32, f32), to: (f32, f32), steps: u32, step_ms: u64, os_mouse: OsMouseOrder, mut each: impl FnMut(&mut Scenario, SwipePhase)) {
+        let at = |t: f32| point(px(from.0 + (to.0 - from.0) * t), px(from.1 + (to.1 - from.1) * t));
+        let mouse = |p: Point<Pixels>| PlatformInput::MouseMove(MouseMoveEvent { position: p, ..Default::default() });
+        let start = at(0.0);
+        if os_mouse == OsMouseOrder::HoverBeforeStarted {
+            self.dispatch(vec![mouse(start)]);
+            each(self, SwipePhase::Hover);
+        }
+        self.dispatch(vec![Self::finger_event(1, TouchPhase::Started, start)]);
+        each(self, SwipePhase::Down);
+        for i in 1..=steps {
+            let p = at(i as f32 / steps as f32);
+            self.advance_ms(step_ms);
+            let events = match os_mouse {
+                OsMouseOrder::BeforeMoved => vec![mouse(p), Self::finger_event(1, TouchPhase::Moved, p)],
+                OsMouseOrder::AfterMoved => vec![Self::finger_event(1, TouchPhase::Moved, p), mouse(p)],
+                _ => vec![Self::finger_event(1, TouchPhase::Moved, p)],
+            };
+            self.dispatch(events);
+            each(self, SwipePhase::Step(i));
+        }
+        let end = at(1.0);
+        self.dispatch(vec![Self::finger_event(1, TouchPhase::Ended, end)]);
+        each(self, SwipePhase::Up);
+        // (The lift is taken in the frame after it: the hover that follows is judged after that.)
+        self.settle();
+        match os_mouse {
+            OsMouseOrder::HoverAfterEnded => {
+                self.advance_ms(100);
+                self.dispatch(vec![mouse(end)]);
+                each(self, SwipePhase::Hover);
+            }
+            OsMouseOrder::HoverLongAfterEnded => {
+                for _ in 0..160 {
+                    self.advance_ms(16);
+                }
+                self.settle();
+                self.advance_ms(700);
+                self.dispatch(vec![mouse(point(px(100.), px(100.)))]);
+                each(self, SwipePhase::Hover);
+            }
+            _ => {}
+        }
+    }
+
+    /// The events of the pointer's click: it moves there (the hover), then the press and the release.
+    pub fn click_events(position: Point<Pixels>) -> Vec<PlatformInput> {
+        Self::press(position, 1)
     }
 
     /// A pinch-to-zoom gesture on a trackpad at `(x, y)` with magnification `delta`.
@@ -901,6 +1198,23 @@ impl Scenario {
         ]);
     }
 
+    /// `drop_files` on another window of the app (a file dropped on `window`).
+    pub fn drop_files_on(&mut self, window: AnyWindowHandle, (x, y): (f32, f32), paths: Vec<PathBuf>) {
+        let position = point(px(x), px(y));
+        self.cx
+            .update_window(window, |_, w, app| {
+                for event in [
+                    PlatformInput::FileDrop(FileDropEvent::Entered { position, paths: ExternalPaths(paths.into_iter().collect()) }),
+                    PlatformInput::FileDrop(FileDropEvent::Pending { position }),
+                    PlatformInput::FileDrop(FileDropEvent::Submit { position }),
+                ] {
+                    w.dispatch_event(event, app);
+                }
+            })
+            .ok();
+        self.settle();
+    }
+
     /// A drag with `modifiers` held (Option, Shift…).
     pub fn drag_with(&mut self, (x0, y0): (f32, f32), (x1, y1): (f32, f32), modifiers: Modifiers) {
         let (from, to) = (point(px(x0), px(y0)), point(px(x1), px(y1)));
@@ -918,6 +1232,15 @@ impl Scenario {
         let at = self.with(|e, _| (e.tool != crate::editor::Tool::Select).then(|| e.workspace_bounds.map(|b| (f32::from(b.origin.x) + 160.0, f32::from(b.origin.y) + 90.0))).flatten());
         if let Some(at) = at {
             self.click(at);
+        }
+    }
+
+    /// With an insert mode armed, the drag that places the object at the size dragged out (200 x 100 px from where `place_armed` clicks): a size the person chose,
+    /// which a text box keeps as its text grows (a click puts one that fits its text, K0142). Nothing when no mode is on.
+    pub fn place_armed_by_drag(&mut self) {
+        let at = self.with(|e, _| (e.tool != crate::editor::Tool::Select).then(|| e.workspace_bounds.map(|b| (f32::from(b.origin.x) + 160.0, f32::from(b.origin.y) + 90.0))).flatten());
+        if let Some(at) = at {
+            self.drag_through(&[at, (at.0 + 50.0, at.1 + 25.0), (at.0 + 200.0, at.1 + 100.0)]);
         }
     }
 
@@ -949,14 +1272,14 @@ impl Scenario {
         })
     }
 
-    /// A click on shape `index` of the current slide.
+    /// A click on the middle of shape `index` of the current slide (what it does is `shape_click`'s: an empty shape is selected, a text box edited).
     pub fn click_shape(&mut self, index: usize) {
         let at = self.shape_position(index);
         self.click(at);
     }
 
-    /// Select shape `index` of the current slide as PowerPoint does: a click inside a shape
-    /// that has text puts the caret in it, so Escape then leaves the shape selected.
+    /// Select shape `index` of the current slide: a click on its middle (a text box, a placeholder or a shape's letters there put the
+    /// caret in it: GitHub issue #366, `shape_click`), and Escape when it did, which leaves the shape selected.
     pub fn select_shape(&mut self, index: usize) {
         self.click_shape(index);
         if self.with(|e, _| e.text_editing().is_some()) {
@@ -1009,6 +1332,15 @@ impl Scenario {
         self.settle();
     }
 
+    /// `type_text` without the settling after it (#392, with `frames_on_request`): the keys as the system gives them, and only the frames the application asks for are drawn.
+    pub fn type_text_without_drawing(&mut self, text: &str) {
+        for c in text.chars() {
+            let key = c.to_lowercase().to_string();
+            let keystroke = Keystroke { modifiers: Modifiers { shift: c.is_uppercase(), ..Default::default() }, key, key_char: Some(c.to_string()) };
+            self.cx.update_window(self.window.into(), |_, window, app| window.dispatch_keystroke(keystroke, app)).ok();
+        }
+    }
+
     /// The input method: `composing` shown (marked) at the caret, then
     /// `commit` put in, through the format's input hooks (the path the
     /// system's input method takes, `shell/input.rs`).
@@ -1017,13 +1349,42 @@ impl Scenario {
         self.ime_commit(commit);
     }
 
-    /// The input method shows `composing` (marked) at the caret and keeps it there (not committed yet).
+    /// The input method shows `composing` (marked) at the caret and keeps it there (not committed yet). It asks nothing of the input: where the candidates open is asked by `ime_ask_before_paint`.
     pub fn ime_compose(&mut self, composing: &str) {
         let n = composing.encode_utf16().count();
         self.update(|e, window, cx| {
             assert!(with_format!(e, wants_text_input(e, window, cx)), "the format takes no text input now");
             e.ime_replace_and_mark(None, composing, Some(n..n), window, cx);
         });
+    }
+
+    /// The input method marks `composing` and, in the same step with no paint between, asks where its last character is (macOS and Wayland ask so, right after the mark: `ime_candidate_bounds`), and gets the answer
+    /// the platform would get (`None`: the input gives no rectangle). A paint after it (`settle`) is for the next question.
+    pub fn ime_ask_before_paint(&mut self, composing: &str) -> Option<Bounds<Pixels>> {
+        let n = composing.encode_utf16().count();
+        self.update(|e, window, cx| {
+            assert!(with_format!(e, wants_text_input(e, window, cx)), "the format takes no text input now");
+            with_format!(e, replace_and_mark_text_in_range(e, None, composing, Some(n..n), window, cx));
+            with_format!(e, bounds_for_range(e, n.saturating_sub(1)..n, Default::default(), window, cx))
+        })
+    }
+
+    /// The order the input method of Google Japanese Input sends when a click takes the focus away from an input that is composing `field` (K0140): the focus goes to `other` (blur: what is composing is entered),
+    /// comes back to `field` for a moment (focus), goes again (blur), comes back (focus), and only then the input method's own `insertText:` of the same `text`, which is late. Each step is the input part's
+    /// own (`enter_composition` is its blur, `focus` its focus; the part's `on_blur` itself is not public and a scenario's window does not send it). The text is entered once.
+    pub fn ime_blur_focus_late_commit(&mut self, field: &Entity<gpui_kit::component::input::InputState>, other: &Entity<gpui_kit::component::input::InputState>, text: &str) {
+        use gpui_kit::EntityInputHandler as _;
+        for _ in 0..2 {
+            self.update(|_, window, cx| other.update(cx, |input, cx| input.focus(window, cx)));
+            self.settle();
+            self.update(|_, window, cx| field.update(cx, |input, cx| input.enter_composition(window, cx)));
+            self.settle();
+            self.update(|_, window, cx| field.update(cx, |input, cx| input.focus(window, cx)));
+            self.settle();
+        }
+        let text = text.to_string();
+        self.update(|_, window, cx| field.update(cx, |input, cx| input.replace_text_in_range(None, &text, window, cx)));
+        self.settle();
     }
 
     /// The input method puts `commit` in (in place of the text it was composing).
@@ -1139,6 +1500,23 @@ impl Scenario {
             e.set_file_path(Some(path));
         });
         self.settle();
+    }
+
+    /// The open dialog made `width` points wide, as dragging its edge makes it (K0215: a row at the width where it goes to two lines).
+    pub fn set_dialog_width(&mut self, width: f32) {
+        self.update(|e, _, cx| {
+            if let Some(b) = e.dialog.bounds {
+                e.dialog.bounds = Some(gpui::Bounds::new(b.origin, gpui::size(gpui::px(width), b.size.height)));
+                e.dialog.user_resized = true;
+                e.dialog.user_moved = true;
+                cx.notify();
+            }
+        });
+        self.settle();
+    }
+    /// The open dialog's width.
+    pub fn dialog_width(&mut self) -> Option<f32> {
+        self.with(|e, _| e.dialog.bounds.map(|b| f32::from(b.size.width)))
     }
 
     /// The formats the save dialog offers for this file now: (the name shown, the extensions).

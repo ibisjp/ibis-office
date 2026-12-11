@@ -83,8 +83,7 @@ struct PlatformCallbacks {
     open_urls: Option<Box<dyn FnMut(Vec<String>)>>,
 }
 
-/// The turns of the loop the keyboard's check after a tap is made on (see `keyboard_check`).
-const KEYBOARD_CHECK_TURNS: u8 = 4;
+use crate::keyboard_check::{KeyboardAction, KeyboardCheck};
 
 pub struct AndroidPlatform {
     app: AndroidApp,
@@ -97,10 +96,8 @@ pub struct AndroidPlatform {
     quit_requested: Cell<bool>,
     touch_state: Cell<TouchState>,
     tap: Cell<TapState>,
-    /// A tap ended: whether the soft keyboard shows is decided on the next turn.
-    /// How many more turns of the loop the soft keyboard's check after a tap is made on (batch 3 item 10): the field that took the tap registers its input handler when the frame is drawn, which
-    /// may be a turn after the tap; the keyboard is shown the first time the handler takes text, and hidden only when none did in all of them.
-    keyboard_check: Cell<u8>,
+    /// Post-tap soft keyboard check state (K0162 R8: evaluated strictly after `dispatch_frame()`).
+    keyboard_check: Cell<KeyboardCheck>,
     /// The soft keyboard the window was last laid out with (K0064).
     keyboard_seen: Cell<jni_bridge::KeyboardInfo>,
     safe_area_seen: Cell<[f32; 4]>,
@@ -131,7 +128,7 @@ impl AndroidPlatform {
             quit_requested: Cell::new(false),
             touch_state: Cell::new(TouchState::Idle),
             tap: Cell::new(TapState::default()),
-            keyboard_check: Cell::new(0),
+            keyboard_check: Cell::new(KeyboardCheck::default()),
             keyboard_seen: Cell::new(jni_bridge::KeyboardInfo::HIDDEN),
             safe_area_seen: Cell::new([0.0; 4]),
         }
@@ -503,8 +500,10 @@ impl AndroidPlatform {
                         }
                         let tap = self.tap.get();
                         if !cancelled && tap.candidate {
-                            // A tap: whether the soft keyboard shows is decided on the next turn (the page has handled the tap by then).
-                            self.keyboard_check.set(KEYBOARD_CHECK_TURNS);
+                            // A tap: whether the soft keyboard shows is decided after the post-tap frame is drawn (K0162 R8).
+                            let mut kc = self.keyboard_check.get();
+                            kc.arm();
+                            self.keyboard_check.set(kc);
                         }
                         self.tap.set(TapState::default());
                         if let TouchState::Pinch { p1, p2, .. } = self.touch_state.get() {
@@ -543,7 +542,7 @@ impl Platform for AndroidPlatform {
 
     fn run(&self, on_finish_launching: Box<dyn 'static + FnOnce()>) {
         let mut launch_cb = Some(on_finish_launching);
-        let mut frames_drawn: u32 = 0;
+        let mut splash = crate::splash::SplashState::default();
 
         while !self.quit_requested.get() {
             let needs_immediate = self.dispatcher.has_pending_main_tasks()
@@ -638,31 +637,38 @@ impl Platform for AndroidPlatform {
             }
 
             self.handle_input_events();
-            let turns_left = self.keyboard_check.get();
-            if turns_left > 0
-                && let Some(window) = self.window.borrow().clone()
-            {
-                self.keyboard_check.set(turns_left - 1);
-                let accepts_text = window.with_input_handler(|h| h.query_accepts_text_input()).unwrap_or(false);
-                log::debug!("keyboard check after a tap (turn {}): accepts_text_input={accepts_text}", KEYBOARD_CHECK_TURNS - turns_left + 1);
-                if accepts_text {
-                    self.keyboard_check.set(0);
-                    jni_bridge::show_keyboard();
-                } else if turns_left == 1 {
-                    jni_bridge::hide_keyboard();
-                }
-            }
             self.handle_keyboard();
             self.handle_ime_events();
             self.handle_open_paths();
             self.dispatcher.drain_main_tasks();
 
             if let Some(window) = self.window.borrow().clone() {
-                window.dispatch_frame();
-                // K0133 item 20: the first frame is drawn (the second pass is the one that has the content): the logo over the surface goes.
-                frames_drawn += 1;
-                if frames_drawn == 3 {
+                let active = window.is_surface_active();
+                let drew = window.dispatch_frame();
+                // K0162 R8: evaluate `query_accepts_text_input()` strictly AFTER `dispatch_frame()` (matching iOS and Web),
+                // so closing a dialog whose field held focus never reads the stale pre-tap InputState and pops the keyboard.
+                let mut kc = self.keyboard_check.get();
+                if kc.is_pending() {
+                    let accepts_text = drew
+                        && window
+                            .with_input_handler(|h| h.query_accepts_text_input())
+                            .unwrap_or(false);
+                    log::debug!("keyboard check after frame (drew={drew}): accepts_text_input={accepts_text}");
+                    match kc.after_frame(drew, accepts_text) {
+                        KeyboardAction::Show => jni_bridge::show_keyboard(),
+                        KeyboardAction::Hide => jni_bridge::hide_keyboard(),
+                        KeyboardAction::RequestFrame => window.request_frame(),
+                        KeyboardAction::None => {}
+                    }
+                    self.keyboard_check.set(kc);
+                }
+                // K0133 item 20: the logo over the surface goes when a frame with content is finished on the GPU, not after a number of turns of this loop
+                // (the surface is black until then): the one condition is `splash::splash_may_go`.
+                splash = splash.after_turn(active, drew, window.content_frames());
+                if crate::splash::splash_may_go(splash) {
+                    log::info!("splash: the logo goes (frames drawn {}, with content ready {})", splash.presented, splash.content_ready);
                     jni_bridge::hide_splash();
+                    splash = splash.released();
                 }
             }
         }

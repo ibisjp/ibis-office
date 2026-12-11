@@ -458,8 +458,12 @@ docx.context-menu.delete-column	מחיקת עמודה
 docx.paragraph-panel.align-indent	יישור והזחה
 docx.cell-structure.merging-splitting-cells-can-t	לא ניתן לשמור מיזוג או פיצול של תאים במסמך זה: {error}
 docx.find.i-n	{i} מתוך {n}
-docx.find.n-results	{n} תוצאות
-docx.mod.n-characters	{n} תווים
+docx.find.n-results#one	{n} תוצאה
+docx.find.n-results#two	{n} תוצאות
+docx.find.n-results#other	{n} תוצאות
+docx.mod.n-characters#one	{n} תו
+docx.mod.n-characters#two	{n} תווים
+docx.mod.n-characters#other	{n} תווים
 docx.style-panel.modify-style-name	שינוי סגנון: {name}
 docx.help-panels.heading-n	כותרת {n}
 docx.toolbar.toc-n	תוכן עניינים {n}
@@ -474,6 +478,19 @@ docx.toolbar.phonetic-guide	מדריך הגייה…
 docx.ruby-panel.phonetic-guide	מדריך הגייה
 docx.ruby-panel.ruby-text	טקסט הגייה
 docx.ruby-panel.remove-ruby	מחיקת הגייה
+docx.ruby-panel.unify	החלת היסט, גודל וגופן על כל המסמך
+docx.ruby-panel.offset	היסט
+docx.ruby-panel.font	גופן
+docx.ruby-panel.size	גודל
+docx.ruby-panel.alignment	יישור
+docx.ruby-panel.align-center	מרכז
+docx.ruby-panel.align-distribute-1	מפוזר 1
+docx.ruby-panel.align-distribute-2	מפוזר 2
+docx.ruby-panel.align-left	שמאל
+docx.ruby-panel.align-right	ימין
+docx.ruby-panel.align-right-vertical	ימין אנכי
+docx.ruby-panel.split	פיצול
+docx.ruby-panel.join	מיזוג
 docx.ruby-panel.select-text-add-phonetic-guide	בחר את הטקסט שאליו יש להוסיף מדריך הגייה
 xlsx.table-to-range	המרה לטווח
 xlsx.conditional-menu	עיצוב מותנה
@@ -676,13 +693,6 @@ docx.picture.saturation.50	רוויה 50%
 docx.picture.saturation.100	רוויה 100% (רגיל)
 docx.picture.saturation.200	רוויה 200%
 docx.picture.saturation.300	רוויה 300%
-docx.picture.transparency	שקיפות תמונה
-docx.picture.transparency.0	שקיפות 0% (אטום)
-docx.picture.transparency.15	שקיפות 15%
-docx.picture.transparency.30	שקיפות 30%
-docx.picture.transparency.50	שקיפות 50%
-docx.picture.transparency.65	שקיפות 65%
-docx.picture.transparency.80	שקיפות 80%
 docx.picture.soft-edge	קצוות רכים
 docx.picture.soft-edge.none	ללא
 docx.picture.soft-edge.1pt	1 נק׳
@@ -1162,7 +1172,9 @@ docx.merge-panel.there-no-recipient-list	אין רשימת נמענים
 docx.merge-panel.there-no-document	אין מסמך
 docx.merge-panel.mail-merge	מיזוג דואר
 docx.mail-merge	מיזוג דואר…
-merge.done	התוצאות של {n} נמענים נשמרו
+merge.done#one	התוצאות של {n} נמען נשמרו
+merge.done#two	התוצאות של {n} נמענים נשמרו
+merge.done#other	התוצאות של {n} נמענים נשמרו
 docx.picture-panel.picture-corrections	תיקוני תמונה
 docx.picture-panel.brightness-10-percent	בהירות −10%
 docx.picture-panel.brightness-plus-10-percent	בהירות +10%
@@ -1214,7 +1226,7 @@ _docx.moved-to-item-name-idx	עבר ל{item_name} {idx}
 _docx.moved-to-bookmark-name	עבר לסימנייה "{name}"
 _docx.picture-n	תמונה {n}
 _docx.heading-level	כותרת {level}
-_docx.table-rows-rows-columns-columns	טבלה ({rows} שורות × {columns} עמודות)
+_docx.table-rows-rows-columns-columns	טבלה ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	תוצאת מיזוג {n}
 _docx.style-st	סגנון: {st}
@@ -1233,7 +1245,7 @@ _docx.form-item-2	פריט 2
 _docx.form-item-3	פריט 3
 _docx.heading-level-skipped-from-prev-to-curr-title	דילוג ברמת כותרת מ-{prev} ל-{curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	טקסט קישור לא ברור ("{text}"). השתמש בטקסט תיאורי שמציין לאן הקישור מוביל.
-_docx.check-results-errors-errors-warnings-warnings-no	תוצאות בדיקה: {errors} שגיאות, {warnings} אזהרות, {notices} רמזים
+_docx.check-results-errors-errors-warnings-warnings-no	תוצאות בדיקה: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	סמלים
 _docx.no-index-entries-found	לא נמצאו ערכים במפתח.
 _docx.hyphen	מקף
@@ -1281,7 +1293,9 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	לא ניתן לקבל א
 _docx.enter-a-field-code	הזן קוד שדה.
 _docx.caption-text	טקסט כיתוב
 _docx.caption-text-2	טקסט כיתוב
-_docx.count-results	{count} תוצאות
+_docx.count-results#one	{count} תוצאה
+_docx.count-results#two	{count} תוצאות
+_docx.count-results#other	{count} תוצאות
 _docx.in-line-with-text	בשורה עם הטקסט
 _docx.tab-stop-position-pt	מיקום עצירת טאב
 _docx.distribute-horizontally	פיזור אופקי
@@ -1412,8 +1426,12 @@ docx.merge-panel.range-current	הנמען הנוכחי
 docx.merge-panel.range-from-to	מ- עד
 docx.merge-panel.print-from	מ-
 docx.merge-panel.print-to	עד
-docx.merge.printed-count	הודפסו {n} מסמכים ממוזגים
-docx.merge.exported-pdf-count	יוצאו {n} מסמכים ממוזגים ל-PDF
+docx.merge.printed-count#one	הודפס מסמך ממוזג אחד
+docx.merge.printed-count#two	הודפסו שני מסמכים ממוזגים
+docx.merge.printed-count#other	הודפסו {n} מסמכים ממוזגים
+docx.merge.exported-pdf-count#one	יוצא מסמך ממוזג אחד ל-PDF
+docx.merge.exported-pdf-count#two	יוצאו שני מסמכים ממוזגים ל-PDF
+docx.merge.exported-pdf-count#other	יוצאו {n} מסמכים ממוזגים ל-PDF
 docx.merge.print-failed	הדפסת המסמכים הממוזגים נכשלה: {error}
 docx.merge.pdf-failed	ייצוא ה-PDF הממוזג נכשל: {error}
 docx.merge.printing	מעבד מסמכים ממוזגים…
@@ -1470,7 +1488,9 @@ docx.compress.print-220-ppi	הדפסה (220 ppi)
 docx.compress.web-150-ppi	אינטרנט (150 ppi)
 docx.compress.email-96-ppi	דואר אלקטרוני (96 ppi)
 docx.compress.no-smaller	לא ניתן להקטין את התמונות
-docx.compress.compressed-n	נדחסו {n} תמונה/ות ({before} KB → {after} KB)
+docx.compress.compressed-n#one	נדחסה {n} תמונה ({before} KB → {after} KB)
+docx.compress.compressed-n#two	נדחסו {n} תמונות ({before} KB → {after} KB)
+docx.compress.compressed-n#other	נדחסו {n} תמונות ({before} KB → {after} KB)
 docx.options.image-quality	גודל ואיכות תמונה…
 docx.options.image-quality.heading	גודל ואיכות תמונה
 docx.options.image.do-not-compress	אל תדחוס תמונות בקובץ
@@ -1538,8 +1558,10 @@ docx.merge-panel.check-errors	בדוק שגיאות
 docx.merge-panel.error-check.no-recipients	לא נטענה רשימת נמענים.
 docx.merge-panel.error-check.no-fields	לא נמצאו שדות מיזוג במסמך.
 docx.merge-panel.error-check.missing-fields	שדות שלא נמצאו ברשימת הנמענים: {fields}
-docx.merge-panel.error-check.empty-records	נמצאו {count} רשומות ריקות.
-docx.merge-panel.error-check.passed	לא נמצאו שגיאות מיזוג דואר ({count} רשומות, {field_count} שדות).
+docx.merge-panel.error-check.empty-records#one	נמצאה רשומה ריקה אחת.
+docx.merge-panel.error-check.empty-records#two	נמצאו שתי רשומות ריקות.
+docx.merge-panel.error-check.empty-records#other	נמצאו {count} רשומות ריקות.
+docx.merge-panel.error-check.passed	לא נמצאו שגיאות מיזוג דואר ({count}, {field_count}).
 docx.picture.artistic-effects	אפקטים אמנותיים
 docx.picture.artistic-effects.applied	הופעל אפקט אמנותי.
 docx.picture.artistic-effects.none	ללא
@@ -1634,8 +1656,12 @@ docx.reference.insert-citation	הוספת ציטוט
 docx.reference.bibliography	ביבליוגרפיה
 docx.reference.bibliography.update	עדכון ביבליוגרפיה
 docx.reference.citation.inserted	נוסף הציטוט "{tag}".
-docx.reference.bibliography.inserted	נוספה ביבליוגרפיה ({count} ערכים).
-docx.reference.bibliography.updated	הביבליוגרפיה עודכנה ({count} ערכים).
+docx.reference.bibliography.inserted#one	נוספה ביבליוגרפיה ({count} ערך).
+docx.reference.bibliography.inserted#two	נוספה ביבליוגרפיה ({count} ערכים).
+docx.reference.bibliography.inserted#other	נוספה ביבליוגרפיה ({count} ערכים).
+docx.reference.bibliography.updated#one	הביבליוגרפיה עודכנה ({count} ערך).
+docx.reference.bibliography.updated#two	הביבליוגרפיה עודכנה ({count} ערכים).
+docx.reference.bibliography.updated#other	הביבליוגרפיה עודכנה ({count} ערכים).
 docx.reference.bibliography.heading	ביבליוגרפיה
 docx.reference.bibliography.no-citations	אין מקורות במסמך הנוכחי.
 docx.reference.citation.default-tag	מקור
@@ -1796,9 +1822,15 @@ _docx.company-value	חברה: {value}
 _docx.last-modified-by-value	עודכן לאחרונה על ידי: {value}
 _docx.custom-properties-count	מאפיינים מותאמים ({count})
 _docx.found-details	נמצא: {details}
-_docx.count-comments-found	נמצאו {count} הערות
-_docx.count-revisions-found	נמצאו {count} שינויים במעקב
-_docx.count-headers-footers-found	נמצאו {count} כותרות עליונות ותחתונות
+_docx.count-comments-found#one	נמצאה {count} הערה
+_docx.count-comments-found#two	נמצאו {count} הערות
+_docx.count-comments-found#other	נמצאו {count} הערות
+_docx.count-revisions-found#one	נמצא שינוי אחד במעקב
+_docx.count-revisions-found#two	נמצאו שני שינויים במעקב
+_docx.count-revisions-found#other	נמצאו {count} שינויים במעקב
+_docx.count-headers-footers-found#one	נמצאה {count} כותרת עליונה או תחתונה
+_docx.count-headers-footers-found#two	נמצאו {count} כותרות עליונות ותחתונות
+_docx.count-headers-footers-found#other	נמצאו {count} כותרות עליונות ותחתונות
 _docx.count-hidden-text-found	נמצאו {count} קטעי טקסט מוסתר
 _docx.items	פריטים
 _docx.para-item	פסקה {para}
@@ -1831,13 +1863,17 @@ docx.print-panel.nup.8	8 עמודים בכל גיליון
 docx.print-panel.nup.16	16 עמודים בכל גיליון
 docx.print-panel.page-border	צייר מסגרות עמוד
 docx.print-panel.section.options	אפשרויות הדפסה
-docx.print-panel.summary	{pages} מתוך {total} עמודים ({copies} עותקים)
+docx.print-panel.summary#one	{pages} מתוך {total} עמוד ({copies})
+docx.print-panel.summary#two	{pages} מתוך {total} עמודים ({copies})
+docx.print-panel.summary#other	{pages} מתוך {total} עמודים ({copies})
 docx.print-panel.print	הדפסה
 docx.print-panel.no-pages-selected	לא נבחרו עמודים להדפסה.
 docx.print-panel.invalid-range-token	מפרט עמודים לא תקין: '{token}'
 docx.print-panel.section-not-found	המקטע שצוין לא נמצא: '{section}'
 docx.print-panel.page-in-section-not-found	העמוד {page} לא נמצא במקטע {section}
-docx.print-panel.page-out-of-range	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמודים)
+docx.print-panel.page-out-of-range#one	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמוד)
+docx.print-panel.page-out-of-range#two	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמודים)
+docx.print-panel.page-out-of-range#other	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמודים)
 docx.reference.source-manager	מנהל מקורות…
 docx.source-manager.title	מנהל מקורות
 docx.source-manager.master-list	רשימה ראשית
@@ -2016,19 +2052,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	עריכת צבעים וגופנים של ערכת הנושא…
 docx.design.themes.applied	הוחלה ערכת הנושא "{name}"
 docx.design.theme-colors	צבעים
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	גווני אפור
-docx.design.theme-colors.blue_warm	כחול חם
-docx.design.theme-colors.blue	כחול
-docx.design.theme-colors.blue_green	כחול-ירוק
-docx.design.theme-colors.green	ירוק
-docx.design.theme-colors.orange	כתום
-docx.design.theme-colors.red_orange	אדום-כתום
-docx.design.theme-colors.violet	סגול
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	התאמה אישית של צבעים…
 docx.design.theme-colors.applied	הוחלו צבעי ערכת הנושא "{name}"
 docx.design.theme-colors.custom-applied	הוחלו צבעים וגופנים מותאמים אישית של ערכת הנושא
@@ -2084,7 +2107,9 @@ docx.ink.erase-all	מחק את כל הדיו
 docx.ink.status.drawn	נוספה קו דיו
 docx.ink.status.converted-shape	הדיו הומר לצורה
 docx.ink.status.erased	הדיו נמחק
-docx.ink.status.selected-count	נבחרו {count} קווי דיו
+docx.ink.status.selected-count#one	נבחר קו דיו אחד
+docx.ink.status.selected-count#two	נבחרו שני קווי דיו
+docx.ink.status.selected-count#other	נבחרו {count} קווי דיו
 docx.ink.status.gesture-delete	תנועה: הטקסט נמחק באמצעות קו חוצה
 docx.ink.status.gesture-select	תנועה: הטקסט נבחר באמצעות עיגול
 docx.ink.status.gesture-highlight	תנועה: הטקסט הודגש
@@ -2173,7 +2198,9 @@ docx.source-manager.saved-current	"{tag}" נשמר במסמך הנוכחי.
 docx.source-manager.citation-inserted	הציטוט "{tag}" הוסף.
 docx.list-style.default-name	רשימה מותאמת אישית
 docx.print-panel.range.no-selection	אין בחירה
-docx.print-panel.pages-of-total	מתוך {total} עמודים
+docx.print-panel.pages-of-total#one	מתוך {total} עמוד
+docx.print-panel.pages-of-total#two	מתוך {total} עמודים
+docx.print-panel.pages-of-total#other	מתוך {total} עמודים
 docx.template.parse-error	שגיאת ניתוח: {error}
 docx.template.no-word-data	לתבנית אין נתוני מסמך Word.
 docx.template.no-document	אין מסמך פתוח.
@@ -2211,7 +2238,9 @@ merge.flow.formats	פורמטים: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	רשימת נמענים + המסמך הזה ← מכתבים מותאמים אישית
 merge.flow.edit-recipients	ערוך נמענים…
 merge.flow.count	{n} נבחרו / {total} סך הכול
-merge.flow.target-count	נבחרו {n} נמענים
+merge.flow.target-count#one	נבחר {n} נמען
+merge.flow.target-count#two	נבחרו {n} נמענים
+merge.flow.target-count#other	נבחרו {n} נמענים
 merge.flow.new-list	צור רשימת נמענים…
 merge.flow.name	שם
 merge.flow.company	חברה
@@ -2267,13 +2296,17 @@ merge.flow.filter-value	ערך להתאמה
 merge.review.fields-list	שדות מיזוג להוספה
 merge.review.row-number	נמען {n}
 merge.review.no-issues	לא נמצאו בעיות בשדות המיזוג.
-merge.review.issue-count	{n} פריטים דורשים בדיקה
+merge.review.issue-count#one	{n} פריט דורש בדיקה
+merge.review.issue-count#two	{n} פריטים דורשים בדיקה
+merge.review.issue-count#other	{n} פריטים דורשים בדיקה
 merge.review.empty-field	{name}: {field} ריק
 merge.review.missing-field	השדה "{field}" חסר ברשימת הנמענים
 merge.review.more-issues	נותרו שדות ריקים נוספים. בדוק את רשימת הנמענים.
 merge.review.continue-empty	הפלט עם שדות ריקים
 merge.review.fix-missing	בחר פריט כדי לבדוק את המסמך ולתקן את השדה או את רשימת הנמענים.
-merge.review.actual-output	פלט זה: {n} נמענים
+merge.review.actual-output#one	פלט זה: {n} נמען
+merge.review.actual-output#two	פלט זה: {n} נמענים
+merge.review.actual-output#other	פלט זה: {n} נמענים
 merge.review.more-recipients	ועוד {n}
 merge.review.invalid-range	הזן מיקום התחלה וסיום תקינים בתוך רשימת הנמענים שנבחרה.
 merge.review.output-range	נמענים לפלט (מיקומים ברשימת היעד)
@@ -2371,7 +2404,15 @@ docx.view.marks.optional-hyphens	מקפים אופציונליים
 docx.view.marks.anchors	עוגנים של אובייקטים
 docx.page-setup.tab-other	פריסה
 docx.page-setup.columns	עמודות
-docx.page-setup.columns-unit	עמודות
+docx.page-setup.columns-n#one	{n} עמודה
+docx.page-setup.columns-n#two	{n} עמודות
+docx.page-setup.columns-n#other	{n} עמודות
+docx.page-setup.chars-unit#one	תו
+docx.page-setup.chars-unit#two	תווים
+docx.page-setup.chars-unit#other	תווים
+docx.page-setup.lines-unit#one	שורה
+docx.page-setup.lines-unit#two	שורות
+docx.page-setup.lines-unit#other	שורות
 docx.page-setup.grid-spec	רשת
 docx.page-setup.grid-default	ללא רשת
 docx.page-setup.grid-lines	הגדר רשת שורות בלבד
@@ -2408,10 +2449,28 @@ docx.style-panel.theme-body-latin	+גוף
 docx.style-panel.theme-heading-latin	+כותרות
 docx.style-panel.theme-body-east-asian	+גוף אסייתי
 docx.style-panel.theme-heading-east-asian	+כותרות אסייתי
-docx.odt-unkept.headers	כותרות עליונות ותחתונות
-docx.odt-unkept.notes	הערות שוליים והערות סיום
-docx.odt-unkept.comments	הערות
 docx.odt-unkept.shapes	צורות ותיבות טקסט
-docx.odt-unkept.layout	הגדרות עמוד, הזחות ורווחים בפסקאות, מספור, גבולות ורוחבים של טבלאות
-docx.odt-unkept.controls	פקדי טופס ותוכן (תיבות סימון, רשימות נפתחות ועוד; מה שהם מציגים נשאר כטקסט)
-docx.odt-unkept.table-styles	סגנונות טבלה (עיצוב שורות כותרת ופסים; הטבלאות שומרות על המראה שלהן)
+docx.odt-unkept.row-lines	קווים המצוירים בתוך שורות טבלה (ממסמכי Ichitaro)
+docx.odt-unkept.format-changes	שינויים במעקב בעיצוב פסקאות, טבלאות והגדרת עמוד
+docx.print.comment-balloon	הערה [{mark}]:
+docx.show-borders-and-shading	גבולות והצללה…
+docx.borders-shading.title	גבולות והצללה
+docx.borders-shading.setting	הגדרה
+docx.borders-shading.box	תיבה
+docx.borders-shading.all	הכל
+docx.borders-shading.grid	רשת
+docx.borders-shading.custom	מותאם אישית
+docx.borders-shading.edges	גבולות
+docx.borders-shading.inside-horizontal	גבול אופקי פנימי
+docx.borders-shading.inside-vertical	גבול אנכי פנימי
+docx.borders-shading.style	סגנון
+docx.borders-shading.width	רוחב
+docx.borders-shading.color	צבע
+docx.borders-shading.shading	מילוי
+docx.borders-shading.no-color	ללא צבע
+docx.borders-shading.apply-to	החל על
+docx.borders-shading.cell	תא
+docx.borders-shading.table	טבלה
+docx.borders-shading.paragraph	פיסקה
+docx.ruby-panel.help-mouse	בחרו בתצוגה המקדימה את טקסט הבסיס ולחצו לחיצה ימנית כדי לאחד. כשהקו האנכי האדום מוצג, לחצו לחיצה ימנית כדי לפצל.
+docx.ruby-panel.help-touch	בחרו בתצוגה המקדימה את טקסט הבסיס ולחצו לחיצה ארוכה כדי לאחד. כשהקו האנכי האדום מוצג, לחצו לחיצה ארוכה כדי לפצל.

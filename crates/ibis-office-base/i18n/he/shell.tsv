@@ -686,6 +686,8 @@ file.print-failed	לא ניתן להדפיס: {error}
 file.print-exit	לא ניתן להדפיס עם Preview (קוד יציאה {status})
 file.pick-failed	לא ניתן לבחור קובץ: {error}
 file.opening	פותח את {name}…
+file.saving-progress	שומר את {name}…
+file.exporting-progress	מייצא את {name}…
 file.open-failed	לא ניתן לפתוח את {name}: {error}
 file.read-crashed	לא ניתן היה לקרוא את תוכן הקובץ (שגיאה פנימית)
 align.left	יישור לשמאל
@@ -820,6 +822,10 @@ autocorrect.auto-lists	הפוך פסקאות שמתחילות ב-* או ב-1. ל
 autocorrect.auto-borders	הפוך פסקה של --- או === לקו גבול בלחיצה על Enter
 _shell.hide-notes-pane	הסתר הערות
 _shell.show-notes-pane	הצג הערות
+_shell.hide-thumbnails-pane	הסתר תמונות ממוזערות
+_shell.show-thumbnails-pane	הצג תמונות ממוזערות
+_shell.hide-navigation-pane	הסתר חלונית ניווט
+_shell.show-navigation-pane	הצג חלונית ניווט
 shell.linux-desktop.ask	להוסיף את ibisOffice לרשימת היישומים שלך?
 shell.linux-desktop.ask.detail	לאחר מכן אפשר להפעיל אותו מרשימת היישומים, והוא יופיע תחת "פתח באמצעות יישום אחר" עבור מסמכים, חוברות ומצגות (.docx, .xlsx, .pptx ועוד). בלעדיו, הסרגל עשוי לא להציג סמל עבור ibisOffice. רק תיקיית הבית שלך משתנה, ואפשר לעשות זאת מאוחר יותר מעזרה > הוסף לרשימת היישומים.
 shell.linux-desktop.yes	הוסף
@@ -835,8 +841,12 @@ grammar.missing-space	חסר רווח
 grammar.multiple-spaces	רווחים מרובים
 grammar.capitalization	אותיות גדולות וקטנות
 editor.csv.loading-first	טוען CSV... (נטענו 100,000 שורות)
-editor.csv.loaded	קובץ ה-CSV נטען ({rows} שורות)
-editor.csv.loading	טוען CSV... (נטענו {rows} שורות)
+editor.csv.loaded#one	קובץ ה-CSV נטען ({rows} שורה)
+editor.csv.loaded#two	קובץ ה-CSV נטען ({rows} שורות)
+editor.csv.loaded#other	קובץ ה-CSV נטען ({rows} שורות)
+editor.csv.loading#one	טוען CSV... (נטענה {rows} שורה)
+editor.csv.loading#two	טוען CSV... (נטענו {rows} שורות)
+editor.csv.loading#other	טוען CSV... (נטענו {rows} שורות)
 shell.embed.download	הורד
 shell.embed.close	סגור
 settings.view.scrollbars-always	הצג תמיד פסי גלילה
@@ -1171,6 +1181,9 @@ shell.infobar.cmyk.choose-short	בחר
 shell.infobar.cmyk.source	פתח את דף ההורדה
 shell.infobar.cmyk.later	מאוחר יותר
 shell.infobar.cmyk.simple	המשך בהמרה פשוטה
+shell.infobar.cjk-font.title	גופנים
+shell.infobar.cjk-font.message	קובץ PDF זה משתמש בגופנים יפניים, סיניים או קוריאניים שאינם מוטמעים בו, ואין אף אחד מהם במחשב זה. הורד גופן כדי להציג את הטקסט.
+shell.infobar.cjk-font.download	הורדת גופנים
 shell.cmyk.profile.title	פרופיל CMYK
 shell.cmyk.profile.simple	המרה פשוטה (ללא פרופיל)
 shell.cmyk.profile.choose-file	בחר קובץ…
@@ -1285,7 +1298,9 @@ shell.web-pdf.making	יוצר את ה-PDF…
 shell.web-pdf.exported	יוצא ל-PDF
 shell.web-pdf.print-opened	קובץ ה-PDF נפתח בלשונית חדשה. הדפס אותו מהדפדפן
 shell.web-pdf.pictures-skipped	בגרסת הדפדפן, הגדרות ההדפסה של צבע, מסגרת, חומרי עזר, הערות ומתאר אינן חלות על ה-PDF. העמודים נוצרו כפי שהם
-shell.web-pdf.missing-glyphs	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
+shell.web-pdf.missing-glyphs#one	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תו חסר ב-PDF
+shell.web-pdf.missing-glyphs#two	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
+shell.web-pdf.missing-glyphs#other	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
 shell.host.export-not-allowed	ייצוא בפורמט זה כבוי.
 shell.host.local-save-refused	הקובץ לא נשמר במחשב זה.
 shell.infobar.signature.title	חתימה דיגיטלית
@@ -1352,9 +1367,13 @@ shell.signature.report.pdf-signer	  החותם (השם בשדה החתימה): {
 shell.signature.report.pdf-reason	  סיבה: {reason}
 shell.signature.report.pdf-format	  פורמט החתימה: {name}
 shell.signature.report.pdf-notice	נבדק המבנה בלבד: האם טווח הבייטים שהחתימה מכסה מתאים לקובץ, ואם נוספו לקובץ תוספות לאחר החתימה. ערך החתימה (החתימה של התעודה), מהימנות התעודה וביטולה, וחותמות הזמן לא נבדקו, ולכן זו אינה קביעה שהחתימה תקפה.
-shell.signature.report.xps-count	לקובץ זה {count} חתימות דיגיטליות. הערכים והתקצירים שלהן לא הושוו.
+shell.signature.report.xps-count#one	לקובץ זה חתימה דיגיטלית אחת. הערך והתקציר שלה לא הושוו.
+shell.signature.report.xps-count#two	לקובץ זה שתי חתימות דיגיטליות. הערכים והתקצירים שלהן לא הושוו.
+shell.signature.report.xps-count#other	לקובץ זה {count} חתימות דיגיטליות. הערכים והתקצירים שלהן לא הושוו.
 shell.signature.result.pdf-whole	טווח החתימה מכסה את כל הקובץ
-shell.signature.result.pdf-later	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקטים השתנו)
+shell.signature.result.pdf-later#one	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקט השתנה)
+shell.signature.result.pdf-later#two	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקטים השתנו)
+shell.signature.result.pdf-later#other	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקטים השתנו)
 shell.signature.result.pdf-invalid	טווח החתימה פגום או אינו מתאים לקובץ
 shell.signature.report.ofd-algorithms	  אלגוריתמים: חתימה {sig}, תקציר {check}
 toolbar.scene.doc.none	ללא
@@ -1407,7 +1426,9 @@ review.accessibility-check	בדוק נגישות…
 review.compatibility-check	בדוק תאימות…
 review.pii-check	בדוק מידע אישי שנשאר בקובץ…
 pii.clean	לא נמצא מידע אישי שנשאר בקובץ (שקפים או גיליונות מוסתרים, הערות דובר, הערות, או מספרים שנראים כמספר אישי או כמזהה מטופל).
-pii.found	{count} מקומות דורשים בדיקה.
+pii.found#one	{count} מקום דורש בדיקה.
+pii.found#two	{count} מקומות דורשים בדיקה.
+pii.found#other	{count} מקומות דורשים בדיקה.
 pii.more	ועוד {count}
 insert.medical-image	תמונה רפואית (DICOM)…
 dicom.insert.title	הפוך לאנונימית והוסף תמונה רפואית (DICOM)
@@ -1416,10 +1437,7 @@ dicom.insert.no-image	לא ניתן היה להוציא תמונה מקובץ DI
 dicom.insert.read-failed	לא ניתן לקרוא את הקובץ: {error}
 dicom.insert.burned-in	התמונה מסומנת (BurnedInAnnotation) כמכילה את שם המטופל, המזהה או התאריכים מודפסים בפיקסלים שלה. גרור על החלקים האלה של התמונה משמאל כדי להסתיר אותם לפני ההוספה.
 dicom.insert.hint	גרור על התמונה כדי להוסיף אזור להסתרה. גרור אזור כדי להזיז אותו.
-dicom.insert.ranges	אזורים להסתרה
-dicom.insert.none	עדיין אין אזורים.
-dicom.insert.range-label	אזור {no}   משמאל {x}   מלמעלה {y}   {width} × {height}
-dicom.rect.delete	מחק
+dicom.insert.hint-select	{key}+לחיצה מוסיפה אזור לבחירה או מסירה אותו. לחץ לחיצה ימנית כדי למחוק את האזורים שנבחרו.
 dicom.insert.strip-dates	הסר תאריכים (תאריך הבדיקה, הסדרה, ההדמיה והתוכן)
 dicom.insert.extra-tags	תגים נוספים להסרה
 dicom.tags.open	בחר תגים...
@@ -1438,7 +1456,9 @@ dicom.tags.category.institution	מוסד
 dicom.tags.category.date	תאריך
 dicom.tags.category.device	מכשיר
 dicom.tags.category.other	אחר
-dicom.insert.size	גודל התמונה: {width} × {height} פיקסלים
+dicom.insert.size#one	גודל התמונה: {width} × {height} פיקסל
+dicom.insert.size#two	גודל התמונה: {width} × {height} פיקסלים
+dicom.insert.size#other	גודל התמונה: {width} × {height} פיקסלים
 dicom.insert.note	להרצאות בכנסים, דיווחי מקרה וחומרי מחקר. לא לאבחון. האזורים שהוסתרו נמחקו מהפיקסלים; הפיקסלים המקוריים אינם נשמרים במסמך.
 dicom.insert.apply	הוסף
 dicom.insert.inserted	הוספה תמונה רפואית אנונימית ({count} אזורים מוסתרים).
@@ -1484,7 +1504,7 @@ app.hide	הסתר את ibisOffice
 file.copy-download	שמור עותק (הורדה)
 shell.action.close	סגור
 pii.remove	הסר…
-pii.remove.what	להסרה: {slides} שקפים מוסתרים, {sheets} גיליונות מוסתרים, {notes} הערות דובר, {comments} הערות.
+pii.remove.what	להסרה: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	הם יוסרו מהמסמך. ניתן לבטל את הפעולה. להמשיך?
 vsdx.read-only	שרטוטי Visio הם לקריאה בלבד.
 vsdx.preview	תצוגה מקדימה של Visio · לקריאה בלבד
@@ -1631,9 +1651,13 @@ view.show-jtd-images	הצג תמונות מוטמעות של Ichitaro
 view.show-jtd-body	חזרה לתצוגת גוף Ichitaro
 view.jtd-gallery-loading	טוען תמונות מוטמעות…
 view.jtd-no-embedded-images	לא נמצאו תמונות מוטמעות שניתן להציג. תצוגת הגוף לא השתנתה.
-view.jtd-omitted-sheets	 {count} גיליונות נוספים אינם מוצגים או מומרים.
+view.jtd-omitted-sheets#one	 גיליון נוסף אחד אינו מוצג או מומר.
+view.jtd-omitted-sheets#two	 שני גיליונות נוספים אינם מוצגים או מומרים.
+view.jtd-omitted-sheets#other	 {count} גיליונות נוספים אינם מוצגים או מומרים.
 view.jtd-omitted-objects	 {count} אזורי אחסון של אובייקטים מוטמעים אינם מוצגים או מומרים.
-view.jtd-omitted-frames	 המיקומים של {count} מסגרות לא שוחזרו (הטקסט שלהן נמצא אחרי הגוף).
+view.jtd-omitted-frames#one	 המיקום של {count} מסגרת לא שוחזר (הטקסט שלה נמצא אחרי הגוף).
+view.jtd-omitted-frames#two	 המיקומים של {count} מסגרות לא שוחזרו (הטקסט שלהן נמצא אחרי הגוף).
+view.jtd-omitted-frames#other	 המיקומים של {count} מסגרות לא שוחזרו (הטקסט שלהן נמצא אחרי הגוף).
 file.jtd-read-only	מסמכי Ichitaro הם לקריאה בלבד
 file.edit-as-docx	המר למסמך (DOCX) וערוך
 file.edit-as-docx-done	הומר למסמך (DOCX). עיצוב לא נתמך, תמונות וחלק מקווי הטבלאות אינם נכללים. שמור בנפרד מקובץ Ichitaro המקורי.
@@ -1667,8 +1691,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	לכל פורמט, בחר אם ibisOffice יופיע תחת "פתח באמצעות" בסייר הקבצים, ואם התמונות הממוזערות וחלונית התצוגה המקדימה יציגו מה ש-ibisOffice מצייר. השינוי נכנס לתוקף מיד. היישום שפותח קובץ בלחיצה כפולה (יישום ברירת המחדל) נבחר בהגדרות של Windows.
 settings.assoc.col-format	פורמט
+settings.assoc.col-current	ברירת המחדל הנוכחית
+settings.assoc.col-actions	פעולות
 settings.assoc.col-open	פתח באמצעות
 settings.assoc.col-thumbnail	תמונה ממוזערת
 settings.assoc.col-preview	תצוגה מקדימה
@@ -1686,6 +1717,8 @@ settings.assoc.mac-current	ברירת מחדל:
 settings.assoc.mac-none	ברירת מחדל: אין
 settings.assoc.mac-set-default	הגדר את ibisOffice כברירת מחדל
 settings.assoc.mac-restore	החזר
+settings.assoc.mac-quicklook	פתח את הגדרות המערכת עבור Quick Look
+settings.assoc.mac-quicklook-note	תצוגות מקדימות ותמונות ממוזערות של Quick Look לקובצי ibisOffice מופעלות בהגדרות המערכת > כללי > פריטי כניסה והרחבות (Quick Look). ibisOffice רק פותח את הדף ואינו משנה את ההגדרה.
 settings.assoc.android-note	ב-Android המערכת מחליטה איזה יישום פותח פורמט. פורמטים שאת ברירת המחדל שלהם הגדיר ibisOffice מבוטלים במסך הזה ("פתח כברירת מחדל").
 settings.assoc.android-open	פתח את הגדרות "פתח כברירת מחדל"
 shell.ai.settings.connections	חיבורי AI
@@ -1751,7 +1784,9 @@ shell.ai.test.title	בדיקת חיבור
 shell.ai.test.running	בודק את החיבור...
 shell.ai.test.ok	מחובר ({model}, {millis} מ״ש)
 shell.ai.test.ok-no-model	מחובר ({millis} מ״ש)
-shell.ai.test.ok-models	מחובר ({count} מודלים, {millis} מ״ש)
+shell.ai.test.ok-models#one	מחובר ({count} מודל, {millis} מ״ש)
+shell.ai.test.ok-models#two	מחובר ({count} מודלים, {millis} מ״ש)
+shell.ai.test.ok-models#other	מחובר ({count} מודלים, {millis} מ״ש)
 shell.ai.test.ok-unlisted	מחובר ({model}, {millis} מ״ש). המודל אינו ברשימה של השירות.
 shell.ai.save.question	יש שגיאת חיבור. לשמור בכל זאת?
 shell.ai.error.detail	פרטים: {detail}
@@ -1799,7 +1834,9 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	נסה שוב
 shell.ai.panel.stop	עצור
 shell.ai.error.too-long	לא ניתן לשלוח. יש יותר מדי לשליחה. צמצם את הטווח.
-shell.ai.error.too-long-detail	{characters} תווים (המגבלה היא {limit})
+shell.ai.error.too-long-detail#one	{characters} תו (המגבלה היא {limit})
+shell.ai.error.too-long-detail#two	{characters} תווים (המגבלה היא {limit})
+shell.ai.error.too-long-detail#other	{characters} תווים (המגבלה היא {limit})
 shell.ai.error.service	שירות ה-AI החזיר שגיאה.
 shell.ai.note.applied	הוחל: {tool}
 shell.ai.note.read	נקרא: {what}
@@ -1809,8 +1846,22 @@ shell.ai.proposal.apply	החל
 shell.ai.proposal.reject	מחק
 shell.ai.proposal.undo-note	אחרי ההחלה, בטל מחזיר אותם.
 shell.ai.error.tool-limit	נעצר: ה-AI הגיע למגבלת הסבבים של הכלים.
-shell.ai.error.tool-limit-detail	עד {rounds} סבבים
+shell.ai.error.tool-limit-detail#one	עד {rounds} סבב
+shell.ai.error.tool-limit-detail#two	עד {rounds} סבבים
+shell.ai.error.tool-limit-detail#other	עד {rounds} סבבים
 shell.ai.proposal.now	עכשיו: {value}
+shell.ai.file-access.title	לאפשר לעוזר הבינה המלאכותית לקרוא קבצים בתיקייה {folder}?
+shell.ai.file-access.note	התשובה נשמרת עד לסגירת ibisOffice.
+shell.ai.file-access.allow	אפשר
+shell.ai.file-access.deny	אל תאפשר
+shell.ai.web-search.label	לאפשר ל-AI להשתמש בחיפוש באינטרנט
+shell.ai.web-search.note	שירות ה-AI עשוי לגבות תשלום על חיפוש באינטרנט.
+shell.ai.send-limit.label	מספר התווים המרבי בשליחה אחת
+shell.ai.send-limit.host-note	השירות המארח קובע את המגבלה הזו.
+shell.ai.panel.shortened	השליחה הייתה ארוכה מדי, ולכן ההודעות הישנות נשלחו בקיצור.
+shell.ai.panel.attach	צרף
+shell.ai.panel.new-session	הפעלה חדשה
+shell.ai.panel.models	מודל
 shell.ai.web-unavailable	עוזר ה-AI אינו זמין בגרסת הדפדפן.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	אזור
@@ -1867,6 +1918,8 @@ pdf.copy-not-allowed	קובץ PDF זה אינו מאפשר העתקה (פתחו 
 pdf.print-not-allowed	קובץ PDF זה אינו מאפשר הדפסה (פתחו אותו עם סיסמת הבעלים כדי להדפיס).
 _shell.odf-protected-unsupported	קובצי OpenDocument המוגנים בסיסמה אינם נתמכים.
 _shell.hwp-protected-unsupported	קובצי HWP 5.0 מוצפנים, להפצה בלבד או מוגנים ב-DRM אינם נתמכים.
+_shell.epub-fixed-layout	לא ניתן לפתוח ספרי EPUB בפריסה קבועה. ניתן לפתוח רק ספרי EPUB בפריסה זורמת.
+_shell.epub-encrypted	ספר EPUB זה מוצפן (DRM) ולא ניתן לפתוח אותו.
 _shell.ppt-protected	מצגת PowerPoint 97-2003 (‎.ppt) זו מוגנת בסיסמה.
 _shell.xls-protected	חוברת Excel 97-2003 (‎.xls) זו מוגנת בסיסמה.
 _shell.encryption-unsupported	הצפנת הקובץ ({what}) אינה נתמכת.
@@ -1926,6 +1979,7 @@ shell.ai.object.fill	מילוי
 shell.ai.object.sql_query	שאילתת SQL
 shell.ai.did.other	המסמך שונה
 shell.ai.panel.to-bottom	עבור להודעה האחרונה
+shell.ai.panel.copy-selection	העתק
 shell.ai.doing.set	משנה: {object}
 shell.ai.doing.insert	מכניס: {object}
 shell.ai.doing.delete	מוחק: {object}
@@ -1940,3 +1994,86 @@ shell.ai.doing.apply	מחיל: {object}
 shell.ai.doing.read	קורא: {object}
 shell.ai.doing.other	מעבד את המסמך
 shell.ai.progress.n	מעבד {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	גווני אפור
+theme-colors.blue_warm	כחול חם
+theme-colors.blue	כחול
+theme-colors.blue_ii	כחול II
+theme-colors.blue_green	כחול-ירוק
+theme-colors.green	ירוק
+theme-colors.green_yellow	ירוק צהוב
+theme-colors.yellow	צהוב
+theme-colors.yellow_orange	צהוב כתום
+theme-colors.orange	כתום
+theme-colors.orange_red	כתום אדום
+theme-colors.red_orange	אדום-כתום
+theme-colors.red	אדום
+theme-colors.red_violet	אדום סגול
+theme-colors.violet	סגול
+theme-colors.violet_ii	סגול II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	שקיפות
+shape.kind.shape	צורה
+shape.kind.picture	תמונה
+shell.open-original-unreadable	לא ניתן היה לקרוא את הקובץ המקורי. ייתכן שהועבר או נמחק, או שההרשאה לקרוא אותו פגה. פתחו אותו שוב דרך "פתח".
+shell.pick-image.title	בחירת תמונה מתוך
+shell.pick-image.photos	תמונות
+shell.pick-image.files	קבצים
+view.oasys-read-only-notice	OASYS: תצוגה מקדימה לקריאה בלבד של הטקסט בלבד. העיצוב, התמונות, מיקום המסגרות והכתיבה האנכית הושמטו.
+view.oasys-read-only-notice-unsupported#one	OASYS: תצוגה מקדימה לקריאה בלבד של הטקסט בלבד. העיצוב, התמונות, מיקום המסגרות והכתיבה האנכית הושמטו. לא ניתן להציג {count} תו והוא מופיע כ־�.
+view.oasys-read-only-notice-unsupported#two	OASYS: תצוגה מקדימה לקריאה בלבד של הטקסט בלבד. העיצוב, התמונות, מיקום המסגרות והכתיבה האנכית הושמטו. לא ניתן להציג {count} תווים והם מופיעים כ־�.
+view.oasys-read-only-notice-unsupported#other	OASYS: תצוגה מקדימה לקריאה בלבד של הטקסט בלבד. העיצוב, התמונות, מיקום המסגרות והכתיבה האנכית הושמטו. לא ניתן להציג {count} תווים והם מופיעים כ־�.
+file.oasys-read-only	מסמכי OASYS הם לקריאה בלבד
+file.oasys-not-oasys	זה אינו מסמך OASYS, או שזו גרסה של OASYS שלא ניתן לפתוח (ניתן לפתוח קובצי OASYS מקוון וקובצי .oa2 של OASYS/Win)
+file.oasys-damaged	מסמך ה־OASYS פגום ולא ניתן לפתוח אותו
+file.oasys-too-large	מסמך ה־OASYS גדול מדי לפתיחה
+sidebar.verifiable-credentials	אישורים הניתנים לאימות
+sidebar.marp-theme	ערכת נושא של Marp
+sidebar.reason.marp	זמין במצגת ‎.md של Marp
+sidebar.borders-shading	גבולות והצללה
+count.rows#one	{n} שורה
+count.rows#two	{n} שורות
+count.rows#other	{n} שורות
+count.columns#one	{n} עמודה
+count.columns#two	{n} עמודות
+count.columns#other	{n} עמודות
+count.errors#one	{n} שגיאה
+count.errors#two	{n} שגיאות
+count.errors#other	{n} שגיאות
+count.warnings#one	{n} אזהרה
+count.warnings#two	{n} אזהרות
+count.warnings#other	{n} אזהרות
+count.hints#one	{n} רמז
+count.hints#two	{n} רמזים
+count.hints#other	{n} רמזים
+count.records#one	{n} רשומה
+count.records#two	{n} רשומות
+count.records#other	{n} רשומות
+count.fields#one	{n} שדה
+count.fields#two	{n} שדות
+count.fields#other	{n} שדות
+count.hidden-slides#one	{n} שקף מוסתר
+count.hidden-slides#two	{n} שקפים מוסתרים
+count.hidden-slides#other	{n} שקפים מוסתרים
+count.hidden-sheets#one	{n} גיליון מוסתר
+count.hidden-sheets#two	{n} גיליונות מוסתרים
+count.hidden-sheets#other	{n} גיליונות מוסתרים
+count.notes#one	{n} הערת דובר
+count.notes#two	{n} הערות דובר
+count.notes#other	{n} הערות דובר
+count.comments#one	{n} הערה
+count.comments#two	{n} הערות
+count.comments#other	{n} הערות
+count.copies#one	{n} עותק
+count.copies#two	{n} עותקים
+count.copies#other	{n} עותקים
+dedupe.unique-left#one	נותר ערך ייחודי אחד.
+dedupe.unique-left#two	נותרו שני ערכים ייחודיים.
+dedupe.unique-left#other	נותרו {n} ערכים ייחודיים.
+_shell.live-update	עדכון חי

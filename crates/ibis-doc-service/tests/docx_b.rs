@@ -424,3 +424,119 @@ fn mcp_docx_stage_b_step_6_chart_contents_and_wrap_are_read_back_undone_and_save
     assert_eq!(s.call("docx_set_picture_wrap", &json!({ "document_id": d, "at": { "paragraph": 0, "offset": 3 }, "wrap": "square" })).unwrap_err().code.to_string(), "out_of_range");
     assert_eq!(s.call("docx_set_table_of_contents", &json!({ "document_id": d, "paragraph": 0, "from": 3, "to": 1 })).unwrap_err().code.to_string(), "invalid_argument");
 }
+
+/// GitHub issue #389 T6: a shape inserted with no fill and no line given has the document's theme colours, as Word's 挿入 > 図形 (accent 1, and accent 1 shade 15 % for the line); saved,
+/// they are the theme's references, so they follow a colour scheme. `null` still means none.
+#[test]
+fn mcp_docx_insert_shape_takes_the_documents_theme_colours() {
+    let dir = sandbox("docx_b_issue389", &["issue389-shapes.docx"]);
+    let mut s = Service::new(&[dir.clone()], false, Limits::default());
+    let d = open(&mut s, &dir, "issue389-shapes.docx");
+    let at = json!({ "paragraph": 0, "offset": 0 });
+    call(&mut s, "docx_insert_shape", json!({ "document_id": d, "at": at, "kind": "rectangle", "width": 50, "height": 50 }));
+    let first = call(&mut s, "docx_list_shapes", json!({ "document_id": d }))["shapes"][0].clone();
+    assert_eq!((first["fill"].clone(), first["line"]["color"].clone()), (json!("#156082"), json!("#042433")), "{first}");
+    call(&mut s, "docx_insert_shape", json!({ "document_id": d, "at": at, "kind": "rectangle", "width": 50, "height": 50, "fill": null, "line": null }));
+    let none = call(&mut s, "docx_list_shapes", json!({ "document_id": d }))["shapes"][0].clone();
+    assert!(none["fill"].is_null() && none["line"].is_null(), "{none}");
+    let out = dir.join("issue389-mcp.docx");
+    call(&mut s, "app_save_document", json!({ "document_id": d, "path": out.to_string_lossy() }));
+    let data = std::fs::read(&out).unwrap();
+    let zip = ibis_formats::ibis_ooxml::zip::Archive::new(data.into()).unwrap();
+    let entry = zip.entries().iter().find(|e| e.name == "word/document.xml").unwrap().clone();
+    let xml = String::from_utf8(zip.read(&entry).unwrap()).unwrap();
+    assert!(xml.matches(r#"<a:schemeClr val="accent1"><a:shade val="15000"/></a:schemeClr>"#).count() >= 1, "the line refers to accent 1");
+}
+
+/// #393 (T14, R12): the table rows inserted or deleted as tracked changes are listed (the body's table and the row), and accepting removes the
+/// deleted rows and the table all of whose rows are deleted (`test/editing/docx-tracked-table-rows-xml.docx`, tables A to F).
+#[test]
+fn mcp_docx_tracked_table_rows_are_listed_and_accepted() {
+    let dir = sandbox("docx_b_rows", &["docx-tracked-table-rows-xml.docx"]);
+    let mut s = Service::new(&[dir.clone()], false, Limits::default());
+    let d = open(&mut s, &dir, "docx-tracked-table-rows-xml.docx");
+    let r = call(&mut s, "docx_list_revisions", json!({ "document_id": d, "limit": 200 }));
+    let rows: Vec<(u64, u64, String)> = r["revisions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|v| v.get("row").is_some())
+        .map(|v| (v["table"].as_u64().unwrap(), v["row"].as_u64().unwrap(), v["kind"].as_str().unwrap().to_string()))
+        .collect();
+    assert_eq!(rows.len(), 18, "{rows:?}");
+    assert_eq!(rows[0], (0, 0, "delete_row".to_string()));
+    assert_eq!(rows[2], (1, 1, "delete_row".to_string()));
+    assert_eq!(rows[3], (2, 0, "insert_row".to_string()));
+    call(&mut s, "docx_apply_revisions", json!({ "document_id": d, "accept": true }));
+    let r = call(&mut s, "docx_list_revisions", json!({ "document_id": d }));
+    assert_eq!(r["total"], 0, "{r}");
+    let tables = call(&mut s, "docx_list_tables", json!({ "document_id": d }));
+    let count = tables["tables"].as_array().map_or(0, Vec::len);
+    assert_eq!(count, 5, "table A is gone: {tables}");
+}
+
+/// #396 S3: with the changes recorded, docx_set_paragraph_format and docx_set_paragraph_style keep the formatting before
+/// (`w:pPrChange`); docx_list_revisions lists it as paragraph_format, and rejecting it puts the formatting back.
+#[test]
+fn mcp_docx_tracked_paragraph_format_is_listed_and_rejected() {
+    let dir = sandbox("docx_b_ppr", &["docx-tracked-table-rows-plain.docx"]);
+    let mut s = Service::new(&[dir.clone()], false, Limits::default());
+    let d = open(&mut s, &dir, "docx-tracked-table-rows-plain.docx");
+    let format = |s: &mut Service| {
+        let p = call(s, "docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }));
+        (p["style"].clone(), p["format"].clone())
+    };
+    let before = format(&mut s);
+    call(&mut s, "docx_set_track_changes", json!({ "document_id": d, "value": true }));
+    call(&mut s, "docx_set_paragraph_format", json!({ "document_id": d, "paragraphs": [0], "alignment": "center", "author": "AI" }));
+    let r = call(&mut s, "docx_list_revisions", json!({ "document_id": d }));
+    let items: Vec<&serde_json::Value> = r["revisions"].as_array().unwrap().iter().filter(|v| v["kind"] == "paragraph_format").collect();
+    assert_eq!(items.len(), 1, "{r}");
+    assert_eq!((items[0]["paragraph"].as_u64(), items[0]["author"].as_str()), (Some(0), Some("AI")));
+    assert_ne!(format(&mut s), before, "centred");
+    call(&mut s, "docx_apply_revisions", json!({ "document_id": d, "accept": false }));
+    assert_eq!(format(&mut s), before, "rejected, as before");
+    assert_eq!(call(&mut s, "docx_list_revisions", json!({ "document_id": d }))["total"], 0);
+}
+
+/// #396 S4: with the changes recorded, docx_set_table_format keeps the table's formatting before; docx_list_revisions lists it as
+/// table_format, and rejecting it leaves no change (the formatting put back is the scenarios' issue396_s4_tracked_table_format).
+#[test]
+fn mcp_docx_tracked_table_format_is_listed_and_rejected() {
+    let dir = sandbox("docx_b_tblpr", &["docx-tracked-table-rows-plain.docx"]);
+    let mut s = Service::new(&[dir.clone()], false, Limits::default());
+    let d = open(&mut s, &dir, "docx-tracked-table-rows-plain.docx");
+    call(&mut s, "docx_set_track_changes", json!({ "document_id": d, "value": true }));
+    call(&mut s, "docx_set_table_format", json!({ "document_id": d, "table": 0, "alignment": "center", "author": "AI" }));
+    let r = call(&mut s, "docx_list_revisions", json!({ "document_id": d }));
+    let items: Vec<&serde_json::Value> = r["revisions"].as_array().unwrap().iter().filter(|v| v["kind"] == "table_format").collect();
+    assert_eq!(items.len(), 1, "{r}");
+    assert_eq!((items[0]["table"].as_u64(), items[0]["author"].as_str()), (Some(0), Some("AI")));
+    call(&mut s, "docx_apply_revisions", json!({ "document_id": d, "accept": false }));
+    assert_eq!(call(&mut s, "docx_list_revisions", json!({ "document_id": d }))["total"], 0);
+}
+
+/// #396 S6: with the changes recorded, docx_set_page_setup keeps the page setup before; docx_list_revisions lists it as page_setup, and
+/// rejecting it puts the setup back.
+#[test]
+fn mcp_docx_tracked_page_setup_is_listed_and_rejected() {
+    let dir = sandbox("docx_b_sectpr", &["docx-tracked-table-rows-plain.docx"]);
+    let mut s = Service::new(&[dir.clone()], false, Limits::default());
+    let d = open(&mut s, &dir, "docx-tracked-table-rows-plain.docx");
+    let setup = |s: &mut Service| {
+        let mut v = call(s, "docx_get_page_setup", json!({ "document_id": d }));
+        v.as_object_mut().unwrap().remove("state");
+        v
+    };
+    let before = setup(&mut s);
+    call(&mut s, "docx_set_track_changes", json!({ "document_id": d, "value": true }));
+    call(&mut s, "docx_set_page_setup", json!({ "document_id": d, "orientation": "landscape", "author": "AI" }));
+    assert_ne!(setup(&mut s), before, "turned");
+    let r = call(&mut s, "docx_list_revisions", json!({ "document_id": d }));
+    let items: Vec<&serde_json::Value> = r["revisions"].as_array().unwrap().iter().filter(|v| v["kind"] == "page_setup").collect();
+    assert_eq!(items.len(), 1, "{r}");
+    assert_eq!((items[0]["section"].as_u64(), items[0]["author"].as_str()), (Some(0), Some("AI")));
+    call(&mut s, "docx_apply_revisions", json!({ "document_id": d, "accept": false }));
+    assert_eq!(setup(&mut s), before, "rejected, as before");
+    assert_eq!(call(&mut s, "docx_list_revisions", json!({ "document_id": d }))["total"], 0);
+}

@@ -224,9 +224,9 @@ impl BaseEditor {
             let (name, arg) = call_at(&edit.text, edit.caret_byte())?;
             let f = ibis_calc::functions::table::FUNCTIONS.iter().find(|f| f.name == name)?;
             let count = match (f.min_args, f.max_args) {
-                (a, b) if a == b => crate::shell::i18n::format("_xlsx.n-arguments", &[("n", &a)]),
+                (a, b) if a == b => crate::shell::i18n::plural("_xlsx.n-arguments", Some(a as u64), &[]),
                 (a, 255) => crate::shell::i18n::format("_xlsx.min-or-more-arguments", &[("min", &a)]),
-                (a, b) => crate::shell::i18n::format("_xlsx.min-to-max-arguments", &[("min", &a), ("max", &b)]),
+                (a, b) => crate::shell::i18n::plural("_xlsx.min-to-max-arguments", Some(b as u64), &[("min", &a), ("max", &b)]),
             };
             let here = crate::shell::i18n::format("_xlsx.argument-n", &[("n", &(arg + 1))]);
             div().px_2().py_1().child(SharedString::from(crate::shell::i18n::format("_xlsx.name-count-here", &[("name", &name), ("count", &count), ("here", &here)]))).into_any_element()

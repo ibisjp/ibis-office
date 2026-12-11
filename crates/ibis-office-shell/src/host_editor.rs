@@ -101,10 +101,16 @@ impl BaseEditor {
     pub fn host_load(&mut self, name: String, bytes: Vec<u8>, version: String, folder_id: Option<String>, read_only: bool, message: Option<String>, bound: bool, window: &mut Window, cx: &mut Context<Self>) -> Result<(), String> {
         self.commit_edit(window, cx);
         // An old binary file (.xls, .doc, .ppt) is read by its content, as the desktop's opening does: saving it goes by 名前を付けて保存 (a current format).
-        let is_legacy_binary = ibis_formats::is_legacy_binary(&bytes);
-        let mut opened = crate::fixed_layout::open_any(&name, bytes).map_err(|e| format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(&e))]))?;
-        opened.presentation.opened_from_legacy = is_legacy_binary;
-        self.apply_opened(name.clone().into(), opened, window, cx);
+        // A document of another word processor (一太郎, OASYS #375) is shown read only, as every other way in shows it (`crate::foreign`).
+        if let Some(foreign) = crate::foreign::ForeignFormat::detect(&name, &bytes) {
+            let (presentation, gallery) = foreign.read(&bytes).map_err(|e| format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(&e))]))?;
+            self.load_foreign(foreign, presentation, name.clone().into(), bytes, gallery, window, cx);
+        } else {
+            let is_legacy_binary = ibis_formats::is_legacy_binary(&bytes);
+            let mut opened = crate::fixed_layout::open_any(&name, bytes).map_err(|e| format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(&e))]))?;
+            opened.presentation.opened_from_legacy = is_legacy_binary;
+            self.apply_opened(name.clone().into(), opened, None, window, cx);
+        }
         self.host.binding = bound.then_some(HostBinding { folder_id, version });
         self.host.read_only = read_only.then_some(message);
         self.host.last_dirty = false;
@@ -250,25 +256,24 @@ impl BaseEditor {
         }
     }
 
-    /// The document as the host would store it under `name`: a workbook named .csv / .tsv / .tab is the sheet shown as text (UTF-8 with a BOM,
-    /// CRLF; the values as they show, as the desktop's csv save), else the file's own format.
+    /// The document as the host would store it under `name`: what the name says, as every save chooses it (`ibis_doc_service::save_bytes`: a document's .md is
+    /// Markdown, a Marp deck's .md its Markdown, a workbook's .csv the sheet shown, a name of a format this document is not written as refused), else the file's own format.
     pub fn host_bytes_named(&mut self, name: Option<&str>, window: &mut Window, cx: &mut Context<Self>) -> Result<Vec<u8>, String> {
         self.commit_pending_edit(window, cx);
         if let Some(why) = crate::format::with_format!(self, save_refused(self)) {
             return Err(why);
         }
-        // A name that says a format this does not write (the file's own package is what is stored whatever the name says): refused, not stored under a name that says another format.
-        if let Some(ext) = name.and_then(|n| std::path::Path::new(n).extension()).and_then(|e| e.to_str()).and_then(|e| BaseEditor::unwritten_extension(e, true)) {
-            return Err(crate::i18n::format("file.save-extension-not-written", &[("ext", &ext)]));
-        }
-        if let Some(format) = self.host_text_format(name) {
-            let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
-            return Ok(if format == "csv" { ibis_formats::csv::sheet_to_csv(self.presentation(), index) } else { ibis_formats::csv::sheet_to_tsv(self.presentation(), index) });
-        }
         let source = self.source.clone().ok_or_else(|| text("_shell.this-file-cannot-be-saved-yet").to_string())?;
-        let bytes = source.save(&self.presentation_for_save(), ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
+        let saved = {
+            let model = self.presentation_for_save();
+            let request = ibis_doc_service::save_bytes::SaveRequest { model: &model, source: Some(&source), name: name.unwrap_or_default(), facts: self.save_facts(), sheet: self.save_sheet(), copy: false };
+            ibis_doc_service::save_bytes::bytes(&request).map_err(crate::save::save_error_text)?
+        };
+        if !saved.protect {
+            return Ok(saved.bytes);
+        }
         // A signed file that was edited is stored without the signatures; the bar goes with them.
-        let (bytes, removed) = self.without_signatures(bytes, false);
+        let (bytes, removed) = self.without_signatures(saved.bytes, false);
         if removed {
             self.signatures_removed();
         }
@@ -328,13 +333,27 @@ impl BaseEditor {
         }
         let Some(bridge) = host::bridge_with(|c| c.save_file) else { return };
         let Some(version) = self.host.binding.as_ref().map(|b| b.version.clone()) else { return };
-        let bytes = match self.host_bytes(window, cx) {
+        // The box of the opening with this window's progress (K0200 R16, D9): the file made is the first half; the host is not asked how much it has received, so the
+        // second half goes from 1/2 to the end when it answers.
+        // The host's own autosave shows no box (as the autosave's copy, D4).
+        let name = self.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default();
+        let shown = trigger != SaveTrigger::Auto;
+        if shown {
+            self.begin_busy(crate::i18n::format("file.saving-progress", &[("name", &name)]).into(), window, cx);
+        }
+        let progress = self.progress.clone();
+        let bytes = match progress.run(|| self.host_bytes(window, cx)) {
             Ok(bytes) => bytes,
             Err(error) => {
+                if shown {
+                    self.end_busy(cx);
+                }
                 self.tell_save_failure(&error, cx);
                 return;
             }
         };
+        progress.made();
+        let size = bytes.len() as u64;
         self.host.saving = true;
         self.set_status(text("shell.host.saving").to_string(), cx);
         let name_saved = self.file_name.as_ref().map(|n| n.to_string());
@@ -342,6 +361,13 @@ impl BaseEditor {
             let result = bridge.save_file(bytes, version, trigger).await;
             this.update_in(cx, |this, window, cx| {
                 this.host.saving = false;
+                if shown {
+                    if result.is_ok() {
+                        this.progress.bytes_begin(size);
+                        this.progress.bytes_written(size);
+                    }
+                    this.end_busy(cx);
+                }
                 match result {
                     Ok(version) => {
                         if let Some(binding) = &mut this.host.binding {

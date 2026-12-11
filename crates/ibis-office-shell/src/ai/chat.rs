@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 
-use super::client::{TestError, auth_headers, curl_command, curl_config, curl_failure, http_failure, Request};
+use super::client::{TestError, auth_headers, refuse_remote_in_tests, curl_command, curl_config, curl_failure, http_failure, Request};
 use super::connection::{Service, check_base_url};
 use super::tools::ToolDef;
 
@@ -30,9 +30,13 @@ pub const DEFAULT_SEND_LIMIT: usize = 80_000;
 /// How long a whole answer may take.
 pub const ANSWER_SECONDS: u32 = 300;
 
+/// The least and the most the setting may say (K0206): a value outside is the nearest of them; a value that is no number is the default.
+pub const SEND_LIMIT_MIN: usize = 1_000;
+pub const SEND_LIMIT_MAX: usize = 1_000_000;
+
 /// The most characters one send may hold.
 pub fn send_limit() -> usize {
-    crate::settings::get(SEND_LIMIT_KEY).and_then(|v| v.trim().parse::<usize>().ok()).filter(|n| *n >= 100).unwrap_or(DEFAULT_SEND_LIMIT)
+    crate::settings::get(SEND_LIMIT_KEY).and_then(|v| v.trim().parse::<usize>().ok()).map(|n| n.clamp(SEND_LIMIT_MIN, SEND_LIMIT_MAX)).unwrap_or(DEFAULT_SEND_LIMIT)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -87,11 +91,91 @@ pub const MAX_TOOL_ROUNDS: usize = 100;
 
 /// The characters a send holds (the system's words and every turn, a tool's arguments and results too).
 pub fn sent_characters(messages: &[ChatMsg]) -> usize {
-    SYSTEM_PROMPT.chars().count() + messages.iter().map(|m| m.text.chars().count() + m.calls.iter().map(|c| c.name.chars().count() + c.args.chars().count()).sum::<usize>()).sum::<usize>()
+    sent_characters_with(messages, "")
+}
+
+/// `sent_characters` of a send whose system words carry `guide`.
+pub fn sent_characters_with(messages: &[ChatMsg], guide: &str) -> usize {
+    system_prompt(guide).chars().count() + messages.iter().map(|m| m.text.chars().count() + m.calls.iter().map(|c| c.name.chars().count() + c.args.chars().count()).sum::<usize>()).sum::<usize>()
+}
+
+/// What replaces the rest of a turn that was made shorter (K0206): the AI is told the words go on, so that it asks again for what it needs.
+const CUT_MARK: &str = "\n[...cut: the send was over its limit]";
+
+/// A send made to fit its limit (K0206).
+pub struct Fitted {
+    pub messages: Vec<ChatMsg>,
+    /// Some turn was made shorter.
+    pub shortened: bool,
+    /// What the send holds ([`sent_characters_with`] of `messages`).
+    pub characters: usize,
+}
+
+/// The conversation as one send may hold it: when it is over `limit`, the old turns are made shorter (K0206). What stays as it is: the system words, the latest ask of the person (the last `User`
+/// turn), the person's and the AI's words of the exchange just before it, and every call's name and arguments (no turn is taken out, so a call keeps its result). What may be made shorter is the
+/// rest, a turn's words to their beginning and a note ([`CUT_MARK`]): the room left (the limit less what stays and the notes) is given to the newest turns first, so the oldest are cut first and
+/// to the note alone. Nothing is taken from the conversation the panel shows (`messages` is not changed). When what stays is over the limit by itself nothing can be done: the error.
+pub fn fit_to_limit(messages: &[ChatMsg], guide: &str, limit: usize) -> Result<Fitted, TestError> {
+    let total = sent_characters_with(messages, guide);
+    if total <= limit {
+        return Ok(Fitted { messages: messages.to_vec(), shortened: false, characters: total });
+    }
+    let too_long = || TestError { models: Vec::new(), summary: "shell.ai.error.too-long", detail: crate::i18n::plural("shell.ai.error.too-long-detail", Some(total as u64), &[("characters", &total), ("limit", &limit)]) };
+    let ask = messages.iter().rposition(|m| m.role == Role::User);
+    let before = ask.and_then(|a| messages[..a].iter().rposition(|m| m.role == Role::User));
+    let stays = |i: usize, m: &ChatMsg| Some(i) == ask || (m.role != Role::Tool && before.is_some_and(|b| i >= b) && ask.is_some_and(|a| i < a));
+    let mark = CUT_MARK.chars().count();
+    let own = |m: &ChatMsg| m.text.chars().count();
+    let calls = |m: &ChatMsg| m.calls.iter().map(|c| c.name.chars().count() + c.args.chars().count()).sum::<usize>();
+    // What cannot be less: the system words, the calls, what stays, and (of each turn that may be cut) the note.
+    let floor: usize = system_prompt(guide).chars().count() + messages.iter().enumerate().map(|(i, m)| calls(m) + if stays(i, m) { own(m) } else { own(m).min(mark) }).sum::<usize>();
+    if floor > limit {
+        return Err(too_long());
+    }
+    let mut room = limit - floor;
+    let mut out = messages.to_vec();
+    for (i, m) in messages.iter().enumerate().rev() {
+        let len = own(m);
+        if stays(i, m) || len <= mark {
+            continue;
+        }
+        let extra = (len - mark).min(room);
+        room -= extra;
+        if mark + extra < len {
+            let mut text: String = m.text.chars().take(extra).collect();
+            text.push_str(CUT_MARK);
+            out[i].text = text;
+        }
+    }
+    let characters = sent_characters_with(&out, guide);
+    Ok(Fitted { messages: out, shortened: true, characters })
 }
 
 /// What the AI is told about its place (English: the services answer best to it; it names no file or person).
-pub const SYSTEM_PROMPT: &str = "You are the AI Assistant of ibisOffice, an office suite with a document screen, a spreadsheet screen and a presentation screen. Answer briefly, in the language of the user.";
+/// The system words of a send: [`SYSTEM_PROMPT`] and the guide to the screen's tools (the target's: the window's own screen).
+pub fn system_prompt(guide: &str) -> String {
+    if guide.is_empty() { SYSTEM_PROMPT.to_string() } else { format!("{SYSTEM_PROMPT}\n{guide}") }
+}
+
+/// What a past ask's exploration leaves in the conversation (K0194): the categories and the tools of a category as the tool results of the finders gave them (schemas and all) are cut to their names
+/// when the next ask begins; the person's own words and every other result stay.
+pub fn shrink_exploration(messages: &mut [ChatMsg]) {
+    for m in messages.iter_mut().filter(|m| m.role == Role::Tool) {
+        let name = m.tool_name.as_deref().unwrap_or_default();
+        if name != "app_list_tool_categories" && name != "app_list_category_tools" {
+            continue;
+        }
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(&m.text) else { continue };
+        let names = |key: &str, field: &str| -> Vec<String> { value[key].as_array().into_iter().flatten().filter_map(|t| t[field].as_str().map(str::to_string)).collect() };
+        m.text = if name == "app_list_tool_categories" {
+            serde_json::json!({ "categories": names("categories", "id") }).to_string()
+        } else {
+            serde_json::json!({ "category": value["category"], "tools": names("tools", "name") }).to_string()
+        };
+    }
+}
+
+pub const SYSTEM_PROMPT: &str = "You are the AI Assistant of ibisOffice, an office suite with a document screen, a spreadsheet screen and a presentation screen. Answer briefly, in the language of the user. The tools you were given are called as they are. The other tools of this screen are listed below with their category in brackets: call app_list_category_tools with that category to get a tool\u{2019}s arguments, then call the tool by its name. app_list_tool_categories lists the categories.";
 
 /// The arguments of a call as a JSON value (the AI's text; an empty or broken text is no arguments).
 fn args_value(call: &ToolCall) -> serde_json::Value {
@@ -180,7 +264,7 @@ pub fn gemini_schema(schema: &serde_json::Value) -> serde_json::Value { // limit
     Value::Object(out)
 }
 
-fn stream_request(service: Service, base: &str, model: &str, key: &str, messages: &[ChatMsg], tools: &[ToolDef]) -> Request {
+fn stream_request(service: Service, base: &str, model: &str, key: &str, messages: &[ChatMsg], tools: &[ToolDef], guide: &str, web_search: bool) -> Request {
     use serde_json::{Value, json};
     let (url, body) = match service {
         Service::Claude => {
@@ -208,9 +292,15 @@ fn stream_request(service: Service, base: &str, model: &str, key: &str, messages
                     }
                 }
             }
-            let mut body = json!({"model": model, "max_tokens": 8192, "stream": true, "system": SYSTEM_PROMPT, "messages": turns});
-            if !tools.is_empty() {
-                body["tools"] = tools.iter().map(|t| json!({"name": t.name, "description": t.description, "input_schema": t.parameters})).collect();
+            let mut body = json!({"model": model, "max_tokens": 8192, "stream": true, "system": system_prompt(guide), "messages": turns});
+            let mut all: Vec<Value> = tools.iter().map(|t| json!({"name": t.name, "description": t.description, "input_schema": t.parameters})).collect();
+            // K0195: the service's own web search and page reading (it runs them itself; nothing of ibisOffice's tools is involved).
+            if web_search {
+                all.push(json!({"type": "web_search_20250305", "name": "web_search"}));
+                all.push(json!({"type": "web_fetch_20250910", "name": "web_fetch"}));
+            }
+            if !all.is_empty() {
+                body["tools"] = Value::Array(all);
             }
             (format!("{base}/v1/messages"), body.to_string())
         }
@@ -238,15 +328,24 @@ fn stream_request(service: Service, base: &str, model: &str, key: &str, messages
                     }
                 }
             }
-            let mut body = json!({"system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": turns});
+            let mut body = json!({"system_instruction": {"parts": [{"text": system_prompt(guide)}]}, "contents": turns});
+            let mut all: Vec<Value> = Vec::new();
+            // K0195: Google Search and the reading of a URL the person gives, the service's own.
+            if web_search {
+                all.push(json!({"google_search": {}}));
+                all.push(json!({"url_context": {}}));
+            }
             if !tools.is_empty() {
-                body["tools"] = json!([{"functionDeclarations": tools.iter().map(|t| json!({"name": t.name, "description": t.description, "parameters": gemini_schema(&t.parameters)})).collect::<Vec<_>>()}]);
+                all.push(json!({"functionDeclarations": tools.iter().map(|t| json!({"name": t.name, "description": t.description, "parameters": gemini_schema(&t.parameters)})).collect::<Vec<_>>()}));
+            }
+            if !all.is_empty() {
+                body["tools"] = Value::Array(all);
             }
             (format!("{base}/v1beta/models/{model}:streamGenerateContent?alt=sse"), body.to_string())
         }
         Service::Bedrock => (String::new(), String::new()),
         _ => {
-            let mut all = vec![json!({"role": "system", "content": SYSTEM_PROMPT})];
+            let mut all = vec![json!({"role": "system", "content": system_prompt(guide)})];
             for m in messages {
                 all.push(match m.role {
                     Role::User => json!({"role": "user", "content": m.text}),
@@ -266,7 +365,11 @@ fn stream_request(service: Service, base: &str, model: &str, key: &str, messages
             (format!("{base}/chat/completions"), body.to_string())
         }
     };
-    Request { method: "POST", url, headers: auth_headers(service, key), body: Some(body), max_seconds: ANSWER_SECONDS, stream: true }
+    let mut headers = auth_headers(service, key);
+    if web_search && service == Service::Claude {
+        headers.push(("anthropic-beta".into(), "web-fetch-2025-09-10".into()));
+    }
+    Request { method: "POST", url, headers, body: Some(body), max_seconds: ANSWER_SECONDS, stream: true }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -408,12 +511,16 @@ pub struct Stream {
     child: Arc<Mutex<Option<std::process::Child>>>,
     /// A send through the host (K0110): what tells the host to stop.
     abort: std::cell::RefCell<Option<super::host_chat::Abort>>,
+    /// K0206: the send was made shorter to fit the limit.
+    pub shortened: bool,
+    /// What the send holds (after it was made shorter).
+    pub characters: usize,
 }
 
 impl Stream {
     /// A send the host answers (`host_chat::start`).
-    pub(crate) fn hosted(rx: Receiver<Item>, cancel: Arc<AtomicBool>, abort: super::host_chat::Abort) -> Self {
-        Self { rx, cancel, child: Arc::new(Mutex::new(None)), abort: std::cell::RefCell::new(Some(abort)) }
+    pub(crate) fn hosted(rx: Receiver<Item>, cancel: Arc<AtomicBool>, abort: super::host_chat::Abort, fitted: (bool, usize)) -> Self {
+        Self { rx, cancel, child: Arc::new(Mutex::new(None)), abort: std::cell::RefCell::new(Some(abort)), shortened: fitted.0, characters: fitted.1 }
     }
 
     /// Stop: the connection is closed (curl is ended, or the host told to stop), and nothing more is given.
@@ -437,6 +544,10 @@ pub struct Target {
     pub key: String,
     /// The tools the AI may call (none: it only talks).
     pub tools: Vec<ToolDef>,
+    /// The lines that tell the AI the tools of the window's screen it was not given with their arguments (they go with the system words; K0194): the window's own, made for the send.
+    pub guide: String,
+    /// K0195: ask the service for its own web search and page reading (OpenAI, Claude and Gemini; an OpenAI-compatible address and Bedrock are not asked, whatever this says).
+    pub web_search: bool,
     /// Bedrock's region (what its signature names).
     pub region: String,
     /// What an OpenAI-compatible connection is told (Responses or Chat Completions, the reasoning effort).
@@ -468,17 +579,12 @@ pub struct OpenAiOptions {
 /// Why a send cannot start (nothing was sent).
 pub fn check_send(target: &Target, messages: &[ChatMsg]) -> Result<(), TestError> {
     if let Some(host) = &target.host {
-        return super::host_chat::check_limit(host.max_chars, messages);
+        return super::host_chat::check_limit_with(host.max_chars, messages, &target.guide);
     }
     if check_base_url(&target.base_url).is_err() {
         return Err(TestError { models: Vec::new(), summary: "shell.ai.error.address", detail: target.base_url.clone() });
     }
-    let characters = sent_characters(messages);
-    let limit = send_limit();
-    if characters > limit {
-        return Err(TestError { models: Vec::new(), summary: "shell.ai.error.too-long", detail: crate::i18n::format("shell.ai.error.too-long-detail", &[("characters", &characters), ("limit", &limit)]) });
-    }
-    Ok(())
+    fit_to_limit(messages, &target.guide, send_limit()).map(|_| ())
 }
 
 /// Send the conversation and start receiving the answer. The address is checked again here; a refused address or a send over the limit
@@ -486,16 +592,27 @@ pub fn check_send(target: &Target, messages: &[ChatMsg]) -> Result<(), TestError
 pub fn start(target: &Target, messages: &[ChatMsg]) -> Result<Stream, TestError> {
     check_send(target, messages)?;
     if target.host.is_some() {
-        return super::host_ai::start(messages, &target.tools);
+        return super::host_ai::start(messages, &target.tools, &target.guide);
     }
+    // K0206: a conversation over the limit is sent shorter (the panel's own is not changed).
+    let fitted = fit_to_limit(messages, &target.guide, send_limit())?;
+    let (shortened, characters) = (fitted.shortened, fitted.characters);
+    let messages = &fitted.messages[..];
     let checked = check_base_url(&target.base_url).map_err(|_| TestError { models: Vec::new(), summary: "shell.ai.error.address", detail: target.base_url.clone() })?;
     // Bedrock's request is signed with credentials that may need the network (an SSO login): it is made on the thread that sends it.
+    // K0195: the built-in web search is asked of the three services that have one; an OpenAI-compatible address (what it takes is not known) and Bedrock are not asked.
+    let web = target.web_search && matches!(target.service, Service::OpenAi | Service::Claude | Service::Gemini);
     let plan = if matches!(target.service, Service::OpenAi | Service::Compat) {
-        Plan::OpenAi(OpenAiSpec { base: checked.url.clone(), model: target.model.clone(), key: target.key.clone(), messages: messages.to_vec(), tools: target.tools.clone(), options: target.openai.clone(), switched: false, dropped_reasoning: false })
+        let mut options = target.openai.clone();
+        // OpenAI's `web_search` is a tool of the Responses API: with the search on, the official service is asked there.
+        if web && target.service == Service::OpenAi {
+            options.responses = true;
+        }
+        Plan::OpenAi(OpenAiSpec { base: checked.url.clone(), model: target.model.clone(), key: target.key.clone(), messages: messages.to_vec(), tools: target.tools.clone(), options, switched: false, dropped_reasoning: false, guide: target.guide.clone(), web_search: web })
     } else if target.service == Service::Bedrock {
-        Plan::Bedrock { base: checked, model: target.model.clone(), region: target.region.clone(), body: bedrock_body(messages, &target.tools) }
+        Plan::Bedrock { base: checked, model: target.model.clone(), region: target.region.clone(), body: bedrock_body(messages, &target.tools, &target.guide) }
     } else {
-        Plan::Ready(stream_request(target.service, &checked.url, &target.model, &target.key, messages, &target.tools))
+        Plan::Ready(stream_request(target.service, &checked.url, &target.model, &target.key, messages, &target.tools, &target.guide, web))
     };
     let (tx, rx) = channel();
     let cancel = Arc::new(AtomicBool::new(false));
@@ -504,7 +621,7 @@ pub fn start(target: &Target, messages: &[ChatMsg]) -> Result<Stream, TestError>
     let learn = target.openai.connection_id.clone().map(|id| (id, target.model.clone()));
     let asked = target.model.clone();
     std::thread::spawn(move || run(service, &asked, &key, plan, tx, flag, shared, learn));
-    Ok(Stream { rx, cancel, child, abort: std::cell::RefCell::new(None) })
+    Ok(Stream { rx, cancel, child, abort: std::cell::RefCell::new(None), shortened, characters })
 }
 
 /// What the thread sends.
@@ -527,6 +644,10 @@ struct OpenAiSpec {
     /// What has been changed after an answer (each is done once).
     switched: bool,
     dropped_reasoning: bool,
+    /// The guide to the screen's tools that goes with the system words.
+    guide: String,
+    /// Ask for OpenAI's `web_search` (a tool of the Responses API).
+    web_search: bool,
 }
 
 /// The request of an OpenAI-compatible send: Chat Completions (`reasoning_effort`) or Responses (`instructions`, `input`, `reasoning.effort`).
@@ -550,16 +671,20 @@ fn openai_request(spec: &OpenAiSpec) -> Request {
             }
         }
         // `store: false` and `strict: false` as the fork's request (cceedef2): nothing is kept at OpenAI, and the tools' schemas are not held to strict mode (which refuses a schema without `additionalProperties: false` and every property required).
-        let mut body = json!({"model": spec.model, "stream": true, "store": false, "instructions": SYSTEM_PROMPT, "input": input});
-        if !spec.tools.is_empty() {
-            body["tools"] = spec.tools.iter().map(|t| json!({"type": "function", "name": t.name, "description": t.description, "parameters": t.parameters, "strict": false})).collect();
+        let mut body = json!({"model": spec.model, "stream": true, "store": false, "instructions": system_prompt(&spec.guide), "input": input});
+        let mut all: Vec<Value> = spec.tools.iter().map(|t| json!({"type": "function", "name": t.name, "description": t.description, "parameters": t.parameters, "strict": false})).collect();
+        if spec.web_search {
+            all.push(json!({"type": "web_search"}));
+        }
+        if !all.is_empty() {
+            body["tools"] = Value::Array(all);
         }
         if !effort.is_empty() {
             body["reasoning"] = json!({"effort": effort});
         }
         (format!("{}/responses", spec.base), body.to_string())
     } else {
-        let mut all = vec![json!({"role": "system", "content": SYSTEM_PROMPT})];
+        let mut all = vec![json!({"role": "system", "content": system_prompt(&spec.guide)})];
         for m in &spec.messages {
             all.push(match m.role {
                 Role::User => json!({"role": "user", "content": m.text}),
@@ -629,7 +754,7 @@ pub fn parse_responses_event(data: &str) -> Vec<Piece> {
 }
 
 /// The body of Bedrock's `converse-stream`: the system words, the turns (a tool's call and result in Bedrock's shape), the tools.
-fn bedrock_body(messages: &[ChatMsg], tools: &[ToolDef]) -> String {
+fn bedrock_body(messages: &[ChatMsg], tools: &[ToolDef], guide: &str) -> String {
     use serde_json::{Value, json};
     let mut turns: Vec<Value> = Vec::new();
     for m in messages {
@@ -654,15 +779,81 @@ fn bedrock_body(messages: &[ChatMsg], tools: &[ToolDef]) -> String {
             }
         }
     }
-    let mut body = json!({"system": [{"text": SYSTEM_PROMPT}], "messages": turns});
+    let mut body = json!({"system": [{"text": system_prompt(guide)}], "messages": turns});
     if !tools.is_empty() {
         body["toolConfig"] = json!({"tools": tools.iter().map(|t| json!({"toolSpec": {"name": t.name, "description": t.description, "inputSchema": {"json": t.parameters}}})).collect::<Vec<_>>()});
     }
     body.to_string()
 }
 
+/// Claude's answer as blocks (K0195): what it said, its own searches (`server_tool_use` and their results) and the calls of ibisOffice's tools, so that an answer that ends with `pause_turn` can be
+/// given back to the service as the assistant's turn and go on.
+#[derive(Default)]
+struct ClaudeTurn {
+    /// The index of the block, the block and (for a tool's input) the JSON that came in pieces.
+    blocks: Vec<(usize, serde_json::Value, String)>,
+    paused: bool,
+}
+
+impl ClaudeTurn {
+    fn feed(&mut self, data: &str) {
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(data) else { return };
+        let index = v.get("index").and_then(|i| i.as_u64()).unwrap_or(0) as usize;
+        match v.get("type").and_then(|t| t.as_str()) {
+            Some("content_block_start") => {
+                if let Some(block) = v.get("content_block") {
+                    self.blocks.push((index, block.clone(), String::new()));
+                }
+            }
+            Some("content_block_delta") => {
+                let Some((_, block, partial)) = self.blocks.iter_mut().rev().find(|(i, _, _)| *i == index) else { return };
+                if let Some(text) = v.pointer("/delta/text").and_then(|t| t.as_str()) {
+                    let now = block.get("text").and_then(|t| t.as_str()).unwrap_or("").to_string() + text;
+                    block["text"] = serde_json::Value::String(now);
+                }
+                if let Some(json) = v.pointer("/delta/partial_json").and_then(|t| t.as_str()) {
+                    partial.push_str(json);
+                }
+            }
+            Some("message_delta") => self.paused = v.pointer("/delta/stop_reason").and_then(|r| r.as_str()) == Some("pause_turn"),
+            _ => {}
+        }
+    }
+
+    /// The blocks, whole: a tool's input is the JSON that came; a text block with no words is left out.
+    fn content(&self) -> Vec<serde_json::Value> {
+        self.blocks
+            .iter()
+            .filter_map(|(_, block, partial)| {
+                let mut block = block.clone();
+                if !partial.is_empty() {
+                    block["input"] = serde_json::from_str(partial).unwrap_or_else(|_| serde_json::json!({}));
+                }
+                (block.get("type").and_then(|t| t.as_str()) != Some("text") || block.get("text").and_then(|t| t.as_str()).is_some_and(|t| !t.is_empty())).then_some(block)
+            })
+            .collect()
+    }
+}
+
+/// The request again with the assistant's turn so far at the end of its messages (the service asked for it with `pause_turn`).
+fn continued(request: &Request, content: Vec<serde_json::Value>) -> Request {
+    let mut next = request.clone();
+    if let Some(mut body) = request.body.as_deref().and_then(|b| serde_json::from_str::<serde_json::Value>(b).ok()) {
+        if let Some(messages) = body.get_mut("messages").and_then(|m| m.as_array_mut()) {
+            messages.push(serde_json::json!({"role": "assistant", "content": content}));
+        }
+        next.body = Some(body.to_string());
+    }
+    next
+}
+
+/// How many times a paused answer is asked to go on.
+const MAX_PAUSES: usize = 5;
+
 /// What one request came to.
 enum Attempt {
+    /// Claude stopped a long search with `pause_turn`: the request to make next (the answer is not over).
+    Paused(Request),
     /// The answer was given to the screen (or the send was stopped, or failed in a way that was told).
     Done,
     /// The answer came (a 2xx and the answer was given to the screen): the model asked is known to work.
@@ -675,10 +866,20 @@ enum Attempt {
 fn run(service: Service, model: &str, key: &str, plan: Plan, tx: Sender<Item>, cancel: Arc<AtomicBool>, shared: Arc<Mutex<Option<std::process::Child>>>, learn: Option<(String, String)>) {
     let mut plan = plan;
     let mut busy = 0;
-    for _ in 0..3 + super::client::BUSY_RETRIES {
+    let mut pauses = 0;
+    for _ in 0..3 + super::client::BUSY_RETRIES + MAX_PAUSES {
         let responses = matches!(&plan, Plan::OpenAi(spec) if spec.options.responses);
         match run_once(service, model, key, &plan, responses, &tx, &cancel, &shared) {
             Attempt::Done => return,
+            Attempt::Paused(next) => {
+                pauses += 1;
+                if pauses > MAX_PAUSES {
+                    let _ = tx.send(Item::Done(Vec::new()));
+                    return;
+                }
+                plan = Plan::Ready(next);
+                continue;
+            }
             Attempt::Answered => {
                 // K0138 M2: the model that answered is the one the connection is used with next (a start again does not move it: `model_to_ask` looks at it first).
                 if let Some((id, asked)) = &learn {
@@ -744,6 +945,7 @@ fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bo
             }
         }
     };
+    refuse_remote_in_tests(&request);
     let mut child = match curl_command().spawn() {
         Ok(child) => child,
         Err(error) => {
@@ -764,6 +966,7 @@ fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bo
     let mut calls: Vec<ToolCall> = Vec::new();
     let mut gemini_calls = 0usize;
     let mut emitted = false;
+    let mut turn = ClaudeTurn::default();
     let mut handle = |pieces: Vec<Piece>, finished: &mut bool| {
         {
             {
@@ -818,14 +1021,22 @@ fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bo
                         let pieces: Vec<Piece> = super::aws::take_frames(&mut frames).iter().flat_map(super::aws::converse_pieces).collect();
                         handle(pieces, &mut finished);
                     } else {
-                        let pieces: Vec<Piece> = parser.feed(&chunk[..n]).into_iter().flat_map(|data| if responses { parse_responses_event(&data) } else { parse_event(service, &data) }).collect();
+                        let datas = parser.feed(&chunk[..n]);
+                        if service == Service::Claude {
+                            datas.iter().for_each(|d| turn.feed(d));
+                        }
+                        let pieces: Vec<Piece> = datas.into_iter().flat_map(|data| if responses { parse_responses_event(&data) } else { parse_event(service, &data) }).collect();
                         handle(pieces, &mut finished);
                     }
                 }
             }
         }
     }
-    let rest: Vec<Piece> = parser.finish().into_iter().flat_map(|data| if responses { parse_responses_event(&data) } else { parse_event(service, &data) }).collect();
+    let rest_datas = parser.finish();
+    if service == Service::Claude {
+        rest_datas.iter().for_each(|d| turn.feed(d));
+    }
+    let rest: Vec<Piece> = rest_datas.into_iter().flat_map(|data| if responses { parse_responses_event(&data) } else { parse_event(service, &data) }).collect();
     handle(rest, &mut finished);
     let mut status_text = String::new();
     if let Some(err) = stderr.as_mut() {
@@ -844,6 +1055,9 @@ fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bo
             return Attempt::Http { status, body };
         }
         let _ = tx.send(Item::Error(http_failure_for(status, &body, key, model)));
+    } else if turn.paused {
+        // The service stopped a long search: the answer goes on in another request (its turn so far goes back).
+        return Attempt::Paused(continued(&request, turn.content()));
     } else {
         for (n, call) in calls.iter_mut().enumerate() {
             if call.id.is_empty() {
@@ -864,6 +1078,19 @@ fn http_failure_for(status: u32, body: &str, key: &str, model: &str) -> TestErro
 
 #[cfg(test)]
 mod tests {
+    /// K0194: a past ask's exploration is cut to names; other results stay.
+    #[test]
+    fn exploration_is_cut_to_names_when_the_next_ask_begins() {
+        let _env = crate::test_env::settings_folder();
+        let call = |name: &str| ToolCall { id: "c".into(), name: name.into(), args: "{}".into() };
+        let big = serde_json::json!({ "category": "xlsx-objects", "tools": [{ "name": "xlsx_insert_chart", "description": "x".repeat(500), "inputSchema": { "type": "object" } }] }).to_string();
+        let mut messages = vec![ChatMsg::user("q"), ChatMsg::tool_result(&call("app_list_category_tools"), big), ChatMsg::tool_result(&call("xlsx_get_cells"), "cells {}")];
+        shrink_exploration(&mut messages);
+        assert_eq!(messages[1].text, r#"{"category":"xlsx-objects","tools":["xlsx_insert_chart"]}"#);
+        assert_eq!(messages[2].text, "cells {}");
+        assert_eq!(messages[0].text, "q");
+    }
+
     use std::sync::Arc;
     use std::time::Duration;
 
@@ -872,7 +1099,7 @@ mod tests {
     use super::*;
 
     fn target(service: Service, url: &str) -> Target {
-        Target { service, base_url: url.to_string(), model: "m".into(), key: "sk-test-STREAM".into(), tools: Vec::new(), region: String::new(), openai: Default::default(), host: None }
+        Target { service, base_url: url.to_string(), model: "m".into(), key: "sk-test-STREAM".into(), tools: Vec::new(), guide: String::new(), web_search: false, region: String::new(), openai: Default::default(), host: None }
     }
 
     fn collect(stream: &Stream) -> (String, Option<TestError>, bool) {
@@ -900,6 +1127,7 @@ mod tests {
     /// D4: events come out whole whatever the chunks are: lines, a character of UTF-8, CRLF, comments and empty lines in the middle.
     #[test]
     fn ai229_sse_parser_edge_cases() {
+        let _env = crate::test_env::settings_folder();
         let text = ": comment\r\nevent: x\r\ndata: {\"a\":\"日本語\"}\r\n\r\n\r\n:ping\n\ndata: one\ndata: two\n\ndata: [DONE]\n\n";
         for size in [1usize, 2, 3, 5, 7, 64] {
             let mut parser = SseParser::default();
@@ -924,6 +1152,7 @@ mod tests {
 
     #[test]
     fn each_service_event_is_read() {
+        let _env = crate::test_env::settings_folder();
         let text = |s: &str| vec![Piece::Text(s.to_string())];
         assert_eq!(parse_event(Service::OpenAi, r#"{"choices":[{"delta":{"content":"こん"}}]}"#), text("こん"));
         assert!(parse_event(Service::OpenAi, r#"{"choices":[{"delta":{"role":"assistant"}}]}"#).is_empty());
@@ -956,6 +1185,7 @@ mod tests {
     /// D1: the request is `POST <base>/chat/completions` with `stream: true`, the model and the messages; the text comes a piece at a time.
     #[test]
     fn ai229_openai_compat_stream_to_localhost() {
+        let _env = crate::test_env::settings_folder();
         let script: Script = Arc::new(|_: &Recorded| (200, sse(&[r#"{"choices":[{"delta":{"content":"こん"}}]}"#, r#"{"choices":[{"delta":{"content":"にちは"}}]}"#]), vec![]));
         let fake = FakeAi::start(script);
         let stream = start(&target(Service::Compat, &format!("{}/v1", fake.url())), &[ChatMsg::user("こんにちは")]).expect("starts");
@@ -977,6 +1207,7 @@ mod tests {
     /// S1: what is sent is the system words and the conversation: no file name, no path, nothing of a document.
     #[test]
     fn ai229_nothing_sent_but_instruction() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|_: &Recorded| (200, sse(&[]), vec![])));
         let stream = start(&target(Service::Compat, &format!("{}/v1", fake.url())), &[ChatMsg::user("hello"), ChatMsg::assistant("hi"), ChatMsg::user("again")]).unwrap();
         collect(&stream);
@@ -989,6 +1220,7 @@ mod tests {
     /// The Claude and Gemini ways of talking (D5, D6, the text part): the request and the stream.
     #[test]
     fn claude_and_gemini_requests_and_streams() {
+        let _env = crate::test_env::settings_folder();
         let calls = Arc::new(Mutex::new(Vec::new()));
         for (service, path_part, answer) in [
             (Service::Claude, "/v1/messages", "data: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"Hi\"}}\n\ndata: {\"type\":\"message_stop\"}\n\n".to_string()),
@@ -996,7 +1228,7 @@ mod tests {
         ] {
             let fake = FakeAi::start(Arc::new(move |_: &Recorded| (200, answer.clone(), vec![])));
             // The fake is plain http on this computer, which a Claude or Gemini address is not: the request is made for the address given.
-            let request = stream_request(service, &fake.url(), "m", "k-1", &[ChatMsg::user("x")], &[]);
+            let request = stream_request(service, &fake.url(), "m", "k-1", &[ChatMsg::user("x")], &[], "", false);
             assert!(request.url.contains(path_part), "{}", request.url);
             assert!(!request.url.contains("k-1"), "the key is never in the address");
             calls.lock().unwrap().push(request.url.clone());
@@ -1007,6 +1239,7 @@ mod tests {
     /// D9: the errors are told; nothing hangs.
     #[test]
     fn ai229_error_card_statuses() {
+        let _env = crate::test_env::settings_folder();
         for (status, summary) in [(401, "shell.ai.error.key"), (429, "shell.ai.error.rate-limit"), (500, "shell.ai.error.server")] {
             let fake = FakeAi::start(Arc::new(move |_: &Recorded| (status, r#"{"error":{"message":"Incorrect key sk-test-STREAM","code":"x"}}"#.to_string(), vec![])));
             let stream = start(&target(Service::Compat, &format!("{}/v1", fake.url())), &[ChatMsg::user("x")]).unwrap();
@@ -1030,6 +1263,7 @@ mod tests {
     /// D7: stopping closes the connection (the fake sees it closed), what came is kept by the caller, and nothing more is given.
     #[test]
     fn ai229_stop_cancels_request() {
+        let _env = crate::test_env::settings_folder();
         use std::io::{Read, Write};
         use std::net::TcpListener;
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -1068,6 +1302,7 @@ mod tests {
     /// The limit: over it nothing is sent (the fake sees no request); under it the send goes.
     #[test]
     fn ai229_send_over_the_limit_sends_nothing() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|_: &Recorded| (200, sse(&[]), vec![])));
         let t = target(Service::Compat, &format!("{}/v1", fake.url()));
         let big = ChatMsg::user("あ".repeat(DEFAULT_SEND_LIMIT + 1));
@@ -1100,6 +1335,7 @@ mod tests {
     /// call is read from the stream, and the next request carries the call and its result in the service's own shape.
     #[test]
     fn ai229_tool_round_trip_each_service() {
+        let _env = crate::test_env::settings_folder();
         let streams = [
             (Service::Compat, format!("data: {}\n\ndata: {}\n\ndata: [DONE]\n\n",
                 r#"{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c1","function":{"name":"xlsx_get_cells","arguments":"{\"sheet\":"}}]}}]}"#,
@@ -1156,6 +1392,7 @@ mod tests {
     /// against a fake server: the address, the headers and the shape of the body, per service. Gemini is the native API here (`tasks/doc/reports/2026-12-03-ai-fork-compare.md`).
     #[test]
     fn the_requests_of_each_service_are_the_ones_the_fork_sends() {
+        let _env = crate::test_env::settings_folder();
         let ok = |body: &'static str| FakeAi::start(Arc::new(move |_: &Recorded| (200, body.to_string(), vec![])));
         let header = |r: &Recorded, name: &str| r.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.clone());
         let send = |t: &Target| {
@@ -1238,6 +1475,7 @@ mod tests {
 
     #[test]
     fn the_events_of_responses_are_read() {
+        let _env = crate::test_env::settings_folder();
         assert_eq!(parse_responses_event(r#"{"type":"response.output_text.delta","delta":"こん"}"#), vec![Piece::Text("こん".into())]);
         assert_eq!(
             parse_responses_event(r#"{"type":"response.output_item.added","output_index":1,"item":{"type":"function_call","call_id":"c9","name":"xlsx_get_cells"}}"#),
@@ -1255,6 +1493,7 @@ mod tests {
     /// call come out of the stream, and the key is in the header only.
     #[test]
     fn ai229_responses_stream_and_tool_round_trip() {
+        let _env = crate::test_env::settings_folder();
         let answer = responses_sse(&[
             r#"{"type":"response.output_item.added","output_index":0,"item":{"type":"function_call","call_id":"call_1","name":"xlsx_get_cells"}}"#,
             r#"{"type":"response.function_call_arguments.delta","output_index":0,"delta":"{\"sheet\":"}"#,
@@ -1287,6 +1526,7 @@ mod tests {
     /// 自動: Chat Completions first; a 400 that says the model needs Responses switches to it, once (two requests, the second on `/responses`); not left to itself, the 400 is the error.
     #[test]
     fn ai229_auto_switches_to_responses_on_a_400() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|r: &Recorded| {
             if r.path.ends_with("/chat/completions") {
                 (400, r#"{"error":{"message":"This model is only supported in v1/responses and not in v1/chat/completions."}}"#.to_string(), vec![])
@@ -1310,6 +1550,7 @@ mod tests {
     /// The reasoning effort: asked for in each API's own way; a service that refuses it has it taken off and the send is tried once more (and only once).
     #[test]
     fn ai229_reasoning_effort_is_dropped_once_when_refused() {
+        let _env = crate::test_env::settings_folder();
         for responses in [false, true] {
             let fake = FakeAi::start(Arc::new(move |r: &Recorded| {
                 if r.body.contains("reasoning") {

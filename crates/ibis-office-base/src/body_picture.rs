@@ -247,6 +247,11 @@ pub fn img(source: impl Into<ImageSource>) -> Img {
         ImageSource::Render(image) => ImageSource::Render(admit(image, None)),
         // A picture GPUI decodes itself (a GIF's first frame, an SVG that could not be rasterized here): it is counted by the pixels it will have, from its header, as every picture
         // asked for is; one that does not fit is the grey box. One whose size cannot be read is drawn as it is.
+        // A picture with a side over the app's one limit is the grey box, whatever its bytes would take (`image_limit`).
+        ImageSource::Image(file) if !ibis_formats::image_limit::bytes_within(&file.bytes) => {
+            note(true, None, 0);
+            ImageSource::Render(picture_cache::grey_picture())
+        }
         ImageSource::Image(file) => match decoded_bytes(&file) {
             Some(need) if !admit_bytes(Arc::as_ptr(&file) as *const u8 as usize as u64, need) => ImageSource::Render(picture_cache::grey_picture()),
             _ => {

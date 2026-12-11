@@ -587,6 +587,7 @@ impl BaseEditor {
             .map(|(k, _, _)| *k)
             .unwrap_or(NewChartKind::ClusteredColumn);
         self.wb_mut().panels.recommended_charts = None;
+        self.close_dialog(window, cx);
         self.insert_sheet_chart(kind, window, cx);
         self.status = Some(crate::shell::i18n::text("xlsx.recommended-chart-inserted").into());
         cx.notify();

@@ -1,0 +1,28 @@
+# Excel 365 for Windows (16.0, a development PC), 2026-12-08: each workbook's PDF (COM ExportAsFixedFormat, windowless, the office-check lock). Points from the page's top left.
+# The workbooks were made by Excel (tasks/scratch probe: Normal font, the margins and the scale below; borders B2:J24) and scrubbed (scripts/benchmark-data/scrub_ooxml.py).
+# file	object	x0	y0	x1	y1	note
+drawings-0.xlsx	box	146.88	77.52	291.60	136.32	MS Mincho 10.5, margins 0.7/0.75 in, 100 %
+drawings-0.xlsx	free box	339.84	77.52	412.20	110.76	MS Mincho 10.5, margins 0.7/0.75 in, 100 %
+drawings-0.xlsx	chart	146.88	230.40	339.84	312.72	MS Mincho 10.5, margins 0.7/0.75 in, 100 %
+drawings-0.xlsx	picture	146.88	171.60	237.36	213.12	MS Mincho 10.5, margins 0.7/0.75 in, 100 %
+drawings-0.xlsx	line C/3	146.90	77.52			MS Mincho 10.5, margins 0.7/0.75 in, 100 %
+drawings-1.xlsx	box	121.20	57.84	276.00	130.44	Calibri 11, 0.25/0.4 in, 100 %
+drawings-1.xlsx	free box	327.60	57.84	405.00	92.64	Calibri 11, 0.25/0.4 in, 100 %
+drawings-1.xlsx	chart	121.20	246.60	327.60	348.24	Calibri 11, 0.25/0.4 in, 100 %
+drawings-1.xlsx	picture	121.20	174.00	217.92	217.56	Calibri 11, 0.25/0.4 in, 100 %
+drawings-1.xlsx	line C/3	121.22	57.84			Calibri 11, 0.25/0.4 in, 100 %
+drawings-2.xlsx	box	182.16	123.36	347.40	215.76	Yu Gothic 11, 1.0/1.2 in, 100 %
+drawings-2.xlsx	free box	402.48	123.36	475.92	158.88	Yu Gothic 11, 1.0/1.2 in, 100 %
+drawings-2.xlsx	chart	182.16	363.60	402.48	492.96	Yu Gothic 11, 1.0/1.2 in, 100 %
+drawings-2.xlsx	picture	182.16	271.20	273.96	315.60	Yu Gothic 11, 1.0/1.2 in, 100 %
+drawings-2.xlsx	line C/3	182.18	123.38			Yu Gothic 11, 1.0/1.2 in, 100 %
+drawings-3.xlsx	box	122.88	71.76	231.60	116.16	MS Mincho 10.5, 0.7/0.75 in, 75 %
+drawings-3.xlsx	free box	267.84	71.76	322.17	96.81	MS Mincho 10.5, 0.7/0.75 in, 75 %
+drawings-3.xlsx	chart	122.88	187.20	267.84	249.36	MS Mincho 10.5, 0.7/0.75 in, 75 %
+drawings-3.xlsx	picture	122.88	142.80	190.80	174.12	MS Mincho 10.5, 0.7/0.75 in, 75 %
+drawings-3.xlsx	line C/3	123.02	71.88			MS Mincho 10.5, 0.7/0.75 in, 75 %
+drawings-4.xlsx	box	99.60	51.60	195.00	90.60	Arial 10, 0.5/0.5 in, 63 %
+drawings-4.xlsx	free box	226.80	51.60	274.48	73.63	Arial 10, 0.5/0.5 in, 63 %
+drawings-4.xlsx	chart	99.60	153.00	226.80	207.60	Arial 10, 0.5/0.5 in, 63 %
+drawings-4.xlsx	picture	99.60	114.00	159.22	141.56	Arial 10, 0.5/0.5 in, 63 %
+drawings-4.xlsx	line C/3	99.86	51.84			Arial 10, 0.5/0.5 in, 63 %

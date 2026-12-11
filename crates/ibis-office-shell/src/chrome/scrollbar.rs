@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 use super::*;
 /// The width of the bar with a mouse (the thumb inside it is 7 wide).
-const BAR_ACROSS:f32=10.;
+pub(crate) const BAR_ACROSS:f32=10.;
 #[derive(IntoElement)]
 pub struct ScrollbarOverlay {
     pub id: ElementId,

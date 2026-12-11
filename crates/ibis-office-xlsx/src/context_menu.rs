@@ -20,7 +20,7 @@ impl BaseEditor {
         cx.stop_propagation();
         // K0116: a long press on a touch screen on the text of the cell being edited keeps the edit: with no range it selects the word under the finger (the handles come with it); inside a range it
         // keeps it; outside a range the caret goes to the finger (as a right click does, K0073 R8). The menu opens as it does.
-        if self.is_touch_device() && self.cell_edit().is_some_and(|e| e.rect.get().is_some_and(|r| r.contains(&event.position))) {
+        if self.right_click_is_a_finger() && self.cell_edit().is_some_and(|e| e.rect.get().is_some_and(|r| r.contains(&event.position))) {
             let selection = self.cell_edit().and_then(|e| e.selection());
             match (selection, self.cell_text_index_at(event.position, cx)) {
                 (None, _) => {
@@ -743,8 +743,7 @@ impl BaseEditor {
                     .into(),
                 MenuItem::new("xlsx.cell-pivot-ungroup", "xlsx.pivot-ungroup")
                     .on(|this, window, cx| {
-                        this.pivot_ungroup(cx);
-                        this.focus_handle.focus(window, cx);
+                        this.pivot_ungroup(window, cx);
                     })
                     .into(),
                 MenuItem::new("xlsx.cell-pivot-calculated-field", "xlsx.pivot-calculated-field")

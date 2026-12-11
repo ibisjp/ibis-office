@@ -131,8 +131,7 @@ impl BaseEditor {
         };
         if crate::document_values::SET_FIT_TEXT.run(self, vec![command], cx) {
             self.doc_state_mut().unwrap().fit_text_edit = None;
-            self.sidebar_open = false;
-            self.focus_handle.focus(window, cx);
+            self.close_dialog(window, cx);
         }
     }
     pub fn fit_text_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {

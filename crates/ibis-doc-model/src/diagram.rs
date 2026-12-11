@@ -48,8 +48,13 @@ pub struct DiagramShape {
     pub width: f64,
     pub height: f64,
     pub fill: [u8; 3],
+    /// The colour of the label (the Character Color of the file; black unless the shape was given another).
+    pub text_color: [u8; 3],
     pub label: String,
 }
+
+/// The colour a label has when nothing else is given: black, as Visio's Character Color is.
+pub const DEFAULT_TEXT_COLOR: [u8; 3] = [0, 0, 0];
 
 impl DiagramShape {
     pub fn right(&self) -> f64 {
@@ -131,9 +136,15 @@ impl Diagram {
         }
         let id = self.next_id;
         self.next_id += 1;
-        self.shapes.push(DiagramShape { id, kind, x: x.max(0.0), y: y.max(0.0), width: width.max(MIN_SHAPE), height: height.max(MIN_SHAPE), fill, label: label.to_string() });
+        self.shapes.push(DiagramShape { id, kind, x: x.max(0.0), y: y.max(0.0), width: width.max(MIN_SHAPE), height: height.max(MIN_SHAPE), fill, text_color: DEFAULT_TEXT_COLOR, label: label.to_string() });
         self.grow_page()?;
         Ok(id)
+    }
+
+    /// Give a shape the colour its label is drawn in.
+    pub fn set_text_color(&mut self, id: DiagramShapeId, color: [u8; 3]) -> Result<(), DiagramError> {
+        self.shape_mut(id)?.text_color = color;
+        Ok(())
     }
 
     /// Move a shape so that its top left is at (`x`, `y`) (not left of or above the page; the page grows to hold it). The connectors follow it: they hold the shape, not a place.
@@ -231,8 +242,8 @@ impl Diagram {
     }
 
     /// A diagram from shapes and connectors given in order (numbered 1 to n): what a reader of a file builds.
-    pub fn from_parts(page: (f64, f64), shapes: Vec<(DiagramShapeKind, f64, f64, f64, f64, [u8; 3], String)>, connectors: Vec<DiagramConnector>) -> Diagram {
-        let shapes: Vec<DiagramShape> = shapes.into_iter().enumerate().map(|(i, (kind, x, y, width, height, fill, label))| DiagramShape { id: i as DiagramShapeId + 1, kind, x, y, width, height, fill, label }).collect();
+    pub fn from_parts(page: (f64, f64), shapes: Vec<(DiagramShapeKind, f64, f64, f64, f64, [u8; 3], [u8; 3], String)>, connectors: Vec<DiagramConnector>) -> Diagram {
+        let shapes: Vec<DiagramShape> = shapes.into_iter().enumerate().map(|(i, (kind, x, y, width, height, fill, text_color, label))| DiagramShape { id: i as DiagramShapeId + 1, kind, x, y, width, height, fill, text_color, label }).collect();
         let next_id = shapes.len() as DiagramShapeId + 1;
         Diagram { page, shapes, connectors, next_id }
     }

@@ -112,7 +112,7 @@ pub fn build_grouped_font_menu_entries(
     if !used.is_empty() {
         menu.push(MenuItem::new("font.section.used", crate::i18n::text("_shell.font-used")).disabled(true).into());
         for name in used {
-            let checked = current_font == Some(name.as_str()) || english_name(name).is_some_and(|en| current_font == Some(en));
+            let checked = current_font == Some(name.as_str()) || english_name(name).is_some_and(|en| current_font == Some(en)) || current_font.is_some_and(|c| crate::i18n::same_typeface(c, name));
             let (on_select, fn_name) = (on_select.clone(), name.clone());
             menu.push(
                 MenuItem::new(item_id, crate::i18n::font_label(name))
@@ -170,7 +170,8 @@ fn push_font_menu_entries(
             let font_name = name.clone();
             let label = crate::i18n::font_label(&font_name);
             let checked = current_font == Some(font_name.as_str())
-                || english_name(&font_name).is_some_and(|en| current_font == Some(en));
+                || english_name(&font_name).is_some_and(|en| current_font == Some(en))
+                || current_font.is_some_and(|c| crate::i18n::same_typeface(c, &font_name));
             let on_select = on_select.clone();
             let fn_name = font_name.clone();
             menu.push(
@@ -197,7 +198,8 @@ fn push_font_menu_entries(
         let english = choice.english.clone();
         let label = crate::i18n::font_label(&font_name);
         let checked = current_font == Some(font_name.as_str())
-            || current_font == Some(english.as_str());
+            || current_font == Some(english.as_str())
+            || current_font.is_some_and(|c| crate::i18n::same_typeface(c, &font_name));
         let on_select = on_select.clone();
         let fn_name = font_name.clone();
         menu.push(

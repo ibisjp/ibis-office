@@ -193,9 +193,8 @@ impl ColorChange {
             AnimColor::Scheme(n) => theme(scheme_slot(n)),
         };
         let q = self.q.clamp(0.0, 1.0);
-        // The colour of text does not run: PowerPoint draws the text in its own colour for the whole time of the behaviour and in the new
-        // one from its end (measured, フォントの色: black to 1.9 s of 2 s, then the accent colour; the fill and the outline do run).
-        let q = if self.slot == ColorSlot::Text && self.steps.is_empty() && q < 1.0 { 0.0 } else { q };
+        // The colour of text runs as the fill's does (PowerPoint's video of フォントの色 on Windows, Microsoft 365, 2026-12-05: white text and
+        // black text both go to the accent colour over the 2 s; it had been taken as keeping its colour to the end, #89).
         if !self.steps.is_empty() {
             // The colour of the last step whose time has come; between two steps, run from the one to the next (not `discrete`).
             let at = self.steps.iter().rposition(|(t, _)| *t <= q).unwrap_or(0);
@@ -296,15 +295,15 @@ mod tests {
     }
 
     #[test]
-    fn the_colour_of_text_changes_at_the_end_not_along_the_way() {
+    /// The colour of text runs as the fill's (PowerPoint's video of フォントの色, Windows Microsoft 365, 2026-12-05, #89).
+    fn the_colour_of_text_runs_like_the_fill() {
         let raw = RAW.replace("fillcolor", "style.color");
         let spec = color_spec(&raw).unwrap();
         assert_eq!(spec.change.slot, ColorSlot::Text);
         let theme = |n: &str| (n == "accent2").then_some(Rgb::from_rgb(200, 100, 0));
         let base = Rgb::from_rgb(0, 0, 0);
         let at = |q: f64| ColorChange { q, ..spec.change.clone() }.resolve(base, &theme);
-        assert_eq!((at(0.0), at(0.5), at(0.99)), (base, base, base));
-        assert_eq!(at(1.0), Rgb::from_rgb(200, 100, 0));
+        assert_eq!((at(0.0), at(0.5), at(1.0)), (base, Rgb::from_rgb(100, 50, 0), Rgb::from_rgb(200, 100, 0)));
     }
 
     #[test]

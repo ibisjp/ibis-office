@@ -30,6 +30,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0323_t20_t23_legacy_and_other_formats_leave_every_picture_grey_at_no_room", legacy_formats as fn()),
         ("shell::k0323_t16_xdw_and_xbd_with_pictures_leave_every_picture_grey_at_no_room", xdw_xbd_formats as fn()),
         ("shell::k0323_t21_hwpx_with_four_pictures_leaves_every_picture_grey_at_no_room", hwpx_four_pictures as fn()),
+        ("shell::k0323_t21_hwp_four_pictures_leave_two_grey", hwp_basic as fn()),
+        ("shell::k0323_j1_jtd_unplaced_images_go_through_the_one_budget", jtd_unplaced_images as fn()),
         ("shell::k0323_t04_every_picture_on_the_screen_is_one_the_body_picture_counted", every_picture_is_counted as fn()),
         ("shell::k0323_t06_turned_pptx_pictures_over_the_limit_are_grey_boxes_with_a_label", pptx_turned as fn()),
         ("shell::k0323_t17_vsdx_pictures_over_the_limit_are_grey_boxes_with_a_label", vsdx_basic as fn()),
@@ -57,6 +59,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 /// daily full run (user, 2026-12-03) and run with `--include-ignored` when the picture cache or the decoding changes.
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     vec![
+        // J2: jtd places no pictures yet (`ibis-jtd` reads a text preview and unplaced candidates): the basic form (four pictures, two grey) for a jtd made by 一太郎 is for when it does.
+        ("shell::k0323_t20_jtd_four_pictures_leave_two_grey", jtd_four_pictures_placed as fn()),
         ("shell::k0323_a_pptx_fifty_big_pictures_are_decoded_at_the_size_shown_and_none_is_grey", shown_size_pptx as fn()),
         ("shell::k0323_a_xlsx_fifty_big_pictures_are_decoded_at_the_size_shown_and_none_is_grey", shown_size_xlsx as fn()),
         ("shell::k0323_a_docx_fifty_big_pictures_are_decoded_at_the_size_shown_and_none_is_grey", shown_size_docx as fn()),
@@ -625,7 +629,7 @@ fn export_unlimited() {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     crate::export::export(presentation, &options).expect("the export");
     ibis_office_base::picture_cache::set_limit(ibis_office_base::picture_cache::DEFAULT_LIMIT);
@@ -1396,9 +1400,25 @@ fn named_wrongly() {
 /// Saving a document as .odt asks first what the file will not keep (続ける / キャンセル, once for the document), and writes nothing until the answer is 続ける; キャンセル writes nothing.
 fn odt_asks_before_it_loses_something() {
     ibis_office_base::picture_cache::set_downscale(ibis_office_base::picture_cache::Downscale::Cpu);
-    // A document whose table has a table style that formats parts of its tables (the heading row): the .odt does not keep it (K0135 made the other things kept; `odt_unkept` still names this).
+    // A document with lines inside a table's rows (what Ichitaro's tables have, `FlowRow.lines`): the .odt does not keep them (`odt_unkept` names `row-lines`). Until K0135 E1 this was the
+    // document's table style, which the .odt keeps now; the lines are what a .docx does not keep either, so no file the tests have holds them, and they are put in here.
     let mut s = Scenario::open("test/editing/docx-report-table-style.docx");
     s.size(1200., 900.);
+    // The copy the scenario opened, read again for what saving needs (the package it came from), and loaded with the lines put in.
+    let copy = s.dir().join("docx-report-table-style.docx");
+    let loaded = crate::shell::read_file::read_file(&copy).expect("the docx");
+    s.update(|e, window, cx| {
+        let mut p = e.presentation().clone();
+        let mut flow = p.flow.as_deref().expect("a document").clone();
+        let t = flow.body.iter_mut().find_map(|b| if let ibis_doc_model::Block::Table(t) = b { Some(t) } else { None }).expect("a table");
+        let border = ibis_doc_model::FlowBorder { width: 6350, color: ibis_doc_model::Rgb::BLACK, style: ibis_doc_model::BorderStyle::Single, space: 0, art: None, auto: false, theme: None };
+        t.rows[0].lines.push(ibis_doc_model::FlowRowLine { x1: 5_000, y1: 0, x2: 5_000, y2: 5_000, border });
+        p.flow = Some(std::sync::Arc::new(flow).into());
+        e.load(p, "docx-report-table-style.docx".into(), window, cx);
+        e.set_loaded_source(loaded.source);
+        e.set_file_path(Some(copy.clone()));
+    });
+    s.settle();
     // Written once by the scenario (which does not ask): the document is the file said.odt now, and saving it is the question's turn.
     let path = s.save_as("said.odt");
     let before = std::fs::metadata(&path).expect("the odt").modified().expect("a time");
@@ -1760,7 +1780,7 @@ fn export_is_not_dragged_down_by_the_screen() {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(),
     };
     crate::export::export(presentation, &options).expect("the export");
     let log = ibis_office_render::preload::decode_log();
@@ -1867,4 +1887,144 @@ fn resized_pictures() {
     assert_eq!((stats.grey, stats.reading), (0, 0), "made smaller: no grey, none being read ({stats:?})");
     reset_limit();
     eprintln!("T62 widest decode: {before}, bigger {bigger}");
+}
+
+/// T21 (HWP 5.0, the binary format, made here: no .hwp is kept in the tree). 본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
+/// (The writer below follows the public document "한글 문서 파일 형식 5.0": the CFB with FileHeader, DocInfo (BIN_DATA), BodyText/Section0 (a paragraph whose text has four `gso` controls,
+/// each with a picture component that names its BinData stream) and BinData/BINxxxx.png. The reader's count of pictures is checked against what is put in, not against the writer's reading of the document.)
+/// The basic form: A, B, C of `SIDE` and D of a quarter of it, in one paragraph, with room for two and a half of A: A and B drawn, C the grey box, D drawn.
+fn hwp_basic() {
+    use ibis_formats::ibis_ooxml::cfb::{self, Item};
+    ibis_office_base::picture_cache::set_downscale(ibis_office_base::picture_cache::Downscale::Off);
+    fn record(output: &mut Vec<u8>, tag: u16, level: u16, bytes: &[u8]) {
+        let head = (bytes.len() as u32) << 20 | u32::from(level) << 10 | u32::from(tag);
+        output.extend(head.to_le_bytes());
+        output.extend(bytes);
+    }
+    let mut header = vec![0u8; 256];
+    header[..18].copy_from_slice(b"HWP Document File\0");
+    header[32..36].copy_from_slice(&0x0501_0001u32.to_le_bytes());
+    header[36..40].copy_from_slice(&0u32.to_le_bytes()); // not compressed
+    let mut body = Vec::new();
+    record(&mut body, 66, 0, &[0; 24]); // PARA
+    let mut text: Vec<u8> = Vec::new();
+    for _ in 0..4 {
+        text.extend([11, 0]);
+        text.extend(b" osg");
+        text.extend([0; 8]);
+        text.extend([11, 0]);
+    }
+    text.extend([13, 0]);
+    record(&mut body, 67, 1, &text); // PARA_TEXT
+    for n in 0..4 {
+        let units = (side_of(n) as f32 / 96.0 * 7200.0) as u32; // HWPUNIT: 1/7200 inch
+        let mut control = [0u8; 46];
+        control[..4].copy_from_slice(b" osg");
+        control[4..8].copy_from_slice(&1u32.to_le_bytes()); // treat as a character
+        control[16..20].copy_from_slice(&units.to_le_bytes());
+        control[20..24].copy_from_slice(&units.to_le_bytes());
+        record(&mut body, 71, 1, &control); // CTRL_HEADER
+        let mut picture = [0u8; 78];
+        picture[71] = n as u8 + 1; // the BIN_DATA it names
+        record(&mut body, 85, 2, &picture); // SHAPE_COMPONENT_PICTURE
+    }
+    let mut doc_info = Vec::new();
+    record(&mut doc_info, 16, 0, &[0; 26]); // DOCUMENT_PROPERTIES
+    for n in 0..4u16 {
+        let mut entry = vec![0x21, 0];
+        entry.extend((n + 1).to_le_bytes());
+        entry.extend(3u16.to_le_bytes());
+        entry.extend("png".encode_utf16().flat_map(u16::to_le_bytes));
+        record(&mut doc_info, 18, 1, &entry); // BIN_DATA: embedded, not compressed, index, "png"
+    }
+    let mut items = vec![Item::stream("FileHeader", header), Item::stream("DocInfo", doc_info), Item::storage("BodyText"), Item::stream("BodyText/Section0", body), Item::storage("BinData")];
+    for n in 0..4 {
+        items.push(Item::stream(&format!("BinData/BIN{:04X}.png", n + 1), solid_png(side_of(n), COLOURS[n])));
+    }
+    let dir = crate::shell::scenario::repo_root().join("target/grey-frames");
+    std::fs::create_dir_all(&dir).expect("a folder");
+    let path = dir.join("t21.hwp");
+    std::fs::write(&path, cfb::write(&items)).expect("the hwp");
+    let mut s = Scenario::open(path.to_str().expect("a path"));
+    s.size(1200., 900.);
+    judge(&mut s, "t21-hwp");
+    let _ = std::fs::remove_file(path);
+}
+
+/// A 一太郎 document with no text and `n` embedded metafiles (the container of `ibis-jtd`'s own fixtures: an `SsmgV.01` text stream, `EmbedItems/Embedding n/\u{3}EmbeddedPress` with a 48-byte head and a WMF).
+fn jtd_with_metafiles(n: u32) -> Vec<u8> {
+    use ibis_formats::ibis_ooxml::cfb::{self, Item};
+    let units: [u16; 1] = [10];
+    let mut text = b"TextV.01".to_vec();
+    text.extend((units.len() as u32).to_be_bytes());
+    for u in units {
+        text.extend(u.to_be_bytes());
+    }
+    text.extend([0u8]);
+    text.extend((units.len() as u32).to_be_bytes());
+    let length = text.len();
+    let blocks = length.div_ceil(256);
+    text.resize(blocks * 256, 0);
+    let mut document = b"SsmgV.01".to_vec();
+    for v in [1u32, 256, blocks as u32] {
+        document.extend(v.to_be_bytes());
+    }
+    document.extend(text);
+    for v in [0u32, 0, length as u32, blocks as u32, blocks as u32] {
+        document.extend(v.to_be_bytes());
+    }
+    for id in 0..blocks as u32 {
+        document.extend(id.to_be_bytes());
+    }
+    document.extend(0u32.to_be_bytes());
+    let mut press = vec![0u8; 48];
+    press[..8].copy_from_slice(b"METAFILE");
+    // A metafile that has a size and draws a box: the header, SETWINDOWORG, SETWINDOWEXT (128 x 128), RECTANGLE, EOF.
+    let mut wmf: Vec<u8> = vec![1, 0, 9, 0, 0, 3, 29, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0];
+    let mut record = |words: u32, function: u16, params: &[u16]| {
+        wmf.extend(words.to_le_bytes());
+        wmf.extend(function.to_le_bytes());
+        for p in params {
+            wmf.extend(p.to_le_bytes());
+        }
+    };
+    record(5, 0x020B, &[0, 0]);
+    record(5, 0x020C, &[128, 128]);
+    record(7, 0x041B, &[128, 128, 0, 0]);
+    record(3, 0, &[]);
+    press.extend(wmf);
+    let mut items = vec![Item::stream("DocumentText", document), Item::storage("EmbedItems")];
+    for k in 1..=n {
+        items.push(Item::storage(&format!("EmbedItems/Embedding {k}")));
+        items.push(Item::stream(&format!("EmbedItems/Embedding {k}/\u{3}EmbeddedPress"), press.clone()));
+    }
+    cfb::write(&items)
+}
+
+/// J1 (jtd draws no pictures of its own yet: `ibis-jtd` reads a text preview and lists the unplaced metafile candidates, which the viewer shows as a gallery): what the gallery shows goes through the one
+/// budget (`body_picture`). The 一太郎 corpus of the tree (`test/ichitaro/corpus`, 223 files) has no document with an embedded metafile, so the document is made here, with the container the reader's own tests use.
+/// At the usual limit nothing asked for is the grey box; with no room every picture asked for is the grey box, the text is still drawn, and nothing panics.
+fn jtd_unplaced_images() {
+    ibis_office_base::picture_cache::set_downscale(ibis_office_base::picture_cache::Downscale::Off);
+    let data = jtd_with_metafiles(4);
+    let dir = crate::shell::scenario::repo_root().join("target/grey-frames");
+    std::fs::create_dir_all(&dir).expect("a folder");
+    let path = dir.join("j1.jtd");
+    std::fs::write(&path, &data).expect("the file");
+    let preview = ibis_office_shell::jtd_preview::read(&data);
+    eprintln!("J1: the gallery is {:?}", preview.as_ref().map(|_| "made"));
+    let mut s = Scenario::open(path.to_str().expect("a path"));
+    s.size(1200., 900.);
+    let usual = settle_with_room(&mut s, ibis_office_base::picture_cache::DEFAULT_LIMIT);
+    let none = settle_with_room(&mut s, 0);
+    reset_limit();
+    eprintln!("J1: usual {usual:?}, no room {none:?}");
+    assert!(usual.asked == 4 && usual.grey == 0, "all four pictures are drawn at the usual limit ({usual:?})");
+    assert!( none.grey == none.asked, "with no room every picture asked for is the grey box ({none:?})");
+}
+
+/// J2 (left out: `#[ignore]`): when jtd places its pictures (#80's continuation) the basic form is checked for a jtd made by 一太郎 (four pictures, two grey). Made by hand on the Windows PC (COM; the licence
+/// is for the user), kept out of the tree (how: `test/fixtures/jtd/README` of the Windows queue).
+fn jtd_four_pictures_placed() {
+    panic!("jtd places no pictures yet");
 }

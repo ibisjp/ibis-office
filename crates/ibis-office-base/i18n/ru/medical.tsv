@@ -20,6 +20,7 @@ medical.dicom.params-heading	Параметры съемки и изображе
 medical.dicom.params-head	| Элемент | Значение |
 medical.dicom.warning.compressed	Синтаксис передачи `{ts_uid}` сжатый, поэтому изображение не декодировано в режимах Wasm или light; извлечены только метаданные (используйте несжатое изображение или выполните преобразование в настольной версии).
 medical.dicom.warning.size	Размер изображения вне поддерживаемого диапазона, поэтому предпросмотр пропущен.
+medical.dicom.warning.pixels-short	Данные изображения короче заявленного размера, поэтому предварительный просмотр пропущен.
 medical.dicom.warning.pixel-format	Формат пикселей (samples={samples}, bits={bits}) не поддерживается, поэтому извлечены только метаданные.
 medical.dicom.warning.j2k-unreadable	Пиксельные данные JPEG 2000 не удалось прочитать, поэтому извлечены только метаданные.
 medical.dicom.warning.jls-unreadable	Пиксельные данные JPEG-LS не удалось прочитать, поэтому извлечены только метаданные.
@@ -28,15 +29,23 @@ medical.dicom.warning.j2k-decode	Декодирование JPEG 2000 не уд�
 medical.dicom.warning.jls-decode	Декодирование JPEG-LS не удалось, поэтому извлечены только метаданные: {error}
 medical.dicom.warning.jxl-header	Не удалось прочитать заголовок JPEG-XL, поэтому извлечены только метаданные: {error}
 medical.dicom.warning.jxl-frame	Не удалось отрисовать кадр JPEG-XL, поэтому извлечены только метаданные: {error}
-medical.dicom.warning.j2k-channels	Изображение JPEG 2000 с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
-medical.dicom.warning.jls-channels	Изображение JPEG-LS с {count} компонентами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
-medical.dicom.warning.jxl-channels	Изображение JPEG-XL с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.j2k-channels#one	Изображение JPEG 2000 с {count} каналом нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.j2k-channels#few	Изображение JPEG 2000 с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.j2k-channels#many	Изображение JPEG 2000 с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jls-channels#one	Изображение JPEG-LS с {count} компонентом нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jls-channels#few	Изображение JPEG-LS с {count} компонентами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jls-channels#many	Изображение JPEG-LS с {count} компонентами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jxl-channels#one	Изображение JPEG-XL с {count} каналом нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jxl-channels#few	Изображение JPEG-XL с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jxl-channels#many	Изображение JPEG-XL с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
 medical.fhir.default-title	Документ HL7 FHIR
 medical.fhir.default-title-xml	Документ HL7 FHIR XML
 medical.cda.default-title	Документ о медицинском осмотре (HL7 CDA)
 medical.fhir.default-title-docx	Направительное письмо
 medical.fhir.notice	Этот вид — точная структурированная передача данных HL7 FHIR и не поддерживает решения о диагнозе или лечении.
-medical.fhir.authenticity	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
+medical.fhir.authenticity#one	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
+medical.fhir.authenticity#few	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
+medical.fhir.authenticity#many	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
 medical.fhir.patient-heading	Сведения о пациенте
 medical.fhir.patient-head	| Элемент | Содержимое |
 medical.fhir.patient-id	Идентификатор пациента
@@ -127,7 +136,9 @@ medical.pii.location.document	Документ
 medical.pii.location.paragraph	Абзац {no}
 medical.pii.detail.hidden-slide	Содержит скрытый слайд
 medical.pii.detail.notes	Заметки докладчика содержат текст
-medical.pii.detail.comments	Содержит комментариев: {count}
+medical.pii.detail.comments#one	Содержит комментариев: {count}
+medical.pii.detail.comments#few	Содержит комментариев: {count}
+medical.pii.detail.comments#many	Содержит комментариев: {count}
 medical.pii.detail.hidden-sheet	Содержит скрытый лист
 medical.pii.detail.personal-number	Найдена 12-значная строка в формате Individual Number (My Number)
 medical.pii.detail.patient-id	Найден текст с идентификатором пациента или номером застрахованного лица

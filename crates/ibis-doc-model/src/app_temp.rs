@@ -20,8 +20,10 @@ pub enum System {
     Windows,
     Macos,
     Linux,
-    /// iOS and Android: the sandbox's own temporary folder.
-    Sandboxed,
+    /// iOS: the app's sandbox (its own temporary folder, its container as HOME).
+    Ios,
+    /// Android: the app's sandbox (its own temporary folder; `HOME` is its `files` folder).
+    Android,
 }
 
 impl System {
@@ -31,8 +33,10 @@ impl System {
             Self::Windows
         } else if cfg!(target_os = "macos") {
             Self::Macos
-        } else if cfg!(any(target_os = "ios", target_os = "android")) {
-            Self::Sandboxed
+        } else if cfg!(target_os = "ios") {
+            Self::Ios
+        } else if cfg!(target_os = "android") {
+            Self::Android
         } else {
             Self::Linux
         }
@@ -47,7 +51,7 @@ pub fn folder_for(system: System, var: impl Fn(&str) -> Option<OsString>, fallba
         System::Windows => var("LOCALAPPDATA").filter(|d| !d.is_empty()).map(|d| PathBuf::from(d).join("ibisOffice")),
         System::Macos => home_based(&["Library", "Caches", "ibisOffice"]),
         System::Linux => var("XDG_CACHE_HOME").filter(|d| !d.is_empty()).map(|d| PathBuf::from(d).join("ibisOffice")).or_else(|| home_based(&[".cache", "ibisOffice"])),
-        System::Sandboxed => None,
+        System::Ios | System::Android => None,
     };
     chosen.map_or(fallback, |base| base.join("temp"))
 }
@@ -106,9 +110,14 @@ pub fn new_work_dir(prefix: &str) -> std::io::Result<PathBuf> {
         // `RandomState` is seeded by the system's random generator: 64 bits nobody else knows.
         let random = std::collections::hash_map::RandomState::new().build_hasher().finish();
         let work = base.join(format!("{prefix}-{random:016x}"));
-        let mut builder = std::fs::DirBuilder::new();
         #[cfg(unix)]
-        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        let builder = {
+            let mut builder = std::fs::DirBuilder::new();
+            std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+            builder
+        };
+        #[cfg(not(unix))]
+        let builder = std::fs::DirBuilder::new();
         match builder.create(&work) {
             Ok(()) => {
                 own_work_dirs_lock().push(work.clone());
@@ -137,7 +146,7 @@ mod tests {
         assert_eq!(folder_for(System::Macos, env(&[("HOME", "/Users/a")]), fallback.clone()), join(&["/Users/a", "Library", "Caches", "ibisOffice", "temp"]));
         assert_eq!(folder_for(System::Linux, env(&[("HOME", "/home/a")]), fallback.clone()), join(&["/home/a", ".cache", "ibisOffice", "temp"]));
         assert_eq!(folder_for(System::Linux, env(&[("HOME", "/home/a"), ("XDG_CACHE_HOME", "/cache")]), fallback.clone()), join(&["/cache", "ibisOffice", "temp"]), "XDG_CACHE_HOME first");
-        assert_eq!(folder_for(System::Sandboxed, env(&[("HOME", "/home/a")]), fallback.clone()), fallback, "the sandbox's own temporary folder");
+        assert_eq!(folder_for(System::Ios, env(&[("HOME", "/home/a")]), fallback.clone()), fallback, "the sandbox's own temporary folder");
         assert_eq!(folder_for(System::Windows, env(&[]), fallback.clone()), fallback, "no variable: the system's");
     }
 
@@ -155,7 +164,7 @@ mod tests {
         assert!(!folder.exists() && !base.join(".cache").exists(), "looking made nothing");
         std::fs::create_dir_all(&folder).unwrap();
         assert_eq!(existing_for(System::Linux, env(&vars), fallback.clone()), Some(folder), "there once made");
-        assert_eq!(existing_for(System::Sandboxed, env(&vars), fallback.clone()), None, "the system's folder is not the app's");
+        assert_eq!(existing_for(System::Ios, env(&vars), fallback.clone()), None, "the system's folder is not the app's");
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -165,7 +174,7 @@ mod tests {
         let b = new_work_dir("ibisoffice-test").expect("made");
         assert_ne!(a, b, "the name is not the same twice");
         assert!(a.is_dir() && b.is_dir());
-        if System::current() != System::Sandboxed {
+        if System::current() != System::Ios {
             assert_ne!(a.parent(), Some(std::env::temp_dir().as_path()), "under the app's own folder: {a:?}");
         }
         let _ = std::fs::remove_dir(&a);

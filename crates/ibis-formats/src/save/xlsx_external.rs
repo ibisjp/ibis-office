@@ -101,6 +101,24 @@ fn add_new_links(package: &mut Package, workbook_part: &str, existing: usize, ne
     Ok(())
 }
 
+/// The number (`[n]` in a formula, from 1) of the link of the workbook to the file `book.path`: the one it has, or `book` added after the others.
+pub(super) fn link_number(package: &mut Package, workbook_part: &str, book: &ExternalBook) -> Result<usize, Error> {
+    let rels = package.relationships(workbook_part)?;
+    let ids: Vec<String> = {
+        let doc = package.xml(workbook_part)?;
+        let root = doc.root_element().ok_or_else(|| Error::new("ブックの XML が空です"))?;
+        doc.child(root, "externalReferences").map(|l| doc.elements(l).filter_map(|e| doc.attributes(e).iter().find(|a| a.name.ends_with(":id")).map(|a| a.value.clone())).collect()).unwrap_or_default()
+    };
+    for (i, id) in ids.iter().enumerate() {
+        let Some(part) = rels.iter().find(|r| &r.id == id).and_then(|r| r.target_part(workbook_part)) else { continue };
+        if package.relationships(&part)?.iter().any(|r| r.kind == REL_EXTERNAL_LINK_PATH && r.target == book.path) {
+            return Ok(i + 1);
+        }
+    }
+    add_new_links(package, workbook_part, 0, std::slice::from_ref(book))?;
+    Ok(ids.len() + 1)
+}
+
 /// The cells of links whose cache changed are written again; broken links go.
 pub(super) fn write_external_links(package: &mut Package, workbook_part: &str, parts: &[Option<String>], baseline: &Presentation, current: &Presentation) -> Result<(), Error> {
     let (old, new) = (books(baseline), books(current));

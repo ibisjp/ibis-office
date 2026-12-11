@@ -116,11 +116,8 @@ mod tests {
         assert_eq!(scene.info, pages[1]);
         assert!(matches!(
             scene.display_list.as_slice(),
-            [ibis_pdf::DisplayCmd::DrawImage {
-                width: 48,
-                height: 32,
-                ..
-            }]
+            // The scan is kept as its file (32x48; ibis-xdw-read's tests say it is turned 90 degrees when it is drawn).
+            [ibis_pdf::DisplayCmd::DrawPicture { width: 32, height: 48, .. }]
         ));
         assert!(viewer.interpret_page_scene(2).is_err());
     }

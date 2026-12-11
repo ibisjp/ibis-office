@@ -44,16 +44,20 @@ fix.help-panels.start	Commencer à
 fix.dedupe-edit.select-all	Tout sélectionner
 fix.validation.clear-all	Tout effacer
 fix.pivot.settings	Paramètres
-dedupe.done	{gone} valeurs en double trouvées et supprimées ; {left} valeurs uniques restantes.
+dedupe.done#one	{gone} valeur en double trouvée et supprimée ; {left}
+dedupe.done#other	{gone} valeurs en double trouvées et supprimées ; {left}
 dedupe.column-heading	Colonne {column} ({heading})
 dedupe.column	Colonne {column}
-text-columns.done	{rows} lignes scindées.
+text-columns.done#one	{rows} ligne scindée.
+text-columns.done#other	{rows} lignes scindées.
 text-columns.source	Cellules à scinder : {cells}
 text-columns.quote	Délimiteur de texte : {quote}
 text-columns.format	Format des données de colonne : {format}
-goto-special.done	{count} cellules sélectionnées.
+goto-special.done#one	{count} cellule sélectionnée.
+goto-special.done#other	{count} cellules sélectionnées.
 edit.refused	Impossible de le faire ({error}).
-flash-fill.done	Remplissage instantané : {count} cellules remplies.
+flash-fill.done#one	Remplissage instantané : {count} cellule remplie.
+flash-fill.done#other	Remplissage instantané : {count} cellules remplies.
 fix.misc.flash-fill-couldn-t-recognize	Le remplissage instantané n'a pas pu reconnaître de modèle. Saisissez un exemple dans la colonne, puis réessayez.
 fix.validation.any-value	Toute valeur
 fix.validation.whole-number	Nombre entier
@@ -548,7 +552,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Ce dossier contient {count} fichier(s) qui ne font pas partie d'ibisOffice. La mise à jour ne les supprimera pas. Par précaution, nous vous recommandons de les déplacer dans un autre dossier.
+fix.update.user-files#one	Ce dossier contient {count} fichier qui ne fait pas partie d'ibisOffice. La mise à jour ne le supprimera pas. Par précaution, nous vous recommandons de le déplacer dans un autre dossier.
+fix.update.user-files#other	Ce dossier contient {count} fichiers qui ne font pas partie d'ibisOffice. La mise à jour ne les supprimera pas. Par précaution, nous vous recommandons de les déplacer dans un autre dossier.
 fix.update.manual	Une nouvelle version {version} est disponible.
 fix.update.flatpak.detail	Depuis la page de téléchargement, récupérez le .flatpak correspondant à votre système (x86_64 ou aarch64) et réinstallez-le avec cette commande : {command}
 fix.update.source.detail	Mettez à jour les sources et recompilez-les. Page de téléchargement : {url}
@@ -575,7 +580,8 @@ docx.form-fill.export-csv	Écrire en CSV
 docx.form-fill.export-json	Écrire en JSON
 docx.form-fill.exported	Écrit
 docx.form-fill.load-csv	Lire un CSV
-docx.form-fill.csv-loaded	{count} lignes du CSV lues ; la première remplit le formulaire.
+docx.form-fill.csv-loaded#one	{count} ligne du CSV lue ; la première remplit le formulaire.
+docx.form-fill.csv-loaded#other	{count} lignes du CSV lues ; la première remplit le formulaire.
 docx.form-fill.csv-empty	Le CSV ne contient aucune ligne.
 docx.form-fill.csv-native-only	La lecture d'un CSV n'est pas encore disponible dans le navigateur.
 docx.form-fill.prev	Ligne précédente
@@ -584,11 +590,14 @@ docx.form-fill.write-documents	Écrire les documents remplis
 docx.form-fill.write-needs-file	Enregistrez d'abord le formulaire ; son fichier sert de modèle aux documents.
 docx.form-fill.write-needs-csv	Lisez d'abord un CSV ; chaque ligne produit un document.
 docx.form-fill.write-definition	Choisissez la définition du formulaire (JSON ou YAML)
-docx.form-fill.write-done	{count} documents (record-1.docx ...) écrits dans le dossier.
+docx.form-fill.write-done#one	{count} document (record-1.docx ...) écrit dans le dossier.
+docx.form-fill.write-done#other	{count} documents (record-1.docx ...) écrits dans le dossier.
 docx.form-fill.load-definition	Lire une définition de formulaire
 docx.form-fill.make-definition	Créer une définition de formulaire (chaque champ en texte)
-docx.form-fill.definition-loaded	Définition de {count} champs lue (type, maxChars, format).
-docx.form-fill.too-long	{chars} caractères ; la limite est de {max}.
+docx.form-fill.definition-loaded#one	Définition de {count} champ lue (type, maxChars, format).
+docx.form-fill.definition-loaded#other	Définition de {count} champs lue (type, maxChars, format).
+docx.form-fill.too-long#one	{chars} caractère ; la limite est de {max}.
+docx.form-fill.too-long#other	{chars} caractères ; la limite est de {max}.
 docx.form-fill.not-number	Saisissez un nombre (chiffres et point décimal, sans virgules ni unités).
 docx.form-fill.export-refused	Non écrit : corrigez d'abord ces champs : {fields}
 fix.update.log-none	Il n'y a pas encore de journal de mise à jour.

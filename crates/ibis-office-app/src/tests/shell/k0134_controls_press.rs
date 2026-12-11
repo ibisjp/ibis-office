@@ -35,6 +35,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0134_press_docx_merge_controls", docx_merge),
         ("shell::k0134_press_pptx_animation_options_controls", pptx_animation),
         ("shell::k0134_press_settings_dialog_controls", settings),
+        ("shell::k0134_press_docx_ruby_controls", docx_ruby),
         ("shell::k0134_every_converted_control_is_pressed", rule),
     ]
 }
@@ -52,6 +53,7 @@ const CLAIMS: &[(&str, &[&str], &[(&str, &str)])] = &[
     ("pptx_print", &["ibis-office-pptx/src/print_panel.rs"], &[]),
     ("docx_compress", &["ibis-office-shell/src/compress.rs"], &[]),
     ("docx_paragraph", &["ibis-office-docx/src/paragraph_panel.rs"], &[]),
+    ("docx_ruby", &["ibis-office-docx/src/ruby_panel.rs"], &[]),
     ("pptx_show", &["ibis-office-pptx/src/show_panel.rs"], &[]),
     ("docx_merge", &["ibis-office-docx/src/merge_panel/workflow.rs", "ibis-office-docx/src/merge_panel/workflow/review.rs"], &[
         ("merge-replace-ack", "drawn only when the chosen kind would replace the body (follow-up: a kind change in the test)"), ("merge-inline-replace-ack", "same, in the pane"),
@@ -143,6 +145,8 @@ const UNCLAIMED: &[&str] = &[
     "ibis-office-xlsx/src/table_edit.rs",
     "ibis-office-xlsx/src/text_columns.rs",
     "ibis-office-xlsx/src/validation.rs",
+    // K0072 stage 2 is in progress (1b5eef3c0): the pane's press test comes with the stage.
+    "ibis-office-xlsx/src/verifiable_credentials.rs",
     "ibis-office-xlsx/src/xml_maps.rs",
 ];
 
@@ -193,6 +197,7 @@ fn press_every_control(s: &mut Scenario, what: &str, skip: &[&str]) -> usize {
             }
             visited.insert(key.clone());
             buttons::click(s, &key);
+            let pressed = buttons::last_click();
             s.settle();
             // A press that asks a question (the CMYK mode asks before it turns on) is a change of the screen: the question is answered by Escape.
             let asked = s.with(|e, _| e.interaction_layer().is_confirmation());
@@ -208,7 +213,7 @@ fn press_every_control(s: &mut Scenario, what: &str, skip: &[&str]) -> usize {
                 Some((after, _, _)) => {
                     let ok = if radio { after } else { after != before };
                     if !ok {
-                        failures.push(format!("{key} ({}) was {before} and is {after}", if radio { "radio" } else { "check box" }));
+                        failures.push(format!("{key} ({}) was {before} and is {after}; {pressed}", if radio { "radio" } else { "check box" }));
                     }
                 }
             }
@@ -234,7 +239,7 @@ fn ids_of(file: &str) -> BTreeSet<String> {
     let path = crate::shell::scenario::repo_root().join("crates").join(file);
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let mut ids = BTreeSet::new();
-    for opener in ["radio_button(", "checkbox_button(", "Checkbox::new("] {
+    for opener in ["radio_button(", "checkbox_button(", "checkbox_button_shown(", "checkbox_button_a11y(", "Checkbox::new("] {
         let mut from = 0;
         while let Some(i) = text[from..].find(opener) {
             let at = from + i + opener.len();
@@ -601,6 +606,40 @@ fn docx_paragraph() {
     covers("docx_paragraph");
 }
 
+/// The ruby (ルビ) panel of the first character of the first paragraph with text (#380).
+fn docx_ruby() {
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(1100., 1800.);
+    s.update(|e, w, cx| {
+        let (para, offset) = e
+            .flow()
+            .unwrap()
+            .body
+            .iter()
+            .find_map(|b| {
+                let ibis_doc_model::Block::Paragraph(p) = b else { return None };
+                let mut at = 0;
+                for run in &p.runs {
+                    if matches!(&run.kind, ibis_doc_model::FlowRunKind::Text(t) if !t.is_empty()) {
+                        return Some((p.id, at));
+                    }
+                    at += run.len();
+                }
+                None
+            })
+            .expect("a paragraph with text");
+        let state = e.doc_state_mut().unwrap();
+        state.anchor = Some(ibis_doc_model::FlowPos::new(para, offset));
+        state.caret = Some(ibis_doc_model::FlowPos::new(para, offset + 1));
+        e.open_ruby(w, cx);
+    });
+    assert!(s.with(|e, _| e.doc_state().unwrap().ruby.is_some()), "the ruby panel opened");
+    s.settle();
+    let _probe = buttons::Probe::new();
+    assert!(press_every_control(&mut s, "the ruby panel", &[]) >= 1);
+    covers("docx_ruby");
+}
+
 /// The animation options pane of a fade-in effect added to the first shape (the animation pane open, as the user does it).
 fn pptx_animation() {
     use crate::pptx::ext::*;
@@ -750,7 +789,7 @@ fn rule() {
             }
             let Ok(text) = std::fs::read_to_string(&path) else { continue };
             let has_row = text.contains("radio_group_row(") || text.contains("checkbox_row(");
-            let has_control = ["radio_button(", "checkbox_button(", "Checkbox::new("].iter().any(|o| text.contains(o));
+            let has_control = ["radio_button(", "checkbox_button(", "checkbox_button_shown(", "checkbox_button_a11y(", "Checkbox::new("].iter().any(|o| text.contains(o));
             if has_row && has_control && !claimed.contains(rel.as_str()) && !UNCLAIMED.contains(&rel.as_str()) {
                 unlisted.push(rel);
             }

@@ -458,8 +458,12 @@ docx.context-menu.delete-column	Удалить столбцы
 docx.paragraph-panel.align-indent	Выравнивание и отступы
 docx.cell-structure.merging-splitting-cells-can-t	Объединение или разделение ячеек нельзя сохранить в этом документе: {error}
 docx.find.i-n	{i} из {n}
-docx.find.n-results	Результатов: {n}
-docx.mod.n-characters	Символов: {n}
+docx.find.n-results#one	Результатов: {n}
+docx.find.n-results#few	Результатов: {n}
+docx.find.n-results#many	Результатов: {n}
+docx.mod.n-characters#one	Символов: {n}
+docx.mod.n-characters#few	Символов: {n}
+docx.mod.n-characters#many	Символов: {n}
 docx.style-panel.modify-style-name	Изменить стиль: {name}
 docx.help-panels.heading-n	Заголовок {n}
 docx.toolbar.toc-n	Оглавление {n}
@@ -474,6 +478,19 @@ docx.toolbar.phonetic-guide	Фонетические подсказки…
 docx.ruby-panel.phonetic-guide	Фонетические подсказки
 docx.ruby-panel.ruby-text	Текст подсказки (руби)
 docx.ruby-panel.remove-ruby	Удалить руби
+docx.ruby-panel.unify	Применить смещение, размер и шрифт ко всему документу
+docx.ruby-panel.offset	Смещение
+docx.ruby-panel.font	Шрифт
+docx.ruby-panel.size	Размер
+docx.ruby-panel.alignment	Выравнивание
+docx.ruby-panel.align-center	По центру
+docx.ruby-panel.align-distribute-1	Распределить 1
+docx.ruby-panel.align-distribute-2	Распределить 2
+docx.ruby-panel.align-left	По левому краю
+docx.ruby-panel.align-right	По правому краю
+docx.ruby-panel.align-right-vertical	Справа вертикально
+docx.ruby-panel.split	Разделить
+docx.ruby-panel.join	Объединить
 docx.ruby-panel.select-text-add-phonetic-guide	Выберите текст, для которого нужно добавить фонетическую подсказку
 xlsx.table-to-range	Преобразовать в диапазон
 xlsx.conditional-menu	Условное форматирование
@@ -676,13 +693,6 @@ docx.picture.saturation.50	Насыщенность 50%
 docx.picture.saturation.100	Насыщенность 100% (обычная)
 docx.picture.saturation.200	Насыщенность 200%
 docx.picture.saturation.300	Насыщенность 300%
-docx.picture.transparency	Прозрачность рисунка
-docx.picture.transparency.0	Прозрачность 0% (непрозрачный)
-docx.picture.transparency.15	Прозрачность 15%
-docx.picture.transparency.30	Прозрачность 30%
-docx.picture.transparency.50	Прозрачность 50%
-docx.picture.transparency.65	Прозрачность 65%
-docx.picture.transparency.80	Прозрачность 80%
 docx.picture.soft-edge	Мягкие края
 docx.picture.soft-edge.none	Нет
 docx.picture.soft-edge.1pt	1 пт
@@ -1162,7 +1172,9 @@ docx.merge-panel.there-no-recipient-list	Список получателей о�
 docx.merge-panel.there-no-document	Документ отсутствует
 docx.merge-panel.mail-merge	Слияние
 docx.mail-merge	Слияние…
-merge.done	Результаты для получателей: {n} сохранены
+merge.done#one	Результаты для получателей: {n} сохранены
+merge.done#few	Результаты для получателей: {n} сохранены
+merge.done#many	Результаты для получателей: {n} сохранены
 docx.picture-panel.picture-corrections	Коррекция рисунка
 docx.picture-panel.brightness-10-percent	Яркость −10%
 docx.picture-panel.brightness-plus-10-percent	Яркость +10%
@@ -1214,7 +1226,7 @@ _docx.moved-to-item-name-idx	Переход к: {item_name} {idx}
 _docx.moved-to-bookmark-name	Переход к закладке "{name}"
 _docx.picture-n	Рисунок {n}
 _docx.heading-level	Заголовок {level}
-_docx.table-rows-rows-columns-columns	Таблица ({rows} строк × {columns} столбцов)
+_docx.table-rows-rows-columns-columns	Таблица ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Результат слияния {n}
 _docx.style-st	Стиль: {st}
@@ -1233,7 +1245,7 @@ _docx.form-item-2	Элемент 2
 _docx.form-item-3	Элемент 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Пропущен уровень заголовка: с {prev} на {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Неясный текст гиперссылки ("{text}"). Используйте текст, поясняющий, куда ведет ссылка.
-_docx.check-results-errors-errors-warnings-warnings-no	Результаты проверки: ошибок: {errors}, предупреждений: {warnings}, подсказок: {notices}
+_docx.check-results-errors-errors-warnings-warnings-no	Результаты проверки: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Символы
 _docx.no-index-entries-found	Элементы указателя не найдены.
 _docx.hyphen	Дефис
@@ -1281,7 +1293,9 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Нельзя принят
 _docx.enter-a-field-code	Введите код поля.
 _docx.caption-text	Текст подписи
 _docx.caption-text-2	Текст подписи
-_docx.count-results	Результатов: {count}
+_docx.count-results#one	Результатов: {count}
+_docx.count-results#few	Результатов: {count}
+_docx.count-results#many	Результатов: {count}
 _docx.in-line-with-text	В тексте
 _docx.tab-stop-position-pt	Положение позиции табуляции
 _docx.distribute-horizontally	Распределить по горизонтали
@@ -1412,8 +1426,12 @@ docx.merge-panel.range-current	Текущий получатель
 docx.merge-panel.range-from-to	С - по
 docx.merge-panel.print-from	С
 docx.merge-panel.print-to	По
-docx.merge.printed-count	Напечатано документов слияния: {n}
-docx.merge.exported-pdf-count	Экспортировано в PDF документов слияния: {n}
+docx.merge.printed-count#one	Напечатано документов слияния: {n}
+docx.merge.printed-count#few	Напечатано документов слияния: {n}
+docx.merge.printed-count#many	Напечатано документов слияния: {n}
+docx.merge.exported-pdf-count#one	Экспортировано в PDF документов слияния: {n}
+docx.merge.exported-pdf-count#few	Экспортировано в PDF документов слияния: {n}
+docx.merge.exported-pdf-count#many	Экспортировано в PDF документов слияния: {n}
 docx.merge.print-failed	Не удалось напечатать документы слияния: {error}
 docx.merge.pdf-failed	Не удалось экспортировать PDF слияния: {error}
 docx.merge.printing	Обработка документов слияния…
@@ -1470,7 +1488,9 @@ docx.compress.print-220-ppi	Печать (220 ppi)
 docx.compress.web-150-ppi	Веб (150 ppi)
 docx.compress.email-96-ppi	Эл. почта (96 ppi)
 docx.compress.no-smaller	Рисунки нельзя уменьшить
-docx.compress.compressed-n	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+docx.compress.compressed-n#one	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+docx.compress.compressed-n#few	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+docx.compress.compressed-n#many	Сжато рисунков: {n} ({before} КБ → {after} КБ)
 docx.options.image-quality	Размер и качество изображений…
 docx.options.image-quality.heading	Размер и качество изображений
 docx.options.image.do-not-compress	Не сжимать изображения в файле
@@ -1538,8 +1558,10 @@ docx.merge-panel.check-errors	Проверить ошибки
 docx.merge-panel.error-check.no-recipients	Список получателей не загружен.
 docx.merge-panel.error-check.no-fields	В документе не найдены поля слияния.
 docx.merge-panel.error-check.missing-fields	Поля не найдены в списке получателей: {fields}
-docx.merge-panel.error-check.empty-records	Найдено пустых записей: {count}.
-docx.merge-panel.error-check.passed	Ошибок слияния не найдено (записей: {count}, полей: {field_count}).
+docx.merge-panel.error-check.empty-records#one	Найдено пустых записей: {count}.
+docx.merge-panel.error-check.empty-records#few	Найдено пустых записей: {count}.
+docx.merge-panel.error-check.empty-records#many	Найдено пустых записей: {count}.
+docx.merge-panel.error-check.passed	Ошибок слияния не найдено ({count}, {field_count}).
 docx.picture.artistic-effects	Художественные эффекты
 docx.picture.artistic-effects.applied	Художественный эффект применен.
 docx.picture.artistic-effects.none	Нет
@@ -1634,8 +1656,12 @@ docx.reference.insert-citation	Вставить ссылку на источни
 docx.reference.bibliography	Список литературы
 docx.reference.bibliography.update	Обновить список литературы
 docx.reference.citation.inserted	Вставлена ссылка на источник "{tag}".
-docx.reference.bibliography.inserted	Вставлен список литературы (записей: {count}).
-docx.reference.bibliography.updated	Список литературы обновлен (записей: {count}).
+docx.reference.bibliography.inserted#one	Вставлен список литературы (записей: {count}).
+docx.reference.bibliography.inserted#few	Вставлен список литературы (записей: {count}).
+docx.reference.bibliography.inserted#many	Вставлен список литературы (записей: {count}).
+docx.reference.bibliography.updated#one	Список литературы обновлен (записей: {count}).
+docx.reference.bibliography.updated#few	Список литературы обновлен (записей: {count}).
+docx.reference.bibliography.updated#many	Список литературы обновлен (записей: {count}).
 docx.reference.bibliography.heading	Список литературы
 docx.reference.bibliography.no-citations	В текущем документе нет источников.
 docx.reference.citation.default-tag	Источник
@@ -1796,9 +1822,15 @@ _docx.company-value	Организация: {value}
 _docx.last-modified-by-value	Последнее изменение: {value}
 _docx.custom-properties-count	Пользовательские свойства ({count})
 _docx.found-details	Найдено: {details}
-_docx.count-comments-found	Найдено примечаний: {count}
-_docx.count-revisions-found	Найдено исправлений: {count}
-_docx.count-headers-footers-found	Найдено колонтитулов: {count}
+_docx.count-comments-found#one	Найдено примечаний: {count}
+_docx.count-comments-found#few	Найдено примечаний: {count}
+_docx.count-comments-found#many	Найдено примечаний: {count}
+_docx.count-revisions-found#one	Найдено исправлений: {count}
+_docx.count-revisions-found#few	Найдено исправлений: {count}
+_docx.count-revisions-found#many	Найдено исправлений: {count}
+_docx.count-headers-footers-found#one	Найдено колонтитулов: {count}
+_docx.count-headers-footers-found#few	Найдено колонтитулов: {count}
+_docx.count-headers-footers-found#many	Найдено колонтитулов: {count}
 _docx.count-hidden-text-found	Найдено фрагментов скрытого текста: {count}
 _docx.items	элементов
 _docx.para-item	Абзац {para}
@@ -1831,13 +1863,17 @@ docx.print-panel.nup.8	8 страниц на листе
 docx.print-panel.nup.16	16 страниц на листе
 docx.print-panel.page-border	Печатать рамки страниц
 docx.print-panel.section.options	Параметры печати
-docx.print-panel.summary	{pages} из {total} страниц (копий: {copies})
+docx.print-panel.summary#one	{pages} из {total} страницы ({copies})
+docx.print-panel.summary#few	{pages} из {total} страниц ({copies})
+docx.print-panel.summary#many	{pages} из {total} страниц ({copies})
 docx.print-panel.print	Печать
 docx.print-panel.no-pages-selected	Не выбрано страниц для печати.
 docx.print-panel.invalid-range-token	Недопустимая спецификация страниц: '{token}'
 docx.print-panel.section-not-found	Указанный раздел не найден: '{section}'
 docx.print-panel.page-in-section-not-found	Страница {page} не найдена в разделе {section}
-docx.print-panel.page-out-of-range	Указанная страница {page} вне диапазона (всего страниц: {total})
+docx.print-panel.page-out-of-range#one	Указанная страница {page} вне диапазона (всего страниц: {total})
+docx.print-panel.page-out-of-range#few	Указанная страница {page} вне диапазона (всего страниц: {total})
+docx.print-panel.page-out-of-range#many	Указанная страница {page} вне диапазона (всего страниц: {total})
 docx.reference.source-manager	Диспетчер источников…
 docx.source-manager.title	Диспетчер источников
 docx.source-manager.master-list	Главный список
@@ -2016,19 +2052,6 @@ docx.design.themes.slice	Срез
 docx.design.themes.customize	Изменить цвета и шрифты темы…
 docx.design.themes.applied	Применена тема "{name}"
 docx.design.theme-colors	Цвета
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013–2022
-docx.design.theme-colors.office_2007_2010	Office 2007–2010
-docx.design.theme-colors.grayscale	Оттенки серого
-docx.design.theme-colors.blue_warm	Синяя теплая
-docx.design.theme-colors.blue	Синяя
-docx.design.theme-colors.blue_green	Сине-зеленая
-docx.design.theme-colors.green	Зеленая
-docx.design.theme-colors.orange	Оранжевая
-docx.design.theme-colors.red_orange	Красно-оранжевая
-docx.design.theme-colors.violet	Фиолетовая
-docx.design.theme-colors.aspect	Аспект
-docx.design.theme-colors.median	Медиана
 docx.design.theme-colors.customize	Настроить цвета…
 docx.design.theme-colors.applied	Применены цвета темы "{name}"
 docx.design.theme-colors.custom-applied	Применены пользовательские цвета и шрифты темы
@@ -2084,7 +2107,9 @@ docx.ink.erase-all	Стереть весь рукописный ввод
 docx.ink.status.drawn	Добавлен штрих рукописного ввода
 docx.ink.status.converted-shape	Рукописный ввод преобразован в фигуру
 docx.ink.status.erased	Рукописный ввод стерт
-docx.ink.status.selected-count	Выделено штрихов рукописного ввода: {count}
+docx.ink.status.selected-count#one	Выделено штрихов рукописного ввода: {count}
+docx.ink.status.selected-count#few	Выделено штрихов рукописного ввода: {count}
+docx.ink.status.selected-count#many	Выделено штрихов рукописного ввода: {count}
 docx.ink.status.gesture-delete	Жест: текст удален зачеркиванием
 docx.ink.status.gesture-select	Жест: текст выделен обводкой
 docx.ink.status.gesture-highlight	Жест: текст выделен
@@ -2173,7 +2198,9 @@ docx.source-manager.saved-current	"{tag}" сохранен в текущий д�
 docx.source-manager.citation-inserted	Ссылка "{tag}" вставлена.
 docx.list-style.default-name	Пользовательский список
 docx.print-panel.range.no-selection	нет выделения
-docx.print-panel.pages-of-total	из {total} страниц
+docx.print-panel.pages-of-total#one	из {total} страницы
+docx.print-panel.pages-of-total#few	из {total} страниц
+docx.print-panel.pages-of-total#many	из {total} страниц
 docx.template.parse-error	Ошибка разбора: {error}
 docx.template.no-word-data	В шаблоне нет данных документа Word.
 docx.template.no-document	Нет открытого документа.
@@ -2211,7 +2238,9 @@ merge.flow.formats	Форматы: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Список получателей + этот документ → персонализированные письма
 merge.flow.edit-recipients	Изменить получателей…
 merge.flow.count	Выбрано: {n} из {total}
-merge.flow.target-count	Выбрано получателей: {n}
+merge.flow.target-count#one	Выбрано получателей: {n}
+merge.flow.target-count#few	Выбрано получателей: {n}
+merge.flow.target-count#many	Выбрано получателей: {n}
 merge.flow.new-list	Создать список получателей…
 merge.flow.name	Имя
 merge.flow.company	Организация
@@ -2267,13 +2296,17 @@ merge.flow.filter-value	Значение для поиска
 merge.review.fields-list	Поля слияния для вставки
 merge.review.row-number	Получатель {n}
 merge.review.no-issues	Проблем с полями слияния не найдено.
-merge.review.issue-count	Элементов для проверки: {n}
+merge.review.issue-count#one	Элементов для проверки: {n}
+merge.review.issue-count#few	Элементов для проверки: {n}
+merge.review.issue-count#many	Элементов для проверки: {n}
 merge.review.empty-field	{name}: поле {field} пусто
 merge.review.missing-field	Поле «{field}» отсутствует в списке получателей
 merge.review.more-issues	Остались пустые поля. Проверьте список получателей.
 merge.review.continue-empty	Вывести с пустыми полями
 merge.review.fix-missing	Выберите элемент, чтобы просмотреть документ и исправить поле или список получателей.
-merge.review.actual-output	Этот вывод: получателей {n}
+merge.review.actual-output#one	Этот вывод: получателей {n}
+merge.review.actual-output#few	Этот вывод: получателей {n}
+merge.review.actual-output#many	Этот вывод: получателей {n}
 merge.review.more-recipients	и еще {n}
 merge.review.invalid-range	Введите корректные начальную и конечную позиции в пределах выбранного списка получателей.
 merge.review.output-range	Получатели для вывода (позиции в целевом списке)
@@ -2371,7 +2404,15 @@ docx.view.marks.optional-hyphens	Необязательные переносы
 docx.view.marks.anchors	Якоря объектов
 docx.page-setup.tab-other	Разметка
 docx.page-setup.columns	Колонки
-docx.page-setup.columns-unit	колонок
+docx.page-setup.columns-n#one	{n} колонка
+docx.page-setup.columns-n#few	{n} колонки
+docx.page-setup.columns-n#many	{n} колонок
+docx.page-setup.chars-unit#one	символ
+docx.page-setup.chars-unit#few	символа
+docx.page-setup.chars-unit#many	символов
+docx.page-setup.lines-unit#one	строка
+docx.page-setup.lines-unit#few	строки
+docx.page-setup.lines-unit#many	строк
 docx.page-setup.grid-spec	Сетка
 docx.page-setup.grid-default	Без сетки
 docx.page-setup.grid-lines	Только линейная сетка
@@ -2408,10 +2449,28 @@ docx.style-panel.theme-body-latin	+Основной текст
 docx.style-panel.theme-heading-latin	+Заголовки
 docx.style-panel.theme-body-east-asian	+Основной текст (азиатский)
 docx.style-panel.theme-heading-east-asian	+Заголовки (азиатский)
-docx.odt-unkept.headers	колонтитулы
-docx.odt-unkept.notes	сноски и концевые сноски
-docx.odt-unkept.comments	примечания
 docx.odt-unkept.shapes	фигуры и надписи
-docx.odt-unkept.layout	параметры страницы, отступы и интервалы абзацев, нумерацию, границы и ширину таблиц
-docx.odt-unkept.controls	элементы управления формы и содержимого (флажки, раскрывающиеся списки и др.; то, что они показывают, остаётся текстом)
-docx.odt-unkept.table-styles	стили таблиц (оформление строк заголовка и полос; таблицы сохраняют свой вид)
+docx.odt-unkept.row-lines	линии внутри строк таблиц (из документов Ichitaro)
+docx.odt-unkept.format-changes	записанные изменения форматирования абзацев, таблиц и страниц
+docx.print.comment-balloon	Примечание [{mark}]:
+docx.show-borders-and-shading	Границы и заливка…
+docx.borders-shading.title	Границы и заливка
+docx.borders-shading.setting	Тип
+docx.borders-shading.box	Рамка
+docx.borders-shading.all	Все
+docx.borders-shading.grid	Сетка
+docx.borders-shading.custom	Другая
+docx.borders-shading.edges	Границы
+docx.borders-shading.inside-horizontal	Внутренняя горизонтальная граница
+docx.borders-shading.inside-vertical	Внутренняя вертикальная граница
+docx.borders-shading.style	Тип линии
+docx.borders-shading.width	Ширина
+docx.borders-shading.color	Цвет
+docx.borders-shading.shading	Заливка
+docx.borders-shading.no-color	Нет цвета
+docx.borders-shading.apply-to	Применить к
+docx.borders-shading.cell	Ячейке
+docx.borders-shading.table	Таблице
+docx.borders-shading.paragraph	Абзацу
+docx.ruby-panel.help-mouse	Выделите основной текст в предпросмотре и объедините его щелчком правой кнопки мыши. Когда отображается красная вертикальная линия, разделите его щелчком правой кнопки мыши.
+docx.ruby-panel.help-touch	Выделите основной текст в предпросмотре и объедините его долгим нажатием. Когда отображается красная вертикальная линия, разделите его долгим нажатием.

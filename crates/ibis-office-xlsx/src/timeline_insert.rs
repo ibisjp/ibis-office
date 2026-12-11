@@ -114,7 +114,7 @@ impl BaseEditor {
     }
 
     /// OK: a timeline for each field checked.
-    pub(crate) fn apply_timeline_insert_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_timeline_insert_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.timeline_insert.as_ref()) else { return };
         let Some(source) = p.source.clone() else { return };
         let chosen: Vec<(String, (i64, i64))> = p
@@ -214,7 +214,7 @@ impl BaseEditor {
         }
         self.wb_mut().panels.timeline_insert = None;
         self.sync_shape_formulas(cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn timeline_insert_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -271,7 +271,7 @@ impl BaseEditor {
         }
         let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("timeline-insert-ok", "", crate::shell::chrome::ActionButtonKind::Primary)
                 .label(text("OK"))
-                .on_click(cx.listener(|this, _, _, cx| this.apply_timeline_insert_panel(cx)))))
+                .on_click(cx.listener(|this, _, window, cx| this.apply_timeline_insert_panel(window, cx)))))
             .action(crate::shell::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("xlsx.timeline-insert.title"), body.into_any_element(), panel_terminal_actions))
     }

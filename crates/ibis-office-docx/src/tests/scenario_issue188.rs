@@ -28,6 +28,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue188_word_orientation_of_5_typefaces", word_orientation_of_5_typefaces),
         ("docx::issue188_letters_of_the_letterlike_block_are_spaced_from_japanese_as_word", letterlike_letters_are_spaced),
         ("docx::issue188_a_script_run_takes_the_room_of_its_full_size_in_the_line", script_runs_take_their_full_size),
+        ("docx::issue188_kana_after_quotes_or_an_ampersand_in_ms_p_mincho_keep_their_size", kana_after_quotes_keep_their_size),
         ("docx::issue188_dump", dump),
     ]
 }
@@ -449,5 +450,36 @@ fn dump() {
                 _ => {}
             }
         }
+    }
+}
+
+/// GitHub issue #188 reopened (DrK-Labo, issuecomment-7509622532): `n5-vertical.docx` D4b and D4c, ＭＳ Ｐ明朝 10.5 pt in a column, `あ!#%&い` and `あ‘’“”い`: Word's PDF draws
+/// the い at the size of the run (10.56 in its PDF), its middle at 506.98 as an い after another kana; 0.8.11 drew it at 9.29 pt (its 0.885 em vertical advance taken for the room
+/// across the column). The い is drawn at 10.5 pt, its middle within 0.25 pt of the い of `あい` (`scripts/corpus/drk_regress.py` checks the 506.98 in the reporter's file).
+fn kana_after_quotes_keep_their_size() {
+    let run = |text: &str| format!(r#"<w:r><w:rPr><w:rFonts w:ascii="ＭＳ Ｐ明朝" w:hAnsi="ＭＳ Ｐ明朝" w:eastAsia="ＭＳ Ｐ明朝" w:hint="eastAsia"/></w:rPr><w:t xml:space="preserve">{text}</w:t></w:r>"#);
+    // (the middle across and the size of the い of a column of `text`)
+    let i_of = |n: usize, text: &str| {
+        let body = format!(r#"<w:p><w:pPr><w:jc w:val="left"/></w:pPr>{}</w:p>"#, run(text));
+        let pages = pages_of(&make(&format!("kana-after-{n}"), &body));
+        let mut found = None;
+        for it in &pages.pages[0].items {
+            let (x, size, t, offsets): (f32, f32, &str, Option<&[f32]>) = match it {
+                Item::Text { x, text, offsets, size, .. } => (*x, *size, text.as_ref(), Some(offsets)),
+                Item::Scaled { x, text, size, .. } => (*x, *size, text.as_ref(), None),
+                _ => continue,
+            };
+            if let Some(k) = t.chars().position(|c| c == 'い') {
+                found = Some((x + offsets.map_or(0.0, |o| o[k]) + size / 2.0, size));
+            }
+        }
+        found.unwrap_or_else(|| panic!("{text}: no い"))
+    };
+    let (plain_middle, plain_size) = i_of(0, "あい");
+    near(plain_size, 10.5, 0.01, "あい: the size of い");
+    for (n, text) in ["あ!#%&amp;い", "あ‘’“”い"].iter().enumerate() {
+        let (middle, size) = i_of(n + 1, text);
+        near(size, 10.5, 0.01, &format!("{text}: the size of い"));
+        near(middle, plain_middle, 0.25, &format!("{text}: the middle of い"));
     }
 }

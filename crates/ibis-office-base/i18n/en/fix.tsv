@@ -44,16 +44,20 @@ fix.help-panels.start	Start At
 fix.dedupe-edit.select-all	Select All
 fix.validation.clear-all	Clear All
 fix.pivot.settings	Settings
-dedupe.done	{gone} duplicate values found and removed; {left} unique values remain.
+dedupe.done#one	{gone} duplicate value found and removed; {left}
+dedupe.done#other	{gone} duplicate values found and removed; {left}
 dedupe.column-heading	Column {column} ({heading})
 dedupe.column	Column {column}
-text-columns.done	Split {rows} rows.
+text-columns.done#one	Split {rows} row.
+text-columns.done#other	Split {rows} rows.
 text-columns.source	Cells to split: {cells}
 text-columns.quote	Text qualifier: {quote}
 text-columns.format	Column data format: {format}
-goto-special.done	{count} cells selected.
+goto-special.done#one	{count} cell selected.
+goto-special.done#other	{count} cells selected.
 edit.refused	This can't be done ({error}).
-flash-fill.done	Flash Fill: filled {count} cells.
+flash-fill.done#one	Flash Fill: filled {count} cell.
+flash-fill.done#other	Flash Fill: filled {count} cells.
 fix.misc.flash-fill-couldn-t-recognize	Flash Fill couldn't recognize a pattern. Type an example in the column and try again.
 fix.validation.any-value	Any value
 fix.validation.whole-number	Whole number
@@ -548,7 +552,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	This folder holds {count} file(s) that are not part of ibisOffice. The update will not delete them. To be safe, we recommend moving them to another folder.
+fix.update.user-files#one	This folder holds {count} file that is not part of ibisOffice. The update will not delete it. To be safe, we recommend moving it to another folder.
+fix.update.user-files#other	This folder holds {count} files that are not part of ibisOffice. The update will not delete them. To be safe, we recommend moving them to another folder.
 fix.update.manual	A new version {version} is available.
 fix.update.flatpak.detail	From the download page, get the .flatpak for your system (x86_64 or aarch64) and install it again with this command: {command}
 fix.update.source.detail	Update the source and build it again. Download page: {url}
@@ -575,7 +580,8 @@ docx.form-fill.export-csv	Write as CSV
 docx.form-fill.export-json	Write as JSON
 docx.form-fill.exported	Written
 docx.form-fill.load-csv	Read a CSV
-docx.form-fill.csv-loaded	Read {count} rows of the CSV; the first fills the form.
+docx.form-fill.csv-loaded#one	Read {count} row of the CSV; the first fills the form.
+docx.form-fill.csv-loaded#other	Read {count} rows of the CSV; the first fills the form.
 docx.form-fill.csv-empty	The CSV has no rows.
 docx.form-fill.csv-native-only	Reading a CSV is not available in the browser yet.
 docx.form-fill.prev	Previous row
@@ -584,11 +590,14 @@ docx.form-fill.write-documents	Write filled documents
 docx.form-fill.write-needs-file	Save the form first; its file is the template of the documents.
 docx.form-fill.write-needs-csv	Read a CSV first; each row makes one document.
 docx.form-fill.write-definition	Choose the form definition (JSON or YAML)
-docx.form-fill.write-done	Wrote {count} documents (record-1.docx ...) to the folder.
+docx.form-fill.write-done#one	Wrote {count} document (record-1.docx ...) to the folder.
+docx.form-fill.write-done#other	Wrote {count} documents (record-1.docx ...) to the folder.
 docx.form-fill.load-definition	Read a form definition
 docx.form-fill.make-definition	Make a form definition (every field as text)
-docx.form-fill.definition-loaded	Read the definition of {count} fields (type, maxChars, format).
-docx.form-fill.too-long	{chars} characters; the limit is {max}.
+docx.form-fill.definition-loaded#one	Read the definition of {count} field (type, maxChars, format).
+docx.form-fill.definition-loaded#other	Read the definition of {count} fields (type, maxChars, format).
+docx.form-fill.too-long#one	{chars} character; the limit is {max}.
+docx.form-fill.too-long#other	{chars} characters; the limit is {max}.
 docx.form-fill.not-number	Enter a number (digits and a decimal point, no commas or units).
 docx.form-fill.export-refused	Not written: fix these fields first: {fields}
 fix.update.log-none	There is no update log yet.

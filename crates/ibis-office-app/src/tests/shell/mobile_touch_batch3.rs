@@ -31,6 +31,16 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::b3_13_a_tap_outside_the_focused_field_puts_the_keyboard_away_and_goes_on", tap_outside_field as fn()),
         ("shell::b3_14_03_15_the_caret_of_a_field_is_brought_into_the_dialogs_view", caret_in_view as fn()),
         ("shell::b3_16_number_fields_ask_for_the_number_pad", number_pad as fn()),
+        ("shell::b3_13_03_a_tap_outside_a_sidebar_panels_field_puts_the_keyboard_away", tap_outside_panel_field as fn()),
+        ("shell::b3_13_06_back_puts_the_keyboard_away_and_leaves_the_dialog", back_puts_keyboard_away as fn()),
+        ("shell::b3_13_07_a_tap_in_the_body_keeps_the_keyboard", tap_in_body_keeps_keyboard as fn()),
+        ("shell::b3_13_r_with_a_mouse_a_click_outside_a_field_is_what_it_was", mouse_click_outside_field as fn()),
+        ("shell::b3_10_04_06_r_the_keyboard_is_asked_for_by_a_tap_only_and_not_again_after_it_is_put_away", keyboard_scope as fn()),
+        ("shell::b3_02_02_05_02_06_02_what_lies_in_the_bars_lies_inside_them", bar_contents as fn()),
+        ("shell::b3_02_03_06_03_the_bars_at_the_bottom_follow_one_another", bottom_bars as fn()),
+        ("shell::scenario_start_a_limited_grid_left_on_by_one_scenario", leaves_limited_grid_on as fn()),
+        ("shell::scenario_start_b_the_next_scenario_starts_with_it_off", starts_with_limited_grid_off as fn()),
+        ("shell::b3_14_06_a_low_window_has_the_dialog_above_the_keyboard", low_window_dialog as fn()),
     ]);
     v
 }
@@ -48,6 +58,26 @@ struct TouchAuto;
 impl Drop for TouchAuto {
     fn drop(&mut self) {
         crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Auto.value());
+    }
+}
+
+/// Enables `LIMITED_GRID_KEY` so `settings-grid-default-rows` is enabled and focusable (K0228 T28 forbids focusing disabled fields), and restores the previous value on drop.
+struct LimitedGridOn(Option<String>);
+impl LimitedGridOn {
+    fn new() -> Self {
+        let prev = crate::shell::settings::get(crate::shell::settings_dialog::LIMITED_GRID_KEY);
+        crate::shell::settings::set(crate::shell::settings_dialog::LIMITED_GRID_KEY, "1");
+        crate::shell::settings_dialog::note_limited_grid_changed();
+        Self(prev)
+    }
+}
+impl Drop for LimitedGridOn {
+    fn drop(&mut self) {
+        match self.0.as_deref() {
+            Some(v) => crate::shell::settings::set(crate::shell::settings_dialog::LIMITED_GRID_KEY, v),
+            None => crate::shell::settings::remove(crate::shell::settings_dialog::LIMITED_GRID_KEY),
+        }
+        crate::shell::settings_dialog::note_limited_grid_changed();
     }
 }
 
@@ -74,7 +104,7 @@ fn phone(path: &str) -> Scenario {
 
 /// What the soft keyboard's check after a tap asks: whether the window's focused field takes text now (`None`: no field has the focus).
 fn accepted(s: &mut Scenario) -> Option<bool> {
-    s.update(|_, w, cx| w.text_input_accepted(cx))
+    s.text_input_accepted()
 }
 
 /// B3-10-01/02/03/05 (the app's side of the soft keyboard: after a finger's tap on a place to type in, the window's text input takes text, so that the platform's check shows the keyboard;
@@ -504,6 +534,7 @@ const FIELD: &str = "settings-grid-default-rows";
 /// under it is pressed), -04 (a tap in the field keeps the focus), -05 (with no keyboard up the focus stays as it was).
 fn tap_outside_field() {
     let _restore = TouchAuto;
+    let _limited = LimitedGridOn::new();
     let _probe = probe::Probe::new();
     let mut s = settings_with_keyboard(300.);
     probe::clear();
@@ -517,8 +548,7 @@ fn tap_outside_field() {
         tap(&mut s, b.center());
         assert_eq!(accepted(&mut s), Some(true), "B3-13-04: a tap in the field keeps the focus");
     }
-    // B3-13-01/02: a tap on the check box of the page ("limited grid", above the field, in view with it): the focus goes and the check box is pressed (its setting turns).
-    crate::shell::settings::set(crate::shell::settings_dialog::LIMITED_GRID_KEY, "0");
+    // B3-13-01/02: a tap on the check box of the page ("limited grid", above the field, in view with it): the focus goes and the check box is pressed (its setting turns off).
     probe::clear();
     s.update(|_, _, cx| cx.notify());
     s.settle();
@@ -532,8 +562,7 @@ fn tap_outside_field() {
     assert_eq!(accepted(&mut s), Some(true), "setup: the field has the focus again");
     tap(&mut s, target.center());
     assert!(accepted(&mut s) != Some(true), "B3-13-01: the field has lost the focus: nothing takes text now ({:?})", accepted(&mut s));
-    assert_eq!(crate::shell::settings::get(crate::shell::settings_dialog::LIMITED_GRID_KEY).as_deref(), Some("1"), "B3-13-02: the tap went on to the check box: it is on");
-    crate::shell::settings::set(crate::shell::settings_dialog::LIMITED_GRID_KEY, "0");
+    assert_eq!(crate::shell::settings::get(crate::shell::settings_dialog::LIMITED_GRID_KEY).as_deref(), Some("0"), "B3-13-02: the tap went on to the check box: it turned off");
     // B3-13-05 is the plain test below (no keyboard up: a tap on a button presses it and nothing asks for a keyboard to be put away).
     drop(s);
 }
@@ -581,6 +610,7 @@ fn dialog_above_keyboard() {
 /// with a keyboard up and without.
 fn caret_in_view() {
     let _restore = TouchAuto;
+    let _limited = LimitedGridOn::new();
     for keyboard in [0., 300.] {
         let mut s = settings_with_keyboard(keyboard);
         // The field is at the lower end of the page: below the 520 high dialog's fold.
@@ -911,7 +941,7 @@ const DESIGN: &[(Design, &[&str])] = &[
     // The title row's buttons are squares of the row's height, a finger's 40 (K0133, B2-09; not changed by K0148).
     // The menu bar's buttons fill its row: 40 with fingers (K0153 item 2, B4-02-02).
     (Design::Is(40.0), &["editor-app-logo", "menu-button-menu.animations", "menu-button-menu.data", "menu-button-menu.design", "menu-button-menu.edit", "menu-button-menu.file", "menu-button-menu.formulas", "menu-button-menu.help", "menu-button-menu.insert", "menu-button-menu.layout", "menu-button-menu.mailings", "menu-button-menu.page-layout", "menu-button-menu.references", "menu-button-menu.review", "menu-button-menu.slide-show", "menu-button-menu.transitions", "menu-button-menu.view", "menu-button-menu.window"]),
-    (Design::Is(40.0), &["ai-assistant", "back-to-start", "help", "notes-pane", "outline", "redo", "show-comments", "sidebar", "title-draw", "undo"]),
+    (Design::Is(40.0), &["ai-assistant", "back-to-start", "help", "notes-pane", "outline", "redo", "show-comments", "sidebar", "thumbnails-pane", "title-draw", "undo"]),
     (Design::Free("a group that is empty when the width does not show it"), &["status-zoom-controls"]),
     (Design::Free("a thin line"), &["notes-divider", "tab-indicator-settings-tab", "pane-divider"]),
     (Design::Free("text"), &["start-version", "status-page"]),
@@ -921,7 +951,7 @@ const DESIGN: &[(Design, &[&str])] = &[
     // The settings window's tabs are pressed with a finger: a control's 36 (item 11 gives their width, the coordinator's decision of 2026-12-02 their height).
     (Design::Is(36.0), &["NamedInteger(\"settings-tab\", 0)", "NamedInteger(\"settings-tab\", 1)", "NamedInteger(\"settings-tab\", 2)", "NamedInteger(\"settings-tab\", 3)", "NamedInteger(\"settings-tab\", 4)", "NamedInteger(\"settings-tab\", 5)", "NamedInteger(\"settings-tab\", 6)", "NamedInteger(\"settings-tab\", 7)", "NamedInteger(\"settings-tab\", 8)", "NamedInteger(\"settings-tab\", 9)", "settings-tab", "settings-tabs"]),
     (Design::AtLeast(40.0), &["cmyk-profile", "cmyk-profile-simple", "settings-ai-apply-ask", "settings-ai-apply-auto", "settings-ai-send-log", "settings-check-updates", "settings-limited-grid", "settings-marks", "settings-scrollbars-always", "settings-autorecover", "settings-backup", "settings-csv-excel-compat", "settings-keep-unsaved", "settings-links-warning", "settings-snap-to-grid"]),
-    (Design::Free("a drawn mark of a selection (a 4 px handle): its touch target is not its drawn size"), &["note-handles", "pptx-selection-handles-5", "pptx-selection-handles-6", "workspace-selection-handles"]),
+    (Design::Free("a drawn mark of a selection (a 4 px handle): its touch target is not its drawn size"), &["note-handles", "pptx-selection-handles", "workspace-selection-handles"]),
     (Design::Free("text"), &["about-powered", "about-url"]),
     (Design::Free("the start window's rows: the open row's height is fixed by B2-01-06 (44), the tiles are the pages' and the recent files take what is left"), &["start-open", "start-new-docx", "start-new-pptx", "start-new-row", "start-new-vsdx", "start-new-xlsx", "start-recent"]),
 ];
@@ -952,9 +982,9 @@ thread_local! {
 
 /// A part's name without its number: `NamedInteger("page-setup-tabs", 2)` is `page-setup-tabs`, `settings-tab-3` is `settings-tab`.
 fn base_name(id: &str) -> String {
-    if let Some(rest) = id.strip_prefix("NamedInteger(\"") {
-        return rest.split('"').next().unwrap_or(rest).to_string();
-    }
+    // A part of a list (`NamedInteger`) is its name, less the number a name may end in as a plain id does (the handles of a selected shape are named by the shape's
+    // id, `workspace-selection-handles-12`: every selected shape has them, K0142).
+    let id = id.strip_prefix("NamedInteger(\"").map_or(id, |rest| rest.split('"').next().unwrap_or(rest));
     id.trim_end_matches(|c: char| c.is_ascii_digit() || c == '-' || c == '_').to_string()
 }
 
@@ -1275,4 +1305,258 @@ fn long_press_does_not_focus_a_button() {
     let held = s.update(|_, w, cx| w.focused(cx));
     touch_at(&mut s, TouchPhase::Cancelled, b.center());
     assert!(before == held, "a long press on a button gave it the focus (a focus ring appears 0.5 s after the pressed colour)");
+}
+
+/// B3-13-03: the same as B3-13-01 for a panel of the sidebar (the Find and Replace panel's field): a tap outside the focused field, on the panel's own title place, takes the focus off it.
+fn tap_outside_panel_field() {
+    let _restore = TouchAuto;
+    crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Touch.value());
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(1000., 800.);
+    s.update(|e, _, cx| {
+        e.set_touch_seen(true);
+        e.soft_keyboard = crate::shell::keyboard_toolbar::SoftKeyboard { height: 300., kind: crate::shell::keyboard_toolbar::KeyboardKind::Docked, duration: 0.25 };
+        cx.notify();
+    });
+    s.settle();
+    s.menu("edit.find-replace");
+    for _ in 0..4 {
+        s.advance_ms(60);
+        s.settle();
+    }
+    let fields = s.update(|_, _, cx| crate::shell::text_field_registry::registered_fields(cx));
+    assert!(!fields.is_empty(), "setup: the panel has text fields");
+    let first = fields[0].clone();
+    s.update(|_, w, cx| first.update(cx, |i, cx| i.focus(w, cx)));
+    s.settle();
+    assert_eq!(accepted(&mut s), Some(true), "setup: the panel's field has the focus");
+    // The panel's top edge, which is no field: the sidebar's scroll area begins there.
+    let view = s.with(|e, _| e.sidebar_scroll.bounds());
+    tap(&mut s, point(view.center().x, view.top() + px(3.)));
+    assert!(accepted(&mut s) != Some(true), "B3-13-03: a tap outside the panel's field left the focus in it ({:?})", accepted(&mut s));
+}
+
+/// B3-13-06: Back with a keyboard up puts the keyboard away first (the step of `handle_back`), and leaves the dialog open.
+fn back_puts_keyboard_away() {
+    use crate::shell::back_button::BackOutcome;
+    let _restore = TouchAuto;
+    let _limited = LimitedGridOn::new();
+    let mut s = settings_with_keyboard(300.);
+    focus_number_field(&mut s, FIELD);
+    assert_eq!(accepted(&mut s), Some(true), "setup: the field has the focus");
+    let outcome = s.update(|e, w, cx| e.handle_back(w, cx));
+    s.settle();
+    assert_eq!(outcome, BackOutcome::Consumed, "B3-13-06: Back with a keyboard up is one press that is used");
+    assert!(s.with(|e, _| !e.soft_keyboard.visible()), "B3-13-06: the keyboard is put away");
+    assert!(accepted(&mut s) != Some(true), "B3-13-06: nothing takes text now ({:?}): the keyboard is not asked for again", accepted(&mut s));
+    assert!(s.with(|e, _| e.dialog.bounds.is_some()), "B3-13-06: the dialog is still open (one press, one thing)");
+}
+
+/// B3-13-07: a tap in the body (a place to type in, not a field of the shared part) keeps the keyboard: the body takes text after it, with a keyboard up too.
+fn tap_in_body_keeps_keyboard() {
+    let _restore = TouchAuto;
+    let _os = crate::shell::mobile_os::ForcedMobileOs::new();
+    let mut s = phone("test/editing/docx-report.docx");
+    tap(&mut s, point(px(200.), px(380.)));
+    assert_eq!(accepted(&mut s), Some(true), "B3-13-07: a tap in the body: it takes text");
+    s.update(|e, _, cx| {
+        e.soft_keyboard = crate::shell::keyboard_toolbar::SoftKeyboard { height: 300., kind: crate::shell::keyboard_toolbar::KeyboardKind::Docked, duration: 0.25 };
+        cx.notify();
+    });
+    s.settle();
+    tap(&mut s, point(px(220.), px(300.)));
+    assert_eq!(accepted(&mut s), Some(true), "B3-13-07: a second tap in the body with the keyboard up keeps it");
+}
+
+/// B3-13-R: with a mouse a click outside the focused field is what it was: it reaches the check box under it, and no keyboard is asked for.
+fn mouse_click_outside_field() {
+    let _restore = TouchAuto;
+    let _limited = LimitedGridOn::new();
+    let mut s = settings_with_keyboard(0.);
+    crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Mouse.value());
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+    let _probe = probe::Probe::new();
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+    focus_number_field(&mut s, FIELD);
+    assert_eq!(accepted(&mut s), Some(true), "setup: the field has the focus");
+    let target = probe::bounds("settings-limited-grid").expect("the check box is in the page's view");
+    s.click((f32::from(target.center().x), f32::from(target.center().y)));
+    assert_eq!(crate::shell::settings::get(crate::shell::settings_dialog::LIMITED_GRID_KEY).as_deref(), Some("0"), "B3-13-R: the click went on to the check box");
+    assert!(s.with(|e, _| !e.soft_keyboard.visible()), "B3-13-R: no keyboard");
+}
+
+/// B3-10-04 (what is shut is the program's focus, not a finger's: a file just opened, and after programme-made changes, takes no text; a tap on the body does), B3-10-06 (a tap outside a field
+/// that puts the keyboard away is not followed by a request for it: the state stays the same in the frames after) and B3-10-R (a computer with a mouse has no closed keyboard and no keyboard).
+fn keyboard_scope() {
+    let _restore = TouchAuto;
+    {
+        let _os = crate::shell::mobile_os::ForcedMobileOs::new();
+        let mut s = phone("test/editing/docx-report.docx");
+        assert!(accepted(&mut s) != Some(true), "B3-10-04: just opened, no text input ({:?})", accepted(&mut s));
+        // Changes that the program makes (a notify, time passing, the window's size) do not open the keyboard.
+        s.size(402., 700.);
+        s.advance_ms(600);
+        s.settle();
+        assert!(accepted(&mut s) != Some(true), "B3-10-04: after the program's own changes the keyboard is still shut ({:?})", accepted(&mut s));
+        tap(&mut s, point(px(200.), px(380.)));
+        assert_eq!(accepted(&mut s), Some(true), "B3-10-04: a finger's tap opens it");
+    }
+    {
+        // B3-10-06.
+        let _limited = LimitedGridOn::new();
+        let mut s = settings_with_keyboard(300.);
+        focus_number_field(&mut s, FIELD);
+        let _probe = probe::Probe::new();
+        s.update(|_, _, cx| cx.notify());
+        s.settle();
+        focus_number_field(&mut s, FIELD);
+        assert_eq!(accepted(&mut s), Some(true), "B3-10-06 setup: the field has the focus");
+        let target = probe::bounds("settings-limited-grid").expect("the check box is in view");
+        tap(&mut s, target.center());
+        for frame in 0..6 {
+            s.advance_ms(50);
+            s.settle();
+            assert!(accepted(&mut s) != Some(true), "B3-10-06 frame {frame}: the keyboard is asked for again after it was put away");
+        }
+    }
+    // B3-10-R.
+    crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Mouse.value());
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(1000., 800.);
+    s.settle();
+    assert!(s.with(|e, _| !e.keyboard_closed && !e.soft_keyboard.visible()), "B3-10-R: with a mouse the window takes the typing at once and there is no keyboard");
+}
+
+/// B3-14-06: a window turned on its side (800 x 360) with a keyboard of 200: the dialog is between the top of the safe area and the keyboard's top, and the caret of the field is in view.
+fn low_window_dialog() {
+    use crate::shell::keyboard_toolbar::{KeyboardKind, SoftKeyboard};
+    let _restore = TouchAuto;
+    let _limited = LimitedGridOn::new();
+    let mut s = settings_with_keyboard(0.);
+    s.size(800., 360.);
+    s.update(|e, _, cx| {
+        e.soft_keyboard = SoftKeyboard { height: 200., kind: KeyboardKind::Docked, duration: 0.25 };
+        cx.notify();
+    });
+    s.settle();
+    let (top, bottom) = dialog_bounds(&mut s);
+    assert!(top >= -0.5, "B3-14-06 (14-02): the dialog's top {top} is inside the window");
+    assert!((bottom - 160.).abs() <= 0.5, "B3-14-06 (14-01): the dialog's bottom {bottom} is the keyboard's top 160");
+    focus_number_field(&mut s, FIELD);
+    for _ in 0..3 {
+        s.advance_ms(50);
+        s.settle();
+    }
+    let caret = s.update(|_, w, cx| crate::shell::text_field_registry::focused_caret(w, cx)).expect("the caret is painted");
+    let scroll = s.update(|_, w, cx| crate::shell::text_field_registry::focused_scrolls(w, cx)).into_iter().next().expect("the field is in a scrolling part");
+    let view = scroll.bounds();
+    assert!(f32::from(caret.top()) >= f32::from(view.top()) - 0.5 && f32::from(caret.bottom()) <= f32::from(view.bottom()) + 0.5, "B3-14-06 (14-03): the caret {caret:?} is in the view {view:?}");
+}
+
+/// A window of the file at `width` x 800 with fingers, the probe drawn once.
+fn bars_window(path: &str, width: f32) -> Scenario {
+    crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Touch.value());
+    let mut s = Scenario::open(path);
+    s.size(width, 800.);
+    s.update(|e, _, cx| {
+        e.set_touch_seen(true);
+        cx.notify();
+    });
+    s.settle();
+    probe::clear();
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+    s
+}
+
+/// B3-02-02 (the buttons of the menu bar, `menu-button-*`, are inside the bar's row and no taller than it), B3-05-02 (the sheet tabs' arrows are inside the row and a finger's size across: the probe lies
+/// inside a 1 px border, so 34 is 36 whole) and B3-06-02 (every part of the status bar, `status-*`, is inside its row). The bars' probes lie inside a 1 px border: 1 px is allowed at an edge.
+/// B3-05-03 (a document and a presentation have no sheet tabs) is the check of `bar_heights`.
+fn bar_contents() {
+    let _restore = TouchAuto;
+    let _probe = probe::Probe::new();
+    let mut wrong: Vec<String> = Vec::new();
+    let inside = |what: &str, id: &str, row: gpui_kit::Bounds<gpui_kit::Pixels>, wrong: &mut Vec<String>| {
+        if let Some(b) = probe::bounds(id) {
+            if f32::from(b.top()) < f32::from(row.top()) - 1.0 || f32::from(b.bottom()) > f32::from(row.bottom()) + 1.0 {
+                wrong.push(format!("{what}: {id} {b:?} is not inside the row {row:?}"));
+            }
+        }
+    };
+    for path in KINDS {
+        for width in [402., 1000.] {
+            let _s = bars_window(path, width);
+            let ids = probe::all();
+            let label = format!("{path} {width}");
+            if let Some(bar) = probe::bounds("menu-bar") {
+                let buttons: Vec<&String> = ids.iter().filter(|i| i.starts_with("menu-button-")).collect();
+                if buttons.is_empty() {
+                    wrong.push(format!("{label}: B3-02-02: no menu button is drawn"));
+                }
+                for id in buttons {
+                    inside(&format!("{label} B3-02-02"), id, bar, &mut wrong);
+                    if probe::bounds(id).is_some_and(|b| f32::from(b.size.height) > f32::from(bar.size.height) + 0.5) {
+                        wrong.push(format!("{label}: B3-02-02: {id} is taller than the bar"));
+                    }
+                }
+            }
+            if let Some(row) = probe::bounds("status-bar") {
+                for id in ids.iter().filter(|i| i.starts_with("status-") && i.as_str() != "status-bar") {
+                    inside(&format!("{label} B3-06-02"), id, row, &mut wrong);
+                }
+            } else {
+                wrong.push(format!("{label}: B3-06-02: no status bar"));
+            }
+            if path.ends_with("xlsx") {
+                let row = probe::bounds("sheet-tabs").expect("the sheet tabs");
+                for id in ["sheet-tabs-left", "sheet-tabs-right"] {
+                    inside(&format!("{label} B3-05-02"), id, row, &mut wrong);
+                    if let Some(b) = probe::bounds(id) {
+                        if f32::from(b.size.height) < 34.0 - 0.5 {
+                            wrong.push(format!("{label}: B3-05-02: {id} is {} high: less than a finger's 36 (34 inside the border)", f32::from(b.size.height)));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// B3-02-03 and B3-06-03: in a narrow window with fingers the bars are at the bottom: status bar, then menu bar, then toolbar, each against the next (a bar's probe lies inside a 1 px border: 1.5 px
+/// is allowed), the last at the window's bottom, so that together they are the status bar's 36, the menu bar's 40 and the toolbar's 40 high; the toolbar is 40 as it is at the top.
+fn bottom_bars() {
+    let _restore = TouchAuto;
+    let _probe = probe::Probe::new();
+    for path in KINDS {
+        let _s = bars_window(path, 402.);
+        let (status, menu, toolbar) = (probe::bounds("status-bar").expect("status bar"), probe::bounds("menu-bar").expect("menu bar"), probe::bounds("toolbar").expect("toolbar"));
+        let g = |b: gpui_kit::Bounds<gpui_kit::Pixels>| (f32::from(b.top()), f32::from(b.bottom()));
+        let (st, sb, mt, mb, tt, tb) = (g(status).0, g(status).1, g(menu).0, g(menu).1, g(toolbar).0, g(toolbar).1);
+        // The status bar's and the menu bar's probes are the bars' own boxes: the menu bar begins where the status bar ends. The toolbar is a rounded pill (`toolbar_row_height`: the buttons' 40, a
+        // margin of 2 above and below it, K0133 item 6) held in a row of its own: its probe lies 2 below the menu bar's end (measured 712..752, 754..794 in the three formats at 402 x 800), and what is
+        // left under it (up to the window's bottom) is the holder's margin, no more than 8.
+        assert!(mt > st && tt > mt, "B3-06-03 {path}: the order is status bar, menu bar, toolbar ({st} {mt} {tt})");
+        assert!((mt - sb).abs() <= 0.5, "B3-06-03 {path}: the menu bar {mt} begins where the status bar ends {sb}");
+        assert!(((tt - mb) - 2.0).abs() <= 0.5, "B3-06-03 {path}: the toolbar's pill {tt} is 2 below the menu bar's end {mb} (its margin)");
+        assert!(tb <= 800.5 && 800. - tb <= 8.0, "B3-06-03 {path}: the toolbar ends in the holder's margin above the window's bottom ({tb})");
+        assert!((((tb - st) + 1.0) - (36. + 40. + 2. + 40.)).abs() <= 0.5, "B3-06-03 {path}: status bar 36 (its probe is 1 inside its top border) + menu bar 40 + margin 2 + toolbar 40 from {st} to {tb}");
+        assert!((f32::from(toolbar.size.height) - 40.).abs() <= 0.5 && (f32::from(menu.size.height) - 40.).abs() <= 0.5, "B3-02-03 {path}: the toolbar and the menu bar are 40 each at the bottom");
+    }
+}
+
+/// The runner starts each scenario with the limited grid off (it is read once and kept): this one turns it on, by the setting and by the way a press does, and does not put it back.
+/// It must come just before `starts_with_limited_grid_off` in the list.
+fn leaves_limited_grid_on() {
+    crate::shell::settings::set(crate::shell::settings_dialog::LIMITED_GRID_KEY, "1");
+    crate::shell::settings_dialog::note_limited_grid_changed();
+    assert!(crate::shell::settings_dialog::limited_grid(), "setup: on");
+}
+
+/// The next scenario: it is off (the sheet draws no + buttons at its edge: the gate of 2026-12-09 failed b2_08_08 and b3_01_06_09 in a whole run for this).
+fn starts_with_limited_grid_off() {
+    assert!(!crate::shell::settings_dialog::limited_grid(), "the limited grid was left on by the scenario before this one");
+    assert_eq!(crate::shell::settings::get(crate::shell::settings_dialog::LIMITED_GRID_KEY), None, "the setting was left by the scenario before this one");
 }

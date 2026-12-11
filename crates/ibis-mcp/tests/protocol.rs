@@ -62,7 +62,8 @@ fn mcp_both_versions_are_answered() {
     assert_eq!(tools.len(), answers[3]["result"]["tools"].as_array().unwrap().len(), "the same tools in both versions");
     assert!(tools.iter().any(|t| t["name"] == "docx_replace_text" && t["inputSchema"]["type"] == "object"));
     assert_eq!(answers[2]["result"]["supportedVersions"], json!(["2026-07-28", "2025-11-25"]));
-    assert_eq!(answers[4]["error"]["code"], -32602, "an unsupported version");
+    assert_eq!(answers[4]["error"]["code"], -32022, "an unsupported version (2026-07-28: UnsupportedProtocolVersionError)");
+    assert_eq!(answers[4]["error"]["data"]["requested"], "2024-01-01");
     assert_eq!(answers[5]["result"], json!({}));
     assert_eq!(answers[6]["error"]["code"], -32601);
     // An older version asked at the handshake is answered with the one the server has.

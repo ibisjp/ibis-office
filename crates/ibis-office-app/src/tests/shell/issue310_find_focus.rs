@@ -31,7 +31,7 @@ fn close(s: &mut Scenario, way: Way) {
         Way::CloseButton => {
             let _probe = buttons::Probe::new();
             s.update(|_, _, cx| cx.notify());
-            buttons::click(s, "sidebar-close");
+            buttons::click(s, "panel-close");
         }
         Way::Toggle => s.update(|e, window, cx| e.toggle_sidebar(window, cx)),
         Way::Menu => s.menu("view.sidebar"),

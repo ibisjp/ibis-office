@@ -190,6 +190,8 @@ pub(crate) struct Styles {
     pub(crate) rich_images: HashMap<u32, u32>,
     /// User-defined custom cell styles.
     pub(crate) custom_cell_styles: Vec<ibis_doc_model::CustomCellStyle>,
+    /// Whether `cellStyles` names the Normal style (`builtinId="0"`).
+    pub(crate) normal_named: bool,
 }
 
 fn parse_gradient_fill(g: Node, colors: &SheetColors) -> Option<CellGradient> {
@@ -386,7 +388,7 @@ pub(crate) fn read_typeface_traits(root: Option<Node>, colors: &SheetColors) -> 
 
 pub(crate) fn read_styles(root: Option<Node>, colors: &SheetColors) -> Styles {
     let Some(root) = root else {
-        return Styles { formats: vec![CellFormat { number_format: "General".into(), ..Default::default() }], date1904: false, default_font: (None, 1100), font_sizes: Vec::new(), font_names: Vec::new(), dxfs: Vec::new(), rich_errors: HashMap::new(), rich_images: HashMap::new(), custom_cell_styles: Vec::new() };
+        return Styles { formats: vec![CellFormat { number_format: "General".into(), ..Default::default() }], date1904: false, default_font: (None, 1100), font_sizes: Vec::new(), font_names: Vec::new(), dxfs: Vec::new(), rich_errors: HashMap::new(), rich_images: HashMap::new(), custom_cell_styles: Vec::new(), normal_named: false };
     };
     let number_formats: HashMap<i64, String> = child(root, "numFmts")
         .into_iter()
@@ -632,7 +634,8 @@ pub(crate) fn read_styles(root: Option<Node>, colors: &SheetColors) -> Styles {
         .collect();
     let font_sizes = fonts.iter().map(|f| f.size).collect();
     let font_names = fonts.iter().map(|f| f.name.clone()).collect();
-    Styles { formats, date1904: false, default_font, font_sizes, font_names, dxfs, rich_errors: HashMap::new(), rich_images: HashMap::new(), custom_cell_styles }
+    let normal_named = child(root, "cellStyles").into_iter().flat_map(|n| children(n, "cellStyle")).any(|cs| attr_i64(cs, "builtinId") == Some(0));
+    Styles { formats, date1904: false, default_font, font_sizes, font_names, dxfs, rich_errors: HashMap::new(), rich_images: HashMap::new(), custom_cell_styles, normal_named }
 }
 
 fn read_data_consolidate(root: Node) -> Option<ibis_doc_model::DataConsolidate> {
@@ -1531,14 +1534,20 @@ pub(crate) fn default_column_width(format: Option<Node>, digit: f64) -> f64 {
         .map(|w| column_pixels(w, digit))
         .unwrap_or_else(|| {
             let base = format.and_then(|f| column_chars_attr(f, "baseColWidth")).unwrap_or(8.0);
-            let pixel = EXCEL_METRICS.pixel_pt();
-            // The width of a column without `defaultColWidth` is the base width's pixels and 5 more for the cell's padding and
-            // grid line, rounded up to a multiple of 8 pixels (ECMA-376 18.3.1.81 on `baseColWidth`): 8 digits of 8 px and 5 make
-            // 69 px, which Excel for Windows prints as 72 (a column of 72 px: 49.7 pt at 100 % where 69 px gave 47.6 pt); 8 digits
-            // of 7 px and 5 make 61, shown as 64.
-            let pixels = base * (digit / pixel) + 5.0;
-            if EXCEL_METRICS == ExcelMetrics::Windows { (pixels / 8.0).ceil() * 8.0 * pixel } else { pixels.trunc() * pixel }
+            base_column_width(base, digit)
         })
+}
+
+/// The width of a column with no width of its own on a sheet of `baseColWidth` `base` (characters, without the padding), in points, for a maximum digit width of
+/// `digit` points: what a reader makes of the base width and what a writer that can say only a base width (the .xls's `DEFCOLWIDTH`) works it out from.
+pub(crate) fn base_column_width(base: f64, digit: f64) -> f64 {
+    let pixel = EXCEL_METRICS.pixel_pt();
+    // The width of a column without `defaultColWidth` is the base width's pixels and the cell's padding and grid line
+    // (`font_digit::column_padding_px`), rounded up to a multiple of 8 pixels (ECMA-376 18.3.1.81 on `baseColWidth`): 8 digits
+    // of 8 px and 5 make 69 px, which Excel for Windows prints as 72 (a column of 72 px: 49.7 pt at 100 % where 69 px gave
+    // 47.6 pt); 8 digits of 7 px and 5 make 61, shown as 64; 10 digits of 9 px and 7 make 97, shown as 104 (#365 T19).
+    let pixels = base * (digit / pixel) + crate::font_digit::column_padding_px(digit / pixel);
+    if EXCEL_METRICS == ExcelMetrics::Windows { (pixels / 8.0).ceil() * 8.0 * pixel } else { pixels.trunc() * pixel }
 }
 
 pub(crate) fn unqualified_attr<'a, 'i>(node: Node<'a, 'i>, name: &str) -> Option<&'a str> {
@@ -1739,7 +1748,7 @@ impl ExcelMetrics {
     pub fn print_column_factor(self, font: Option<&str>, font_pt: f64) -> f64 {
         match self {
             ExcelMetrics::Windows => {
-                let printed = crate::font_digit::max_digit_px(font.unwrap_or(DEFAULT_FONT), font_pt, 600.0).map_or_else(|| (font_pt * 600.0 / 72.0 * 0.5).round().max(1.0), f64::from);
+                let printed = f64::from(crate::font_digit::digit_px(font.unwrap_or(DEFAULT_FONT), font_pt, 600.0));
                 printed * 0.12 / self.digit_pt(font, font_pt)
             }
             ExcelMetrics::Mac => 1.0,
@@ -1766,11 +1775,10 @@ impl ExcelMetrics {
         match self {
             // The widest digit of the Normal font in whole pixels at 96 dpi, as GDI measures it (Excel does the
             // same): 8 px for MS PGothic or Yu Gothic 11 pt, 7 for Calibri 11 pt, so a column stored 9.4414
-            // characters wide is 76 px = 57 pt (Excel 365's `Columns.Width`). A font this machine does not have,
-            // or no GDI (macOS, Linux): half an em.
+            // characters wide is 76 px = 57 pt (Excel 365's `Columns.Width`). Without GDI (macOS, Linux, the browser)
+            // the typeface's digit advance, or half an em for one with no values (`font_digit::digit_px`).
             ExcelMetrics::Windows => {
-                let measured = crate::font_digit::max_digit_px(font.unwrap_or(DEFAULT_FONT), font_pt, 96.0);
-                measured.map_or_else(|| (font_pt * 96.0 / 72.0 * 0.5).round(), f64::from).max(1.0) * 0.75
+                f64::from(crate::font_digit::digit_px(font.unwrap_or(DEFAULT_FONT), font_pt, 96.0)) * 0.75
             }
             // About 0.55 em, as Excel for Mac measures it (6 pt for 11 pt).
             ExcelMetrics::Mac => (font_pt * 0.55).round().max(1.0),
@@ -1790,7 +1798,8 @@ pub(crate) fn default_row_rule(format: Option<Node>) -> ibis_doc_model::DefaultR
     use ibis_doc_model::DefaultRowRule;
     match format {
         None => DefaultRowRule::NoFormat,
-        Some(f) if attr_bool(f, "ibisEmptyRowsAsSaved").unwrap_or(false) || attr_bool(f, "customHeight").unwrap_or(false) => DefaultRowRule::AsSaved,
+        Some(f) if attr_bool(f, "ibisEmptyRowsAsSaved").unwrap_or(false) => DefaultRowRule::AsSaved,
+        Some(f) if attr_bool(f, "customHeight").unwrap_or(false) => DefaultRowRule::CustomHeight,
         Some(_) => DefaultRowRule::ByFont,
     }
 }
@@ -2012,6 +2021,15 @@ fn cells_of_rows<'a, 'i>(rows: &[Node<'a, 'i>]) -> Vec<Node<'a, 'i>> {
 }
 
 pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras: &SharedExtras, digit: f64, colors: &SheetColors, dynamic_metadata: &HashSet<u32>) -> Sheet {
+    crate::save::staged::block_on(read_sheet_staged(root, styles, strings, extras, digit, colors, dynamic_metadata, false))
+}
+
+/// How many bytes of the sheet's XML are read between two stops of a staged reading (GitHub issue #418, D2: no task of the app over 200 ms).
+const READ_SHEET_STEP_BYTES: usize = 1 << 20;
+
+/// `read_sheet`, a staged reading (`staged`) stopping (`yield_now`) every `READ_SHEET_STEP_BYTES` of the rows read, so the app can draw and answer between.
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strings: &[String], extras: &SharedExtras, digit: f64, colors: &SheetColors<'_>, dynamic_metadata: &HashSet<u32>, staged: bool) -> Sheet {
     let format = child(root, "sheetFormatPr");
     let default_row_pt = default_row_height(format, (&styles.default_font.0, styles.default_font.1));
     // What the estimates of the rows read from the file are made against: the height the file declares.
@@ -2052,7 +2070,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
     let mut column_fonts: Vec<(u32, u32, Option<String>, u32)> = Vec::new();
     // The `<col style>`s (first column, last column, xf) that show a border, a fill or a pattern of their own.
     let mut column_xfs: Vec<(u32, u32, usize)> = Vec::new();
-    let mut row_fonts: std::collections::BTreeMap<u32, (Option<String>, u32)> = std::collections::BTreeMap::new();
+    let mut row_fonts: std::collections::BTreeMap<u32, (Option<String>, u32, bool)> = std::collections::BTreeMap::new();
     // The styles (xf) of the cells written in each row, each once (see `Sheet::written_fonts`).
     let mut written_xfs: std::collections::BTreeMap<u32, Vec<usize>> = std::collections::BTreeMap::new();
     // The sheet's furigana font (typeface, hundredths of a point): what a row with `row/@ph` takes a line for.
@@ -2136,13 +2154,18 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
         .collect();
     // Two `<row>`s of one row number are one row (Excel, K0043): the later row's attributes hold, the cells of both are the row's, the later
     // one's where both have the cell. A sheet whose row numbers rise is read as it is, row by row.
-    let row_items: Box<dyn Iterator<Item = (Node, Option<Vec<Node>>, Option<i64>)> + '_> = match rows_by_number(root) {
+    let row_items: Box<dyn Iterator<Item = (Node, Option<Vec<Node>>, Option<i64>)> + Send + '_> = match rows_by_number(root) {
         None => Box::new(child(root, "sheetData").into_iter().flat_map(|d| children(d, "row")).map(|row| (row, None, None))),
         Some(groups) => Box::new(groups.into_iter().map(|(r, nodes)| (*nodes.last().expect("a row"), (nodes.len() > 1).then_some(nodes), Some(r)))),
     };
+    let mut stopped_at = 0usize;
     for (row, same_number, number) in row_items {
         // The progress bar of the loading box.
         rows_seen += 1;
+        if staged && row.range().end - stopped_at >= READ_SHEET_STEP_BYTES {
+            stopped_at = row.range().end;
+            crate::save::staged::yield_now().await;
+        }
         if rows_seen % 2048 == 0 {
             let end = row.range().end;
             crate::progress::rows_done((end - rows_reported) as u64);
@@ -2169,7 +2192,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
         let win_step = |h: f64| if fits_content { (h / 0.75 - 1e-6).ceil() * 0.75 } else { h };
         if attr_bool(row, "customFormat").unwrap_or(false) {
             let format = attr_i64(row, "s").filter(|&s| s > 0).and_then(|s| styles.formats.get(s as usize));
-            row_fonts.insert(r, (format.and_then(|f| f.style.font.clone()), format.map_or(0, |f| f.style.font_size)));
+            row_fonts.insert(r, (format.and_then(|f| f.style.font.clone()), format.map_or(0, |f| f.style.font_size), format.or_else(|| styles.formats.first()).is_none_or(|f| f.style.on_the_baseline())));
         }
         let row_xf = attr_i64(row, "s")
             .filter(|&s| s > 0 && attr_bool(row, "customFormat").unwrap_or(true))
@@ -2227,6 +2250,9 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
             // measurement: `ht="90"` and `ht="20"` with no customHeight both open at the 6 lines of the text, 112.5 pt); the app
             // (`ibis-office-app`'s `xlsx::row_fit::fit_measured_rows`) measures the ones in the first screens when it opens the file.
             any_wrap |= format.is_some_and(|f| f.style.wrap);
+            // A turned or stacked text is measured by its text too (its width turned, its characters stacked: K0145), not by its font
+            // alone: Excel opens such a row at its text's height whatever `ht` says (`test/fixtures/xlsx-truth/vertical-rows`).
+            any_wrap |= !text.is_empty() && !in_merge && format.is_some_and(|f| f.style.rotation != 0);
             // A cell of a merged range of one row counts by its font like any other (Microsoft Excel 365 COM, tasks/doc/m72-xlsx-sales-row-heights.md:
             // A1:E1 merged, 14 pt: row 1 is 24 pt merged and unmerged, AutoFit or not); the ranges over several rows were not measured and stay out.
             let in_tall_merge = merged_cells.iter().any(|m| m.first_row != m.last_row && m.first_row <= row_index && row_index <= m.last_row && m.first_column <= column && column <= m.last_column);
@@ -2621,17 +2647,23 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
             written_xfs
                 .into_iter()
                 .map(|(r, xfs)| {
-                    let fonts: Vec<(Option<String>, u32)> = xfs
+                    let fonts: Vec<(Option<String>, u32, bool)> = xfs
                         .into_iter()
                         .map(|xf| {
                             let format = styles.formats.get(xf).or_else(|| styles.formats.first());
-                            (format.and_then(|f| f.style.font.clone()), format.map_or(0, |f| f.style.font_size))
+                            (format.and_then(|f| f.style.font.clone()), format.map_or(0, |f| f.style.font_size), format.is_none_or(|f| f.style.on_the_baseline()))
                         })
                         .collect();
                     (r, fonts)
                 })
                 .collect(),
         ),
+        unwritten_on_the_baseline: ibis_doc_model::Unsaved(styles.formats.first().is_none_or(|f| f.style.on_the_baseline())),
+        unwritten_on_the_printed_baseline: ibis_doc_model::Unsaved(styles.formats.first().filter(|f| styles.normal_named && f.style.on_the_baseline()).map(|f| f.style.clone())),
+        normal_font_rows: Default::default(),
+        rows_unconfirmed: Default::default(),
+        unread: Default::default(),
+        calc_waiting: Default::default(),
         fitted_rows: Default::default(),
         default_row_rule: ibis_doc_model::Unsaved(default_row_rule(format)),
         rows_as_saved: ibis_doc_model::Unsaved(rows_as_saved),
@@ -2642,6 +2674,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
         printed_text_extra: Default::default(),
         printed_kerned: Default::default(),
         printed_font_sizes: Default::default(),
+        printed_scale_s: Default::default(),
         row_ids: Default::default(),
         column_ids: Default::default(),
         hidden_rows,
@@ -3264,12 +3297,10 @@ fn read_print(root: Node, show_grid_lines: bool) -> SheetPrint {
         if fit {
             let pages = |name: &str| attr_i64(setup, name).unwrap_or(1).max(0) as u32;
             print.fit_to = Some((pages("fitToWidth"), pages("fitToHeight")));
-        } else {
-            // A sheet that names Letter on an A4 printer is laid out in pages of Letter's size and drawn smaller on the A4 paper
-            // (the page's `letter_on_a4`: see `print_sheet`); not when it is fitted to pages (Excel's PDFs: paper1fit prints
-            // as paper9 does).
-            print.letter_on_a4 = letter_on_a4;
         }
+        // A sheet that names Letter on an A4 printer is laid out in pages of Letter's size and drawn smaller on the A4 paper (the page's
+        // `letter_on_a4`: see `print_sheet`); `letter_on_a4_factor` says whether it is (not when fitted to pages).
+        print.letter_on_a4 = letter_on_a4;
     }
     if let Some(m) = child(root, "pageMargins") {
         for (i, name) in ["left", "right", "top", "bottom"].into_iter().enumerate() {
@@ -3283,6 +3314,12 @@ fn read_print(root: Node, show_grid_lines: bool) -> SheetPrint {
         if let Some(v) = number(m, "footer").and_then(|v| limited(v, MAX_MARGIN_INCHES)) {
             print.footer_margin = inches(v);
         }
+    }
+    // Letter's pages on A4 are drawn smaller by a percent its left and right margins give (Excel's MapPaperSize, measured: #364). Margins no row of that table
+    // measured are laid out as A4 pages and drawn at the scale set (#364 R6: neither a guessed percent nor a new way).
+    if print.letter_on_a4 && print.fit_to.is_none() && print.letter_on_a4_factor().is_none() {
+        log::info!("xlsx: no measured MapPaperSize percent for left and right margins of {:.3} in: laid out as A4 (GitHub issue #364)", (print.margins[0] + print.margins[1]) as f64 / EMU_PER_INCH as f64);
+        print.letter_on_a4 = false;
     }
     if let Some(o) = child(root, "printOptions") {
         print.centered = (attr_bool(o, "horizontalCentered").unwrap_or(false), attr_bool(o, "verticalCentered").unwrap_or(false));
@@ -3578,6 +3615,24 @@ mod csv_fast_path_tests {
 
 #[cfg(test)]
 mod tests {
+    /// #365 T19: a column with no width of its own is `baseColWidth` digits and Excel's padding (`font_digit::column_padding_px`), rounded up to 8 pixels. Microsoft Excel 365
+    /// (COM, the shapes of a sheet the app saved: `baseColWidth="10"`, Normal 游ゴシック 12 with a digit of 9 px) has every column 78 pt, 104 px (ColumnWidth 10.78): with a padding of
+    /// 5 the columns were 96 px and a shape anchored across two columns was 6 % narrower than in Excel. 8 digits of 7 and of 8 px stay 64 and 72 px.
+    #[test]
+    #[cfg(windows)]
+    fn the_default_column_takes_the_padding_of_its_digit() {
+        let px = |base: &str, digit_px: f64| {
+            let xml = format!(r#"<sheetFormatPr xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" baseColWidth="{base}" defaultRowHeight="20"/>"#);
+            let doc = roxmltree::Document::parse(&xml).unwrap();
+            let pixel = EXCEL_METRICS.pixel_pt();
+            (default_column_width(Some(doc.root_element()), digit_px * pixel) / pixel).round()
+        };
+        assert_eq!(px("10", 9.0), 104.0, "游ゴシック 12: 10 x 9 + 7, up to 104");
+        assert_eq!(px("8", 7.0), 64.0, "Calibri 11: 8 x 7 + 5, up to 64");
+        assert_eq!(px("8", 8.0), 72.0, "ＭＳ Ｐゴシック 11: 8 x 8 + 5, up to 72");
+        assert_eq!(px("10", 8.0), 88.0, "10 x 8 + 5, up to 88");
+    }
+
     /// The family of a font is read per typeface, the first font of a name deciding; a font without one has none.
     #[test]
     fn typeface_traits_take_the_family_of_the_first_font() {
@@ -3719,7 +3774,7 @@ mod tests {
         // column stored 9.4414 characters wide is 76 px = 57 pt (read from Excel's Columns(i).Width), 7 px for
         // Calibri 11 pt (a column shown 8.43 characters wide, stored 9.140625, is 64 px = 48 pt). Fonts this machine does not have are skipped.
         let ms: Option<&str> = Some("ＭＳ Ｐゴシック");
-        if crate::font_digit::max_digit_px(ms.unwrap(), 11.0, 96.0).is_some() {
+        if crate::font_digit::gdi_available() && crate::font_digit::max_digit_px(ms.unwrap(), 11.0, 96.0).is_some() {
             let digit = ExcelMetrics::Windows.digit_pt(ms, 11.0);
             assert_eq!(digit, 6.0);
             assert_eq!(column_pixels_in(ExcelMetrics::Windows, 9.44140625, digit), 57.0);
@@ -3728,7 +3783,7 @@ mod tests {
             let f = ExcelMetrics::Windows.print_column_factor(ms, 11.0);
             assert!((f - 0.92).abs() < 1e-3 && (57.0 * f - 52.44).abs() < 0.1, "{f}");
         }
-        if crate::font_digit::max_digit_px("Calibri", 11.0, 96.0).is_some() {
+        if crate::font_digit::gdi_available() && crate::font_digit::max_digit_px("Calibri", 11.0, 96.0).is_some() {
             assert_eq!(ExcelMetrics::Windows.digit_pt(Some("Calibri"), 11.0), 5.25);
             assert_eq!(column_pixels_in(ExcelMetrics::Windows, 9.140625, 5.25), 48.0);
         }

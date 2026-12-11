@@ -354,7 +354,7 @@ impl BaseEditor {
         if let Some(p) = self.wb_mut().panels.text_columns.as_mut() {
             p.confirm = false;
         }
-        self.text_columns_message(crate::shell::i18n::format("text-columns.done", &[("rows", &rows.len())]), cx);
+        self.text_columns_message(crate::shell::i18n::plural("text-columns.done", Some(rows.len() as u64), &[("rows", &rows.len())]), cx);
     }
 
     pub fn text_columns_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -411,7 +411,7 @@ impl BaseEditor {
                 crate::shell::chrome::radio_group_row("", vec![(option("text-columns-delimited", !p.fixed, "fix.text-columns.delimiters", true, |p| p.fixed = false)).into_any_element(), (option("text-columns-fixed", p.fixed, "fix.text-columns.fixed-width", true, |p| p.fixed = true)).into_any_element()]),
             );
         if p.fixed {
-            body = body.child(crate::shell::i18n::text("fix.text-columns.break-positions-characters-start")).child(mark("breaks", crate::shell::chrome::text_field(&p.breaks).full_width().into_any_element()));
+            body = body.child(crate::shell::chrome::control_row(crate::shell::i18n::text("fix.text-columns.break-positions-characters-start"), mark("breaks", crate::shell::chrome::text_field(&p.breaks).full_width().into_any_element())));
         } else {
             body = body
                 .child(crate::shell::i18n::text("fix.text-columns.delimiters"))
@@ -424,6 +424,7 @@ impl BaseEditor {
                         .child(option("text-columns-comma", p.comma, "fix.text-columns.comma", false, |p| p.comma = !p.comma))
                         .child(option("text-columns-space", p.space, "fix.text-columns.space", false, |p| p.space = !p.space)),
                 )
+                // ui-row-ok: the other delimiter, beside the check box その他 that is its label (in the group of delimiters)
                 .child(mark("other", crate::shell::chrome::text_field(&p.other).width(px(72.)).into_any_element()))
                 .child(
                     h_flex()

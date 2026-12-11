@@ -69,7 +69,7 @@ impl FieldBox {
 /// What a person is told about a field: its text is longer than `maxChars`, or a `number` box does not hold a number.
 fn problem_text(violation: &Violation) -> String {
     match violation {
-        Violation::TooLong { chars, max } => crate::shell::i18n::format("docx.form-fill.too-long", &[("chars", &chars.to_string()), ("max", &max.to_string())]),
+        Violation::TooLong { chars, max } => crate::shell::i18n::plural("docx.form-fill.too-long", Some(*chars as u64), &[("chars", &chars.to_string()), ("max", &max.to_string())]),
         Violation::Invalid => crate::shell::i18n::text("docx.form-fill.not-number").to_string(),
     }
 }
@@ -251,7 +251,7 @@ impl BaseEditor {
             state.ids.clear();
         }
         cx.notify();
-        Ok(crate::shell::i18n::format("docx.form-fill.definition-loaded", &[("count", &count.to_string())]))
+        Ok(crate::shell::i18n::plural("docx.form-fill.definition-loaded", Some(count as u64), &[("count", &count.to_string())]))
     }
 
     /// 定義を読み込み: pick the definition file.
@@ -349,7 +349,7 @@ impl BaseEditor {
                 let result = write_documents(&template, &definition, &csv, &folder);
                 let _ = this.update(cx, |this, cx| {
                     let status = match result {
-                        Ok(count) => crate::shell::i18n::format("docx.form-fill.write-done", &[("count", &count.to_string())]),
+                        Ok(count) => crate::shell::i18n::plural("docx.form-fill.write-done", Some(count as u64), &[("count", &count.to_string())]),
                         Err(error) => error,
                     };
                     this.set_status(status, cx);
@@ -386,7 +386,7 @@ impl BaseEditor {
             state.csv = text.to_owned();
         }
         self.form_fill_show_row(cx);
-        Ok(crate::shell::i18n::format("docx.form-fill.csv-loaded", &[("count", &count.to_string())]))
+        Ok(crate::shell::i18n::plural("docx.form-fill.csv-loaded", Some(count as u64), &[("count", &count.to_string())]))
     }
 
     /// The values of the current row go into the fields the form has, all in one step of undo; a field the row lacks is kept.
@@ -531,10 +531,9 @@ impl BaseEditor {
             for (item, field) in items.iter().zip(&boxes) {
                 let label = if item.title.is_empty() { item.id.clone() } else { format!("{} ({})", item.title, item.id) };
                 let label = if item.places > 1 { format!("{label} ×{}", item.places) } else { label };
-                body = body.child(div().text_sm().child(SharedString::from(label)));
                 body = match field {
-                    FieldBox::Text(b) => body.child(crate::shell::chrome::text_area_field(b)),
-                    FieldBox::Number(b) => body.child(crate::shell::chrome::text_field(b).full_width()),
+                    FieldBox::Text(b) => body.child(div().text_sm().child(SharedString::from(label))).child(crate::shell::chrome::text_area_field(b)),
+                    FieldBox::Number(b) => body.child(crate::shell::chrome::text_field_row(SharedString::from(label), crate::shell::chrome::text_field(b).full_width())),
                 };
                 let problem = if not_number.contains(&item.id) { Some(Violation::Invalid) } else { violations.get(&item.id).cloned() };
                 if let Some(problem) = problem {
@@ -545,7 +544,8 @@ impl BaseEditor {
         body = body
             .child(div().pt_2().text_sm().font_weight(FontWeight::BOLD).child(text("docx.form-fill.define")))
             .child(div().text_sm().text_color(secondary).child(text("docx.form-fill.define-hint")))
-            .child(crate::shell::chrome::text_field(&tag_id).full_width())
+            // The sentence above says what the field is: a row with no label of its own.
+            .child(crate::shell::chrome::text_field_row(SharedString::default(), crate::shell::chrome::text_field(&tag_id).full_width()))
             .child(
                 crate::shell::chrome::action_button("form-fill-tag")
                     .label(text("docx.form-fill.tag"))
@@ -584,8 +584,7 @@ impl BaseEditor {
                         .child(crate::shell::chrome::action_button("form-fill-next").label(text("docx.form-fill.next")).small().on_click(cx.listener(|this, _, _, cx| this.form_fill_step(1, cx)))),
                 )
             })
-            .child(div().pt_2().text_sm().child(text("docx.form-fill.form-id")))
-            .child(crate::shell::chrome::text_field(&form_id).full_width());
+            .child(div().pt_2().child(crate::shell::chrome::text_field_row(text("docx.form-fill.form-id"), crate::shell::chrome::text_field(&form_id).full_width())));
         let actions = crate::shell::chrome::action_bar()
             .action(crate::shell::chrome::ActionDefinition::new("form-fill-csv", text("docx.form-fill.export-csv"), crate::shell::chrome::ActionButtonKind::Normal)
                 .on_click(cx.listener(|this, _, window, cx| this.form_fill_export(true, window, cx))))

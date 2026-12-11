@@ -109,11 +109,19 @@ pub struct SyncedFields {
     entries: Rc<RefCell<Vec<Rc<dyn Entry>>>>,
     /// The document's history position at the last sync.
     mark: Rc<Cell<Option<(usize, bool)>>>,
+    /// What target the typing undo session belongs to (sheet + selected cells, etc.).
+    scope: Option<fn(&BaseEditor) -> String>,
 }
 
 impl SyncedFields {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Sets what target a typing Undo session belongs to (so switching to another cell or object starts a new Undo step).
+    pub fn with_scope(mut self, scope: fn(&BaseEditor) -> String) -> Self {
+        self.scope = Some(scope);
+        self
     }
 
     /// Declare a field: makes its input (showing the document's value now) and the subscription that writes a
@@ -133,8 +141,13 @@ impl SyncedFields {
         input.update(cx, |i, cx| i.set_value(initial, window, cx));
         let entry = Rc::new(TypedEntry { spec, input: input.clone(), last: RefCell::new(Some(derived)) });
         let handler = entry.clone();
+        let scope = self.scope;
         subscriptions.push(cx.subscribe_in(&input, window, move |this: &mut BaseEditor, input, event: &InputEvent, _, cx| {
             let enter = matches!(event, InputEvent::PressEnter { .. });
+            if matches!(event, InputEvent::Blur) {
+                this.end_typed();
+                return;
+            }
             if !(enter || (handler.spec.commit == Commit::Typing && matches!(event, InputEvent::Change))) {
                 return;
             }
@@ -147,7 +160,16 @@ impl SyncedFields {
                 && let Some(value) = (handler.spec.parse)(&text)
                 && value != current
             {
-                (handler.spec.write)(this, value, cx);
+                if handler.spec.commit == Commit::Typing {
+                    let target = scope.map_or_else(|| format!("{:?}", this.current_slide), |f| f(this));
+                    let key = format!("synced|{}|{target}", handler.spec.id);
+                    this.typed_step(&key, |e| (handler.spec.write)(e, value, cx));
+                } else {
+                    (handler.spec.write)(this, value, cx);
+                }
+            }
+            if enter {
+                this.end_typed();
             }
         }));
         self.entries.borrow_mut().push(entry);

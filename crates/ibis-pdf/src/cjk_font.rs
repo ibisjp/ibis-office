@@ -32,6 +32,8 @@ pub struct CjkFontQuery {
     pub italic: bool,
     /// The font's name in the PDF (`BaseFont`).
     pub name: String,
+    /// Written top to bottom (the Type0 font's CMap is vertical, `-V` or `WMode` 1; 9.7.5.3): the stand-in font's vertical glyphs (`vert`) are used.
+    pub vertical: bool,
 }
 
 /// Finds the font for a query; `None` when there is none.
@@ -75,7 +77,7 @@ pub(crate) fn classify(q: &FallbackFontQuery) -> Option<CjkFontQuery> {
     };
     let name = q.post_script_name.clone().or_else(|| q.font_name.clone()).unwrap_or_default();
     let serif = name_style(&name).unwrap_or(q.is_serif);
-    Some(CjkFontQuery { collection, serif, bold: q.is_bold || q.font_weight >= 700, italic: q.is_italic, name })
+    Some(CjkFontQuery { collection, serif, bold: q.is_bold || q.font_weight >= 700, italic: q.is_italic, name, vertical: false })
 }
 
 /// What a CID font's descendant font (the CIDFont dictionary and its FontDescriptor) says about the font, which the query of the interpreter
@@ -85,6 +87,9 @@ pub(crate) struct Descendant {
     pub flags: u32,
     pub weight: u32,
     pub italic_angle: f32,
+    /// The entry is a Type0 font's (its name is the Type0 font's `BaseFont`), and the Type0 font's CMap is vertical.
+    pub type0: bool,
+    pub vertical: bool,
 }
 
 /// The PDF's CID fonts that carry no font file and name a CJK collection, found when asked (only a page that draws one asks), once.
@@ -123,6 +128,10 @@ impl FontScan {
             query.bold |= d.flags & FLAG_FORCE_BOLD != 0 || d.weight >= 700;
             query.italic |= d.flags & FLAG_ITALIC != 0 || d.italic_angle != 0.0;
         }
+        // Vertical when the Type0 fonts of the name are (two of one name, one written each way, cannot be told apart by the name the interpreter
+        // asks with: they are drawn as horizontal, the vertical one without its vertical glyphs).
+        let mut type0 = self.found().iter().filter(|(q, d)| d.type0 && strip_subset(&q.name) == base && q.collection == query.collection).peekable();
+        query.vertical = type0.peek().is_some() && type0.all(|(_, d)| d.vertical);
         query
     }
 }
@@ -134,31 +143,55 @@ fn strip_subset(name: &str) -> &str {
     }
 }
 
+/// The Type0 fonts (by their `BaseFont`, the name the interpreter asks with) whose descendant CID font has no font file, and the descendants' own entries.
 fn scan(raw: &Arc<Vec<u8>>, ids: &[u32]) -> Vec<(CjkFontQuery, Descendant)> {
-    use hayro_interpret::hayro_syntax::object::{Dict, Name, String as PdfString};
+    use hayro_interpret::hayro_syntax::object::{Array, Dict, Name, Stream};
     let Ok(pdf) = hayro_interpret::hayro_syntax::Pdf::new(raw.clone()) else { return Vec::new() };
     let mut out = Vec::new();
     for &id in ids {
-        let Some(dict) = pdf.xref().get::<Dict<'_>>(hayro_interpret::hayro_syntax::object::ObjectIdentifier::new(id as i32, 0)) else { continue };
-        let (Some(base), Some(info), Some(desc)) = (dict.get::<Name<'_>>("BaseFont"), dict.get::<Dict<'_>>("CIDSystemInfo"), dict.get::<Dict<'_>>("FontDescriptor")) else { continue };
-        if desc.contains_key("FontFile") || desc.contains_key("FontFile2") || desc.contains_key("FontFile3") {
-            continue;
+        let Some(dict) = pdf.xref().get::<Dict<'_>>(hayro_interpret::hayro_syntax::object::ObjectIdentifier::new(id, 0)) else { continue };
+        if dict.get::<Name<'_>>("Subtype").is_some_and(|s| s.as_str() == "Type0") {
+            let Some(base) = dict.get::<Name<'_>>("BaseFont") else { continue };
+            let Some(descendant) = dict.get::<Array<'_>>("DescendantFonts").and_then(|a| a.iter::<Dict<'_>>().next()) else { continue };
+            // A predefined CMap's name ends in -V when it is vertical (9.7.5.2 Table 118, Identity-V too); an embedded one says WMode 1 (9.7.5.3).
+            let vertical = match dict.get::<Name<'_>>("Encoding") {
+                Some(name) => name.as_str().ends_with("-V"),
+                None => dict.get::<Stream<'_>>("Encoding").is_some_and(|s| s.dict().get::<i32>("WMode") == Some(1)),
+            };
+            if let Some((mut query, mut d)) = descendant_entry(&descendant) {
+                query.name = base.as_str().to_string();
+                query.vertical = vertical;
+                d.type0 = true;
+                d.vertical = vertical;
+                out.push((query, d));
+            }
+        } else if let Some(entry) = descendant_entry(&dict) {
+            out.push(entry);
         }
-        let collection = match info.get::<PdfString<'_>>("Ordering").map(|s| s.as_bytes().to_vec()).as_deref() {
-            Some(b"Japan1") => CjkCollection::Japan1,
-            Some(b"GB1") => CjkCollection::GB1,
-            Some(b"CNS1") => CjkCollection::CNS1,
-            Some(b"Korea1") => CjkCollection::Korea1,
-            _ => continue,
-        };
-        let name = base.as_str().to_string();
-        let flags = desc.get::<u32>("Flags").unwrap_or(0);
-        let weight = desc.get::<u32>("FontWeight").unwrap_or(400);
-        let italic_angle = desc.get::<f32>("ItalicAngle").unwrap_or(0.0);
-        let serif = name_style(&name).unwrap_or(flags & FLAG_SERIF != 0);
-        let bold = flags & FLAG_FORCE_BOLD != 0 || weight >= 700 || name.contains("Bold");
-        let italic = flags & FLAG_ITALIC != 0 || italic_angle != 0.0;
-        out.push((CjkFontQuery { collection, serif, bold, italic, name }, Descendant { flags, weight, italic_angle }));
     }
     out
+}
+
+/// A CID font (a Type0 font's descendant) that names a CJK collection and carries no font file.
+fn descendant_entry(dict: &hayro_interpret::hayro_syntax::object::Dict<'_>) -> Option<(CjkFontQuery, Descendant)> {
+    use hayro_interpret::hayro_syntax::object::{Dict, Name, String as PdfString};
+    let (Some(base), Some(info), Some(desc)) = (dict.get::<Name<'_>>("BaseFont"), dict.get::<Dict<'_>>("CIDSystemInfo"), dict.get::<Dict<'_>>("FontDescriptor")) else { return None };
+    if desc.contains_key("FontFile") || desc.contains_key("FontFile2") || desc.contains_key("FontFile3") {
+        return None;
+    }
+    let collection = match info.get::<PdfString<'_>>("Ordering").map(|s| s.as_bytes().to_vec()).as_deref() {
+        Some(b"Japan1") => CjkCollection::Japan1,
+        Some(b"GB1") => CjkCollection::GB1,
+        Some(b"CNS1") => CjkCollection::CNS1,
+        Some(b"Korea1") => CjkCollection::Korea1,
+        _ => return None,
+    };
+    let name = base.as_str().to_string();
+    let flags = desc.get::<u32>("Flags").unwrap_or(0);
+    let weight = desc.get::<u32>("FontWeight").unwrap_or(400);
+    let italic_angle = desc.get::<f32>("ItalicAngle").unwrap_or(0.0);
+    let serif = name_style(&name).unwrap_or(flags & FLAG_SERIF != 0);
+    let bold = flags & FLAG_FORCE_BOLD != 0 || weight >= 700 || name.contains("Bold");
+    let italic = flags & FLAG_ITALIC != 0 || italic_angle != 0.0;
+    Some((CjkFontQuery { collection, serif, bold, italic, name, vertical: false }, Descendant { flags, weight, italic_angle, type0: false, vertical: false }))
 }

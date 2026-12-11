@@ -33,7 +33,7 @@ fn animation_pane() {
     s.screenshot("animation-options");
     // The delete button of the dialog removes the effect and closes the dialog.
     let before = s.with(|e, _| e.slide().animations.len());
-    s.update(|e, _, cx| { e.close_animation_options_panel(cx); e.remove_effect(0, cx); });
+    s.update(|e, w, cx| { e.close_animation_options_panel(w, cx); e.remove_effect(0, cx); });
     assert_eq!(s.with(|e, _| e.slide().animations.len()), before - 1);
 }
 

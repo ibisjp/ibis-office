@@ -108,33 +108,46 @@ fn check_odf(name: &str, odt: &[u8]) {
     let content = part(odt, "content.xml");
     let styles = part(odt, "styles.xml");
     let (c, s) = (roxmltree::Document::parse(&content).unwrap(), roxmltree::Document::parse(&styles).unwrap());
-    let mut defined: HashSet<(String, String)> = HashSet::new();
-    for d in [&c, &s] {
-        for n in d.descendants().filter(|n| n.has_tag_name((STYLE, "style"))) {
-            let family = n.attribute((STYLE, "family")).unwrap_or("").to_string();
-            let sname = n.attribute((STYLE, "name")).unwrap_or("").to_string();
-            assert!(defined.insert((family.clone(), sname.clone())), "{name}: the {family} style {sname} is defined twice");
+    // The styles each part can name: content.xml its own and the common styles of styles.xml; styles.xml (its master pages' headers and footers) its own only (ODF 1.3 part 3, 3.15.3).
+    let defined_in = |docs: &[&roxmltree::Document]| -> HashSet<(String, String)> {
+        let mut defined: HashSet<(String, String)> = HashSet::new();
+        for (i, d) in docs.iter().enumerate() {
+            // Only the common styles of styles.xml are seen from content.xml.
+            let seen = |n: &roxmltree::Node| i == 0 || n.ancestors().any(|a| a.has_tag_name((OFFICE, "styles")));
+            for n in d.descendants().filter(|n| n.has_tag_name((STYLE, "style")) && seen(n)) {
+                let family = n.attribute((STYLE, "family")).unwrap_or("").to_string();
+                let sname = n.attribute((STYLE, "name")).unwrap_or("").to_string();
+                assert!(defined.insert((family.clone(), sname.clone())), "{name}: the {family} style {sname} is defined twice");
+            }
+            for n in d.descendants().filter(|n| n.has_tag_name((TEXT, "list-style")) && seen(n)) {
+                let sname = n.attribute((STYLE, "name")).unwrap_or("").to_string();
+                assert!(defined.insert(("list".to_string(), sname.clone())), "{name}: the list style {sname} is defined twice");
+            }
         }
+        defined
+    };
+    let (in_content, in_styles) = (defined_in(&[&c, &s]), defined_in(&[&s]));
+    for (doc, defined, part) in [(&c, &in_content, "content.xml"), (&s, &in_styles, "styles.xml")] {
+        check_styles_named(name, part, doc, defined);
     }
-    for d in [&c, &s] {
-        for n in d.descendants().filter(|n| n.has_tag_name((TEXT, "list-style"))) {
-            let sname = n.attribute((STYLE, "name")).unwrap_or("").to_string();
-            assert!(defined.insert(("list".to_string(), sname.clone())), "{name}: the list style {sname} is defined twice");
-        }
-    }
+}
+
+/// Every style that the elements of `doc` (a part of the package) name is in `defined`.
+fn check_styles_named(name: &str, part: &str, doc: &roxmltree::Document, defined: &HashSet<(String, String)>) {
+    let c = doc;
     let known = |family: &[&str], sname: &str| family.iter().any(|f| defined.contains(&(f.to_string(), sname.to_string())));
     for n in c.descendants().filter(|n| n.is_element()) {
         if let Some(s) = n.attribute((TEXT, "style-name")) {
-            assert!(known(&["paragraph", "text", "list", "graphic", "section"], s), "{name}: the text style {s} is used and not defined");
+            assert!(known(&["paragraph", "text", "list", "graphic", "section"], s), "{name}: {part}: the text style {s} is used and not defined");
         }
         if let Some(s) = n.attribute((TABLE, "style-name")) {
-            assert!(known(&["table", "table-column", "table-row", "table-cell"], s), "{name}: the table style {s} is used and not defined");
+            assert!(known(&["table", "table-column", "table-row", "table-cell"], s), "{name}: {part}: the table style {s} is used and not defined");
         }
         if let Some(s) = n.attribute(("urn:oasis:names:tc:opendocument:xmlns:drawing:1.0", "style-name")) {
-            assert!(known(&["graphic", "presentation"], s), "{name}: the drawing style {s} is used and not defined");
+            assert!(known(&["graphic", "presentation"], s), "{name}: {part}: the drawing style {s} is used and not defined");
         }
         if let Some(s) = n.attribute((STYLE, "parent-style-name")) {
-            assert!(known(&["paragraph", "text", "graphic"], s), "{name}: the parent style {s} is used and not defined");
+            assert!(known(&["paragraph", "text", "graphic"], s), "{name}: {part}: the parent style {s} is used and not defined");
         }
     }
 }
@@ -607,7 +620,7 @@ fn t19_a_section_has_a_page_of_its_own() {
             seen += 1;
             if seen == 4 {
                 para.section_break = SectionBreak::NextPage;
-                para.section = Some(std::sync::Arc::new(SectionSetup { page: landscape.clone(), restart_numbering: false, page_number_format: None, page_chapter: None, title_page: false, parts: Default::default() }));
+                para.section = Some(std::sync::Arc::new(SectionSetup { page: landscape.clone(), restart_numbering: false, page_number_format: None, page_chapter: None, title_page: false, parts: Default::default(), page_revision: None }));
                 break;
             }
         }
@@ -641,7 +654,7 @@ fn t19_a_continuous_section_is_a_text_section_not_a_page() {
             seen += 1;
             if seen == 4 || seen == 8 {
                 para.section_break = if seen == 4 { SectionBreak::NextPage } else { SectionBreak::Continuous };
-                para.section = Some(std::sync::Arc::new(SectionSetup { page: if seen == 4 { flow_page_clone(&two, false) } else { two.clone() }, restart_numbering: false, page_number_format: None, page_chapter: None, title_page: false, parts: Default::default() }));
+                para.section = Some(std::sync::Arc::new(SectionSetup { page: if seen == 4 { flow_page_clone(&two, false) } else { two.clone() }, restart_numbering: false, page_number_format: None, page_chapter: None, title_page: false, parts: Default::default(), page_revision: None }));
             }
             if seen == 8 {
                 break;
@@ -1318,12 +1331,17 @@ fn t1_the_gate_unkept_is_empty_for_the_test_documents() {
         let Some(p) = open_docx(&rel).filter(|p| p.flow.is_some()) else { continue };
         seen += 1;
         let u = ibis_odf::odt_unkept(p.flow.as_deref().unwrap());
-        // The one document that is meant to lose something: it has a table style that formats parts of its tables (ODF has no table styles), and the scenario
-        // `k0323_odt_asks_before_it_loses_something` saves it as an .odt to see the question asked. It must be named here (a change that stops naming it fails the check below).
-        if rel == "test/editing/docx-report-table-style.docx" {
-            assert_eq!(u, vec!["table-styles"], "{rel}: the table style is what is left out");
-            continue;
-        }
+        // A document with a recorded change of a table's (a paragraph's, a page's) formatting loses it, as it is meant to (and is asked about): ODF's
+        // change tracking (`text:changed-region` with a `text:format-change`, which holds the `office:change-info` only) marks the region whose formatting changed and has nothing of the formatting before, so the .odt has the
+        // formatting now, as if accepted. `docx-tracked-table-rows.docx` (#393 T0, Word's file with its tblPrChange, trPrChange and tcPrChange) is one; nothing else of it is lost.
+        let u: Vec<&str> = if rel.ends_with("/docx-tracked-table-rows.docx") {
+            assert_eq!(u, vec!["format-changes"], "{rel}: only the recorded formatting changes");
+            Vec::new()
+        } else {
+            u
+        };
+        // docx-report-table-style.docx was the one document meant to lose something (its table style); the .odt keeps table styles since K0135 E1, so none of them
+        // loses anything now, and the scenario `k0323_odt_asks_before_it_loses_something` puts lines in a table's rows (`row-lines`, what a .docx does not keep either) to be asked.
         if !u.is_empty() {
             bad.push(format!("{rel}: {u:?}"));
         }
@@ -1808,4 +1826,1322 @@ fn t62_a_word_odt_is_a_fixed_point() {
         assert!(d2.len() < d1.len(), "{}: the second round changes as much as the first ({} against {})", f.display(), d2.len(), d1.len());
         assert_eq!(texts_of(&b_flow), texts_of(&c_flow), "{}: the text of the second round", f.display());
     }
+}
+
+/// K0135 E7 (`tasks/doc/test-design/K0135-continued.md`, T6): the writer's own output is a fixed point. A document written, read back and written again gives the same parts as when that is done once
+/// more (content.xml, styles.xml, meta.xml, settings.xml), and the text is the document's: what the writer says it keeps, the reader reads back as the writer wrote it.
+#[test]
+fn e7_own_output_is_a_fixed_point() {
+    let all = fixtures();
+    if all.is_empty() {
+        println!("skipped: no test documents in this tree");
+        return;
+    }
+    for (name, p) in all {
+        let a = p.flow.as_deref().unwrap().clone();
+        let odt1 = export(&p);
+        let b = ibis_odf::import_odt(&odt1).unwrap_or_else(|e| panic!("{name}: {e:?}")).presentation;
+        let odt2 = export(&b);
+        let c = ibis_odf::import_odt(&odt2).unwrap_or_else(|e| panic!("{name}: {e:?}")).presentation;
+        let odt3 = export(&c);
+        assert_eq!(texts_of(&a), texts_of(c.flow.as_deref().unwrap()), "{name}: the text after two rounds");
+        for part_name in ["content.xml", "styles.xml", "meta.xml", "settings.xml"] {
+            let (x, y) = (part(&odt2, part_name), part(&odt3, part_name));
+            if x != y {
+                let at = x.chars().zip(y.chars()).take_while(|(p, q)| p == q).count();
+                let from = at.saturating_sub(120);
+                panic!("{name}: {part_name} changes from the second writing to the third at {at}:\n  second: {}\n  third:  {}", x.chars().skip(from).take(300).collect::<String>(), y.chars().skip(from).take(300).collect::<String>());
+            }
+        }
+    }
+}
+
+/// K0135 E5 (`tasks/doc/test-design/K0135-continued.md`): the notice before an .odt is written names only what is really left out. The keys `unkept` can give (its `out.push("<key>")`) are exactly the
+/// `docx.odt-unkept.<key>` words of every language: a key it no longer gives (headers, notes, comments, controls, the page: all kept now) has no words left, and each key it gives has words in each language.
+#[test]
+fn e5_the_odt_loss_notice_is_only_for_what_is_really_left() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let src = std::fs::read_to_string(root.join("crates/ibis-odf/src/odt_write.rs")).unwrap();
+    let body = src.split("pub fn unkept(").nth(1).expect("unkept").split("\n}\n").next().unwrap();
+    let given: std::collections::BTreeSet<String> = body.split("out.push(\"").skip(1).map(|s| s.split('"').next().unwrap().to_string()).collect();
+    assert!(!given.is_empty());
+    let dir = root.join("crates/ibis-office-base/i18n");
+    let mut langs = 0;
+    for e in std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()) {
+        let Ok(text) = std::fs::read_to_string(e.path().join("docx.tsv")) else { continue };
+        langs += 1;
+        let have: std::collections::BTreeSet<String> = text.lines().filter_map(|l| l.strip_prefix("docx.odt-unkept.")).map(|l| l.split('\t').next().unwrap().to_string()).collect();
+        assert_eq!(have, given, "{}: the words of the notice and what unkept gives", e.path().display());
+    }
+    assert!(langs >= 19, "{langs} languages");
+}
+
+/// K0135 E1: the fields of the flow model, as the types say (the structs of `ibis_doc_model::flow` that `FlowDocument` reaches, read from the source), each with its place in the .odt. A field the writer
+/// names (`odt_write.rs` has the name) is written, in ODF's words or in `ibis:`; the others are in one of the lists below, with why. A field added later that the writer does not name and no list has fails E1.
+/// (The writer naming a field is told by the name alone; a field whose name another field shares, and that is not written, is put on a list by hand: `PageSetup.borders`, `Comment.parent`.)
+/// Fields the .odt does not keep because they are not the document's: where it was read from, and what the reader works out again.
+const E1_NOT_WRITTEN: &[(&str, &str)] = &[
+    ("FlowRun.show_field_code", "the view's state (Shift+F9 on one field): Word keeps it in no file, the .docx reader and writer neither"),
+    ("FlowDocument.file_name", "the name of the file it was read from"),
+    ("FlowDocument.file_size", "the size of the file it was read from"),
+    ("FlowDocument.id_floor", "the reader's counter of ids"),
+    ("FlowDocument.linked", "how a .docx shares a header with the section before: each master page of the .odt has its parts whole, and reads back as the same pages"),
+    ("FlowParagraph.table_regions", "worked out from the table the paragraph is in"),
+    ("Comment.para_id", "the .docx's id of the comment's last paragraph"),
+    ("AutoFit.grid_trusted", "worked out by the reader from the grid and the content"),
+    ("AutoFit.grid_given", "worked out by the reader from the grid"),
+    ("FlowParagraph.space_before_lines", "folded from the style and the paragraph's own `ParaFormat.before_lines`, which is written (E2)"),
+    ("FlowParagraph.space_after_lines", "folded from the style and the paragraph's own `ParaFormat.after_lines`, which is written (E2)"),
+    ("FlowDocument.show_field_codes", "what the app shows, not kept in a .docx either"),
+    ("FlowDocument.form_design_mode", "what the app shows, not kept in a .docx either"),
+    ("FlowDocument.paragraph_spacing_preset", "what the app offers in its gallery, not kept in a .docx either"),
+    ("FlowDocument.style_set_preset", "what the app offers in its gallery, not kept in a .docx either"),
+    ("FlowDocument.interaction_mode", "worked out from the view and the protection, which are written (E2)"),
+    ("FlowParagraph.snap_to_grid", "folded from the style and the paragraph's own `ParaFormat.snap`, which is written (E2)"),
+];
+/// Fields the notice before an .odt is written names (`odt_unkept`).
+/// The lines inside a table's rows (`row-lines`): only Ichitaro's .jtd and PlantUML make them, a .docx does not keep them either, and the .odt alone keeping them would lose them
+/// on the way .odt → .docx → .odt; to keep them, the .docx and the .odt take them together (one private element of both).
+const E1_UNKEPT: &[(&str, &str)] = &[
+    ("FlowParagraph.format_revision", "format-changes"),
+    ("FlowTable.format_revision", "format-changes"),
+    ("SectionSetup.page_revision", "format-changes"),
+    ("FlowDocument.page_revision", "format-changes"),
+    ("FlowRow.lines", "row-lines"),
+    ("FlowRowLine.border", "row-lines"),
+    ("FlowRowLine.x1", "row-lines"),
+    ("FlowRowLine.y1", "row-lines"),
+    ("FlowRowLine.x2", "row-lines"),
+    ("FlowRowLine.y2", "row-lines"),
+];
+/// Fields not kept yet (K0135 E2: each one to be written and read back, and taken off this list).
+const E1_MISSING: &[&str] = &[
+];
+
+/// The fields of the structs of the flow model that `FlowDocument` reaches (`Struct.field`), and the names of those structs and enums, from the source.
+fn flow_fields() -> (Vec<String>, Vec<String>) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let src = std::fs::read_to_string(root.join("crates/ibis-doc-model/src/flow.rs")).unwrap();
+    let mut items: std::collections::HashMap<String, (bool, String)> = std::collections::HashMap::new();
+    for (kw, is_struct) in [("\npub struct ", true), ("\npub enum ", false)] {
+        for chunk in src.split(kw).skip(1) {
+            let name: String = chunk.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            let Some(open) = chunk.find(" {\n") else { continue };
+            if chunk[..open].contains(';') || chunk[..open].contains('\n') {
+                continue;
+            }
+            let body = chunk[open..].split("\n}").next().unwrap_or("");
+            let body: String = body.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
+            items.insert(name, (is_struct, body));
+        }
+    }
+    let (mut order, mut seen, mut stack) = (Vec::new(), std::collections::HashSet::new(), vec![String::from("FlowDocument")]);
+    while let Some(t) = stack.pop() {
+        if !seen.insert(t.clone()) {
+            continue;
+        }
+        let Some((_, body)) = items.get(&t) else { continue };
+        order.push(t.clone());
+        for word in body.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
+            if word.starts_with(|c: char| c.is_ascii_uppercase()) && items.contains_key(word) && !seen.contains(word) {
+                stack.push(word.to_string());
+            }
+        }
+    }
+    let mut fields = Vec::new();
+    for t in &order {
+        let (is_struct, body) = &items[t];
+        if !is_struct {
+            continue;
+        }
+        for line in body.lines() {
+            if let Some(rest) = line.strip_prefix("    pub ")
+                && let Some((f, _)) = rest.split_once(':')
+                && f.chars().all(|c| c.is_alphanumeric() || c == '_')
+            {
+                fields.push(format!("{t}.{f}"));
+            }
+        }
+    }
+    (fields, order)
+}
+
+fn names_word(text: &str, word: &str) -> bool {
+    let ident = |c: char| c.is_alphanumeric() || c == '_';
+    text.match_indices(word).any(|(i, _)| !text[..i].ends_with(ident) && !text[i + word.len()..].starts_with(ident))
+}
+
+/// K0135 E1: every field of the flow model has its place in the .odt (written, not the document's, named by the notice, or on the list of what is not kept yet), and each list names fields that are there.
+#[test]
+fn e1_every_field_of_the_flow_model_has_a_place_in_the_odt() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let writer = std::fs::read_to_string(root.join("crates/ibis-odf/src/odt_write.rs")).unwrap();
+    let (fields, _) = flow_fields();
+    assert!(fields.len() > 400, "{} fields", fields.len());
+    let listed = |f: &str| E1_NOT_WRITTEN.iter().any(|(n, _)| *n == f) || E1_UNKEPT.iter().any(|(n, _)| *n == f) || E1_MISSING.contains(&f);
+    let mut unplaced = Vec::new();
+    let mut written = 0;
+    for f in &fields {
+        let name = f.split('.').nth(1).unwrap();
+        if listed(f) {
+            continue;
+        }
+        if names_word(&writer, name) {
+            written += 1;
+        } else {
+            unplaced.push(f.clone());
+        }
+    }
+    assert!(unplaced.is_empty(), "fields with no place in the .odt (write them, or put them on a list with why): {unplaced:?}");
+    for f in E1_NOT_WRITTEN.iter().map(|(n, _)| *n).chain(E1_UNKEPT.iter().map(|(n, _)| *n)).chain(E1_MISSING.iter().copied()) {
+        assert!(fields.iter().any(|x| x == f), "{f} is on a list but is not a field of the model");
+    }
+    for (_, key) in E1_UNKEPT {
+        assert!(writer.contains(&format!("out.push(\"{key}\")")), "{key}: unkept names it");
+    }
+    println!("{} fields: {written} written, {} not the document's, {} named by the notice, {} not kept yet", fields.len(), E1_NOT_WRITTEN.len(), E1_UNKEPT.len(), E1_MISSING.len());
+}
+
+/// K0135 E1 (what is left): no field of the model is on the list of what the .odt does not keep yet. Ignored until the list is empty (`--include-ignored` to see it).
+#[test]
+#[ignore]
+fn e1_nothing_is_left_unkept() {
+    assert!(E1_MISSING.is_empty(), "{} fields not kept yet: {E1_MISSING:?}", E1_MISSING.len());
+}
+
+/// K0135 E3: the comparer (`flow_diff`, by the `Debug` text of the model) sees every field: each struct and enum of the flow model `FlowDocument` reaches derives `Debug` (a hand-written `Debug` could leave a field out).
+#[test]
+fn e3_the_comparer_sees_every_field() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let src = std::fs::read_to_string(root.join("crates/ibis-doc-model/src/flow.rs")).unwrap();
+    let (_, types) = flow_fields();
+    for t in &types {
+        assert!(!src.contains(&format!("Debug for {t} ")) && !src.contains(&format!("Debug for {t}<")), "{t} has a Debug of its own");
+        let at = src.find(&format!("\npub struct {t} ")).or_else(|| src.find(&format!("\npub enum {t} "))).or_else(|| src.find(&format!("\npub struct {t}<"))).or_else(|| src.find(&format!("\npub enum {t}<"))).unwrap();
+        let before = &src[..at];
+        let derive = before.rfind("#[derive(").map(|i| &before[i..]).unwrap_or("");
+        assert!(derive.lines().next().is_some_and(|l| names_word(l, "Debug")) && !derive.contains("\npub "), "{t} derives Debug");
+    }
+    // The comparer leaves out only what E1 says is not the document's (the file it was read from, the reader's ids) and the parts of the page that are not used.
+    let test = std::fs::read_to_string(root.join("crates/ibis-odf/tests/odt_write.rs")).unwrap();
+    let normal = test.split("let normal = |d: &ibis_doc_model::flow::FlowDocument| {").nth(1).unwrap().split("\n    };").next().unwrap();
+    for line in normal.lines().map(str::trim).filter(|l| l.starts_with("d.") && l.contains(" = ")) {
+        let field = line.trim_start_matches("d.").split(' ').next().unwrap();
+        assert!(E1_NOT_WRITTEN.iter().any(|(n, _)| *n == format!("FlowDocument.{field}")), "the comparer leaves out {field}, which E1 does not say is not the document's");
+    }
+    println!("{} types derive Debug", types.len());
+}
+
+/// K0135 E4: the headers and footers in every combination: the six parts (header and footer, of every page, of the first page, of the even pages) with a title page or not and different even and odd pages or
+/// not, over two sections whose parts differ or whose last section has the first one's (linked). Read back, each section shows the same text in each part it uses, and the page number in the header is still a
+/// page number.
+#[test]
+fn e4_header_footer_matrix() {
+    use ibis_doc_model::flow::{FlowParagraph, PartKind, SectionBreak, SectionSetup};
+    let Some(base) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let src = base.flow.as_deref().unwrap();
+    let sample = src.body.iter().find_map(|b| if let Block::Paragraph(p) = b { p.runs.iter().find(|r| matches!(r.kind, FlowRunKind::Text(_))).cloned() } else { None }).expect("a run of text");
+    // Each paragraph has an id of its own (the model's rule: the writer finds where a section begins by it).
+    let next_id = std::cell::Cell::new(1_000_000u32);
+    let para = |text: &str, page: bool| {
+        next_id.set(next_id.get() + 1);
+        let mut r = sample.clone();
+        r.kind = FlowRunKind::Text(text.to_string());
+        let mut runs = vec![r];
+        if page {
+            let mut n = sample.clone();
+            n.kind = FlowRunKind::PageNumber;
+            runs.push(n);
+        }
+        Block::Paragraph(FlowParagraph { id: next_id.get(), runs, ..Default::default() })
+    };
+    let parts_of = |section: &str| -> [Vec<Block>; 6] { PartKind::ALL.map(|k| vec![para(&format!("{section}-{k:?}"), k == PartKind::Header)]) };
+    // The text of a part as a section shows it: its own, or (linked) the section before's.
+    fn shown(blocks: &[Block]) -> Vec<String> {
+        blocks.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(plain_text(p)) } else { None }).filter(|t| !t.is_empty()).collect()
+    }
+    fn has_page_number(blocks: &[Block]) -> bool {
+        blocks.iter().any(|b| matches!(b, Block::Paragraph(p) if p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::PageNumber) || matches!(&r.kind, FlowRunKind::Field { instruction, .. } if instruction.trim().starts_with("PAGE")))))
+    }
+    let mut cases = 0;
+    for title_page in [false, true] {
+        for even_and_odd in [false, true] {
+            for linked in [false, true] {
+                let mut flow = src.clone();
+                flow.title_page = title_page;
+                flow.even_and_odd = even_and_odd;
+                let first = parts_of("S1");
+                let last = if linked { first.clone() } else { parts_of("S2") };
+                [flow.header, flow.footer, flow.header_first, flow.footer_first, flow.header_even, flow.footer_even] = last.clone();
+                flow.linked = [linked; 6];
+                let mut setup = SectionSetup { page: flow.page.clone(), title_page, ..Default::default() };
+                setup.parts = first.clone().map(Some);
+                let mut body = vec![para("section one", false)];
+                if let Block::Paragraph(p) = &mut body[0] {
+                    p.section_break = SectionBreak::NextPage;
+                    p.section = Some(std::sync::Arc::new(setup));
+                }
+                body.push(para("section two", false));
+                flow.body = body;
+                let mut p = base.clone();
+                p.flow = Some(std::sync::Arc::new(flow).into());
+                let odt = export(&p);
+                let back = ibis_odf::import_odt(&odt).unwrap();
+                let back = back.presentation.flow.as_deref().unwrap();
+                let case = format!("title page {title_page}, even and odd {even_and_odd}, linked {linked}");
+                assert_eq!(back.title_page, title_page, "{case}: the title page");
+                assert_eq!(back.even_and_odd, even_and_odd, "{case}: even and odd pages");
+                let used: Vec<PartKind> = PartKind::ALL.into_iter().filter(|k| match k {
+                    PartKind::HeaderFirst | PartKind::FooterFirst => title_page,
+                    PartKind::HeaderEven | PartKind::FooterEven => even_and_odd,
+                    _ => true,
+                }).collect();
+                let back_last = [&back.header, &back.footer, &back.header_first, &back.footer_first, &back.header_even, &back.footer_even];
+                let sec = back.body.iter().find_map(|b| if let Block::Paragraph(p) = b { p.section.clone() } else { None }).unwrap_or_else(|| panic!("{case}: the first section"));
+                for k in &used {
+                    let i = k.index();
+                    assert_eq!(shown(back_last[i]), shown(&last[i]), "{case}: the last section's {k:?}");
+                    let own = sec.parts[i].as_deref().unwrap_or_else(|| panic!("{case}: the first section's {k:?} is its own"));
+                    assert_eq!(shown(own), shown(&first[i]), "{case}: the first section's {k:?}");
+                }
+                assert!(has_page_number(&back.header) && sec.parts[0].as_deref().is_some_and(has_page_number), "{case}: the page number in the header");
+                cases += 1;
+            }
+        }
+    }
+    assert_eq!(cases, 8);
+}
+
+/// One field changed alone (K0135 E2): its name in the comparer's paths, and how it is changed.
+type E2Change = (&'static str, &'static [&'static str], fn(&mut FlowDocument));
+
+fn e2_border(style: ibis_doc_model::BorderStyle, art: Option<ibis_doc_model::ArtBorder>) -> ibis_doc_model::FlowBorder {
+    ibis_doc_model::FlowBorder { width: if art.is_some() { 20 * 12_700 } else { 3 * 12_700 / 2 }, color: ibis_doc_model::Rgb(0x12_34_56), style, space: 7 * 12_700, art, auto: false, theme: None }
+}
+
+/// Puts a section break at the fourth paragraph of the body and gives that section `f`'s setup.
+fn e2_section(doc: &mut FlowDocument, f: fn(&mut ibis_doc_model::flow::SectionSetup)) {
+    use ibis_doc_model::flow::{SectionBreak, SectionSetup};
+    let page = doc.page;
+    let mut seen = 0;
+    for b in doc.body.iter_mut() {
+        if let Block::Paragraph(para) = b {
+            seen += 1;
+            if seen == 4 {
+                para.section_break = SectionBreak::NextPage;
+                let mut s = SectionSetup { page, ..Default::default() };
+                f(&mut s);
+                para.section = Some(std::sync::Arc::new(s));
+                return;
+            }
+        }
+    }
+}
+
+/// Changes the first paragraph of the body that has text.
+fn e2_first_text(doc: &mut FlowDocument, f: fn(&mut ibis_doc_model::flow::FlowParagraph)) {
+    for b in doc.body.iter_mut() {
+        if let Block::Paragraph(p) = b
+            && p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::Text(_)))
+        {
+            f(p);
+            return;
+        }
+    }
+}
+
+/// Changes the first run of text of the body (its direct formatting and the formatting it is drawn with alike).
+fn e2_run(doc: &mut FlowDocument, f: fn(&mut ibis_doc_model::flow::FlowRun)) {
+    for b in doc.body.iter_mut() {
+        if let Block::Paragraph(p) = b
+            && let Some(r) = p.runs.iter_mut().find(|r| matches!(&r.kind, FlowRunKind::Text(t) if t.chars().count() > 1))
+        {
+            f(r);
+            return;
+        }
+    }
+}
+
+/// Changes the direct formatting of the first paragraph of the body that has text, and folds it in again (as an edit does).
+fn e2_para(doc: &mut FlowDocument, f: fn(&mut ibis_doc_model::ParaFormat)) {
+    let styles = doc.styles.clone();
+    for b in doc.body.iter_mut() {
+        if let Block::Paragraph(p) = b
+            && !plain_text(p).is_empty()
+            && p.list.is_none()
+        {
+            f(&mut p.direct);
+            p.resolve(&styles);
+            return;
+        }
+    }
+}
+
+/// Changes the first table of the body (or its first cell).
+fn e2_table(doc: &mut FlowDocument, f: fn(&mut ibis_doc_model::flow::FlowTable)) {
+    for b in doc.body.iter_mut() {
+        if let Block::Table(t) = b {
+            f(t);
+            return;
+        }
+    }
+    panic!("the document has no table");
+}
+
+/// Text effects with every part set to what is not a default (K0135 E2): `path` makes the fill's gradient a path one (it has no angle then, as `w14:path` has none).
+fn e2_effects(path: bool) -> ibis_doc_model::TextEffects {
+    use ibis_doc_model::{Bevel, BevelPreset, LineDash, Reflection, Rgb, TextEffects, TextShadow, TileAlign};
+    TextEffects {
+        outline: Some((19_050, Rgb(0x12_34_56))),
+        glow: Some((63_500, Rgb(0xAB_CD_EF), 102)),
+        shadow: Some(TextShadow { blur: 38_100, distance: 25_400, direction: 2_700_000, color: Rgb(0x20_30_40), alpha: 153, sx: 90_000, sy: 110_000, kx: 600_000, ky: -300_000, align: TileAlign::BottomRight }),
+        gradient: Some((vec![(0, Rgb(0xFF_00_00)), (45_000, Rgb(0x00_FF_00)), (100_000, Rgb(0x00_00_FF))], if path { 0 } else { 5_400_000 })),
+        gradient_path: path,
+        solid_fill: Some((Rgb(0x55_66_77), 204)),
+        no_fill: !path,
+        outline_dash: Some(LineDash::LgDashDot),
+        outline_gradient: Some((vec![(0, Rgb(0x11_11_11)), (100_000, Rgb(0xEE_EE_EE))], 2_700_000)),
+        reflection: Some(Reflection { blur: 6_350, start_alpha: 52_000, end_alpha: 300, start_pos: 0, end_pos: 55_000, distance: 12_700, direction: 5_400_000, fade_direction: 5_400_000, sx: 100_000, sy: -100_000, kx: 0, ky: 0, align: TileAlign::BottomLeft, rot_with_shape: false }),
+        bevel: Some(Bevel::new(BevelPreset::Riblet, 50_800, 25_400)),
+    }
+}
+
+/// Puts an enclosed character (`EQ \o\ac(○,1)`, as Word's 囲い文字 makes it) with the sizes `sizes` of its enclosure and character first in the first paragraph with text.
+fn e2_enclosed(doc: &mut FlowDocument, sizes: (u32, u32)) {
+    let p = doc.body.iter_mut().find_map(|b| if let Block::Paragraph(p) = b { Some(p).filter(|p| !p.text().is_empty()) } else { None }).expect("a paragraph with text");
+    let mut run = p.runs[0].clone();
+    run.kind = FlowRunKind::Field { instruction: r"EQ \o\ac(○,1)".into(), shown: "①".into() };
+    run.format.enclosure_sizes = Some(sizes);
+    run.style.enclosure_sizes = Some(sizes);
+    p.runs.insert(0, run);
+}
+
+/// The picture of the first picture run of the body.
+fn e2_first_picture(doc: &FlowDocument) -> ibis_doc_model::MediaId {
+    doc.body
+        .iter()
+        .find_map(|b| match b {
+            Block::Paragraph(p) => p.runs.iter().find_map(|r| match &r.kind {
+                FlowRunKind::Picture { media, .. } => Some(*media),
+                _ => None,
+            }),
+            _ => None,
+        })
+        .expect("the document has a picture")
+}
+
+/// The abstract definition of the first list item of the body.
+fn e2_first_list(doc: &FlowDocument) -> u32 {
+    let num = doc.body.iter().find_map(|b| match b {
+        Block::Paragraph(p) => p.list.map(|l| l.num_id),
+        _ => None,
+    });
+    doc.styles.numbering.nums[&num.expect("the document has a list")].abstract_id
+}
+
+/// Changes the look of the first picture of the body, and puts it first in the first paragraph with text (the comparer goes by place, and the paragraphs after a table of
+/// the document are one more after a round trip; the paragraphs before are where they were).
+fn e2_picture(doc: &mut FlowDocument, f: fn(&mut ibis_doc_model::PictureLook)) {
+    let mut found = None;
+    for b in doc.body.iter_mut() {
+        if let Block::Paragraph(p) = b
+            && let Some(i) = p.runs.iter().position(|r| matches!(r.kind, FlowRunKind::Picture { .. }))
+        {
+            found = Some(p.runs.remove(i));
+            break;
+        }
+    }
+    let mut run = found.expect("the document has no picture");
+    if let FlowRunKind::Picture { look, .. } = &mut run.kind {
+        f(look);
+    }
+    for b in doc.body.iter_mut() {
+        if let Block::Paragraph(p) = b
+            && !plain_text(p).is_empty()
+        {
+            p.runs.insert(0, run);
+            return;
+        }
+    }
+}
+
+const E2_CHANGES: &[E2Change] = &[
+    ("PageSetup.first_page, FlowDocument.restart_numbering", &["first_page", "restart_numbering"], |d| {
+        d.restart_numbering = true;
+        d.page.first_page = 5;
+    }),
+    ("FlowDocument.page_number_format", &["page_number_format"], |d| d.page_number_format = Some("lowerRoman".into())),
+    ("FlowDocument.page_number_format (no ODF name)", &["page_number_format"], |d| d.page_number_format = Some("numberInDash".into())),
+    ("FlowDocument.page_chapter", &["page_chapter"], |d| d.page_chapter = Some((2, "colon".into()))),
+    ("PageSetup.v_align", &["v_align"], |d| d.page.v_align = ibis_doc_model::PageVAlign::Center),
+    ("PageSetup.v_align (both)", &["v_align"], |d| d.page.v_align = ibis_doc_model::PageVAlign::Both),
+    ("PageSetup.mirror_margins, multiple_pages", &["mirror_margins", "multiple_pages"], |d| {
+        d.page.mirror_margins = true;
+        d.page.multiple_pages = ibis_doc_model::MultiplePages::MirrorMargins;
+    }),
+    ("PageSetup.multiple_pages (book fold), book_fold_sheets", &["multiple_pages", "book_fold_sheets", "mirror_margins"], |d| {
+        d.page.mirror_margins = true;
+        d.page.multiple_pages = ibis_doc_model::MultiplePages::BookFold;
+        d.page.book_fold_sheets = Some(4);
+    }),
+    ("PageSetup.multiple_pages (two on one)", &["multiple_pages"], |d| d.page.multiple_pages = ibis_doc_model::MultiplePages::TwoOnOne),
+    ("PageSetup.borders, borders_from_text", &["page.borders", "borders_from_text"], |d| {
+        d.page.borders = [Some(e2_border(ibis_doc_model::BorderStyle::Wave, None)), Some(e2_border(ibis_doc_model::BorderStyle::ThinThickSmallGap, None)), Some(e2_border(ibis_doc_model::BorderStyle::Double, None)), Some(e2_border(ibis_doc_model::BorderStyle::Single, None))];
+        d.page.borders_from_text = true;
+    }),
+    ("FlowBorder.art (a page's)", &["page.borders", "art"], |d| {
+        let art = ibis_doc_model::ArtBorder::ALL[3];
+        d.page.borders = std::array::from_fn(|_| Some(e2_border(ibis_doc_model::BorderStyle::Single, Some(art))));
+    }),
+    ("FlowParagraph.borders (a line ODF has no name for)", &["borders"], |d| {
+        for b in d.body.iter_mut() {
+            if let Block::Paragraph(p) = b {
+                let line = Some(e2_border(ibis_doc_model::BorderStyle::DoubleWave, None));
+                p.borders = [line.clone(), None, line, None];
+                p.direct.borders = p.borders.clone().map(|b| b.map(Some));
+                break;
+            }
+        }
+    }),
+    ("FlowParagraph.border_between (a line ODF has no name for)", &["border_between"], |d| {
+        for b in d.body.iter_mut() {
+            if let Block::Paragraph(p) = b {
+                let line = e2_border(ibis_doc_model::BorderStyle::Double, None);
+                p.borders = [Some(line.clone()), None, Some(line.clone()), None];
+                p.direct.borders = p.borders.clone().map(|b| b.map(Some));
+                p.border_between = Some(line.clone());
+                p.direct.border_between = Some(Some(line));
+                break;
+            }
+        }
+    }),
+    ("RunFormat.underline_style", &["underline_style"], |d| e2_run(d, |r| {
+        r.format.underline = Some(true);
+        r.format.underline_style = Some(ibis_doc_model::UnderlineStyle::WavyDouble);
+        r.style.underline = true;
+        r.style.underline_style = ibis_doc_model::UnderlineStyle::WavyDouble;
+    })),
+    ("RunFormat.underline_color", &["underline_color"], |d| e2_run(d, |r| {
+        r.format.underline = Some(true);
+        r.format.underline_color = Some(Some(ibis_doc_model::Rgb(0xC0_10_20)));
+        r.style.underline = true;
+        r.style.underline_color = Some(ibis_doc_model::Rgb(0xC0_10_20));
+    })),
+    ("RunFormat.outline", &["outline"], |d| e2_run(d, |r| {
+        r.format.outline = Some(true);
+        r.style.outline = true;
+    })),
+    ("RunFormat.shadow", &["shadow"], |d| e2_run(d, |r| {
+        r.format.shadow = Some(true);
+        r.style.shadow = true;
+    })),
+    ("RunFormat.emboss", &["emboss"], |d| e2_run(d, |r| {
+        r.format.emboss = Some(true);
+        r.style.emboss = true;
+    })),
+    ("RunFormat.imprint", &["imprint"], |d| e2_run(d, |r| {
+        r.format.imprint = Some(true);
+        r.style.imprint = true;
+    })),
+    ("RunFormat.raise", &["raise"], |d| e2_run(d, |r| {
+        r.format.raise = Some(6);
+        r.style.raise = 6;
+    })),
+    ("RunFormat.shd_pattern", &["shd_pattern", "highlight"], |d| e2_run(d, |r| {
+        let v = (ibis_doc_model::ShadingPattern::DiagCross, ibis_doc_model::Rgb(0x33_66_99));
+        r.format.highlight = Some(Some(ibis_doc_model::Rgb(0xFF_EE_DD)));
+        r.format.shd_pattern = Some(Some(v));
+        r.style.highlight = Some(ibis_doc_model::Rgb(0xFF_EE_DD));
+        r.style.shd_pattern = Some(v);
+    })),
+    ("RunFormat.fit_text", &["fit_text"], |d| e2_run(d, |r| {
+        r.format.fit_text = Some(Some((2400, 7)));
+        r.style.fit_text = Some((2400, 7));
+    })),
+    ("RunFormat.emphasis", &["emphasis"], |d| e2_run(d, |r| {
+        r.format.emphasis = Some(ibis_doc_model::EmphasisMark::Comma);
+        r.style.emphasis = ibis_doc_model::EmphasisMark::Comma;
+    })),
+    ("RunFormat.combine", &["combine"], |d| e2_run(d, |r| {
+        r.format.combine = Some(Some(ibis_doc_model::Combine::Square));
+        r.style.combine = Some(ibis_doc_model::Combine::Square);
+    })),
+    ("RunFormat.tate_chu_yoko, tate_chu_yoko_fit", &["tate_chu_yoko"], |d| e2_run(d, |r| {
+        r.format.tate_chu_yoko = Some(true);
+        r.format.tate_chu_yoko_fit = Some(true);
+        r.style.tate_chu_yoko = true;
+        r.style.tate_chu_yoko_fit = true;
+    })),
+    ("RunFormat.no_proof", &["no_proof"], |d| e2_run(d, |r| r.format.no_proof = Some(true))),
+    ("RunFormat.lang, lang_east_asia, lang_bidi", &["lang"], |d| e2_run(d, |r| {
+        r.format.lang = Some("fr-CA".into());
+        r.format.lang_east_asia = Some("ko-KR".into());
+        r.format.lang_bidi = Some("he-IL".into());
+    })),
+    ("RunFormat.ligatures", &["ligatures"], |d| e2_run(d, |r| {
+        r.format.ligatures = Some(ibis_doc_model::Ligatures::StandardContextual);
+        r.style.ligatures = ibis_doc_model::Ligatures::StandardContextual;
+    })),
+    ("RunFormat.num_form", &["num_form"], |d| e2_run(d, |r| {
+        r.format.num_form = Some(ibis_doc_model::NumberForm::OldStyle);
+        r.style.num_form = ibis_doc_model::NumberForm::OldStyle;
+    })),
+    ("RunFormat.num_spacing", &["num_spacing"], |d| e2_run(d, |r| {
+        r.format.num_spacing = Some(ibis_doc_model::NumberSpacing::Tabular);
+        r.style.num_spacing = ibis_doc_model::NumberSpacing::Tabular;
+    })),
+    ("RunFormat.contextual_alternates", &["contextual_alternates"], |d| e2_run(d, |r| {
+        r.format.contextual_alternates = Some(true);
+        r.style.contextual_alternates = true;
+    })),
+    ("RunFormat.border", &["border"], |d| e2_run(d, |r| {
+        let b = e2_border(ibis_doc_model::BorderStyle::DotDash, None);
+        r.format.border = Some(Some(b.clone()));
+        r.style.border = Some(b);
+    })),
+    ("ParaFormat.before_lines, after_lines", &["before_lines", "after_lines"], |d| e2_para(d, |f| {
+        f.before_lines = Some(50);
+        f.after_lines = Some(150);
+    })),
+    ("ParaFormat.left_chars, right_chars, first_line_chars", &["_chars"], |d| e2_para(d, |f| {
+        f.left_chars = Some(200);
+        f.right_chars = Some(100);
+        f.first_line_chars = Some(-100);
+    })),
+    ("ParaFormat.line (exact)", &["line"], |d| e2_para(d, |f| f.line = Some(ibis_doc_model::LineHeight::Exact(17 * 12_700)))),
+    ("ParaFormat.line (at least)", &["line"], |d| e2_para(d, |f| f.line = Some(ibis_doc_model::LineHeight::AtLeast(23 * 12_700)))),
+    ("ParaFormat.line (multiple)", &["line"], |d| e2_para(d, |f| f.line = Some(ibis_doc_model::LineHeight::Auto(372)))),
+    ("ParaFormat.snap", &["snap"], |d| e2_para(d, |f| f.snap = Some(false))),
+    ("ParaFormat.text_alignment", &["text_alignment"], |d| e2_para(d, |f| f.text_alignment = Some(ibis_doc_model::FontAlign::Center))),
+    ("ParaFormat.align (distributed)", &["align"], |d| e2_para(d, |f| f.align = Some(ibis_doc_model::FlowAlign::Distribute))),
+    ("ParaFormat.keep_next, keep_lines, widow_control", &["keep_", "widow_control"], |d| e2_para(d, |f| {
+        f.keep_next = Some(true);
+        f.keep_lines = Some(true);
+        f.widow_control = Some(false);
+    })),
+    ("ParaFormat.kinsoku, word_wrap, overflow_punct", &["kinsoku", "word_wrap", "overflow_punct"], |d| e2_para(d, |f| {
+        f.kinsoku = Some(false);
+        f.word_wrap = Some(false);
+        f.overflow_punct = Some(false);
+    })),
+    ("ParaFormat.auto_space_letters, auto_space_digits", &["auto_space"], |d| e2_para(d, |f| {
+        f.auto_space_letters = Some(false);
+        f.auto_space_digits = Some(false);
+    })),
+    ("ParaFormat.suppress_line_numbers, suppress_auto_hyphens, contextual_spacing", &["suppress_", "contextual_spacing"], |d| e2_para(d, |f| {
+        f.suppress_line_numbers = Some(true);
+        f.suppress_auto_hyphens = Some(true);
+        f.contextual_spacing = Some(true);
+    })),
+    ("ParaFormat.bidi", &["bidi"], |d| e2_para(d, |f| f.bidi = Some(true))),
+    ("ParaFormat.tabs", &["tabs"], |d| e2_para(d, |f| {
+        f.tabs = vec![
+            ibis_doc_model::TabChange { position: 30 * 12_700, stop: Some(ibis_doc_model::TabStop { position: 30 * 12_700, align: ibis_doc_model::TabAlign::Decimal, leader: ibis_doc_model::TabLeader::MiddleDot }) },
+            ibis_doc_model::TabChange { position: 200 * 12_700, stop: Some(ibis_doc_model::TabStop { position: 200 * 12_700, align: ibis_doc_model::TabAlign::Right, leader: ibis_doc_model::TabLeader::Heavy }) },
+        ];
+    })),
+    // (`shading` is the colour the pattern and the fill give together, which the reader works out.)
+    ("ParaFormat.shading_pattern, shading_color", &["shading_"], |d| e2_para(d, |f| {
+        f.shading = Some(Some(ibis_doc_model::Rgb(0xCC_DD_EE)));
+        f.shading_fill = Some(Some(ibis_doc_model::Rgb(0xCC_DD_EE)));
+        f.shading_pattern = Some(Some(ibis_doc_model::ShadingPattern::ThinHorzStripe));
+        f.shading_color = Some(Some(ibis_doc_model::Rgb(0x44_00_88)));
+    })),
+    ("FlowTable.cell_spacing", &["cell_spacing"], |d| e2_table(d, |t| t.cell_spacing = Some(2 * 12_700))),
+    ("FlowTable.indent, align", &["indent", "FlowTable.align"], |d| e2_table(d, |t| {
+        t.indent = 18 * 12_700;
+    })),
+    ("FlowTable.fixed_percent", &["fixed_percent"], |d| e2_table(d, |t| t.fixed_percent = Some(4000))),
+    ("FlowTable.fit_to_page, autofit", &["fit_to_page", "AutoFit.width", "AutoFit.cells"], |d| e2_table(d, |t| {
+        // A table fitted to its content with no width of its own (`w:tblLayout` autofit, `w:tblW` auto), its cells' widths as the grid's.
+        let cells = t.rows.iter().map(|r| r.cells.iter().map(|_| ibis_doc_model::PreferredWidth::Auto).collect()).collect();
+        t.autofit = Some(ibis_doc_model::AutoFit { width: ibis_doc_model::PreferredWidth::Auto, cells, grid_trusted: true, grid_given: true });
+        t.fixed_percent = None;
+        t.fit_to_page = true;
+    })),
+    ("FlowRow.height, cant_split, header", &["height", "cant_split", "header"], |d| e2_table(d, |t| {
+        t.rows[0].height = ibis_doc_model::RowHeight::Exact(30 * 12_700);
+        t.rows[0].cant_split = true;
+        t.rows[0].header = true;
+    })),
+    ("FlowCell.shading_pattern, shading_color", &["shading_"], |d| e2_table(d, |t| {
+        let c = &mut t.rows[0].cells[0];
+        c.shading = Some(ibis_doc_model::Rgb(0xEE_EE_00));
+        c.shading_fill = Some(ibis_doc_model::Rgb(0xEE_EE_00));
+        c.shading_pattern = Some(ibis_doc_model::ShadingPattern::DiagStripe);
+        c.shading_color = Some(ibis_doc_model::Rgb(0x00_44_00));
+    })),
+    ("FlowCell.diagonals", &["diagonals"], |d| e2_table(d, |t| {
+        t.rows[0].cells[0].diagonals = [Some(e2_border(ibis_doc_model::BorderStyle::Single, None)), Some(e2_border(ibis_doc_model::BorderStyle::Dashed, None))];
+    })),
+    ("FlowCell.own_borders", &["borders"], |d| e2_table(d, |t| {
+        let b = e2_border(ibis_doc_model::BorderStyle::Triple, None);
+        let c = &mut t.rows[0].cells[0];
+        c.own_borders = [Some(Some(b.clone())), Some(None), None, None];
+        c.borders[0] = Some(b);
+        c.borders[1] = None;
+    })),
+    ("FlowCell.margins", &["margins"], |d| e2_table(d, |t| t.rows[0].cells[0].margins = [3 * 12_700, 9 * 12_700, 5 * 12_700, 11 * 12_700])),
+    ("FlowCell.anchor, direction, no_wrap", &["anchor", "direction", "no_wrap"], |d| e2_table(d, |t| {
+        let c = &mut t.rows[0].cells[0];
+        c.anchor = ibis_doc_model::CellAnchor::Bottom;
+        c.direction = ibis_doc_model::CellDirection::TbRl;
+        c.no_wrap = true;
+    })),
+    ("FlowDocument.doc_variables", &["doc_variables"], |d| {
+        d.doc_variables.insert("Client".into(), "株式会社 <A&B>".into());
+        d.doc_variables.insert("Version".into(), "3".into());
+    }),
+    ("FlowDocument.view_mode", &["view_mode"], |d| d.view_mode = ibis_doc_model::DocumentViewMode::Outline),
+    ("FlowDocument.protection, formatting_protection", &["protection", "interaction_mode"], |d| {
+        d.protection = ibis_doc_model::DocumentProtection::Comments;
+        d.formatting_protection = true;
+    }),
+    ("FlowDocument.lock_tracking", &["lock_tracking", "protection"], |d| {
+        d.lock_tracking = true;
+        d.protection = ibis_doc_model::DocumentProtection::TrackedChanges;
+    }),
+    ("FlowDocument.link_styles", &["link_styles"], |d| d.link_styles = true),
+    ("FlowDocument.no_line_start, no_line_end", &["no_line_"], |d| {
+        d.no_line_start = Some("!%),.:;?]}".into());
+        d.no_line_end = Some("([{".into());
+    }),
+    ("FlowDocument.mail_merge_type, mail_merge_field_map", &["mail_merge"], |d| {
+        d.mail_merge_type = Some("formLetters".into());
+        d.mail_merge_field_map = vec![ibis_doc_model::merge::FieldMapData { name: "Last Name".into(), mapped_name: "姓".into(), column: 2 }];
+    }),
+    ("DocProperties.custom", &["custom"], |d| {
+        d.properties.custom = vec![
+            ibis_doc_model::CustomProperty { name: "Owner".into(), value: ibis_doc_model::CustomPropertyValue::Text("経理部".into()) },
+            ibis_doc_model::CustomProperty { name: "Checked".into(), value: ibis_doc_model::CustomPropertyValue::Bool(true) },
+            ibis_doc_model::CustomProperty { name: "Amount".into(), value: ibis_doc_model::CustomPropertyValue::Number("12.5".into()) },
+        ];
+    }),
+    ("FlowDocument.mark_as_final", &["mark_as_final"], |d| d.mark_as_final = true),
+    ("FlowDocument.default_tab_stop", &["default_tab_stop"], |d| d.default_tab_stop = Some(42 * 12_700)),
+    ("FlowDocument.page_color", &["page_color"], |d| d.page_color = Some(ibis_doc_model::Rgb(0xFF_F8_E7))),
+    ("PageSetup.doc_grid_type, line_pitch, char_space", &["doc_grid_type", "line_pitch", "char_space"], |d| {
+        d.page.doc_grid_type = ibis_doc_model::DocGridType::LinesAndChars;
+        d.page.line_pitch = Some(18 * 12_700);
+        d.page.char_space = Some(12_700);
+    }),
+    ("PageSetup.drawing_grid", &["drawing_grid"], |d| {
+        d.page.drawing_grid.horizontal_spacing = 5 * 12_700;
+        d.page.drawing_grid.vertical_spacing = 7 * 12_700;
+        d.page.drawing_grid.horizontal_every = 2;
+        d.page.drawing_grid.vertical_every = 3;
+    }),
+    ("FlowParagraph.bookmarks", &["bookmarks"], |d| {
+        for b in d.body.iter_mut() {
+            if let Block::Paragraph(p) = b
+                && !plain_text(p).is_empty()
+            {
+                p.bookmarks.push("見出し_1".into());
+                break;
+            }
+        }
+    }),
+    ("FlowRun.link", &["link"], |d| e2_run(d, |r| r.link = Some(ibis_doc_model::flow::Link::Url("https://example.com/a?b=1&c=2".into())))),
+    ("FlowDocument.watermark", &["watermark"], |d| {
+        d.watermark = Some(ibis_doc_model::Watermark { text: "社外秘 <A&B>".into(), font: "Yu Gothic".into(), color: ibis_doc_model::Rgb(0xC0_80_40), semitransparent: false, rotation: 0, size: Some((40_000, 10_050)) });
+    }),
+    ("Watermark.semitransparent, rotation", &["watermark"], |d| {
+        d.watermark = Some(ibis_doc_model::Watermark { text: "DRAFT".into(), font: "Arial".into(), color: ibis_doc_model::Rgb(0xC0_C0_C0), semitransparent: true, rotation: 315, size: Some((52_000, 13_000)) });
+    }),
+    ("FlowDocument.section_watermarks", &["watermark"], |d| {
+        e2_section(d, |_| {});
+        let id = d.body.iter().find_map(|b| if let Block::Paragraph(p) = b { p.section.as_ref().map(|_| p.id) } else { None }).unwrap();
+        let mark = |text: &str, rotation| ibis_doc_model::Watermark { text: text.into(), font: "Arial".into(), color: ibis_doc_model::Rgb(0xC0_C0_C0), semitransparent: true, rotation, size: Some((30_000, 7_500)) };
+        d.watermark = Some(mark("FIRST", 315));
+        d.section_watermarks = vec![(id, Some(mark("FIRST", 315))), (0, Some(mark("SECOND", 0)))];
+    }),
+    ("FlowDocument.genko, GenkoPaper.paper", &["genko"], |d| {
+        d.genko = Some(ibis_doc_model::GenkoPaper { style: ibis_doc_model::GenkoStyle::Grid, chars: 20, lines: 20, color: ibis_doc_model::Rgb(0xC0_00_00), paper: "A4".into() });
+    }),
+    ("PageSetup.direction", &["direction"], |d| d.page.direction = ibis_doc_model::CellDirection::TbRl),
+    ("FlowParagraph.drop_cap", &["drop_cap"], |d| e2_first_text(d, |p| {
+        let cap = ibis_doc_model::flow::DropCap { location: ibis_doc_model::flow::DropCapLocation::Margin, lines: 2, space: 12_700 * 3 };
+        p.drop_cap = Some(cap);
+        p.direct.drop_cap = Some(Some(cap));
+    })),
+    ("FlowParagraph.frame", &["frame"], |d| e2_first_text(d, |p| {
+        use ibis_doc_model::flow::{FrameHeightRule, FrameWrap, TableAnchor, TableFloat, TextFrame};
+        let frame = TextFrame {
+            width: 12_700 * 200,
+            float: TableFloat { horz_anchor: TableAnchor::Margin, vert_anchor: TableAnchor::Page, x: 12_700 * 10, x_align: None, y: 12_700 * 100, y_align: None, distance: [0, 0, 12_700 * 9, 12_700 * 9] },
+            wrap: FrameWrap::Around,
+            height: 12_700 * 40,
+            height_rule: FrameHeightRule::AtLeast,
+        };
+        p.framed = true;
+        p.frame = Some(frame);
+        p.direct.framed = Some(true);
+        p.direct.frame = Some(frame);
+    })),
+    ("ParaFormat.collapsed", &["collapsed"], |d| e2_first_text(d, |p| {
+        p.collapsed = true;
+        p.direct.collapsed = Some(true);
+    })),
+    ("FlowParagraph.subdoc, SubdocumentInfo.expanded, SubdocumentInfo.locked, SubdocumentInfo.content_paragraphs", &["subdoc"], |d| e2_first_text(d, |p| {
+        p.subdoc = Some(ibis_doc_model::SubdocumentInfo { target: "chapters/第1章 <a&b>.docx".into(), title: "第1章".into(), expanded: true, locked: true, content_paragraphs: vec!["一行目".into(), "二行目".into()] });
+    })),
+    ("Comment.done, Comment.parent (and the comments themselves: their text, author, initials, date and range)", &["Comment.done", "Comment.parent", "Comment.author", "Comment.initials", "Comment.date", "Comment.blocks", "Comment.id", "Comment("], |d| {
+        let Some(first) = d.body.iter().find_map(|b| if let Block::Paragraph(p) = b { p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::Text(_))).then(|| p.clone()) } else { None }) else { return };
+        let comment = |id: u32, text: &str, parent: Option<u32>, done: bool| {
+            let mut p = first.clone();
+            p.runs.retain(|r| matches!(r.kind, FlowRunKind::Text(_)));
+            p.runs.truncate(1);
+            p.runs[0].kind = FlowRunKind::Text(text.into());
+            ibis_doc_model::flow::Comment { id, author: "山田 <太郎>".into(), initials: "YT".into(), date: "2026-12-01T10:20:30Z".into(), blocks: vec![Block::Paragraph(p)], parent, done, para_id: None }
+        };
+        d.comments = vec![comment(0, "確認してください", None, true), comment(1, "確認しました & 直しました", Some(0), false)];
+        e2_first_text(d, |p| {
+            let r = p.runs.iter().find(|r| matches!(r.kind, FlowRunKind::Text(_))).unwrap().clone();
+            let mk = |k: FlowRunKind| {
+                let mut x = r.clone();
+                x.kind = k;
+                x
+            };
+            p.runs.insert(0, mk(FlowRunKind::CommentStart(1)));
+            p.runs.insert(0, mk(FlowRunKind::CommentStart(0)));
+            p.runs.extend([mk(FlowRunKind::CommentEnd(0)), mk(FlowRunKind::CommentRef(0)), mk(FlowRunKind::CommentEnd(1)), mk(FlowRunKind::CommentRef(1))]);
+        });
+    }),
+    ("RunFormat.effects, FlowRunStyle.effects", &["effects"], |d| e2_run(d, |r| {
+        let e = std::sync::Arc::new(e2_effects(false));
+        r.format.effects = Some(Some(e.clone()));
+        r.style.effects = Some(e);
+    })),
+    ("TextEffects.outline, glow, shadow, gradient, solid_fill, no_fill, outline_dash, outline_gradient, reflection, bevel", &["effects"], |d| e2_run(d, |r| {
+        let e = std::sync::Arc::new(e2_effects(false));
+        r.format.effects = Some(Some(e.clone()));
+        r.style.effects = Some(e);
+    })),
+    ("TextEffects.gradient_path (a path gradient)", &["effects"], |d| e2_run(d, |r| {
+        let e = std::sync::Arc::new(e2_effects(true));
+        r.format.effects = Some(Some(e.clone()));
+        r.style.effects = Some(e);
+    })),
+    ("TextShadow.blur, distance, direction, color, alpha, sx, sy, kx, ky, align", &["effects"], |d| e2_run(d, |r| {
+        let e = std::sync::Arc::new(e2_effects(false));
+        r.format.effects = Some(Some(e.clone()));
+        r.style.effects = Some(e);
+    })),
+    ("FlowDocument.attached_template", &["attached_template"], |d| d.attached_template = Some(r"C:\Users\テンプレート\報告書 & <案>.dotm".into())),
+    ("FlowRun.field_locked", &["field_locked", "Field"], |d| e2_first_text(d, |p| {
+        let mut r = p.runs.iter().find(|r| matches!(r.kind, FlowRunKind::Text(_))).unwrap().clone();
+        r.kind = FlowRunKind::Field { instruction: r#" DATE \@ "yyyy/MM/dd" "#.into(), shown: "2026/12/06".into() };
+        r.field_locked = true;
+        p.runs.insert(0, r);
+    })),
+    ("ControlInfo.lock, title, tag", &["control"], |d| e2_first_text(d, |p| {
+        let mut r = p.runs.iter().find(|r| matches!(r.kind, FlowRunKind::Text(_))).unwrap().clone();
+        r.kind = FlowRunKind::CheckBox { checked: true, checked_char: '\u{2612}', unchecked_char: '\u{2610}' };
+        r.control = Some(Box::new(ibis_doc_model::ControlInfo { title: "同意 & <確認>".into(), tag: "agree-1".into(), lock: ibis_doc_model::ControlLock::Both }));
+        p.runs.insert(0, r);
+    })),
+    ("FlowParagraph.field_start, field_end, field_dirty", &["field_start", "field_end", "field_dirty"], |d| {
+        let paras: Vec<usize> = d.body.iter().enumerate().filter(|(_, b)| matches!(b, Block::Paragraph(p) if !plain_text(p).is_empty())).map(|(i, _)| i).take(3).collect();
+        if let Block::Paragraph(p) = &mut d.body[paras[0]] {
+            p.field_start = Some(r#"TOC \o "1-3" \h \z \u"#.into());
+            p.field_dirty = true;
+        }
+        if let Block::Paragraph(p) = &mut d.body[paras[2]] {
+            p.field_end = true;
+        }
+    }),
+    ("FlowParagraph.mark_revision", &["mark_revision"], |d| e2_first_text(d, |p| {
+        p.mark_revision = Some(ibis_doc_model::flow::Revision { kind: ibis_doc_model::flow::RevisionKind::Delete, author: "校閲 & <者>".into(), date: "2026-12-06T10:20:00Z".into() });
+    })),
+    ("Note.custom_mark", &["custom_mark"], |d| {
+        // The document has no notes: a footnote whose reference has the mark "*" after it.
+        let body = d.body.iter().find(|b| matches!(b, Block::Paragraph(p) if !plain_text(p).is_empty())).unwrap().clone();
+        d.footnotes.push(ibis_doc_model::flow::Note { id: 1, blocks: vec![body], custom_mark: true });
+        e2_first_text(d, |p| {
+            let mut r = p.runs.iter().find(|r| matches!(r.kind, FlowRunKind::Text(_))).unwrap().clone();
+            let mut mark = r.clone();
+            mark.kind = FlowRunKind::Text("*".into());
+            r.kind = FlowRunKind::NoteRef { endnote: false, id: 1 };
+            p.runs.insert(0, mark);
+            p.runs.insert(0, r);
+        });
+    }),
+    ("PictureLook.rotation, flip_h, flip_v, crop, stroke, luminance, duotone, decorative, linked_file, soft_edge, reflection, effects, geometry, effect_extent", &["look"], |d| e2_picture(d, |l| {
+        use ibis_doc_model::{BlipEffects, Color, Crop, Geometry, Reflection, Rgb, Stroke, TileAlign};
+        l.rotation = 1_800_000;
+        l.flip_h = true;
+        l.flip_v = true;
+        l.crop = Crop { left: 1_000, top: 2_500, right: 3_000, bottom: 12_345 };
+        // As a picture's outline is read (drawn at least as thin as Office's thinnest).
+        l.stroke = Some(Stroke { min_drawn_width: Stroke::POWERPOINT_MIN_WIDTH, ..Stroke::solid(Color::opaque(Rgb(0x33_66_99)), 28_575) });
+        l.luminance = Some((20_000, -40_000));
+        l.duotone = Some((Rgb(0x10_20_30), Rgb(0xF0_E0_D0)));
+        l.decorative = true;
+        l.linked_file = Some("images/写真 & 図.png".into());
+        l.soft_edge = Some(63_500);
+        l.reflection = Some(Reflection { blur: 6_350, start_alpha: 52_000, end_alpha: 300, start_pos: 0, end_pos: 55_000, distance: 12_700, direction: 5_400_000, fade_direction: 5_400_000, sx: 100_000, sy: -100_000, kx: 0, ky: 0, align: TileAlign::BottomLeft, rot_with_shape: false });
+        l.effects = BlipEffects { grayscale: true, bilevel: Some(40_000), replace: Some(Rgb(0x80_00_80)), change: Some((Rgb(0xFF_FF_FF), Rgb(0x00_80_00))), saturation: Some(150_000), ..l.effects };
+        l.geometry = Some(Geometry::Ellipse);
+        l.effect_extent = [12_700, 0, 25_400, 6_350];
+    })),
+    ("PictureLook.clear (a colour made clear)", &["look"], |d| e2_picture(d, |l| l.clear = Some(ibis_doc_model::Rgb(0xFF_FF_FF)))),
+    ("ListLevel.pic_bullet, AbstractList.num_style_link, Numbering.pic_bullets", &["ListLevel.pic_bullet", "num_style_link"], |d| {
+        // The first level of the first list in the body: a picture bullet (the body's first picture, 9pt square), and the list a numbering style's.
+        let media = e2_first_picture(d);
+        let abs = e2_first_list(d);
+        let styles = std::sync::Arc::make_mut(&mut d.styles);
+        styles.numbering.pic_bullets.insert(0, (media, Some(ibis_doc_model::EmuSize::new(114_300, 114_300))));
+        let list = styles.numbering.abstracts.get_mut(&abs).unwrap();
+        list.num_style_link = Some("ibisリスト".into());
+        let lv = &mut list.levels[0];
+        lv.format = "bullet".into();
+        lv.text = "\u{2022}".into();
+        lv.pic_bullet = Some(0);
+    }),
+    ("FlowDocument.note_separators (a line across the text above the footnotes, none above the endnotes)", &["note_separators"], |d| d.note_separators = [ibis_doc_model::NoteSeparator::Full, ibis_doc_model::NoteSeparator::Hidden]),
+    ("FlowDocument.note_separators (none above the footnotes, across above the endnotes)", &["note_separators"], |d| d.note_separators = [ibis_doc_model::NoteSeparator::Hidden, ibis_doc_model::NoteSeparator::Full]),
+    ("TableStyleRef.row_band, col_band, FlowTable.look, TableLook.first_row, last_row, first_column, last_column, no_hband, no_vband, TableCondition.fill, FlowStyles.default_table", &["TableStyleRef", "ibisTable", "default_table"], |d| {
+        use ibis_doc_model::{Rgb, TableCondition, TableRegion};
+        // A table style of its own (the heading row filled and bold, the rows' first band filled, the last column's text red), the document's default, on the first table.
+        let styles = std::sync::Arc::make_mut(&mut d.styles);
+        let mut bold = ibis_doc_model::RunFormat::default();
+        bold.bold = Some(true);
+        let mut red = ibis_doc_model::RunFormat::default();
+        red.color = Some(Rgb(0xC0_00_00));
+        let mut centred = ibis_doc_model::ParaFormat::default();
+        centred.align = Some(ibis_doc_model::flow::FlowAlign::Center);
+        styles.styles.insert(
+            "ibisTable".into(),
+            ibis_doc_model::flow::FlowStyle {
+                kind: ibis_doc_model::flow::StyleKind::Table,
+                name: "ibis Table".into(),
+                conditional: vec![
+                    TableCondition { region: TableRegion::FirstRow, para: centred, run: bold, fill: Some(Rgb(0x1F_4E_79)) },
+                    TableCondition { region: TableRegion::Band1Horz, para: Default::default(), run: Default::default(), fill: Some(Rgb(0xDD_EB_F7)) },
+                    TableCondition { region: TableRegion::LastCol, para: Default::default(), run: red, fill: None },
+                ],
+                ..Default::default()
+            },
+        );
+        styles.default_table = Some("ibisTable".into());
+        let t = d.body.iter_mut().find_map(|b| if let Block::Table(t) = b { Some(t) } else { None }).expect("a table");
+        t.style = Some(ibis_doc_model::TableStyleRef { id: "ibisTable".into(), row_band: 2, col_band: 3 });
+        t.look = ibis_doc_model::TableLook { first_row: true, last_row: true, first_column: false, last_column: true, no_hband: false, no_vband: true };
+    }),
+    ("RunFormat.enclosure_sizes, FlowRunStyle.enclosure_sizes (an enclosed character, the enclosure bigger)", &["enclosure_sizes"], |d| e2_enclosed(d, (3_150, 2_100))),
+    ("RunFormat.enclosure_sizes, FlowRunStyle.enclosure_sizes (the character bigger)", &["enclosure_sizes"], |d| e2_enclosed(d, (1_050, 2_100))),
+    ("SectionSetup.restart_numbering, page_number_format, page_chapter", &["restart_numbering", "page_number_format", "page_chapter", "first_page"], |d| {
+        e2_section(d, |s| {
+            s.restart_numbering = true;
+            s.page.first_page = 3;
+            s.page_number_format = Some("upperRoman".into());
+            s.page_chapter = Some((1, "emDash".into()));
+        })
+    }),
+];
+
+/// K0135 E2: each field alone, changed from what the document has, is written and read back: what the comparer sees of the round trip of the changed document, past what it sees of the round trip of the
+/// document itself, names none of the field's paths (and the change is one the comparer sees). The fields taken off `E1_MISSING` are here.
+#[test]
+fn e2_each_field_alone_round_trips() {
+    let Some(base) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let round = |doc: &FlowDocument| -> FlowDocument {
+        let mut p = base.clone();
+        p.flow = Some(std::sync::Arc::new(doc.clone()).into());
+        let odt = export(&p);
+        ibis_odf::import_odt(&odt).unwrap().presentation.flow.as_deref().unwrap().clone()
+    };
+    let a = base.flow.as_deref().unwrap().clone();
+    let before: HashSet<String> = flow_diff(&a, &round(&a)).into_iter().collect();
+    let mut bad = Vec::new();
+    for (name, keys, change) in E2_CHANGES {
+        let mut m = a.clone();
+        change(&mut m);
+        let seen = flow_diff(&a, &m);
+        assert!(seen.iter().any(|l| keys.iter().any(|k| l.contains(k))), "{name}: the comparer sees the change: {seen:?}");
+        let lost: Vec<String> = flow_diff(&m, &round(&m)).into_iter().filter(|l| !before.contains(l)).filter(|l| keys.iter().any(|k| l.split(" = ").next().unwrap_or("").contains(k))).collect();
+        if !lost.is_empty() {
+            bad.push(format!("{name}: {lost:?}"));
+        }
+    }
+    assert!(bad.is_empty(), "fields that do not round trip:\n{}", bad.join("\n"));
+    // A field this test keeps is not on the list of what is not kept yet.
+    for (name, ..) in E2_CHANGES {
+        for f in name.split(" (").next().unwrap().split(", ") {
+            let f = if f.contains('.') { f.to_string() } else { format!("{}.{f}", name.split('.').next().unwrap()) };
+            assert!(!E1_MISSING.contains(&f.as_str()), "{f} round trips: take it off E1_MISSING");
+        }
+    }
+}
+
+/// K0135 T53: the edges of text: a run of spaces at the start, in the middle and at the end, characters past the basic plane, an ideographic variation sequence, the end of a CDATA section, the characters
+/// XML must escape, a no-break space, a soft hyphen and ideographic spaces, all read back as they were.
+#[test]
+fn t53_the_edges_of_text_round_trip() {
+    let Some(base) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let mut doc = base.flow.as_deref().unwrap().clone();
+    let texts = ["   three at the start", "two  in  the  middle and three at the end   ", "\u{1F600}\u{20BB7} past the basic plane", "\u{845B}\u{E0100}\u{57CE} with a variation selector", "]]> <a & b> \"quoted\" 'single'", "no\u{A0}break and soft\u{AD}hyphen", "\u{3000}\u{5168}\u{89D2}\u{3000}"];
+    let mut n = 0;
+    for b in doc.body.iter_mut() {
+        if n == texts.len() {
+            break;
+        }
+        if let Block::Paragraph(p) = b
+            && let Some(i) = p.runs.iter().position(|r| matches!(r.kind, FlowRunKind::Text(_)))
+        {
+            let mut r = p.runs[i].clone();
+            r.kind = FlowRunKind::Text(texts[n].to_string());
+            p.runs = vec![r];
+            n += 1;
+        }
+    }
+    assert_eq!(n, texts.len());
+    let mut p = base.clone();
+    p.flow = Some(std::sync::Arc::new(doc.clone()).into());
+    let odt = export(&p);
+    check_odf("text edges", &odt);
+    let back = ibis_odf::import_odt(&odt).unwrap();
+    let got = texts_of(back.presentation.flow.as_deref().unwrap());
+    for t in texts {
+        assert!(got.iter().any(|g| g == t), "{t:?} is read back: {:?}", got.iter().take(12).collect::<Vec<_>>());
+    }
+    assert_eq!(texts_of(&doc), got, "the whole text");
+}
+
+/// K0135 T55: a document of 10,000 paragraphs in five kinds of formatting is written in a few seconds, and its automatic styles are about as many as the kinds of formatting (not one for each paragraph).
+#[test]
+#[allow(clippy::disallowed_methods)]
+fn t55_a_big_document_is_quick_and_its_styles_are_few() {
+    let Some(base) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let mut doc = base.flow.as_deref().unwrap().clone();
+    let first = doc.body.iter().find_map(|b| if let Block::Paragraph(p) = b { p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::Text(_))).then(|| p.clone()) } else { None }).unwrap();
+    let mut body = Vec::with_capacity(10_000);
+    for i in 0..10_000u32 {
+        let mut p = first.clone();
+        p.id = 2_000_000 + i;
+        p.section = None;
+        p.runs.retain(|r| matches!(r.kind, FlowRunKind::Text(_)));
+        p.runs.truncate(1);
+        p.runs[0].kind = FlowRunKind::Text(format!("paragraph {i}"));
+        let k = i % 5;
+        p.runs[0].format.bold = Some(k == 1);
+        p.runs[0].format.size = Some(1000 + 100 * k);
+        p.runs[0].style.bold = k == 1;
+        p.runs[0].style.size = 1000 + 100 * k;
+        p.direct.before = Some(k as i64 * 12_700);
+        p.space_before = k as i64 * 12_700;
+        body.push(Block::Paragraph(p));
+    }
+    doc.body = body;
+    let mut p = base.clone();
+    p.flow = Some(std::sync::Arc::new(doc).into());
+    let started = std::time::Instant::now();
+    let odt = export(&p);
+    let took = started.elapsed();
+    let content = part(&odt, "content.xml");
+    let autos = content.split("<office:automatic-styles>").nth(1).unwrap_or("").split("</office:automatic-styles>").next().unwrap_or("");
+    let (paras, texts) = (autos.matches(r#"style:family="paragraph""#).count(), autos.matches(r#"style:family="text""#).count());
+    println!("10,000 paragraphs: {took:?}, {} bytes, {paras} paragraph and {texts} text automatic styles", odt.len());
+    assert!(took.as_secs_f64() < 5.0, "written in {took:?}");
+    assert!(paras <= 5 + 8 && texts <= 5 + 8, "{paras} paragraph and {texts} text automatic styles for five kinds of formatting");
+    let back = ibis_odf::import_odt(&odt).unwrap();
+    assert_eq!(back.presentation.flow.as_deref().unwrap().body.len(), 10_000);
+}
+
+/// K0135 T21, T22: the watermark and the 原稿用紙 are written in ODF's own elements (a Fontwork `draw:custom-shape` in the background, a `draw:group` of rectangles) in the header of every
+/// page, the package stays valid, and they are read back as they were (each field: E2).
+#[test]
+fn t21_t22_the_watermark_and_the_genko_are_odf_drawings_in_the_headers() {
+    let Some(base) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let mut doc = base.flow.as_deref().unwrap().clone();
+    let mark = ibis_doc_model::Watermark { text: "社外秘".into(), font: "Arial".into(), color: ibis_doc_model::Rgb(0xC0_C0_C0), semitransparent: true, rotation: 315, size: Some((40_000, 10_000)) };
+    let genko = ibis_doc_model::GenkoPaper { style: ibis_doc_model::GenkoStyle::Grid, chars: 20, lines: 20, color: ibis_doc_model::Rgb(0x00_93_00), paper: "A4".into() };
+    doc.watermark = Some(mark.clone());
+    doc.genko = Some(genko.clone());
+    let mut p = base.clone();
+    p.flow = Some(std::sync::Arc::new(doc).into());
+    let odt = export(&p);
+    check_odf("watermark and genko", &odt);
+    let styles = part(&odt, "styles.xml");
+    let header = styles.split("<style:header>").nth(1).unwrap_or("").split("</style:header>").next().unwrap_or("");
+    assert!(header.contains(r#"draw:type="fontwork-plain-text""#) && header.contains(r#"draw:name="PowerPlusWaterMarkObject""#), "the watermark is a Fontwork shape of the header");
+    assert!(header.contains(r#"draw:opacity="50%""#) || styles.contains(r#"draw:opacity="50%""#), "half transparent");
+    assert!(header.matches("<draw:rect ").count() + header.matches("<draw:line ").count() > 20, "the squares and lines of the 原稿用紙");
+    assert!(header.contains(r#"<draw:g text:anchor-type="paragraph" draw:z-index="0" draw:name="Genko:A4:20:20:P:"#), "named as Word names it");
+    let back = ibis_odf::import_odt(&odt).unwrap();
+    let back = back.presentation.flow.as_deref().unwrap();
+    assert_eq!(back.watermark.as_ref(), Some(&mark));
+    assert_eq!(back.genko.as_ref(), Some(&genko));
+}
+
+/// K0135 T32: styles.xml is one part with the document's styles in it (its common styles, the page layouts and master pages), and every style a part names is in it or, for content.xml, in content.xml.
+#[test]
+fn t32_styles_xml_holds_the_styles() {
+    for (name, p) in fixtures() {
+        let odt = export(&p);
+        check_odf(name, &odt);
+        let styles = part(&odt, "styles.xml");
+        let doc = roxmltree::Document::parse(&styles).unwrap();
+        let common = doc.descendants().find(|n| n.has_tag_name((OFFICE, "styles"))).expect("office:styles");
+        assert!(common.children().filter(|n| n.has_tag_name((STYLE, "style"))).count() >= 2, "{name}: the common styles");
+        assert!(common.children().any(|n| n.has_tag_name((STYLE, "default-style"))), "{name}: the default style");
+        assert!(doc.descendants().any(|n| n.has_tag_name((STYLE, "master-page"))) && doc.descendants().any(|n| n.has_tag_name((STYLE, "page-layout"))), "{name}: the master page and its layout");
+        assert_eq!(Archive::new(&odt).unwrap().names().iter().filter(|n| n.ends_with("styles.xml")).count(), 1, "{name}: one styles.xml");
+    }
+}
+
+/// K0135 T46: formulas of every kind (fractions, scripts, radicals, n-ary operators, delimiters, functions, accents, matrices, equation arrays, colour) are ODF's formula objects (MathML) and round trip with the same structure, in a line and on a line of their own.
+#[test]
+fn t46_formulas_keep_their_structure() {
+    use ibis_doc_model::math::{FracKind, Math};
+    let Some(base) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let t = |s: &str| Box::new(Math::Text(s.into()));
+    let formulas = vec![
+        Math::Frac { num: t("a"), den: t("b"), kind: FracKind::Skew },
+        Math::Script { base: t("x"), sub: Some(t("i")), sup: Some(t("2")) },
+        Math::Radical { degree: Some(t("3")), body: t("y") },
+        Math::Nary { op: "∑".into(), sub: Some(t("k=1")), sup: Some(t("n")), body: t("k"), stacked: true },
+        Math::Delimited { open: "(".into(), close: "]".into(), sep: "|".into(), items: vec![Math::Text("a".into()), Math::Text("b".into())] },
+        Math::Function { name: t("sin"), arg: t("θ") },
+        Math::Mark { base: t("v"), mark: "→".into(), over: true },
+        Math::Matrix(vec![vec![Math::Text("1".into()), Math::Text("0".into())], vec![Math::Text("0".into()), Math::Text("1".into())]]),
+        Math::EqArray(vec![Math::Text("x=1".into()), Math::Text("y=2".into())]),
+        Math::Row(vec![Math::Text("E=m".into()), Math::Script { base: t("c"), sub: None, sup: Some(t("2")) }]),
+    ];
+    let mut doc = base.flow.as_deref().unwrap().clone();
+    let mut put = 0;
+    for b in doc.body.iter_mut() {
+        if let Block::Paragraph(p) = b
+            && let Some(r) = p.runs.iter().find(|r| matches!(r.kind, FlowRunKind::Text(_))).cloned()
+            && put < formulas.len()
+        {
+            let mut m = r.clone();
+            m.kind = FlowRunKind::Math { math: formulas[put].clone(), display: put % 2 == 1 };
+            p.runs.push(m);
+            put += 1;
+        }
+    }
+    assert_eq!(put, formulas.len());
+    let mut p = base.clone();
+    p.flow = Some(std::sync::Arc::new(doc).into());
+    let odt = export(&p);
+    check_odf("formulas", &odt);
+    // ODF's formula objects: a `draw:object` for each, its content MathML, listed in the manifest as a formula.
+    let content = part(&odt, "content.xml");
+    assert!(!content.contains("ibis:math"), "no private formula");
+    assert_eq!(content.matches("<draw:object ").count(), formulas.len());
+    let math = part(&odt, "Object 1/content.xml");
+    assert!(math.contains(r#"<math xmlns="http://www.w3.org/1998/Math/MathML""#) && math.contains("<mfrac"), "{math}");
+    assert!(part(&odt, "META-INF/manifest.xml").contains(r#"manifest:full-path="Object 1/" manifest:media-type="application/vnd.oasis.opendocument.formula""#));
+    let back = ibis_odf::import_odt(&odt).unwrap();
+    let mut got = Vec::new();
+    for b in &back.presentation.flow.as_deref().unwrap().body {
+        if let Block::Paragraph(p) = b {
+            for r in &p.runs {
+                if let FlowRunKind::Math { math, display } = &r.kind {
+                    got.push((math.clone(), *display));
+                }
+            }
+        }
+    }
+    let want: Vec<(Math, bool)> = formulas.into_iter().enumerate().map(|(i, m)| (m, i % 2 == 1)).collect();
+    assert_eq!(got, want);
+}
+
+/// K0135 T54: the ways in are one: `export_odt` is `export_odt_with_media` without pictures, `export_docx_to_odt` is it with the document's pictures, and a presentation without a flowing document is refused.
+#[test]
+fn t54_the_ways_in_write_the_same() {
+    for (name, p) in fixtures() {
+        let flow = p.flow.as_deref().unwrap();
+        let with_media = ibis_odf::export_odt_with_media(flow, &p.media).unwrap();
+        assert_eq!(ibis_odf::export_docx_to_odt(&p).unwrap(), with_media, "{name}: export_docx_to_odt");
+        assert_eq!(ibis_odf::export_odt(flow).unwrap(), ibis_odf::export_odt_with_media(flow, &[]).unwrap(), "{name}: export_odt");
+    }
+    let empty = ibis_doc_model::Presentation::empty(ibis_doc_model::EmuSize::new(0, 0));
+    assert!(empty.flow.is_none());
+    assert!(ibis_odf::export_docx_to_odt(&empty).is_err(), "no flowing document");
+}
+
+
+/// K0135 E1: a picture bullet is ODF's image level (`text:list-level-style-image`): its picture and its size come back as the same picture bullet.
+#[test]
+fn e1_a_picture_bullet_keeps_its_picture_and_size() {
+    let Some(mut p) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let mut doc = p.flow.as_deref().unwrap().clone();
+    let media = e2_first_picture(&doc);
+    let abs = e2_first_list(&doc);
+    let size = ibis_doc_model::EmuSize::new(114_300, 127_000);
+    let styles = std::sync::Arc::make_mut(&mut doc.styles);
+    styles.numbering.pic_bullets.insert(0, (media, Some(size)));
+    let lv = &mut styles.numbering.abstracts.get_mut(&abs).unwrap().levels[0];
+    lv.format = "bullet".into();
+    lv.pic_bullet = Some(0);
+    p.flow = Some(std::sync::Arc::new(doc).into());
+    let odt = export(&p);
+    assert!(part(&odt, "content.xml").contains("<text:list-level-style-image text:level=\"1\""), "an image level is written");
+    let back = ibis_odf::import_odt(&odt).unwrap().presentation;
+    let flow = back.flow.as_deref().unwrap();
+    let (got, got_size) = flow.styles.numbering.pic_bullets.get(&0).copied().expect("the picture bullet is read back");
+    assert_eq!(got_size, Some(size));
+    assert_eq!(back.media(got).map(|m| m.data.clone()), p.media(media).map(|m| m.data.clone()), "the same picture");
+    let num = flow.body.iter().find_map(|b| match b {
+        Block::Paragraph(q) => q.list.map(|l| l.num_id),
+        _ => None,
+    });
+    let abs = flow.styles.numbering.nums[&num.unwrap()].abstract_id;
+    assert_eq!(flow.styles.numbering.abstracts[&abs].levels[0].pic_bullet, Some(0), "the level shows it");
+}
+
+/// K0135 E6: the first table of `d` takes a table style of its own (the heading row filled, centred and bold, the rows' first band filled, the last column's text red), as the docx reader gives a table
+/// its style: each paragraph of its cells in the style and its parts, each cell's fill from them.
+fn e6_styled(d: &mut FlowDocument) {
+    use ibis_doc_model::{Rgb, TableCondition, TableRegion};
+    let styles = std::sync::Arc::make_mut(&mut d.styles);
+    let mut bold = ibis_doc_model::RunFormat::default();
+    bold.bold = Some(true);
+    let mut red = ibis_doc_model::RunFormat::default();
+    red.color = Some(Rgb(0xC0_00_00));
+    let mut centred = ibis_doc_model::ParaFormat::default();
+    centred.align = Some(ibis_doc_model::flow::FlowAlign::Center);
+    styles.styles.insert(
+        "ibisTable".into(),
+        ibis_doc_model::flow::FlowStyle {
+            kind: ibis_doc_model::flow::StyleKind::Table,
+            name: "ibis Table".into(),
+            conditional: vec![
+                TableCondition { region: TableRegion::FirstRow, para: centred, run: bold, fill: Some(Rgb(0x1F_4E_79)) },
+                TableCondition { region: TableRegion::Band1Horz, para: Default::default(), run: Default::default(), fill: Some(Rgb(0xDD_EB_F7)) },
+                TableCondition { region: TableRegion::LastCol, para: Default::default(), run: red, fill: None },
+            ],
+            ..Default::default()
+        },
+    );
+    let styles = d.styles.clone();
+    let t = d.body.iter_mut().find_map(|b| if let Block::Table(t) = b { Some(t) } else { None }).expect("a table");
+    t.style = Some(ibis_doc_model::TableStyleRef { id: "ibisTable".into(), row_band: 1, col_band: 1 });
+    t.look = ibis_doc_model::TableLook { first_row: true, last_row: false, first_column: false, last_column: true, no_hband: false, no_vband: true };
+    for c in t.rows.iter_mut().flat_map(|r| r.cells.iter_mut()) {
+        c.shading = None;
+        c.shading_fill = None;
+        for b in &mut c.blocks {
+            if let Block::Paragraph(p) = b {
+                p.table_style = Some("ibisTable".into());
+                p.table_regions = Vec::new();
+                p.resolve(&styles);
+            }
+        }
+    }
+    t.apply_style(&styles);
+}
+
+/// K0135 E6 (`tasks/doc/test-design/K0135-continued.md`): a table style's parts (the heading row, the bands, the last column: `w:tblStylePr`) are written into each cell as what the cell and its text look
+/// like (ODF's own cell and paragraph properties, so that Word and LibreOffice draw the table as it was), and the table keeps its style (`ibis:table-style`, `ibis:table-part`); read back, the document is
+/// the one written: the cells' fills are their style's (not fills of their own), the paragraphs' and runs' own formatting is what it was (not the style's taken as their own).
+#[test]
+fn e6_table_style_conditions_are_kept() {
+    let Some(base) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let round = |doc: &FlowDocument| -> (Vec<u8>, FlowDocument) {
+        let mut p = base.clone();
+        p.flow = Some(std::sync::Arc::new(doc.clone()).into());
+        let odt = export(&p);
+        let back = ibis_odf::import_odt(&odt).unwrap().presentation.flow.as_deref().unwrap().clone();
+        (odt, back)
+    };
+    let a = base.flow.as_deref().unwrap().clone();
+    let before: HashSet<String> = flow_diff(&a, &round(&a).1).into_iter().collect();
+    let mut m = a.clone();
+    e6_styled(&mut m);
+    let t = m.body.iter().find_map(|b| if let Block::Table(t) = b { Some(t.clone()) } else { None }).unwrap();
+    assert!(t.rows.len() >= 3 && t.rows[0].cells.len() >= 2, "the first table has a heading row, two bands and two columns");
+    assert_eq!(t.rows[0].cells[0].style_fill, Some(ibis_doc_model::Rgb(0x1F_4E_79)), "the heading row is filled by the style");
+    let (odt, back) = round(&m);
+    assert!(ibis_odf::odt_unkept(&m).is_empty(), "nothing of the table style is named as left out");
+    // (1) Expanded: each cell's own properties say the fill its part gives, each paragraph of the heading row is centred and its text bold, the last column's red (what Word and LibreOffice draw).
+    let content = part(&odt, "content.xml");
+    let doc = roxmltree::Document::parse(&content).unwrap();
+    let auto: std::collections::HashMap<String, roxmltree::Node> = doc.descendants().filter(|n| n.has_tag_name((STYLE, "style"))).filter_map(|n| n.attribute((STYLE, "name")).map(|s| (s.to_string(), n))).collect();
+    let props = |style: &str, kind: &str, name: &str| -> Option<String> {
+        let s = auto.get(style)?;
+        s.children().find(|c| c.has_tag_name((STYLE, kind))).and_then(|c| c.attributes().find(|a| a.name() == name).map(|a| a.value().to_string()))
+    };
+    let table = doc.descendants().find(|n| n.has_tag_name((TABLE, "table"))).expect("a table");
+    let rows: Vec<roxmltree::Node> = table.descendants().filter(|n| n.has_tag_name((TABLE, "table-row"))).collect();
+    let cells = |r: usize| -> Vec<roxmltree::Node> { rows[r].children().filter(|c| c.has_tag_name((TABLE, "table-cell"))).collect() };
+    let fill = |c: roxmltree::Node| props(c.attribute((TABLE, "style-name")).unwrap_or(""), "table-cell-properties", "background-color");
+    let mut bad = Vec::new();
+    for (r, want) in [(0, Some("#1f4e79")), (1, Some("#ddebf7")), (2, None)] {
+        for (ci, c) in cells(r).into_iter().enumerate() {
+            let got = fill(c).map(|v| v.to_ascii_lowercase());
+            if got.as_deref() != want {
+                bad.push(format!("row {r} cell {ci}: fill {got:?}, not {want:?}"));
+            }
+        }
+    }
+    let para_of = |c: roxmltree::Node| c.descendants().find(|n| n.has_tag_name((TEXT, "p")) || n.has_tag_name((TEXT, "h"))).and_then(|p| p.attribute((TEXT, "style-name"))).unwrap_or("").to_string();
+    let span_of = |c: roxmltree::Node| c.descendants().find(|n| n.has_tag_name((TEXT, "span"))).and_then(|p| p.attribute((TEXT, "style-name"))).map(str::to_string);
+    // The alignment the paragraph has in the model (the heading row's centring, under the paragraph's style when that says otherwise, as Word takes it).
+    let align_of = |r: usize, ci: usize| match &t.rows[r].cells[ci].blocks[0] {
+        Block::Paragraph(p) => match p.align {
+            ibis_doc_model::flow::FlowAlign::Center => "center",
+            ibis_doc_model::flow::FlowAlign::Right => "end",
+            ibis_doc_model::flow::FlowAlign::Left => "start",
+            _ => "justify",
+        },
+        _ => "",
+    };
+    for (ci, c) in cells(0).into_iter().enumerate() {
+        let got = props(&para_of(c), "paragraph-properties", "text-align");
+        if got.as_deref() != Some(align_of(0, ci)) {
+            bad.push(format!("heading cell {ci}: aligned {got:?}, not {}", align_of(0, ci)));
+        }
+        let weight = span_of(c).and_then(|s| props(&s, "text-properties", "font-weight")).or_else(|| props(&para_of(c), "text-properties", "font-weight"));
+        if weight.as_deref() != Some("bold") {
+            bad.push(format!("heading cell {ci}: its text is not bold ({weight:?})"));
+        }
+    }
+    let last = cells(1).into_iter().last().unwrap();
+    let color = span_of(last).and_then(|s| props(&s, "text-properties", "color")).or_else(|| props(&para_of(last), "text-properties", "color"));
+    if color.as_deref().map(str::to_ascii_lowercase).as_deref() != Some("#c00000") {
+        bad.push(format!("the last column's text is not red ({color:?})"));
+    }
+    // (2) The style is kept as it was.
+    let styles_xml = part(&odt, "styles.xml");
+    for region in ["firstRow", "band1Horz", "lastCol"] {
+        if !styles_xml.contains(&format!(r#"ibis:region="{region}""#)) {
+            bad.push(format!("the style's part {region} is not in styles.xml"));
+        }
+    }
+    // (3) Read back, nothing is taken twice: the round trip changes nothing that the round trip of the document without the style did not.
+    let lost: Vec<String> = flow_diff(&m, &back).into_iter().filter(|l| !before.contains(l)).collect();
+    if !lost.is_empty() {
+        bad.push(format!("the round trip changes {} things, among them:\n  {}", lost.len(), lost.iter().take(30).cloned().collect::<Vec<_>>().join("\n  ")));
+    }
+    let bt = back.body.iter().find_map(|b| if let Block::Table(t) = b { Some(t.clone()) } else { None }).unwrap();
+    for (r, row) in bt.rows.iter().enumerate().take(3) {
+        for (ci, c) in row.cells.iter().enumerate() {
+            if c.shading.is_some() || c.shading_fill.is_some() {
+                bad.push(format!("read back, cell {r},{ci} has a fill of its own ({:?} {:?})", c.shading, c.shading_fill));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// K0135 E6 on Word (T60) and LibreOffice (T63): the least document with a table style's parts (the first table of `docx-report.docx` and nothing else, styled as `e6_styled`) as
+/// `<K0135_OUT>/e6-table-style.odt`, for Word and LibreOffice to open and print (`scripts/corpus/office_truth_win.ps1 -Format odt`, `soffice --convert-to pdf`; the heading row and the first band filled,
+/// the last column red).
+#[test]
+#[ignore]
+fn write_e6_odt_for_word() {
+    let Ok(out) = std::env::var("K0135_OUT") else { return };
+    let Some(mut p) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
+    let mut d = p.flow.as_deref().unwrap().clone();
+    let table = d.body.iter().find(|b| matches!(b, Block::Table(_))).cloned().expect("a table");
+    d.body = vec![table];
+    e6_styled(&mut d);
+    p.flow = Some(std::sync::Arc::new(d).into());
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(&out);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("e6-table-style.odt"), export(&p)).unwrap();
+    println!("written to {}", dir.display());
 }

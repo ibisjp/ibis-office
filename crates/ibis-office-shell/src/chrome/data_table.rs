@@ -12,6 +12,8 @@ pub(crate) fn table_surface() -> Div {
         .overflow_hidden()
 }
 pub const TABLE_ROW_HEIGHT: f32 = 36.;
+/// What a medium button takes around its label: the padding (`px_2p5`, 10 px each side, in the component) and its 1 px border each side.
+const BUTTON_ROOM: f32 = 2.0 * 10.0 + 2.0;
 /// The height of a table's row now (K0113 D).
 pub fn table_row_height() -> f32 {
     ibis_office_base::touch_mode::control_size(TABLE_ROW_HEIGHT)
@@ -115,7 +117,7 @@ impl DataTable {
         cx: &Context<BaseEditor>,
     ) -> Self {
         let mut table = Self::new(id, None, Vec::new(), cx);
-        table.virt = Some(super::virtual_table::Virtual { columns, header, state, count, build: Rc::new(build), empty: None, dnd: None, row_actions: 0, wide_actions: 0, drag_handle: false, live_reorder: false, fit_rows: None, headerless: false });
+        table.virt = Some(super::virtual_table::Virtual { columns, header, state, count, build: Rc::new(build), empty: None, dnd: None, row_actions: 0, wide_actions: 0, drag_handle: false, live_reorder: false, fit_rows: None, headerless: false, fit: Vec::new() });
         table
     }
     /// The heading row's background, when it must differ from the app-wide `TABLE_HEADER_BG`.
@@ -194,6 +196,16 @@ impl DataTable {
         self.fit_rows(usize::MAX)
     }
 
+    /// The column `id` holds buttons (`action_button`) whose labels the language gives: it is as wide as the widest button, measured when the table is drawn (the label at the
+    /// base text size, which a medium button's label has, and the padding and border a medium button puts around it). A width written in the page clips the last px of a button in
+    /// a language whose label is longer (K0203).
+    pub fn fit_button_column(mut self, id: &'static str, labels: Vec<SharedString>) -> Self {
+        if let Some(v) = self.virt.as_mut() {
+            v.fit.push((id, labels));
+        }
+        self
+    }
+
     /// No heading row.
     pub fn headerless(mut self) -> Self {
         if let Some(v) = self.virt.as_mut() {
@@ -243,8 +255,15 @@ impl DataTable {
     }
 }
 impl RenderOnce for DataTable {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        if let Some(v) = self.virt {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        if let Some(mut v) = self.virt {
+            for (id, labels) in std::mem::take(&mut v.fit) {
+                let size = f32::from(window.rem_size());
+                let widest = labels.iter().map(|label| super::dropdown_list::label_width(window, label, size)).fold(0., f32::max);
+                if let Some(column) = v.columns.iter_mut().find(|c| c.id == id) {
+                    column.width = super::virtual_table::ColumnWidth::Fixed((widest + BUTTON_ROOM).ceil());
+                }
+            }
             if let Some((dnd, _)) = v.dnd.as_ref() {
                 let (dnd, editor) = (dnd.clone(), self.editor.clone());
                 cx.defer(move |cx| {

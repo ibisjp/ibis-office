@@ -93,11 +93,19 @@ pub fn strip_formula_spaces(formula: &str) -> String {
 /// A formula as the user sees it, as a file stores it: the functions that
 /// need a prefix get it (`_xlfn.`, `_xlfn._xlws.`), and the parameters of
 /// LAMBDA and LET get `_xlpm.`.
-// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn to_file(text: &str) -> String {
+    to_file_with_names(text, None)
+}
+
+/// [`to_file`] of a formula of a workbook whose defined names `is_name` knows (any case): a function's name that is the whole formula
+/// (`=SUM`, `=@SUM`: the function itself, #CALC!) is then written as the function, `_xleta.SUM` as Excel writes it, when no name is
+/// so called (Excel lets a name be called SUM, measured: test/fixtures/office-truth/issue395-excel.tsv).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn to_file_with_names(text: &str, is_name: Option<&dyn Fn(&str) -> bool>) -> String {
     let text = &implicit_to_single_calls(&spills_to_anchor_arrays(&trim_operators_to_calls(text)));
     let Ok(tokens) = tokenize(text) else { return text.to_string() };
     let (params, optional) = lambda_parameters(&tokens);
+    let values = function_values(text, &tokens, &params, is_name);
     let mut out = String::with_capacity(text.len() + 8);
     let mut at = 0;
     for (i, t) in tokens.iter().enumerate() {
@@ -113,18 +121,7 @@ pub fn to_file(text: &str) -> String {
         }
         let Token::Word(w) = &t.token else { continue };
         let is_call = matches!(tokens.get(i + 1).map(|t| &t.token), Some(Token::LParen));
-        // A function named alone, as an argument (`BYROW(A1:C3, SUM)`): `_xleta.SUM`.
-        let before = i.checked_sub(1).map(|k| &tokens[k].token);
-        let after = tokens.get(i + 1).map(|t| &t.token);
-        let alone = !is_call
-            && takes_functions(&tokens, i)
-            && matches!(before, Some(Token::LParen | Token::Comma))
-            && matches!(after, Some(Token::Comma | Token::RParen))
-            && !w.eq_ignore_ascii_case("TRUE")
-            && !w.eq_ignore_ascii_case("FALSE")
-            && parser::parse_cell(w).is_none()
-            && !params.iter().any(|p| p.eq_ignore_ascii_case(w));
-        let eta = if alone { function_info(&w.to_uppercase()).map(|f| format!("_xleta.{}", f.prefix)) } else { None };
+        let eta = if values.contains(&i) { function_info(&w.to_uppercase()).map(|f| format!("_xleta.{}", f.prefix)) } else { None };
         let prefix = if let Some(eta) = &eta {
             eta.as_str()
         } else if is_call {
@@ -227,6 +224,47 @@ fn trim_operators_to_calls(text: &str) -> String {
         let new = format!("{name}({}:{})", &text[left..op_start], &text[op_end..right]);
         out.replace_range(left..right, &new);
         done_from = left;
+    }
+    out
+}
+
+/// The words of a formula (token indices) that stand for a function itself, not a call of it nor a name: a function's name given alone
+/// to a function that takes functions (`BYROW(A1:C3, SUM)`), one called after `@` in parentheses (`(@SUM)(1,2)`, `(@(SUM))(1,2)`;
+/// GitHub #395), and, when the workbook's names are known (`is_name`) and none is so called, one that is the whole formula (`SUM`,
+/// `@SUM`, as the file has it `_xlfn.SINGLE(SUM)`). The file writes them `_xleta.SUM`; typed, they go to upper case. The one place that
+/// says which words these are.
+fn function_values(text: &str, tokens: &[lexer::Spanned], params: &[String], is_name: Option<&dyn Fn(&str) -> bool>) -> std::collections::HashSet<usize> {
+    let called = if text.contains('(') { parser::function_value_spans(text) } else { Vec::new() };
+    // The one word of a formula that is only that word, with `@` (or SINGLE) and parentheses around it.
+    let whole = is_name.and_then(|is_name| {
+        let mut words = tokens.iter().enumerate().filter(|(k, t)| match &t.token {
+            Token::At | Token::LParen | Token::RParen => false,
+            Token::Word(w) => !(strip_prefixes(w).eq_ignore_ascii_case("SINGLE") && tokens.get(k + 1).map(|t| &t.token) == Some(&Token::LParen)),
+            _ => true,
+        });
+        let (i, t) = words.next()?;
+        let Token::Word(w) = &t.token else { return None };
+        (words.next().is_none() && !is_name(strip_prefixes(w))).then_some(i)
+    });
+    let mut out = std::collections::HashSet::new();
+    for (i, t) in tokens.iter().enumerate() {
+        let Token::Word(w) = &t.token else { continue };
+        let bare = strip_prefixes(w);
+        // TRUE and FALSE are the logical values, LOG10 a cell, a LAMBDA's parameter its own.
+        if params.iter().any(|p| p.eq_ignore_ascii_case(w))
+            || bare.eq_ignore_ascii_case("TRUE")
+            || bare.eq_ignore_ascii_case("FALSE")
+            || parser::parse_cell(bare).is_some()
+            || !parser::is_function_word(w)
+        {
+            continue;
+        }
+        let before = i.checked_sub(1).map(|k| &tokens[k].token);
+        let after = tokens.get(i + 1).map(|t| &t.token);
+        let alone = takes_functions(tokens, i) && matches!(before, Some(Token::LParen | Token::Comma)) && matches!(after, Some(Token::Comma | Token::RParen));
+        if alone || whole == Some(i) || called.contains(&(t.start, t.end)) {
+            out.insert(i);
+        }
     }
     out
 }
@@ -612,13 +650,15 @@ pub fn normalize_case(formula: &str, sheets: &[&str]) -> String {
         Some(area)
     });
     let Ok(tokens) = tokenize(&refs) else { return refs };
+    // A function named as a value (`(@sum)(1,2)`, `byrow(a1:c3,sum)`) goes to upper case as a called one does.
+    let values = function_values(&refs, &tokens, &lambda_parameters(&tokens).0, None);
     let mut out = String::with_capacity(refs.len());
     let mut at = 0;
     for (i, t) in tokens.iter().enumerate() {
         let Token::Word(w) = &t.token else { continue };
         let call = matches!(tokens.get(i + 1).map(|n| &n.token), Some(Token::LParen));
         let upper = w.to_uppercase();
-        let is_function = call && !w.contains('_') && w.is_ascii() && crate::functions::lookup(&upper).is_some();
+        let is_function = (call || values.contains(&i)) && !w.contains('_') && w.is_ascii() && crate::functions::lookup(&upper).is_some();
         let is_logical = !call && w.is_ascii() && (upper == "TRUE" || upper == "FALSE") && !matches!(i.checked_sub(1).map(|k| &tokens[k].token), Some(Token::Sheet { .. }));
         if (is_function || is_logical) && upper != *w {
             out.push_str(&refs[at..t.start]);

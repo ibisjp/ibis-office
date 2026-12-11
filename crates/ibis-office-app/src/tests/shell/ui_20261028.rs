@@ -324,7 +324,7 @@ fn font_sizes() {
             s.click((f32::from(b.center().x), f32::from(b.center().y)));
             s.type_text(value);
             assert_eq!(
-                s.with(|e, cx| e.font_size_edit_input.read(cx).value().to_string()),
+                s.with(|e, cx| e.font_size_edit.input.read(cx).value().to_string()),
                 value,
                 "click selects all"
             );

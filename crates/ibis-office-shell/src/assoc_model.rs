@@ -64,6 +64,13 @@ pub fn extensions_of(id: &str) -> Vec<&'static str> {
     crate::settings_associations::FORMATS.iter().find(|(name, _)| id_of(name) == id).map(|(_, e)| e.to_vec()).unwrap_or_default()
 }
 
+/// Whether the format's row has a cell in `column` (K0185): "プログラムから開く" always; the thumbnail and the preview only where the app draws the first page of
+/// each of its extensions (`ibis_formats::document_types::draws_first_page`, the rule the thumbnail handler itself goes by), so nothing is registered for a format
+/// Explorer would then ask ibisOffice for in vain.
+pub fn has_column(id: &str, column: Column) -> bool {
+    column == Column::Open || extensions_of(id).iter().all(|e| ibis_formats::document_types::draws_first_page(e))
+}
+
 /// What a cell with no setting is: on, but for the thumbnail and the preview of an Office format that another program has (`other_has`).
 pub fn default_of(id: &str, column: Column, other_has: &dyn Fn(&str, Column) -> bool) -> bool {
     !(column != Column::Open && is_office(id) && other_has(id, column))
@@ -122,7 +129,7 @@ pub enum All {
 }
 
 pub fn all_of(column: Column, other_has: &dyn Fn(&str, Column) -> bool) -> All {
-    let values: Vec<bool> = ids().into_iter().map(|id| value(id, column, other_has)).collect();
+    let values: Vec<bool> = ids().into_iter().filter(|id| has_column(id, column)).map(|id| value(id, column, other_has)).collect();
     if values.iter().all(|v| *v) {
         All::On
     } else if values.iter().all(|v| !*v) {
@@ -136,16 +143,9 @@ pub fn all_of(column: Column, other_has: &dyn Fn(&str, Column) -> bool) -> All {
 mod tests {
     use super::*;
 
-    /// The tests share one settings file and the same keys: one at a time.
-    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-    fn settings_dir() -> std::sync::MutexGuard<'static, ()> {
-        let guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/test-settings-262"));
-        let _ = std::fs::create_dir_all(&dir);
-        // SAFETY: every test in this crate that sets this variable sets this same value.
-        unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
-        guard
+    /// The tests share one settings file and the same keys: one at a time (the one lock of `crate::test_env`).
+    fn settings_dir() -> crate::test_env::Folder {
+        crate::test_env::settings_folder()
     }
 
     fn clear() {
@@ -163,11 +163,23 @@ mod tests {
     const NONE: &dyn Fn(&str, Column) -> bool = &|_, _| false;
     const OFFICE: &dyn Fn(&str, Column) -> bool = &|_, _| true;
 
-    /// E01 (K0114): the CSV row has both extensions, TSV with it.
+    /// E01 (K0114): the CSV row has both extensions, TSV with it (and .tab, K0185); a row for each format of the table.
     #[test]
     fn the_csv_row_has_csv_and_tsv() {
-        assert_eq!(extensions_of("csv"), vec!["csv", "tsv"]);
-        assert_eq!(ids().len(), 14);
+        assert_eq!(extensions_of("csv"), vec!["csv", "tsv", "tab"]);
+        assert_eq!(ids().len(), crate::settings_associations::FORMATS.len());
+    }
+
+    /// K0185: a row has a thumbnail and a preview cell where the app draws the first page of each of its extensions (every format of the table does now), "プログラムから開く" always.
+    #[test]
+    fn the_thumbnail_and_preview_cells_follow_what_the_app_draws() {
+        for id in ids() {
+            let drawn = extensions_of(id).iter().all(|e| ibis_formats::document_types::draws_first_page(e));
+            assert!(has_column(id, Column::Open));
+            assert_eq!(has_column(id, Column::Thumbnail), drawn, "{id}");
+            assert_eq!(has_column(id, Column::Preview), drawn, "{id}");
+            assert!(drawn, "{id}: the app draws its first page");
+        }
     }
 
     /// Y2 (K0114): everything is on; the thumbnail and the preview of Word, Excel and PowerPoint are off where another program has them.

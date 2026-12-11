@@ -1,0 +1,34 @@
+# K0215 (design section 3): every production place that makes a segment row. file	count	labelled	screen	how it is opened
+ibis-office-docx/src/accessibility.rs	1	1	docx	read aloud: speed
+ibis-office-docx/src/borders_shading.rs	2	2	docx	borders and shading: apply to, setting (shared SegmentControlRow, Intrinsic, each with its label; K0223)
+ibis-office-docx/src/find.rs	1	1	docx	find and replace: direction
+ibis-office-docx/src/immersive_reader.rs	1	1	docx	immersive reader: column width
+ibis-office-docx/src/list_style_panel.rs	3	3	docx	define list style: level, alignment, after the number
+ibis-office-docx/src/merge_panel/workflow.rs	2	0	docx	mail merge: preview, steps
+ibis-office-docx/src/merge_panel/workflow/review.rs	1	0	docx	mail merge: recipients
+ibis-office-docx/src/page_setup.rs	1	1	docx	page setup: direction, gutter, orientation, multiple pages, vertical alignment, apply to, ruled-line colour
+ibis-office-docx/src/picture_panel.rs	4	4	docx	picture format: border, crop unit, saturation, soft edge
+ibis-office-docx/src/style_new.rs	1	0	docx	new style: paragraph or character
+ibis-office-docx/src/tab_panel.rs	2	2	docx	tabs: alignment, leader
+ibis-office-pptx/src/animation_ui.rs	2	2	pptx	animation: direction, sequence
+ibis-office-pptx/src/links.rs	1	0	pptx	links: in place of tabs
+ibis-office-pptx/src/print_panel.rs	1	1	pptx	print: colour
+ibis-office-shell/src/ai/settings_page.rs	1	1	settings	AI: send
+ibis-office-shell/src/color_editor.rs	1	0	common	colour editor: HSB or RGB
+ibis-office-shell/src/crop_panel.rs	1	1	common	crop: unit
+ibis-office-shell/src/frame_panel.rs	1	1	common	frame
+ibis-office-shell/src/gradient_panel.rs	1	1	common	gradient: path shape
+ibis-office-shell/src/ink_panel.rs	1	1	common	ink: tool
+ibis-office-shell/src/math_editor.rs	1	0	common	equation: format
+ibis-office-shell/src/paragraph_panel.rs	1	0	common	paragraph: line spacing
+ibis-office-shell/src/size_panel.rs	1	0	common	slide size
+ibis-office-shell/src/symbols.rs	1	0	common	symbols: groups in place of tabs
+ibis-office-shell/src/toolbar_customize.rs	1	1	settings	customize toolbar: scene
+ibis-office-xlsx/src/analysis_panel.rs	1	1	xlsx	analysis: grouping
+ibis-office-xlsx/src/chart_edit.rs	8	8	xlsx	chart: legend, display unit x2, blank cells, radar style, of-pie kind, split series, axis type
+ibis-office-xlsx/src/chart_series.rs	6	5	xlsx	series: axis to edit, axes (unlabelled), two labelled segments, error bars direction and amount
+ibis-office-xlsx/src/forecast_sheet.rs	3	3	xlsx	forecast sheet: three rows
+ibis-office-xlsx/src/header_footer_edit.rs	1	1	xlsx	header and footer: pages
+ibis-office-xlsx/src/move_chart.rs	1	0	xlsx	move chart
+ibis-office-xlsx/src/print.rs	1	0	xlsx	page setup (the label is the label_form row's, D7)
+ibis-office-xlsx/src/sparkline_dialog.rs	3	3	xlsx	sparklines: type, marker colours, line weight

@@ -22,6 +22,7 @@ Runs a Model Context Protocol server on standard input and output (or, with --ht
   --args <JSON>          with --call: the tool's arguments, a JSON object (default {})\n\
   --folder <folder>      with --call: the argument `folder`, the allowed folder a relative path is from\n\
   --revision <kind>      with --call: the argument `revision.kind` (working-tree, git or open-document: the MCP values with - for _)\n\
+  --tool-categories      list only the two tools that find tools (app_list_tool_categories, app_list_category_tools); every tool is still called by its name\n\
   --commit <sha>         with --call: the argument `revision.commit`, the SHA of a Git commit (hexadecimal; not a branch or tag name)\n\
   --expected-revision <value>  with --call: the argument `expected_revision`, the state (or, for a save, the file_sha256) the change is made on; it is refused when the document is not at it\n";
 
@@ -35,6 +36,8 @@ pub(crate) struct Options {
     pub allowed_origins: Vec<String>,
     /// `--running-app`: the documents of the running ibisOffice's windows are used too.
     pub running_app: bool,
+    /// `--tool-categories`: `tools/list` shows the two tools that find tools; the others are found in the categories and called by name (K0194).
+    pub tool_categories: bool,
     /// `--call`: the tool, with the arguments `--args` and the flags make.
     pub call: Option<(String, Value)>,
 }
@@ -46,6 +49,7 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Opt
     let mut http = None;
     let mut allowed_origins = Vec::new();
     let mut running_app = false;
+    let mut tool_categories = false;
     let (mut call, mut call_args, mut folder, mut revision, mut commit, mut expected) = (None, None, None, None, None, None);
     let mut iter = args.into_iter();
     while let Some(arg) = iter.next() {
@@ -54,6 +58,7 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Opt
             "--allow-dir" => dirs.push(PathBuf::from(value()?)),
             "--read-only" => read_only = true,
             "--running-app" => running_app = true,
+            "--tool-categories" => tool_categories = true,
             "--max-documents" => limits.max_documents = value()?.parse().ok().filter(|n| *n >= 1).ok_or("--max-documents needs a number, 1 or more")?,
             "--max-file-size" => limits.max_file_size = value()?.parse::<u64>().ok().filter(|n| *n >= 1).ok_or("--max-file-size needs a number of megabytes, 1 or more")? * 1024 * 1024,
             "--http" => http = Some(value()?.parse::<u16>().ok().filter(|p| *p >= 1).ok_or("--http needs a port number, 1 to 65535")?),
@@ -111,7 +116,7 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Opt
             Some((tool, args))
         }
     };
-    Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, running_app, call }))
+    Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, running_app, tool_categories, call }))
 }
 
 /// The `ibisOffice` program that draws the exports: this program itself when it is `ibisOffice --mcp`, the `ibisOffice` next to it when it is `ibisOffice-mcp`.
@@ -136,7 +141,7 @@ pub fn run_from_args(args: impl IntoIterator<Item = String>) -> i32 {
             print!("{HELP}");
             0
         }
-        Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, running_app, call })) => {
+        Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, running_app, tool_categories, call })) => {
             for dir in &dirs {
                 if !dir.is_dir() {
                     eprintln!("ibisOffice --mcp: {} is not a folder", dir.display());
@@ -146,6 +151,7 @@ pub fn run_from_args(args: impl IntoIterator<Item = String>) -> i32 {
             let mut service = Service::new(&dirs, read_only, limits);
             service.set_exporter(exporter());
             service.set_version(crate::VERSION);
+            service.set_by_categories(tool_categories);
             if running_app {
                 match crate::Endpoint::of_user() {
                     Some(endpoint) => {

@@ -127,15 +127,18 @@ impl RenderOnce for NumberStepper {
             let handler = if sign < 0. { self.on_minus.clone() } else { self.on_plus.clone() };
             let disabled = self.disabled || if bound { handler.is_none() } else { disabled };
             let tip = self.tooltips.as_ref().map(|(minus, plus)| if sign < 0. { minus.clone() } else { plus.clone() });
-            action_button(SharedString::from(format!("{}-{suffix}", self.id)))
-                .ghost().xsmall().w(px(ibis_office_base::touch_mode::control_size(26.))).h(px(super::button_height())).px_0().disabled(disabled)
-                .when_some(tip, |b, tip| b.tooltip(tip))
-                .child(icon(name, 16., if disabled { disabled_color() } else { rgb(TEXT).into() }))
-                .on_click(move |_, w, cx| {
-                    if bound {
-                        if let Some(handler) = handler.clone() { let _ = editor.update(cx, |e, cx| handler(e, w, cx)); }
-                    } else { let changed = changed.clone(); let _ = editor.update(cx, |e, cx| changed(e, next, w, cx)); }
-                })
+            super::guard_disabled_button(
+                action_button(SharedString::from(format!("{}-{suffix}", self.id)))
+                    .ghost().xsmall().w(px(ibis_office_base::touch_mode::control_size(26.))).h(px(super::button_height())).px_0()
+                    .when_some(tip, |b, tip| b.tooltip(tip))
+                    .child(icon(name, 16., if disabled { disabled_color() } else { rgb(TEXT).into() }))
+                    .on_click(move |_, w, cx| {
+                        if bound {
+                            if let Some(handler) = handler.clone() { let _ = editor.update(cx, |e, cx| handler(e, w, cx)); }
+                        } else { let changed = changed.clone(); let _ = editor.update(cx, |e, cx| changed(e, next, w, cx)); }
+                    }),
+                disabled,
+            )
         };
         let open = window.use_keyed_state(SharedString::from(format!("{}-open", self.id)), cx, |_, _| false);
         let is_open = *open.read(cx);
@@ -177,19 +180,21 @@ impl RenderOnce for NumberStepper {
             // The first press takes the focus and selects the text; a press in a focused box puts the caret (as Office's fields do).
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(|_, _, cx| cx.stop_propagation())
-            .capture_any_mouse_down({
-                let (field, owner) = (input.clone(), self.editor.clone());
-                move |_, w, cx| {
-                    let select_all = !field.read(cx).focus_handle(cx).is_focused(w);
-                    let (field, owner) = (field.clone(), owner.clone());
-                    w.defer(cx, move |w, cx| {
-                        field.update(cx, |i, cx| {
-                            i.focus(w, cx);
-                            if select_all { i.select_all(w, cx); }
+            .when(!self.disabled, |d| {
+                d.capture_any_mouse_down({
+                    let (field, owner) = (input.clone(), self.editor.clone());
+                    move |_, w, cx| {
+                        let select_all = !field.read(cx).focus_handle(cx).is_focused(w);
+                        let (field, owner) = (field.clone(), owner.clone());
+                        w.defer(cx, move |w, cx| {
+                            field.update(cx, |i, cx| {
+                                i.focus(w, cx);
+                                if select_all { i.select_all(w, cx); }
+                            });
+                            let _ = owner.update(cx, |_, cx| cx.notify());
                         });
-                        let _ = owner.update(cx, |_, cx| cx.notify());
-                    });
-                }
+                    }
+                })
             })
             .child(canvas(|_, _, _| (), {
                 #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
@@ -201,7 +206,11 @@ impl RenderOnce for NumberStepper {
                     let _ = bounds;
                 }
             }).absolute().inset_0())
-            .child(div().flex_1().min_w_0().child(gpui_kit::component::input::Input::new(&input).small().appearance(false).px_0().cleanable(false).disabled(self.disabled)))
+            .child(div().flex_1().min_w_0().child(if self.disabled {
+                super::disabled_input_box(&input, None, false, px(super::button_height()), cx).into_any_element()
+            } else {
+                gpui_kit::component::input::Input::new(&input).small().appearance(false).px_0().cleanable(false).disabled(false).into_any_element()
+            }))
             .when(!self.unit.is_empty(), |d| d.child(div().flex_none().text_sm().text_color(rgb(TEXT_SECONDARY)).child(self.unit.clone())));
         let candidates = self.candidates;
         let custom = self.popup.clone().map(|popup| {
@@ -215,11 +224,12 @@ impl RenderOnce for NumberStepper {
                 .on_open_change(move |o, w, cx| open_changed(*o, w, cx))
                 .content(move |_, w, cx| content(w, cx))
                 .into_any_element();
-            let caret = action_button(SharedString::from(format!("{}-caret", self.id))).ghost().xsmall().w(px(super::toolbar_caret_width())).h(px(super::button_height())).px_0()
-                .disabled(disabled)
-                .child(icon("arrow_drop_down", 16., if disabled { disabled_color() } else { rgb(TEXT).into() }))
-                .on_click(move |_, w, cx| toggle(w, cx))
-                .into_any_element();
+            let caret = super::guard_disabled_button(
+                action_button(SharedString::from(format!("{}-caret", self.id))).ghost().xsmall().w(px(super::toolbar_caret_width())).h(px(super::button_height())).px_0()
+                    .child(icon("arrow_drop_down", 16., if disabled { disabled_color() } else { rgb(TEXT).into() }))
+                    .on_click(move |_, w, cx| toggle(w, cx)),
+                disabled,
+            );
             (anchor, caret)
         });
         let caret = (!candidates.is_empty() && custom.is_none()).then(|| {

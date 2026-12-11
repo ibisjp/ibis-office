@@ -183,7 +183,7 @@ pub(crate) fn check_compatibility(p: &ibis_doc_model::Presentation) -> Compatibi
                 sheet_name: sheet_name.clone(),
                 cell: Some((first_row, first_col)),
                 title: crate::shell::i18n::format("_xlsx.sheet-name-cell-range-exceeds-the-older-version-", &[("sheet_name", &sheet_name), ("count", &count)]),
-                description: crate::shell::i18n::format("_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2", &[("count", &count), ("cell_ref", &cell_ref)]),
+                description: crate::shell::i18n::plural("_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2", Some(count as u64), &[("count", &count), ("cell_ref", &cell_ref)]),
                 occurrences: count,
             });
         }
@@ -322,7 +322,7 @@ pub(crate) fn check_compatibility(p: &ibis_doc_model::Presentation) -> Compatibi
                 sheet_name: sheet_name.clone(),
                 cell: Some((first_row, first_col)),
                 title: crate::shell::i18n::format("_xlsx.sheet-name-gradient-fills-will-be-converted-to-s", &[("sheet_name", &sheet_name), ("count", &count)]),
-                description: crate::shell::i18n::format("_xlsx.this-sheet-has-count-cells-with-gradient-fills-e", &[("count", &count), ("cell_ref", &cell_ref)]),
+                description: crate::shell::i18n::plural("_xlsx.this-sheet-has-count-cells-with-gradient-fills-e", Some(count as u64), &[("count", &count), ("cell_ref", &cell_ref)]),
                 occurrences: count,
             });
         }
@@ -379,10 +379,9 @@ impl BaseEditor {
     }
 
     /// 互換性チェック パネルを閉じる
-    pub(crate) fn close_xlsx_compatibility_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_xlsx_compatibility_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.wb_mut().panels.compatibility = None;
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 再検査を実行

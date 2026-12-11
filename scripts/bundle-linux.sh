@@ -47,6 +47,9 @@ ln -s usr/bin/ibisOffice "$APPDIR/AppRun"
 
 cp crates/ibis-office-app/linux/ibisoffice.desktop "$APPDIR/ibisoffice.desktop"
 cp crates/ibis-office-app/linux/ibisoffice.desktop "$APPDIR/usr/share/applications/ibisoffice.desktop"
+# The types the shared MIME database does not know (K0185: made from the same list as the .desktop file's MimeType).
+mkdir -p "$APPDIR/usr/share/mime/packages"
+cp crates/ibis-office-app/linux/jp.ne.ibis.ibisOffice.mime.xml "$APPDIR/usr/share/mime/packages/ibisoffice.xml"
 ICONS=crates/ibis-office-shell/logo/png/ico
 for size in 16 24 32 48 256; do
 	mkdir -p "$APPDIR/usr/share/icons/hicolor/${size}x${size}/apps"

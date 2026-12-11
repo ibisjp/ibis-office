@@ -437,17 +437,10 @@ impl BaseEditor {
                 .on_click(cx.listener(move |e,_,_,cx|e.set_immersive_column_width(w,cx)))
         };
 
-        let width_group = h_flex()
-            .gap_1()
-            .items_center()
-            .child(
-                div()
-                    .text_size(px(11.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(text("docx.immersive.column-width")),
-            )
+        let width_group = div()
             .child(
                 crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
+                    .label(text("docx.immersive.column-width"))
                     .child(width_button("docx.immersive.width.very-narrow", ColumnWidth::VeryNarrow, current_width == ColumnWidth::VeryNarrow))
                     .child(width_button("docx.immersive.width.narrow", ColumnWidth::Narrow, current_width == ColumnWidth::Narrow))
                     .child(width_button("docx.immersive.width.moderate", ColumnWidth::Moderate, current_width == ColumnWidth::Moderate))

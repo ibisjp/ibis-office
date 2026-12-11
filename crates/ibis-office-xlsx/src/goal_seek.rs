@@ -144,7 +144,7 @@ impl BaseEditor {
     }
 
     /// 適用: the answer put in the cell.
-    pub(crate) fn apply_goal_seek(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_goal_seek(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return;
         }
@@ -155,7 +155,7 @@ impl BaseEditor {
             return self.goal_message(crate::shell::i18n::format("edit.refused", &[("error", &err)]).into(), cx);
         }
         self.wb_mut().panels.goal_seek = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub fn goal_seek_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -200,8 +200,7 @@ impl BaseEditor {
                     .child(div().text_sm().child(text("_xlsx.set-cell"))),
             )
             .child(mark("xlsx.goal-seek.formula", super::range_field::local_range_field(&p.formula,"goal_seek-p-formula",true,cx).into_any_element()))
-            .child(div().text_sm().child(text("_xlsx.to-value")))
-            .child(mark("xlsx.goal-seek.target", crate::shell::chrome::text_field(&p.target).full_width().into_any_element()))
+            .child(crate::shell::chrome::control_row(text("_xlsx.to-value"), mark("xlsx.goal-seek.target", crate::shell::chrome::text_field(&p.target).full_width().into_any_element())))
             .child(
                 h_flex()
                     .items_center()
@@ -218,7 +217,7 @@ impl BaseEditor {
                     .when(found, |b| {
                         b.action(mark_action("xlsx.goal-seek.apply", crate::shell::chrome::ActionDefinition::new("goal-apply", "", crate::shell::chrome::ActionButtonKind::Primary)
                                 .label(text("_shell.apply"))
-                                .on_click(cx.listener(|this, _, _, cx| this.apply_goal_seek(cx)))))
+                                .on_click(cx.listener(|this, _, window, cx| this.apply_goal_seek(window, cx)))))
                     })
 
             .action(crate::shell::chrome::dialog_cancel_definition(cx));

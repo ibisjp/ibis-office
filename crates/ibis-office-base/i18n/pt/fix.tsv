@@ -44,16 +44,20 @@ fix.help-panels.start	Iniciar em
 fix.dedupe-edit.select-all	Selecionar Tudo
 fix.validation.clear-all	Limpar Tudo
 fix.pivot.settings	Configurações
-dedupe.done	{gone} valores duplicados encontrados e removidos; {left} valores exclusivos permanecem.
+dedupe.done#one	{gone} valor duplicado encontrado e removido; {left}
+dedupe.done#other	{gone} valores duplicados encontrados e removidos; {left}
 dedupe.column-heading	Coluna {column} ({heading})
 dedupe.column	Coluna {column}
-text-columns.done	{rows} linhas divididas.
+text-columns.done#one	{rows} linha dividida.
+text-columns.done#other	{rows} linhas divididas.
 text-columns.source	Células a dividir: {cells}
 text-columns.quote	Qualificador de texto: {quote}
 text-columns.format	Formato de dados da coluna: {format}
-goto-special.done	{count} células selecionadas.
+goto-special.done#one	{count} célula selecionada.
+goto-special.done#other	{count} células selecionadas.
 edit.refused	Não é possível fazer isto ({error}).
-flash-fill.done	Preenchimento Relâmpago: {count} células preenchidas.
+flash-fill.done#one	Preenchimento Relâmpago: {count} célula preenchida.
+flash-fill.done#other	Preenchimento Relâmpago: {count} células preenchidas.
 fix.misc.flash-fill-couldn-t-recognize	O Preenchimento Relâmpago não reconheceu um padrão. Digite um exemplo na coluna e tente novamente.
 fix.validation.any-value	Qualquer valor
 fix.validation.whole-number	Número inteiro
@@ -548,7 +552,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Esta pasta contém {count} arquivo(s) que não fazem parte do ibisOffice. A atualização não os excluirá. Por segurança, recomendamos movê-los para outra pasta.
+fix.update.user-files#one	Esta pasta contém {count} arquivo que não faz parte do ibisOffice. A atualização não o excluirá. Por segurança, recomendamos movê-lo para outra pasta.
+fix.update.user-files#other	Esta pasta contém {count} arquivos que não fazem parte do ibisOffice. A atualização não os excluirá. Por segurança, recomendamos movê-los para outra pasta.
 fix.update.manual	Uma nova versão {version} está disponível.
 fix.update.flatpak.detail	Na página de download, obtenha o .flatpak para o seu sistema (x86_64 ou aarch64) e instale-o novamente com este comando: {command}
 fix.update.source.detail	Atualize o código-fonte e compile-o novamente. Página de download: {url}
@@ -575,7 +580,8 @@ docx.form-fill.export-csv	Gravar como CSV
 docx.form-fill.export-json	Gravar como JSON
 docx.form-fill.exported	Gravado
 docx.form-fill.load-csv	Ler um CSV
-docx.form-fill.csv-loaded	{count} linhas do CSV lidas; a primeira preenche o formulário.
+docx.form-fill.csv-loaded#one	{count} linha do CSV lida; a primeira preenche o formulário.
+docx.form-fill.csv-loaded#other	{count} linhas do CSV lidas; a primeira preenche o formulário.
 docx.form-fill.csv-empty	O CSV não tem linhas.
 docx.form-fill.csv-native-only	A leitura de CSV ainda não está disponível no navegador.
 docx.form-fill.prev	Linha anterior
@@ -584,11 +590,14 @@ docx.form-fill.write-documents	Gravar documentos preenchidos
 docx.form-fill.write-needs-file	Salve primeiro o formulário; o arquivo dele é o modelo dos documentos.
 docx.form-fill.write-needs-csv	Leia primeiro um CSV; cada linha gera um documento.
 docx.form-fill.write-definition	Escolha a definição do formulário (JSON ou YAML)
-docx.form-fill.write-done	{count} documentos gravados (record-1.docx ...) na pasta.
+docx.form-fill.write-done#one	{count} documento gravado (record-1.docx ...) na pasta.
+docx.form-fill.write-done#other	{count} documentos gravados (record-1.docx ...) na pasta.
 docx.form-fill.load-definition	Ler uma definição de formulário
 docx.form-fill.make-definition	Criar uma definição de formulário (cada campo como texto)
-docx.form-fill.definition-loaded	Definição de {count} campos lida (tipo, maxChars, formato).
-docx.form-fill.too-long	{chars} caracteres; o limite é {max}.
+docx.form-fill.definition-loaded#one	Definição de {count} campo lida (tipo, maxChars, formato).
+docx.form-fill.definition-loaded#other	Definição de {count} campos lida (tipo, maxChars, formato).
+docx.form-fill.too-long#one	{chars} caractere; o limite é {max}.
+docx.form-fill.too-long#other	{chars} caracteres; o limite é {max}.
 docx.form-fill.not-number	Digite um número (dígitos e um ponto decimal, sem vírgulas nem unidades).
 docx.form-fill.export-refused	Não gravado: corrija antes estes campos: {fields}
 fix.update.log-none	Ainda não há registro de atualização.

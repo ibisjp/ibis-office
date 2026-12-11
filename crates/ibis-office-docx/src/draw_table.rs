@@ -135,10 +135,9 @@ impl BaseEditor {
         let Some(doc) = self.flow() else { return };
         let first = doc.new_id();
         let emu = |v: f32| (v * 12_700.0) as i64;
-        let ok = self.run_flow(
-            vec![FlowCommand::InsertTable { at, rows: 1, columns: 1, width: emu(w) }, FlowCommand::EditTable { table: first, edit: TableEdit::RowHeight { row: 0, height: RowHeight::AtLeast(emu(h)) } }],
-            cx,
-        );
+        let mut commands = vec![FlowCommand::InsertTable { at, rows: 1, columns: 1, width: emu(w) }, FlowCommand::EditTable { table: first, edit: TableEdit::RowHeight { row: 0, height: RowHeight::AtLeast(emu(h)) } }];
+        commands.extend(self.tracked_new_table(first, 1));
+        let ok = self.run_flow(commands, cx);
         if let Some(state) = self.doc_state_mut() {
             state.draw_table_mode = false;
         }
@@ -175,24 +174,36 @@ impl BaseEditor {
     }
 
     fn finish_draw_shape(&mut self, kind: DrawKind, b: DrawBox, window: Option<&mut Window>, cx: &mut Context<Self>) {
+        let mut b = b;
         let Some(at) = self.position_at(b.page, b.start.0.min(b.now.0), b.start.1.min(b.now.1)) else { return };
-        let (w, h) = ((b.now.0 - b.start.0).abs(), (b.now.1 - b.start.1).abs());
         let emu = |v: f32| (v * 12_700.0) as i64;
-        if w < 4.0 && h < 4.0 {
-            self.set_caret(at, false, cx);
-            self.insert_default_at_caret(kind, window, cx);
-            return;
+        // A click or a drag inside the threshold of the three screens (`shape_gesture::DRAG_THRESHOLD`, in pixels of the screen; the box is in points of the page).
+        let k = self.page_origin(b.page).map_or(1.0, |(_, k)| k);
+        let dragged = (b.now.0 - b.start.0).abs() * k >= crate::shell::editor::DRAG_THRESHOLD || (b.now.1 - b.start.1).abs() * k >= crate::shell::editor::DRAG_THRESHOLD;
+        if !dragged {
+            if matches!(kind, DrawKind::Line { .. } | DrawKind::Connector { .. }) {
+                // A line by a click: the three screens' line from the clicked point (`shape_items::click_line_end`).
+                let end = crate::shell::shape_items::click_line_end(ibis_doc_model::EmuPoint::new(emu(b.start.0), emu(b.start.1)));
+                b.now = (end.x as f32 / 12_700.0, end.y as f32 / 12_700.0);
+            } else {
+                self.set_caret(at, false, cx);
+                self.insert_default_at_caret(kind, window, cx);
+                return;
+            }
         }
+        let (w, h) = ((b.now.0 - b.start.0).abs(), (b.now.1 - b.start.1).abs());
+        // A shape drawn is never smaller than the three screens' smallest side (`shape_items::SMALLEST_DRAWN_SIDE`).
+        let side = |v: f32| emu(v).max(crate::shell::shape_items::SMALLEST_DRAWN_SIDE);
         let place = |insert: FlowCommand, size: ibis_doc_model::EmuSize, x: i64, y: i64| vec![insert, FlowCommand::SetShapePagePosition { at, size, x, y }];
         let commands = match kind {
             DrawKind::TextBox => {
-                let size = ibis_doc_model::EmuSize::new(emu(w), emu(h));
+                let size = ibis_doc_model::EmuSize::new(side(w), side(h));
                 self.insert_text_box_at_caret(Some((size, emu(b.start.0.min(b.now.0)), emu(b.start.1.min(b.now.1)))), window, cx);
                 return;
             }
             DrawKind::Shape(preset) => {
-                let size = ibis_doc_model::EmuSize::new(emu(w), emu(h));
-                let Some(insert) = Self::shape_command(preset, at, size) else { return };
+                let size = ibis_doc_model::EmuSize::new(side(w), side(h));
+                let Some(insert) = Self::shape_command(preset, at, size, &ibis_formats::document_theme_colors(&self.presentation().theme_colors)) else { return };
                 place(insert, size, emu(b.start.0.min(b.now.0)), emu(b.start.1.min(b.now.1)))
             }
             DrawKind::Line { arrow } | DrawKind::Connector { arrow, .. } => {

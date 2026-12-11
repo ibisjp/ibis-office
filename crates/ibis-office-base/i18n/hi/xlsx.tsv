@@ -975,7 +975,8 @@ xlsx.chart-3d-depth	गहराई
 xlsx.chart-3d-reset-defaults	डिफ़ॉल्ट पर रीसेट करें
 _xlsx.radar-style	रडार शैली
 xlsx.import-text	टेक्स्ट/CSV से…
-import-text.done	{rows} पंक्तियाँ आयात हुईं।
+import-text.done#one	{rows} पंक्ति आयात हुई।
+import-text.done#other	{rows} पंक्तियाँ आयात हुईं।
 import-text.file	फ़ाइल: {file}
 import-text.encoding	फ़ाइल का मूल: {encoding}
 import-text.delimiter	विभाजक: {delimiter}
@@ -1062,7 +1063,8 @@ _xlsx.hidden-hide-the-formula	छिपा हुआ (सूत्र छिप�
 xlsx.cf-icons-reverse-menu	उल्टे आइकन सेट
 _xlsx.unnamed	(बिना नाम)
 _xlsx.name-seconds-s	{name}, {seconds} से
-_xlsx.count-shapes-selected	{count} आकृतियाँ चुनी गईं
+_xlsx.count-shapes-selected#one	{count} आकृति चुनी गई
+_xlsx.count-shapes-selected#other	{count} आकृतियाँ चुनी गईं
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, डैश वाली
 _xlsx.general	सामान्य
@@ -1087,7 +1089,8 @@ _xlsx.fill-fill-desc	भरण ({fill_desc})
 _xlsx.protection-protect-desc	सुरक्षा ({protect_desc})
 _xlsx.name-custom	{name} (कस्टम)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: सेल सीमा पुराने संस्करण की सीमा (65,536 पंक्तियाँ / 256 कॉलम) से अधिक है ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	इस शीट में Excel 97-2003 के अधिकतम आकार (65,536 पंक्तियाँ, 256 कॉलम) से बाहर {count} सेल हैं। पुराने संस्करण में खोलने पर इस सीमा के बाहर का डेटा खो जाता है (पहली सेल: {cell_ref})।
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	इस शीट में Excel 97-2003 के अधिकतम आकार (65,536 पंक्तियाँ, 256 कॉलम) से बाहर {count} सेल है। पुराने संस्करण में खोलने पर इस सीमा के बाहर का डेटा खो जाता है (पहली सेल: {cell_ref})।
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	इस शीट में Excel 97-2003 के अधिकतम आकार (65,536 पंक्तियाँ, 256 कॉलम) से बाहर {count} सेल हैं। पुराने संस्करण में खोलने पर इस सीमा के बाहर का डेटा खो जाता है (पहली सेल: {cell_ref})।
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: असमर्थित फ़ंक्शन “{func}” है
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	फ़ंक्शन “{func}” Excel 97-2003 में समर्थित नहीं है और पुराने संस्करण में खोलने पर #NAME? त्रुटि देता है।
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: चार या अधिक सशर्त फ़ॉर्मैटिंग नियम सेट हैं
@@ -1097,7 +1100,8 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: तालिका “{tbl_name}” को सामान्य सीमा में बदल दिया जाएगा
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: स्पार्कलाइन पुराने संस्करणों में नहीं दिखतीं ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: ग्रेडिएंट भरण को ठोस रंगों में बदला जाएगा ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	इस शीट में {count} सेल ग्रेडिएंट भरण वाले हैं। Excel 97-2003 उन्हें लगभग एक ठोस रंग से बदल देता है (पहली सेल: {cell_ref})।
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	इस शीट में {count} सेल ग्रेडिएंट भरण वाला है। Excel 97-2003 उसे लगभग एक ठोस रंग से बदल देता है (पहली सेल: {cell_ref})।
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	इस शीट में {count} सेल ग्रेडिएंट भरण वाले हैं। Excel 97-2003 उन्हें लगभग एक ठोस रंग से बदल देता है (पहली सेल: {cell_ref})।
 _xlsx.name-name-contains-unsupported-function-func	नाम “{name}”: असमर्थित फ़ंक्शन “{func}” है
 _xlsx.the-function-func-in-this-defined-name-s-formula	इस परिभाषित नाम के सूत्र में फ़ंक्शन “{func}” Excel 97-2003 में समर्थित नहीं है।
 _xlsx.formula-n	सूत्र{n}
@@ -1152,7 +1156,8 @@ _xlsx.mark-left-column	{mark} बायाँ कॉलम
 _xlsx.mark-create-links-to-source-data	{mark} स्रोत डेटा से लिंक बनाएँ
 _xlsx.this-name-cannot-be-used-name	यह नाम उपयोग नहीं किया जा सकता: {name}
 _xlsx.cannot-find-query	"{query}" नहीं मिला
-_xlsx.replaced-n-occurrence-s	{n} बार बदला गया
+_xlsx.replaced-n-occurrence-s#one	{n} बार बदला गया
+_xlsx.replaced-n-occurrence-s#other	{n} बार बदला गया
 _xlsx.rotate-90-clockwise	90° दक्षिणावर्त घुमाएँ
 _xlsx.rotate-90-counterclockwise	90° वामावर्त घुमाएँ
 _xlsx.2-2-table	2 × 2 तालिका
@@ -1359,7 +1364,8 @@ _xlsx.unhide-workbook	कार्यपुस्तिका दिखाएँ
 _xlsx.to-show-the-workbook-again-choose-unhide-window	कार्यपुस्तिका फिर से दिखाने के लिए "विंडो दिखाएँ" चुनें।
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	सूची की सीमा सही लिखें (उदाहरण के लिए A1:C10)।
 _xlsx.advanced	उन्नत
-_xlsx.min-to-max-arguments	{min} से {max} तर्क
+_xlsx.min-to-max-arguments#one	{min} से {max} तर्क
+_xlsx.min-to-max-arguments#other	{min} से {max} तर्क
 _xlsx.style-name	शैली का नाम
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	तत्वों के बीच की दूरी के लिए 0 से 500 के बीच पूर्ण संख्या लिखें।
 _xlsx.apply-template	टेम्पलेट लागू करें…
@@ -1439,7 +1445,8 @@ _xlsx.clear-validation-circles	सत्यापन घेरे साफ़ �
 _xlsx.unhide-window	विंडो दिखाएँ
 _xlsx.enter-a-valid-extract-range-for-example-h1	मान्य निकालने की सीमा लिखें (उदाहरण के लिए H1)।
 _xlsx.criteria-range	मानदंड सीमा
-_xlsx.n-arguments	{n} तर्क
+_xlsx.n-arguments#one	{n} तर्क
+_xlsx.n-arguments#other	{n} तर्क
 _xlsx.enter-a-style-name	शैली का नाम लिखें।
 _xlsx.new-cell-style	नई सेल शैली
 _xlsx.marker	मार्कर
@@ -1897,12 +1904,15 @@ xlsx.slicer-settings.height	बटन की ऊँचाई
 xlsx.slicer-settings.connections	रिपोर्ट कनेक्शन: वे PivotTable जिन्हें स्लाइसर फ़िल्टर करता है
 xlsx.slicer-settings.bad-number	कॉलम: 1 से 20 के बीच पूर्ण संख्या; ऊँचाई: 5 से 200 pt।
 xlsx.slicer-settings.connect-one	कम से कम एक PivotTable जोड़ें।
-xlsx.links-banner.text	सुरक्षा चेतावनी: यह कार्यपुस्तिका {count} अन्य कार्यपुस्तिका(एँ) से लिंक है। मान वही हैं जो अंतिम बार सहेजे गए थे।
+xlsx.links-banner.text#one	सुरक्षा चेतावनी: यह कार्यपुस्तिका {count} अन्य कार्यपुस्तिका से लिंक है। मान वही हैं जो अंतिम बार सहेजे गए थे।
+xlsx.links-banner.text#other	सुरक्षा चेतावनी: यह कार्यपुस्तिका {count} अन्य कार्यपुस्तिकाओं से लिंक है। मान वही हैं जो अंतिम बार सहेजे गए थे।
 xlsx.links-banner.update	मान अद्यतन करें
 xlsx.links-banner.edit	लिंक संपादित करें...
 xlsx.links-banner.close	बंद करें
-xlsx.links-banner.updated	{count} लिंक के मान अद्यतन किए गए।
-xlsx.links-banner.partly	{count} लिंक अद्यतन किए गए। ये फ़ाइलें नहीं मिलीं: {missing}
+xlsx.links-banner.updated#one	{count} लिंक का मान अद्यतन किया गया।
+xlsx.links-banner.updated#other	{count} लिंक के मान अद्यतन किए गए।
+xlsx.links-banner.partly#one	{count} लिंक अद्यतन किया गया। ये फ़ाइलें नहीं मिलीं: {missing}
+xlsx.links-banner.partly#other	{count} लिंक अद्यतन किए गए। ये फ़ाइलें नहीं मिलीं: {missing}
 xlsx.query-from-table	तालिका/सीमा से…
 xlsx.query-from-sqlite	SQLite फ़ाइल से
 query.sqlite-tables	एक SQLite तालिका चुनें
@@ -1925,7 +1935,8 @@ query.refresh	ताज़ा करें
 query.delete	हटाएँ
 query.deleted	क्वेरी {name} हटाई गई। जिस शीट में वह लोड हुई थी, वह बनी रहती है।
 query.refresh-failed	{name} ताज़ा नहीं हो सकती: {error}
-query.refreshed	{name} ताज़ा किया गया ({rows} पंक्तियाँ)।
+query.refreshed#one	{name} ताज़ा किया गया ({rows} पंक्ति)।
+query.refreshed#other	{name} ताज़ा किया गया ({rows} पंक्तियाँ)।
 query.queries-title	क्वेरी & कनेक्शन
 query.editor-title	क्वेरी संपादक
 query.close-and-load	बंद करें & लोड करें
@@ -1950,7 +1961,7 @@ query.source	स्रोत
 query.source-blank	खाली क्वेरी
 query.ok	ठीक है
 query.hint	ऊपर से कोई क्रिया चुनें। उपयोग से पहले कॉलम उनके शीर्षक से चुनें।
-query.status	{columns} कॉलम, {rows} पंक्तियाँ
+query.status	{columns}, {rows}
 query.tab.home	होम
 query.tab.transform	बदलें
 query.tab.add	कॉलम जोड़ें
@@ -2155,10 +2166,14 @@ import-text.to-this-sheet	लोड करें: यही शीट
 import-text.to-new-sheet	लोड करें: नई शीट
 xlsx.export-xls	Excel 97-2003 कार्यपुस्तिका (.xls, पूरी कार्यपुस्तिका)
 xls.left-out	सहेज दिया गया। पुराना प्रारूप (.xls) ये चीज़ें नहीं रख सकता, इसलिए ये छोड़ दी गईं: {items}
-xls.item.drawings	{n} चित्र, चार्ट या आकृतियाँ
-xls.item.other	{n} नोट, सशर्त फ़ॉर्मैट, सत्यापन या तालिकाएँ
-xls.item.formulas	{n} सूत्र उनके मानों के रूप में सहेजे गए
-xls.item.cells	{n} सेल पंक्ति और कॉलम की सीमा से बाहर
+xls.item.drawings#one	{n} चित्र, चार्ट या आकृति
+xls.item.drawings#other	{n} चित्र, चार्ट या आकृतियाँ
+xls.item.other#one	{n} नोट, सशर्त फ़ॉर्मैट, सत्यापन या तालिका
+xls.item.other#other	{n} नोट, सशर्त फ़ॉर्मैट, सत्यापन या तालिकाएँ
+xls.item.formulas#one	{n} सूत्र अपने मान के रूप में सहेजा गया
+xls.item.formulas#other	{n} सूत्र उनके मानों के रूप में सहेजे गए
+xls.item.cells#one	{n} सेल पंक्ति और कॉलम की सीमा से बाहर
+xls.item.cells#other	{n} सेल पंक्ति और कॉलम की सीमा से बाहर
 xls.separator	;
 xlsx.timeline.all-periods	सभी अवधियाँ
 xlsx.timeline.level.years	वर्ष
@@ -2453,7 +2468,8 @@ _xlsx.pivot-style-applied	PivotTable शैली "{style}" लागू की 
 _xlsx.cannot-use-on-multiple-selections	यह आदेश एक से अधिक चयन पर उपयोग नहीं किया जा सकता
 xlsx.match-entire-cell	पूरी सेल की सामग्री से मिलाएँ
 xlsx.find-all	सभी खोजें
-_xlsx.find-matches-count	{n} सेल मिलीं
+_xlsx.find-matches-count#one	{n} सेल मिली
+_xlsx.find-matches-count#other	{n} सेल मिलीं
 xlsx.find-results	खोज परिणाम
 xlsx.comment-new	नई टिप्पणी
 xlsx.comment-reply	टिप्पणी का उत्तर दें…
@@ -2589,7 +2605,8 @@ xlsx.solver.reset-all	सब रीसेट करें
 xlsx.pivot.sum-of	{name} का योग
 xlsx.pivot.count-of	{name} की गिनती
 xlsx.size.preset-default-row	18.75 pt (डिफ़ॉल्ट)
-xlsx.size.preset-chars	{n} अक्षर
+xlsx.size.preset-chars#one	{n} अक्षर
+xlsx.size.preset-chars#other	{n} अक्षर
 xlsx.size.preset-default-column	8.43 अक्षर (डिफ़ॉल्ट)
 _xlsx.data-validation	डेटा सत्यापन
 _xlsx.clear-all	सब साफ़ करें
@@ -2750,7 +2767,6 @@ xlsx.sort-level.edit	क्रमबद्ध शर्त संपादित
 
 xlsx.sort.has-header	पहली पंक्ति को शीर्षक के रूप में उपयोग करें
 
-xlsx.sort-realtime	वास्तविक समय में अद्यतन करें
 
 text-columns.quote-label	टेक्स्ट क्वालिफ़ायर
 text-columns.column-label	कॉलम {n}
@@ -2798,7 +2814,8 @@ xlsx.names.filter.kind-lambda	प्रकार: LAMBDA
 xlsx.names.filter.errors-only	केवल त्रुटि वाले नाम
 xlsx.names.filter.hide-helpers	सहायक नाम छिपाएँ (_ या ¥ से शुरू होने वाले)
 xlsx.names.filter.clear	फ़िल्टर साफ़ करें
-xlsx.names.count	{total} नाम
+xlsx.names.count#one	{total} नाम
+xlsx.names.count#other	{total} नाम
 xlsx.names.count-filtered	{total} में से {shown} दिख रहे हैं
 xlsx.names.col.name	नाम
 xlsx.names.col.value	मान
@@ -2819,7 +2836,8 @@ xlsx.names.dialog.current-value	वर्तमान मान
 xlsx.names.dialog.lambda-args	पैरामीटर
 xlsx.names.dialog.arg-required	आवश्यक
 xlsx.names.dialog.arg-optional	वैकल्पिक
-xlsx.names.dialog.length	{n} अक्षर
+xlsx.names.dialog.length#one	{n} अक्षर
+xlsx.names.dialog.length#other	{n} अक्षर
 xlsx.names.dialog.error-ref	संदर्भित शीट या सेल हटा दी गई है। नया संदर्भ चुनें।
 xlsx.names.action.add	जोड़ें
 xlsx.names.action.update	अद्यतन करें
@@ -2827,7 +2845,8 @@ xlsx.names.action.cancel	रद्द करें
 xlsx.names.action.edit-row	संपादित करें: {name}
 xlsx.names.action.delete-row	हटाएँ: {name}
 xlsx.names.action.more	और क्रियाएँ
-xlsx.names.menu.paste	सूची शीट में चिपकाएँ ({cell} पर {n} दिख रहे नाम)
+xlsx.names.menu.paste#one	सूची शीट में चिपकाएँ ({cell} पर {n} दिख रहा नाम)
+xlsx.names.menu.paste#other	सूची शीट में चिपकाएँ ({cell} पर {n} दिख रहे नाम)
 xlsx.names.menu.copy	दिख रहे नाम TSV के रूप में कॉपी करें
 xlsx.names.menu.create-from-selection	चयन से बनाएँ (ऊपर की पंक्ति)
 xlsx.names.menu.create-left	चयन से बनाएँ (बायाँ कॉलम)
@@ -2844,9 +2863,12 @@ xlsx.names.status.invalid-name	"{name}" को नाम के रूप मे
 xlsx.names.toast.added	नाम "{name}" जोड़ा गया
 xlsx.names.toast.updated	नाम "{name}" अद्यतन किया गया
 xlsx.names.toast.deleted	नाम "{name}" हटाया गया (पूर्ववत करें से वापस आ जाएगा)
-xlsx.names.toast.pasted	{cell} पर {n} नाम चिपकाए गए (पूर्ववत करें से वापस आ जाएँगे)
-xlsx.names.toast.deleted-errors	त्रुटि वाले {n} नाम हटाए गए (पूर्ववत करें से वापस आ जाएँगे)
-xlsx.names.toast.copied	{n} नाम कॉपी किए गए
+xlsx.names.toast.pasted#one	{cell} पर {n} नाम चिपकाया गया (पूर्ववत करें से वापस आ जाएगा)
+xlsx.names.toast.pasted#other	{cell} पर {n} नाम चिपकाए गए (पूर्ववत करें से वापस आ जाएँगे)
+xlsx.names.toast.deleted-errors#one	त्रुटि वाला {n} नाम हटाया गया (पूर्ववत करें से वापस आ जाएगा)
+xlsx.names.toast.deleted-errors#other	त्रुटि वाले {n} नाम हटाए गए (पूर्ववत करें से वापस आ जाएँगे)
+xlsx.names.toast.copied#one	{n} नाम कॉपी किया गया
+xlsx.names.toast.copied#other	{n} नाम कॉपी किए गए
 xlsx.cf.fill-color	भरण रंग
 xlsx.cf.text-color	टेक्स्ट रंग
 xlsx.cf.stop-if-true	सत्य होने पर रोकें
@@ -2857,8 +2879,10 @@ xlsx.format-pane.tab-protection	सुरक्षा
 xlsx.table-design.tab-design	डिज़ाइन
 xlsx.table-design.tab-commands	आदेश
 xlsx.pivot-fields.search-placeholder	फ़ील्ड खोजें
-xlsx.pivot-fields.count-all	{n} फ़ील्ड
-xlsx.pivot-fields.count-found	{total} में से {n} फ़ील्ड
+xlsx.pivot-fields.count-all#one	{n} फ़ील्ड
+xlsx.pivot-fields.count-all#other	{n} फ़ील्ड
+xlsx.pivot-fields.count-found#one	{total} में से {n} फ़ील्ड
+xlsx.pivot-fields.count-found#other	{total} में से {n} फ़ील्ड
 xlsx.pivot-fields.hint	कोई फ़ील्ड खींचें, या उसे चिह्नित करें ताकि वह जगह ले
 xlsx.pivot-fields.column-field	फ़ील्ड
 xlsx.pivot-fields.column-area	रखा गया
@@ -2911,7 +2935,6 @@ xlsx.pivot.name-exists	PivotTable फ़ील्ड का नाम पहल�
 xlsx.pivot.name-null	PivotTable रिपोर्ट में मद या फ़ील्ड का नाम खाली (null) नहीं हो सकता।
 xlsx.pivot.name-formula	PivotTable रिपोर्ट में मद या फ़ील्ड के नाम के लिए सूत्र नहीं लिखा जा सकता।
 xlsx.pivot.not-an-item	'{item}' इस फ़ील्ड की मद नहीं है।
-xlsx.format-pane.live-update	लाइव अपडेट
 xlsx.format-pane.rotation-numeric	संख्यात्मक
 xlsx.format-pane.underline	रेखांकन
 xlsx.format-pane.stop-color	स्टॉप का रंग
@@ -2941,13 +2964,12 @@ xlsx.grid.plus-column	कॉलम जोड़ें (दायाँ क्ल
 xlsx.grid.plus-row	पंक्ति जोड़ें (दायाँ क्लिक: कई)
 xlsx.grid.at-limit-columns	ग्रिड में जितने कॉलम हो सकते हैं, उतने पहले से हैं।
 xlsx.grid.at-limit-rows	ग्रिड में जितनी पंक्तियाँ हो सकती हैं, उतनी पहले से हैं।
-xlsx.grid.paste-trimmed	चिपकाया गया डेटा सबसे बड़े ग्रिड ({columns} कॉलम × {rows} पंक्तियाँ) से बड़ा है: उसके बाहर का हिस्सा छोड़ दिया गया।
+xlsx.grid.paste-trimmed	चिपकाया गया डेटा सबसे बड़े ग्रिड ({columns} × {rows}) से बड़ा है: उसके बाहर का हिस्सा छोड़ दिया गया।
 xlsx.machine-readability-check	डिजिटल एजेंसी: मशीन पठनीयता जाँचें…
 xlsx.machine.title	मशीन पठनीयता
 xlsx.machine.desc	डिजिटल एजेंसी के “{rule}” के अनुरूपता की जाँच करता है। {tool} ver.{version} के बराबर।
 xlsx.machine.rule-link	प्रशासनिक डेटा में मशीन पठनीयता के नियम
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	वास्तविक समय में जाँच
 xlsx.machine.passed	मशीन पठनीयता की कोई समस्या नहीं मिली।
 xlsx.machine.passed-sub	कोई मर्ज की गई सेल, छिपी पंक्तियाँ या कॉलम, सूत्र या ऑब्जेक्ट नहीं मिले।
 xlsx.machine.scope-note	केवल वे बातें जाँची जाती हैं जो शीट की सामग्री से तय हो सकती हैं। कोड तालिकाएँ, क्षेत्र कोड, इकाइयाँ आदि नहीं जाँची जातीं।
@@ -3071,10 +3093,11 @@ query.sql-alias-twice	इनपुट नाम "{alias}" दो बार उ�
 query.sql-bad-max	सीमा पूर्ण संख्या में लिखें
 query.sql-unknown-file	"{name}" एक ऐसा फ़ाइल प्रकार है जो पढ़ा नहीं जा सकता
 query.sql-web-csv-only	ब्राउज़र संस्करण SQL के लिए केवल CSV और TSV फ़ाइलें पढ़ सकता है (अन्य प्रकारों के लिए डेस्कटॉप संस्करण चाहिए)
-query.sql-too-many	अधिकतम {max} इनपुट
+query.sql-too-many#one	अधिकतम {max} इनपुट
+query.sql-too-many#other	अधिकतम {max} इनपुट
 query.sql-file-missing	"{alias}" के लिए फ़ाइल "{name}" चुनी नहीं गई
 query.sql-check-over	जाँच "{name}" अपनी सीमा से अधिक है: {value} (सीमा {max})। कुछ भी लोड नहीं हुआ।
-query.refreshed-change	{name} ताज़ा किया गया ({before} पंक्तियाँ -> {rows} पंक्तियाँ)।
+query.refreshed-change	{name} ताज़ा किया गया ({before} -> {rows})।
 xlsx.refresh-sql-queries	सभी SQL क्वेरी ताज़ा करें…
 query.sql-none	इस कार्यपुस्तिका में कोई SQL क्वेरी नहीं है
 query.sql-refreshed-all	SQL क्वेरी ताज़ा हुईं: {done}; ताज़ा नहीं हुईं: {failed}।
@@ -3127,3 +3150,129 @@ xlsx.cell-style.currency0	मुद्रा [0]
 xlsx.cell-style.percent	प्रतिशत
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	सत्यापन योग्य क्रेडेंशियल…
+xlsx.verifiable-credential.title	सत्यापन योग्य क्रेडेंशियल
+xlsx.verifiable-credential.tab-present	प्रस्तुत करें
+xlsx.verifiable-credential.tab-issue	जारी करें
+xlsx.verifiable-credential.tab-verify	सत्यापित करें
+xlsx.verifiable-credential.template	टेम्पलेट
+xlsx.verifiable-credential.template-pid	PID (पहचान)
+xlsx.verifiable-credential.template-mdl	mDL (ड्राइविंग लाइसेंस)
+xlsx.verifiable-credential.template-applied	टेम्पलेट शीट पर रख दिया गया।
+xlsx.verifiable-credential.claim-name	दावे का नाम
+xlsx.verifiable-credential.bind-selective	चयन को चुनिंदा रूप से प्रकट करें
+xlsx.verifiable-credential.bind-always	चयन को हमेशा प्रकट करें
+xlsx.verifiable-credential.bound	{name} नाम दिया गया।
+xlsx.verifiable-credential.bind-error	चयन को दावा नहीं बनाया जा सकता। दावे का नाम (अक्षर, अंक और . _ -) लिखें या बाईं सेल में नाम लिखें।
+xlsx.verifiable-credential.issuer	जारीकर्ता (iss)
+xlsx.verifiable-credential.type	प्रकार (vct)
+xlsx.verifiable-credential.include-holder-key	धारक की कुंजी से बाँधें (cnf)
+xlsx.verifiable-credential.issuer-key	जारीकर्ता की कुंजी
+xlsx.verifiable-credential.holder-key	धारक की कुंजी
+xlsx.verifiable-credential.no-key	कोई नहीं
+xlsx.verifiable-credential.create-key	बनाएँ
+xlsx.verifiable-credential.import-key	आयात करें…
+xlsx.verifiable-credential.copy-public-key	सार्वजनिक कुंजी कॉपी करें
+xlsx.verifiable-credential.delete-key	हटाएँ
+xlsx.verifiable-credential.key-created	कुंजी बना दी गई।
+xlsx.verifiable-credential.key-imported	कुंजी आयात कर दी गई।
+xlsx.verifiable-credential.key-deleted	कुंजी हटा दी गई।
+xlsx.verifiable-credential.error.not-a-private-key	यह EC P-256 निजी कुंजी (d वाला JWK) नहीं है।
+xlsx.verifiable-credential.error.key-seal-lost	कुंजी नहीं खुल सकती (उसकी मुहर बदल गई या खो गई)। कुंजी फिर से बनाएँ या आयात करें।
+xlsx.verifiable-credential.error.key-unavailable	कुंजी सहेजी नहीं जा सकती (सेटिंग फ़ोल्डर में लिखा नहीं जा सकता)।
+xlsx.verifiable-credential.file-unreadable	फ़ाइल पढ़ी नहीं जा सकती।
+xlsx.verifiable-credential.no-issuer-key-guide	जारीकर्ता की कुंजी नहीं है। एक बनाएँ, या JWK फ़ाइल आयात करें।
+xlsx.verifiable-credential.no-holder-key-guide	धारक की कुंजी नहीं है। एक बनाएँ, या JWK फ़ाइल आयात करें।
+xlsx.verifiable-credential.no-claims	शीट में कोई दावा नहीं है। टेम्पलेट का उपयोग करें या किसी श्रेणी को दावा बनाएँ।
+xlsx.verifiable-credential.issue-credential	जारी करें
+xlsx.verifiable-credential.issued#one	जारी किया गया ({count} दावा, जिसमें {selective} चुनिंदा रूप से प्रकट)।
+xlsx.verifiable-credential.issued#other	जारी किया गया ({count} दावे, जिनमें {selective} चुनिंदा रूप से प्रकट)।
+xlsx.verifiable-credential.copy-sd-jwt	SD-JWT कॉपी करें
+xlsx.verifiable-credential.copy-mdoc	mdoc कॉपी करें
+xlsx.verifiable-credential.copied	कॉपी किया गया।
+xlsx.verifiable-credential.request	OpenID4VP अनुरोध
+xlsx.verifiable-credential.read-request	अनुरोध पढ़ें
+xlsx.verifiable-credential.request-invalid	इसे OpenID4VP अनुरोध के रूप में पढ़ा नहीं जा सकता।
+xlsx.verifiable-credential.request-read#one	{verifier} का अनुरोध पढ़ा गया ({count} दावा माँगा गया)।
+xlsx.verifiable-credential.request-read#other	{verifier} का अनुरोध पढ़ा गया ({count} दावे माँगे गए)।
+xlsx.verifiable-credential.refusal.no-audience	अनुरोध में सत्यापनकर्ता (client_id) नहीं है, इसलिए प्रस्तुति नहीं बनाई जाती।
+xlsx.verifiable-credential.refusal.no-nonce	अनुरोध में nonce नहीं है, इसलिए प्रस्तुति नहीं बनाई जाती (उसे दोबारा इस्तेमाल किया जा सकता था)।
+xlsx.verifiable-credential.claims	प्रकट करने के दावे
+xlsx.verifiable-credential.create-presentation	प्रस्तुति बनाएँ
+xlsx.verifiable-credential.presented#one	प्रस्तुति बनाई गई ({count} दावा प्रकट)।
+xlsx.verifiable-credential.presented#other	प्रस्तुति बनाई गई ({count} दावे प्रकट)।
+xlsx.verifiable-credential.copy-vp-token	vp_token कॉपी करें
+xlsx.verifiable-credential.send	सत्यापनकर्ता को भेजें
+xlsx.verifiable-credential.sending	भेजा जा रहा है…
+xlsx.verifiable-credential.sent	भेज दिया गया (HTTP {status})।
+xlsx.verifiable-credential.sent-redirect	भेज दिया गया (HTTP {status})। सत्यापनकर्ता यहाँ जारी रखता है: {uri}
+xlsx.verifiable-credential.send-refused	सत्यापनकर्ता ने स्वीकार नहीं किया (HTTP {status})।
+xlsx.verifiable-credential.no-response-uri	अनुरोध में response_uri नहीं है। vp_token कॉपी करके सौंपें।
+xlsx.verifiable-credential.uri.empty	response_uri खाली है।
+xlsx.verifiable-credential.uri.too-long	response_uri बहुत लंबा है।
+xlsx.verifiable-credential.uri.bad-character	response_uri में ऐसा वर्ण है जिसकी अनुमति नहीं है।
+xlsx.verifiable-credential.uri.bad-host	response_uri का होस्ट मान्य नहीं है।
+xlsx.verifiable-credential.uri.not-encrypted	बिना एन्क्रिप्शन वाला response_uri (http://) केवल इसी कंप्यूटर पर उपयोग होता है।
+xlsx.verifiable-credential.uri.not-http	response_uri https:// होना चाहिए।
+xlsx.verifiable-credential.net.unreachable	सत्यापनकर्ता तक पहुँचा नहीं जा सकता।
+xlsx.verifiable-credential.net.timeout	सत्यापनकर्ता ने समय पर उत्तर नहीं दिया।
+xlsx.verifiable-credential.net.tls	सत्यापनकर्ता से एन्क्रिप्टेड कनेक्शन पर भरोसा नहीं किया जा सकता।
+xlsx.verifiable-credential.net.failed	भेजा नहीं जा सका।
+xlsx.verifiable-credential.too-long	बहुत लंबा है (512 KB तक)।
+xlsx.verifiable-credential.credential	क्रेडेंशियल (SD-JWT या mdoc)
+xlsx.verifiable-credential.issuer-public-key	जारीकर्ता की सार्वजनिक कुंजी (JWK)
+xlsx.verifiable-credential.expected-audience	प्राप्तकर्ता (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	सत्यापित करें
+xlsx.verifiable-credential.verified	सत्यापित हुआ।
+xlsx.verifiable-credential.not-verified	सत्यापित नहीं हो सका।
+xlsx.verifiable-credential.read-failed	इसे SD-JWT या mdoc के रूप में पढ़ा नहीं जा सकता।
+xlsx.verifiable-credential.import	शीट में आयात करें
+xlsx.verifiable-credential.import-unverified	सत्यापित न होने पर भी आयात करें
+xlsx.verifiable-credential.imported	शीट में आयात किया गया।
+xlsx.verifiable-credential.failure.no-issuer-key	जारीकर्ता की सार्वजनिक कुंजी नहीं है, इसलिए हस्ताक्षर जाँचा नहीं गया।
+xlsx.verifiable-credential.failure.issuer-signature	जारीकर्ता का हस्ताक्षर मेल नहीं खाता।
+xlsx.verifiable-credential.failure.hash-algorithm	हैश एल्गोरिदम (_sd_alg) समर्थित नहीं है।
+xlsx.verifiable-credential.failure.unreferenced-disclosure	एक प्रकटीकरण हस्ताक्षरित सामग्री में संदर्भित नहीं है।
+xlsx.verifiable-credential.failure.repeated-disclosure	एक प्रकटीकरण दो बार है।
+xlsx.verifiable-credential.failure.expired	समाप्त हो चुका है (exp)।
+xlsx.verifiable-credential.failure.not-yet-valid	अभी मान्य नहीं है (nbf)।
+xlsx.verifiable-credential.failure.key-binding-missing	धारक का हस्ताक्षर (Key Binding JWT) नहीं है।
+xlsx.verifiable-credential.failure.key-binding-form	धारक का हस्ताक्षर (Key Binding JWT) गलत रूप में है।
+xlsx.verifiable-credential.failure.key-binding-signature	धारक का हस्ताक्षर (Key Binding JWT) cnf की कुंजी से मेल नहीं खाता।
+xlsx.verifiable-credential.failure.key-binding-hash	धारक का हस्ताक्षर इस क्रेडेंशियल का नहीं है (sd_hash)।
+xlsx.verifiable-credential.failure.audience	प्राप्तकर्ता (aud) अलग है।
+xlsx.verifiable-credential.failure.nonce	nonce अलग है।
+xlsx.verifiable-credential.failure.digests	mdoc के आइटमों के हैश मेल नहीं खाते।
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	दावा (PID)
+xlsx.verifiable-credential.template.header-element	तत्व (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	मान
+xlsx.verifiable-credential.template.header-disclose	प्रकट करें
+xlsx.verifiable-credential.template.always	हमेशा
+xlsx.verifiable-credential.template.vct	क्रेडेंशियल प्रकार
+xlsx.verifiable-credential.template.iss	जारीकर्ता
+xlsx.verifiable-credential.template.family-name	उपनाम
+xlsx.verifiable-credential.template.given-name	प्रथम नाम
+xlsx.verifiable-credential.template.birth-date	जन्म तिथि
+xlsx.verifiable-credential.template.country	देश कोड
+xlsx.verifiable-credential.template.region	क्षेत्र
+xlsx.verifiable-credential.template.locality	स्थान
+xlsx.verifiable-credential.template.postal-code	पिन कोड
+xlsx.verifiable-credential.template.age-over-20	20 वर्ष या अधिक
+xlsx.verifiable-credential.template.age-over-18	18 वर्ष या अधिक
+xlsx.verifiable-credential.template.nationalities	राष्ट्रीयताएँ
+xlsx.verifiable-credential.template.issuing-country	जारी करने वाला देश
+xlsx.verifiable-credential.template.issuing-authority	जारी करने वाला प्राधिकरण
+xlsx.verifiable-credential.template.document-number	लाइसेंस संख्या
+xlsx.verifiable-credential.template.issue-date	जारी करने की तिथि
+xlsx.verifiable-credential.template.expiry-date	समाप्ति तिथि
+xlsx.verifiable-credential.template.driving-privileges	ड्राइविंग श्रेणियाँ
+xlsx.verifiable-credential.template.sample-family-name	यामादा
+xlsx.verifiable-credential.template.sample-given-name	तारो
+xlsx.verifiable-credential.template.sample-region	टोक्यो
+xlsx.verifiable-credential.template.sample-locality	चियोदा
+xlsx.verifiable-credential.template.sample-authority	टोक्यो सार्वजनिक सुरक्षा आयोग
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	मार्जिन के लिए 0 या अधिक की संख्या दर्ज करें।
+xlsx.cell.calculating	गणना हो रही है…

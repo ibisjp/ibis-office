@@ -81,11 +81,13 @@ impl BaseEditor {
                 }
                 // A tap on the page is the user going to type there: the keyboard the ⌄ closed may come back (K0091). The toolbar, the bars and the panes are not the page.
                 // The worksheet's formula bar is outside the workspace but a place to type too (a press on it types into the cell).
-                if self.keyboard_closed && ((in_page && with_format!(self, tap_on_text_place(self, event.position))) || with_format!(self, tap_on_text_field(self, event.position))) {
+                // (K0162 R4/R9: not while a modal dialog, confirmation overlay, open popup/menu, or the frame of an open modeless dialog covers the tap.)
+                let covered_by_overlay = self.touch_covered_by_dialog(event.position, cx);
+                if self.keyboard_closed && !covered_by_overlay && ((in_page && with_format!(self, tap_on_text_place(self, event.position))) || with_format!(self, tap_on_text_field(self, event.position))) {
                     self.keyboard_closed = false;
                     cx.notify();
                 }
-                if self.has_document && in_page && !self.dialog_is_modal() {
+                if self.has_document && in_page && !covered_by_overlay {
                     self.begin_touch_session();
                 }
             }
@@ -109,6 +111,18 @@ impl BaseEditor {
             // The finger is moving: it is still a finger's (its mouse events are not a mouse's).
             TouchPhase::Moved => self.last_touch_at = Some(crate::clock::Instant::now()),
         }
+    }
+
+    /// Whether a modal dialog, a confirmation overlay, an open menu/popup, or the bounds of an open modeless dialog covers `position` (K0162 R4/R9).
+    /// A tap outside a modeless dialog (such as `SheetRange` cell picking) still reaches the page.
+    pub(crate) fn touch_covered_by_dialog(&self, position: Point<Pixels>, cx: &App) -> bool {
+        self.dialog_is_modal()
+            || self.interaction_layer().is_confirmation()
+            || self.popup_takes_escape(cx)
+            || self.font_size_menu_open
+            || self.zoom_menu_open
+            || self.toolbar_search_open.is_some()
+            || (self.dialog.active && self.dialog.lifted.or(self.dialog.bounds).is_some_and(|b| b.contains(&position)))
     }
 
     fn begin_touch_session(&mut self) {

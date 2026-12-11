@@ -1,0 +1,17 @@
+[package]
+name = "ibis-vc"
+description = "Verifiable Credentials for ibisOffice: SD-JWT VC, ISO mdoc/CBOR, OpenID4VP, and sheet claim bindings (K0072)."
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ibis-calc.workspace = true
+ibis-doc-model = { path = "../ibis-doc-model", default-features = false }
+# Signing (RFC 6979) and the public point of a private key (K0072 D2-B). 0.13: the same elliptic-curve family as sm2 (ibis-ofd), so no second copy.
+p256 = { version = "0.13", default-features = false, features = ["ecdsa"] }
+# SHA-256, HMAC, ES256 verification and random bytes (K0072 D2-B).
+ring = "0.17"
+serde_json = "1"
+zeroize = "1"

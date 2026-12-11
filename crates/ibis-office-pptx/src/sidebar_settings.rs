@@ -84,14 +84,15 @@ impl BaseEditor {
         let ids = self.selected_ids();
         let key = (self.current_slide, ids.clone());
         if !self.pptx().and_then(|s|s.sidebar_settings.as_ref()).is_some_and(|s|s.key == key) {return;}
+        let field_key = |name: &str| format!("pptx-sidebar-{name}|{:?}", self.current_slide);
         if field >= 10 {
             // The transparency of the fill, the outline or the picture (GitHub issue #365): the shared commands of `shape_editing`.
             let Some(percent) = transparency::percent_of_text(raw) else {return;};
             let target = [Target::Fill, Target::Line, Target::Picture][field - 10];
             let commands = self.selected_transparency_commands(target, percent);
-            self.run(commands,cx);
+            self.run_typed(["fill-transparency","line-transparency","picture-transparency"][field - 10], commands, cx);
         } else if field == 8 {
-            let Ok(pt) = raw.trim().parse::<f64>() else {return;};
+            let Ok(pt) = crate::shell::chrome::half_width_number(raw).parse::<f64>() else {return;};
             if !pt.is_finite() || pt <= 0. || pt > 1584. {return;}
             let width = (pt*12_700.).round() as i64;
             let commands = ids.into_iter().filter_map(|id| {
@@ -102,20 +103,31 @@ impl BaseEditor {
                 stroke.width = width;
                 Some(Command::SetStroke {slide:self.current_slide,shape:id,stroke:Some(stroke)})
             }).collect();
-            self.run(commands,cx);
+            self.run_typed("line-width", commands, cx);
         } else if field == 9 {
             let Some(pt) = crate::shell::editor::parse_font_size(raw) else {return;};
-            self.format_characters(window, cx, ibis_doc_model::CharacterFormat {font_size: Some((pt*100.).round() as u32), ..Default::default()});
+            let hundredths = (pt * 100.).round() as u32;
+            let current_pt = self.pptx().and_then(|s| s.sidebar_settings.as_ref()).and_then(|s| s.values.get(9)).and_then(|v| crate::shell::editor::parse_font_size(v)).map(|v| (v * 100.).round() as u32);
+            if current_pt == Some(hundredths) {return;}
+            self.typed_step(&field_key("font-size"), |e| {
+                e.format_characters(window, cx, ibis_doc_model::CharacterFormat {font_size: Some(hundredths), ..Default::default()});
+            });
         } else if field == 7 {
             let value = raw.trim().trim_start_matches('#');
             if value.len() == 6 {
-                if let Ok(v) = u32::from_str_radix(value, 16) {self.format_characters(window, cx, ibis_doc_model::CharacterFormat {color: Some(Rgb(v)), ..Default::default()});}
+                if let Ok(v) = u32::from_str_radix(value, 16) {
+                    self.typed_step(&field_key("text-color"), |e| {
+                        e.format_characters(window, cx, ibis_doc_model::CharacterFormat {color: Some(Rgb(v)), ..Default::default()});
+                    });
+                }
             }
         } else if field >= 5 {
             let Some(color) = parsed_color(raw) else {return;};
             let fill = color.map(Fill::Solid).unwrap_or(Fill::None);
             if ids.is_empty() {
-                if self.slide().background != fill {self.set_background(fill,cx);}
+                if self.slide().background != fill {
+                    self.typed_step(&field_key("background"), |e| e.set_background(fill, cx));
+                }
             } else {
                 let commands = ids.into_iter().filter_map(|id| {
                     let shape = self.slide().shape(id)?;
@@ -129,18 +141,21 @@ impl BaseEditor {
                         (auto.stroke != stroke).then(||Command::SetStroke {slide:self.current_slide,shape:id,stroke})
                     }
                 }).collect();
-                self.run(commands,cx);
+                self.run_typed(if field == 5 { "fill-color" } else { "line-color" }, commands, cx);
             }
         } else {
-            let Some(value) = raw.trim().parse::<f64>().ok().filter(|v|v.is_finite()) else {return;};
+            let Some(value) = crate::shell::chrome::half_width_number(raw).parse::<f64>().ok().filter(|v|v.is_finite()) else {return;};
             let scale = if field == 2 {60_000.} else {360_000.};
             let emu = (value*scale).round();
             if emu < i32::MIN as f64 || emu > i32::MAX as f64 || (field <= 1 && value <= 0.) {return;}
+            let name = ["width", "height", "rotation", "x", "y"][field];
             if ids.is_empty() {
                 if field > 1 || !(2.54..=142.24).contains(&value) {return;}
                 let mut size = self.presentation().slide_size;
                 if field == 0 {size.width=emu as i64;}else{size.height=emu as i64;}
-                self.set_slide_size(size,window,cx);
+                if size != self.presentation().slide_size {
+                    self.typed_step(&field_key(name), |e| e.set_slide_size(size, window, cx));
+                }
             } else {
                 let commands=ids.into_iter().filter_map(|id| {
                     let shape=self.slide().shape(id)?;
@@ -152,7 +167,7 @@ impl BaseEditor {
                         (frame!=shape.frame).then(||Command::SetFrame { slide: self.current_slide, frames: vec![(id, frame)], with_attached: true })
                     }
                 }).collect();
-                self.run(commands,cx);
+                self.run_typed(name, commands, cx);
             }
         }
         let current=values(self);
@@ -180,6 +195,41 @@ impl BaseEditor {
     pub fn sidebar_field(&self, index: usize) -> Option<Entity<InputState>> {
         self.pptx()?.sidebar_settings.as_ref()?.fields.get(index).cloned()
     }
+    /// The input of the presentation shape pane's decoration/text effect field `key`.
+    pub fn sidebar_effect_input(&self, key: &str) -> Option<Entity<InputState>> {
+        self.pptx()?.sidebar_settings.as_ref()?.effects.as_ref()?.editor.fields.get(key).cloned()
+    }
+    /// Selects effect tab `tab` and expands effect section `section` in the presentation shape pane (for scenarios).
+    pub fn open_sidebar_effect_tab(&mut self, tab: usize, section: usize) {
+        if let Some(f) = self.pptx_mut().and_then(|s| s.sidebar_settings.as_mut()).and_then(|p| p.effects.as_mut()) {
+            f.editor.tab = tab;
+            if section < f.editor.open.len() {
+                f.editor.open[section] = true;
+            }
+        }
+    }
+    /// Applies any sidebar field changed programmatically (e.g. ▲/▼ or ↑/↓ spinners, where `set_value` does not emit `Change`)
+    /// and updates the outline dash pattern (K0180 U3 / N9).
+    fn apply_sidebar_panel_changes(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let changed: Vec<(usize, String)> = self
+            .pptx()
+            .and_then(|s| s.sidebar_settings.as_ref())
+            .map(|s| {
+                s.fields
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, f)| {
+                        let v = f.read(cx).value().to_string();
+                        (s.values.get(i).map(String::as_str) != Some(v.as_str())).then_some((i, v))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        for (i, val) in changed {
+            self.apply_sidebar_setting(i, &val, window, cx);
+        }
+        self.apply_sidebar_dash(window, cx);
+    }
     /// Choose `dash` in the shared pane's line-style dropdown and apply it.
     pub fn choose_sidebar_dash(&mut self, dash: ibis_doc_model::LineDash, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.pptx_mut().and_then(|s|s.sidebar_settings.as_mut()) {s.dash.dash=dash;}
@@ -204,6 +254,7 @@ impl BaseEditor {
             let fields:Vec<_>=current.iter().map(|value|cx.new(|cx|InputState::new(window,cx).default_value(value.clone()))).collect();
             let subscriptions=fields.iter().enumerate().map(|(index,field)|cx.subscribe_in(field,window,move|e,field,event:&InputEvent,w,cx| {
                 if matches!(event,InputEvent::Change) {let value=field.read(cx).value().to_string();e.apply_sidebar_setting(index,&value,w,cx);}
+                if matches!(event,InputEvent::PressEnter{..}|InputEvent::Blur) {e.end_typed();}
             })).collect();
             let mut subscriptions:Vec<Subscription>=subscriptions;
             let effects=effect_model(self).map(|initial| {
@@ -224,7 +275,9 @@ impl BaseEditor {
                     if let Some(st)=self.pptx_mut().and_then(|s|s.sidebar_settings.as_mut()).and_then(|s|s.effects.as_mut()) {st.enabled=effect_flags(&model);st.initial=model;}
                 }
             }
-            for (field,value) in pending {if field.read(cx).value().as_str()!=value {field.update(cx,|s,cx|s.set_value(value,window,cx));}}
+            for (field,value) in pending {
+                chrome::sync_numeric_input(&field, value, window, cx);
+            }
         }
     }
 }
@@ -258,16 +311,21 @@ pub(crate) fn sidebar(editor:&mut BaseEditor,window:&mut Window,cx:&mut Context<
     let labels=[text("_shell.width"),text("_shell.height")];
     for (index,label) in labels.into_iter().enumerate() {
         let spec=SpinnerSpec::new(0.1, 6).min(2.54);
-        body=body.child(chrome::text_field_row(label,chrome::text_field(&fields[index]).unit("cm",px(24.)).spinner(SharedString::from(format!("pptx-sidebar-field-{index}")),spec,cx,|_,_,_,_|{})));
+        body=body.child(chrome::text_field_row(label,chrome::text_field(&fields[index]).unit("cm",px(24.)).spinner(SharedString::from(format!("pptx-sidebar-field-{index}")),spec,cx,move |e,_,w,cx|{
+            if let Some(f) = e.sidebar_field(index) {
+                let v = f.read(cx).value().to_string();
+                e.apply_sidebar_setting(index, &v, w, cx);
+            }
+        })));
     }
     Some(SidebarPanel {title:text("_shell.slide"),body:body.into_any_element()})
 }
 /// The selected shape's pane: the shared 図形の書式 pane (the same as the document and sheet screens'), with this screen's fields.
 fn shape_format(editor:&BaseEditor,fields:Vec<Entity<InputState>>,cx:&mut Context<BaseEditor>)->SidebarPanel {
     let (is_auto,has_text)=editor.selected_shapes().first().map(|s|(matches!(s.kind,ShapeKind::Auto(_)),s.text_body().is_some())).unwrap_or((false,false));
-    let shared=pane::ShapeFormatFields {
+    let mut shared=pane::ShapeFormatFields {
         unit:pane::SizeUnit::Centimetre,
-        width:fields[0].clone(),height:fields[1].clone(),rotation:Some(fields[2].clone()),left:Some(fields[3].clone()),top:Some(fields[4].clone()),
+        width:fields[0].clone(),height:fields[1].clone(),rotation:Some(fields[2].clone()),rotation_enabled:editor.can_rotate_selection(),left:Some(fields[3].clone()),top:Some(fields[4].clone()),
         fill:is_auto.then(||fields[5].clone()),line:is_auto.then(||fields[6].clone()),line_width:is_auto.then(||fields[8].clone()),
         font_size:has_text.then(||fields[9].clone()),text_color:has_text.then(||fields[7].clone()),
         fill_transparency:editor.selected_transparency_text(Target::Fill).map(|_|fields[10].clone()),
@@ -277,16 +335,17 @@ fn shape_format(editor:&BaseEditor,fields:Vec<Entity<InputState>>,cx:&mut Contex
     let hooks=pane::ShapeFormatHooks {
         set_tab:|e,index|{if let Some(st)=e.pptx_mut().and_then(|s|s.sidebar_settings.as_mut()).and_then(|s|s.effects.as_mut()) {st.editor.tab=index;}},
         dash_ui:|e|e.pptx_mut().and_then(|s|s.sidebar_settings.as_mut()).map(|s|&mut s.dash),
-        apply:|e,w,cx|e.apply_sidebar_dash(w,cx),
+        apply:|e,w,cx|e.apply_sidebar_panel_changes(w,cx),
     };
     let dash=editor.pptx().and_then(|s|s.sidebar_settings.as_ref()).map(|s|s.dash);
+    let picture=pane::picture_tab("pptx",&mut shared,hooks,Vec::new(),editor.shape_pane_picture_tab,cx);
     let st=state_effects(editor);
     let spec=pane::ShapeFormatSpec {
         id:"pptx",plain_title_key:"_shell.format-options",
         tab:st.as_ref().map(|s|s.2).unwrap_or(0),
         fields:shared,hooks,dash:dash.filter(|_|is_auto),
         effects:st.as_ref().map(|s|pane::ShapeFormatEffects {editor:s.0,enabled:s.1,hooks:hooks_effects(),scroll:editor.sidebar_scroll.clone()}),
-        lead:Vec::new(),after_place:Vec::new(),after_line:Vec::new(),tail:Vec::new(),
+        lead:Vec::new(),after_place:Vec::new(),after_line:Vec::new(),tail:Vec::new(),picture,
     };
     pane::shape_format_panel(spec,cx)
 }

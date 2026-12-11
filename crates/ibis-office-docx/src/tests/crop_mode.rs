@@ -16,6 +16,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::crop_mode_inline_picture_on_the_page", inline_picture),
         ("docx::crop_mode_anchored_picture_on_the_page", anchored_picture),
         ("docx::crop_mode_picture_panel_unit_and_size", panel_unit_and_size),
+        ("docx::crop_mode_panel_typing_keeps_the_text_percent_and_px", panel_typing_keeps_the_text),
+        ("docx::crop_mode_panel_spinner_moves_the_crop_in_px", panel_spinner_in_px),
     ]
 }
 
@@ -158,8 +160,7 @@ fn panel_unit_and_size() {
     });
     assert_eq!(unit, CropUnit::Percent);
     // 20 % off the top: applied as it is typed (percent first).
-    s.update(|_, w, cx| fields[0].update(cx, |f, cx| f.set_value("20", w, cx)));
-    s.update(|e, _, cx| e.apply_picture_crop(cx));
+    type_in_field(&mut s, &fields[0], "20");
     assert_eq!(seen(&mut s, id).crop, Crop { top: 20_000, ..Default::default() });
     // The same crop in pixels is a fifth of the picture's height; typing pixels cuts that much.
     s.update(|e, w, cx| e.set_picture_crop_unit(CropUnit::Pixels, w, cx));
@@ -169,8 +170,7 @@ fn panel_unit_and_size() {
     });
     let typed: f64 = px_text.parse().expect("a number");
     assert!((typed - source * 0.2).abs() < 0.1, "{typed} vs {}", source * 0.2);
-    s.update(|_, w, cx| fields[1].update(cx, |f, cx| f.set_value(format!("{}", (source * 0.1).round()), w, cx)));
-    s.update(|e, _, cx| e.apply_picture_crop(cx));
+    type_in_field(&mut s, &fields[1], &format!("{}", (source * 0.1).round()));
     let crop = seen(&mut s, id).crop;
     assert_eq!(crop.top, 20_000, "{crop:?}");
     assert!((crop.bottom - 10_000).abs() <= (100_000. / source) as i32 + 1, "{crop:?}");
@@ -179,4 +179,108 @@ fn panel_unit_and_size() {
     s.update(|e, w, cx| e.set_picture_crop_unit(CropUnit::Percent, w, cx));
     let top = s.with(|e, cx| e.doc_state().unwrap().picture_edit.as_ref().unwrap().crop[0].read(cx).value().to_string());
     assert_eq!(top, "20");
+}
+
+/// What a person does: the focus on the field, everything selected, and the text typed one character at a time (each key is settled
+/// and drawn, as the panel's sync runs at every frame). An edit through `set_value` of a field without the focus is not real use:
+/// the sync writes the picture's own value over it (K0180).
+fn type_in_field(s: &mut Scenario, field: &gpui_kit::Entity<gpui_kit::component::input::InputState>, text: &str) {
+    let field = field.clone();
+    s.update(move |_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
+    s.settle();
+    s.key("cmd-a");
+    for c in text.chars() {
+        s.type_text(&c.to_string());
+    }
+}
+
+fn crop_field(s: &mut Scenario, side: usize) -> gpui_kit::Entity<gpui_kit::component::input::InputState> {
+    s.with(|e, _| e.doc_state().unwrap().picture_edit.as_ref().expect("the panel").crop[side].clone())
+}
+
+fn field_text(s: &mut Scenario, side: usize) -> String {
+    let f = crop_field(s, side);
+    s.with(move |_, cx| f.read(cx).value().to_string())
+}
+
+/// Opens the panel on the report's picture, in `unit`; returns the picture's paragraph and the source size in pixels.
+fn panel_in(s: &mut Scenario, unit: CropUnit) -> (u32, (f64, f64)) {
+    let (id, _) = picture_in_the_report(s);
+    s.update(|e, _, cx| e.set_caret(FlowPos::new(id, 2), false, cx));
+    s.update(|e, w, cx| e.open_picture_edit(w, cx));
+    s.update(move |e, w, cx| e.set_picture_crop_unit(unit, w, cx));
+    s.settle();
+    let source = s.with(|e, _| e.doc_state().unwrap().picture_edit.as_ref().expect("the panel").crop_source);
+    (id, source)
+}
+
+/// K0180 / the crop fields: typing "1", "12", "12.5", "0.5", "33.3" one character at a time, in percent and in pixels. Each key keeps the
+/// text as typed, the crop at the end is what the text says, and one Undo gives the crop back.
+fn panel_typing_keeps_the_text() {
+    for unit in [CropUnit::Percent, CropUnit::Pixels] {
+        let mut s = Scenario::open(REPORT);
+        let (id, source) = panel_in(&mut s, unit);
+        for side in 0..4 {
+            let side_px = if side < 2 { source.1 } else { source.0 };
+            for text in ["1", "12", "12.5", "0.5", "33.3"] {
+                let before = seen(&mut s, id).crop;
+                let field = crop_field(&mut s, side);
+                {
+                    let field = field.clone();
+                    s.update(move |_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
+                }
+                s.settle();
+                s.key("cmd-a");
+                for (n, c) in text.chars().enumerate() {
+                    s.type_text(&c.to_string());
+                    assert_eq!(field_text(&mut s, side), &text[..=n], "{unit:?} side {side}: the text after typing {:?} of {text:?}", &text[..=n]);
+                }
+                let expected = (unit.fraction(text.parse::<f64>().unwrap(), side_px) * 100_000.).round() as i32;
+                let crop = seen(&mut s, id).crop;
+                let got = [crop.top, crop.bottom, crop.left, crop.right][side];
+                assert_eq!(got, expected, "{unit:?} side {side}: the crop for {text:?}");
+                assert_eq!(field_text(&mut s, side), text, "{unit:?} side {side}: the text stays as typed at the end");
+                // One Undo (from the editor) gives the crop before the typing back.
+                s.update(|e, w, cx| e.focus_handle.focus(w, cx));
+                s.settle();
+                s.update(|e, w, cx| e.undo(&crate::Undo, w, cx));
+                s.settle();
+                assert_eq!(seen(&mut s, id).crop, before, "{unit:?} side {side}: one Undo restores the crop after {text:?}");
+            }
+        }
+    }
+}
+
+/// The ▲ of a crop field in pixels moves the crop (and the picture's crop follows the number that the field shows).
+fn panel_spinner_in_px() {
+    let _probe = crate::shell::scenario::button_probe::Probe::new();
+    let mut s = Scenario::open(REPORT);
+    let (id, source) = panel_in(&mut s, CropUnit::Pixels);
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+    for (side, name) in [(0usize, "top"), (2, "left")] {
+        let side_px = if side < 2 { source.1 } else { source.0 };
+        let field = crop_field(&mut s, side);
+        {
+            let field = field.clone();
+            s.update(move |_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
+        }
+        s.settle();
+        for step in 1..=3 {
+            let b = crate::shell::scenario::button_probe::bounds(&format!("picture-crop-{name}-up")).unwrap_or_else(|| panic!("picture-crop-{name}-up drawn"));
+            s.click((f32::from(b.origin.x + b.size.width / 2.0), f32::from(b.origin.y + b.size.height / 2.0)));
+            s.settle();
+            let crop = seen(&mut s, id).crop;
+            let got = [crop.top, crop.bottom, crop.left, crop.right][side];
+            let expected = (CropUnit::Pixels.fraction(f64::from(step), side_px) * 100_000.).round() as i32;
+            assert_eq!(got, expected, "{name}: the crop after {step} clicks of the up button");
+            assert_eq!(field_text(&mut s, side), format!("{step}"), "{name}: the field after {step} clicks");
+        }
+        let down = crate::shell::scenario::button_probe::bounds(&format!("picture-crop-{name}-down")).expect("the down button");
+        s.click((f32::from(down.origin.x + down.size.width / 2.0), f32::from(down.origin.y + down.size.height / 2.0)));
+        s.settle();
+        let crop = seen(&mut s, id).crop;
+        let got = [crop.top, crop.bottom, crop.left, crop.right][side];
+        assert_eq!(got, (CropUnit::Pixels.fraction(2., side_px) * 100_000.).round() as i32, "{name}: down gives 2 px");
+    }
 }

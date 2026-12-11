@@ -15,6 +15,7 @@ use gpui_kit::*;
 
 use crate::dialog::InteractionLayer;
 use crate::editor::BaseEditor;
+use crate::format::with_format;
 
 /// What a Back did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,7 +28,68 @@ pub enum BackOutcome {
     LeaveApp,
 }
 
+/// What the scenarios read of the Back key's journey (the key reached the receiver; what it did): in the scenarios' build only.
+#[cfg(feature = "scenarios")]
+pub mod observe {
+    use super::BackOutcome;
+    use std::sync::Mutex;
+
+    static LOG: Mutex<Vec<BackOutcome>> = Mutex::new(Vec::new());
+
+    pub(super) fn record(outcome: BackOutcome) {
+        LOG.lock().unwrap_or_else(|e| e.into_inner()).push(outcome);
+    }
+
+    /// Forgets what was recorded (a scenario starts from nothing).
+    pub fn clear() {
+        LOG.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    }
+
+    /// Every outcome the receiver of `AndroidBack` has seen, in order.
+    pub fn outcomes() -> Vec<BackOutcome> {
+        LOG.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// How many presses came to the receiver.
+    pub fn presses() -> usize {
+        outcomes().len()
+    }
+
+    /// How many of them were the app's leaving (`moveTaskToBack` on Android).
+    pub fn leaves() -> usize {
+        outcomes().iter().filter(|o| **o == BackOutcome::LeaveApp).count()
+    }
+}
+
+/// The one receiver of the `AndroidBack` action: the app's, not an element's. An element's `on_action` is reached only when the key's focus path runs through it, and after a file is
+/// closed the focus can be on something the start view does not draw (the slide list's, which a presentation takes when it opens): the key then reached nothing and Back did nothing.
+pub fn init(cx: &mut App) {
+    cx.on_action(|_: &crate::actions::AndroidBack, cx| {
+        let Some(handle) = cx.active_window().or_else(|| cx.windows().into_iter().next()) else { return };
+        // (The key is being dispatched in the window: its update is not available now, and is after.)
+        cx.defer(move |cx| {
+            let Some(root) = handle.downcast::<gpui_kit::component::Root>() else { return };
+            let _ = root.update(cx, |root, window, cx| {
+                if let Ok(editor) = root.view().clone().downcast::<BaseEditor>() {
+                    editor.update(cx, |editor, cx| editor.android_back(window, cx));
+                }
+            });
+        });
+    });
+}
+
 impl BaseEditor {
+    /// The receiver of the `AndroidBack` action (the one place the key reaches the app): one press, and the app's leaving when it is that.
+    pub fn android_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let outcome = self.handle_back(window, cx);
+        #[cfg(feature = "scenarios")]
+        observe::record(outcome);
+        if outcome == BackOutcome::LeaveApp {
+            #[cfg(target_os = "android")]
+            gpui_android::move_task_to_back();
+        }
+    }
+
     /// One press of Back (see the module's docs).
     pub fn handle_back(&mut self, window: &mut Window, cx: &mut Context<Self>) -> BackOutcome {
         // 1. The soft keyboard.
@@ -88,11 +150,11 @@ impl BaseEditor {
                 cx.notify();
             }
             InteractionLayer::Alert => self.dismiss_alert(cx),
-            InteractionLayer::Ask => self.answer_ask(false, cx),
+            InteractionLayer::Ask => self.answer_question(false, cx),
             InteractionLayer::About => self.dismiss_about(cx),
             InteractionLayer::Message => self.dismiss_panel_message(cx),
             InteractionLayer::Settings | InteractionLayer::SheetRange | InteractionLayer::Document => {
-                if !self.dialog_is_modal() {
+                if !self.dialog.active && !with_format!(self, range_pick_active(self)) {
                     return false;
                 }
                 if !self.dialog.esc_blocked {

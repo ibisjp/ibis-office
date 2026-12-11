@@ -140,8 +140,8 @@ fn marker_def(end: LineEnd) -> Option<(&'static str, &'static str)> {
     })
 }
 
-fn alpha_pct(alpha: u8) -> String {
-    format!("{}%", (f64::from(alpha) / 255.0 * 100.0).round())
+fn alpha_pct(alpha: ibis_doc_model::Alpha) -> String {
+    crate::odp_style::opacity_percent(alpha.ooxml())
 }
 
 /// The graphic properties of a fill (and the named objects it needs).
@@ -150,7 +150,7 @@ fn fill_props(w: &mut W, fill: &Fill, rotation_deg: f64) -> String {
         Fill::None => r#"draw:fill="none""#.to_string(),
         Fill::Solid(c) => {
             let mut s = format!(r##"draw:fill="solid" draw:fill-color="{}""##, hex(c.rgb));
-            if c.alpha < 255 {
+            if !c.alpha.is_opaque() {
                 let _ = write!(s, r#" draw:opacity="{}""#, alpha_pct(c.alpha));
             }
             s
@@ -174,7 +174,16 @@ fn fill_props(w: &mut W, fill: &Fill, rotation_deg: f64) -> String {
             xml += "</draw:gradient>";
             let key = format!("{odf}|{stops:?}");
             let name = w.named("Gradient", &key, &xml);
-            format!(r#"draw:fill="gradient" draw:fill-gradient-name="{name}""#)
+            let mut props = format!(r#"draw:fill="gradient" draw:fill-gradient-name="{name}""#);
+            // The stops' transparency (GitHub issue #365): ODF's transparency gradient (`draw:opacity`, ODF 1.3 16.40.21) from the first
+            // stop's opacity to the last stop's, at the gradient's angle. (ODF has no opacity of the stops between.)
+            if stops.iter().any(|s| !s.color.alpha.is_opaque()) {
+                let (from, to) = (alpha_pct(first.color.alpha), alpha_pct(last.color.alpha));
+                let xml = format!(r#"<draw:opacity draw:name="{{name}}" draw:style="linear" draw:start="{from}" draw:end="{to}" draw:angle="{}deg" draw:border="0%"/>"#, odf.round());
+                let name = w.named("Transparency", &format!("{odf}|{from}|{to}"), &xml);
+                let _ = write!(props, r#" draw:opacity-name="{name}""#);
+            }
+            props
         }
         Fill::Linear { stops, .. } | Fill::TileLinear { stops, .. } => match stops.first() {
             Some(s) => format!(r##"draw:fill="solid" draw:fill-color="{}""##, hex(s.color.rgb)),
@@ -206,7 +215,7 @@ fn stroke_props(w: &mut W, stroke: &Option<Stroke>) -> String {
         None => out += r#"draw:stroke="solid""#,
     }
     let _ = write!(out, r##" svg:stroke-width="{}" svg:stroke-color="{}""##, cm(s.width), hex(s.color.rgb));
-    if s.color.alpha < 255 {
+    if !s.color.alpha.is_opaque() {
         let _ = write!(out, r#" svg:stroke-opacity="{}""#, alpha_pct(s.color.alpha));
     }
     match s.cap {
@@ -234,7 +243,7 @@ fn shadow_props(shadow: &Option<ibis_doc_model::Shadow>) -> String {
     let angle = f64::from(s.direction) / 60_000.0;
     let (dx, dy) = ((s.distance as f64 * angle.to_radians().cos()).round() as i64, (s.distance as f64 * angle.to_radians().sin()).round() as i64);
     let mut out = format!(r##" draw:shadow="visible" draw:shadow-offset-x="{}" draw:shadow-offset-y="{}" draw:shadow-color="{}""##, cm(dx), cm(dy), hex(s.color.rgb));
-    if s.color.alpha < 255 {
+    if !s.color.alpha.is_opaque() {
         let _ = write!(out, r#" draw:shadow-opacity="{}""#, alpha_pct(s.color.alpha));
     }
     out
@@ -622,7 +631,7 @@ fn shape_xml(w: &mut W, names: &HashMap<ibis_doc_model::ShapeId, String>, shape:
         }
         ShapeKind::Picture(pic) => {
             let Some(href) = w.picture(pic.media) else { return };
-            let mut gp = format!("{} {}{}", r#"draw:fill="none""#, stroke_props(w, &pic.stroke), shadow_props(&pic.shadow));
+            let mut gp = format!("{} {}{}{}", r#"draw:fill="none""#, stroke_props(w, &pic.stroke), shadow_props(&pic.shadow), crate::odp_style::image_opacity_attr(pic.effects.opacity));
             // The crop in ODF is in lengths of the picture as shown (fractions of the frame, here, of the cropped frame).
             let c = pic.crop;
             if c.left != 0 || c.top != 0 || c.right != 0 || c.bottom != 0 {

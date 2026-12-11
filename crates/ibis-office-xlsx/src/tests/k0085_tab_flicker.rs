@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! touch: every press here is a finger's (`tap`: a press and a release, no move before it), so nothing here needs a hover (testRule.md, section 9).
 //! K0085: the sheet tabs do not flicker. On an iPhone (402 pt wide) a new workbook with the right pane open flickered fiercely around the tabs: the +
 //! seemed to change sides every frame (design: `tasks/doc/test-design/K0085.md`; the numbers TF1... are that document's). `render_sheet_tabs` decides
 //! where the + goes (inline after the last tab, or fixed at the strip's right) from the strip's *last frame's* bounds, which the decision itself changes
@@ -165,7 +166,7 @@ fn tf5_add_in_narrow() {
         let mut s = book(1, 402.0, pane, true);
         let _ = frame(&mut s);
         let plus = buttons::bounds("sheet-add").expect("setup: the + is drawn");
-        s.click((f32::from(plus.center().x), f32::from(plus.center().y)));
+        s.tap((f32::from(plus.center().x), f32::from(plus.center().y)));
         s.settle();
         assert_eq!(s.with(|e, _| e.presentation().slides.len()), 2, "setup: a sheet was added");
         let series = frames(&mut s, 12);

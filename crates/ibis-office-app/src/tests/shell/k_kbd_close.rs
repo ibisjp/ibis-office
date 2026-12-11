@@ -35,11 +35,11 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
 }
 
 
-fn pt(x: f32, y: f32) -> Point<Pixels> {
+pub(crate) fn pt(x: f32, y: f32) -> Point<Pixels> {
     point(px(x), px(y))
 }
 
-fn tap(s: &mut Scenario, at: Point<Pixels>) {
+pub(crate) fn tap(s: &mut Scenario, at: Point<Pixels>) {
     let t = |phase| PlatformInput::Touch(TouchEvent { id: TouchId(1), phase, position: at, predicted_position: None, force: None });
     s.dispatch(vec![t(TouchPhase::Started)]);
     s.advance_ms(60);
@@ -58,7 +58,7 @@ fn screen(s: &mut Scenario) {
     s.settle();
 }
 
-fn document() -> Scenario {
+pub(crate) fn document() -> Scenario {
     let mut s = Scenario::open("test/editing/docx-report.docx"); // (a blank document loaded directly has no paragraph)
     screen(&mut s);
     let (id, _) = s.paragraph(0);
@@ -72,7 +72,7 @@ fn document() -> Scenario {
     s
 }
 
-fn workbook() -> Scenario {
+pub(crate) fn workbook() -> Scenario {
     let mut s = Scenario::new_document(Kind::Workbook);
     screen(&mut s);
     s.type_text("12");
@@ -92,7 +92,7 @@ fn text_box() -> Scenario {
     s
 }
 
-fn text_screen_pos(s: &mut Scenario, pos: ibis_doc_model::FlowPos) -> (f32, f32) {
+pub(crate) fn text_screen_pos(s: &mut Scenario, pos: ibis_doc_model::FlowPos) -> (f32, f32) {
     let (page, x, y, h) = s.update(|e, _, cx| {
         let lines = e.flow_lines();
         let (page, x, y, h) = e.caret_box(&lines, pos).expect("the position is laid out");
@@ -103,11 +103,11 @@ fn text_screen_pos(s: &mut Scenario, pos: ibis_doc_model::FlowPos) -> (f32, f32)
     (f32::from(origin.x) + x * k + 0.5, f32::from(origin.y) + (y + h / 2.0) * k)
 }
 
-fn accepts(s: &mut Scenario) -> bool {
+pub(crate) fn accepts(s: &mut Scenario) -> bool {
     s.update(|e, window, cx| e.accepts_text_now(window, cx))
 }
 
-fn press_hide(s: &mut Scenario) {
+pub(crate) fn press_hide(s: &mut Scenario) {
     let _probe = buttons::Probe::new();
     s.update(|_, _, cx| cx.notify());
     s.settle();

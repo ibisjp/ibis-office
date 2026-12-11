@@ -282,7 +282,7 @@ impl BaseEditor {
             let id = self.document.ids().new_shape_id();
             let index = self.slide().shapes.iter().position(|s| s.id == shape.id).unwrap_or(0);
             let replacement = if let Some(preset) = kind.preset() {
-                let mut s = crate::shell::shape_items::new_shape(id, preset, frame);
+                let mut s = crate::shell::shape_items::new_shape(id, preset, frame, &crate::shell::format::theme_ten(self));
                 if let (ShapeKind::Auto(auto), Some(stroke)) = (&mut s.kind, stroke) {
                     auto.stroke = Some(stroke);
                     auto.fill = ibis_doc_model::Fill::None;
@@ -327,7 +327,7 @@ impl BaseEditor {
         let color = if lasso {
             rgba(0x2563EB_B0)
         } else {
-            rgba(((stroke.color.rgb.0) << 8) | u32::from(stroke.color.alpha))
+            rgba(((stroke.color.rgb.0) << 8) | u32::from(stroke.color.alpha.u8()))
         };
         let width = if lasso { 1.5 } else { (stroke.width as f32 * scale).max(1.0) };
         let closed = lasso;

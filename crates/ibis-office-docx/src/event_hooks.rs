@@ -14,6 +14,9 @@ impl BaseEditor {
 
     /// The font size (points) chosen in the toolbar, for the text selected.
     pub(crate) fn docx_set_font_size(&mut self, pt: f32, cx: &mut Context<Self>) {
+        if self.genko_fixes_text_size() {
+            return;
+        }
         let hundredths = (pt * 100.0).round().clamp(100.0, 400_000.0) as u32;
         if self.apply_box_edit_run_change(&ibis_doc_model::RunChange::Size(hundredths), cx) {
             return;

@@ -21,6 +21,11 @@ tiny_http = { version = "0.12", default-features = false }
 windows = { version = "0.61.3", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
 
 [dev-dependencies]
+ibis-ooxml.workspace = true
 ibis-doc-model.workspace = true
 ibis-formats.workspace = true
 ibis-odf.workspace = true
+
+# The tests of GitHub issue #350 (tests/issue350_undo_memory.rs): a Job Object's memory limit on the service's child process and its memory read (the same crate as above, more of its parts; tests only).
+[target.'cfg(windows)'.dev-dependencies]
+windows = { version = "0.61.3", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_ProcessStatus", "Win32_System_Threading"] }

@@ -1,0 +1,33 @@
+# The typefaces' tables on the Windows PC (Windows 11, C:/Windows/Fonts and the user's fonts), by fontTools 4.68: the regular face of each family. codepage1 = OS/2 ulCodePageRange1 (hex: bit 17 932 Japanese, 18 936, 19 949 Korean Wansung, 20 950, 21 1361 Johab); panose = bFamilyType.bSerifStyle; class = sFamilyClass>>8.sFamilyClass&255; use_typo = fsSelection bit 7.
+family	file	upem	win_ascent	win_descent	hhea_ascent	hhea_descent	hhea_gap	typo_ascent	typo_descent	typo_gap	use_typo	codepage1	panose	class	has_hangul
+Arial	arial.ttf	2048	1854	434	1854	-434	67	1491	-431	307	0	400001ff	2.11	8.5	0
+Calibri	calibri.ttf	2048	1950	550	1536	-512	452	1536	-512	452	0	200001ff	2.15	8.0	0
+MS Mincho	msmincho.ttc	256	220	36	220	-36	0	220	-36	0	0	4002009f	2.2	1.5	0
+MS PMincho	msmincho.ttc	256	220	36	220	-36	0	220	-36	0	0	4002009f	2.2	1.5	0
+MS Gothic	msgothic.ttc	256	220	36	220	-36	0	220	-36	0	0	4002009f	2.11	8.1	0
+MS PGothic	msgothic.ttc	256	220	36	220	-36	0	220	-36	0	0	4002009f	2.11	8.1	0
+Yu Gothic	YuGothR.ttc	2048	2017	619	1802	-455	1024	1802	-246	1024	0	2002009f	2.11	0.0	0
+Yu Mincho	yumin.ttf	2048	2038	598	1802	-455	1024	1802	-246	1024	0	2002009f	2.2	1.5	0
+Meiryo	meiryo.ttc	2048	2171	901	2171	-901	0	1798	-250	1024	0	6002009f	2.11	8.0	0
+Times New Roman	times.ttf	2048	1825	443	1825	-443	87	1420	-442	307	0	400001ff	2.2	1.5	0
+SimSun	simsun.ttc	256	220	36	220	-36	36	220	-36	36	0	00040001	2.1	0.0	0
+Segoe UI	segoeui.ttf	2048	2210	514	2210	-514	0	1491	-431	269	0	200001ff	2.11	8.5	0
+Segoe UI Symbol	seguisym.ttf	2048	2210	514	2210	-514	0	1491	-431	269	0	00000001	2.11	8.5	0
+Cambria	cambria.ttc	2048	1946	455	1946	-455	0	1593	-455	353	0	2000019f	2.4	2.15	0
+Georgia	georgia.ttf	2048	1878	449	1878	-449	0	1549	-444	198	0	2000009f	2.4	4.3	0
+Verdana	verdana.ttf	2048	2059	430	2059	-430	0	1566	-423	202	0	2000019f	2.11	8.0	0
+Tahoma	tahoma.ttf	2048	2049	423	2049	-423	0	1566	-423	59	0	200101ff	2.11	8.0	0
+Century	CENTURY.TTF	2048	2019	442	2019	-443	0	1516	-399	276	0	2000009f	2.4	4.2	0
+Courier New	cour.ttf	2048	1705	615	1705	-615	0	1255	-386	0	0	400001ff	2.7	5.5	0
+BIZ UDGothic	BIZ-UDGothicR.ttc	2048	1802	246	1802	-246	0	1802	-246	0	0	20020001	2.11	0.0	0
+BIZ UDMincho	(not installed)														
+BIZ UDMincho Medium	BIZ-UDMinchoM.ttc	2048	1802	246	1802	-246	0	1802	-246	0	0	20020001	2.2	0.0	0
+Consolas	consola.ttf	2048	1884	514	1521	-527	350	1521	-527	350	0	6000019f	2.11	8.9	0
+Aptos	30153066857.ttf	2048	2068	563	1923	-577	0	1923	-577	0	1	2000019f	2.11	0.0	0
+Batang	39569681348.ttf	1024	879	145	879	-145	0	879	-145	152	0	4008009f	2.3	1.5	1
+Gulim	40398340271.ttf	1024	879	145	879	-145	0	879	-145	152	0	4008009f	2.11	8.5	1
+Dotum	39927523556.ttf	1024	879	145	879	-145	0	879	-145	152	0	4008009f	2.11	8.5	1
+Gungsuh	40695040295.ttf	1024	879	145	879	-145	0	879	-145	152	0	4008009f	2.3	1.5	1
+Malgun Gothic	malgun.ttf	2048	2229	495	2229	-495	0	1638	-410	0	0	00080001	2.11	8.5	1
+HCR Batang	(not installed)														
+HCR Dotum	(not installed)														

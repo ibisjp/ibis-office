@@ -7,7 +7,7 @@
 //! paragraph's own formatting. Every paragraph of the style changes with it.
 
 use gpui_kit::component::input::InputState;
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use ibis_doc_model::flow_command;
 use ibis_doc_model::{Block, FlowAlign, FlowCommand, FlowStyle};
@@ -328,8 +328,8 @@ impl BaseEditor {
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(h_flex().items_center().gap_2().child(div().w(px(64.)).flex_none().text_sm().child(crate::shell::i18n::text("docx.style-panel.east-asian-font"))).child(div().w(crate::shell::chrome::FONT_DROPDOWN_WIDTH).flex_none().child(crate::shell::chrome::font_dropdown("docx-style-font-list-east-asian", &current_east, east_entries, 0, &weak))))
-            .child(h_flex().items_center().gap_2().child(div().w(px(64.)).flex_none().text_sm().child(crate::shell::i18n::text("docx.style-panel.latin-font"))).child(div().w(crate::shell::chrome::FONT_DROPDOWN_WIDTH).flex_none().child(crate::shell::chrome::font_dropdown("docx-style-font-list-ascii", &current_latin, latin_entries, 1, &weak))))
+            .p_0().child(crate::shell::chrome::control_row(crate::shell::i18n::text("docx.style-panel.east-asian-font"), div().w(crate::shell::chrome::FONT_DROPDOWN_WIDTH).flex_none().child(crate::shell::chrome::font_dropdown("docx-style-font-list-east-asian", &current_east, east_entries, 0, &weak))))
+            .child(crate::shell::chrome::control_row(crate::shell::i18n::text("docx.style-panel.latin-font"), div().w(crate::shell::chrome::FONT_DROPDOWN_WIDTH).flex_none().child(crate::shell::chrome::font_dropdown("docx-style-font-list-ascii", &current_latin, latin_entries, 1, &weak))))
             .child(spin_row("_shell.size", &size, "style-size", crate::shell::chrome::SpinnerSpec::new(1.0, 6).steps(FONT_STEPS).range(1.0, 1638.0)))
             .child(crate::shell::chrome::color_text_field_row(crate::shell::i18n::text("docx.common.color"), crate::shell::chrome::color_text_field("style-color", &color, current_color, color_entries, &weak)))
             .child(crate::shell::chrome::checkbox_row("", [toggle("style-bold", "_shell.bold", bold, |e| e.bold = !e.bold), toggle("style-italic", "docx.common.italic", italic, |e| e.italic = !e.italic)]))

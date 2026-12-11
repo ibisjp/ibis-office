@@ -19,6 +19,7 @@ medical.dicom.params-heading	攝影與影像參數（非個人資訊）
 medical.dicom.params-head	| 項目 | 值 |
 medical.dicom.warning.compressed	傳輸語法 `{ts_uid}` 為壓縮格式，因此在 Wasm 或輕量模式下未解碼影像，僅擷取了中繼資料（請使用未壓縮的影像，或在桌面版轉換）。
 medical.dicom.warning.size	影像大小超出支援範圍，因此略過預覽。
+medical.dicom.warning.pixels-short	影像資料少於宣告的大小，因此略過了預覽。
 medical.dicom.warning.pixel-format	不支援此像素格式（samples={samples}，bits={bits}），因此僅擷取了中繼資料。
 medical.dicom.warning.j2k-unreadable	無法讀取 JPEG 2000 像素資料，因此僅擷取了中繼資料。
 medical.dicom.warning.jls-unreadable	無法讀取 JPEG-LS 像素資料，因此僅擷取了中繼資料。
@@ -27,15 +28,15 @@ medical.dicom.warning.j2k-decode	JPEG 2000 解碼失敗，因此僅擷取了中�
 medical.dicom.warning.jls-decode	JPEG-LS 解碼失敗，因此僅擷取了中繼資料：{error}
 medical.dicom.warning.jxl-header	無法讀取 JPEG-XL 標頭，因此僅擷取了中繼資料：{error}
 medical.dicom.warning.jxl-frame	無法算繪 JPEG-XL 畫格，因此僅擷取了中繼資料：{error}
-medical.dicom.warning.j2k-channels	具有 {count} 個色版的 JPEG 2000 影像無法轉換為 PNG，因此僅擷取了中繼資料。
-medical.dicom.warning.jls-channels	具有 {count} 個分量的 JPEG-LS 影像無法轉換為 PNG，因此僅擷取了中繼資料。
-medical.dicom.warning.jxl-channels	具有 {count} 個色版的 JPEG-XL 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.dicom.warning.j2k-channels#other	具有 {count} 個色版的 JPEG 2000 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.dicom.warning.jls-channels#other	具有 {count} 個分量的 JPEG-LS 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.dicom.warning.jxl-channels#other	具有 {count} 個色版的 JPEG-XL 影像無法轉換為 PNG，因此僅擷取了中繼資料。
 medical.fhir.default-title	HL7 FHIR 文件
 medical.fhir.default-title-xml	HL7 FHIR XML 文件
 medical.cda.default-title	特定健康檢查 (HL7 CDA) 文件
 medical.fhir.default-title-docx	轉診信
 medical.fhir.notice	此檢視忠實地以結構化方式呈現 HL7 FHIR 資料，不可作為診斷或治療判斷的依據。
-medical.fhir.authenticity	**真實性 (Provenance/Signature)**：{provenance} 個 Provenance，{signatures} 個簽章元素（簽署者：{signers}）
+medical.fhir.authenticity#other	**真實性 (Provenance/Signature)**：{provenance} 個 Provenance，{signatures} 個簽章元素（簽署者：{signers}）
 medical.fhir.patient-heading	病患資訊
 medical.fhir.patient-head	| 項目 | 內容 |
 medical.fhir.patient-id	病患 ID
@@ -126,7 +127,7 @@ medical.pii.location.document	文件
 medical.pii.location.paragraph	段落 {no}
 medical.pii.detail.hidden-slide	包含隱藏的投影片
 medical.pii.detail.notes	講者備忘稿含有文字
-medical.pii.detail.comments	包含 {count} 則註解
+medical.pii.detail.comments#other	包含 {count} 則註解
 medical.pii.detail.hidden-sheet	包含隱藏的工作表
 medical.pii.detail.personal-number	發現符合個人編號 (My Number) 格式的 12 位數字串
 medical.pii.detail.patient-id	發現含有病患 ID 或被保險人編號的文字

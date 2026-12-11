@@ -20,6 +20,11 @@ fn env(name: &str) -> Option<PathBuf> {
 /// The AI send log's file name (`ibisOffice/` under the local data folder).
 pub const SEND_LOG_FILE: &str = "ai-send-log.tsv";
 
+/// This is a scenario or test build (its user data is not the user's own): K0146 Z7 (the app does not read the real vault in a test).
+pub fn is_test_build() -> bool {
+    scenario_dir().is_some()
+}
+
 /// The directory the scenarios keep the user's data in (instead of the user's own), if this is a scenario or test build.
 pub(crate) fn scenario_dir() -> Option<PathBuf> {
     #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -56,8 +61,37 @@ pub fn base_for(system: System, var: impl Fn(&str) -> Option<OsString>) -> Optio
         System::Macos => get("HOME").map(|home| home.join("Library/Application Support")),
         System::Windows => get("APPDATA"),
         System::Linux => get("XDG_DATA_HOME").or_else(|| get("HOME").map(|home| home.join(".local/share"))),
-        System::Sandboxed => get("XDG_DATA_HOME").or_else(|| get("HOME").map(|home| home.join(".local/share"))),
+        System::Ios | System::Android => get("XDG_DATA_HOME").or_else(|| get("HOME").map(|home| home.join(".local/share"))),
     }
+}
+
+/// K0182: the folder that holds the settings file and the recent-files list on iOS and Android, **with no `ibisOffice` folder in between** (the app's own area holds nothing else of another
+/// program's): Android `<files>/config` (`XDG_CONFIG_HOME`, which `IbisActivity` sets to it; `HOME` is `files`), iOS `<container>/Library/Application Support`. `None` on the other systems.
+/// The only place that decides it: `settings.rs` and [`recent_files_path_for`] take it from here. Nothing is moved from the old places (`<files>/config/ibisOffice`,
+/// `<files>/data/ibisOffice`, `~/.config/ibisOffice`, `~/.local/share/ibisOffice`): the app does not read, copy or delete them (K0182 R2).
+pub fn sandboxed_files_dir_for(system: System, var: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
+    let get = |name: &str| var(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    match system {
+        System::Android => get("XDG_CONFIG_HOME").or_else(|| get("HOME").map(|home| home.join("config"))),
+        System::Ios => get("HOME").map(|home| home.join("Library/Application Support")),
+        System::Macos | System::Windows | System::Linux => None,
+    }
+}
+
+/// The file of the recent files for `system` from `var`: in the sandboxed folder on iOS and Android, else `ibisOffice/recent-files.txt` under [`base_for`] (as before K0182).
+pub fn recent_files_path_for(system: System, var: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
+    if let Some(dir) = sandboxed_files_dir_for(system, &var) {
+        return Some(dir.join("recent-files.txt"));
+    }
+    Some(base_for(system, var)?.join("ibisOffice").join("recent-files.txt"))
+}
+
+/// [`recent_files_path_for`] where the app runs (the scenarios' folder and `IBIS_DATA_DIR` still decide first, as for all the user's data).
+pub fn recent_files_path() -> Option<PathBuf> {
+    if let Some(dir) = env("IBIS_DATA_DIR").or_else(scenario_dir) {
+        return Some(dir.join("ibisOffice").join("recent-files.txt"));
+    }
+    recent_files_path_for(System::current(), |name| std::env::var_os(name))
 }
 
 /// Where what stays on this machine goes (K0126): `%LOCALAPPDATA%` on Windows (the downloaded fonts, AutoRecover, the AI send log: big or only for this PC, not for the roaming profile),
@@ -157,5 +191,66 @@ mod tests {
         assert_eq!(base_for(System::Linux, env_of(&linux)), Some(PathBuf::from("/home/a/.local/share")));
         assert_eq!(base_for(System::Linux, env_of(&[("HOME", "/home/a"), ("XDG_DATA_HOME", "/x")])), Some(PathBuf::from("/x")));
         assert_eq!(local_base_for(System::Linux, env_of(&linux)), base_for(System::Linux, env_of(&linux)));
+    }
+
+    /// K0170 KM1 (H1): the phones have a place for the recent-files list. iOS has `HOME` (the app's container); Android has `HOME` (`files`, set by `IbisActivity`) and no `XDG_DATA_HOME`, so
+    /// `base_for` has no answer there; K0182 decided where the settings and the list go (`<files>/config`, no `ibisOffice` folder), and the list's place is `Some` with only `HOME` set.
+    #[test]
+    fn km1_android_has_a_data_folder() {
+        assert!(base_for(System::Ios, env_of(&[("HOME", "/var/mobile/Containers/Data/Application/A")])).is_some(), "iOS has HOME");
+        let home = [("HOME", "/data/user/0/jp.ne.ibis.ibisOffice/files")];
+        assert_eq!(recent_files_path_for(System::Android, env_of(&home)), Some(PathBuf::from("/data/user/0/jp.ne.ibis.ibisOffice/files/config/recent-files.txt")), "Android keeps the list under files/config");
+        assert!(recent_files_path_for(System::Ios, env_of(&[("HOME", "/c")])).is_some(), "iOS keeps it in its container");
+    }
+
+    /// K0182 P01, P02, P03: the recent-files list of each system (the desktop ones as before, pinned as strings; iOS and Android with no `ibisOffice` folder); nothing of the old places is read.
+    #[test]
+    fn k0182_p01_p02_the_recent_files_place_of_each_system() {
+        let f = |system, pairs: &[(&str, &str)]| recent_files_path_for(system, env_of(pairs));
+        assert_eq!(f(System::Macos, &[("HOME", "/Users/a")]), Some(PathBuf::from("/Users/a/Library/Application Support/ibisOffice/recent-files.txt")));
+        assert_eq!(f(System::Windows, &[("APPDATA", "C:/R")]), Some(PathBuf::from("C:/R/ibisOffice/recent-files.txt")));
+        assert_eq!(f(System::Linux, &[("HOME", "/home/a")]), Some(PathBuf::from("/home/a/.local/share/ibisOffice/recent-files.txt")));
+        assert_eq!(f(System::Linux, &[("HOME", "/home/a"), ("XDG_DATA_HOME", "/x")]), Some(PathBuf::from("/x/ibisOffice/recent-files.txt")));
+        let android = [("HOME", "/data/user/0/jp.ne.ibis.ibisOffice/files"), ("XDG_CONFIG_HOME", "/data/user/0/jp.ne.ibis.ibisOffice/files/config"), ("XDG_DATA_HOME", "/data/user/0/jp.ne.ibis.ibisOffice/files/data")];
+        assert_eq!(f(System::Android, &android), Some(PathBuf::from("/data/user/0/jp.ne.ibis.ibisOffice/files/config/recent-files.txt")));
+        assert_eq!(f(System::Android, &[("HOME", "/data/user/0/jp.ne.ibis.ibisOffice/files")]), Some(PathBuf::from("/data/user/0/jp.ne.ibis.ibisOffice/files/config/recent-files.txt")), "without XDG_CONFIG_HOME");
+        assert_eq!(f(System::Ios, &[("HOME", "/var/mobile/Containers/Data/Application/X")]), Some(PathBuf::from("/var/mobile/Containers/Data/Application/X/Library/Application Support/recent-files.txt")));
+        // P02: no `ibisOffice` folder between on the phones; the desktop keeps it.
+        for system in [System::Android, System::Ios] {
+            let path = f(system, &android).unwrap();
+            assert!(!path.components().any(|c| c.as_os_str() == "ibisOffice"), "{path:?}");
+        }
+        // The settings file lies in the same folder as the list on the phones (and nowhere else by another rule).
+        assert_eq!(sandboxed_files_dir_for(System::Android, env_of(&android)), f(System::Android, &android).map(|p| p.parent().unwrap().to_path_buf()));
+        assert_eq!(sandboxed_files_dir_for(System::Linux, env_of(&android)), None);
+    }
+
+    /// K0182 P04: the two files' names are put together in one place each (`settings.rs`: the settings; `recent_files_path_for` here: the list): no other source builds their paths. (`shell/scenario.rs` only deletes the scenarios' own copy in their own data folder.)
+    #[test]
+    fn k0182_p04_the_places_are_decided_in_one_place() {
+        let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut found = Vec::new();
+        let mut stack = vec![crates];
+        while let Some(dir) = stack.pop() {
+            for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+                let p = e.path();
+                let name = p.file_name().unwrap().to_string_lossy().to_string();
+                if p.is_dir() {
+                    if name != "target" && name != "tests" {
+                        stack.push(p);
+                    }
+                } else if name.ends_with(".rs") && !p.to_string_lossy().contains("/tests/") {
+                    let text = std::fs::read_to_string(&p).unwrap_or_default();
+                    // Code before the file's own tests only; a line that comments or documents does not count.
+                    let code: String = text.lines().take_while(|l| !l.starts_with("#[cfg(test)]")).filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
+                    for file in ["\"recent-files.txt\"", "\"settings.txt\""] {
+                        if code.contains(file) && !matches!((name.as_str(), file), ("app_data.rs", "\"recent-files.txt\"") | ("settings.rs", "\"settings.txt\"") | ("scenario.rs", "\"settings.txt\"")) {
+                            found.push(format!("{} {file}", p.display()));
+                        }
+                    }
+                }
+            }
+        }
+        assert!(found.is_empty(), "the path is built elsewhere: {found:?}");
     }
 }

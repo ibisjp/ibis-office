@@ -81,7 +81,7 @@ fn window_is_shortened() {
     s.settle();
     let after = s.with(|e, _| e.workspace_bounds.unwrap());
     // The document ends over the toolbar, which is over the keyboard: it leaves the keyboard's height and the toolbar's.
-    let limit = 700. - 300. - crate::shell::keyboard_toolbar::KEYBOARD_TOOLBAR_HEIGHT;
+    let limit = 700. - 300. - crate::shell::keyboard_toolbar::keyboard_toolbar_height();
     assert!(f32::from(after.bottom()) <= limit + 0.5, "the document ends at {} (limit {limit}; it was {})", f32::from(after.bottom()), f32::from(before.bottom()));
     assert!(after.bottom() < before.bottom());
 }

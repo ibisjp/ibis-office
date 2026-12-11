@@ -105,7 +105,7 @@ impl BaseEditor {
             .h(px(6.))
             .w_full()
             .flex_none()
-            .cursor(CursorStyle::ResizeUpDown)
+            .cursor(crate::shell::cursor_place::CursorPlace::DividerUpDown.cursor())
             .child(
                 canvas(
                     |b, w, _| w.insert_hitbox(b, HitboxBehavior::Normal),

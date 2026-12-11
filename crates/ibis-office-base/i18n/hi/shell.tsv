@@ -686,6 +686,8 @@ file.print-failed	छापा नहीं जा सका: {error}
 file.print-exit	Preview से छापा नहीं जा सका (निकास कोड {status})
 file.pick-failed	फ़ाइल चुनी नहीं जा सकी: {error}
 file.opening	{name} खोला जा रहा है…
+file.saving-progress	{name} सहेजा जा रहा है…
+file.exporting-progress	{name} निर्यात किया जा रहा है…
 file.open-failed	{name} खोला नहीं जा सका: {error}
 file.read-crashed	इस फ़ाइल की सामग्री नहीं पढ़ी जा सकी (आंतरिक त्रुटि)
 align.left	बाएँ संरेखित करें
@@ -820,6 +822,10 @@ autocorrect.auto-lists	* या 1. से शुरू होने वाले
 autocorrect.auto-borders	--- या === का अनुच्छेद Enter दबाने पर बॉर्डर रेखा बनाएँ
 _shell.hide-notes-pane	नोट्स छिपाएँ
 _shell.show-notes-pane	नोट्स दिखाएँ
+_shell.hide-thumbnails-pane	थंबनेल छिपाएँ
+_shell.show-thumbnails-pane	थंबनेल दिखाएँ
+_shell.hide-navigation-pane	नेविगेशन फलक छिपाएँ
+_shell.show-navigation-pane	नेविगेशन फलक दिखाएँ
 shell.linux-desktop.ask	ibisOffice को ऐप्स की सूची में जोड़ें?
 shell.linux-desktop.ask.detail	इसके बाद आप इसे ऐप्स की सूची से शुरू कर सकते हैं, और दस्तावेज़, कार्यपुस्तिका और प्रस्तुतियों (.docx, .xlsx, .pptx आदि) के लिए "किसी अन्य ऐप से खोलें" में दिखेगा। इसके बिना डॉक में ibisOffice का आइकन नहीं दिख सकता। केवल आपका होम फ़ोल्डर बदला जाता है, और यह बाद में सहायता > ऐप्स की सूची में जोड़ें से किया जा सकता है।
 shell.linux-desktop.yes	जोड़ें
@@ -835,8 +841,10 @@ grammar.missing-space	स्पेस गायब है
 grammar.multiple-spaces	एकाधिक स्पेस
 grammar.capitalization	बड़े अक्षर का उपयोग
 editor.csv.loading-first	CSV लोड हो रहा है... (100,000 पंक्तियाँ लोड हुईं)
-editor.csv.loaded	CSV लोड हुआ ({rows} पंक्तियाँ)
-editor.csv.loading	CSV लोड हो रहा है... ({rows} पंक्तियाँ लोड हुईं)
+editor.csv.loaded#one	CSV लोड हुआ ({rows} पंक्ति)
+editor.csv.loaded#other	CSV लोड हुआ ({rows} पंक्तियाँ)
+editor.csv.loading#one	CSV लोड हो रहा है... ({rows} पंक्ति लोड हुई)
+editor.csv.loading#other	CSV लोड हो रहा है... ({rows} पंक्तियाँ लोड हुईं)
 shell.embed.download	डाउनलोड
 shell.embed.close	बंद करें
 settings.view.scrollbars-always	हमेशा स्क्रॉल बार दिखाएँ
@@ -1171,6 +1179,9 @@ shell.infobar.cmyk.choose-short	चुनें
 shell.infobar.cmyk.source	डाउनलोड पेज खोलें
 shell.infobar.cmyk.later	बाद में
 shell.infobar.cmyk.simple	सरल रूपांतरण के साथ जारी रखें
+shell.infobar.cjk-font.title	फ़ॉन्ट
+shell.infobar.cjk-font.message	यह PDF जापानी, चीनी या कोरियाई फ़ॉन्ट का उपयोग करता है जो इसमें एम्बेड नहीं हैं, और इस PC पर उनमें से कोई नहीं है। टेक्स्ट दिखाने के लिए फ़ॉन्ट डाउनलोड करें।
+shell.infobar.cjk-font.download	फ़ॉन्ट डाउनलोड करें
 shell.cmyk.profile.title	CMYK प्रोफ़ाइल
 shell.cmyk.profile.simple	सरल रूपांतरण (कोई प्रोफ़ाइल नहीं)
 shell.cmyk.profile.choose-file	फ़ाइल चुनें…
@@ -1285,7 +1296,8 @@ shell.web-pdf.making	PDF बनाया जा रहा है…
 shell.web-pdf.exported	PDF में निर्यात किया गया
 shell.web-pdf.print-opened	PDF नए टैब में खोला गया। ब्राउज़र से छापें।
 shell.web-pdf.pictures-skipped	ब्राउज़र संस्करण में रंग, फ़्रेम, हैंडआउट, नोट्स और रूपरेखा की छपाई सेटिंग PDF पर लागू नहीं होतीं। पृष्ठ जैसे हैं वैसे बनाए गए
-shell.web-pdf.missing-glyphs	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं हैं
+shell.web-pdf.missing-glyphs#one	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं है
+shell.web-pdf.missing-glyphs#other	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं हैं
 shell.host.export-not-allowed	इस प्रारूप में निर्यात बंद है।
 shell.host.local-save-refused	फ़ाइल इस कंप्यूटर पर सहेजी नहीं गई।
 shell.infobar.signature.title	डिजिटल हस्ताक्षर
@@ -1352,9 +1364,11 @@ shell.signature.report.pdf-signer	  हस्ताक्षरकर्ता (
 shell.signature.report.pdf-reason	  कारण: {reason}
 shell.signature.report.pdf-format	  हस्ताक्षर प्रारूप: {name}
 shell.signature.report.pdf-notice	केवल ढाँचे की तुलना की गई: हस्ताक्षर जिस बाइट सीमा को ढकता है वह फ़ाइल में फ़िट होती है या नहीं, और हस्ताक्षर के बाद फ़ाइल में कुछ जोड़ा गया या नहीं। हस्ताक्षर मान (प्रमाणपत्र का हस्ताक्षर), प्रमाणपत्र का भरोसा और निरस्तीकरण, तथा टाइम स्टैंप नहीं जाँचे गए, इसलिए यह हस्ताक्षर के वैध होने का निर्णय नहीं है।
-shell.signature.report.xps-count	इस फ़ाइल में {count} डिजिटल हस्ताक्षर हैं। उनके मान और डाइजेस्ट की तुलना नहीं की गई।
+shell.signature.report.xps-count#one	इस फ़ाइल में {count} डिजिटल हस्ताक्षर है। उसके मान और डाइजेस्ट की तुलना नहीं की गई।
+shell.signature.report.xps-count#other	इस फ़ाइल में {count} डिजिटल हस्ताक्षर हैं। उनके मान और डाइजेस्ट की तुलना नहीं की गई।
 shell.signature.result.pdf-whole	हस्ताक्षरित सीमा पूरी फ़ाइल को ढकती है
-shell.signature.result.pdf-later	हस्ताक्षर के बाद फ़ाइल में जोड़ा गया (संशोधन {revision}, {count} ऑब्जेक्ट बदले)
+shell.signature.result.pdf-later#one	हस्ताक्षर के बाद फ़ाइल में जोड़ा गया (संशोधन {revision}, {count} ऑब्जेक्ट बदला)
+shell.signature.result.pdf-later#other	हस्ताक्षर के बाद फ़ाइल में जोड़ा गया (संशोधन {revision}, {count} ऑब्जेक्ट बदले)
 shell.signature.result.pdf-invalid	हस्ताक्षरित सीमा खराब है या फ़ाइल में फ़िट नहीं होती
 shell.signature.report.ofd-algorithms	  एल्गोरिदम: हस्ताक्षर {sig}, डाइजेस्ट {check}
 toolbar.scene.doc.none	कोई नहीं
@@ -1407,7 +1421,8 @@ review.accessibility-check	सुलभता जाँचें…
 review.compatibility-check	संगतता जाँचें…
 review.pii-check	बची व्यक्तिगत जानकारी जाँचें…
 pii.clean	कोई बची व्यक्तिगत जानकारी नहीं मिली (छिपी स्लाइड या शीट, नोट्स, टिप्पणियाँ, व्यक्तिगत संख्या या रोगी ID जैसी दिखने वाली संख्याएँ)।
-pii.found	{count} स्थानों को देखने की ज़रूरत है।
+pii.found#one	{count} स्थान को देखने की ज़रूरत है।
+pii.found#other	{count} स्थानों को देखने की ज़रूरत है।
 pii.more	{count} और
 insert.medical-image	चिकित्सा चित्र (DICOM)…
 dicom.insert.title	चिकित्सा चित्र (DICOM) को गुमनाम करके सम्मिलित करें
@@ -1416,10 +1431,7 @@ dicom.insert.no-image	इस DICOM फ़ाइल से कोई चित्
 dicom.insert.read-failed	फ़ाइल पढ़ी नहीं जा सकी: {error}
 dicom.insert.burned-in	इस चित्र पर (BurnedInAnnotation) चिह्न है, यानी रोगी का नाम, ID या तारीखें पिक्सल में अंकित हैं। सम्मिलित करने से पहले बाईं ओर चित्र के उन हिस्सों पर खींचकर उन्हें काला करें।
 dicom.insert.hint	काला करने का क्षेत्र जोड़ने के लिए चित्र पर खींचें। क्षेत्र को हिलाने के लिए उसे खींचें।
-dicom.insert.ranges	काले किए जाने वाले क्षेत्र
-dicom.insert.none	अभी कोई क्षेत्र नहीं है।
-dicom.insert.range-label	क्षेत्र {no}   बाएँ {x}   ऊपर {y}   {width} × {height}
-dicom.rect.delete	हटाएँ
+dicom.insert.hint-select	{key}+क्लिक से क्षेत्र चयन में जुड़ता है या उससे हटता है। चुने गए क्षेत्रों को हटाने के लिए राइट-क्लिक करें।
 dicom.insert.strip-dates	तारीखें हटाएँ (अध्ययन, श्रृंखला, अधिग्रहण और सामग्री की तारीखें)
 dicom.insert.extra-tags	हटाने के लिए और टैग
 dicom.tags.open	टैग चुनें...
@@ -1438,7 +1450,8 @@ dicom.tags.category.institution	संस्थान
 dicom.tags.category.date	तारीख
 dicom.tags.category.device	उपकरण
 dicom.tags.category.other	अन्य
-dicom.insert.size	चित्र आकार: {width} × {height} पिक्सल
+dicom.insert.size#one	चित्र आकार: {width} × {height} पिक्सल
+dicom.insert.size#other	चित्र आकार: {width} × {height} पिक्सल
 dicom.insert.note	सम्मेलन भाषणों, केस रिपोर्ट और शोध सामग्री के लिए। निदान के लिए नहीं। काले किए गए क्षेत्र पिक्सल से हट जाते हैं; मूल पिक्सल दस्तावेज़ में नहीं रखे जाते।
 dicom.insert.apply	सम्मिलित करें
 dicom.insert.inserted	गुमनाम चिकित्सा चित्र सम्मिलित किया गया ({count} काले किए गए क्षेत्र)।
@@ -1484,7 +1497,7 @@ app.hide	ibisOffice छिपाएँ
 file.copy-download	प्रति सहेजें (डाउनलोड)
 shell.action.close	बंद करें
 pii.remove	हटाएँ…
-pii.remove.what	हटाए जाने वाले: {slides} छिपी स्लाइड, {sheets} छिपी शीट, {notes} नोट्स, {comments} टिप्पणियाँ।
+pii.remove.what	हटाए जाने वाले: {slides}, {sheets}, {notes}, {comments}।
 pii.remove.confirm	ये दस्तावेज़ से हटा दिए जाएँगे। आप इसे पूर्ववत कर सकते हैं। जारी रखें?
 vsdx.read-only	Visio ड्रॉइंग केवल-पठन हैं।
 vsdx.preview	Visio पूर्वावलोकन · केवल-पठन
@@ -1631,9 +1644,11 @@ view.show-jtd-images	Ichitaro एम्बेडेड चित्र दिख
 view.show-jtd-body	Ichitaro मुख्य भाग पूर्वावलोकन पर लौटें
 view.jtd-gallery-loading	एम्बेडेड चित्र लोड हो रहे हैं…
 view.jtd-no-embedded-images	दिखाने योग्य एम्बेडेड चित्र नहीं मिले। मुख्य भाग पूर्वावलोकन नहीं बदला गया।
-view.jtd-omitted-sheets	 {count} अतिरिक्त शीट दिखाई या बदली नहीं गईं।
+view.jtd-omitted-sheets#one	 {count} अतिरिक्त शीट दिखाई या बदली नहीं गई।
+view.jtd-omitted-sheets#other	 {count} अतिरिक्त शीट दिखाई या बदली नहीं गईं।
 view.jtd-omitted-objects	 {count} एम्बेडेड-ऑब्जेक्ट स्टोरेज दिखाए या बदले नहीं गए।
-view.jtd-omitted-frames	 {count} फ़्रेम की स्थिति पुनर्स्थापित नहीं की गई (उनका टेक्स्ट मुख्य भाग के साथ चलता है)।
+view.jtd-omitted-frames#one	 {count} फ़्रेम की स्थिति पुनर्स्थापित नहीं की गई (उसका टेक्स्ट मुख्य भाग के साथ चलता है)।
+view.jtd-omitted-frames#other	 {count} फ़्रेम की स्थिति पुनर्स्थापित नहीं की गई (उनका टेक्स्ट मुख्य भाग के साथ चलता है)।
 file.jtd-read-only	Ichitaro दस्तावेज़ केवल-पठन हैं
 file.edit-as-docx	दस्तावेज़ (DOCX) में बदलें और संपादित करें
 file.edit-as-docx-done	दस्तावेज़ (DOCX) में बदला गया। असमर्थित फ़ॉर्मैटिंग, चित्र और कुछ तालिका रेखाएँ छोड़ी गई हैं। मूल Ichitaro फ़ाइल से अलग सहेजें।
@@ -1667,8 +1682,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	प्रारूप के अनुसार चुनें कि Explorer में "इससे खोलें" में ibisOffice दिखे या नहीं, और थंबनेल तथा पूर्वावलोकन फलक में ibisOffice द्वारा बनाया दिखे या नहीं। बदलाव तुरंत लागू होता है। डबल-क्लिक से फ़ाइल जिस ऐप से खुलती है (डिफ़ॉल्ट ऐप), वह Windows की सेटिंग में चुना जाता है।
 settings.assoc.col-format	प्रारूप
+settings.assoc.col-current	वर्तमान डिफ़ॉल्ट
+settings.assoc.col-actions	कार्रवाइयाँ
 settings.assoc.col-open	इससे खोलें
 settings.assoc.col-thumbnail	थंबनेल
 settings.assoc.col-preview	पूर्वावलोकन
@@ -1686,6 +1708,8 @@ settings.assoc.mac-current	डिफ़ॉल्ट:
 settings.assoc.mac-none	डिफ़ॉल्ट: कोई नहीं
 settings.assoc.mac-set-default	ibisOffice को डिफ़ॉल्ट बनाएँ
 settings.assoc.mac-restore	वापस करें
+settings.assoc.mac-quicklook	Quick Look के लिए सिस्टम सेटिंग्स खोलें
+settings.assoc.mac-quicklook-note	ibisOffice फ़ाइलों के Quick Look प्रीव्यू और थंबनेल सिस्टम सेटिंग्स > सामान्य > लॉगिन आइटम और एक्सटेंशन (Quick Look) में चालू होते हैं। ibisOffice केवल वह पेज खोलता है, सेटिंग नहीं बदलता।
 settings.assoc.android-note	Android पर सिस्टम तय करता है कि कौन-सा ऐप कोई प्रारूप खोलेगा। जिन प्रारूपों का डिफ़ॉल्ट ibisOffice बन गया है, उन्हें इस स्क्रीन पर वापस किया जा सकता है ("डिफ़ॉल्ट रूप से खोलें")।
 settings.assoc.android-open	"डिफ़ॉल्ट रूप से खोलें" सेटिंग खोलें
 shell.ai.settings.connections	AI कनेक्शन
@@ -1751,7 +1775,8 @@ shell.ai.test.title	कनेक्शन जाँचें
 shell.ai.test.running	कनेक्शन जाँचा जा रहा है...
 shell.ai.test.ok	जुड़ा ({model}, {millis} ms)
 shell.ai.test.ok-no-model	जुड़ा ({millis} ms)
-shell.ai.test.ok-models	कनेक्ट हो गया ({count} मॉडल, {millis} ms)
+shell.ai.test.ok-models#one	कनेक्ट हो गया ({count} मॉडल, {millis} ms)
+shell.ai.test.ok-models#other	कनेक्ट हो गया ({count} मॉडल, {millis} ms)
 shell.ai.test.ok-unlisted	कनेक्ट हो गया ({model}, {millis} ms)। यह मॉडल सेवा की सूची में नहीं है।
 shell.ai.save.question	कनेक्शन में त्रुटि है। फिर भी सहेजें?
 shell.ai.error.detail	विवरण: {detail}
@@ -1799,7 +1824,8 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	फिर कोशिश करें
 shell.ai.panel.stop	रोकें
 shell.ai.error.too-long	भेजा नहीं जा सकता। भेजने के लिए बहुत अधिक है। सीमा कम करें।
-shell.ai.error.too-long-detail	{characters} वर्ण (सीमा {limit} है)
+shell.ai.error.too-long-detail#one	{characters} वर्ण (सीमा {limit} है)
+shell.ai.error.too-long-detail#other	{characters} वर्ण (सीमा {limit} है)
 shell.ai.error.service	AI सेवा ने त्रुटि लौटाई।
 shell.ai.note.applied	लागू किया: {tool}
 shell.ai.note.read	पढ़ा: {what}
@@ -1809,8 +1835,21 @@ shell.ai.proposal.apply	लागू करें
 shell.ai.proposal.reject	त्यागें
 shell.ai.proposal.undo-note	लागू करने के बाद पूर्ववत करने से ये वापस हो जाते हैं।
 shell.ai.error.tool-limit	रोका गया: AI टूल दौर की सीमा तक पहुँच गया।
-shell.ai.error.tool-limit-detail	अधिकतम {rounds} दौर
+shell.ai.error.tool-limit-detail#one	अधिकतम {rounds} दौर
+shell.ai.error.tool-limit-detail#other	अधिकतम {rounds} दौर
 shell.ai.proposal.now	अभी: {value}
+shell.ai.file-access.title	क्या AI सहायक को फ़ोल्डर {folder} की फ़ाइलें पढ़ने दें?
+shell.ai.file-access.note	यह उत्तर ibisOffice बंद करने तक याद रखा जाता है।
+shell.ai.file-access.allow	अनुमति दें
+shell.ai.file-access.deny	अनुमति न दें
+shell.ai.web-search.label	AI को वेब खोज इस्तेमाल करने दें
+shell.ai.web-search.note	वेब खोज पर AI सेवा की ओर से शुल्क लग सकता है।
+shell.ai.send-limit.label	एक बार में भेजे जाने वाले अधिकतम अक्षर
+shell.ai.send-limit.host-note	यह सीमा होस्ट सेवा तय करती है।
+shell.ai.panel.shortened	भेजना बहुत लंबा था, इसलिए पुरानी बातचीत छोटी करके भेजी गई।
+shell.ai.panel.attach	संलग्न करें
+shell.ai.panel.new-session	नया सत्र
+shell.ai.panel.models	मॉडल
 shell.ai.web-unavailable	ब्राउज़र संस्करण में AI सहायक उपलब्ध नहीं है।
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	क्षेत्र
@@ -1867,6 +1906,8 @@ pdf.copy-not-allowed	यह PDF कॉपी करने की अनुमत
 pdf.print-not-allowed	यह PDF प्रिंट करने की अनुमति नहीं देता (प्रिंट करने के लिए इसे स्वामी पासवर्ड से खोलें)।
 _shell.odf-protected-unsupported	पासवर्ड से सुरक्षित OpenDocument फ़ाइलें समर्थित नहीं हैं।
 _shell.hwp-protected-unsupported	एन्क्रिप्टेड, केवल-वितरण और DRM-सुरक्षित HWP 5.0 फ़ाइलें समर्थित नहीं हैं।
+_shell.epub-fixed-layout	फ़िक्स्ड-लेआउट EPUB पुस्तकें नहीं खोली जा सकतीं। केवल रीफ़्लो करने योग्य EPUB पुस्तकें खोली जा सकती हैं।
+_shell.epub-encrypted	यह EPUB पुस्तक एन्क्रिप्टेड (DRM) है और इसे खोला नहीं जा सकता।
 _shell.ppt-protected	यह PowerPoint 97-2003 (.ppt) प्रस्तुति पासवर्ड से सुरक्षित है।
 _shell.xls-protected	यह Excel 97-2003 (.xls) कार्यपुस्तिका पासवर्ड से सुरक्षित है।
 _shell.encryption-unsupported	इस फ़ाइल का एन्क्रिप्शन ({what}) समर्थित नहीं है।
@@ -1926,6 +1967,7 @@ shell.ai.object.fill	भरण
 shell.ai.object.sql_query	SQL क्वेरी
 shell.ai.did.other	दस्तावेज़ बदला गया
 shell.ai.panel.to-bottom	नवीनतम संदेश पर जाएँ
+shell.ai.panel.copy-selection	कॉपी करें
 shell.ai.doing.set	बदल रहा है: {object}
 shell.ai.doing.insert	सम्मिलित कर रहा है: {object}
 shell.ai.doing.delete	हटा रहा है: {object}
@@ -1940,3 +1982,72 @@ shell.ai.doing.apply	लागू कर रहा है: {object}
 shell.ai.doing.read	पढ़ रहा है: {object}
 shell.ai.doing.other	दस्तावेज़ संसाधित कर रहा है
 shell.ai.progress.n	संसाधित हो रहा है {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	ग्रेस्केल
+theme-colors.blue_warm	नीला गर्म
+theme-colors.blue	नीला
+theme-colors.blue_ii	नीला II
+theme-colors.blue_green	नीला हरा
+theme-colors.green	हरा
+theme-colors.green_yellow	हरा पीला
+theme-colors.yellow	पीला
+theme-colors.yellow_orange	पीला नारंगी
+theme-colors.orange	नारंगी
+theme-colors.orange_red	नारंगी लाल
+theme-colors.red_orange	लाल नारंगी
+theme-colors.red	लाल
+theme-colors.red_violet	लाल बैंगनी
+theme-colors.violet	बैंगनी
+theme-colors.violet_ii	बैंगनी II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	पारदर्शिता
+shape.kind.shape	आकृति
+shape.kind.picture	चित्र
+shell.open-original-unreadable	मूल फ़ाइल पढ़ी नहीं जा सकी। हो सकता है उसे हटा या स्थानांतरित कर दिया गया हो, या पढ़ने की अनुमति समाप्त हो गई हो। उसे "खोलें" से फिर चुनें।
+shell.pick-image.title	चित्र चुनें
+shell.pick-image.photos	फ़ोटो
+shell.pick-image.files	फ़ाइलें
+view.oasys-read-only-notice	OASYS: केवल पाठ का केवल-पढ़ने योग्य पूर्वावलोकन। फ़ॉर्मैटिंग, चित्र, फ़्रेम की स्थिति और ऊर्ध्वाधर लेखन छोड़ दिए गए हैं।
+view.oasys-read-only-notice-unsupported#one	OASYS: केवल पाठ का केवल-पढ़ने योग्य पूर्वावलोकन। फ़ॉर्मैटिंग, चित्र, फ़्रेम की स्थिति और ऊर्ध्वाधर लेखन छोड़ दिए गए हैं। {count} वर्ण दिखाया नहीं जा सकता और � के रूप में दिखता है।
+view.oasys-read-only-notice-unsupported#other	OASYS: केवल पाठ का केवल-पढ़ने योग्य पूर्वावलोकन। फ़ॉर्मैटिंग, चित्र, फ़्रेम की स्थिति और ऊर्ध्वाधर लेखन छोड़ दिए गए हैं। {count} वर्ण दिखाए नहीं जा सकते और � के रूप में दिखते हैं।
+file.oasys-read-only	OASYS दस्तावेज़ केवल-पढ़ने योग्य हैं
+file.oasys-not-oasys	यह OASYS दस्तावेज़ नहीं है, या OASYS का ऐसा संस्करण है जिसे खोला नहीं जा सकता (OASYS ऑनलाइन फ़ाइलें और OASYS/Win की .oa2 फ़ाइलें खोली जा सकती हैं)
+file.oasys-damaged	OASYS दस्तावेज़ क्षतिग्रस्त है और खोला नहीं जा सकता
+file.oasys-too-large	OASYS दस्तावेज़ खोलने के लिए बहुत बड़ा है
+sidebar.verifiable-credentials	सत्यापन योग्य क्रेडेंशियल
+sidebar.marp-theme	Marp थीम
+sidebar.reason.marp	Marp .md प्रस्तुति में उपलब्ध
+sidebar.borders-shading	बॉर्डर और छायांकन
+count.rows#one	{n} पंक्ति
+count.rows#other	{n} पंक्तियाँ
+count.columns#one	{n} कॉलम
+count.columns#other	{n} कॉलम
+count.errors#one	{n} त्रुटि
+count.errors#other	{n} त्रुटियाँ
+count.warnings#one	{n} चेतावनी
+count.warnings#other	{n} चेतावनियाँ
+count.hints#one	{n} संकेत
+count.hints#other	{n} संकेत
+count.records#one	{n} रिकॉर्ड
+count.records#other	{n} रिकॉर्ड
+count.fields#one	{n} फ़ील्ड
+count.fields#other	{n} फ़ील्ड
+count.hidden-slides#one	{n} छिपी स्लाइड
+count.hidden-slides#other	{n} छिपी स्लाइड
+count.hidden-sheets#one	{n} छिपी शीट
+count.hidden-sheets#other	{n} छिपी शीट
+count.notes#one	{n} नोट
+count.notes#other	{n} नोट्स
+count.comments#one	{n} टिप्पणी
+count.comments#other	{n} टिप्पणियाँ
+count.copies#one	{n} प्रति
+count.copies#other	{n} प्रतियाँ
+dedupe.unique-left#one	{n} अनोखा मान बचा है।
+dedupe.unique-left#other	{n} अनोखे मान बचे हैं।
+_shell.live-update	लाइव अपडेट

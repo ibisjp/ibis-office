@@ -686,6 +686,8 @@ file.print-failed	無法列印：{error}
 file.print-exit	無法使用「預覽程式」列印（結束代碼 {status}）
 file.pick-failed	無法選擇檔案：{error}
 file.opening	正在開啟 {name}…
+file.saving-progress	正在儲存 {name}…
+file.exporting-progress	正在匯出 {name}…
 file.open-failed	無法開啟 {name}：{error}
 file.read-crashed	無法讀取此檔案的內容（內部錯誤）
 align.left	靠左對齊
@@ -820,6 +822,10 @@ autocorrect.auto-lists	將以 * 或 1. 開頭的段落轉為清單
 autocorrect.auto-borders	按 Enter 時將 --- 或 === 的段落轉為框線
 _shell.hide-notes-pane	隱藏備忘稿
 _shell.show-notes-pane	顯示備忘稿
+_shell.hide-thumbnails-pane	隱藏縮圖
+_shell.show-thumbnails-pane	顯示縮圖
+_shell.hide-navigation-pane	隱藏功能窗格
+_shell.show-navigation-pane	顯示功能窗格
 shell.linux-desktop.ask	要將 ibisOffice 加入應用程式清單嗎？
 shell.linux-desktop.ask.detail	加入後，可以從應用程式清單啟動，並且會在文件、試算表和簡報（.docx、.xlsx、.pptx 等）的「以其他應用程式開啟」中顯示。若不加入，Dock 可能不會顯示 ibisOffice 的圖示。只會變更您的家目錄，之後也可以從「說明 > 加入應用程式清單」進行。
 shell.linux-desktop.yes	加入
@@ -835,8 +841,8 @@ grammar.missing-space	缺少空格
 grammar.multiple-spaces	多個空格
 grammar.capitalization	大小寫
 editor.csv.loading-first	正在載入 CSV...（已載入 100,000 列）
-editor.csv.loaded	已載入 CSV（{rows} 列）
-editor.csv.loading	正在載入 CSV...（已載入 {rows} 列）
+editor.csv.loaded#other	已載入 CSV（{rows} 列）
+editor.csv.loading#other	正在載入 CSV...（已載入 {rows} 列）
 shell.embed.download	下載
 shell.embed.close	關閉
 settings.view.scrollbars-always	一律顯示捲軸
@@ -1171,6 +1177,9 @@ shell.infobar.cmyk.choose-short	選擇
 shell.infobar.cmyk.source	開啟下載頁面
 shell.infobar.cmyk.later	稍後
 shell.infobar.cmyk.simple	繼續使用簡易轉換
+shell.infobar.cjk-font.title	字型
+shell.infobar.cjk-font.message	此 PDF 使用了未內嵌的日文、中文或韓文字型，而這台電腦上沒有這些字型。下載字型即可顯示文字。
+shell.infobar.cjk-font.download	下載字型
 shell.cmyk.profile.title	CMYK 設定檔
 shell.cmyk.profile.simple	簡易轉換（無設定檔）
 shell.cmyk.profile.choose-file	選擇檔案…
@@ -1285,7 +1294,7 @@ shell.web-pdf.making	正在製作 PDF…
 shell.web-pdf.exported	已匯出為 PDF
 shell.web-pdf.print-opened	PDF 已在新分頁開啟。請從瀏覽器列印
 shell.web-pdf.pictures-skipped	瀏覽器版中，色彩、框線、講義、備忘稿和大綱的列印設定不會套用到 PDF。頁面將依原樣製作
-shell.web-pdf.missing-glyphs	無法取得字型資料，因此 PDF 缺少 {count} 個字元
+shell.web-pdf.missing-glyphs#other	無法取得字型資料，因此 PDF 缺少 {count} 個字元
 shell.host.export-not-allowed	已關閉此格式的匯出。
 shell.host.local-save-refused	檔案未儲存到此電腦。
 shell.infobar.signature.title	數位簽章
@@ -1352,9 +1361,9 @@ shell.signature.report.pdf-signer	  簽署者（簽章欄位中記載的名稱�
 shell.signature.report.pdf-reason	  原因：{reason}
 shell.signature.report.pdf-format	  簽章格式：{name}
 shell.signature.report.pdf-notice	只比較了結構：簽章涵蓋的位元組範圍是否符合檔案，以及檔案在簽署後是否有追加內容。未檢查簽章值（憑證的簽章）、憑證的信任與撤銷，以及時間戳記，因此這並不是簽章有效的判定。
-shell.signature.report.xps-count	此檔案有 {count} 個數位簽章。未比較其值與摘要。
+shell.signature.report.xps-count#other	此檔案有 {count} 個數位簽章。未比較其值與摘要。
 shell.signature.result.pdf-whole	簽署範圍涵蓋整個檔案
-shell.signature.result.pdf-later	檔案在簽署後有追加內容（修訂版 {revision}，{count} 個物件已變更）
+shell.signature.result.pdf-later#other	檔案在簽署後有追加內容（修訂版 {revision}，{count} 個物件已變更）
 shell.signature.result.pdf-invalid	簽署範圍格式不正確或不符合檔案
 shell.signature.report.ofd-algorithms	  演算法：簽章 {sig}，摘要 {check}
 toolbar.scene.doc.none	無
@@ -1407,7 +1416,7 @@ review.accessibility-check	檢查協助工具…
 review.compatibility-check	檢查相容性…
 review.pii-check	檢查殘留的個人資訊…
 pii.clean	未發現殘留的個人資訊（隱藏的投影片或工作表、備忘稿、註解、類似個人編號或病患識別碼的數字）。
-pii.found	有 {count} 處需要檢視。
+pii.found#other	有 {count} 處需要檢視。
 pii.more	另有 {count} 處
 insert.medical-image	醫學影像 (DICOM)…
 dicom.insert.title	匿名化並插入醫學影像 (DICOM)
@@ -1416,10 +1425,7 @@ dicom.insert.no-image	無法從此 DICOM 檔案取出圖片。\n{reason}
 dicom.insert.read-failed	無法讀取檔案：{error}
 dicom.insert.burned-in	此影像已標示 (BurnedInAnnotation) 病患姓名、識別碼或日期直接燒錄在像素中。插入前，請在左側圖片上拖曳這些部分，將其塗黑。
 dicom.insert.hint	在圖片上拖曳以新增要塗黑的區域。拖曳區域可移動。
-dicom.insert.ranges	要塗黑的區域
-dicom.insert.none	尚無區域。
-dicom.insert.range-label	區域 {no}   左 {x}   上 {y}   {width} × {height}
-dicom.rect.delete	刪除
+dicom.insert.hint-select	{key}+按一下可將區域加入選取範圍或從中移除。按右鍵可刪除選取的區域。
 dicom.insert.strip-dates	移除日期（檢查、序列、取得和內容日期）
 dicom.insert.extra-tags	要移除的其他標記
 dicom.tags.open	選擇標記...
@@ -1438,7 +1444,7 @@ dicom.tags.category.institution	機構
 dicom.tags.category.date	日期
 dicom.tags.category.device	裝置
 dicom.tags.category.other	其他
-dicom.insert.size	圖片大小：{width} × {height} 像素
+dicom.insert.size#other	圖片大小：{width} × {height} 像素
 dicom.insert.note	供研討會報告、病例報告和研究資料使用。不可用於診斷。塗黑的區域在像素中已消失；原始像素不會保留在文件中。
 dicom.insert.apply	插入
 dicom.insert.inserted	已插入匿名化的醫學影像（{count} 個塗黑區域）。
@@ -1484,7 +1490,7 @@ app.hide	隱藏 ibisOffice
 file.copy-download	儲存複本（下載）
 shell.action.close	關閉
 pii.remove	移除…
-pii.remove.what	將移除：{slides} 張隱藏的投影片、{sheets} 個隱藏的工作表、{notes} 則備忘稿、{comments} 則註解。
+pii.remove.what	將移除：{slides}、{sheets}、{notes}、{comments}。
 pii.remove.confirm	它們會從文件中移除。可以復原。要繼續嗎？
 vsdx.read-only	Visio 繪圖為唯讀。
 vsdx.preview	Visio 預覽 · 唯讀
@@ -1631,9 +1637,9 @@ view.show-jtd-images	顯示一太郎內嵌圖片
 view.show-jtd-body	回到一太郎本文預覽
 view.jtd-gallery-loading	正在載入內嵌圖片…
 view.jtd-no-embedded-images	找不到可顯示的內嵌圖片。本文預覽不變。
-view.jtd-omitted-sheets	 另有 {count} 個工作表未顯示或轉換。
+view.jtd-omitted-sheets#other	 另有 {count} 個工作表未顯示或轉換。
 view.jtd-omitted-objects	 另有 {count} 個內嵌物件儲存區未顯示或轉換。
-view.jtd-omitted-frames	 {count} 個框的位置未還原（其文字接在本文之後）。
+view.jtd-omitted-frames#other	 {count} 個框的位置未還原（其文字接在本文之後）。
 file.jtd-read-only	一太郎文件為唯讀
 file.edit-as-docx	轉換為文件 (DOCX) 並編輯
 file.edit-as-docx-done	已轉換為文件 (DOCX)。不支援的格式、圖片和部分表格線會被省略。請與原始一太郎檔案分開儲存。
@@ -1667,8 +1673,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	一太郎 (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	針對每種格式，選擇 ibisOffice 是否列在檔案總管的「開啟檔案」下，以及縮圖和預覽窗格是否顯示由 ibisOffice 繪製的內容。變更會立即生效。按兩下檔案時開啟的應用程式（預設應用程式）要在 Windows 設定中選擇。
 settings.assoc.col-format	格式
+settings.assoc.col-current	目前預設
+settings.assoc.col-actions	操作
 settings.assoc.col-open	開啟檔案
 settings.assoc.col-thumbnail	縮圖
 settings.assoc.col-preview	預覽
@@ -1686,6 +1699,8 @@ settings.assoc.mac-current	預設：
 settings.assoc.mac-none	預設：無
 settings.assoc.mac-set-default	設為 ibisOffice 的預設
 settings.assoc.mac-restore	還原
+settings.assoc.mac-quicklook	開啟 Quick Look 的系統設定
+settings.assoc.mac-quicklook-note	ibisOffice 檔案的 Quick Look 預覽和縮圖，需在「系統設定 > 一般 > 登入項目與擴充功能」（Quick Look）中開啟。ibisOffice 只會開啟該頁面，不會更改設定。
 settings.assoc.android-note	在 Android 上，由系統決定以哪個應用程式開啟某種格式。已將 ibisOffice 設為預設的格式，可在此畫面（「預設開啟」）中取消。
 settings.assoc.android-open	開啟「預設開啟」設定
 shell.ai.settings.connections	AI 連線
@@ -1751,7 +1766,7 @@ shell.ai.test.title	測試連線
 shell.ai.test.running	正在檢查連線...
 shell.ai.test.ok	已連線（{model}，{millis} ms）
 shell.ai.test.ok-no-model	已連線（{millis} ms）
-shell.ai.test.ok-models	已連線（{count} 個模型，{millis} ms）
+shell.ai.test.ok-models#other	已連線（{count} 個模型，{millis} ms）
 shell.ai.test.ok-unlisted	已連線（{model}，{millis} ms）。但該模型不在服務的清單中。
 shell.ai.save.question	有連線錯誤。仍要儲存嗎？
 shell.ai.error.detail	詳細資料：{detail}
@@ -1799,7 +1814,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	重試
 shell.ai.panel.stop	停止
 shell.ai.error.too-long	無法傳送。要傳送的內容太多。請縮小範圍。
-shell.ai.error.too-long-detail	{characters} 個字元（上限為 {limit}）
+shell.ai.error.too-long-detail#other	{characters} 個字元（上限為 {limit}）
 shell.ai.error.service	AI 服務傳回錯誤。
 shell.ai.note.applied	已套用：{tool}
 shell.ai.note.read	已讀取：{what}
@@ -1809,8 +1824,20 @@ shell.ai.proposal.apply	套用
 shell.ai.proposal.reject	捨棄
 shell.ai.proposal.undo-note	套用後，可用「復原」還原。
 shell.ai.error.tool-limit	已停止：AI 已達工具回合數上限。
-shell.ai.error.tool-limit-detail	最多 {rounds} 回合
+shell.ai.error.tool-limit-detail#other	最多 {rounds} 回合
 shell.ai.proposal.now	目前：{value}
+shell.ai.file-access.title	要允許 AI 助理讀取資料夾 {folder} 中的檔案嗎？
+shell.ai.file-access.note	此回答會保留到您結束 ibisOffice 為止。
+shell.ai.file-access.allow	允許
+shell.ai.file-access.deny	不允許
+shell.ai.web-search.label	允許 AI 使用網頁搜尋
+shell.ai.web-search.note	網頁搜尋可能會在 AI 服務端產生費用。
+shell.ai.send-limit.label	單次傳送的最大字元數
+shell.ai.send-limit.host-note	此上限由宿主服務決定。
+shell.ai.panel.shortened	傳送內容過長，較早的對話已縮短後傳送。
+shell.ai.panel.attach	附加
+shell.ai.panel.new-session	新工作階段
+shell.ai.panel.models	模型
 shell.ai.web-unavailable	瀏覽器版無法使用 AI 助理。
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	區域
@@ -1867,6 +1894,8 @@ pdf.copy-not-allowed	此 PDF 不允許複製（以擁有者密碼開啟即可複
 pdf.print-not-allowed	此 PDF 不允許列印（以擁有者密碼開啟即可列印）。
 _shell.odf-protected-unsupported	不支援受密碼保護的 OpenDocument 檔案。
 _shell.hwp-protected-unsupported	不支援已加密、僅供散發或帶有 DRM 的 HWP 5.0 檔案。
+_shell.epub-fixed-layout	無法開啟固定版面的 EPUB 書籍。只能開啟可重排的 EPUB 書籍。
+_shell.epub-encrypted	此 EPUB 書籍已加密（DRM），無法開啟。
 _shell.ppt-protected	此 PowerPoint 97-2003（.ppt）簡報受密碼保護。
 _shell.xls-protected	此 Excel 97-2003（.xls）活頁簿受密碼保護。
 _shell.encryption-unsupported	不支援此檔案的加密方式（{what}）。
@@ -1926,6 +1955,7 @@ shell.ai.object.fill	填滿
 shell.ai.object.sql_query	SQL 查詢
 shell.ai.did.other	已變更文件
 shell.ai.panel.to-bottom	移至最新訊息
+shell.ai.panel.copy-selection	複製
 shell.ai.doing.set	正在變更{object}
 shell.ai.doing.insert	正在插入{object}
 shell.ai.doing.delete	正在刪除{object}
@@ -1940,3 +1970,58 @@ shell.ai.doing.apply	正在套用{object}
 shell.ai.doing.read	正在讀取{object}
 shell.ai.doing.other	正在處理文件
 shell.ai.progress.n	處理中 {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	灰階
+theme-colors.blue_warm	暖藍色
+theme-colors.blue	藍色
+theme-colors.blue_ii	藍色 II
+theme-colors.blue_green	藍綠色
+theme-colors.green	綠色
+theme-colors.green_yellow	黃綠色
+theme-colors.yellow	黃色
+theme-colors.yellow_orange	橙黃色
+theme-colors.orange	橙色
+theme-colors.orange_red	橙紅色
+theme-colors.red_orange	紅橙色
+theme-colors.red	紅色
+theme-colors.red_violet	紫紅色
+theme-colors.violet	紫羅蘭色
+theme-colors.violet_ii	紫羅蘭色 II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	透明度
+shape.kind.shape	圖形
+shape.kind.picture	圖片
+shell.open-original-unreadable	無法讀取原始檔案。它可能已被移動或刪除，或讀取權限已失效。請透過「開啟」重新選擇。
+shell.pick-image.title	選擇圖片來源
+shell.pick-image.photos	相片
+shell.pick-image.files	檔案
+view.oasys-read-only-notice	OASYS：僅以唯讀方式顯示本文。已省略格式、圖片、框的位置和直書。
+view.oasys-read-only-notice-unsupported#other	OASYS：僅以唯讀方式顯示本文。已省略格式、圖片、框的位置和直書。有 {count} 個字元無法顯示，顯示為 �。
+file.oasys-read-only	OASYS 文件為唯讀
+file.oasys-not-oasys	這不是 OASYS 文件，或是無法開啟的 OASYS 版本（可以開啟 OASYS 線上格式和 OASYS/Win 的 .oa2）
+file.oasys-damaged	OASYS 文件已損壞，無法開啟
+file.oasys-too-large	OASYS 文件太大，無法開啟
+sidebar.verifiable-credentials	可驗證憑證
+sidebar.marp-theme	Marp 佈景主題
+sidebar.reason.marp	在 Marp .md 簡報中可用
+sidebar.borders-shading	框線及網底
+count.rows#other	{n} 列
+count.columns#other	{n} 欄
+count.errors#other	{n} 個錯誤
+count.warnings#other	{n} 個警告
+count.hints#other	{n} 個提示
+count.records#other	{n} 筆記錄
+count.fields#other	{n} 個欄位
+count.hidden-slides#other	{n} 張隱藏的投影片
+count.hidden-sheets#other	{n} 個隱藏的工作表
+count.notes#other	{n} 則備忘稿
+count.comments#other	{n} 則註解
+count.copies#other	{n} 份
+dedupe.unique-left#other	保留 {n} 個唯一值。
+_shell.live-update	即時更新

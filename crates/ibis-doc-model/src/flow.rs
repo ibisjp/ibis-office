@@ -304,6 +304,18 @@ pub enum PageVAlign {
     Both,
 }
 
+impl PageVAlign {
+    /// `w:vAlign/@w:val`.
+    pub fn ooxml(self) -> &'static str {
+        match self {
+            Self::Top => "top",
+            Self::Center => "center",
+            Self::Bottom => "bottom",
+            Self::Both => "both",
+        }
+    }
+}
+
 /// 文書グリッドの種類 (`w:docGrid/@w:type`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DocGridType {
@@ -1070,6 +1082,48 @@ pub enum SectionBreak {
     EvenPage,
 }
 
+/// The raise a ruby is drawn at (hundredths of a point), from its `raise` (the file's `w:hpsRaise`, half points kept): Word draws it in whole points rounded down
+/// (Word's XPS, GitHub issue #179: base sizes of 6 to 72 pt, `hpsRaise` 19 is drawn 9 pt up).
+pub fn ruby_drawn_raise(raise: u32) -> u32 {
+    raise / 100 * 100
+}
+
+/// A new ruby's size, raise and alignment over a base of `base_size` (all in hundredths of a point), as Word gives them (GitHub issue #380, T68, Word 16.0.20625's
+/// `Range.PhoneticGuide` over bases of 10.5, 12, 20 and 36 pt, `scripts/corpus/issue380_word_ruby_win.ps1`): `w:hps` half the base's half points rounded down
+/// (10.5 pt: 5 pt), `w:hpsRaise` the base's whole points less one (10.5 pt: 9 pt, 36 pt: 35 pt), 均等割り付け 2 (`distributeSpace`).
+pub fn new_ruby_defaults(base_size: u32) -> (u32, u32, RubyAlign) {
+    (base_size / 50 / 2 * 50, (base_size / 100).saturating_sub(1) * 100, RubyAlign::DistributeSpace)
+}
+
+/// The ルビ dialog's オフセット of a ruby raised `raise` over a base of `base_size` (both in hundredths of a point): how much higher than a new ruby's
+/// (`new_ruby_defaults`) it is. Word's dialog writes `w:hpsRaise` = 2 × (the base's whole points − 1) + 2 × オフセット, whatever the ruby's size (GitHub issue
+/// #380, T65: Word 16.0.20625's dialog over bases of 10.5, 12, 20 and 36 pt × ruby sizes 5 and 8 pt × オフセット 0, 1, 2, 5 and 10 pt, and opened again it shows
+/// the オフセット it was given; `scripts/corpus/issue380_word_ruby_dialog_win.ps1`).
+pub fn ruby_offset(raise: u32, base_size: u32) -> i32 {
+    raise as i32 - new_ruby_defaults(base_size).1 as i32
+}
+
+/// The raise (hundredths of a point) of a ruby `offset` hundredths of a point above a new ruby's over a base of `base_size` ([`ruby_offset`]'s inverse; not below 0).
+pub fn ruby_raise_for_offset(offset: i32, base_size: u32) -> u32 {
+    (new_ruby_defaults(base_size).1 as i32 + offset).max(0) as u32
+}
+
+/// A ruby's own typefaces (the `w:rFonts` of `w:rt`'s run): `latin` is `w:ascii` and `w:hAnsi`, `east_asian` is `w:eastAsia`; `None` keeps the base's. Word's ルビ dialog writes
+/// a typeface with the Japanese code page (`OS/2` ulCodePageRange1 bit 17) as all three and one without it (Arial) as `w:ascii` and `w:hAnsi` only, the base's `w:eastAsia`
+/// staying (GitHub issue #380, Word 16.0.20625's `Range.PhoneticGuide` with ＭＳ ゴシック and Arial, `scripts/corpus/issue380_word_ruby_win.ps1`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub struct RubyFonts {
+    pub latin: Option<String>,
+    pub east_asian: Option<String>,
+}
+
+impl RubyFonts {
+    /// The typefaces Word's ルビ dialog writes for `name`: all of them for a typeface with the Japanese code page (`japanese`), the Latin ones only for one without it.
+    pub fn chosen(name: &str, japanese: bool) -> Self {
+        Self { latin: Some(name.to_string()), east_asian: japanese.then(|| name.to_string()) }
+    }
+}
+
 /// How ルビ is placed over its base (`w:rubyAlign`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum RubyAlign {
@@ -1483,6 +1537,14 @@ impl FlowRunStyle {
         self.font_for_with_hint(c, self.east_asia_hint)
     }
 
+    /// The typeface a font box shows for a character (GitHub issue #387): the one its `w:rFonts` slot names (`font_slot`; Complex Script for those characters), as
+    /// the file names it, else the first of the others the run has. Unlike [`font_for`](Self::font_for), no stand-in replaces it (ＭＳ 明朝 for a Latin `eastAsia`
+    /// drawing kana): the box shows the typeface the text is set in. A document of a Chinese Word (`eastAsia` 新宋体, `ascii` Times New Roman) shows Times New
+    /// Roman on its Latin letters and 新宋体 on its ideographs.
+    pub fn slot_typeface(&self, c: char) -> Option<&str> {
+        slot_typeface_in(c, self.east_asia_hint, self.font.as_deref(), self.h_ansi_font.as_deref(), self.east_asian_font.as_deref(), self.cs_font.as_deref())
+    }
+
     /// `font_for` for a given `w:hint="eastAsia"` (a list's mark has none, whatever the paragraph mark it is drawn from has).
     pub fn font_for_with_hint(&self, c: char, east_asia_hint: bool) -> Option<&str> {
         if is_complex_script(c) {
@@ -1659,6 +1721,23 @@ pub fn fallback_typeface(c: char) -> Option<&'static str> {
     table.get(at).filter(|(first, _, _)| *first <= u).map(|(_, _, name)| *name)
 }
 
+/// The typeface a font box shows for character `c` of a run whose typefaces by script are these (GitHub issue #387): the one of its slot (`font_slot`; the
+/// Complex Script one for those characters), else the first of the others. The one rule of every font box: the document's runs (`FlowRunStyle::slot_typeface`)
+/// and the text of shapes, slides and sheets' shapes (`TextStyle::shown_typeface`) ask it.
+pub fn slot_typeface_in<'a>(c: char, east_asia_hint: bool, latin: Option<&'a str>, h_ansi: Option<&'a str>, east_asian: Option<&'a str>, cs: Option<&'a str>) -> Option<&'a str> {
+    if is_complex_script(c)
+        && let Some(f) = cs
+    {
+        return Some(f);
+    }
+    match font_slot(c, east_asia_hint) {
+        FontSlot::Ascii => latin.or(east_asian),
+        FontSlot::HAnsi => h_ansi.or(latin).or(east_asian),
+        FontSlot::EastAsia => east_asian.or(latin),
+    }
+    .or(cs)
+}
+
 /// The `w:rFonts` attribute whose typeface draws a character.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FontSlot {
@@ -1744,8 +1823,8 @@ pub struct PictureLook {
 }
 
 impl PictureLook {
-    /// Whether the picture has no turn, flips, crop or stroke (it is drawn
-    /// as a simple inline picture, not needing a turned shape).
+    /// Whether the picture has no turn, flips, crop, stroke, colour, shape, shadow, reflection or transparent colour (it is drawn
+    /// as a simple inline picture; anything else is drawn as a picture shape, which draws it: K0119 T4).
     pub fn is_visual_default(&self) -> bool {
         self.rotation == 0
             && !self.flip_h
@@ -1756,6 +1835,9 @@ impl PictureLook {
             && self.duotone.is_none()
             && self.soft_edge.is_none()
             && self.effects.is_none()
+            && self.shadow.is_none()
+            && self.reflection.is_none()
+            && self.clear.is_none()
             && self.geometry.as_ref().map_or(true, |g| matches!(g, crate::drawing::Geometry::Rect))
     }
 }
@@ -1790,8 +1872,9 @@ pub enum FlowRunKind {
     /// ルビ (`w:ruby`): `base` in the run's style with `text` over it,
     /// `size` (hundredths of a point) and `raise` (from the base's
     /// baseline to the ruby's, hundredths of a point) as `w:hps` and
-    /// `w:hpsRaise` give them, aligned as `align`.
-    Ruby { base: String, text: String, size: u32, raise: u32, align: RubyAlign },
+    /// `w:hpsRaise` give them (`raise` keeps the file's half points: Word draws it in whole points, `ruby_drawn_raise`), aligned as `align`;
+    /// `font` is the ruby's own typefaces (the `w:rFonts` of `w:rt`'s run, GitHub issue #380), `None` for the base's.
+    Ruby { base: String, text: String, size: u32, raise: u32, align: RubyAlign, font: Option<RubyFonts> },
     /// A field ibisOffice works out (`SEQ` for a caption's number, `REF`
     /// for a cross-reference), shown as `shown` (its last result).
     /// `instruction` is the field's code, trimmed (`SEQ 図 \* ARABIC`).
@@ -1976,6 +2059,17 @@ pub struct Revision {
     pub date: String,
 }
 
+/// A paragraph's formatting changed as a tracked change (`w:pPrChange`): the style and the direct formatting it had before, who changed
+/// it and when (#396 S3). Rejecting it puts them back.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ParaRevision {
+    pub style: Option<String>,
+    pub direct: ParaFormat,
+    pub author: String,
+    /// `w:date`, as written.
+    pub date: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RevisionKind {
     /// Text inserted (`w:ins`).
@@ -2000,6 +2094,12 @@ impl RevisionKind {
     /// Whether this revision acts as a deletion (text being removed).
     pub fn is_delete(&self) -> bool {
         matches!(self, Self::Delete | Self::MoveFrom)
+    }
+
+    /// Whether what this revision marks goes when it is accepted (`accept`) or rejected: a deletion accepted, an insertion rejected (a
+    /// formatting change goes neither way).
+    pub fn mark_goes(&self, accept: bool) -> bool {
+        if accept { self.is_delete() } else { self.is_insert() }
     }
 
     /// Whether this revision is part of a move operation (`w:moveFrom` or `w:moveTo`).
@@ -2032,6 +2132,8 @@ impl FlowRun {
             // A drop-down is one position (as Word and the saving count it), whatever item it shows.
             FlowRunKind::DropDownList { .. } => 1,
             FlowRunKind::DatePicker { text, .. } => text.chars().count(),
+            // A ruby is as many positions as its base has characters: the caret goes between them (K0211 R49, D24 A, as a text content control's text).
+            FlowRunKind::Ruby { base, .. } => base.chars().count(),
             FlowRunKind::RichText { text, .. }
             | FlowRunKind::PlainText { text, .. }
             | FlowRunKind::BuildingBlockGallery { text, .. }
@@ -2359,6 +2461,24 @@ impl ShadingPattern {
             _ => None,
         }
     }
+
+    /// `w:shd/@w:val`.
+    pub fn ooxml(self) -> &'static str {
+        match self {
+            Self::HorzStripe => "horzStripe",
+            Self::VertStripe => "vertStripe",
+            Self::ReverseDiagStripe => "reverseDiagStripe",
+            Self::DiagStripe => "diagStripe",
+            Self::HorzCross => "horzCross",
+            Self::DiagCross => "diagCross",
+            Self::ThinHorzStripe => "thinHorzStripe",
+            Self::ThinVertStripe => "thinVertStripe",
+            Self::ThinReverseDiagStripe => "thinReverseDiagStripe",
+            Self::ThinDiagStripe => "thinDiagStripe",
+            Self::ThinHorzCross => "thinHorzCross",
+            Self::ThinDiagCross => "thinDiagCross",
+        }
+    }
 }
 
 /// How a border is drawn (`ST_Border`). The art borders (`apples`, …),
@@ -2393,6 +2513,40 @@ pub enum BorderStyle {
     ThreeDEngrave,
     Outset,
     Inset,
+}
+
+impl BorderStyle {
+    /// The `ST_Border` name of the line (`w:val` of a border).
+    pub fn ooxml(self) -> &'static str {
+        use BorderStyle::*;
+        match self {
+            Single => "single",
+            Thick => "thick",
+            Double => "double",
+            Triple => "triple",
+            Dotted => "dotted",
+            Dashed => "dashed",
+            DotDash => "dotDash",
+            DotDotDash => "dotDotDash",
+            DashSmallGap => "dashSmallGap",
+            DashDotStroked => "dashDotStroked",
+            ThinThickSmallGap => "thinThickSmallGap",
+            ThickThinSmallGap => "thickThinSmallGap",
+            ThinThickThinSmallGap => "thinThickThinSmallGap",
+            ThinThickMediumGap => "thinThickMediumGap",
+            ThickThinMediumGap => "thickThinMediumGap",
+            ThinThickThinMediumGap => "thinThickThinMediumGap",
+            ThinThickLargeGap => "thinThickLargeGap",
+            ThickThinLargeGap => "thickThinLargeGap",
+            ThinThickThinLargeGap => "thinThickThinLargeGap",
+            Wave => "wave",
+            DoubleWave => "doubleWave",
+            ThreeDEmboss => "threeDEmboss",
+            ThreeDEngrave => "threeDEngrave",
+            Outset => "outset",
+            Inset => "inset",
+        }
+    }
 }
 
 macro_rules! define_art_borders {
@@ -2607,6 +2761,10 @@ pub struct FlowBorder {
     pub space: Emu,
     /// Picture border (art border) style for page borders (`w:pgBorders`).
     pub art: Option<ArtBorder>,
+    /// `w:color="auto"`: the colour is Word's automatic one (black on a light page; `color` is what is drawn).
+    pub auto: bool,
+    /// The theme colour the line refers to (`w:themeColor`, `w:themeTint`, `w:themeShade`; `color` is what it works out to).
+    pub theme: Option<crate::ThemeRef>,
 }
 
 impl FlowBorder {
@@ -2755,9 +2913,11 @@ pub struct FlowParagraph {
     pub direct: ParaFormat,
     /// Direct formatting of the paragraph mark (`w:pPr/w:rPr`).
     pub mark_format: RunFormat,
-    /// The paragraph mark is a tracked change: deleted (`w:pPr/w:rPr/w:del`), so that the paragraph joins the next one when it is
-    /// accepted (only `Delete` is read and written).
+    /// The paragraph mark is a tracked change (`w:pPr/w:rPr/w:del`, `w:ins`, `w:moveFrom`, `w:moveTo`): a deleted one joins the
+    /// paragraph to the next when it is accepted, an inserted one when it is rejected (#123, #396 S2).
     pub mark_revision: Option<Revision>,
+    /// The paragraph's formatting changed as a tracked change (`w:pPr/w:pPrChange`): the style and the formatting before (#396 S3).
+    pub format_revision: Option<ParaRevision>,
     pub runs: Vec<FlowRun>,
     pub align: FlowAlign,
     pub text_alignment: FontAlign,
@@ -2817,6 +2977,8 @@ pub struct FlowParagraph {
     pub shading_color: Option<Rgb>,
     /// Borders: top, right, bottom, left.
     pub borders: [Option<FlowBorder>; 4],
+    /// The border between this paragraph and the next when the two are one group (`w:pBdr/w:between`, ECMA-376 Part 1 §17.3.1.4; GitHub issue #400).
+    pub border_between: Option<FlowBorder>,
     /// The style of the paragraph mark, which sets an empty paragraph's
     /// height.
     pub mark: FlowRunStyle,
@@ -2994,6 +3156,10 @@ pub struct FlowRow {
     /// Coordinates use ten-thousandths (0..=10000). These display-only lines
     /// are not represented by ordinary DOCX cell borders.
     pub lines: Vec<FlowRowLine>,
+    /// The row inserted or deleted as a tracked change (`w:trPr/w:ins`, `w:trPr/w:del`, ECMA-376 Part 1 §17.13.5.12 and §17.13.5.20; #393): only
+    /// [`RevisionKind::Insert`] or [`RevisionKind::Delete`]. Where the markup shows the final text, a deleted row is not there; where it shows the
+    /// original, an inserted one is not; accepting removes a deleted row, rejecting an inserted one, and a table with no row left goes with them.
+    pub revision: Option<Revision>,
 }
 
 /// A line segment inside a table row, in normalized row coordinates.
@@ -3022,7 +3188,7 @@ mod flow_row_line_tests {
 
     #[test]
     fn row_segments_follow_fitted_dimensions_and_are_bounded() {
-        let line = FlowRowLine { x1: 2500, y1: 5000, x2: 15_000, y2: 10_000, border: FlowBorder { width: 6350, color: Rgb::BLACK, style: BorderStyle::Single, space: 0, art: None } };
+        let line = FlowRowLine { x1: 2500, y1: 5000, x2: 15_000, y2: 10_000, border: FlowBorder { width: 6350, color: Rgb::BLACK, style: BorderStyle::Single, space: 0, art: None, auto: false, theme: None } };
         assert_eq!(line.points(200.0, 40.0), ((50.0, 20.0), (200.0, 40.0)));
         assert_eq!(line.points(80.0, 20.0), ((20.0, 10.0), (80.0, 20.0)));
     }
@@ -3042,9 +3208,11 @@ pub struct FlowTable {
     pub indent: Emu,
     pub align: FlowAlign,
     pub rows: Vec<FlowRow>,
-    /// Its style, when that formats parts of it (`w:tblStylePr`), and the
-    /// options (`w:tblLook`) the parts are found by.
+    /// Its style, when that formats parts of it (`w:tblStylePr`).
     pub style: Option<TableStyleRef>,
+    /// The options (`w:tblLook`, テーブル デザイン) the style's parts are found by: the table's own, with a style or without (Word writes them
+    /// on a table without a style too, and takes them from its ribbon there: K0151).
+    pub look: TableLook,
     /// 浮動の表 (`w:tblpPr`): placed on its page, the text round it.
     pub floating: Option<TableFloat>,
     /// Laid out from its content and preferred widths (Word's 自動調整,
@@ -3060,6 +3228,18 @@ pub struct FlowTable {
     pub fixed_percent: Option<u32>,
     /// セル間隔 (`w:tblCellSpacing`).
     pub cell_spacing: Option<Emu>,
+    /// The table's formatting changed as a tracked change (`w:tblPrChange`, `w:tblGridChange`, `w:trPrChange`, `w:tcPrChange`, #396 S4).
+    pub format_revision: Option<TableRevision>,
+}
+
+/// A table's formatting changed as a tracked change (#396 S4): the table as it was before (its rows and cells, their contents left out),
+/// who changed it and when. Rejecting it puts the formatting of the table, its rows and its cells back.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TableRevision {
+    pub before: Box<FlowTable>,
+    pub author: String,
+    /// `w:date`, as written.
+    pub date: String,
 }
 
 /// A preferred width (`w:tblW`, `w:tcW`).
@@ -3091,6 +3271,55 @@ pub struct AutoFit {
 }
 
 impl FlowTable {
+    /// The table's formatting now, to keep as the formatting before a tracked change (#396 S4): the cells' contents and the rows' tracked
+    /// insertions and deletions left out.
+    pub fn format_snapshot(&self) -> FlowTable {
+        let mut t = self.clone();
+        t.format_revision = None;
+        // A row inserted or deleted as a tracked change is not its formatting (accepting it changes no format, #396 S5).
+        for row in &mut t.rows {
+            row.revision = None;
+        }
+        for cell in t.rows.iter_mut().flat_map(|r| r.cells.iter_mut()) {
+            cell.blocks.clear();
+        }
+        t
+    }
+
+    /// The formatting of `before` put back (#396 S4): the table's, and its rows' and cells' (found by id), not their contents, their
+    /// merging or the rows inserted or deleted.
+    pub fn restore_format(&mut self, before: &FlowTable) {
+        let rows = std::mem::take(&mut self.rows);
+        let id = self.id;
+        // A column or a cell inserted with the changes recorded is kept when rejected (as Word does, #396 S5): so are the grid and the cells' widths it needs.
+        // With the cells as they were (none inserted), the grid and the cells' spans are put back whole: Word's change of a column's
+        // width can keep a grid of other columns as the one before (a 2x2 table's column made narrower: 4 columns before, each cell
+        // spanning 2; Word 16.0.20625, test/editing/docx-tracked-structure/s4-word.docx).
+        let shape = |t: &FlowTable| t.rows.iter().map(|r| r.cells.len()).collect::<Vec<_>>();
+        let reshaped = shape(before) != rows.iter().map(|r| r.cells.len()).collect::<Vec<_>>();
+        let columns = (reshaped && before.columns.len() != self.columns.len()).then(|| std::mem::take(&mut self.columns));
+        let cells = reshaped.then(|| self.autofit.take());
+        *self = FlowTable { id, rows, format_revision: None, ..before.clone() };
+        if let Some(columns) = columns {
+            self.columns = columns;
+        }
+        if let Some(autofit) = cells {
+            self.autofit = autofit;
+        }
+        for row in &mut self.rows {
+            let Some(was) = before.rows.iter().find(|r| r.id == row.id) else { continue };
+            row.height = was.height;
+            row.header = was.header;
+            row.cant_split = was.cant_split;
+            for cell in &mut row.cells {
+                let Some(was) = was.cells.iter().find(|c| c.id == cell.id) else { continue };
+                let blocks = std::mem::take(&mut cell.blocks);
+                let span = if reshaped { cell.span } else { was.span };
+                *cell = FlowCell { id: cell.id, span, merge: cell.merge, blocks, ..was.clone() };
+            }
+        }
+    }
+
     /// The parts of the table its style formats (the heading row, the
     /// bands…) found again: each cell's fill from its style and its
     /// paragraphs' formatting (after the options or the rows changed).
@@ -3098,7 +3327,7 @@ impl FlowTable {
         let Some(style) = self.style.clone() else { return };
         let chain = styles.chain(&style.id);
         let defines = |r: TableRegion| chain.iter().any(|s| s.conditional.iter().any(|c| c.region == r));
-        let look = style.look;
+        let look = self.look;
         let bands = TableLook {
             first_row: look.first_row && defines(TableRegion::FirstRow),
             last_row: look.last_row && defines(TableRegion::LastRow),
@@ -3225,6 +3454,18 @@ pub struct SectionSetup {
     /// The headers and footers, by [`PartKind::index`]; `None`: the
     /// previous section's (前と同じ).
     pub parts: [Option<Vec<Block>>; 6],
+    /// The page setup changed as a tracked change (`w:sectPrChange`, #396 S6).
+    pub page_revision: Option<PageRevision>,
+}
+
+/// A section's page setup changed as a tracked change (`w:sectPrChange`, #396 S6): the page setup before, who changed it and when.
+/// Rejecting it puts the page setup back.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PageRevision {
+    pub before: PageSetup,
+    pub author: String,
+    /// `w:date`, as written.
+    pub date: String,
 }
 
 /// The line above the footnotes (or the endnotes): `w:footnote w:type="separator"`'s content.
@@ -3258,6 +3499,8 @@ pub struct FlowDocument {
     /// The file's size in bytes, for `FILESIZE` fields.
     pub file_size: Option<u64>,
     pub page: PageSetup,
+    /// The last section's page setup changed as a tracked change (`w:body/w:sectPr/w:sectPrChange`, #396 S6).
+    pub page_revision: Option<PageRevision>,
     pub header: Vec<Block>,
     pub footer: Vec<Block>,
     pub body: Vec<Block>,
@@ -3626,6 +3869,31 @@ impl FlowThemeColor {
             tint: tint.map(Into::into),
             shade: shade.map(Into::into),
         }
+    }
+
+    /// This reference as DrawingML's (a text box's text keeps its colour as a [`crate::ThemeRef`], GitHub issue #389): the slot, and `w:themeTint` t as `lumMod` t, `lumOff` 1 - t and
+    /// `w:themeShade` s as `lumMod` s (the same lightness arithmetic as [`Self::resolve`]). `None` for a name that is no slot.
+    pub fn theme_ref(&self) -> Option<crate::ThemeRef> {
+        let key = match self.name.as_str() {
+            "text1" | "dark1" => "dk1",
+            "background1" | "light1" => "lt1",
+            "text2" | "dark2" => "dk2",
+            "background2" | "light2" => "lt2",
+            "hyperlink" => "hlink",
+            "followedHyperlink" => "folHlink",
+            other => other,
+        };
+        let slot = crate::ThemeSlot::from_name(key)?;
+        let per = |v: &Option<String>| v.as_deref().and_then(|s| u8::from_str_radix(s, 16).ok()).map(|b| (i32::from(b) * 100_000 + 127) / 255);
+        let mut mods = Vec::new();
+        if let Some(t) = per(&self.tint) {
+            mods.push(crate::ThemeMod::new("lumMod", t)?);
+            mods.push(crate::ThemeMod::new("lumOff", 100_000 - t)?);
+        }
+        if let Some(s) = per(&self.shade) {
+            mods.push(crate::ThemeMod::new("lumMod", s)?);
+        }
+        crate::ThemeRef::new(slot, slot, &mods)
     }
 
     /// Resolve this theme colour (`accent1`, `text1`, `dk1`, etc.) with its optional hex `tint` and `shade`
@@ -4040,6 +4308,8 @@ pub struct ParaFormat {
     pub shading_pattern: Option<Option<ShadingPattern>>,
     pub shading_color: Option<Option<Rgb>>,
     pub borders: [Option<Option<FlowBorder>>; 4],
+    /// `w:pBdr/w:between` (see `FlowParagraph::border_between`).
+    pub border_between: Option<Option<FlowBorder>>,
     /// The list the paragraph is in (`w:numPr/w:numId`; 0 is none).
     pub num_id: Option<u32>,
     /// Its level in the list (`w:numPr/w:ilvl`).
@@ -4099,6 +4369,7 @@ impl ParaFormat {
         for (a, b) in self.borders.iter_mut().zip(&other.borders) {
             set(a, b);
         }
+        set(&mut self.border_between, &other.border_between);
         set(&mut self.num_id, &other.num_id);
         set(&mut self.level, &other.level);
         set(&mut self.drop_cap, &other.drop_cap);
@@ -4158,6 +4429,7 @@ impl ParaFormat {
         p.shading_pattern = self.shading_pattern.flatten();
         p.shading_color = self.shading_color.flatten();
         p.borders = self.borders.map(Option::flatten);
+        p.border_between = self.border_between.flatten();
         if let Some(dc) = self.drop_cap {
             p.drop_cap = dc;
         }
@@ -4266,7 +4538,6 @@ impl TableFloat {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TableStyleRef {
     pub id: String,
-    pub look: TableLook,
     /// Rows and columns in each band (`w:tblStyleRowBandSize`, `ColBandSize`).
     pub row_band: u32,
     pub col_band: u32,
@@ -4293,6 +4564,25 @@ pub enum TableRegion {
 }
 
 impl TableRegion {
+    /// The name of the part (`ST_TblStyleOverrideType`): what `from_name` reads.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::WholeTable => "wholeTable",
+            Self::Band1Vert => "band1Vert",
+            Self::Band2Vert => "band2Vert",
+            Self::Band1Horz => "band1Horz",
+            Self::Band2Horz => "band2Horz",
+            Self::FirstCol => "firstCol",
+            Self::LastCol => "lastCol",
+            Self::FirstRow => "firstRow",
+            Self::LastRow => "lastRow",
+            Self::NwCell => "nwCell",
+            Self::NeCell => "neCell",
+            Self::SwCell => "swCell",
+            Self::SeCell => "seCell",
+        }
+    }
+
     pub fn from_name(name: &str) -> Option<Self> {
         Some(match name {
             "wholeTable" => Self::WholeTable,
@@ -4491,25 +4781,42 @@ pub fn style_key(name: &str) -> String {
 }
 
 impl FlowParagraph {
+    /// The blocks of the Word text boxes anchored in the paragraph's runs, as they are laid out (`TextBody::flow_blocks`): what walks the document's
+    /// paragraphs (their list numbers, their spacing) walks these too, where the box is anchored (#402).
+    pub fn text_box_blocks(&self) -> impl Iterator<Item = &[Block]> {
+        self.runs.iter().filter_map(|r| match &r.kind {
+            FlowRunKind::Shape(shape) => shape.text_body().and_then(crate::text::TextBody::flow_blocks),
+            _ => None,
+        })
+    }
+}
+
+impl FlowParagraph {
     /// Fold the styles and the direct formatting into the paragraph's drawn
     /// properties and its runs' styles, after its formatting changed.
     pub fn resolve(&mut self, styles: &FlowStyles) {
         let (mut para, base) = styles.paragraph_base_in(self.style.as_deref(), self.table_style.as_deref(), &self.table_regions);
         // A list's level sets indents over the style's; the paragraph's own
         // formatting goes over both.
-        let num_id = self.direct.num_id.or(para.num_id).unwrap_or(0);
-        let level = self.direct.level.or(para.level).unwrap_or(0);
         self.list = None;
         let mut list_run = None;
-        if let Some(lvl) = styles.numbering.level(num_id, level) {
+        if let Some((list, lvl)) = styles.numbering.level_of(&self.direct, &para) {
             para.overlay(&lvl.para);
-            self.list = Some(ListRef { num_id, level });
+            self.list = Some(list);
             list_run = Some(lvl.run.clone());
         }
         para.overlay(&self.direct);
         para.apply_to(self);
         for run in &mut self.runs {
-            run.style = styles.run_format(&base, run.char_style.as_deref(), &run.format).style();
+            let style = styles.run_format(&base, run.char_style.as_deref(), &run.format).style();
+            // A ruby whose base changed size keeps its オフセット (GitHub issue #380, R20): its raise moves as much as Word's raise of a new ruby
+            // moves between the two sizes, so the ruby stays as far over its base, bigger or smaller (`ruby_offset`).
+            if let FlowRunKind::Ruby { raise, .. } = &mut run.kind
+                && style.size != run.style.size
+            {
+                *raise = ruby_raise_for_offset(ruby_offset(*raise, run.style.size), style.size);
+            }
+            run.style = style;
         }
         let mut mark = base;
         mark.overlay(&self.mark_format);
@@ -4536,6 +4843,13 @@ impl FlowParagraph {
 }
 
 impl FlowDocument {
+    /// The width of a new table in the body (Word's Tables.Add, 挿入 > 表): the page's text width, between the margins, less in mode 15 the
+    /// halves of its end borders of 0.5 pt that lie inside it (Word 365's Tables.Add of 3 columns in 10772 twips of text: 3587, 3587 and
+    /// 3588 twips, 10762; in a document of mode 14 the text's 8498 whole, 2832, 2833 and 2833).
+    pub fn new_table_width(&self) -> Emu {
+        let text = self.page.size.width - self.page.left - self.page.right;
+        if self.compat_mode.is_some_and(|m| m >= 15) { text - 12_700 / 2 } else { text }
+    }
     /// An id for a new shape (a chart): above the ids of the shapes in the document, and as `new_id`.
     pub fn new_shape_id(&self) -> u64 {
         // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
@@ -4658,6 +4972,10 @@ impl FlowDocument {
                             {
                                 r.format.color = Some(rgb);
                             }
+                            // A floating or inline shape's colours that follow the theme (GitHub issue #389).
+                            if let FlowRunKind::Shape(shape) = &mut r.kind {
+                                crate::theme_color::retheme_shape(shape, colors);
+                            }
                         }
                         if let Some(sec) = &mut p.section {
                             let sec = std::sync::Arc::make_mut(sec);
@@ -4764,6 +5082,14 @@ pub struct Numbering {
 }
 
 impl Numbering {
+    /// The list level a paragraph is in, the one rule of the body's paragraphs (`FlowParagraph::resolve`) and a text box's: the paragraph's own `numPr` over its style's (`numId` 0
+    /// takes it out of a list its style puts it in), the level 0 where none is said. `None` for a paragraph in no list.
+    pub fn level_of(&self, direct: &ParaFormat, style: &ParaFormat) -> Option<(ListRef, &ListLevel)> {
+        let num_id = direct.num_id.or(style.num_id).unwrap_or(0);
+        let level = direct.level.or(style.level).unwrap_or(0);
+        self.level(num_id, level).map(|l| (ListRef { num_id, level }, l))
+    }
+
     pub fn level(&self, num_id: u32, level: u32) -> Option<&ListLevel> {
         if num_id == 0 {
             return None;
@@ -5062,39 +5388,45 @@ fn labels_and_chapter_numbers(doc: &FlowDocument) -> (std::collections::HashMap<
         for b in blocks {
             match b {
                 Block::Paragraph(p) => {
-                    let Some(list) = p.list else { continue };
-                    let Some(num) = numbering.nums.get(&list.num_id) else { continue };
-                    let Some(abs) = numbering.abstracts.get(&num.abstract_id) else { continue };
-                    let key = if num.start_overrides.is_empty() { (num.abstract_id, false) } else { (list.num_id, true) };
-                    let level = (list.level as usize).min(8);
-                    let start = |l: usize| num.start_overrides.get(&(l as u32)).copied().unwrap_or_else(|| abs.levels.get(l).map_or(1, |x| x.start));
-                    let c = counters.entry(key).or_insert([0; 9]);
-                    c[level] = if c[level] == 0 { start(level) } else { c[level] + 1 };
-                    for deeper in c.iter_mut().skip(level + 1) {
-                        *deeper = 0;
-                    }
-                    let Some(lvl) = abs.levels.get(level) else { continue };
-                    let mut text = String::new();
-                    let mut chars = lvl.text.chars().peekable();
-                    while let Some(ch) = chars.next() {
-                        if ch == '%'
-                            && let Some(d) = chars.peek().and_then(|d| d.to_digit(10))
-                        {
-                            chars.next();
-                            let l = (d as usize).saturating_sub(1).min(8);
-                            let n = if c[l] == 0 { start(l) } else { c[l] };
-                            let format = abs.levels.get(l).map_or("decimal", |x| x.format.as_str());
-                            text.push_str(&format_list_number(n, format));
-                        } else {
-                            text.push(ch);
+                    'own: {
+                        let Some(list) = p.list else { break 'own };
+                        let Some(num) = numbering.nums.get(&list.num_id) else { break 'own };
+                        let Some(abs) = numbering.abstracts.get(&num.abstract_id) else { break 'own };
+                        let key = if num.start_overrides.is_empty() { (num.abstract_id, false) } else { (list.num_id, true) };
+                        let level = (list.level as usize).min(8);
+                        let start = |l: usize| num.start_overrides.get(&(l as u32)).copied().unwrap_or_else(|| abs.levels.get(l).map_or(1, |x| x.start));
+                        let c = counters.entry(key).or_insert([0; 9]);
+                        c[level] = if c[level] == 0 { start(level) } else { c[level] + 1 };
+                        for deeper in c.iter_mut().skip(level + 1) {
+                            *deeper = 0;
                         }
+                        let Some(lvl) = abs.levels.get(level) else { break 'own };
+                        let mut text = String::new();
+                        let mut chars = lvl.text.chars().peekable();
+                        while let Some(ch) = chars.next() {
+                            if ch == '%'
+                                && let Some(d) = chars.peek().and_then(|d| d.to_digit(10))
+                            {
+                                chars.next();
+                                let l = (d as usize).saturating_sub(1).min(8);
+                                let n = if c[l] == 0 { start(l) } else { c[l] };
+                                let format = abs.levels.get(l).map_or("decimal", |x| x.format.as_str());
+                                text.push_str(&format_list_number(n, format));
+                            } else {
+                                text.push(ch);
+                            }
+                        }
+                        out.insert(p.id, text);
+                        let number = |l: usize| {
+                            let n = if c[l] == 0 { start(l) } else { c[l] };
+                            format_list_number(n, abs.levels.get(l).map_or("decimal", |x| x.format.as_str()))
+                        };
+                        chapters.insert(p.id, (0..=level).map(number).collect::<Vec<_>>().join("."));
                     }
-                    out.insert(p.id, text);
-                    let number = |l: usize| {
-                        let n = if c[l] == 0 { start(l) } else { c[l] };
-                        format_list_number(n, abs.levels.get(l).map_or("decimal", |x| x.format.as_str()))
-                    };
-                    chapters.insert(p.id, (0..=level).map(number).collect::<Vec<_>>().join("."));
+                    // The paragraphs of its text boxes are counted after it (they are in the document where the box's anchor is: #402).
+                    for inside in p.text_box_blocks() {
+                        walk(inside, numbering, counters, out, chapters);
+                    }
                 }
                 Block::Table(t) => {
                     for row in &t.rows {
@@ -5333,16 +5665,24 @@ impl FlowDocument {
         Some(crate::field_format::apply_instruction_text_switches(val, instruction))
     }
 
-    /// Count words across all paragraphs in the document body.
+    /// The words of the body and its tables, the list items' numbers and bullets with them, as Word's 文字カウント counts them (`crate::word_count`): what `NUMWORDS` shows. A field's result is no word
+    /// (a field is U+FFFC in a paragraph's text), so `NUMWORDS` leaves out its own: Word 365 shows 3 after "one two three", and 66554 at the start of
+    /// `test/benchmark/securities-registration-statement.docx`, its 文字カウント without the field (#295, `tasks/doc/test-design/issue-295.md` 9.2 (G)).
     pub fn word_count(&self) -> usize {
-        let mut count = 0;
-        for b in &self.body {
-            if let crate::Block::Paragraph(p) = b {
-                let text = p.text();
-                count += text.split_whitespace().count();
-            }
+        // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one
+        fn walk(blocks: &[crate::Block], labels: &std::collections::HashMap<u32, String>) -> usize {
+            blocks
+                .iter()
+                .map(|b| match b {
+                    crate::Block::Paragraph(p) => {
+                        let label = labels.get(&p.id).map_or("", String::as_str);
+                        crate::word_count::count_paragraph(&format!("{label}{}", p.text_with_note_marks(true))).words
+                    }
+                    crate::Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).map(|c| walk(&c.blocks, labels)).sum(),
+                })
+                .sum()
         }
-        count
+        walk(&self.body, &crate::word_count::list_label_prefixes(self))
     }
 
     /// Count characters across all paragraphs in the document body.

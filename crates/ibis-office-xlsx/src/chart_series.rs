@@ -44,7 +44,7 @@ pub struct SeriesEditor {
 fn label(key: &str) -> Div {
     div().child(crate::shell::i18n::text(key))
 }
-fn row(key: &str, control: impl IntoElement) -> chrome::control_row::ControlRow {
+fn key_row(key: &str, control: impl IntoElement) -> chrome::control_row::ControlRow {
     chrome::control_row(crate::shell::i18n::text(key), control)
 }
 
@@ -699,11 +699,8 @@ impl BaseEditor {
         if let Some(p) = self.wb_mut().chart_edit.as_mut() {
             p.series_editor = None;
         }
-        self.dialog.key = None;
-        self.dialog.bounds = None;
-        self.dialog.active = false;
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        let keep = self.sidebar_open;
+        self.finish_dialog_close(keep, window, cx);
     }
     fn validate_chart_series_ranges(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(edit) = self
@@ -1082,8 +1079,9 @@ impl BaseEditor {
                         cx.notify()
                     })),
                 );
+            let header = edit.header;
             body = body
-                .child(crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-header").label(crate::shell::i18n::text("chart.ui.first-cell-name")).checked(edit.header).on_click(cx.listener(|e,on:&bool,w,cx|e.toggle_chart_series_header(*on,w,cx)))]))
+                .child(crate::shell::chrome::checkbox_row("", [chrome::checkbox_button("chart-series-header", crate::shell::i18n::text("chart.ui.first-cell-name"), header, false, cx.listener(move |e, _, w, cx| e.toggle_chart_series_header(!header, w, cx)))]))
                 .child(chrome::text_field_row(
                     crate::shell::i18n::text("chart.ui.name"),
                     super::range_field::range_field(&edit.name, "chart-series-name", cx).full_width().disabled(edit.header),
@@ -1189,7 +1187,7 @@ impl BaseEditor {
                 );
             }
             body = body
-                .child(row(
+                .child(key_row(
                     "pptx.common.fill",
                     chrome::panel_color_field("chart-series-fill", &edit.fill, cx),
                 ))
@@ -1197,39 +1195,42 @@ impl BaseEditor {
                     crate::shell::i18n::text("_shell.border-color"),
                     chrome::panel_color_field("chart-series-stroke", &edit.stroke, cx),
                 ))
-                .child(row("pptx.chrome.border-weight", width))
+                .child(key_row("pptx.chrome.border-weight", width))
                 .child(chrome::control_row::LabeledSegments {
                     label: crate::shell::i18n::text("_xlsx.marker"),
                     items: marker_items,
                     available: body_width,
                 })
-                .child(row("chart.ui.marker-size", size))
+                .child(key_row("chart.ui.marker-size", size))
                 .when(
                     matches!(
                         edit.chart.groups[0].kind,
                         ibis_doc_model::ChartType::Scatter { .. }
                     ),
                     |b| {
+                        let on = matches!(
+                            edit.chart.groups[0].kind,
+                            ibis_doc_model::ChartType::Scatter { smooth: true }
+                        );
                         b.child(
-                            crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-smooth")
-                                .label(crate::shell::i18n::text("chart.ui.smooth"))
-                                .checked(matches!(
-                                    edit.chart.groups[0].kind,
-                                    ibis_doc_model::ChartType::Scatter { smooth: true }
-                                ))
-                                .on_click(cx.listener(|e, on: &bool, _, cx| {
-                                    let on = *on;
+                            crate::shell::chrome::checkbox_row("", [chrome::checkbox_button(
+                                "chart-series-smooth",
+                                crate::shell::i18n::text("chart.ui.smooth"),
+                                on,
+                                false,
+                                cx.listener(move |e, _, _, cx| {
                                     e.change_sheet_chart(
                                         move |c| {
                                             if let ibis_doc_model::ChartType::Scatter { smooth } =
                                                 &mut c.groups[0].kind
                                             {
-                                                *smooth = on;
+                                                *smooth = !on;
                                             }
                                         },
                                         cx,
                                     )
-                                }))]),
+                                }),
+                            )]),
                         )
                     },
                 )
@@ -1251,7 +1252,7 @@ impl BaseEditor {
             body=body.child(chrome::dropdown_row(crate::shell::i18n::text("pptx.chrome.trendline"),div().w(chrome::FIELD_WIDTH).child(dropdown)));
             if let Some(t) = &s.trendline {
                 if t.kind == ibis_doc_model::chart::TrendlineType::Polynomial {
-                    body = body.child(row(
+                    body = body.child(key_row(
                         "chart.ui.order",
                         chrome::text_field(&edit.order).spinner(
                             "chart-series-order",
@@ -1262,7 +1263,7 @@ impl BaseEditor {
                     ));
                 }
                 if t.kind == ibis_doc_model::chart::TrendlineType::MovingAverage {
-                    body = body.child(row(
+                    body = body.child(key_row(
                         "chart.ui.period",
                         chrome::text_field(&edit.period).spinner(
                             "chart-series-period",
@@ -1272,33 +1273,43 @@ impl BaseEditor {
                         ),
                     ));
                 }
+                let eq_on = t.disp_eq;
+                let r_sqr_on = t.disp_r_sqr;
                 body = body
                     .child(
-                        crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-equation")
-                            .label(crate::shell::i18n::text("_xlsx.display-equation-on-chart"))
-                            .checked(t.disp_eq)
-                            .on_click(cx.listener(|e, on: &bool, _, cx| {
-                                e.set_sheet_chart_trendline_disp_eq(*on, cx)
-                            }))]),
+                        crate::shell::chrome::checkbox_row("", [chrome::checkbox_button(
+                            "chart-series-equation",
+                            crate::shell::i18n::text("_xlsx.display-equation-on-chart"),
+                            eq_on,
+                            false,
+                            cx.listener(move |e, _, _, cx| {
+                                e.set_sheet_chart_trendline_disp_eq(!eq_on, cx)
+                            }),
+                        )]),
                     )
                     .child(
-                        crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-r-squared")
-                            .label(crate::shell::i18n::text(
-                                "_xlsx.display-r-squared-value-on-chart",
-                            ))
-                            .checked(t.disp_r_sqr)
-                            .on_click(cx.listener(|e, on: &bool, _, cx| {
-                                e.set_sheet_chart_trendline_disp_r_sqr(*on, cx)
-                            }))]),
+                        crate::shell::chrome::checkbox_row("", [chrome::checkbox_button(
+                            "chart-series-r-squared",
+                            crate::shell::i18n::text("_xlsx.display-r-squared-value-on-chart"),
+                            r_sqr_on,
+                            false,
+                            cx.listener(move |e, _, _, cx| {
+                                e.set_sheet_chart_trendline_disp_r_sqr(!r_sqr_on, cx)
+                            }),
+                        )]),
                     );
             }
+            let errors_on = s.error_bars.is_some();
             body = body.child(
-                crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-errors")
-                    .label(crate::shell::i18n::text("_xlsx.show-error-bars"))
-                    .checked(s.error_bars.is_some())
-                    .on_click(cx.listener(|e, on: &bool, _, cx| {
-                        e.set_sheet_chart_error_bars_shown(*on, cx)
-                    }))]),
+                crate::shell::chrome::checkbox_row("", [chrome::checkbox_button(
+                    "chart-series-errors",
+                    crate::shell::i18n::text("_xlsx.show-error-bars"),
+                    errors_on,
+                    false,
+                    cx.listener(move |e, _, _, cx| {
+                        e.set_sheet_chart_error_bars_shown(!errors_on, cx)
+                    }),
+                )]),
             );
             if let Some(error) = &s.error_bars {
                 let mut types = SegmentControlRow::new(Mode::Proportional {
@@ -1336,7 +1347,7 @@ impl BaseEditor {
                 body = body
                     .child(types.label(crate::shell::i18n::text("chart.ui.error-direction")))
                     .child(calc.label(crate::shell::i18n::text("_xlsx.error-amount")))
-                    .child(row(
+                    .child(key_row(
                         "chart.ui.error-value",
                         chrome::text_field(&edit.error_value).spinner(
                             "chart-series-error-value",
@@ -1345,14 +1356,18 @@ impl BaseEditor {
                             |e, _, _, cx| e.commit_chart_series_editor(cx),
                         ),
                     ))
-                    .child(
-                        crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-error-end")
-                            .label(crate::shell::i18n::text("_xlsx.end-cap"))
-                            .checked(!error.no_end_cap)
-                            .on_click(cx.listener(|e, on: &bool, _, cx| {
-                                e.set_sheet_chart_error_bar_end_cap(*on, cx)
-                            }))]),
-                    );
+                    .child({
+                        let on = !error.no_end_cap;
+                        crate::shell::chrome::checkbox_row("", [chrome::checkbox_button(
+                            "chart-series-error-end",
+                            crate::shell::i18n::text("_xlsx.end-cap"),
+                            on,
+                            false,
+                            cx.listener(move |e, _, _, cx| {
+                                e.set_sheet_chart_error_bar_end_cap(!on, cx)
+                            }),
+                        )])
+                    });
             }
         }
         body = body.when_some(edit.error.clone(), |b, error| {

@@ -157,14 +157,7 @@ fn ignored(sheet: &Sheet, row: u32, column: u32, kind: ErrorKind) -> bool {
 /// Whether the text of a text constant reads as a number (not a date or a
 /// time), as typing it would: it is stored as text, which Excel flags.
 fn reads_as_number(text: &str) -> bool {
-    let t = text.trim();
-    if t.is_empty() {
-        return false;
-    }
-    match ibis_calc::input::parse_input(t, false) {
-        ibis_calc::input::Typed::Value(CellValue::Number(_), format) => !format.is_some_and(ibis_calc::numfmt::is_date_format),
-        _ => false,
-    }
+    crate::number_text::text_number(text).is_some()
 }
 
 /// The formula of the cell at (row, column), as it would be in (to_row, to_column).

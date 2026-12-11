@@ -338,7 +338,7 @@ fn render_fhir_json_to_markdown(text: &str) -> Result<String, Error> {
         let _ = writeln!(
             md,
             "> {}\n",
-            crate::words::format("medical.fhir.authenticity", &[("provenance", &auth.provenance_count), ("signatures", &auth.signature_count), ("signers", &signers)])
+            crate::words::plural("medical.fhir.authenticity", auth.signature_count as u64, &[("provenance", &auth.provenance_count), ("signatures", &auth.signature_count), ("signers", &signers)])
         );
     }
 

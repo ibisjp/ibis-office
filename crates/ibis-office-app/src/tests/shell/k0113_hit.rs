@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! touch: every press here is a finger's (`tap`: a press and a release, no move before it), so nothing here needs a hover (testRule.md, section 9).
 //! K0113 D06 (`tasks/doc/design/K0113-sizes.md`, "当たりだけ": the box that takes a press is a finger's size where the part drawn is small): the zoom slider of the status bar takes a
 //! press up to 20 points off its groove's middle with fingers (a finger is 40 high), not with a mouse.
 use crate::shell::scenario::{Scenario, button_probe as buttons};
@@ -29,7 +30,7 @@ fn zoom_after_press(setting: Setting, off: f32) -> f32 {
     let slider = buttons::bounds("status-zoom-slider").expect("the zoom slider");
     let before = s.with(|e, cx| e.zoom_slider_percent(cx));
     let (x, y) = (f32::from(slider.left()) + f32::from(slider.size.width) * 0.25, f32::from(slider.center().y) - off);
-    s.click((x, y));
+    s.tap((x, y));
     s.settle();
     let after = s.with(|e, cx| e.zoom_slider_percent(cx));
     crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Auto.value());

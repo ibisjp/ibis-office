@@ -298,7 +298,7 @@ impl<'t> Colors<'t> {
             let slot = ibis_doc_model::ThemeSlot::from_name(name)?;
             let mapped = self.map.get(name).map(String::as_str).unwrap_or(name);
             let via = ibis_doc_model::ThemeSlot::from_name(mapped)?;
-            color.theme = ibis_doc_model::ThemeRef::new(slot, via, &[]).map(|t| t.resolved_to(rgb, 255));
+            color.theme = ibis_doc_model::ThemeRef::new(slot, via, &[]).map(|t| t.resolved_to(rgb, ibis_doc_model::Alpha::OPAQUE));
         }
         Some(color)
     }
@@ -344,7 +344,23 @@ impl<'t> Colors<'t> {
         };
         let mut color = apply_modifiers(base, node);
         if self.refs && node.tag_name().name() == "schemeClr" {
-            color.theme = self.theme_ref(node).map(|t| t.resolved_to(color.rgb, color.alpha));
+            color.theme = match colour_attribute(node, "val") {
+                // `phClr` of a theme's style (`fillStyleLst`, `lnStyleLst`): the style reference's colour (`a:fillRef`/`a:lnRef` of the shape) with the style's transforms after its
+                // own, so a shape drawn by its style follows the theme too (GitHub issue #389: the default shape's fill and line).
+                Some("phClr") => placeholder.and_then(|p| p.theme_ref().copied()).and_then(|p| {
+                    let mut mods: Vec<ibis_doc_model::ThemeMod> = p.mods().collect();
+                    for m in elements(node) {
+                        let val = match colour_attribute(m, "val") {
+                            Some(v) => v.parse::<i32>().ok()?,
+                            None => 0,
+                        };
+                        mods.push(ibis_doc_model::ThemeMod::new(m.tag_name().name(), val)?);
+                    }
+                    ibis_doc_model::ThemeRef::new(p.name, p.via, &mods)
+                }),
+                _ => self.theme_ref(node),
+            }
+            .map(|t| t.resolved_to(color.rgb, color.alpha));
         }
         Some(color)
     }
@@ -626,22 +642,22 @@ mod tests {
     fn alpha_modifier() {
         let c = color_of(r#"<srgbClr val="FF0000"><alpha val="50000"/></srgbClr>"#);
         assert_eq!(c.rgb, Rgb(0xff0000));
-        assert_eq!(c.alpha, 128);
+        assert_eq!(c.alpha.u8(), 128);
     }
 
     #[test]
     fn alpha_offset_is_ordered_clamped_and_namespace_scoped() {
         for (transforms,expected) in [
-            (r#"<alpha val="50000"/><alphaOff val="10000"/>"#,154),
-            (r#"<alpha val="50000"/><alphaMod val="50000"/><alphaOff val="10000"/>"#,90),
-            (r#"<alpha val="50000"/><alphaOff val="10000"/><alphaMod val="50000"/>"#,77),
+            (r#"<alpha val="50000"/><alphaOff val="10000"/>"#,60_000),
+            (r#"<alpha val="50000"/><alphaMod val="50000"/><alphaOff val="10000"/>"#,35_000),
+            (r#"<alpha val="50000"/><alphaOff val="10000"/><alphaMod val="50000"/>"#,30_000),
             (r#"<alpha val="50000"/><alphaOff val="-100000"/>"#,0),
-            (r#"<alpha val="50000"/><alphaOff val="100000"/>"#,255),
-            (r#"<alpha val="50000"/><x:alphaOff xmlns:x="urn:ibis:test:alpha" val="100000"/>"#,128),
-            (r#"<alpha val="50000"/><alphaOff xmlns:x="urn:ibis:test:alpha" x:val="100000" val="0"/>"#,128),
+            (r#"<alpha val="50000"/><alphaOff val="100000"/>"#,100_000),
+            (r#"<alpha val="50000"/><x:alphaOff xmlns:x="urn:ibis:test:alpha" val="100000"/>"#,50_000),
+            (r#"<alpha val="50000"/><alphaOff xmlns:x="urn:ibis:test:alpha" x:val="100000" val="0"/>"#,50_000),
         ] {
             let color=color_of(&format!("<srgbClr val=\"112233\">{transforms}</srgbClr>"));
-            assert_eq!(color.rgb,Rgb(0x112233));assert_eq!(color.alpha,expected,"{transforms}");
+            assert_eq!(color.rgb,Rgb(0x112233));assert_eq!(color.alpha.ooxml(), expected,"{transforms}");
         }
     }
 

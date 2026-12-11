@@ -163,8 +163,28 @@ pub(crate) fn curl_failure(code: Option<i32>, stderr: &str) -> TestError {
     TestError { models: Vec::new(), summary, detail }
 }
 
+/// Whether the address goes to this computer (`localhost`, `127.0.0.1`, `[::1]`), the only place a test may send to (the fake of `client::fake`).
+#[cfg(test)]
+pub(crate) fn goes_to_this_computer(url: &str) -> bool {
+    let Some((_, rest)) = url.split_once("://") else { return false };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let authority = authority.rsplit_once('@').map_or(authority, |(_, host)| host);
+    let host = if let Some(inner) = authority.strip_prefix('[') { inner.split(']').next().unwrap_or("") } else { authority.split(':').next().unwrap_or("") };
+    host.eq_ignore_ascii_case("localhost") || host == "127.0.0.1" || host == "::1"
+}
+
+/// K0146 Z8: in a test build nothing is sent off this computer (a test with a real key in the environment must not reach a service): a request to another host stops the test.
+/// Both places that start curl (`run`, `chat::run`) call this before they do.
+pub(crate) fn refuse_remote_in_tests(request: &Request) {
+    #[cfg(test)]
+    assert!(goes_to_this_computer(&request.url), "a test sent a request to {}: only this computer (the fake) is allowed", request.url.split('?').next().unwrap_or(""));
+    #[cfg(not(test))]
+    let _ = request;
+}
+
 /// Do the request. A missing `curl` or an answer that never came is an `Err`; any HTTP status is an `Ok` (the caller decides).
 pub(crate) fn run(request: &Request) -> Result<Answer, TestError> {
+    refuse_remote_in_tests(request);
     let mut child = curl_command().spawn().map_err(|e| TestError { models: Vec::new(), summary: "shell.ai.error.network", detail: format!("curl: {e}") })?;
     if let Some(mut stdin) = child.stdin.take() {
         // The configuration is written and the pipe closed (dropped) so curl can start; a curl that died early only closes the pipe.
@@ -179,6 +199,35 @@ pub(crate) fn run(request: &Request) -> Result<Answer, TestError> {
         Ok(status) if status != 0 => Ok(Answer { status, body: body.to_string() }),
         _ => Err(curl_failure(output.status.code(), &String::from_utf8_lossy(&output.stderr))),
     }
+}
+
+/// Why a form post got no answer (the screen words it).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PostFailure {
+    Unreachable,
+    Timeout,
+    Tls,
+    Network,
+}
+
+/// One `application/x-www-form-urlencoded` POST of `body` to `url`, by the same curl as the AI requests (K0072, the verifiable credentials'
+/// OpenID4VP `direct_post`): the address and the body go on curl's standard input, never on its command line (a vp_token is personal data);
+/// redirects are not followed; `max_seconds` is the whole wait. Any HTTP status is an answer: `(status, body)`.
+pub fn post_form(url: &str, body: &str, max_seconds: u32) -> Result<(u32, String), PostFailure> {
+    let request = Request {
+        method: "POST",
+        url: url.to_string(),
+        headers: vec![("Content-Type".to_string(), "application/x-www-form-urlencoded".to_string())],
+        body: Some(body.to_string()),
+        max_seconds,
+        stream: false,
+    };
+    run(&request).map(|answer| (answer.status, answer.body)).map_err(|error| match error.summary {
+        "shell.ai.error.unreachable" => PostFailure::Unreachable,
+        "shell.ai.error.timeout" => PostFailure::Timeout,
+        "shell.ai.error.tls" => PostFailure::Tls,
+        _ => PostFailure::Network,
+    })
 }
 
 /// How many times a send that the service answered 503 (busy: Google's "The model is overloaded") is sent again, and the wait before each (1 s, then 2 s; a few milliseconds in the tests).
@@ -738,9 +787,28 @@ mod tests {
         })
     }
 
+    /// K0146 Z8: a test sends only to this computer (the address check, and the stop for any other host).
+    #[test]
+    fn z8_ai_tests_never_leave_the_machine() {
+        let _env = crate::test_env::settings_folder();
+        for url in ["http://127.0.0.1:8080/v1", "http://localhost/v1/models", "http://[::1]:11434/x", "http://LOCALHOST:1/"] {
+            assert!(goes_to_this_computer(url), "{url}");
+        }
+        for url in ["https://api.openai.com/v1", "http://127.0.0.1.evil.example/", "http://localhost@evil.example/", "http://evil.example/127.0.0.1", "http://10.0.0.1/", "localhost", ""] {
+            assert!(!goes_to_this_computer(url), "{url}");
+        }
+        let stopped = std::panic::catch_unwind(|| refuse_remote_in_tests(&Request { method: "GET", url: "https://api.anthropic.com/v1/models".into(), headers: vec![], body: None, max_seconds: 1, stream: false }));
+        assert!(stopped.is_err(), "a request to a service is stopped in a test");
+        refuse_remote_in_tests(&Request { method: "GET", url: "http://127.0.0.1:1/".into(), headers: vec![], body: None, max_seconds: 1, stream: false });
+        // Both places that start curl call it first.
+        let chat = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/ai/chat.rs")).unwrap();
+        assert!(chat.contains("refuse_remote_in_tests(&request)"), "chat::run");
+    }
+
     /// The config text puts address, key and body inside quotes with escapes (a quote or a line break in a value cannot add a setting).
     #[test]
     fn the_curl_configuration_cannot_be_broken_out_of_by_a_value() {
+        let _env = crate::test_env::settings_folder();
         let request = Request { method: "POST", url: "http://x/a\"b".into(), headers: vec![("X".into(), "a\nurl = \"http://evil\"".into())], body: Some("{\"a\":\"\\n\"}".into()), max_seconds: 5, stream: false };
         let config = curl_config(&request);
         assert!(!config.lines().any(|l| l.starts_with("url = \"http://evil")), "{config}");
@@ -752,6 +820,7 @@ mod tests {
     /// its first, `ada`, is no deployment, a 404). The key goes in the header the service wants (K6) and the list is the only request.
     #[test]
     fn a_read_list_is_the_test_and_no_model_is_asked() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|r: &Recorded| {
             if r.method == "GET" { (200, r#"{"data":[{"id":"ada"},{"id":"babbage"}]}"#.to_string(), vec![]) } else { (404, r#"{"error":{"code":"DeploymentNotFound","message":"The API deployment for this resource does not exist."}}"#.to_string(), vec![]) }
         }));
@@ -774,6 +843,7 @@ mod tests {
     /// K0138 A2: a service whose list cannot be read (none: a 404) is tested the old way, by one question to the model the connection is used with; a 404 for the question is the address's; with no model chosen there is nothing to test with.
     #[test]
     fn a_service_with_no_list_is_tested_by_the_question() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|r: &Recorded| {
             if r.method == "GET" { (404, "{}".to_string(), vec![]) } else if r.body.contains("my-deployment") { (200, r#"{"choices":[{"message":{"content":"OK"}}]}"#.to_string(), vec![]) } else { (404, "{}".to_string(), vec![]) }
         }));
@@ -789,6 +859,7 @@ mod tests {
     /// A6: the settings page's test goes through `client::test_connection` (the only place that decides what a test asks), once, and hands over the model of the connection; nothing else of the AI has a test of its own.
     #[test]
     fn a_connection_is_tested_in_one_place() {
+        let _env = crate::test_env::settings_folder();
         let page = include_str!("settings_page.rs");
         assert_eq!(page.matches("client::test_connection(").count(), 1, "the settings page tests once, through the client");
         assert!(page.contains("model: connection::last_model(&connection.id)"), "the page hands over the model of the connection");
@@ -800,6 +871,7 @@ mod tests {
     /// K6: each service's header for the key; Gemini's is not in the address.
     #[test]
     fn ai229_auth_header_per_service() {
+        let _env = crate::test_env::settings_folder();
         for (service, header, value_has) in [(Service::Claude, "x-api-key", "k-1"), (Service::Gemini, "x-goog-api-key", "k-1")] {
             let fake = FakeAi::start(Arc::new(|r: &Recorded| {
                 if r.method == "GET" { (200, r#"{"data":[{"id":"m"}],"models":[{"name":"models/m"}]}"#.to_string(), vec![]) } else { (200, "{}".to_string(), vec![]) }
@@ -821,6 +893,7 @@ mod tests {
     /// C8: 401 is told with the status and the service's code, and the key (even echoed by the service) is not in it.
     #[test]
     fn ai229_test_connection_401_message_box() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|_| (401, r#"{"error":{"message":"Incorrect API key provided: sk-test-SECRET99","code":"invalid_api_key"}}"#.to_string(), vec![])));
         let error = test_connection(&target(Service::Compat, &format!("{}/v1", fake.url()), "m", "sk-test-SECRET99")).unwrap_err();
         assert_eq!(error.summary, "shell.ai.error.key");
@@ -831,6 +904,7 @@ mod tests {
     /// C9: the failures that are not 401 are told, none hangs.
     #[test]
     fn ai229_test_connection_failure_matrix() {
+        let _env = crate::test_env::settings_folder();
         for (status, summary) in [(429, "shell.ai.error.rate-limit"), (500, "shell.ai.error.server"), (404, "shell.ai.error.not-found")] {
             let fake = FakeAi::start(Arc::new(move |_| (status, "{\"error\":{\"type\":\"x\"}}".to_string(), vec![])));
             let error = test_connection(&target(Service::Compat, &format!("{}/v1", fake.url()), "m", "k")).unwrap_err();
@@ -849,6 +923,7 @@ mod tests {
     /// C9: a service that never answers is cut off at the time asked for.
     #[test]
     fn a_silent_service_times_out() {
+        let _env = crate::test_env::settings_folder();
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         let hold = std::thread::spawn(move || { let streams: Vec<_> = listener.incoming().take(1).flatten().collect(); std::thread::sleep(std::time::Duration::from_secs(4)); drop(streams); });
@@ -864,6 +939,7 @@ mod tests {
     /// D2: a 302 to another host is not followed (the trap saw no request).
     #[test]
     fn ai229_redirect_not_followed() {
+        let _env = crate::test_env::settings_folder();
         let trap = FakeAi::start(Arc::new(|_| (200, "{}".to_string(), vec![])));
         let trap_url = format!("{}/stolen", trap.url());
         let fake = FakeAi::start(Arc::new(move |_| (302, String::new(), vec![("Location".to_string(), trap_url.clone())])));
@@ -875,6 +951,7 @@ mod tests {
     /// D10: an address refused now is refused before anything is sent, also when the settings file holds it.
     #[test]
     fn ai229_url_rechecked_before_send() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(ok_script());
         for bad in ["http://example.com/v1", "https://user:pw@example.com", "ftp://x", ""] {
             let error = test_connection(&target(Service::Compat, bad, "m", "k")).unwrap_err();
@@ -886,6 +963,7 @@ mod tests {
     /// K5: the key is not on curl's command line (the command made for a request has only `-q --config -`).
     #[test]
     fn ai229_key_not_in_process_args() {
+        let _env = crate::test_env::settings_folder();
         let command = curl_command();
         let args: Vec<String> = command.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
         assert_eq!(args, ["-q", "--config", "-"]);
@@ -895,12 +973,14 @@ mod tests {
     /// K4: the redaction takes the key out of any text.
     #[test]
     fn ai229_error_text_never_has_key() {
+        let _env = crate::test_env::settings_folder();
         assert_eq!(redact("bad key sk-test-ZZ9 given", "sk-test-ZZ9"), "bad key *** given");
         assert_eq!(redact("short", ""), "short");
     }
 
     #[test]
     fn the_models_of_each_service_are_read() {
+        let _env = crate::test_env::settings_folder();
         assert_eq!(parse_models(Service::Gemini, r#"{"models":[{"name":"models/gemini-x"},{"name":"models/gemini-a"}]}"#), ["gemini-a", "gemini-x"]);
         assert_eq!(parse_models(Service::Claude, r#"{"data":[{"id":"claude-b"},{"id":"claude-a"},{"id":"claude-a"}]}"#), ["claude-a", "claude-b"]);
         assert!(parse_models(Service::OpenAi, "[]").is_empty());
@@ -917,6 +997,7 @@ mod tests {
     /// Gemini's list names a model that only answers the Interactions API: the test passes on the list (K0138: nothing is asked, so both stay among the choices; the chat's own 400 teaches `unusable_models`, AM2).
     #[test]
     fn gemini_interactions_only_models_are_left_out_and_the_test_passes() {
+        let _env = crate::test_env::settings_folder();
         let list = r#"{"models":[{"name":"models/zz-agent-preview","supportedGenerationMethods":["generateContent","countTokens"]},{"name":"models/gemini-ok","supportedGenerationMethods":["generateContent"]}]}"#;
         let fake = FakeAi::start(Arc::new(move |r: &Recorded| if r.method == "GET" { (200, list.to_string(), vec![]) } else { (400, r#"{"error":{"code":400,"message":"This model only supports Interactions API.","status":"INVALID_ARGUMENT"}}"#.to_string(), vec![]) }));
         for remembered in ["", "zz-agent-preview"] {
@@ -930,6 +1011,7 @@ mod tests {
     /// K0138: a model the list does not have (an old name, an Azure deployment) does not fail the test: the list was read and nothing is asked; the choices are the service's list (Gemini's only the models that answer generateContent).
     #[test]
     fn a_name_the_list_does_not_have_does_not_fail_the_test() {
+        let _env = crate::test_env::settings_folder();
         for service in [Service::OpenAi, Service::Claude, Service::Gemini, Service::Compat] {
             let body = list_body(service);
             let fake = FakeAi::start(Arc::new(move |r: &Recorded| if r.method == "GET" { (200, body.clone(), vec![]) } else { (404, r#"{"error":{"message":"model not found","status":"NOT_FOUND"}}"#.to_string(), vec![]) }));
@@ -943,6 +1025,7 @@ mod tests {
     /// A failure of the question where there is no list (the key refused, a busy service) is the failure; a 404 when the list itself was not found is the address's. A list that is read is never contradicted by a question (K0138).
     #[test]
     fn a_failure_of_the_question_is_told_and_a_missing_list_is_the_address() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|r: &Recorded| if r.method == "GET" { (404, "{}".to_string(), vec![]) } else { (429, "{}".to_string(), vec![]) }));
         let error = test_connection(&target(Service::Compat, &fake.url(), "new-model", "")).unwrap_err();
         assert_eq!(error.summary, "shell.ai.error.rate-limit");
@@ -958,6 +1041,7 @@ mod tests {
     /// reason, and a failure that says all in its summary (the key not set) has no empty "詳細：" line in the message.
     #[test]
     fn the_detail_of_a_failed_test_is_never_empty() {
+        let _env = crate::test_env::settings_folder();
         let bodies = ["", "{}", "plain words from a proxy", r#"{"error":{"message":"nope","code":"c1"}}"#];
         for service in [Service::OpenAi, Service::Claude, Service::Gemini, Service::Compat] {
             for status in [401u16, 403, 404, 429, 500, 503] {
@@ -982,6 +1066,7 @@ mod tests {
     /// A busy service (503, Google's "The model is overloaded") is asked again a few times: 503 then 200 is a connection; 503 every time is told as busy, in the service's own words, after the retries and no more.
     #[test]
     fn a_busy_service_is_asked_again_and_then_told() {
+        let _env = crate::test_env::settings_folder();
         let asked = Arc::new(std::sync::Mutex::new(0usize));
         let counter = asked.clone();
         let fake = FakeAi::start(Arc::new(move |r: &Recorded| {
@@ -1017,6 +1102,7 @@ mod tests {
     /// A refusal that is the request's (400, 429, 503) says why in the service's own words, the key taken out (a 401 or 403 is not told: such a message may echo the key's start) (a 400 INVALID_ARGUMENT said only its code before: "Invalid JSON payload received. Unknown name additionalProperties").
     #[test]
     fn a_refusal_shows_the_services_own_words() {
+        let _env = crate::test_env::settings_folder();
         for status in [400u32, 429, 503] {
             let answer = Answer { status, body: r#"{"error":{"code":400,"message":"Invalid JSON payload received. Unknown name \"additionalProperties\" at 'tools[0]'. sk-test-WORDS1","status":"INVALID_ARGUMENT"}}"#.to_string() };
             let error = http_failure(&answer, "sk-test-WORDS1");
@@ -1028,6 +1114,7 @@ mod tests {
     /// Gemini gives its models by pages: all are read (the list is the test: nothing is asked).
     #[test]
     fn gemini_models_are_read_page_by_page() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|r: &Recorded| {
             if r.method == "GET" && r.path.contains("pageToken=p2") {
                 (200, r#"{"models":[{"name":"models/gemini-b","supportedGenerationMethods":["generateContent"]}]}"#.to_string(), vec![])
@@ -1044,6 +1131,7 @@ mod tests {
     /// The test connection of an OpenAI connection left to itself: a 400 that names Responses is asked again there, and the connection remembers it; chosen as Responses, it asks there at once.
     #[test]
     fn ai229_test_connection_falls_back_to_responses() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|r: &Recorded| {
             if r.path.ends_with("/chat/completions") {
                 (400, r#"{"error":{"message":"only supported in v1/responses"}}"#.to_string(), vec![])
@@ -1072,6 +1160,7 @@ mod tests {
     /// one GET, one POST with a body, then the whole test connection (the list: a GET).
     #[test]
     fn ai229_test_connection_to_localhost_waits_for_nothing() {
+        let _env = crate::test_env::settings_folder();
         let fake = FakeAi::start(Arc::new(|r: &Recorded| if r.method == "GET" { (200, r#"{"data":[{"id":"m"}]}"#.to_string(), vec![]) } else { (200, r#"{"choices":[]}"#.to_string(), vec![]) }));
         let t = target(Service::Compat, &format!("{}/v1", fake.url()), "m", "k");
         let timed = |request: Request| {
@@ -1098,6 +1187,7 @@ mod tests {
     /// (AM3, K0138) A zero-quota 429 is not met by the test any more: the list is read, nothing is asked, the test passes and every model stays among the choices (the send meets the 429 and goes on, am3/am4 of the send).
     #[test]
     fn gemini_zero_quota_429_does_not_fail_a_test_that_asks_no_model() {
+        let _env = crate::test_env::settings_folder();
         assert!(is_quota_zero(ZERO_429) && !is_quota_zero(MINUTE_429));
         assert!(is_quota_zero(r#"{"error":{"message":"... limit: 0, model: x","status":"RESOURCE_EXHAUSTED"}}"#) && !is_quota_zero(r#"{"error":{"message":"... limit: 05, model: x","status":"RESOURCE_EXHAUSTED"}}"#));
         let list = r#"{"models":[{"name":"models/gemini-aaa-flash","supportedGenerationMethods":["generateContent"]},{"name":"models/gemini-bbb-flash","supportedGenerationMethods":["generateContent"]}]}"#;
@@ -1110,6 +1200,7 @@ mod tests {
     /// (AM4, K0138) A per-minute 429 is not met by the test either (nothing is asked); the send says which model was asked (am3_am4 of the send).
     #[test]
     fn gemini_per_minute_429_does_not_fail_a_test_that_asks_no_model() {
+        let _env = crate::test_env::settings_folder();
         let list = r#"{"models":[{"name":"models/gemini-aaa-flash","supportedGenerationMethods":["generateContent"]}]}"#;
         let fake = FakeAi::start(Arc::new(move |r: &Recorded| if r.method == "GET" { (200, list.to_string(), vec![]) } else { (429, MINUTE_429.to_string(), vec![]) }));
         assert!(test_connection(&target(Service::Gemini, &fake.url(), "", "sk-test-Q5")).is_ok());
@@ -1119,6 +1210,7 @@ mod tests {
     /// K0138: a Gemini model that works only with the Computer Use tool is told by its 400 like the Interactions-only ones (the same function, so the test, the send and the panel learn it), and the models named for it are last in the default order.
     #[test]
     fn a_computer_use_only_gemini_model_is_one_that_cannot_be_used_for_the_chat() {
+        let _env = crate::test_env::settings_folder();
         assert!(is_interactions_only(r#"{"error":{"code":400,"message":"This model requires the use of the Computer Use tool.","status":"INVALID_ARGUMENT"}}"#));
         assert!(is_interactions_only(r#"{"error":{"code":400,"message":"This model only supports Interactions API.","status":"INVALID_ARGUMENT"}}"#));
         assert!(!is_interactions_only(r#"{"error":{"code":400,"message":"Invalid JSON payload received.","status":"INVALID_ARGUMENT"}}"#));
@@ -1130,6 +1222,7 @@ mod tests {
     /// (AM1, default) With no model chosen, Gemini's models with a free tier are asked first (Flash before Pro, image and speech models last), whatever the list's order.
     #[test]
     fn gemini_asks_a_free_tier_model_first() {
+        let _env = crate::test_env::settings_folder();
         let mut list: Vec<String> = ["gemini-3.1-pro-preview", "gemini-3.1-flash-image", "gemini-3.5-flash-lite", "gemini-x-tts", "gemini-3.8-flash"].map(String::from).to_vec();
         assert_eq!(ordered_models(Service::Gemini, list.clone(), &["gemini-3.5-flash-lite".to_string()]).first().map(String::as_str), Some("gemini-3.8-flash"));
         list = ordered_models(Service::Gemini, list, &[]);
@@ -1140,7 +1233,8 @@ mod tests {
     /// (R4) The model asked is decided in one function (`ordered_models`), by the test connection and by the panel and the send (`models::choices`).
     #[test]
     fn one_function_orders_the_models() {
-        let (client, models) = (include_str!("client.rs").split("#[cfg(test)]").next().unwrap(), include_str!("models.rs"));
+        let _env = crate::test_env::settings_folder();
+        let (client, models) = (include_str!("client.rs").split("#[cfg(test)]\nmod tests").next().unwrap(), include_str!("models.rs"));
         assert_eq!(client.matches("gemini_free_first(").count(), 2, "its definition and the one call in ordered_models");
         assert!(client.contains("ordered_models(target.service") && models.contains("client::ordered_models("));
         assert!(!models.contains("gemini_free_first"));
@@ -1152,6 +1246,7 @@ mod tests {
     /// (R1, R3) The key field is made in one place (`key_field`), and every way to open the editor goes through `ai_edit_open`, which builds the field's start with `key_field_start`.
     #[test]
     fn the_key_field_is_made_in_one_place_and_every_entry_opens_the_same_editor() {
+        let _env = crate::test_env::settings_folder();
         let page = include_str!("settings_page.rs");
         assert_eq!(page.matches("set_masked(").count(), 1, "the one place that masks a field");
         assert_eq!(page.matches("AiEdit {").count(), 2, "its definition and the one place it is made");
@@ -1167,6 +1262,7 @@ mod tests {
     /// (R2) The dots that stand for a saved key are one constant of twelve bullets; no other bullet text for a key is written in the AI sources.
     #[test]
     fn the_dots_are_one_constant() {
+        let _env = crate::test_env::settings_folder();
         use super::super::settings_page::KEY_PLACEHOLDER;
         assert_eq!(KEY_PLACEHOLDER.chars().count(), 12);
         assert!(KEY_PLACEHOLDER.chars().all(|c| c == '\u{2022}'));
@@ -1179,6 +1275,7 @@ mod tests {
     /// (R5) What says a Gemini model cannot be used for the chat (a 400 that names the Interactions API) is one function, `is_interactions_only`; the other files call it and do not repeat its words.
     #[test]
     fn the_interactions_only_rule_is_one_function() {
+        let _env = crate::test_env::settings_folder();
         for (name, text) in [("chat.rs", include_str!("chat.rs")), ("panel.rs", include_str!("panel.rs")), ("models.rs", include_str!("models.rs")), ("connection.rs", include_str!("connection.rs"))] {
             assert!(!text.to_ascii_lowercase().contains("only supports interactions"), "{name} repeats the words");
         }
@@ -1188,6 +1285,7 @@ mod tests {
     /// (AM11) Every failure status of every service that is asked over HTTP has its own message (none falls to the unknown one), and the detail says the status.
     #[test]
     fn every_failure_status_of_every_service_has_its_own_message() {
+        let _env = crate::test_env::settings_folder();
         for service in [Service::OpenAi, Service::Claude, Service::Gemini, Service::Compat] {
             for (status, summary) in [(401u16, "shell.ai.error.key"), (403, "shell.ai.error.key"), (404, "shell.ai.error.not-found"), (429, "shell.ai.error.rate-limit"), (500, "shell.ai.error.server"), (503, "shell.ai.error.busy")] {
                 let fake = FakeAi::start(Arc::new(move |_: &Recorded| (status, "{}".to_string(), vec![])));

@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 ibis-calc.workspace = true
 ibis-m-lang.workspace = true
+unicode-segmentation = "1.13"
 
 [target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
 apache-avro = { version = "0.22", default-features = false, features = ["snappy"] }

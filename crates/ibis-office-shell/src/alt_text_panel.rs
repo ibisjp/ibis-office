@@ -88,9 +88,7 @@ impl BaseEditor {
         if self.uses_shape_edit() {
             self.shape_edit.alt_text_panel = None;
         }
-        self.sidebar_open = false;
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn clear_alt_text_fields(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -262,18 +260,8 @@ impl BaseEditor {
                         .text_color(rgb(0x5f6368))
                         .child(t("pptx.alt-text.hint")),
                 )
-                .child(
-                    v_flex()
-                        .gap_1()
-                        .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(t("pptx.alt-text.title")))
-                        .child(crate::chrome::text_field(&title_field).full_width()),
-                )
-                .child(
-                    v_flex()
-                        .gap_1()
-                        .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(t("pptx.alt-text.description")))
-                        .child(crate::chrome::text_field(&desc_field).full_width()),
-                );
+                .child(crate::chrome::text_field_row(t("pptx.alt-text.title"), crate::chrome::text_field(&title_field).full_width()))
+                .child(crate::chrome::text_field_row(t("pptx.alt-text.description"), crate::chrome::text_field(&desc_field).full_width()));
         }
         let panel_actions = crate::chrome::action_bar()
                 .action(

@@ -179,7 +179,20 @@ pub(super) fn trim_spans(text: &str) -> Result<Vec<(usize, usize, usize, usize, 
     Ok(p.trim_spans)
 }
 
+/// Where a function's name stands for the function itself, called as a value (`(@SUM)(1,2)`: the `SUM`, GitHub #395), as byte
+/// ranges of `text`; a formula that does not parse has none.
+pub(super) fn function_value_spans(text: &str) -> Vec<(usize, usize)> {
+    if check_length(text).is_err() {
+        return Vec::new();
+    }
+    parsed(text).map(|(_, p)| p.function_value_spans).unwrap_or_default()
+}
+
 fn parse_with_implicit_spans(text: &str) -> Result<(Expr, Vec<(usize, usize)>), ParseError> {
+    parsed(text).map(|(e, p)| (e, p.implicit_spans))
+}
+
+fn parsed(text: &str) -> Result<(Expr, Parser), ParseError> {
     let tokens = tokenize(text).map_err(|e| ParseError { at: e.at, message: e.message.to_string() })?;
     let mut p = Parser::new(tokens, text.len());
     if p.tokens.is_empty() {
@@ -189,7 +202,7 @@ fn parse_with_implicit_spans(text: &str) -> Result<(Expr, Vec<(usize, usize)>), 
     if p.i < p.tokens.len() {
         return Err(p.error("数式の終わりに余分なものがあります"));
     }
-    Ok((e, p.implicit_spans))
+    Ok((e, p))
 }
 
 /// What an operand is wanted as, for where Excel shows `@` in a formula it keeps as a plain (not dynamic array) one (`legacy_at_positions`).
@@ -218,6 +231,8 @@ struct Parser {
     i: usize,
     end: usize,
     implicit_spans: Vec<(usize, usize)>,
+    /// Where a function's name stands for the function, called as a value: the `SUM` of `(@SUM)(1,2)`.
+    function_value_spans: Vec<(usize, usize)>,
     trim_spans: Vec<(usize, usize, usize, usize, Op)>,
     want: Want,
     depth: usize,
@@ -228,7 +243,7 @@ struct Parser {
 
 impl Parser {
     fn new(tokens: Vec<Spanned>, end: usize) -> Self {
-        Parser { tokens, i: 0, end, implicit_spans: Vec::new(), trim_spans: Vec::new(), want: Want::Value, depth: 0, nest: 0, marks: Vec::new() }
+        Parser { tokens, i: 0, end, implicit_spans: Vec::new(), function_value_spans: Vec::new(), trim_spans: Vec::new(), want: Want::Value, depth: 0, nest: 0, marks: Vec::new() }
     }
 
     /// The operands of an operator: one value each (inside an array calculation they stay arrays).
@@ -525,6 +540,8 @@ impl Parser {
     }
 
     fn postfix(&mut self) -> Result<Expr, ParseError> {
+        let first = self.i;
+        let in_parentheses = self.peek() == Some(&Token::LParen);
         let mut e = self.primary()?;
         let mut chain = 0usize;
         loop {
@@ -539,8 +556,18 @@ impl Parser {
                     self.i += 1;
                     e = Expr::Spill(Box::new(e));
                 }
-                // A value called: LAMBDA(x,x)(1), or a name bound by LET.
-                Some(Token::LParen) if matches!(e, Expr::Call { .. } | Expr::Invoke { .. }) => {
+                // A value called: a function's result (`LAMBDA(x,x)(1)`), or a value in parentheses (GitHub #395): `(@SUM)(1,2)`,
+                // `(LAMBDA(x,x+1))(2)`, `(f)(2)` of LET, `(A1)(1,2)` (#REF!).
+                Some(Token::LParen) if in_parentheses || matches!(e, Expr::Call { .. } | Expr::Invoke { .. }) => {
+                    if !callable_in_parentheses(&e) {
+                        return Err(self.error("この値は関数として呼び出せません"));
+                    }
+                    if in_parentheses
+                        && let Some(word) = called_function_value(&e)
+                        && let Some(t) = self.tokens[first..self.i].iter().find(|t| matches!(&t.token, Token::Word(w) if w == word))
+                    {
+                        self.function_value_spans.push((t.start, t.end));
+                    }
                     self.i += 1;
                     let args = self.arguments(None)?;
                     e = Expr::Invoke { callee: Box::new(e), args };
@@ -682,6 +709,39 @@ impl Parser {
         }
         Ok(Expr::Array(rows))
     }
+}
+
+/// Whether a value in parentheses may be called, as Excel takes it typed (measured, test/fixtures/office-truth/issue395-excel.tsv):
+/// anything after `@` (`(@SUM)(1,2)`; `(@A1)(1,2)` is #REF!), a function's result (`(LAMBDA(x,x+1))(2)`), a reference or a name
+/// (`(A1)(1,2)` is #REF!, `(f)(2)` of LET, `(NOSUCHFN)(1,2)` is #NAME?); not a function's name without `@` (`(SUM)(1,2)`) nor a
+/// constant (`(1)(2)`).
+fn callable_in_parentheses(e: &Expr) -> bool {
+    match e {
+        Expr::Implicit(_) | Expr::Call { .. } | Expr::Invoke { .. } | Expr::Ref(_) | Expr::Range(..) | Expr::Structured { .. } | Expr::Spill(_) => true,
+        Expr::Name { .. } => function_value(e).is_none(),
+        _ => false,
+    }
+}
+
+/// The function's name of a called `@SUM` (`_xlfn.SINGLE(SUM)` as a file writes the `@`).
+fn called_function_value(e: &Expr) -> Option<&str> {
+    match e {
+        Expr::Implicit(inner) => function_value(inner),
+        Expr::Call { name, args } if name == "SINGLE" && args.len() == 1 => function_value(&args[0]),
+        _ => None,
+    }
+}
+
+/// The word of a bare name that stands for one of the engine's functions (`SUM` alone; `_xleta.SUM` as a file writes it).
+fn function_value(e: &Expr) -> Option<&str> {
+    let Expr::Name { sheet: None, name } = e else { return None };
+    is_function_word(name).then_some(name.as_str())
+}
+
+/// Whether a word is the name of one of the functions Excel has (with or without the prefixes a file adds: `_xleta.SUM`, `_xlfn.XLOOKUP`).
+pub(super) fn is_function_word(word: &str) -> bool {
+    let bare = if word.get(..7).is_some_and(|p| p.eq_ignore_ascii_case("_xleta.")) { &word[7..] } else { word };
+    !word.starts_with('\u{0}') && crate::functions::table::function_value_info(&function_name(bare)).is_some()
 }
 
 /// What argument `i` of `function` is wanted as. Where the function takes ranges as they are (SUM's, VLOOKUP's table) or gives them back (the dynamic array

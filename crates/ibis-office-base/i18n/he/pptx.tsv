@@ -228,6 +228,7 @@ pptx.normal-view	תצוגה רגילה
 pptx.grid-view	תצוגת רשת
 pptx.reading-view	תצוגת קריאה
 pptx.reading.slide-count	שקף {current} מתוך {total}
+pptx.thumbnails-pane	תמונות ממוזערות
 pptx.notes	הצג הערות דובר
 pptx.new-slide	שקף חדש
 pptx.duplicate-slide	שכפל שקף
@@ -862,7 +863,9 @@ fill.path.rect	מרכז כחול ללבן, מלבן
 fill.path.shape	מרכז כחול ללבן, צורה
 pptx.chrome.clear-all-formatting	נקה את כל העיצוב (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} שנ׳
-pptx.chrome.count-shapes-selected	נבחרו {count} צורות
+pptx.chrome.count-shapes-selected#one	נבחרה {count} צורה
+pptx.chrome.count-shapes-selected#two	נבחרו {count} צורות
+pptx.chrome.count-shapes-selected#other	נבחרו {count} צורות
 pptx.chrome.pattern-preset	תבנית ({preset})
 pptx.chrome.slide-index	שקף {index}
 pptx.grid-view.slide-n	שקף {n}
@@ -1012,14 +1015,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	הצורות יוקטנו או יוג
 pptx.theme-colors	צבעי ערכת נושא וגופנים…
 pptx.theme.palette	לוח צבעי ערכת נושא
 pptx.theme.palette-selected	החל צבעי ערכת נושא על השקפים שנבחרו
-pptx.theme.palette.office	Office (רגיל)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	שמור את ערכת הנושא הנוכחית...
 pptx.theme.effects	אפקטי ערכת נושא
 pptx.theme.effects.office	Office (רגיל)
@@ -1144,7 +1139,9 @@ pptx.replace-fonts	החלף גופנים…
 pptx.replace-fonts.with	עם
 pptx.replace-fonts.replace	החלף עם
 pptx.replace-fonts.fonts-used-presentation	גופנים שבשימוש במצגת
-pptx.replace-fonts.replaced-fonts-n-location-s	הגופנים הוחלפו ב-{n} מקומות
+pptx.replace-fonts.replaced-fonts-n-location-s#one	הגופנים הוחלפו ב-{n} מקום
+pptx.replace-fonts.replaced-fonts-n-location-s#two	הגופנים הוחלפו ב-{n} מקומות
+pptx.replace-fonts.replaced-fonts-n-location-s#other	הגופנים הוחלפו ב-{n} מקומות
 pptx.replace-fonts.font-replace-was-not-found	הגופן להחלפה לא נמצא
 pptx.table-style-options	אפשרויות סגנון טבלה
 pptx.table-style	סגנון טבלה
@@ -1246,7 +1243,9 @@ pptx.misc.clear-all-ink-slide	מחק את כל הדיו בשקף
 pptx.slideshow.see-all-slides	ראה את כל השקפים
 pptx.misc.see-all-slides	ראה את כל השקפים
 pptx.grid-view.slide-sorter	מיון שקפים
-pptx.grid-view.n-slides	{n} שקפים
+pptx.grid-view.n-slides#one	{n} שקף
+pptx.grid-view.n-slides#two	{n} שקפים
+pptx.grid-view.n-slides#other	{n} שקפים
 pptx.gridlines	קווי רשת
 pptx.guides	קווי עזר
 pptx.snap-to-grid	הצמדה לרשת
@@ -1594,7 +1593,9 @@ pptx.print-panel.current-slide	השקף הנוכחי
 pptx.print-panel.custom-range	טווח מותאם אישית
 pptx.print-panel.slides-placeholder	למשל 1,3,5-8
 pptx.print-panel.full-page-slides	שקפים בעמוד מלא
-pptx.print-panel.handouts-n-slides-per-page	חומרי עזר ({n} שקפים בעמוד)
+pptx.print-panel.handouts-n-slides-per-page#one	חומרי עזר ({n} שקף בעמוד)
+pptx.print-panel.handouts-n-slides-per-page#two	חומרי עזר ({n} שקפים בעמוד)
+pptx.print-panel.handouts-n-slides-per-page#other	חומרי עזר ({n} שקפים בעמוד)
 pptx.print-panel.color	צבע
 pptx.print-panel.grayscale	גווני אפור
 pptx.print-panel.pure-black-white	שחור ולבן טהור
@@ -1620,7 +1621,9 @@ pptx.compress.web-150-ppi	אינטרנט (150 ppi)
 pptx.compress.e-mail-96-ppi	דואר אלקטרוני (96 ppi)
 pptx.compress.compress-pictures	דחיסת תמונות
 pptx.compress.no-pictures-can-made-smaller	לא ניתן להקטין אף תמונה
-pptx.compress.compressed-n-picture-s-before	נדחסו {n} תמונות ({before} KB ל-{after} KB)
+pptx.compress.compressed-n-picture-s-before#one	נדחסה {n} תמונה ({before} KB ל-{after} KB)
+pptx.compress.compressed-n-picture-s-before#two	נדחסו {n} תמונות ({before} KB ל-{after} KB)
+pptx.compress.compressed-n-picture-s-before#other	נדחסו {n} תמונות ({before} KB ל-{after} KB)
 transition.morph	מורף
 transition.dir.by-object	אובייקטים
 transition.dir.by-word	מילים
@@ -1751,15 +1754,25 @@ _pptx.company-value	חברה: {value}
 _pptx.last-modified-by-value	עודכן לאחרונה על ידי: {value}
 _pptx.custom-properties-count	מאפיינים מותאמים אישית ({count})
 _pptx.found-details	נמצא: {details}
-_pptx.count-comments-found	נמצאו {count} הערות
-_pptx.speaker-notes-found-on-count-slides	נמצאו הערות דובר ב-{count} שקפים
-_pptx.count-hidden-slides-found	נמצאו {count} שקפים מוסתרים
+_pptx.count-comments-found#one	נמצאה {count} הערה
+_pptx.count-comments-found#two	נמצאו {count} הערות
+_pptx.count-comments-found#other	נמצאו {count} הערות
+_pptx.speaker-notes-found-on-count-slides#one	נמצאו הערות דובר ב-{count} שקף
+_pptx.speaker-notes-found-on-count-slides#two	נמצאו הערות דובר ב-{count} שקפים
+_pptx.speaker-notes-found-on-count-slides#other	נמצאו הערות דובר ב-{count} שקפים
+_pptx.count-hidden-slides-found#one	נמצא שקף מוסתר אחד
+_pptx.count-hidden-slides-found#two	נמצאו שני שקפים מוסתרים
+_pptx.count-hidden-slides-found#other	נמצאו {count} שקפים מוסתרים
 _pptx.count-off-slide-objects-found	נמצאו {count} אובייקטים מחוץ לשקף
 _pptx.series-number	סדרה {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} נק׳{dash}
-_pptx.count-slides	({count} שקפים)
+_pptx.count-slides#one	({count} שקף)
+_pptx.count-slides#two	({count} שקפים)
+_pptx.count-slides#other	({count} שקפים)
 _pptx.shape-n	צורה {n}
-_pptx.n-times	🔁{n} פעמים
+_pptx.n-times#one	🔁{n} פעם
+_pptx.n-times#two	🔁{n} פעמים
+_pptx.n-times#other	🔁{n} פעמים
 _pptx.start-s-end-s	{start}ש׳–{end}ש׳
 _pptx.value-s	{value}ש׳
 _pptx.on-click-name	⚡️ בלחיצה: {name}
@@ -1774,7 +1787,9 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	שקף {slide_num}: הנ�
 _pptx.the-contrast-between-the-text-color-text-and-the	הניגודיות בין צבע הטקסט (#{text}) לצבע הרקע (#{background}) נמוכה ({ratio}:1; מומלץ {recommended}:1 ומעלה), ולכן הטקסט עלול להיות קשה לקריאה. התאם את צבע הטקסט או הרקע.
 _pptx.slide-slide-num-check-the-reading-order	שקף {slide_num}: בדוק את סדר הקריאה
 _pptx.slide-slide-num-duplicate-slide-title-title	שקף {slide_num}: כותרת שקף כפולה ({title})
-_pptx.checked-again-count-issues	נבדק שוב: {count} בעיות
+_pptx.checked-again-count-issues#one	נבדק שוב: {count} בעיה
+_pptx.checked-again-count-issues#two	נבדק שוב: {count} בעיות
+_pptx.checked-again-count-issues#other	נבדק שוב: {count} בעיות
 _pptx.slide-slide-num-shape-name	שקף {slide_num} - {shape_name}
 _pptx.group-n	קבוצה {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1864,14 @@ _pptx.poster-image	תמונת כרזה
 _pptx.kind-background	רקע {kind}
 _pptx.slide-n-of-total	שקף {n} מתוך {total}
 _pptx.left-indent-pt	הזחה משמאל
-_pptx.outer-shadow-count-shapes	צל חיצוני ({count} צורות)
+_pptx.outer-shadow-count-shapes#one	צל חיצוני ({count} צורה)
+_pptx.outer-shadow-count-shapes#two	צל חיצוני ({count} צורות)
+_pptx.outer-shadow-count-shapes#other	צל חיצוני ({count} צורות)
 _pptx.100	100%
 _pptx.items	פריטים
-_pptx.kind-count-shapes	{kind} ({count} צורות)
+_pptx.kind-count-shapes#one	{kind} ({count} צורה)
+_pptx.kind-count-shapes#two	{kind} ({count} צורות)
+_pptx.kind-count-shapes#other	{kind} ({count} צורות)
 _pptx.return-to-normal-view	חזרה לתצוגה רגילה
 _pptx.first-line-indent-pt	הזחת שורה ראשונה
 _pptx.custom-show	הצגה מותאמת אישית
@@ -1861,7 +1880,9 @@ _pptx.n-of-total	{n} מתוך {total}
 _pptx.speaker-notes	הערות דובר
 _pptx.paragraph-line-spacing-spacing-indentation	פסקה (מרווח שורות, מרווח, הזחה)
 _pptx.this-file-is-not-a-picture	הקובץ הזה אינו תמונה.
-_pptx.glow-count-shapes	זוהר ({count} צורות)
+_pptx.glow-count-shapes#one	זוהר ({count} צורה)
+_pptx.glow-count-shapes#two	זוהר ({count} צורות)
+_pptx.glow-count-shapes#other	זוהר ({count} צורות)
 _pptx.can-t-save	לא ניתן לשמור.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	הזן ערכים תקינים בנקודות עבור מרווח שורות, מרווח פסקאות או הזחה.
 _pptx.replace-fonts	החלף גופנים
@@ -2035,7 +2056,9 @@ pptx.audio.insert-to-slide	הוסף לשקף
 pptx.audio.recorded-inserted	הוסף השמע "{name}"
 pptx.audio-record	הקלט שמע…
 pptx.media.section-title	דחיסת מדיה ותאימות
-pptx.media.media-count	{count} קובצי מדיה
+pptx.media.media-count#one	קובץ מדיה אחד
+pptx.media.media-count#two	שני קובצי מדיה
+pptx.media.media-count#other	{count} קובצי מדיה
 pptx.media.compress	דחוס מדיה
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2162,9 @@ pptx.compare.kind.line	קו
 pptx.compare.kind.shape	צורה
 pptx.compare.kind.table	טבלה
 pptx.compare.kind.object	אובייקט
-pptx.compare.title-count	{title} ({n} שינויים)
+pptx.compare.title-count#one	{title} ({n} שינוי)
+pptx.compare.title-count#two	{title} ({n} שינויים)
+pptx.compare.title-count#other	{title} ({n} שינויים)
 pptx.compare.slide-added	➕ [שקף נוסף] שקף {n}: {title}
 pptx.compare.slide-deleted	➖ [שקף נמחק] שקף {n}: {title}
 pptx.compare.slide-modified	📝 שקף {n}: {title}
@@ -2714,3 +2739,7 @@ pptx.grid-guides-panel.show-guides	הצג קווי עזר לציור על המס
 pptx.grid-guides-panel.smart-guides	הצג קווי עזר חכמים כשצורות מיושרות
 pptx.grid-guides-panel.spacing-error	הזן מרווח רשת כמספר בין 0.03 ס״מ ל-14.2 ס״מ
 pptx.links.enter-address	הזן את כתובת הקישור, או בחר מקום במסמך זה.
+pptx.marp-theme	ערכת נושא של Marp…
+pptx.marp-theme.title	ערכת נושא של Marp
+pptx.marp-theme.theme	ערכת נושא
+pptx.marp-theme.custom	(צבעים מותאמים אישית)

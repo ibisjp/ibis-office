@@ -342,12 +342,11 @@ impl BaseEditor {
         let panel_terminal_actions = crate::shell::chrome::action_bar().action(
                 crate::shell::chrome::ActionDefinition::new("eval-close", "", crate::shell::chrome::ActionButtonKind::Normal)
                     .label(text("_shell.close"))
-                    .on_click(cx.listener(|this, _, _, cx| {
+                    .on_click(cx.listener(|this, _, window, cx| {
                         if let Some(s) = this.sheet_state_mut() {
                             s.panels.evaluate_formula = None;
                         }
-                        this.sidebar_open = false;
-                        cx.notify();
+                        this.close_dialog(window, cx);
                     })),
             );
         Some(SidebarPanel::with_footer(text("_xlsx.evaluate-formula").to_string(), body.into_any_element(), panel_terminal_actions))

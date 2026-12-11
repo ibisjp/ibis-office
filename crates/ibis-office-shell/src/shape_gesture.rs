@@ -30,6 +30,10 @@ pub enum Gesture {
     Resize { shape: ShapeId, handle: ResizeHandle, origin: EmuRect, rotation: i32, keep_aspect_on_corners: bool },
     /// The rotation handle of one shape: the rotation it had and its centre (the same unit as the pointer's points).
     Rotate { shape: ShapeId, origin: i32, center: Point<Pixels> },
+    /// A handle of a group's box (K0142, `group_box`): the box when the press began and each shape's frame then; every shape is resized by the box's ratios.
+    ResizeGroup { leaves: Vec<(ShapeId, EmuRect)>, handle: ResizeHandle, origin: EmuRect },
+    /// The rotation handle of a group's box: each shape's frame and turn when the press began, the box, and the box's centre on the screen; every shape turns about the box's centre.
+    RotateGroup { leaves: Vec<(ShapeId, EmuRect, i32)>, origin: EmuRect, center: Point<Pixels> },
 }
 
 /// A gesture with the pointer's place when it began and now (in the unit of the screen's pointer: pixels of the window, or the points of a page).
@@ -38,19 +42,89 @@ pub struct ShapeDrag {
     pub gesture: Gesture,
     pub start: Point<Pixels>,
     pub current: Point<Pixels>,
+    /// The workspace's scroll offset when the press began (`at_scroll`): the sheet scrolled since (the wheel, the edge) carries
+    /// the place the pointer pressed with it, so the shape follows the pointer over the cells it is on now (`following`).
+    pub scroll0: Option<Point<Pixels>>,
 }
 
 impl ShapeDrag {
+    /// The scroll offset of the workspace at the press.
+    pub fn at_scroll(mut self, offset: Point<Pixels>) -> Self {
+        self.scroll0 = Some(offset);
+        self
+    }
+
+    /// This drag as it stands with the workspace scrolled to `offset`: the place pressed (and a rotation's centre) moves with the content.
+    pub fn following(&self, offset: Point<Pixels>) -> Self {
+        let mut drag = self.clone();
+        if let Some(s0) = self.scroll0 {
+            let moved = offset - s0;
+            drag.start = drag.start + moved;
+            if let Gesture::Rotate { center, .. } | Gesture::RotateGroup { center, .. } = &mut drag.gesture {
+                *center = *center + moved;
+            }
+        }
+        drag
+    }
+
     pub fn carry(origins: Vec<(ShapeId, EmuRect)>, at: Point<Pixels>) -> Self {
-        Self { gesture: Gesture::Move { origins }, start: at, current: at }
+        Self { gesture: Gesture::Move { origins }, start: at, current: at, scroll0: None }
     }
 
     pub fn resize(shape: ShapeId, handle: ResizeHandle, origin: EmuRect, rotation: i32, keep_aspect_on_corners: bool, at: Point<Pixels>) -> Self {
-        Self { gesture: Gesture::Resize { shape, handle, origin, rotation, keep_aspect_on_corners }, start: at, current: at }
+        Self { gesture: Gesture::Resize { shape, handle, origin, rotation, keep_aspect_on_corners }, start: at, current: at, scroll0: None }
     }
 
     pub fn turn(shape: ShapeId, origin: i32, center: Point<Pixels>, at: Point<Pixels>) -> Self {
-        Self { gesture: Gesture::Rotate { shape, origin, center }, start: at, current: at }
+        Self { gesture: Gesture::Rotate { shape, origin, center }, start: at, current: at, scroll0: None }
+    }
+
+    pub fn resize_group(leaves: Vec<(ShapeId, EmuRect)>, handle: ResizeHandle, origin: EmuRect, at: Point<Pixels>) -> Self {
+        Self { gesture: Gesture::ResizeGroup { leaves, handle, origin }, start: at, current: at, scroll0: None }
+    }
+
+    pub fn turn_group(leaves: Vec<(ShapeId, EmuRect, i32)>, origin: EmuRect, center: Point<Pixels>, at: Point<Pixels>) -> Self {
+        Self { gesture: Gesture::RotateGroup { leaves, origin, center }, start: at, current: at, scroll0: None }
+    }
+
+    /// The shapes a group's gesture is of (none for the other gestures).
+    pub fn group_leaves(&self) -> Vec<ShapeId> {
+        match &self.gesture {
+            Gesture::ResizeGroup { leaves, .. } => leaves.iter().map(|(id, _)| *id).collect(),
+            Gesture::RotateGroup { leaves, .. } => leaves.iter().map(|(id, _, _)| *id).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Shape `id`'s frame and turn while a group's gesture is on: resized by the box's ratios (its turn kept: `None`), or turned about the box's centre (none: not one of the
+    /// group's shapes, or the pointer has not gone far enough). `emu` turns a distance of the pointer's unit into EMU; `turned_over`: the page is shown turned over (x goes the other way).
+    pub fn group_frame(&self, id: ShapeId, emu: &dyn Fn(Pixels) -> i64, turned_over: bool, shift: bool) -> Option<(EmuRect, Option<i32>)> {
+        if !self.moved() {
+            return None;
+        }
+        match &self.gesture {
+            Gesture::ResizeGroup { leaves, handle, origin } => {
+                let (_, from) = leaves.iter().find(|(l, _)| *l == id)?;
+                let dx = emu(self.current.x - self.start.x);
+                let dx = if turned_over { -dx } else { dx };
+                let to = interaction::resize(*origin, 0, *handle, dx as f64, emu(self.current.y - self.start.y) as f64, shift);
+                Some((crate::group_box::scaled(*from, *origin, to), None))
+            }
+            Gesture::RotateGroup { leaves, origin, .. } => {
+                let (_, from, turn) = leaves.iter().find(|(l, _, _)| *l == id)?;
+                let center = (origin.x as f64 + origin.width as f64 / 2.0, origin.y as f64 + origin.height as f64 / 2.0);
+                let (frame, turn) = crate::group_box::turned_about(*from, *turn, center, self.group_turn_now(shift).unwrap_or(0));
+                Some((frame, Some(turn)))
+            }
+            _ => None,
+        }
+    }
+
+    /// How far a group's rotation turns it now (Shift: 15° steps).
+    pub fn group_turn_now(&self, shift: bool) -> Option<i32> {
+        let Gesture::RotateGroup { center, .. } = &self.gesture else { return None };
+        let p = |q: Point<Pixels>| P::new(f32::from(q.x) as f64, f32::from(q.y) as f64);
+        Some(interaction::rotated(0, p(*center), p(self.start), p(self.current), shift))
     }
 
     /// Whether the pointer has gone far enough for this to be a drag.
@@ -63,7 +137,7 @@ impl ShapeDrag {
     pub fn target(&self) -> Option<ShapeId> {
         match &self.gesture {
             Gesture::Resize { shape, .. } | Gesture::Rotate { shape, .. } => Some(*shape),
-            Gesture::Move { .. } => None,
+            Gesture::Move { .. } | Gesture::ResizeGroup { .. } | Gesture::RotateGroup { .. } => None,
         }
     }
 
@@ -76,9 +150,27 @@ impl ShapeDrag {
 }
 
 impl BaseEditor {
+    /// What a group's gesture (`ResizeGroup`, `RotateGroup`) leaves on slide `slide`: each shape at the frame and turn the drag shows (the sheet and the slide alike).
+    pub fn group_gesture_commands(&self, drag: &ShapeDrag, slide: ibis_doc_model::SlideId, emu: &dyn Fn(Pixels) -> i64, shift: bool) -> Vec<ibis_doc_model::Command> {
+        let mut out = Vec::new();
+        for id in drag.group_leaves() {
+            let Some(s) = self.slide().shape(id) else { continue };
+            let (frame, rotation) = self.gesture_preview(drag, s, emu, shift);
+            if frame != s.frame {
+                out.push(ibis_doc_model::Command::SetFrame { slide, frames: vec![(id, frame)], with_attached: true });
+            }
+            if rotation != s.rotation {
+                out.push(ibis_doc_model::Command::SetTransform { slide, shape: id, rotation, flip_h: s.flip_h, flip_v: s.flip_v });
+            }
+        }
+        out
+    }
+
     /// The frame and rotation `shape` is drawn with while `drag` is on: moved (with Shift along one axis, snapped to the grid, to the other shapes or to the guides, a shape over a chart with it),
     /// resized by its handle (to the grid, to a guide) or turned. `emu` turns a distance of the pointer's unit into EMU; `shift` is Shift held.
     pub fn gesture_preview(&self, drag: &ShapeDrag, shape: &Shape, emu: &dyn Fn(Pixels) -> i64, shift: bool) -> (EmuRect, i32) {
+        let following = drag.following(self.workspace_scroll.offset());
+        let drag = &following;
         let (start, current) = (drag.start, drag.current);
         // A page shown turned over (a sheet that runs right to left): the pointer going left is the shape going right in the page's own x.
         let turned = self.mirror_span().is_some();
@@ -132,6 +224,7 @@ impl BaseEditor {
                 (frame, shape.rotation)
             }
             Gesture::Rotate { shape: id, .. } if *id == shape.id => (shape.frame, drag.rotation_now(shift).unwrap_or(shape.rotation)),
+            Gesture::ResizeGroup { .. } | Gesture::RotateGroup { .. } => drag.group_frame(shape.id, emu, turned, shift).map_or((shape.frame, shape.rotation), |(frame, turn)| (frame, turn.unwrap_or(shape.rotation))),
             _ => (shape.frame, shape.rotation),
         }
     }

@@ -14,6 +14,8 @@ pub mod crypt;
 #[cfg(feature = "interpret")]
 pub mod interpret;
 #[cfg(feature = "interpret")]
+pub mod ucs2_base;
+#[cfg(feature = "interpret")]
 pub mod gradient;
 #[cfg(feature = "interpret")]
 pub mod softmask;

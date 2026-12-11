@@ -2,9 +2,9 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! P1 paragraph spacing, line height and indentation controls.
-use crate::shell::chrome::Checkbox;
-use gpui_kit::component::input::{InputEvent, InputState};
-use gpui_kit::component::{h_flex, v_flex};
+use crate::shell::chrome::checkbox_button;
+use gpui_kit::component::input::InputState;
+use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use ibis_doc_model::{LineHeight, ParaChange};
 use crate::shell::{chrome::SidebarPanel, editor::BaseEditor};
@@ -107,6 +107,9 @@ fn parse_indent_value(raw: &str, current_unit: IndentUnit, char_emu: i64) -> Opt
 #[ibis_office_macros::editor_ext(ParagraphPanel)]
 impl BaseEditor {
     pub fn open_paragraph_edit(&mut self, rule: Option<LineRule>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.genko_fixes_text_size() {
+            return;
+        }
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let Some(target) = self.selected_paragraphs() else { return };
         let Some(document) = self.flow().cloned() else { return };
@@ -153,9 +156,7 @@ impl BaseEditor {
             state.set_value(value, window, cx);
             state
         }));
-        let subscriptions = fields.iter().map(|field| cx.subscribe_in(field, window, |this, _, event: &InputEvent, window, cx| {
-            if let InputEvent::PressEnter { .. } = event { this.apply_paragraph_edit(window, cx); }
-        })).collect();
+        let subscriptions = fields.iter().map(|field| crate::shell::dialog::on_field_plain_enter(field, window, cx, |this, _, window, cx| this.apply_paragraph_edit(window, cx))).collect();
         if let Some(state) = self.doc_state_mut() {
             state.paragraph_edit = Some(ParagraphEditState { fields, rule: current_rule, rule_mixed, indent_unit: initial_unit, contextual_spacing, widow_control, suppress_line_numbers, suppress_auto_hyphens, target, document,
                 initial: (values, current_rule, initial_unit, contextual_spacing, widow_control, suppress_line_numbers, suppress_auto_hyphens), error: None, _subscriptions: subscriptions });
@@ -363,9 +364,7 @@ impl BaseEditor {
         let field_cx = &*cx;
         // The unit is the field's own: pt for the indents and for "at least" / "exactly", a multiple (×) for the "multiple" line spacing.
         let unit = |i: usize| -> Option<SharedString> { match i { 5 if mixed => None, 5 if rule == LineRule::Multiple => Some(crate::shell::i18n::text("docx.paragraph-panel.line-spacing-multiple-unit")), 2..=4 if indent_unit == IndentUnit::Chars => None, _ => Some("pt".into()) } };
-        let row = |label: &'static str, i: usize| h_flex().gap_2()
-            .child(div().w(px(92.)).text_sm().child(crate::shell::i18n::text(label)))
-            .child(crate::shell::chrome::text_field(&fields[i])
+        let row = |label: &'static str, i: usize| crate::shell::chrome::text_field_row(crate::shell::i18n::text(label), crate::shell::chrome::text_field(&fields[i])
                 .when_unit(unit(i).is_some(), unit(i).unwrap_or_default(), px(20.))
                 .spinner(format!("para-field-{i}"), specs[i], field_cx, |_, _, _, _| {}));
         let line_rule: crate::shell::chrome::Shown<LineRule> = if mixed { crate::shell::chrome::Shown::Mixed } else { crate::shell::chrome::Shown::One(rule) };
@@ -373,6 +372,10 @@ impl BaseEditor {
             cx.listener(move |this, _, window, cx| this.choose_paragraph_line_rule(value, window, cx)));
         let indent_choice = |id: &'static str, label: &'static str, value: IndentUnit| crate::shell::chrome::radio_button(id, indent_unit == value, false, crate::shell::i18n::text(label),
             cx.listener(move |this, _, window, cx| this.choose_paragraph_indent_unit(value, window, cx)));
+        let widow_control = edit.widow_control == Some(true);
+        let suppress_line_numbers = edit.suppress_line_numbers == Some(true);
+        let suppress_auto_hyphens = edit.suppress_auto_hyphens == Some(true);
+        let contextual_spacing = edit.contextual_spacing == Some(true);
         let body = v_flex().gap_2().px(px(18.)).py(px(8.))
             .p_0().child(div().text_sm().child(crate::shell::i18n::text("docx.paragraph-panel.indent-units")))
             .child(crate::shell::chrome::radio_group_row("", vec![(indent_choice("indent-chars", "docx.paragraph-panel.characters", IndentUnit::Chars)).into_any_element(), (indent_choice("indent-pt", "pt", IndentUnit::Pt)).into_any_element()]))
@@ -382,22 +385,14 @@ impl BaseEditor {
             .child(div().text_sm().child(crate::shell::i18n::text("docx.paragraph-panel.line-type")))
             .child(crate::shell::chrome::radio_group_row("", vec![(choice("para-multiple", "_shell.multiple", LineRule::Multiple)).into_any_element(), (choice("para-atleast", "_shell.at-least", LineRule::AtLeast)).into_any_element(), (choice("para-exact", "docx.common.exactly", LineRule::Exact)).into_any_element()]))
             .child(row(if mixed { "docx.paragraph-panel.line-spacing-mixed" } else if rule == LineRule::Multiple { "docx.paragraph-panel.line-spacing-multiple" } else { "docx.paragraph-panel.line-spacing-pt" }, 5))
-            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("para-widow-control")
-                .label(crate::shell::i18n::text("docx.paragraph-panel.widow-orphan-control"))
-                .checked(edit.widow_control == Some(true))
-                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_widow_control(*on, cx)))]))
-            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("para-suppress-line-numbers")
-                .label(crate::shell::i18n::text("docx.paragraph-panel.suppress-line-numbers"))
-                .checked(edit.suppress_line_numbers == Some(true))
-                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_suppress_line_numbers(*on, cx)))]))
-            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("para-suppress-auto-hyphens")
-                .label(crate::shell::i18n::text("docx.paragraph-panel.don-t-hyphenate"))
-                .checked(edit.suppress_auto_hyphens == Some(true))
-                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_suppress_auto_hyphens(*on, cx)))]))
-            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("para-contextual-spacing")
-                .label(crate::shell::i18n::text("fix.toolbar.don-t-add-space-between"))
-                .checked(edit.contextual_spacing == Some(true))
-                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_contextual_spacing(*on, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [checkbox_button("para-widow-control", crate::shell::i18n::text("docx.paragraph-panel.widow-orphan-control"), widow_control, false,
+                cx.listener(move |this, _, _, cx| this.toggle_paragraph_widow_control(!widow_control, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [checkbox_button("para-suppress-line-numbers", crate::shell::i18n::text("docx.paragraph-panel.suppress-line-numbers"), suppress_line_numbers, false,
+                cx.listener(move |this, _, _, cx| this.toggle_paragraph_suppress_line_numbers(!suppress_line_numbers, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [checkbox_button("para-suppress-auto-hyphens", crate::shell::i18n::text("docx.paragraph-panel.don-t-hyphenate"), suppress_auto_hyphens, false,
+                cx.listener(move |this, _, _, cx| this.toggle_paragraph_suppress_auto_hyphens(!suppress_auto_hyphens, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [checkbox_button("para-contextual-spacing", crate::shell::i18n::text("fix.toolbar.don-t-add-space-between"), contextual_spacing, false,
+                cx.listener(move |this, _, _, cx| this.toggle_paragraph_contextual_spacing(!contextual_spacing, cx)))]))
             .children(error.map(|error| div().text_sm().child(error)))
             .child(div().text_sm().child(crate::shell::i18n::text("docx.paragraph-panel.blank-means-mixed-only-changed")));
         let footer = crate::shell::chrome::action_bar()
@@ -406,9 +401,7 @@ impl BaseEditor {
             .action(crate::shell::chrome::ActionDefinition::new("para-cancel", crate::shell::i18n::text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
                 .on_click(cx.listener(|this, _, window, cx| {
                     if let Some(state) = this.doc_state_mut() { state.paragraph_edit = None; }
-                    this.sidebar_open = false;
-                    this.focus_handle.focus(window, cx);
-                    cx.notify();
+                    this.close_dialog(window, cx);
                 })))
             .action(crate::shell::chrome::ActionDefinition::new("para-tabs", crate::shell::i18n::text("docx.paragraph-panel.tabs"), crate::shell::chrome::ActionButtonKind::Normal)
                 .on_click(cx.listener(|this, _, window, cx| this.open_tab_edit_from_paragraph(window, cx))));

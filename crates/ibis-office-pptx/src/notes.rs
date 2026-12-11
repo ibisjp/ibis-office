@@ -7,8 +7,7 @@
 //! step while the field keeps the focus).
 
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
-use gpui_kit::component::{h_flex, v_flex, ActiveTheme as _, Icon};
-use crate::shell::icons::Material;
+use gpui_kit::component::{h_flex, v_flex, ActiveTheme as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use ibis_doc_model::{Command, SlideId};
@@ -36,8 +35,8 @@ const PANE_MIN_HEIGHT: f32 = 44.0;
 pub(crate) const SLIDE_PANE_MIN_HEIGHT: f32 = 120.0;
 /// The divider between the slide list and the slide is this wide.
 pub(crate) const PANE_DIVIDER_WIDTH: f32 = 4.0;
-const LIST_MIN_WIDTH: f32 = 120.0;
-const LIST_MAX_WIDTH: f32 = 480.0;
+pub(crate) const LIST_MIN_WIDTH: f32 = 120.0;
+pub(crate) const LIST_MAX_WIDTH: f32 = 480.0;
 /// The tallest the notes pane can be of the two panes together `total`: the slide pane keeps its least height.
 fn notes_pane_most(total: f32) -> f32 {
     (total - SLIDE_PANE_MIN_HEIGHT).max(PANE_MIN_HEIGHT)
@@ -112,17 +111,79 @@ impl BaseEditor {
         self.pptx().is_some_and(|s| !s.notes_hidden)
     }
 
-    /// The slide list's width now: dragged, or the default.
-    pub(crate) fn pane_width_now(&self) -> f32 {
+    /// The slide list's width as the user left it: dragged, or the default.
+    fn pane_width_chosen(&self) -> f32 {
         // One width for the thumbnails and the outline: switching the tab does not move the slide beside it.
         self.pptx().and_then(|s| s.pane_width).unwrap_or(super::thumbnails::PANE_WIDTH)
     }
 
-    /// Whether the slide list is on screen (K0083): not when the content beside it would be narrower than twice the list (`narrow_layout::slide_list_fits`).
-    /// The list is laid out again from the window's width every frame, so it comes back when the window is widened. The master view keeps it
-    /// (it is where the masters are chosen), and so does a body that has not been laid out yet.
+    /// The slide list's width now: dragged, or the default; a list the user showed in a window too narrow for it (#356) as wide as the rule lets it be
+    /// there (`narrow_layout::slide_list_widest`), and not narrower than the divider lets it go.
+    pub(crate) fn pane_width_now(&self) -> f32 {
+        let chosen = self.pane_width_chosen();
+        if self.pptx().is_some_and(|s| s.list_shown_narrow) && self.body_width > 0.0 && !crate::shell::narrow_layout::slide_list_fits(self.body_width, chosen, PANE_DIVIDER_WIDTH) {
+            return crate::shell::narrow_layout::slide_list_widest(self.body_width, PANE_DIVIDER_WIDTH).clamp(LIST_MIN_WIDTH, chosen.max(LIST_MIN_WIDTH));
+        }
+        chosen
+    }
+
+    /// Whether this view has the slide list beside the slide (the normal view with its thumbnails or outline, the notes page view, the master view); the
+    /// slide sorter, a slide show and the reading view have none (#356: the list's button is grey there).
+    pub(crate) fn slide_list_available(&self) -> bool {
+        !self.is_grid_view() && self.slideshow().is_none()
+    }
+
+    /// Whether the slide list is on screen: not when the user hid it (#356); when the user showed it in a narrow window, yes; otherwise not when the
+    /// content beside it would be narrower than twice the list (K0083, `narrow_layout::slide_list_fits`). The list is laid out again from the window's
+    /// width every frame, so it comes back when the window is widened. The master view keeps it (it is where the masters are chosen), and so does a body
+    /// that has not been laid out yet.
     pub fn slide_list_shown(&self) -> bool {
-        self.is_master_view() || self.body_width <= 0.0 || crate::shell::narrow_layout::slide_list_fits(self.body_width, self.pane_width_now(), PANE_DIVIDER_WIDTH)
+        let state = self.pptx();
+        if state.is_some_and(|s| s.list_hidden) {
+            return false;
+        }
+        self.is_master_view()
+            || self.body_width <= 0.0
+            || state.is_some_and(|s| s.list_shown_narrow)
+            || crate::shell::narrow_layout::slide_list_fits(self.body_width, self.pane_width_now(), PANE_DIVIDER_WIDTH)
+    }
+
+    /// The slide list hidden or shown by the user (its title-row button, the menus, #356). Not an edit: the undo history does not have it. A list shown in a
+    /// window too narrow for it stays until the user hides it or the window is wide enough for it (`settle_slide_list`).
+    pub(crate) fn toggle_slide_list(&mut self, cx: &mut Context<Self>) {
+        if !self.slide_list_available() {
+            return;
+        }
+        let shown = self.slide_list_shown();
+        let fits = self.body_width <= 0.0 || crate::shell::narrow_layout::slide_list_fits(self.body_width, self.pane_width_chosen(), PANE_DIVIDER_WIDTH);
+        if let Some(state) = self.pptx_mut() {
+            state.list_hidden = shown;
+            state.list_shown_narrow = !shown && !fits;
+            state.list_touched = true;
+        }
+        cx.notify();
+    }
+
+    /// A list the user showed in a narrow window goes back to the rule (K0083) once the window is wide enough for it (#356).
+    pub(crate) fn settle_slide_list(&mut self) {
+        // The file's width for the list, once the window's width is known.
+        if self.body_width > 0.0
+            && let Some(state) = self.pptx_mut()
+            && let Some(share) = state.list_open_share.take()
+        {
+            let body = self.body_width;
+            if let Some(state) = self.pptx_mut() {
+                state.pane_width = Some((share as f32 / 100_000.0 * body).round().clamp(LIST_MIN_WIDTH, LIST_MAX_WIDTH));
+            }
+        }
+        let (body, chosen) = (self.body_width, self.pane_width_chosen());
+        if let Some(state) = self.pptx_mut()
+            && state.list_shown_narrow
+            && body > 0.0
+            && crate::shell::narrow_layout::slide_list_fits(body, chosen, PANE_DIVIDER_WIDTH)
+        {
+            state.list_shown_narrow = false;
+        }
     }
 
     /// A thumbnail's width: it fills the list less its margins.
@@ -139,7 +200,7 @@ impl BaseEditor {
             .w(px(PANE_DIVIDER_WIDTH))
             .h_full()
             .flex_shrink_0()
-            .cursor_col_resize()
+            .cursor(crate::shell::cursor_place::CursorPlace::DividerLeftRight.cursor())
             .hover(|s| s.bg(cx.theme().border))
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, event: &MouseDownEvent, _, cx| {
                 cx.stop_propagation();
@@ -172,7 +233,7 @@ impl BaseEditor {
                 .h(px(4.))
                 .w_full()
                 .flex_shrink_0()
-                .cursor_row_resize()
+                .cursor(crate::shell::cursor_place::CursorPlace::DividerUpDown.cursor())
                 .hover(|s| s.bg(cx.theme().border))
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, event: &MouseDownEvent, _, cx| {
                     cx.stop_propagation();
@@ -203,9 +264,15 @@ impl BaseEditor {
             self.end_pane_drag(cx);
             return;
         }
+        let body = self.body_width;
         if let Some(state) = self.pptx_mut() {
             match drag {
-                PaneDrag::List { x0, w0 } => state.pane_width = Some((w0 + f32::from(event.position.x) - x0).clamp(LIST_MIN_WIDTH, LIST_MAX_WIDTH)),
+                PaneDrag::List { x0, w0 } => {
+                    // Not wider than the rule keeps the list on screen in this window (#356): widening it never hides it.
+                    let most = if body > 0.0 { crate::shell::narrow_layout::slide_list_widest(body, PANE_DIVIDER_WIDTH).clamp(LIST_MIN_WIDTH, LIST_MAX_WIDTH) } else { LIST_MAX_WIDTH };
+                    state.pane_width = Some((w0 + f32::from(event.position.x) - x0).clamp(LIST_MIN_WIDTH, most.max(w0.min(LIST_MAX_WIDTH))));
+                    state.list_touched = true;
+                }
                 PaneDrag::Notes { y0, h0, max, .. } => {
                     let wanted = h0 - (f32::from(event.position.y) - y0);
                     state.notes_height = wanted.clamp(PANE_MIN_HEIGHT, max);
@@ -362,6 +429,12 @@ impl BaseEditor {
                 .checked(self.is_normal_view())
                 .on(|e, w, cx| e.switch_to_normal_view(w, cx))
                 .into(),
+            MenuItem::tr("pptx.thumbnails-pane")
+                .icon("dock_to_right")
+                .checked(self.slide_list_available() && self.slide_list_shown())
+                .disabled(!self.slide_list_available())
+                .on(|e, _, cx| e.toggle_slide_list(cx))
+                .into(),
             MenuItem::tr("pptx.notes")
                 .icon("notes")
                 .checked(self.notes_shown())
@@ -484,23 +557,7 @@ impl BaseEditor {
                 )
                 .child(Textarea::new(&state).appearance(false).size_full())
                 // The close button at the top right (#38): the toolbar's button follows.
-                .child(
-                    div()
-                        .id("notes-pane-close")
-                        .absolute()
-                        .top(px(2.))
-                        .right(px(6.))
-                        .size(px(22.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded_full()
-                        .cursor_pointer()
-                        .hover(|s| s.bg(theme.muted))
-                        .child(Icon::new(Material("close")).size(px(16.)).text_color(theme.muted_foreground))
-                        .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(crate::shell::i18n::text("_shell.hide-notes-pane")).build(window, cx))
-                        .on_click(cx.listener(|this, _, window, cx| this.toggle_notes(window, cx))),
-                )
+                .child(div().absolute().top(px(0.)).right(px(4.)).child(crate::shell::chrome::panel_close_button(&cx.weak_entity(), crate::shell::chrome::PanelPlace::Notes, Some(std::rc::Rc::new(|this: &mut BaseEditor, window, cx| this.toggle_notes(window, cx))))))
                 .into_any_element(),
         )
     }
@@ -508,21 +565,25 @@ impl BaseEditor {
     /// Notes Page View (ノート表示): A full-page layout showing the slide at the top
     /// and its speaker notes editing area at the bottom, mimicking PowerPoint's Notes Page view.
     pub(crate) fn render_notes_page_workspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let slide = self.slide().clone();
+        let slide = self.displayed_slide().clone();
         let size = self.presentation().size_of(&slide);
         let preview_w = 460.0f32;
         let scale = (preview_w / size.width.max(1) as f32).min(300.0 / size.height.max(1) as f32);
         let (width, height) = (size.width as f32 * scale, size.height as f32 * scale);
 
-        let ready = self.resources.preload.slide_ready(&slide);
-        let shapes: Vec<AnyElement> = if ready {
-            slide
-                .shown_shapes()
-                .map(|shape| crate::render::shape_view::shape_element(shape, shape.frame, scale, &self.resources, None))
-                .collect()
-        } else {
-            Vec::new()
-        };
+        let allowed = self.allowed_slide_pictures().cloned();
+        let ready = self.is_holding_previous_slide() || allowed.is_some() || self.resources.preload.slide_ready_asking(&slide);
+        let (backdrop, shapes) = self.resources.with_allowed_pictures(allowed.as_ref(), || {
+            let shapes: Vec<AnyElement> = if ready {
+                slide
+                    .shown_shapes()
+                    .map(|shape| crate::render::shape_view::shape_element(shape, shape.frame, scale, &self.resources, None))
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            (crate::render::shape_view::slide_backdrop(&slide, scale, &self.resources), shapes)
+        });
 
         // The notes page's own shapes (a picture or a shape put on it), at
         // the scale the page (520 px wide) has to the notes page.
@@ -664,7 +725,7 @@ impl BaseEditor {
                     .border_color(theme.border)
                     .shadow_sm()
                     .bg(crate::shell::palette::white())
-                    .child(crate::render::shape_view::slide_backdrop(&slide, scale, &self.resources))
+                    .child(backdrop)
                     .children(shapes),
             )
             // 2. ノート入力・表示領域

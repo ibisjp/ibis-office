@@ -20,7 +20,7 @@ struct TabItem {
 }
 struct Indicator { from:(f32,f32), target:(f32,f32), started:crate::clock::Instant }
 impl Indicator {
-    fn value(&self)->((f32,f32),bool){let t=(self.started.elapsed().as_secs_f32()/0.18).min(1.);let t=1.-(1.-t).powi(3);((self.from.0+(self.target.0-self.from.0)*t,self.from.1+(self.target.1-self.from.1)*t),t<1.)}
+    fn value(&self)->((f32,f32),bool){let (t,moving)=super::motion::selection_progress(self.started.elapsed().as_secs_f32());((self.from.0+(self.target.0-self.from.0)*t,self.from.1+(self.target.1-self.from.1)*t),moving)}
 }
 struct Tabs {
     id: &'static str,
@@ -270,7 +270,7 @@ impl Element for Tabs {
             crate::scenario::button_probe::record_bounds(&probe_id,bounds);
         }).absolute().inset_0()));
         let root_probe = format!("{}s", self.id);
-        let mut root = div()
+        let root = div()
             .relative()
             .w_full()
             .min_w_0()
@@ -316,6 +316,15 @@ impl Element for Tabs {
                     .bg(rgb(PRIMARY_BUTTON_BG)),
             )
             .into_any_element();
+        // Tabs that are cut show the common bar under them for as long as they are cut, as the settings' panes do (K0147 T1): in a band of the bar's own width below the tabs, which
+        // clips the place that takes a press to the band (with fingers it would be a finger's size and lie over the tabs, taking their taps; the strip itself is flicked).
+        let root = if self.max_fraction.is_some() && max_scroll > 0. {
+            div().w_full().min_w_0().child(root)
+                .child(div().relative().w_full().h(px(super::scrollbar::BAR_ACROSS)).overflow_hidden()
+                    .child(super::horizontal_scrollbar_overlay(SharedString::from(format!("tabs-scrollbar-{}", self.id)), scroll.clone())))
+                .into_any_element()
+        } else { root };
+        let mut root = root;
         (root.request_layout(window, cx), (root, measured))
     }
     fn prepaint(

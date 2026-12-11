@@ -157,7 +157,7 @@ impl BaseEditor {
     }
     pub fn close_paragraph_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.uses_shape_edit() { self.shape_edit.paragraph_panel = None; }
-        self.focus_handle.focus(window, cx); cx.notify();
+        self.close_dialog(window, cx);
     }
     pub fn pptx_paragraph_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let p = self.shape_edit.paragraph_panel.as_ref()?;

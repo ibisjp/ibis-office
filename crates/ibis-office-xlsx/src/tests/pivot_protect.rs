@@ -141,7 +141,7 @@ pub(super) fn pane_push_and_pop() {
     s.click_cell("A3");
     s.settle();
     assert!(pane_open(&mut s));
-    s.update(|e, _, cx| e.close_pivot_panel(cx));
+    s.update(|e, w, cx| e.close_pivot_panel(w, cx));
     s.settle();
     s.click_cell("B4");
     s.settle();

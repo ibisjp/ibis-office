@@ -27,6 +27,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::adaptive_rows_one_or_two_lines", adaptive_rows),
         ("shell::button_group_equal_width", button_group_equal_width),
         ("shell::data_table_group_rows_drag_drop_actions", group_rows),
+        ("shell::k0166_a_finger_on_the_grip_lifts_the_row_at_once_and_drops_it", touch_grip_lifts_and_drops),
+        ("shell::k0166_a_finger_beside_the_grip_does_not_lift_the_row", touch_beside_the_grip_does_not_lift),
+        ("shell::k0166_a_touch_taken_back_gives_the_row_back", touch_taken_back_gives_the_row_back),
     ]
 }
 
@@ -226,7 +229,7 @@ fn text_field_caret_xlsx_bars() {
     let n = check_caret_by_click(&mut s, &name_box, "name box", px(28.));
     assert!(n >= 6, "name box: only {n} clicks checked");
     // The toolbar's font size field.
-    let size = s.with(|e, _| e.font_size_edit_input.clone());
+    let size = s.with(|e, _| e.font_size_edit.input.clone());
     // The first press on the font size box selects all too.
     let at = s.with(|_, cx| size.read(cx).text_bounds().unwrap());
     s.click((f32::from(at.origin.x + px(2.)), f32::from(at.origin.y + at.size.height / 2.)));
@@ -560,4 +563,97 @@ fn group_rows() {
     s.dispatch(vec![PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position: point(px(to.0), px(to.1)), click_count: 1, ..Default::default() })]);
     assert!(CLICKS.with(|c| c.borrow().is_empty()), "nothing dropped after Escape");
     GROUP_STATE.with(|g| { g.2.set(false); g.3.set(None); });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 5. K0166: a finger on the grip of a row of a table that reorders lifts the row at once (before it can be a scroll, a tap or a long press) and carries it; a finger elsewhere on the row is the table's scroll.
+
+thread_local! {
+    static REORDER_STATE: (crate::shell::chrome::virtual_table::TableState, crate::shell::chrome::row_dnd::RowDnd) = (Default::default(), Default::default());
+}
+
+fn reorder_panel(_: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+    use crate::shell::chrome::data_table::DataTable;
+    use crate::shell::chrome::virtual_table::{TableColumn, TableRow};
+    let (state, dnd) = REORDER_STATE.with(|g| (g.0.clone(), g.1.clone()));
+    let _ = cx;
+    let build = move |range: std::ops::Range<usize>, _: &mut Window, _: &mut App| -> Vec<TableRow> {
+        range.filter_map(|i| ["alpha", "beta", "gamma"].get(i).map(|l| (i as u64 + 1, *l))).map(|(id, label)| TableRow::new(vec![div().child(label).into_any_element()]).draggable(id, label).drop_between(id)).collect()
+    };
+    let table = DataTable::virtualized("reorder-table", vec![TableColumn::flex("name")], vec![div().child("Name").into_any_element()], state, 3, build, cx)
+        .row_height(30.)
+        .drag_handles()
+        .live_reorder()
+        .row_dnd(dnd, |_, ev, _, _| CLICKS.with(|c| c.borrow_mut().push(format!("{}->{} {:?}", ev.from, ev.target, ev.place))));
+    let body = v_flex().size_full().child(div().flex_1().min_h_0().child(table)).into_any_element();
+    Some(SidebarPanel { title: "Reorder".into(), body }.fill())
+}
+
+/// The panel in a touch window: the row `i`'s bounds, the middle of its grip (the end of the row) and of its name.
+fn reorder_scenario() -> (Scenario, Reset) {
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    let reset = Reset;
+    s.size(1200., 700.);
+    force(&mut s, reorder_panel, "reorder-sidebar", DialogMode::Sidebar);
+    s.update(|e, _, cx| { e.set_touch_seen(true); cx.notify(); });
+    s.settle();
+    (s, reset)
+}
+
+fn grip_and_name(i: usize) -> (Point<Pixels>, Point<Pixels>) {
+    let b = REORDER_STATE.with(|g| g.1.row_bounds("reorder-table", i)).unwrap_or_else(|| panic!("row {i}"));
+    let y = b.origin.y + b.size.height / 2.;
+    (point(b.right() - px(12.), y), point(b.origin.x + px(30.), y))
+}
+
+/// T1, T2, T3 of `tasks/doc/test-design/K0166-touch-reorder-table-grip.md`: the finger down on the second row's grip holds the row in that frame (no time passes), and carried up past the
+/// first row and lifted, the row is dropped before it, once.
+fn touch_grip_lifts_and_drops() {
+    let (mut s, _reset) = reorder_scenario();
+    let dnd = REORDER_STATE.with(|g| g.1.clone());
+    let (grip, _) = grip_and_name(1);
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, grip)]);
+    assert_eq!(dnd.carried(), Some(("reorder-table", 2)), "the row is held as the finger comes down on the grip");
+    let up = point(grip.x, grip.y - px(36.));
+    for step in 1..=6 {
+        let t = step as f32 / 6.0;
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Moved, point(grip.x, grip.y + (up.y - grip.y) * t))]);
+        s.advance_ms(16);
+    }
+    assert_eq!(dnd.dragging(), Some(("reorder-table", 2)), "the finger's move carries the row");
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, up)]);
+    s.settle();
+    assert_eq!(CLICKS.with(|c| c.borrow().clone()), vec!["2->1 Before".to_string()], "lifted above the first row: dropped before it");
+    assert_eq!(dnd.dragging(), None);
+}
+
+/// T4 (R4): a finger on the row's name is not a drag of the row: it is the table's.
+fn touch_beside_the_grip_does_not_lift() {
+    let (mut s, _reset) = reorder_scenario();
+    let dnd = REORDER_STATE.with(|g| g.1.clone());
+    let (_, name) = grip_and_name(1);
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, name)]);
+    assert_eq!(dnd.carried(), None, "a finger on the name does not hold the row");
+    for step in 1..=6 {
+        s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Moved, point(name.x, name.y - px(6. * step as f32)))]);
+        s.advance_ms(16);
+    }
+    assert_eq!(dnd.carried(), None, "nor does it as it moves");
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, point(name.x, name.y - px(36.)))]);
+    s.settle();
+    assert!(CLICKS.with(|c| c.borrow().is_empty()), "no drop");
+}
+
+/// T9 (R8): a touch that is taken back (a second finger, the palm) gives the row back: nothing is dropped.
+fn touch_taken_back_gives_the_row_back() {
+    let (mut s, _reset) = reorder_scenario();
+    let dnd = REORDER_STATE.with(|g| g.1.clone());
+    let (grip, _) = grip_and_name(1);
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, grip)]);
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Moved, point(grip.x, grip.y - px(36.)))]);
+    assert!(dnd.dragging().is_some());
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Cancelled, point(grip.x, grip.y - px(36.)))]);
+    s.settle();
+    assert_eq!(dnd.carried(), None, "the row is back");
+    assert!(CLICKS.with(|c| c.borrow().is_empty()), "nothing dropped");
 }

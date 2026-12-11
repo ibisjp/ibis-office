@@ -22,6 +22,7 @@ pub(crate) enum LevelKey {
 
 /// Key of the 「リアルタイム更新」 setting in the document's `document_memory` (per open document, not saved in the file).
 pub(crate) const SORT_REALTIME_KEY: &str = "xlsx.sort.realtime";
+const LIVE_UPDATE: crate::shell::chrome::LiveUpdate = crate::shell::chrome::LiveUpdate::new(SORT_REALTIME_KEY);
 
 /// Re-sorts when a text box of the panel is edited (typing, or a range picked on the sheet).
 fn watch_input(input: &Entity<InputState>, window: &mut Window, cx: &mut Context<BaseEditor>) {
@@ -301,14 +302,14 @@ impl BaseEditor {
         self.focus_handle.focus(window, cx);
     }
 
-    /// Whether 「リアルタイム更新」 is on (the default). Kept per open document in `document_memory`.
+    /// Whether 「リアルタイム更新」 is on (the default). Kept in the settings file (K0223).
     pub(crate) fn sort_realtime(&self) -> bool {
-        self.document_memory.get::<bool>(SORT_REALTIME_KEY).unwrap_or(true)
+        LIVE_UPDATE.is_on()
     }
 
     /// Turns 「リアルタイム更新」 on or off. Turning it on sorts at once, since the 並べ替える button goes away with it.
     pub(crate) fn set_sort_realtime(&mut self, on: bool, cx: &mut Context<Self>) {
-        self.document_memory.set(SORT_REALTIME_KEY, on);
+        LIVE_UPDATE.set(on);
         if on {
             self.apply_sort_panel_as(true, cx);
         } else {
@@ -556,14 +557,10 @@ impl BaseEditor {
                             }))
                             .into_any_element(),
                     )]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark(
-                        "realtime",
-                        crate::shell::chrome::checkbox_button("sort-realtime",crate::shell::i18n::text("xlsx.sort-realtime"),realtime,false,cx.listener(|this,_,_,cx|{
-                                let on = !this.sort_realtime();
-                                this.set_sort_realtime(on, cx);
-                            }))
-                            .into_any_element(),
-                    )])),
+                    .child({
+                        let weak = cx.weak_entity();
+                        LIVE_UPDATE.row_wrapped("sort-realtime", realtime, move |on, _, cx| { let _ = weak.update(cx, |this, cx| this.set_sort_realtime(on, cx)); }, |check| mark("realtime", check.into_any_element()))
+                    }),
             );
         // The headings (or column letters) of the range, and the colours and icons in it.
         let choices = self.sort_choices(p, cx);
@@ -594,6 +591,7 @@ impl BaseEditor {
                 .gap_1()
                 .child(mark(
                     &format!("column-{i}"),
+                    // ui-row-ok: a level of the sort list (its column, key and order side by side, as the columns of the list)
                     crate::shell::chrome::text_field(column).width(px(56.)).into_any_element(),
                 ))
                 .child(mark(
@@ -650,15 +648,10 @@ impl BaseEditor {
                         .pl_2()
                         .pr_2()
                         .py_1()
-                        .child(
-                            div()
-                                .text_sm()
-                                .child(crate::shell::i18n::text("_xlsx.custom-list-comma-separated")),
-                        )
-                        .child(mark(
+                        .child(crate::shell::chrome::control_row(crate::shell::i18n::text("_xlsx.custom-list-comma-separated"), mark(
                             &format!("custom-input-{i}"),
                             crate::shell::chrome::text_field(custom_input).full_width().into_any_element(),
-                        ));
+                        )));
 
                     let presets: [(&str, &str); 7] = [
                         ("_xlsx.sun-sat", "日, 月, 火, 水, 木, 金, 土"), // i18n-ok（行 411 のプリセットの値（カスタムリストの中身。照合に使う））
@@ -825,13 +818,13 @@ impl BaseEditor {
             return Some(SidebarPanel::with_footer(crate::shell::i18n::text("xlsx.sort-level.edit"),body.into_any_element(),footer));}
         // Real-time update on: the sort follows every change, so the pane has no end-area button. Off: only the
         // 並べ替える button, which applies the settings (the pane stays open).
-        if realtime {
-            return Some(SidebarPanel { title: crate::shell::i18n::text("_xlsx.sort-2").into(), body: body.into_any_element() });
-        }
-        let panel_terminal_actions = crate::shell::chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("sort-apply", "", crate::shell::chrome::ActionButtonKind::Primary)
+        let apply = mark_action("apply", crate::shell::chrome::ActionDefinition::new("sort-apply", "", crate::shell::chrome::ActionButtonKind::Primary)
                     .label(crate::shell::i18n::text("_xlsx.sort"))
-                    .on_click(cx.listener(|this, _, window, cx| this.apply_sort_button(window, cx)))));
-        Some(SidebarPanel::with_footer(crate::shell::i18n::text("_xlsx.sort-2"), body.into_any_element(), panel_terminal_actions))
+                    .on_click(cx.listener(|this, _, window, cx| this.apply_sort_button(window, cx))));
+        Some(match crate::shell::chrome::LiveUpdate::footer(realtime, apply) {
+            None => SidebarPanel { title: crate::shell::i18n::text("_xlsx.sort-2").into(), body: body.into_any_element() },
+            Some(footer) => SidebarPanel::with_footer(crate::shell::i18n::text("_xlsx.sort-2"), body.into_any_element(), footer),
+        })
     }
 }
 

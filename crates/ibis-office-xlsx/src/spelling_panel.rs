@@ -120,8 +120,7 @@ impl BaseEditor {
         if let Some(s) = self.sheet_state_mut() {
             s.spelling = None;
         }
-        self.focus_handle.focus(window, cx);
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     fn spelling_issue(&self) -> Option<Issue> {

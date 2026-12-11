@@ -47,6 +47,11 @@ mod pivots;
 mod slicers;
 #[path = "xlsx_external.rs"]
 mod externals;
+
+/// See [`externals::link_number`].
+pub(crate) fn link_number(package: &mut Package, workbook_part: &str, book: &ibis_doc_model::ExternalBook) -> Result<usize, crate::Error> {
+    externals::link_number(package, workbook_part, book)
+}
 #[path = "xlsx_shapes.rs"]
 mod shape_edits;
 
@@ -133,6 +138,7 @@ fn conditional_source_ids(p: &Presentation) -> Vec<Option<Vec<Option<usize>>>> {
 }
 
 pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &Presentation, current: &Presentation, chart_data: &super::pptx_chart_data::ChartDataEdits, new_charts: &HashMap<ibis_doc_model::ShapeId, super::NewChartEntry>) -> Result<(), Error> {
+    shape_edits::begin_foreign_links();
     let has_svg = current.media.iter().any(|m| m.format == ibis_doc_model::MediaFormat::Svg)
         || package.names().any(|n| n.ends_with(".svg"));
     if has_svg && package.content_type("dummy.svg")?.is_none() {
@@ -273,7 +279,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
     let multi_names: HashSet<String> = workbook.names.iter().filter(|n| n.formula.contains(':') || n.formula.contains(',')).map(|n| n.name.to_lowercase()).collect();
     let mut moved_chart_ids = move_chart_drawings(package, map, baseline, current, chart_data)?;
     moved_chart_ids.extend(shape_edits::write_shape_edits(package, map, baseline, current, &moved_chart_ids.clone(), new_charts, chart_data)?);
-    let mut writer = Writer { package, map, baseline, styles: None, new_styles: None, strings: None, calc: CalcChanges::default(), multi_names, books: external_book_names(current) };
+    let mut writer = Writer { package, map, baseline, styles: None, new_styles: None, strings: None, calc: CalcChanges::default(), multi_names, names: defined_names(current), books: external_book_names(current) };
     for (old_slide, new_slide) in baseline.slides.iter().zip(&current.slides) {
         if old_slide == new_slide && sheet_of(old_slide).zip(sheet_of(new_slide)).is_none_or(|(a,b)| sizes::conditional_sources_eq(&a.conditional,&b.conditional)) {
             continue;
@@ -320,6 +326,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
     slicers::write_slicer_settings(package, map, baseline, current)?;
     slicers::write_timeline_settings_and_state(package, map, baseline, current)?;
     externals::write_external_links(package, &map.workbook, &map.external_parts, baseline, current)?;
+    shape_edits::link_foreign_charts(package, &map.workbook, current)?;
     if compatibility_changed || stale_formulas(baseline, current) {
         full_calculation_on_load(package, &map.workbook)?;
     }
@@ -396,17 +403,23 @@ fn table_at(sheet: &Sheet, row: u32, column: u32) -> Option<&str> {
 
 /// A formula as the file stores it: the external workbooks by number (a
 /// workbook the file does not link cannot be saved).
-pub(super) fn file_formula(books: &[String], formula: &str) -> Result<String, Error> {
-    file_formula_in(books, formula, None)
+pub(super) fn file_formula(books: &[String], formula: &str, names: &HashSet<String>) -> Result<String, Error> {
+    file_formula_in(books, formula, None, names)
 }
 
-/// [`file_formula`] of a formula in table `table` (a bare `[@Qty]` is of it).
-pub(super) fn file_formula_in(books: &[String], formula: &str, table: Option<&str>) -> Result<String, Error> {
+/// [`file_formula`] of a formula in table `table` (a bare `[@Qty]` is of it). `names`: the workbook's defined names, lower case (a
+/// function's name alone is the function only when no name is so called: `ibis_calc::formula::to_file_with_names`).
+pub(super) fn file_formula_in(books: &[String], formula: &str, table: Option<&str>, names: &HashSet<String>) -> Result<String, Error> {
     let formula = &ibis_calc::formula::this_row_to_file(formula, table);
     if let Some(book) = ibis_calc::formula::unknown_books(formula, books).first() {
         return Err(unsupported(&format!("新しい外部ブック（{book}）への参照")));
     }
-    Ok(to_file(&ibis_calc::formula::books_by_index(formula, books)))
+    Ok(ibis_calc::formula::to_file_with_names(&ibis_calc::formula::books_by_index(formula, books), Some(&|n: &str| names.contains(&n.to_lowercase()))))
+}
+
+/// The defined names of a workbook, lower case, for [`file_formula`].
+pub(super) fn defined_names(p: &Presentation) -> HashSet<String> {
+    p.workbook.as_deref().map(|w| w.names.iter().map(|n| n.name.to_lowercase()).collect()).unwrap_or_default()
 }
 
 /// The defined names as the model has them, in `workbook/definedNames`:
@@ -937,7 +950,7 @@ fn repair_legacy_formulas(package: &mut Package, map: &SourceMap, baseline: &Pre
         return Ok(());
     }
     let vm = {
-        let mut writer = Writer { package, map, baseline, styles: None, new_styles: None, strings: None, calc: CalcChanges::default(), multi_names: HashSet::new(), books: Vec::new() };
+        let mut writer = Writer { package, map, baseline, styles: None, new_styles: None, strings: None, calc: CalcChanges::default(), multi_names: HashSet::new(), names: HashSet::new(), books: Vec::new() };
         writer.rich_spill_metadata().unwrap_or(None)
     };
     let Some(vm) = vm else { return Ok(()) };
@@ -968,6 +981,8 @@ struct Writer<'a> {
     /// The defined names that stand for more than one cell (lower case),
     /// for telling a dynamic array formula from a plain one.
     multi_names: HashSet<String>,
+    /// The defined names (lower case).
+    names: HashSet<String>,
     /// The external workbooks' names as the saved file numbers them (the links it had, then the new ones).
     books: Vec<String>,
 }
@@ -1037,12 +1052,19 @@ impl Writer<'_> {
             printed_text_extra: Default::default(),
             printed_kerned: Default::default(),
             printed_font_sizes: Default::default(),
+            printed_scale_s: Default::default(),
             row_ids: Default::default(),
             column_ids: Default::default(),
             column_fonts: Default::default(),
             column_styles: Default::default(),
             row_fonts: Default::default(),
             written_fonts: Default::default(),
+            unwritten_on_the_baseline: ibis_doc_model::Unsaved(true),
+            unwritten_on_the_printed_baseline: ibis_doc_model::Unsaved(None),
+            normal_font_rows: Default::default(),
+            rows_unconfirmed: Default::default(),
+        unread: Default::default(),
+        calc_waiting: Default::default(),
             merges: Vec::new(),
             hidden_rows: Default::default(),
             custom_rows: Default::default(),
@@ -1328,7 +1350,7 @@ impl Writer<'_> {
         for &(row, column, before, after) in &changes {
             let formula_changed = before.and_then(|c| c.formula.as_ref()) != after.and_then(|c| c.formula.as_ref());
             if formula_changed {
-                sheet.unshare_around(row, column, old, &self.books, &self.multi_names)?;
+                sheet.unshare_around(row, column, old, &self.books, &self.multi_names, &self.names)?;
             }
             match after {
                 None => {
@@ -1357,7 +1379,7 @@ impl Writer<'_> {
                             for attr in ["t", "ref", "si"] { sheet.doc.remove_attr(f, attr); }
                             // A formula that does not spill is saved as Excel 365 saves one edited: where it shows the `@` it would have shown as a plain formula, the plain form (`A1:A3`, not `_xlfn.SINGLE(A1:A3)`).
                             let written = if new.spills.contains_key(&(row, column)) { std::borrow::Cow::Borrowed(formula.as_str()) } else { ibis_calc::formula::legacy_original(formula, &|n| self.multi_names.contains(&n.to_lowercase())).map_or(std::borrow::Cow::Borrowed(formula.as_str()), std::borrow::Cow::Owned) };
-                            sheet.doc.set_text(f, &file_formula_in(&self.books, &written, table_at(new, row, column))?);
+                            sheet.doc.set_text(f, &file_formula_in(&self.books, &written, table_at(new, row, column), &self.names)?);
                             if !new.spills.contains_key(&(row, column)) { sheet.doc.remove_attr(c, "cm"); }
                             if let Some(index) = activated_metadata.get(&(row,column)) { sheet.doc.set_attr(c,"cm",index); }
                             write_dynamic(&mut sheet, c, f, new, row, column, cm.as_deref(), &self.multi_names);
@@ -2046,7 +2068,7 @@ impl<'d> SheetXml<'d> {
     /// Before a cell's formula changes: if it belongs to a shared formula,
     /// write every cell of that group with its own formula (from the model
     /// as read), so that no cell depends on the one that changes.
-    fn unshare_around(&mut self, row: u32, column: u32, old: &Sheet, books: &[String], multi_names: &HashSet<String>) -> Result<(), Error> {
+    fn unshare_around(&mut self, row: u32, column: u32, old: &Sheet, books: &[String], multi_names: &HashSet<String>, names: &HashSet<String>) -> Result<(), Error> {
         let Some(c) = self.find_cell(row, column) else { return Ok(()) };
         let Some(f) = self.formula(c) else { return Ok(()) };
         match self.doc.attr(f, "t") {
@@ -2074,7 +2096,7 @@ impl<'d> SheetXml<'d> {
             for attr in ["t", "si", "ref"] {
                 self.doc.remove_attr(f, attr);
             }
-            self.doc.set_text(f, &file_formula_in(books, &formula, table_at(old, r, col))?);
+            self.doc.set_text(f, &file_formula_in(books, &formula, table_at(old, r, col), names)?);
         }
         Ok(())
     }
@@ -4089,6 +4111,11 @@ pub(super) fn write_chart_settings(package: &mut Package, part: &str, old: &ibis
         e.crosses_at = n.crosses_at;
         e.date = n.date;
         e.source_kind = n.source_kind;
+        // A value axis that follows the cells (`sourceLinked`) shows the cells' number format (`chart_refresh::link_axis_formats`), not the file's `formatCode`, which stays as
+        // it is: its format is no change of the chart to write.
+        if n.source_linked && e.source_linked {
+            e.format = n.format.clone();
+        }
     }
     if old.groups.len() != new.groups.len() {
         return Err(unsupported("グラフの系列グループの変更"));

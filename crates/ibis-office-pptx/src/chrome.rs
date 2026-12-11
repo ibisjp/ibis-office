@@ -564,7 +564,7 @@ fn video_effects_items(editor: &BaseEditor, enabled: bool) -> Vec<MenuEntry> {
             ("pptx.shadow.diagonal", Some((2_700_000, 0))),
             ("pptx.shadow.soft", Some((2_700_000, 50_800))),
         ].into_iter().map(|(id, value)| {
-            let shadow = value.map(|(direction, blur)| ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: 128, theme: None }, blur, 50_800, direction));
+            let shadow = value.map(|(direction, blur)| ibis_doc_model::Shadow::simple(ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, blur, 50_800, direction));
             MenuItem::tr(id).disabled(!enabled).on(move |e, _, cx| e.set_shape_shadow(shadow, cx)).into()
         }).collect()).into(),
         Submenu::tr("pptx.reflection", "flip", [
@@ -883,7 +883,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("pptx.review.accept-all", |this, _, cx| this.compare_accept_all(cx));
     menus.connect("pptx.review.reject", |this, _, cx| this.compare_reject_current(cx));
     menus.connect("pptx.review.reject-all", |this, _, cx| this.compare_reject_all(cx));
-    menus.connect("pptx.review.end-review", |this, _, cx| this.compare_end_review(cx));
+    menus.connect("pptx.review.end-review", |this, window, cx| this.compare_end_review(window, cx));
 
     menus.items_mut(MenuId::Tools).push(
         MenuItem::tr("pptx.review.compare")
@@ -923,13 +923,14 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         menus.items_mut(MenuId::Tools).push(
             MenuItem::tr("pptx.review.end-review")
                 .icon("close")
-                .on(|this, _, cx| this.compare_end_review(cx))
+                .on(|this, window, cx| this.compare_end_review(window, cx))
                 .into(),
         );
     }
     menus.connect("pptx.autorecover-settings", |this, window, cx| this.open_autorecover_settings(window, cx));
     menus.connect("pptx.recover-unsaved", |this, _window, cx| this.open_recover_unsaved(cx));
     menus.connect("pptx.skip-slide", |this, window, cx| this.toggle_skip_slide(window, cx));
+    menus.connect("pptx.thumbnails-pane", |this, _, cx| this.toggle_slide_list(cx));
     menus.connect("pptx.notes", |this, window, cx| this.toggle_notes(window, cx));
     // メディアの字幕・キャプション (PPTX-ACCESS-010)
     menus.connect("pptx.clip.caption.add", |this, _, cx| this.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx));
@@ -954,6 +955,12 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("pptx.ink.to-text", |this, _, cx| this.pptx_ink_to_text(cx));
     menus.connect("pptx.ink.to-math", |this, _, cx| this.pptx_ink_to_math(cx));
     menus.connect("pptx.ink.replay", |this, _, cx| this.pptx_ink_replay(cx));
+    // The slide list (#356): checked while it is on screen, grey in the views that have none.
+    let (list_available, list) = (editor.slide_list_available(), editor.slide_list_available() && editor.slide_list_shown());
+    if let Some(item) = menus.find_mut("pptx.thumbnails-pane") {
+        item.checked = list;
+        item.disabled = !list_available;
+    }
     let notes = editor.notes_shown();
     if let Some(item) = menus.find_mut("pptx.notes") {
         item.checked = notes;
@@ -1300,6 +1307,8 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.palette-menu", "palette", chart_palette_items(editor)).into());
     }
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.default-shape").disabled(!matches!(editor.selected_shapes().as_slice(), [s] if matches!(s.kind, ShapeKind::Auto(_) | ShapeKind::Line(_) | ShapeKind::TextBox(_)))).on(|e, _, cx| e.set_object_default(cx)).into());
+    // 図形の書式設定… (the right-click's first item: the pane that follows the selection) in the menus too, so the command search finds it (GitHub issue #365 T8).
+    menus.items_mut(MenuId::Format).push(MenuItem::tr(crate::shell::shape_format_pane::SHAPE_FORMAT_ITEM).icon("format_shapes").disabled(editor.selected_shapes().is_empty()).on(|e, _, cx| { e.sidebar_open = true; cx.notify(); }).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.frame.settings").disabled(editor.selected_shapes().is_empty()).on(|e, w, cx| e.open_frame_panel(w, cx)).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.alt-text").disabled(editor.selected_shapes().is_empty()).on(|e, w, cx| e.open_alt_text_panel(w, cx)).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.math.copy-selection-latex").icon("functions").disabled(editor.selected_math().is_none()).on(|e, _, cx| e.copy_selected_math_as_latex(cx)).into());
@@ -1568,7 +1577,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         ("pptx.text.shadow.offset-diagonal-bottom-left", Some((8_100_000, 19_050, 25_400))),
     ].into_iter().map(|(id, value)| {
         let preset = value.map(|(dir, dist, blur)| ibis_doc_model::Shadow {
-            color: Color { rgb: Rgb(0), alpha: 102, theme: None },
+            color: Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None },
             blur,
             distance: dist,
             direction: dir,
@@ -1589,7 +1598,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         ("pptx.shadow.diagonal",Some((2_700_000,0))),
         ("pptx.shadow.soft",Some((2_700_000,50_800))),
     ].into_iter().map(|(id,value)| {
-        let shadow=value.map(|(direction,blur)| ibis_doc_model::Shadow::simple(Color {rgb:Rgb(0),alpha:128, theme: None },blur,50_800,direction));
+        let shadow=value.map(|(direction,blur)| ibis_doc_model::Shadow::simple(Color {rgb:Rgb(0),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },blur,50_800,direction));
         MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s|matches!(s.kind,ShapeKind::Auto(_) | ShapeKind::Picture(_)))).on(move |e,_,cx|e.set_shape_shadow(shadow,cx)).into()
     }).collect()).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.fill.custom").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.open_gradient_panel(false,w,cx)).into());
@@ -1604,9 +1613,9 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.shadow.custom").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s| !matches!(s.kind,ShapeKind::Auto(_)))).on(|e,w,cx|e.open_shadow_panel(w,cx)).into());
     menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.glow", "format_color_fill",[
         ("pptx.glow.none",None),
-        ("pptx.glow.blue5",Some((Color { rgb:Rgb(0x4472C4),alpha:128, theme: None },63_500))),
-        ("pptx.glow.blue10",Some((Color { rgb:Rgb(0x4472C4),alpha:128, theme: None },127_000))),
-        ("pptx.glow.yellow10",Some((Color { rgb:Rgb(0xFFC000),alpha:160, theme: None },127_000))),
+        ("pptx.glow.blue5",Some((Color { rgb:Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },63_500))),
+        ("pptx.glow.blue10",Some((Color { rgb:Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },127_000))),
+        ("pptx.glow.yellow10",Some((Color { rgb:Rgb(0xFFC000),alpha: ibis_doc_model::Alpha::from_u8(160), theme: None },127_000))),
     ].into_iter().map(|(id,value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind,ShapeKind::Auto(_)))).on(move |e,_,cx| e.set_shape_glow(value,cx)).into()).collect()).into());
     menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.reflection", "flip", [
         ("pptx.reflection.none", None),
@@ -2562,48 +2571,29 @@ pub(crate) fn menu_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
 fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
     let style = editor.selected_text_style();
     let on = style.is_some();
+    let fonts_shown: Vec<Option<String>>;
     let (mixed_fonts, mixed_min_size) = {
         let mut fonts: Vec<Option<String>> = Vec::new();
         let mut sizes: Vec<u32> = Vec::new();
         if let (Some(body), Some(edit)) = (editor.edited_body(), editor.text_editing()) {
+            // Each character's slot (GitHub issue #387): Latin letters show the Latin typeface, ideographs the East Asian one; at the caret, the character before it.
             let r = edit.range();
-            if r.start < r.end {
-                let mut at = 0usize;
-                for p in &body.paragraphs {
-                    for run in &p.runs {
-                        let n = run.text.chars().count();
-                        if at < r.end && at + n > r.start && n > 0 {
-                            let look = body.style.with_run(&run.style);
-                            fonts.push(look.font.clone().or(look.fallback_font.clone()));
-                            sizes.push(look.font_size);
-                        }
-                        at += n;
-                    }
-                    at += 1;
-                }
+            for (f, sz) in body.shown_typefaces(Some((r.start, r.end))) {
+                fonts.push(f);
+                sizes.push(sz);
             }
         } else {
             for shape in editor.selected_shapes() {
                 if let Some(body) = shape.text_body() {
-                    let mut pushed = false;
-                    for p in &body.paragraphs {
-                        for run in &p.runs {
-                            if !run.text.is_empty() {
-                                let look = body.style.with_run(&run.style);
-                                fonts.push(look.font.clone().or(look.fallback_font.clone()));
-                                sizes.push(look.font_size);
-                                pushed = true;
-                            }
-                        }
-                    }
-                    if !pushed {
-                        fonts.push(body.style.font.clone().or(body.style.fallback_font.clone()));
-                        sizes.push(body.style.font_size);
+                    for (f, sz) in body.shown_typefaces(None) {
+                        fonts.push(f);
+                        sizes.push(sz);
                     }
                 }
             }
         }
         let mf = fonts.first().is_some_and(|f0| fonts.iter().any(|f| f != f0));
+        fonts_shown = fonts.clone();
         let ms = match (sizes.iter().min(), sizes.iter().max()) {
             (Some(&lo), Some(&hi)) if lo != hi => Some(lo),
             _ => None,
@@ -2613,9 +2603,11 @@ fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
     let font: SharedString = if mixed_fonts {
         SharedString::from("")
     } else {
-        style
-            .as_ref()
-            .and_then(|s| s.font.clone())
+        fonts_shown
+            .first()
+            .cloned()
+            .flatten()
+            .or_else(|| style.as_ref().and_then(|s| s.font.clone()))
             .unwrap_or_else(|| crate::shell::i18n::text("pptx.chrome.theme-fonts").to_string())
             .into()
     };
@@ -2633,19 +2625,17 @@ fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
     let strike = first_run.as_ref().is_some_and(|r| r.strike != ibis_doc_model::Strike::None);
     let list = editor.selected_list();
     let _text_color = style.as_ref().map_or(rgb(0x000000).into(), |s| crate::render::shape_view::hsla(Color::opaque(s.color)));
-    let current_font = (!mixed_fonts).then(|| style.as_ref().and_then(|s| s.font.as_deref())).flatten();
+    let current_font: Option<String> = (!mixed_fonts).then(|| fonts_shown.first().cloned().flatten().or_else(|| style.as_ref().and_then(|s| s.font.clone()))).flatten();
     let leading = vec![
         MenuItem::tr("pptx.replace-fonts").on(|this, window, cx| this.open_replace_fonts_panel(window, cx)).into(),
     ];
     let font_menu = crate::shell::font_list::build_font_menu_entries(
         "pptx.font",
         leading,
-        current_font,
+        current_font.as_deref(),
         |f, this, window, cx| {
-            this.format_characters(window, cx, ibis_doc_model::CharacterFormat {
-                font: Some(Some(f.to_string())),
-                ..Default::default()
-            });
+            let east_asian = this.resources.is_east_asian_code_page_typeface(f);
+            this.format_characters(window, cx, ibis_doc_model::CharacterFormat::picked_typeface(f, east_asian));
         },
     );
     // Bullets and numbering are split buttons as PowerPoint's: the left half toggles the list in the bullet (the numbering)
@@ -2760,6 +2750,7 @@ fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
             value: font_size_value,
             smaller: on.then(|| handler(|this, window, cx| this.step_font_size_of_text(false, window, cx))),
             larger: on.then(|| handler(|this, window, cx| this.step_font_size_of_text(true, window, cx))),
+            disabled: false,
         },
         ToolButton::new("clear-format", "format_clear", crate::shell::i18n::text("pptx.chrome.clear-all-formatting")).disabled(!on).click(|this, window, cx| this.clear_formats(window, cx)).into(),
         sep(),

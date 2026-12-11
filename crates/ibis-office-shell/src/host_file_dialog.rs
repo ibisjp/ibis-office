@@ -60,8 +60,8 @@ const MAX_CHECK_PAGES: u32 = 100;
 const ROW_HEIGHT: f32 = 26.;
 /// The file name's longest length (what the file systems allow).
 const NAME_MAX: usize = 255;
-/// The extensions the editor opens.
-const OPEN_EXTENSIONS: [&str; 8] = ["docx", "xlsx", "pptx", "doc", "xls", "ppt", "xdw", "xbd"];
+/// The extensions the editor opens: the one list (`Kind::OPENABLE_EXTENSIONS`, which the OS document types of the plists are made from too).
+const OPEN_EXTENSIONS: &[&str] = ibis_formats::Kind::OPENABLE_EXTENSIONS;
 
 /// What the window is for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -286,36 +286,50 @@ impl HostFileDialogState {
 
     /// The name as it is saved: the typed name with the save's extension (an extension typed otherwise is replaced), or the error of it.
     fn checked_name(&self, typed: &str) -> Result<String, NameError> {
-        let typed = typed.trim();
-        let ext = &self.extension;
-        let text_family = |e: &str| ["csv", "tsv", "tab"].iter().any(|t| e.eq_ignore_ascii_case(t));
-        let mut ext = ext.as_str();
-        let stem = match typed.rsplit_once('.') {
-            Some((stem, e)) if !stem.is_empty() && e.eq_ignore_ascii_case(ext) => stem,
-            // A text file is saved as the other text format when the name says so (.csv, .tsv, .tab).
-            // A workbook read from a text file can be saved as a workbook (.xlsx): Excel's 名前を付けて保存 offers it for a csv it opened.
-            Some((stem, e)) if !stem.is_empty() && text_family(ext) && (text_family(e) || e.eq_ignore_ascii_case("xlsx")) => {
-                ext = e;
-                stem
-            }
-            _ => typed,
-        };
-        let stem = stem.trim_end();
-        if stem.is_empty() {
-            return Err(NameError::Empty);
-        }
-        if let Some(c) = stem.chars().find(|c| c.is_control() || matches!(c, '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|')) {
-            return Err(NameError::BadChar(c));
-        }
-        if stem.ends_with('.') || stem.starts_with(' ') {
-            return Err(NameError::BadEnd);
-        }
-        let name = if ext.is_empty() { stem.to_string() } else { format!("{stem}.{ext}") };
-        if name.len() > NAME_MAX {
-            return Err(NameError::TooLong);
-        }
-        Ok(name)
+        name_as_saved(typed, &self.extension, self.export.is_some())
     }
+}
+
+/// The name as it is saved: `typed` with the save's extension `ext` (for an export, `exporting`, an extension typed otherwise is replaced), or the error of it.
+fn name_as_saved(typed: &str, ext: &str, exporting: bool) -> Result<String, NameError> {
+    let typed = typed.trim();
+    // A name that is only an extension (`.md`) has no name.
+    if typed.rsplit_once('.').is_some_and(|(stem, _)| stem.trim().is_empty()) {
+        return Err(NameError::Empty);
+    }
+    let text_family = |e: &str| ["csv", "tsv", "tab"].iter().any(|t| e.eq_ignore_ascii_case(t));
+    let mut ext = ext;
+    let stem = match typed.rsplit_once('.') {
+        // The document saved (not an export): a name typed with an extension is saved under that name, as what the name says (`ibis_formats::save_format::choose`,
+        // the one choice of every save: saved.md is Markdown; a name of a format this document is not written as is refused when it is saved).
+        Some((stem, e)) if !exporting && !stem.is_empty() && !e.is_empty() => {
+            ext = e;
+            stem
+        }
+        Some((stem, e)) if !stem.is_empty() && e.eq_ignore_ascii_case(ext) => stem,
+        // A text file is saved as the other text format when the name says so (.csv, .tsv, .tab).
+        // A workbook read from a text file can be saved as a workbook (.xlsx): Excel's 名前を付けて保存 offers it for a csv it opened.
+        Some((stem, e)) if !stem.is_empty() && text_family(ext) && (text_family(e) || e.eq_ignore_ascii_case("xlsx")) => {
+            ext = e;
+            stem
+        }
+        _ => typed,
+    };
+    let stem = stem.trim_end();
+    if stem.is_empty() {
+        return Err(NameError::Empty);
+    }
+    if let Some(c) = stem.chars().find(|c| c.is_control() || matches!(c, '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|')) {
+        return Err(NameError::BadChar(c));
+    }
+    if stem.ends_with('.') || stem.starts_with(' ') {
+        return Err(NameError::BadEnd);
+    }
+    let name = if ext.is_empty() { stem.to_string() } else { format!("{stem}.{ext}") };
+    if name.len() > NAME_MAX {
+        return Err(NameError::TooLong);
+    }
+    Ok(name)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -351,16 +365,6 @@ enum TreeKind {
     DeferredLoading,
     Loading,
     Error(String),
-}
-
-fn own_extension(kind: ibis_formats::Kind) -> &'static str {
-    match kind {
-        ibis_formats::Kind::Document => "docx",
-        ibis_formats::Kind::Workbook => "xlsx",
-        ibis_formats::Kind::Presentation => "pptx",
-        ibis_formats::Kind::Pdf => "pdf",
-        ibis_formats::Kind::Diagram => "vsdx",
-    }
 }
 
 fn failure_message(failure: &HostFailure) -> String {
@@ -460,6 +464,46 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 }
 
 #[cfg(test)]
+mod name_tests {
+    use super::{NameError, name_as_saved};
+
+    /// T7 of tasks/doc/test-design/web-save-format-by-name.md: the name typed in 名前を付けて保存 is the name saved (its extension says what is written), a name
+    /// without one gets the save's extension, and an export keeps its own.
+    #[test]
+    fn t7_the_name_typed_is_the_name_saved() {
+        let rows: &[(&str, &str, bool, Result<&str, NameError>)] = &[
+            ("saved.md", "docx", false, Ok("saved.md")),
+            ("saved.md", "pptx", false, Ok("saved.md")),
+            ("saved.MD", "docx", false, Ok("saved.MD")),
+            ("saved", "docx", false, Ok("saved.docx")),
+            ("saved", "xlsx", false, Ok("saved.xlsx")),
+            ("saved", "pptx", false, Ok("saved.pptx")),
+            ("saved", "md", false, Ok("saved.md")),
+            ("saved.odt", "docx", false, Ok("saved.odt")),
+            // Refused when it is saved (`save_format::choose`), not renamed here.
+            ("saved.doc", "docx", false, Ok("saved.doc")),
+            // D2b: an extension that names no format is part of the name.
+            ("saved.foo", "docx", false, Ok("saved.foo")),
+            ("a.b.md", "docx", false, Ok("a.b.md")),
+            (".md", "docx", false, Err(NameError::Empty)),
+            ("  ", "docx", false, Err(NameError::Empty)),
+            // The text files (K0062).
+            ("copy", "csv", false, Ok("copy.csv")),
+            ("copy2.tsv", "csv", false, Ok("copy2.tsv")),
+            ("book.xlsx", "csv", false, Ok("book.xlsx")),
+            // An export writes its own format whatever the name typed says.
+            ("report.md", "pdf", true, Ok("report.md.pdf")),
+            ("report.PDF", "pdf", true, Ok("report.pdf")),
+            ("report", "pdf", true, Ok("report.pdf")),
+        ];
+        for (typed, ext, exporting, expected) in rows {
+            let got = name_as_saved(typed, ext, *exporting);
+            assert_eq!(got.as_deref(), expected.as_ref().map(|s| *s), "{typed} ({ext}, export {exporting})");
+        }
+    }
+}
+
+#[cfg(test)]
 mod date_tests {
     use super::format_date;
 
@@ -528,11 +572,16 @@ impl BaseEditor {
         let extension = match (&export, mode) {
             (Some(job), _) => job.extension.clone(),
             (None, Mode::Open) => String::new(),
-            // A workbook read from a text file is saved as text again (.csv, .tsv); the others in their own format.
-            (None, _) => match self.host_text_format(self.file_name.as_ref().map(|n| n.to_string()).as_deref()) {
-                Some(format) => self.file_name.as_ref().and_then(|n| n.rsplit_once('.')).map(|(_, e)| e.to_ascii_lowercase()).filter(|e| e == "tab").unwrap_or_else(|| format.to_string()),
-                None => own_extension(ibis_formats::Kind::of(self.presentation())).to_string(),
-            },
+            // The file's own extension when it is written as what it says (a workbook read from a .csv is saved as .csv again, a document read from a .md as Markdown:
+            // `ibis_formats::save_format::choose`); else, and for a file read from an old binary format (.xls), the kind's own format.
+            (None, _) => {
+                let facts = self.save_facts();
+                self.file_name
+                    .as_ref()
+                    .filter(|_| !self.opened_from_legacy)
+                    .and_then(|n| ibis_formats::save_format::extension_of(n).filter(|_| ibis_formats::save_format::choose(facts, n).is_ok()).map(|e| e.to_ascii_lowercase()))
+                    .unwrap_or_else(|| ibis_formats::save_format::own_extension(facts.kind).to_string())
+            }
         };
         let default_name = match (&export, mode) {
             (Some(job), _) => job.name.clone(),
@@ -590,7 +639,7 @@ impl BaseEditor {
         self.sidebar_open = true;
         // The file window is a child of the dialog that is open (K0134 P-21): that dialog, with what is typed in it, stays behind the file window and is the open dialog again when the
         // window is closed. With no dialog open, the file window is the dialog.
-        self.open_child_dialog(|this| this.dialog = Default::default());
+        self.open_child_dialog(|this| this.reset_dialog_state());
         self.host_fd_pump(window, cx);
         if mode != Mode::Open {
             name_input.update(cx, |input, cx| input.focus(window, cx));
@@ -1540,6 +1589,7 @@ impl BaseEditor {
                     }),
             );
         }
+        // ui-row-ok: the search box of the file list's bar, beside the folder path (not a labelled field of a form)
         let search_field = div().w(px(200.)).child(crate::chrome::text_field(&state.search_input).full_width());
 
         // ---- the name ----
@@ -1551,7 +1601,9 @@ impl BaseEditor {
             _ => None,
         };
         let can_write_here = state.current.as_ref().and_then(|id| state.folders.get(id)).is_some_and(|f| f.can_write);
-        let type_label = match state.extension.as_str() {
+        // The type is what the name says (saved.md is Markdown), or the save's own.
+        let shown_extension = name_check.as_ref().ok().and_then(|n| ibis_formats::save_format::extension_of(n)).map(|e| e.to_ascii_lowercase()).unwrap_or_else(|| state.extension.clone());
+        let type_label = match shown_extension.as_str() {
             "docx" => text("shell.host-file.type-docx"),
             "xlsx" => text("shell.host-file.type-xlsx"),
             "pptx" => text("shell.host-file.type-pptx"),

@@ -79,8 +79,11 @@ pub(crate) struct Open {
     pub signed: bool,
     pub has_macros: bool,
     pub revision: RevisionInfo,
-    /// The state after 0, 1, 2 … undo steps (`states.len() == undo steps + 1`); the last is the document's state now.
+    /// The states after the undo steps numbered `states_first`, `states_first + 1` … ([`Document::undo_len`]; the state before the first step kept and after each step kept: the
+    /// steps the history's budget let go go from here too, #350); the last is the document's state now.
     pub states: Vec<String>,
+    /// The step number of the first of `states`.
+    pub states_first: usize,
     /// The states the undone steps led to (the last is the next one a redo gives).
     pub redo_states: Vec<String>,
     /// A version out of Git: it is not written over `path`.
@@ -120,7 +123,7 @@ impl Open {
 
     /// After a tool ran: bring `states` in line with the undo history (an edit adds a state made from the one before and what was asked; an undo and a redo move along).
     fn follow_history(&mut self, tool: &str, args: &Value) {
-        let steps = self.document.undo_len();
+        let steps = self.document.undo_len() - self.states_first;
         while self.states.len() > steps + 1 {
             let state = self.states.pop().unwrap_or_default();
             if tool == "app_undo_document" {
@@ -148,12 +151,21 @@ impl Open {
             };
             self.states.push(next);
         }
+        // The steps the budget of the history let go (#350): their states go, and a redo state past the redo list.
+        let first = self.document.undo_len() - self.document.undo_steps();
+        let gone = first.saturating_sub(self.states_first).min(self.states.len() - 1);
+        self.states.drain(..gone);
+        self.states_first += gone;
+        let extra = self.redo_states.len().saturating_sub(self.document.redo_steps());
+        self.redo_states.drain(..extra);
     }
 }
 
 pub struct Service {
     pub(crate) allow_dirs: Vec<PathBuf>,
     pub(crate) read_only: bool,
+    /// K0194: `tools/list` shows only the two tools that find tools (the others are found in the categories and called by name).
+    by_categories: bool,
     pub(crate) limits: Limits,
     pub(crate) documents: BTreeMap<String, Open>,
     /// The ibisOffice program whose `--export` writes PDF and PNG (it needs the window-less drawing, which the service does not have); none: no export.
@@ -168,7 +180,7 @@ pub struct Service {
 impl Service {
     /// A service that may touch the files under `allow_dirs` (none: no file at all).
     pub fn new(allow_dirs: &[PathBuf], read_only: bool, limits: Limits) -> Self {
-        Self { allow_dirs: paths::canonical_dirs(allow_dirs), read_only, limits, documents: BTreeMap::new(), exporter: None, version: env!("CARGO_PKG_VERSION").to_string(), counter: 0, remote: None }
+        Self { allow_dirs: paths::canonical_dirs(allow_dirs), read_only, by_categories: false, limits, documents: BTreeMap::new(), exporter: None, version: env!("CARGO_PKG_VERSION").to_string(), counter: 0, remote: None }
     }
 
     /// The version `app_get_version` tells (the app's; the crate's own version when not set).
@@ -203,6 +215,16 @@ impl Service {
     /// The tools this service offers: the catalog without the ones that change anything when it is read-only.
     pub fn tools(&self) -> Vec<&'static catalog::Tool> {
         catalog::catalog().iter().filter(|t| !self.read_only || t.access == Access::Read).collect()
+    }
+
+    /// Ask for the tools to be listed by categories (the AI Assistant's way): `listed_tools` then has only the two tools that find tools.
+    pub fn set_by_categories(&mut self, on: bool) {
+        self.by_categories = on;
+    }
+
+    /// The tools a client is shown (`tools/list`): `tools()`, or with `set_by_categories` the two that find tools. Every tool of `tools()` can be called by its name either way.
+    pub fn listed_tools(&self) -> Vec<&'static catalog::Tool> {
+        self.tools().into_iter().filter(|t| !self.by_categories || crate::categories::FINDERS.contains(&t.name)).collect()
     }
 
     /// Run the tool `name` with `args` (a JSON object).
@@ -242,6 +264,7 @@ impl Service {
             }
             run_args = &stripped;
         }
+        let dropped = document_id.as_ref().and_then(|id| self.documents.get(id)).map(|open| open.document.history_dropped());
         let mut result = (tool.run)(self, run_args)?;
         // Every result of a call on a document says which state it is of (so a position it names belongs to a version).
         if let Some(open) = document_id.as_ref().and_then(|id| self.documents.get_mut(id)) {
@@ -249,6 +272,11 @@ impl Service {
             if let (Some(map), Some(id)) = (result.as_object_mut(), &document_id) {
                 map.entry("document_id").or_insert_with(|| Value::String(id.clone()));
                 map.entry("state").or_insert_with(|| Value::String(open.state().to_string()));
+                // The oldest undo steps went to keep the history within its size (#350): the AI is told that it can undo less far back.
+                let gone = dropped.map(|before| open.document.history_dropped().saturating_sub(before)).unwrap_or(0);
+                if gone > 0 {
+                    map.insert("undo_steps_dropped".into(), Value::from(gone));
+                }
             }
         }
         Ok(result)

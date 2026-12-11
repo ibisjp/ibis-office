@@ -453,6 +453,10 @@ fn parse_behaviors(nodes: &[Node], inherit_hold: bool) -> Vec<ibis_doc_model::An
         let time = ctn(bhvr);
         // Only a change of size (`p:animScale`) goes back at its end; the others' values stay (the Zipper's `ppt_y` of 1.23 s in 2 s does).
         let lasts = end_of(b) >= last_end || b.tag_name().name() != "animScale";
+        // A colour holds only when it says so: every colour of PowerPoint's 291 effects that stays after its effect writes `fill="hold"` on
+        // itself, and the colours of カラー表示 (entr/exit 27), which say nothing, are gone at their end in PowerPoint's video (the box and
+        // each letter back to their own colours: #89, tasks/scratch/89-five-effectsh.pptx slide 5).
+        let colour = b.tag_name().name() == "animClr" || b.attribute("valueType") == Some("clr") || child(*b, "to").and_then(|t| child(t, "clrVal")).is_some();
         let begin = time.map_or(0, delay);
         let dur = time.and_then(|c| c.attribute("dur")).and_then(|d| d.parse::<u32>().ok()).unwrap_or(0);
         let time_node = time;
@@ -465,7 +469,7 @@ fn parse_behaviors(nodes: &[Node], inherit_hold: bool) -> Vec<ibis_doc_model::An
             sum: bhvr.attribute("additive") == Some("sum") || (b.tag_name().name() == "anim" && b.attribute("by").is_some() && b.attribute("from").is_none() && b.attribute("to").is_none()),
             // Held to the end of the effect by `fill="hold"` (or by running as long as the effect does, `dur="indefinite"`); a behaviour
             // that says nothing of it takes its effect's (PowerPoint's exit 43 writes `fill="hold"` on the effect only).
-            remove: !(time_node.is_some_and(|c| c.attribute("fill") == Some("hold") || c.attribute("dur") == Some("indefinite") || (c.attribute("fill").is_none() && inherit_hold && lasts))),
+            remove: !(time_node.is_some_and(|c| c.attribute("fill") == Some("hold") || c.attribute("dur") == Some("indefinite") || (c.attribute("fill").is_none() && inherit_hold && lasts && !colour))),
             filter: time_node.and_then(|c| c.attribute("tmFilter")).map(ibis_doc_model::animation_preset::BehaviorTime::parse_filter).unwrap_or_default(),
         };
         let attr = child(bhvr, "attrNameLst").and_then(|l| child(l, "attrName")).and_then(|n| n.text()).map(|t| t.trim().to_string());
@@ -687,6 +691,19 @@ mod tests {
         };
         assert_eq!(look("0").0, AnimationLook::Appear);
         assert_eq!(look("1999"), (AnimationLook::Preset, vec![1999]));
+    }
+
+    /// カラー表示 (entr 27, as PowerPoint writes it, #89): the effect says `fill="hold"`, its colours (`valueType="clr"`) say nothing and are gone at
+    /// their end (PowerPoint's video), while a colour that says `fill="hold"` (強調 1 塗りつぶしの色) and a behaviour that is not a colour (exit 43's
+    /// `ppt_x`) take the effect's hold.
+    #[test]
+    fn a_colour_holds_only_when_it_says_so() {
+        let xml = r##"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="5" presetID="27" presetClass="entr" presetSubtype="0" fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="6" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="4"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:anim calcmode="discrete" valueType="clr"><p:cBhvr><p:cTn id="7" dur="2000"/><p:tgtEl><p:spTgt spid="4"/></p:tgtEl><p:attrNameLst><p:attrName>fillcolor</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:clrVal><a:schemeClr val="accent2"/></p:clrVal></p:val></p:tav><p:tav tm="50000"><p:val><p:clrVal><a:schemeClr val="hlink"/></p:clrVal></p:val></p:tav></p:tavLst></p:anim><p:animClr clrSpc="rgb"><p:cBhvr><p:cTn id="8" dur="2000" fill="hold"/><p:tgtEl><p:spTgt spid="4"/></p:tgtEl><p:attrNameLst><p:attrName>style.color</p:attrName></p:attrNameLst></p:cBhvr><p:to><a:schemeClr val="accent2"/></p:to></p:animClr><p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="9" dur="2000"/><p:tgtEl><p:spTgt spid="4"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_x</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="#ppt_x"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#ppt_x"/></p:val></p:tav></p:tavLst></p:anim></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>"##;
+        let doc = roxmltree::Document::parse(xml).unwrap();
+        let shapes: HashMap<String, ShapeId> = [("4".to_string(), ShapeId(40))].into();
+        let e = read(doc.root_element(), &shapes, &HashMap::new());
+        let removed: Vec<bool> = e[0].behaviors.iter().map(|b| b.time.remove).collect();
+        assert_eq!(removed, [false, true, false, false], "visibility held, the unsaid colour gone, the held colour and ppt_x held");
     }
 
     #[test]

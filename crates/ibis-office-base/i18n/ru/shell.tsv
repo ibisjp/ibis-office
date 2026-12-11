@@ -686,6 +686,8 @@ file.print-failed	Не удалось напечатать: {error}
 file.print-exit	Не удалось напечатать через Просмотр (код выхода {status})
 file.pick-failed	Не удалось выбрать файл: {error}
 file.opening	Открывается {name}…
+file.saving-progress	Сохранение {name}…
+file.exporting-progress	Экспорт {name}…
 file.open-failed	Не удалось открыть {name}: {error}
 file.read-crashed	Не удалось прочитать содержимое этого файла (внутренняя ошибка)
 align.left	По левому краю
@@ -820,6 +822,10 @@ autocorrect.auto-lists	Превращать абзацы, начинающиес
 autocorrect.auto-borders	Превращать абзац из --- или === в линию границы при нажатии Enter
 _shell.hide-notes-pane	Скрыть заметки
 _shell.show-notes-pane	Показать заметки
+_shell.hide-thumbnails-pane	Скрыть эскизы
+_shell.show-thumbnails-pane	Показать эскизы
+_shell.hide-navigation-pane	Скрыть область навигации
+_shell.show-navigation-pane	Показать область навигации
 shell.linux-desktop.ask	Добавить ibisOffice в список приложений?
 shell.linux-desktop.ask.detail	Потом его можно запустить из списка приложений, и он появится в «Открыть в другом приложении» для документов, таблиц и презентаций (.docx, .xlsx, .pptx и других). Без этого на панели может не отображаться значок ibisOffice. Изменяется только ваша домашняя папка; это можно сделать позже через «Справка» > «Добавить в список приложений».
 shell.linux-desktop.yes	Добавить
@@ -835,8 +841,12 @@ grammar.missing-space	Пропущен пробел
 grammar.multiple-spaces	Несколько пробелов
 grammar.capitalization	Регистр букв
 editor.csv.loading-first	Загрузка CSV... (загружено 100 000 строк)
-editor.csv.loaded	CSV загружен (строк: {rows})
-editor.csv.loading	Загрузка CSV... (загружено строк: {rows})
+editor.csv.loaded#one	CSV загружен (строк: {rows})
+editor.csv.loaded#few	CSV загружен (строк: {rows})
+editor.csv.loaded#many	CSV загружен (строк: {rows})
+editor.csv.loading#one	Загрузка CSV... (загружено строк: {rows})
+editor.csv.loading#few	Загрузка CSV... (загружено строк: {rows})
+editor.csv.loading#many	Загрузка CSV... (загружено строк: {rows})
 shell.embed.download	Скачать
 shell.embed.close	Закрыть
 settings.view.scrollbars-always	Всегда показывать полосы прокрутки
@@ -1171,6 +1181,9 @@ shell.infobar.cmyk.choose-short	Выбрать
 shell.infobar.cmyk.source	Открыть страницу загрузки
 shell.infobar.cmyk.later	Позже
 shell.infobar.cmyk.simple	Продолжить с простым преобразованием
+shell.infobar.cjk-font.title	Шрифты
+shell.infobar.cjk-font.message	Этот PDF использует невстроенные японские, китайские или корейские шрифты, а на этом компьютере их нет. Скачайте шрифт, чтобы показать текст.
+shell.infobar.cjk-font.download	Скачать шрифты
 shell.cmyk.profile.title	Профиль CMYK
 shell.cmyk.profile.simple	Простое преобразование (без профиля)
 shell.cmyk.profile.choose-file	Выбрать файл…
@@ -1285,7 +1298,9 @@ shell.web-pdf.making	Создание PDF…
 shell.web-pdf.exported	Экспортировано в PDF
 shell.web-pdf.print-opened	PDF открыт в новой вкладке. Напечатайте его из браузера
 shell.web-pdf.pictures-skipped	В веб-версии параметры печати для цвета, рамки, раздаточных материалов, заметок и структуры не применяются к PDF. Страницы созданы как есть
-shell.web-pdf.missing-glyphs	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.web-pdf.missing-glyphs#one	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.web-pdf.missing-glyphs#few	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.web-pdf.missing-glyphs#many	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
 shell.host.export-not-allowed	Экспорт в этом формате отключен.
 shell.host.local-save-refused	Файл не сохранён на этом компьютере.
 shell.infobar.signature.title	Цифровая подпись
@@ -1352,9 +1367,13 @@ shell.signature.report.pdf-signer	  Подписавший (имя в поле �
 shell.signature.report.pdf-reason	  Причина: {reason}
 shell.signature.report.pdf-format	  Формат подписи: {name}
 shell.signature.report.pdf-notice	Сравнивалась только структура: укладывается ли диапазон байтов, охватываемый подписью, в файл и добавлялось ли в файл что-либо после подписания. Значение подписи (подпись сертификата), доверие и отзыв сертификата и метки времени не проверялись, поэтому это не вывод о действительности подписи.
-shell.signature.report.xps-count	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
+shell.signature.report.xps-count#one	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
+shell.signature.report.xps-count#few	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
+shell.signature.report.xps-count#many	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
 shell.signature.result.pdf-whole	подписанный диапазон охватывает весь файл
-shell.signature.result.pdf-later	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
+shell.signature.result.pdf-later#one	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
+shell.signature.result.pdf-later#few	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
+shell.signature.result.pdf-later#many	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
 shell.signature.result.pdf-invalid	подписанный диапазон записан неверно или не укладывается в файл
 shell.signature.report.ofd-algorithms	  Алгоритмы: подпись {sig}, дайджест {check}
 toolbar.scene.doc.none	Нет
@@ -1407,7 +1426,9 @@ review.accessibility-check	Проверить специальные возмо�
 review.compatibility-check	Проверить совместимость…
 review.pii-check	Проверить наличие личных данных…
 pii.clean	Оставшихся личных данных (скрытых слайдов или листов, заметок, примечаний, чисел, похожих на индивидуальный номер или идентификатор пациента) не найдено.
-pii.found	Мест для проверки: {count}.
+pii.found#one	Мест для проверки: {count}.
+pii.found#few	Мест для проверки: {count}.
+pii.found#many	Мест для проверки: {count}.
 pii.more	Еще: {count}
 insert.medical-image	Медицинское изображение (DICOM)…
 dicom.insert.title	Обезличивание и вставка медицинского изображения (DICOM)
@@ -1416,10 +1437,7 @@ dicom.insert.no-image	Из этого файла DICOM не удалось по�
 dicom.insert.read-failed	Не удалось прочитать файл: {error}
 dicom.insert.burned-in	Для этого изображения отмечено (BurnedInAnnotation), что имя пациента, идентификатор или даты впечатаны в его пиксели. Перетащите мышью по этим частям рисунка слева, чтобы закрасить их черным, прежде чем вставлять.
 dicom.insert.hint	Перетащите по изображению, чтобы добавить область для закрашивания. Перетащите область, чтобы переместить ее.
-dicom.insert.ranges	Области для закрашивания
-dicom.insert.none	Областей пока нет.
-dicom.insert.range-label	Область {no}   слева {x}   сверху {y}   {width} × {height}
-dicom.rect.delete	Удалить
+dicom.insert.hint-select	{key}+щелчок добавляет область к выделению или убирает ее. Щелкните правой кнопкой, чтобы удалить выделенные области.
 dicom.insert.strip-dates	Удалить даты (исследования, серии, получения и содержимого)
 dicom.insert.extra-tags	Другие теги для удаления
 dicom.tags.open	Выбрать теги...
@@ -1438,7 +1456,9 @@ dicom.tags.category.institution	Учреждение
 dicom.tags.category.date	Дата
 dicom.tags.category.device	Устройство
 dicom.tags.category.other	Прочее
-dicom.insert.size	Размер изображения: {width} × {height} пикселей
+dicom.insert.size#one	Размер изображения: {width} × {height} пиксель
+dicom.insert.size#few	Размер изображения: {width} × {height} пикселя
+dicom.insert.size#many	Размер изображения: {width} × {height} пикселей
 dicom.insert.note	Для докладов на конференциях, описаний случаев и исследовательских материалов. Не для диагностики. Закрашенные области удалены из пикселей; исходные пиксели в документе не сохраняются.
 dicom.insert.apply	Вставить
 dicom.insert.inserted	Вставлено обезличенное медицинское изображение (закрашенных областей: {count}).
@@ -1484,7 +1504,7 @@ app.hide	Скрыть ibisOffice
 file.copy-download	Сохранить копию (загрузка)
 shell.action.close	Закрыть
 pii.remove	Удалить…
-pii.remove.what	Будет удалено: скрытых слайдов: {slides}, скрытых листов: {sheets}, заметок: {notes}, примечаний: {comments}.
+pii.remove.what	Будет удалено: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Они будут удалены из документа. Действие можно отменить. Продолжить?
 vsdx.read-only	Чертежи Visio доступны только для чтения.
 vsdx.preview	Просмотр Visio · только чтение
@@ -1631,9 +1651,13 @@ view.show-jtd-images	Показать внедренные изображени�
 view.show-jtd-body	Вернуться к предпросмотру текста Ichitaro
 view.jtd-gallery-loading	Загрузка внедренных изображений…
 view.jtd-no-embedded-images	Внедренные изображения для показа не найдены. Предпросмотр текста не изменен.
-view.jtd-omitted-sheets	 Дополнительных листов не показано и не преобразовано: {count}.
+view.jtd-omitted-sheets#one	 Дополнительных листов не показано и не преобразовано: {count}.
+view.jtd-omitted-sheets#few	 Дополнительных листов не показано и не преобразовано: {count}.
+view.jtd-omitted-sheets#many	 Дополнительных листов не показано и не преобразовано: {count}.
 view.jtd-omitted-objects	 Хранилищ внедренных объектов не показано и не преобразовано: {count}.
-view.jtd-omitted-frames	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
+view.jtd-omitted-frames#one	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
+view.jtd-omitted-frames#few	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
+view.jtd-omitted-frames#many	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
 file.jtd-read-only	Документы Ichitaro доступны только для чтения
 file.edit-as-docx	Преобразовать в документ (DOCX) и редактировать
 file.edit-as-docx-done	Преобразовано в документ (DOCX). Неподдерживаемое форматирование, изображения и часть линий таблиц не сохранены. Сохраняйте отдельно от исходного файла Ichitaro.
@@ -1667,8 +1691,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Для каждого формата выберите, перечисляется ли ibisOffice в «Открыть в» в Проводнике и показывают ли миниатюры и область предпросмотра то, что рисует ibisOffice. Изменение действует сразу. Программа, которая открывает файл двойным щелчком (программа по умолчанию), выбирается в параметрах Windows.
 settings.assoc.col-format	Формат
+settings.assoc.col-current	Текущее приложение по умолчанию
+settings.assoc.col-actions	Действия
 settings.assoc.col-open	Открыть в
 settings.assoc.col-thumbnail	Миниатюра
 settings.assoc.col-preview	Предпросмотр
@@ -1686,6 +1717,8 @@ settings.assoc.mac-current	По умолчанию:
 settings.assoc.mac-none	По умолчанию: нет
 settings.assoc.mac-set-default	Сделать ibisOffice программой по умолчанию
 settings.assoc.mac-restore	Вернуть
+settings.assoc.mac-quicklook	Открыть системные настройки для Quick Look
+settings.assoc.mac-quicklook-note	Просмотр и миниатюры Quick Look для файлов ibisOffice включаются в Системных настройках > Основные > Объекты входа и расширения (Quick Look). ibisOffice только открывает эту страницу и не меняет настройку.
 settings.assoc.android-note	На Android систему решает, какое приложение открывает формат. Форматы, для которых ibisOffice стал программой по умолчанию, отменяются на этом экране («Открывать по умолчанию»).
 settings.assoc.android-open	Открыть параметры «Открывать по умолчанию»
 shell.ai.settings.connections	Подключения ИИ
@@ -1751,7 +1784,9 @@ shell.ai.test.title	Проверка подключения
 shell.ai.test.running	Проверка подключения...
 shell.ai.test.ok	Подключено ({model}, {millis} мс)
 shell.ai.test.ok-no-model	Подключено ({millis} мс)
-shell.ai.test.ok-models	Подключено (моделей: {count}, {millis} мс)
+shell.ai.test.ok-models#one	Подключено (моделей: {count}, {millis} мс)
+shell.ai.test.ok-models#few	Подключено (моделей: {count}, {millis} мс)
+shell.ai.test.ok-models#many	Подключено (моделей: {count}, {millis} мс)
 shell.ai.test.ok-unlisted	Подключено ({model}, {millis} мс). Этой модели нет в списке сервиса.
 shell.ai.save.question	Есть ошибка подключения. Все равно сохранить?
 shell.ai.error.detail	Подробности: {detail}
@@ -1799,7 +1834,9 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Повторить
 shell.ai.panel.stop	Остановить
 shell.ai.error.too-long	Не удалось отправить. Слишком много данных. Сузьте диапазон.
-shell.ai.error.too-long-detail	{characters} символов (предел: {limit})
+shell.ai.error.too-long-detail#one	{characters} символ (предел: {limit})
+shell.ai.error.too-long-detail#few	{characters} символа (предел: {limit})
+shell.ai.error.too-long-detail#many	{characters} символов (предел: {limit})
 shell.ai.error.service	Служба ИИ вернула ошибку.
 shell.ai.note.applied	Применено: {tool}
 shell.ai.note.read	Прочитано: {what}
@@ -1809,8 +1846,22 @@ shell.ai.proposal.apply	Применить
 shell.ai.proposal.reject	Отменить
 shell.ai.proposal.undo-note	После применения «Отменить» вернет их назад.
 shell.ai.error.tool-limit	Остановлено: ИИ достиг предела циклов инструментов.
-shell.ai.error.tool-limit-detail	До {rounds} циклов
+shell.ai.error.tool-limit-detail#one	До {rounds} цикла
+shell.ai.error.tool-limit-detail#few	До {rounds} циклов
+shell.ai.error.tool-limit-detail#many	До {rounds} циклов
 shell.ai.proposal.now	Сейчас: {value}
+shell.ai.file-access.title	Разрешить ИИ-ассистенту читать файлы в папке {folder}?
+shell.ai.file-access.note	Ответ запоминается до закрытия ibisOffice.
+shell.ai.file-access.allow	Разрешить
+shell.ai.file-access.deny	Не разрешать
+shell.ai.web-search.label	Разрешить ИИ использовать веб-поиск
+shell.ai.web-search.note	За веб-поиск сервис ИИ может взимать плату.
+shell.ai.send-limit.label	Максимум символов в одной отправке
+shell.ai.send-limit.host-note	Этот предел задаёт служба-хозяин.
+shell.ai.panel.shortened	Отправка была слишком длинной, поэтому прежние реплики отправлены сокращёнными.
+shell.ai.panel.attach	Прикрепить
+shell.ai.panel.new-session	Новый сеанс
+shell.ai.panel.models	Модель
 shell.ai.web-unavailable	Помощник ИИ недоступен в веб-версии.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Регион
@@ -1867,6 +1918,8 @@ pdf.copy-not-allowed	Этот PDF не разрешает копирование
 pdf.print-not-allowed	Этот PDF не разрешает печать (откройте его с паролем владельца, чтобы печатать).
 _shell.odf-protected-unsupported	Файлы OpenDocument, защищённые паролем, не поддерживаются.
 _shell.hwp-protected-unsupported	Зашифрованные, предназначенные только для распространения и защищённые DRM файлы HWP 5.0 не поддерживаются.
+_shell.epub-fixed-layout	Книги EPUB с фиксированной вёрсткой открыть нельзя. Открываются только книги EPUB с перетекающим текстом.
+_shell.epub-encrypted	Эта книга EPUB зашифрована (DRM), и её нельзя открыть.
 _shell.ppt-protected	Эта презентация PowerPoint 97–2003 (.ppt) защищена паролем.
 _shell.xls-protected	Эта книга Excel 97–2003 (.xls) защищена паролем.
 _shell.encryption-unsupported	Шифрование этого файла ({what}) не поддерживается.
@@ -1926,6 +1979,7 @@ shell.ai.object.fill	заливка
 shell.ai.object.sql_query	SQL-запрос
 shell.ai.did.other	Документ изменён
 shell.ai.panel.to-bottom	К последнему сообщению
+shell.ai.panel.copy-selection	Копировать
 shell.ai.doing.set	Изменение: {object}
 shell.ai.doing.insert	Вставка: {object}
 shell.ai.doing.delete	Удаление: {object}
@@ -1940,3 +1994,86 @@ shell.ai.doing.apply	Применение: {object}
 shell.ai.doing.read	Чтение: {object}
 shell.ai.doing.other	Обработка документа
 shell.ai.progress.n	Обработка {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Оттенки серого
+theme-colors.blue_warm	Синяя теплая
+theme-colors.blue	Синяя
+theme-colors.blue_ii	Синяя II
+theme-colors.blue_green	Сине-зеленая
+theme-colors.green	Зеленая
+theme-colors.green_yellow	Зелено-желтый
+theme-colors.yellow	Желтый
+theme-colors.yellow_orange	Желто-оранжевый
+theme-colors.orange	Оранжевая
+theme-colors.orange_red	Оранжево-красный
+theme-colors.red_orange	Красно-оранжевая
+theme-colors.red	Красный
+theme-colors.red_violet	Красно-фиолетовый
+theme-colors.violet	Фиолетовая
+theme-colors.violet_ii	Фиолетовая II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Прозрачность
+shape.kind.shape	Фигура
+shape.kind.picture	Рисунок
+shell.open-original-unreadable	Не удалось прочитать исходный файл. Возможно, его переместили или удалили, либо разрешение на чтение истекло. Откройте его снова через «Открыть».
+shell.pick-image.title	Выбрать изображение из
+shell.pick-image.photos	Фото
+shell.pick-image.files	Файлы
+view.oasys-read-only-notice	OASYS: предварительный просмотр только текста, только для чтения. Форматирование, рисунки, расположение рамок и вертикальное письмо опущены.
+view.oasys-read-only-notice-unsupported#one	OASYS: предварительный просмотр только текста, только для чтения. Форматирование, рисунки, расположение рамок и вертикальное письмо опущены. Символов, которые нельзя показать: {count}; они отображаются как �.
+view.oasys-read-only-notice-unsupported#few	OASYS: предварительный просмотр только текста, только для чтения. Форматирование, рисунки, расположение рамок и вертикальное письмо опущены. Символов, которые нельзя показать: {count}; они отображаются как �.
+view.oasys-read-only-notice-unsupported#many	OASYS: предварительный просмотр только текста, только для чтения. Форматирование, рисунки, расположение рамок и вертикальное письмо опущены. Символов, которые нельзя показать: {count}; они отображаются как �.
+file.oasys-read-only	Документы OASYS доступны только для чтения
+file.oasys-not-oasys	Это не документ OASYS или версия OASYS, которую нельзя открыть (открываются файлы OASYS online и файлы .oa2 OASYS/Win)
+file.oasys-damaged	Документ OASYS повреждён и не может быть открыт
+file.oasys-too-large	Документ OASYS слишком велик для открытия
+sidebar.verifiable-credentials	Проверяемые учётные данные
+sidebar.marp-theme	Тема Marp
+sidebar.reason.marp	Доступно в презентации Marp (.md)
+sidebar.borders-shading	Границы и заливка
+count.rows#one	{n} строка
+count.rows#few	{n} строки
+count.rows#many	{n} строк
+count.columns#one	{n} столбец
+count.columns#few	{n} столбца
+count.columns#many	{n} столбцов
+count.errors#one	{n} ошибка
+count.errors#few	{n} ошибки
+count.errors#many	{n} ошибок
+count.warnings#one	{n} предупреждение
+count.warnings#few	{n} предупреждения
+count.warnings#many	{n} предупреждений
+count.hints#one	{n} подсказка
+count.hints#few	{n} подсказки
+count.hints#many	{n} подсказок
+count.records#one	{n} запись
+count.records#few	{n} записи
+count.records#many	{n} записей
+count.fields#one	{n} поле
+count.fields#few	{n} поля
+count.fields#many	{n} полей
+count.hidden-slides#one	{n} скрытый слайд
+count.hidden-slides#few	{n} скрытых слайда
+count.hidden-slides#many	{n} скрытых слайдов
+count.hidden-sheets#one	{n} скрытый лист
+count.hidden-sheets#few	{n} скрытых листа
+count.hidden-sheets#many	{n} скрытых листов
+count.notes#one	{n} заметка
+count.notes#few	{n} заметки
+count.notes#many	{n} заметок
+count.comments#one	{n} примечание
+count.comments#few	{n} примечания
+count.comments#many	{n} примечаний
+count.copies#one	{n} копия
+count.copies#few	{n} копии
+count.copies#many	{n} копий
+dedupe.unique-left#one	осталось уникальных значений: {n}.
+dedupe.unique-left#few	осталось уникальных значений: {n}.
+dedupe.unique-left#many	осталось уникальных значений: {n}.
+_shell.live-update	Обновлять на лету

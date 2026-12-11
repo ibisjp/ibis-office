@@ -10,17 +10,45 @@ pub const COLUMN_HEADER_HEIGHT: f32 = 20.0;
 /// Width of the row headers (1, 2, 3…), in pixels (base width for up to 4 digits).
 pub const ROW_HEADER_WIDTH: f32 = 44.0;
 
-/// Excel's size of an outline button (a level button or a - / + button, a square, in pixels) at 100 %, and the largest it gets, as measured on Microsoft 365
-/// Excel 16.0 build 20625 at 96 DPI (`tasks/doc/requests/2026-11-26-291-outline-zoom-result.md`): 23 px at 100 %, and 42 px from 175 % up.
-const OUTLINE_BUTTON_AT_100: f32 = 23.0;
+/// The largest an outline button gets, in pixels (Microsoft 365 Excel at 96 DPI: 42 px from about 175 % up for every Normal font, `tasks/doc/requests/2026-11-26-291-outline-zoom-result.md`,
+/// and 9 Normal fonts at 25 to 400 % in 2026-12-08's measure below).
 const OUTLINE_BUTTON_MAX: f32 = 42.0;
 
-/// The button's size by the sheet's zoom: the 100 % size times the zoom, rounded, and not above Excel's largest. No rule that gives every measured size was
-/// found (Excel's sizes go 5, 9, 11, 14, 15, 15, 16, 19, 20, 21, 22, 23, 23, 25, 26, 29, 29, 31, 33, 35, 36, 40, 42 px at 25, 40, 50, 60, 65, 70, 75, 80, 85,
-/// 90, 95, 100, 105, 110, 115, 120, 125, 130, 140, 150, 160, 170, 175 %, in no pattern of one rounding): this is at most 2 px off, 17 of 30 measured zooms exact.
+/// Excel's size of an outline button (a level button or a - / + button, a square with its border, in pixels) on the screen: one pixel less than the lower of
+/// - the Normal font's row at the zoom: Excel's row of the font (`ibis_formats::font_digit::screen_row_px`) where the em is the size times the zoom in pixels, rounded (as GDI
+///   rounds a font's height), and
+/// - the sheet's standard row at the zoom: its row at 100 % in whole pixels, times the zoom, rounded,
+///
+/// and not above `OUTLINE_BUTTON_MAX`. So a button fits in a standard row at every zoom, and in a sheet of high rows it is the font's size, not the row's.
+/// Measured on this PC's Microsoft 365 Excel at 96 DPI (2026-12-08, GitHub issue #291, the level buttons of `tasks/scratch/291z`): 9 Normal fonts (ＭＳ Ｐゴシック 11, ＭＳ ゴシック 11, 游ゴシック 9
+/// and 11, メイリオ 11, Calibri 11 and 20, Arial 10 and 16) at 25 to 400 % (18 zooms), and ＭＳ Ｐゴシック 11 and 游ゴシック 11 with every row 9, 10, 30 and 40 pt at 50 to 200 %:
+/// 186 of 186 to the pixel (ＭＳ Ｐゴシック 11 at 100 %: 17; 游ゴシック 11: 24; with rows of 9 pt: 11; 游ゴシック 11 with rows of 40 pt: 24).
+/// Where the Normal font cannot be measured (`Sheet::normal_font_rows` is `None`), the sheet's row alone.
 pub fn outline_button_size(sheet: &ibis_doc_model::Sheet) -> f32 {
-    let zoom = f32::from(sheet.zoom.unwrap_or(100));
-    (OUTLINE_BUTTON_AT_100 * zoom / 100.0).round().clamp(1.0, OUTLINE_BUTTON_MAX)
+    let zoom = f64::from(sheet.zoom.unwrap_or(100)) / 100.0;
+    // (A sheet made here has no default row of its own: its rows are all stored, the last one as high as a row with nothing in it.)
+    let standard = if sheet.default_row > 0 { sheet.default_row } else { sheet.rows.last().copied().filter(|r| *r > 0).unwrap_or(ibis_doc_model::EMU_PER_POINT * 15) };
+    let row_100 = (standard as f64 / ibis_doc_model::EMU_PER_POINT as f64 * 4.0 / 3.0 + 0.5).floor();
+    let row = (row_100 * zoom + 0.5).floor().max(2.0) as i32;
+    let font_row = sheet.normal_font_rows.as_ref().map(|(size, rows)| {
+        let ppem = (f64::from(*size) / 100.0 * zoom * 4.0 / 3.0 + 0.5).floor().max(1.0) as usize;
+        // Past the table the row is past the largest button.
+        rows.get(ppem - 1).map_or(i32::MAX, |r| i32::from(*r))
+    });
+    ((row.min(font_row.unwrap_or(i32::MAX)) - 1) as f32).clamp(1.0, OUTLINE_BUTTON_MAX)
+}
+
+/// The rows of `Sheet::normal_font_rows`: `row(ppem)` from an em of 1 pixel up to the first row that makes a button of `OUTLINE_BUTTON_MAX` (no larger one is asked for).
+pub fn normal_font_rows(row: impl Fn(i32) -> i32) -> std::sync::Arc<[u16]> {
+    let mut rows = Vec::new();
+    for ppem in 1..=400 {
+        let r = row(ppem).clamp(0, i32::from(u16::MAX));
+        rows.push(r as u16);
+        if r as f32 - 1.0 >= OUTLINE_BUTTON_MAX {
+            break;
+        }
+    }
+    rows.into()
 }
 
 fn outline_depth(levels: &std::collections::BTreeMap<u32, u8>) -> u32 {

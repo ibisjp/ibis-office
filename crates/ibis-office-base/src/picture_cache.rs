@@ -124,16 +124,22 @@ thread_local! {
 /// sheet asks for is over the limit).
 pub fn begin_draw() -> DrawFrame {
     begin_frame();
-    DRAWING.with(|d| d.set(true));
-    DrawFrame(())
+    DrawFrame(DRAWING.with(|d| d.replace(true)))
 }
 
-/// Held while a window's draw is built (`begin_draw`).
-pub struct DrawFrame(());
+/// A cached view (GPUI draws its elements when it is told to, later than the draw's `begin_draw` was held, in the layout of the same draw) builds its pictures in the frame the draw
+/// began: the elements it builds do not begin a frame of their own, which would make the pictures the rest of the draw asked for no longer this frame's, to be dropped and made
+/// again, for ever, when they are over the limit (#392).
+pub fn continue_draw() -> DrawFrame {
+    DrawFrame(DRAWING.with(|d| d.replace(true)))
+}
+
+/// Held while a window's draw is built (`begin_draw`, `continue_draw`): what `DRAWING` was before is put back when it goes.
+pub struct DrawFrame(bool);
 
 impl Drop for DrawFrame {
     fn drop(&mut self) {
-        DRAWING.with(|d| d.set(false));
+        DRAWING.with(|d| d.set(self.0));
     }
 }
 

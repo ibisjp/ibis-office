@@ -9,7 +9,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use crate::shell::chrome::Checkbox;
+use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -850,7 +850,7 @@ impl BaseEditor {
         }
     }
 
-    pub(crate) fn apply_sparkline(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_sparkline(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return;
         }
@@ -970,7 +970,7 @@ impl BaseEditor {
         }
 
         self.wb_mut().panels.sparkline = None;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     pub(crate) fn clear_sparklines_action(&mut self, whole_group: bool, cx: &mut Context<Self>) {
@@ -1183,12 +1183,12 @@ impl BaseEditor {
             .collect();
 
         let footer = crate::shell::chrome::action_bar()
-                    .action(mark_action("xlsx.sparkline.apply", crate::shell::chrome::ActionDefinition::new("xlsx.sparkline.apply", "", crate::shell::chrome::ActionButtonKind::Primary).label(if is_edit { text("_shell.apply") } else { text("_xlsx.create") }).on_click(cx.listener(|this, _, _, cx| {
-                        this.apply_sparkline(cx);
+                    .action(mark_action("xlsx.sparkline.apply", crate::shell::chrome::ActionDefinition::new("xlsx.sparkline.apply", "", crate::shell::chrome::ActionButtonKind::Primary).label(if is_edit { text("_shell.apply") } else { text("_xlsx.create") }).on_click(cx.listener(|this, _, window, cx| {
+                        this.apply_sparkline(window, cx);
                     }))))
-                    .action(mark_action("xlsx.sparkline.cancel", crate::shell::chrome::ActionDefinition::new("xlsx.sparkline.cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("_shell.cancel")).on_click(cx.listener(|this, _, _, cx| {
+                    .action(mark_action("xlsx.sparkline.cancel", crate::shell::chrome::ActionDefinition::new("xlsx.sparkline.cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("_shell.cancel")).on_click(cx.listener(|this, _, window, cx| {
                         this.wb_mut().panels.sparkline = None;
-                        cx.notify();
+                        this.close_dialog(window, cx);
                     }))));
         let body = v_flex()
             .gap_2()
@@ -1202,9 +1202,9 @@ impl BaseEditor {
             .child(
                 v_flex()
                     .gap_1()
-                    .child(div().text_sm().child(text("fix.series.type")))
+                    
                     .child(
-                        crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
+                        crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(text("fix.series.type"))
                             .child(kind_button(SparklineKind::Line, crate::shell::i18n::text("pptx.insert-chart.line"), "xlsx.sparkline.kind.line", cx))
                             .child(kind_button(SparklineKind::Column, crate::shell::i18n::text("_xlsx.column-2"), "xlsx.sparkline.kind.column", cx))
                             .child(kind_button(SparklineKind::WinLoss, crate::shell::i18n::text("_xlsx.win-loss"), "xlsx.sparkline.kind.winloss", cx))
@@ -1220,15 +1220,13 @@ impl BaseEditor {
             .child(
                 v_flex()
                     .gap_1()
-                    .child(div().text_sm().child(text("xlsx.sparkline-marker-colors")))
-                    .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).children(point_target_buttons))
+                    .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(text("xlsx.sparkline-marker-colors")).children(point_target_buttons))
                     .child(point_color_dropdown)
             )
             .child(
                 v_flex()
                     .gap_1()
-                    .child(div().text_sm().child(text("pptx.chrome.line-weight")))
-                    .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).children(weight_buttons))
+                    .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(text("pptx.chrome.line-weight")).children(weight_buttons))
             )
             .child(
                 v_flex()
@@ -1256,44 +1254,44 @@ impl BaseEditor {
                 v_flex()
                     .gap_1()
                     .child(div().text_sm().font_weight(gpui::FontWeight::BOLD).child(text("_shell.view")))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.high", Checkbox::new("sparkline-high").label(text("_xlsx.high-point")).checked(high).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.high = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.high", checkbox_button("sparkline-high", text("_xlsx.high-point"), high, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.high = !high; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.low", Checkbox::new("sparkline-low").label(text("_shell.at-least")).checked(low).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.low = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.low", checkbox_button("sparkline-low", text("_shell.at-least"), low, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.low = !low; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.negative", Checkbox::new("sparkline-negative").label(text("_xlsx.negative-points")).checked(negative_points).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.negative_points = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.negative", checkbox_button("sparkline-negative", text("_xlsx.negative-points"), negative_points, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.negative_points = !negative_points; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.first", Checkbox::new("sparkline-first").label(text("_xlsx.first-point")).checked(first).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.first = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.first", checkbox_button("sparkline-first", text("_xlsx.first-point"), first, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.first = !first; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.last", Checkbox::new("sparkline-last").label(text("_xlsx.last-point")).checked(last).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.last = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.last", checkbox_button("sparkline-last", text("_xlsx.last-point"), last, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.last = !last; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.markers", Checkbox::new("sparkline-markers").label(text("_xlsx.marker")).checked(markers).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.markers = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.markers", checkbox_button("sparkline-markers", text("_xlsx.marker"), markers, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.markers = !markers; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.axis", Checkbox::new("sparkline-axis").label(text("_xlsx.show-axis")).checked(display_x_axis).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.display_x_axis = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.axis", checkbox_button("sparkline-axis", text("_xlsx.show-axis"), display_x_axis, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.display_x_axis = !display_x_axis; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.right-to-left", Checkbox::new("sparkline-right-to-left").label(text("xlsx.sparkline-right-to-left")).checked(right_to_left).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.right_to_left = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.right-to-left", checkbox_button("sparkline-right-to-left", text("xlsx.sparkline-right-to-left"), right_to_left, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.right_to_left = !right_to_left; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.display-hidden", Checkbox::new("sparkline-display-hidden").label(text("_xlsx.show-data-in-hidden-rows-and-columns")).checked(display_hidden).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.display_hidden = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.display-hidden", checkbox_button("sparkline-display-hidden", text("_xlsx.show-data-in-hidden-rows-and-columns"), display_hidden, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.display_hidden = !display_hidden; }
                         cx.notify();
                     })).into_any_element())]))
-                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.date-axis", Checkbox::new("sparkline-date-axis").label(text("_xlsx.date-axis")).checked(date_axis).on_click(cx.listener(|this, on: &bool, _, cx| {
-                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.date_axis = *on; }
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.date-axis", checkbox_button("sparkline-date-axis", text("_xlsx.date-axis"), date_axis, false, cx.listener(move |this, _, _, cx| {
+                        if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.date_axis = !date_axis; }
                         cx.notify();
                     })).into_any_element())]))
             )

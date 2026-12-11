@@ -347,7 +347,8 @@ fn rotation_text(rotation: u8) -> String {
 
 /// The OOXML angle of the text typed in the rotation field (度, `-90..=90` or `0..=180`).
 fn parse_rotation(text: &str) -> Option<u8> {
-    let deg = text.trim().trim_end_matches('°').trim_end_matches('度').trim().parse::<i16>().ok()?;
+    let normalized = crate::shell::chrome::half_width_number(text);
+    let deg = normalized.trim().trim_end_matches('°').trim_end_matches('度').trim().parse::<i16>().ok()?;
     if (0..=180).contains(&deg) { Some(deg as u8) } else if (-90..=-1).contains(&deg) { Some((90 - deg) as u8) } else { None }
 }
 
@@ -403,7 +404,7 @@ fn format_fields(fields: &SyncedFields, editor: &BaseEditor, subs: &mut Vec<Subs
         id: "size", placeholder: "11", commit: Commit::Typing,
         read: |e| e.panel_style().font_size,
         show: |v| format!("{}", *v as f32 / 100.0),
-        parse: |t| t.trim().parse::<f32>().ok().filter(|p| (1.0..=409.0).contains(p)).map(|p| (p * 100.0).round() as u32),
+        parse: |t| crate::shell::chrome::half_width_number(t).parse::<f32>().ok().filter(|p| (1.0..=409.0).contains(p)).map(|p| (p * 100.0).round() as u32),
         write: |e, v, cx| e.panel_change(StyleChange::FontSize(v), cx),
     }, editor, subs, window, cx);
     let rotation = fields.add(FieldSpec::<u8> {
@@ -417,7 +418,7 @@ fn format_fields(fields: &SyncedFields, editor: &BaseEditor, subs: &mut Vec<Subs
         id: "indent", placeholder: "", commit: Commit::Typing,
         read: |e| e.panel_style().indent as u32,
         show: |v| v.to_string(),
-        parse: |t| t.trim().parse::<u32>().ok().map(|n| n.min(250)),
+        parse: |t| crate::shell::chrome::half_width_number(t).parse::<u32>().ok().map(|n| n.min(250)),
         write: |e, v, cx| e.panel_change(StyleChange::IndentLevel(v), cx),
     }, editor, subs, window, cx);
     let font_color = fields.add(FieldSpec::<Rgb> {
@@ -465,7 +466,10 @@ fn format_fields(fields: &SyncedFields, editor: &BaseEditor, subs: &mut Vec<Subs
         id: "grad-pos", placeholder: "", commit: Commit::Typing,
         read: |e| e.panel_gradient_stop().map(|s| s.0).unwrap_or(0),
         show: |v| position_text(*v),
-        parse: |t| t.trim().trim_end_matches('%').trim().parse::<f32>().ok().filter(|p| (0.0..=100.0).contains(p)).map(|p| (p * 10.0).round() as u16),
+        parse: |t| {
+            let n = crate::shell::chrome::half_width_number(t);
+            n.trim().trim_end_matches('%').trim_end_matches('％').trim().parse::<f32>().ok().filter(|p| (0.0..=100.0).contains(p)).map(|p| (p * 10.0).round() as u16)
+        },
         write: |e, v, cx| e.panel_edit_gradient_stop(cx, |s| s.0 = v),
     }, editor, subs, window, cx);
     [code, font, size, rotation, indent, font_color, fill_color, pattern_color, border_color, grad_color, grad_pos]
@@ -478,10 +482,11 @@ const MARGIN: f32 = 10.0;
 
 /// The settings key of リアルタイム更新 (`1` / `0`; ON when it is not set).
 const LIVE_UPDATE_KEY: &str = "xlsx.format-pane.live-update";
+const LIVE_UPDATE: crate::shell::chrome::LiveUpdate = crate::shell::chrome::LiveUpdate::new(LIVE_UPDATE_KEY);
 
 /// Whether リアルタイム更新 is on in the settings.
 fn live_update_setting() -> bool {
-    crate::shell::settings::get(LIVE_UPDATE_KEY).is_none_or(|v| v != "0")
+    LIVE_UPDATE.is_on()
 }
 
 #[ibis_office_macros::editor_ext(CustomFormat)]
@@ -489,6 +494,18 @@ impl BaseEditor {
     /// セルの書式設定 (⌘1): the sections open as they were left.
     pub fn open_custom_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_cell_format_with(FormatTab::Number, false, window, cx);
+    }
+
+    /// The declared `SyncedFields` of the open cell-format pane (for scenarios).
+    pub fn custom_format_fields(&self) -> Option<SyncedFields> {
+        self.sheet_state()?.custom_format.as_ref().map(|p| p.fields.clone())
+    }
+
+    /// Switches the cell-format pane's rotation dropdown to the custom numeric angle input (for scenarios).
+    pub fn set_custom_format_rotation_custom(&mut self, custom: bool) {
+        if let Some(p) = self.sheet_state_mut().and_then(|s| s.custom_format.as_mut()) {
+            p.rotation_custom = custom;
+        }
     }
 
     /// セルの書式設定, with the section `tab` opened (for the scenarios).
@@ -511,7 +528,7 @@ impl BaseEditor {
         let style = self.current_style();
         // Every input of the pane is declared in `format_fields` (shell/chrome/synced_field.rs): it shows the document's
         // value at every render (Undo, Redo, another cell, an external update) and writes what is typed.
-        let fields = SyncedFields::new();
+        let fields = SyncedFields::new().with_scope(|e| format!("{:?}|{:?}", e.current_slide, e.selected_ranges()));
         let mut subscriptions = Vec::new();
         let [code, font, size, rotation, indent, font_color, fill_color, pattern_color, border_color, grad_color, grad_pos] = format_fields(&fields, self, &mut subscriptions, window, cx);
         if focus && tab == FormatTab::Number {
@@ -590,7 +607,7 @@ impl BaseEditor {
 
     /// リアルタイム更新 turned on or off (kept in the settings file). Turning it on writes what waits in the draft.
     pub(crate) fn panel_set_live(&mut self, on: bool, cx: &mut Context<Self>) {
-        crate::shell::settings::set(LIVE_UPDATE_KEY, if on { "1" } else { "0" });
+        LIVE_UPDATE.set(on);
         if let Some(p) = self.sheet_state_mut().and_then(|s| s.custom_format.as_mut()) {
             p.live = on;
             p.grad_mark = None;
@@ -602,7 +619,7 @@ impl BaseEditor {
     }
 
     /// `changes` written to the selected cells as ONE Undo step (what `format_cells` does for one change).
-    fn format_cells_batch(&mut self, changes: Vec<StyleChange>, cx: &mut Context<Self>) {
+    pub(crate) fn format_cells_batch(&mut self, changes: Vec<StyleChange>, cx: &mut Context<Self>) {
         if changes.is_empty() {
             return;
         }
@@ -620,9 +637,11 @@ impl BaseEditor {
         let Some(range) = self.selected_range() else { return };
         let (slide, ranges) = (self.current_slide, self.selected_ranges());
         let wrap_on = changes.iter().any(|c| matches!(c, StyleChange::WrapText(true) | StyleChange::Rotation(1..=255)));
-        let mut commands: Vec<ibis_doc_model::Command> = changes
+        // K0197: the numbers held as text become numbers with a number format of numbers (the same step).
+        let Some(before) = self.text_numbers_before(&ranges, &changes, cx) else { return };
+        let mut commands: Vec<ibis_doc_model::Command> = before
             .into_iter()
-            .map(|change| ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::SetFormat { sheet: slide, ranges: ranges.clone(), change }))
+            .chain(changes.into_iter().map(|change| ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::SetFormat { sheet: slide, ranges: ranges.clone(), change })))
             .collect();
         self.run_sheet(commands.clone(), cx);
         // Wrapping or turning on: the rows grow to the lines, as Excel's do (in the same step).
@@ -769,9 +788,8 @@ impl BaseEditor {
         let mut body = v_flex().gap_1().px(px(10.)).py(px(8.)).p_0();
         // リアルタイム更新: on the top of the first tab. Off, the changes wait for 適用 (the action bar area).
         if current_tab == 0 {
-            body = body.child(div().px(px(10.)).pt(px(8.)).child(crate::shell::chrome::checkbox_row("", [pane.marked("cell-format-live",
-                crate::shell::chrome::checkbox_button("cell-format-live", text("xlsx.format-pane.live-update"), live, false,
-                    cx.listener(move |this, _, _, cx| this.panel_set_live(!live, cx))))])));
+            let weak = cx.weak_entity();
+            body = body.child(div().px(px(10.)).pt(px(8.)).child(LIVE_UPDATE.row_wrapped("cell-format-live", live, move |on, _, cx| { let _ = weak.update(cx, |this, cx| this.panel_set_live(on, cx)); }, |check| pane.marked("cell-format-live", check))));
         }
         // The sections of the tab, one under the other (the tabs of the panel header do the switching; they have no headings).
         for &tab in FormatTab::of_header_tab(current_tab) {
@@ -975,15 +993,14 @@ impl BaseEditor {
         let labels = FormatTab::HEADER_LABELS.iter().map(|k| text(k)).collect::<Vec<_>>();
         let (title, body) = ("fix.protection.format-cells", body.into_any_element());
         // リアルタイム更新 off: 適用 in the action bar area (the same one the dialogs have), primary, off while nothing waits.
-        let panel = if live {
-            SidebarPanel { title: title.into(), body }
-        } else {
-            let apply = ActionDefinition::new("cell-format-apply", text("_shell.apply"), ActionButtonKind::Primary)
-                .disabled(draft_empty)
-                .on_click(cx.listener(|this, _, _, cx| this.panel_apply(cx)));
-            SidebarPanel::with_footer(title, body, crate::shell::chrome::action_bar().action(apply))
+        let apply = ActionDefinition::new("cell-format-apply", text("_shell.apply"), ActionButtonKind::Primary)
+            .disabled(draft_empty)
+            .on_click(cx.listener(|this, _, _, cx| this.panel_apply(cx)));
+        let panel = match crate::shell::chrome::LiveUpdate::footer(live, apply) {
+            None => SidebarPanel { title: title.into(), body },
+            Some(footer) => SidebarPanel::with_footer(title, body, footer),
         };
-        Some(panel.header_tabs("cell-format-tabs", labels, current_tab, |e, i, cx| { e.wb_mut().format_tab = i; cx.notify(); }, cx))
+        Some(panel.header_tabs("cell-format-tabs", labels, current_tab, |e, i, cx| { e.end_typed(); e.wb_mut().format_tab = i; cx.notify(); }, cx))
     }
 
     /// The border lines' sample (Excel's 罫線 tab): the presets, and the cell with its lines, which are drawn in

@@ -23,6 +23,21 @@ actions!(
     ]
 );
 
+actions!(
+    find,
+    [
+        /// 置換（Windows・Linux の Ctrl+H、Mac の ⇧⌘H）: the find panel of the screen, opened on its replace row (Word, Excel and PowerPoint open
+        /// their replace there; Ctrl+F (⌘F) is the find, its row of replace closed).
+        OpenReplace,
+    ]
+);
+
+/// The key of 置換, the same on the three screens: ⇧⌘H on a Mac, Ctrl+H on Windows and Linux (Word's Ctrl+Shift+H is its hidden text, Excel's and
+/// PowerPoint's Ctrl+H is their replace).
+pub fn replace_key() -> &'static str {
+    if crate::app::is_mac() { "cmd-shift-h" } else { "ctrl-h" }
+}
+
 /// Key context of the find panel (the keys work with its fields focused).
 pub const FIND_PANEL_CONTEXT: &str = "PresentationFindPanel";
 
@@ -147,8 +162,16 @@ impl BaseEditor {
         cx.notify();
     }
 
+    /// 検索と置換 and Ctrl+F (⌘F): the panel on its find row.
     pub fn open_pptx_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_pptx_find_as(false, window, cx);
+    }
+
+    /// The panel on its find row (`replace` false) or its replace row (true, `OpenReplace`).
+    pub fn open_pptx_find_as(&mut self, replace: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.open_pptx_find_with(true, window, cx);
+        if let Some(f) = self.shape_edit.find.as_mut() { f.replace_mode = replace; }
+        cx.notify();
     }
 
     /// ⌘G / ⇧⌘G: the next / previous match. With the panel closed it opens, with the text last typed there.
@@ -353,7 +376,7 @@ impl BaseEditor {
         let replace_mode = f.replace_mode;
         let hits = self.pptx_find_matches(cx);
         let n = hits.len();
-        let status = current.filter(|&i| i < n).map_or_else(|| crate::i18n::format("docx.find.n-results", &[("n", &n)]), |i| crate::i18n::format("_pptx.n-of-total", &[("n", &(i + 1)), ("total", &n)]));
+        let status = current.filter(|&i| i < n).map_or_else(|| crate::i18n::plural("docx.find.n-results", Some(n as u64), &[]), |i| crate::i18n::format("_pptx.n-of-total", &[("n", &(i + 1)), ("total", &n)]));
         let theme = cx.theme();
         let mut match_list = v_flex().gap_1();
         for (idx, &hit) in hits.iter().enumerate().take(25) {
@@ -424,6 +447,7 @@ impl BaseEditor {
         let body = body
             .key_context(FIND_PANEL_CONTEXT)
             .on_action(cx.listener(|this, _: &OpenFind, window, cx| this.open_pptx_find(window, cx)))
+            .on_action(cx.listener(|this, _: &OpenReplace, window, cx| this.open_pptx_find_as(true, window, cx)))
             .on_action(cx.listener(|this, _: &FindNext, window, cx| this.pptx_find_shortcut(true, window, cx)))
             .on_action(cx.listener(|this, _: &FindPrevious, window, cx| this.pptx_find_shortcut(false, window, cx)));
         Some(SidebarPanel { title: crate::i18n::text("_shell.find-and-replace").into(), body: body.into_any_element() })

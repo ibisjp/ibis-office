@@ -75,14 +75,14 @@ fn question_in(s: &mut Scenario, ed: &Entity<BaseEditor>) -> Option<String> {
 
 /// Move or copy the current sheet of the main window to the other workbook (the dialog's choices set the way a person sets them).
 fn transfer(s: &mut Scenario, copy: bool, before: Option<usize>) {
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.open_sheet_transfer(cx);
         e.set_sheet_transfer_book(1, cx);
         e.set_sheet_transfer_copy(copy, cx);
         if let Some(b) = before {
             e.set_sheet_transfer_before(b, cx);
         }
-        e.confirm_sheet_transfer(cx);
+        e.confirm_sheet_transfer(w, cx);
     });
     s.settle();
 }
@@ -174,7 +174,7 @@ pub(super) fn copy_sheet_to_another_workbook() {
     s.update(|e, _, cx| e.set_sheet_transfer_book(1, cx));
     s.screenshot("transfer-dialog-other-book");
     s.update(|e, _, cx| e.set_sheet_transfer_copy(true, cx));
-    s.update(|e, _, cx| e.confirm_sheet_transfer(cx));
+    s.update(|e, w, cx| e.confirm_sheet_transfer(w, cx));
     s.settle();
     assert_eq!(sheets_in(&mut s, &ed2), vec!["Data", "Sheet2", "Sheet1"]);
     let got = names_in(&mut s, &ed2);
@@ -215,10 +215,10 @@ pub(super) fn move_sheet_to_another_workbook() {
     assert!(name_in(&mut s, &ed2, "Loc").is_some_and(|l| l.0 == Some(0)), "its own name goes with it, to the sheet's new place");
 
     // The last sheet cannot leave.
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.open_sheet_transfer(cx);
         e.set_sheet_transfer_book(1, cx);
-        e.confirm_sheet_transfer(cx);
+        e.confirm_sheet_transfer(w, cx);
     });
     s.settle();
     assert!(s.with(|e, _| e.sheet_state().unwrap().panels.sheet_transfer.as_ref().is_some_and(|p| !p.message.is_empty())), "a message says why");
@@ -285,30 +285,30 @@ pub(super) fn sheet_transfer_in_one_workbook() {
     let mut s = Scenario::open(SRC);
     let sheets = |s: &mut Scenario| -> Vec<String> { s.with(|e, _| e.presentation().workbook.as_ref().unwrap().sheets.iter().map(|x| x.name.clone()).collect()) };
     // Sheet1 to the end.
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.open_sheet_transfer(cx);
-        e.confirm_sheet_transfer(cx);
+        e.confirm_sheet_transfer(w, cx);
     });
     assert_eq!(sheets(&mut s), vec!["Sheet2", "Sheet1"]);
     // A copy of Sheet1 (now last), before Sheet2.
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.open_sheet_transfer(cx);
         e.set_sheet_transfer_copy(true, cx);
         e.set_sheet_transfer_before(0, cx);
-        e.confirm_sheet_transfer(cx);
+        e.confirm_sheet_transfer(w, cx);
     });
     assert_eq!(sheets(&mut s), vec!["Sheet1 (2)", "Sheet2", "Sheet1"]);
     // The copy is the current sheet now. Moved before the next sheet changes nothing; before the last, it goes there.
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.open_sheet_transfer(cx);
         e.set_sheet_transfer_before(1, cx);
-        e.confirm_sheet_transfer(cx);
+        e.confirm_sheet_transfer(w, cx);
     });
     assert_eq!(sheets(&mut s), vec!["Sheet1 (2)", "Sheet2", "Sheet1"]);
-    s.update(|e, _, cx| {
+    s.update(|e, w, cx| {
         e.open_sheet_transfer(cx);
         e.set_sheet_transfer_before(2, cx);
-        e.confirm_sheet_transfer(cx);
+        e.confirm_sheet_transfer(w, cx);
     });
     assert_eq!(sheets(&mut s), vec!["Sheet2", "Sheet1 (2)", "Sheet1"]);
     s.screenshot("one-workbook-after");

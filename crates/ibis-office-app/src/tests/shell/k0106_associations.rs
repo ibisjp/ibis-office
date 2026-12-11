@@ -12,7 +12,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0114_the_whole_cell_is_the_target_of_a_press", whole_cell_is_the_target),
         ("shell::k0114_the_table_is_operated_by_the_keyboard", table_by_keyboard),
         ("shell::k0106_association_check_by_a_real_click_after_scrolling", click_after_scroll),
+        ("shell::k0203_windows_the_columns_of_the_table_line_up_in_every_row", columns_line_up),
         ("shell::k0114_defaults_are_registered_and_a_second_start_writes_nothing", defaults_are_registered_and_a_second_start_writes_nothing),
+        ("shell::k0185_a_start_moves_an_extension_to_its_kind_and_keeps_other_programs", a_start_moves_an_extension_to_its_kind),
         ("shell::k0114_office_as_the_other_maker", office_as_the_other_maker),
         ("shell::k0114_a_development_build_or_a_tool_start_registers_nothing_by_itself", no_automatic_registration_outside_a_distributed_start),
         ("shell::k0114_a_distribution_build_run_where_cargo_made_it_registers_nothing", a_cargo_output_registers_nothing),
@@ -20,8 +22,35 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0106_other_apps_handlers_are_shown", other_apps_note),
         ("shell::k0112_the_dll_is_looked_for_in_bin_first_then_beside_the_exe", dll_in_bin),
     ];
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    return vec![("shell::k0203_mac_the_buttons_stay_inside_the_table_at_every_width", mac_buttons_inside_the_table)];
+    #[cfg(not(any(windows, target_os = "macos")))]
     return vec![];
+}
+
+/// K0203 (the edge): on the Mac's page a row's buttons stay inside their cell at every width of the dialog: the cell clips what is over its edge, so a button wider than the
+/// column loses its right border (the user saw it cut by a few px in a narrow dialog). The button's box in the layout (`<key>-box`) is inside the cell it is in.
+#[cfg(target_os = "macos")]
+fn mac_buttons_inside_the_table() {
+    use crate::shell::scenario::button_probe as buttons;
+    let _probe = buttons::Probe::new();
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    for width in [390., 480., 560., 640., 719., 720., 900., 1200.] {
+        s.size(width, 900.);
+        s.update(|e, w, cx| e.open_settings(crate::shell::settings_dialog::CATEGORY_ASSOCIATIONS, w, cx));
+        s.settle();
+        let boxes: Vec<String> = buttons::all().into_iter().filter(|k| k.starts_with("settings-assoc-default-") && k.ends_with("-box")).collect();
+        assert!(!boxes.is_empty(), "{width}: a button is drawn: {:?}", buttons::all());
+        for key in boxes {
+            let b = buttons::bounds(&key).unwrap();
+            // The cell of the button's row: the one with the same row number, in the buttons' column.
+            let cells: Vec<String> = buttons::all().into_iter().filter(|k| k.starts_with("settings-assoc-table-cell-actions-")).collect();
+            let cell = cells.iter().filter_map(|k| buttons::bounds(k)).find(|c| c.origin.y <= b.origin.y && b.bottom() <= c.bottom() + gpui_kit::px(0.5)).unwrap_or_else(|| panic!("{width}: the cell of {key} ({b:?}) is drawn: {cells:?}"));
+            assert!(f32::from(b.right()) <= f32::from(cell.right()) + 0.01, "{width}: {key} is {:.1} px wide, its cell {:.1} px: its right edge is cut ({b:?} in {cell:?})", f32::from(b.size.width), f32::from(cell.size.width));
+        }
+        s.update(|e, w, cx| e.close_dialog(w, cx));
+        s.settle();
+    }
 }
 
 #[cfg(windows)]
@@ -42,7 +71,64 @@ impl Drop for Finish {
 #[allow(dead_code)]
 fn _unused(_: &mut Scenario) {}
 
+/// K0185: the start of a version whose kinds of file changed (the settings page's table was used: its start's sync registers). `.pdf`, listed by an older version as a document
+/// (`ibisOffice.Document`), is listed as a viewer (`ibisOffice.Viewer`, the kind of `ibis_formats::document_types`); another program's entry stays; the next start writes nothing.
+#[cfg(windows)]
+fn a_start_moves_an_extension_to_its_kind() {
+    use crate::shell::assoc_model as model;
+    use crate::shell::settings_associations as assoc;
+    use crate::shell::settings_associations::shellext_register as register;
+    let _clean = table_scenario("kinds");
+    assert!(model::migrate(&assoc::handler_is_ours, "0.9.0"));
+    assoc::sync();
+    let store = assoc::store();
+    // As an older version left it.
+    register::unregister_open_with(&store, "pdf");
+    register::put_open_with_progid(&store, "pdf", "ibisOffice.Document").unwrap();
+    register::put_open_with_progid(&store, "pdf", "Other.Reader").unwrap();
+    assert!(!assoc::opens_with("pdf"), "an older version's kind is not the viewer");
+    assert!(assoc::sync() >= 1);
+    assert!(assoc::opens_with("pdf") && register::open_with_lists(&store, "pdf", "ibisOffice.Viewer"), "the viewer kind");
+    assert!(!register::open_with_lists(&store, "pdf", "ibisOffice.Document"), "the older kind is taken out");
+    assert!(register::open_with_lists(&store, "pdf", "Other.Reader"), "another program's entry stays");
+    for (progid, extensions) in ibis_formats::document_types::windows_kinds() {
+        for ext in extensions {
+            assert!(register::open_with_lists(&store, &ext, progid), "{ext} is listed under {progid}");
+        }
+    }
+    assert_eq!(assoc::sync(), 0, "the next start has nothing to write");
+}
+
 /// A check cell low in the page is pressed by a real click after the page is scrolled with the wheel.
+/// K0203: the table is the shared `DataTable`: a column's cells have one left edge in the "すべて" row and in every format's row, and the rows are one height apart.
+#[cfg(windows)]
+fn columns_line_up() {
+    use crate::shell::assoc_model::{self as model, Column};
+    use crate::shell::scenario::button_probe as buttons;
+    let _clean = table_scenario("columns");
+    let _probe = buttons::Probe::new();
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(1200., 900.);
+    s.update(|e, w, cx| e.open_settings(crate::shell::settings_dialog::CATEGORY_ASSOCIATIONS, w, cx));
+    s.settle();
+    for column in Column::ALL {
+        let mut lefts = vec![f32::from(buttons::bounds(&format!("settings-assoc-all-{}", column.name())).expect("the すべて cell").origin.x)];
+        let mut tops = Vec::new();
+        for id in model::ids() {
+            if !model::has_column(id, column) {
+                continue;
+            }
+            let b = buttons::bounds(&format!("settings-assoc-{id}-{}", column.name())).unwrap_or_else(|| panic!("{id} {column:?}: drawn: {:?}", buttons::all()));
+            lefts.push(f32::from(b.origin.x));
+            tops.push(f32::from(b.origin.y));
+        }
+        assert!(lefts.iter().all(|x| (x - lefts[0]).abs() < 0.5), "{column:?}: one left edge: {lefts:?}");
+        // (A format with no cell in this column leaves a gap of whole rows.)
+        let pitch = tops.windows(2).map(|w| w[1] - w[0]).fold(f32::MAX, f32::min);
+        assert!(pitch > 20.0 && tops.windows(2).all(|w| ((w[1] - w[0]) / pitch - ((w[1] - w[0]) / pitch).round()).abs() < 0.02), "{column:?}: one row height: {tops:?}");
+    }
+}
+
 #[cfg(windows)]
 fn click_after_scroll() {
     use crate::shell::assoc_model::{self as model, Column};
@@ -75,34 +161,19 @@ fn click_after_scroll() {
     assert!(model::value("xdw", Column::Thumbnail, &|_, _| false), "a second click puts it back");
 }
 
-/// This PC's machine-wide registry (Office's own handlers for pptx, docx and xlsx; read only): the page says another program has them.
+/// Another program's thumbnail handler (Office's own, for pptx, docx and xlsx) is seen as another program's, and the page shows the note beside those extensions. Tried in a branch
+/// of the scenario's own with a handler written there, never on this PC's registry: what the machine and the user have registered (Office, or an ibisOffice that was installed, whose
+/// handler in the user's registry hides the machine's) changes from PC to PC, and the test must not depend on it.
 #[cfg(windows)]
 fn other_apps_note() {
     use crate::shell::settings_associations as assoc;
-    // A run with `IBIS_SHELLEXT_TEST_BRANCH` set (the full run of the mornings) reads the branch, never the machine's or the user's registry: the machine's
-    // handlers cannot be seen. What the check is for (another program's handler is seen as another program's) is then tried in the branch, with
-    // one written there.
-    if assoc::test_branch().is_some() {
-        let _clean = table_scenario("other-in-branch");
-        for ext in ["pptx", "docx", "xlsx"] {
-            assert!(!matches!(assoc::state(ext, assoc::Kind::Thumbnail), assoc::State::Other(_)), "{ext}: nothing in the branch yet");
-            assoc::put_other_handler(ext, assoc::Kind::Thumbnail, "{11111111-2222-3333-4444-555555555555}");
-            assert!(matches!(assoc::state(ext, assoc::Kind::Thumbnail), assoc::State::Other(_)), "{ext}: the handler written in the branch is seen as another program's");
-        }
-        return;
-    }
-    let machine_has = |ext: &str| {
-        std::process::Command::new("reg").args(["query", &format!(r"HKLM\SOFTWARE\Classes\.{ext}\ShellEx\{{e357fccd-a995-4576-b01f-234630154e96}}"), "/ve"]).output().is_ok_and(|o| o.status.success())
-    };
-    let mut seen = 0;
+    let _clean = table_scenario("other-in-branch");
     for ext in ["pptx", "docx", "xlsx"] {
-        if machine_has(ext) {
-            seen += 1;
-            assert!(matches!(assoc::state(ext, assoc::Kind::Thumbnail), assoc::State::Other(_)), "{ext}: the machine's handler is seen as another program's");
-        }
+        assert!(!matches!(assoc::state(ext, assoc::Kind::Thumbnail), assoc::State::Other(_)), "{ext}: nothing in the branch yet");
+        assoc::put_other_handler(ext, assoc::Kind::Thumbnail, "{11111111-2222-3333-4444-555555555555}");
+        assert!(matches!(assoc::state(ext, assoc::Kind::Thumbnail), assoc::State::Other(_)), "{ext}: the handler written in the branch is seen as another program's");
     }
-    println!("machine-wide thumbnail handlers seen: {seen}");
-    // The page (on the user's own registry, nothing written) shows the note beside those extensions.
+    // The page, on the branch, shows the note beside those extensions.
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(1200., 900.);
     s.update(|e, w, cx| e.open_settings(crate::shell::settings_dialog::CATEGORY_ASSOCIATIONS, w, cx));
@@ -184,7 +255,7 @@ fn click_in_view(s: &mut Scenario, key: &str) {
     s.click((f32::from(b.origin.x + b.size.width / 2.), f32::from(b.origin.y + b.size.height / 2.)));
 }
 
-/// K0114 A01 (the shape of the table), A04 (the "すべて" row), E01 (the CSV and TSV row): 14 rows of three check cells, three "すべて" cells, and
+/// K0114 A01 (the shape of the table), A04 (the "すべて" row), E01 (the CSV and TSV row): a row of three check cells for each format of the table (`FORMATS`), three "すべて" cells, and
 /// the state of a "すべて" cell follows its column (all on, mixed, all off); pressing it makes every row of the column the same.
 #[cfg(windows)]
 fn table_page() {
@@ -196,13 +267,15 @@ fn table_page() {
     open_table(&mut s);
     s.screenshot("associations-table");
     let keys = buttons::all();
-    let cells: Vec<&String> = keys.iter().filter(|k| k.starts_with("settings-assoc-") && !k.contains("-all-") && !k.ends_with("default-apps")).collect();
-    assert_eq!(cells.len(), 14 * 3, "three check cells for each of the 14 formats: {keys:?}");
+    // `settings-assoc-table-*` are the shared table's own cells (the format and the heading cells of K0203's DataTable), not the check cells of a format.
+    let cells: Vec<&String> = keys.iter().filter(|k| k.starts_with("settings-assoc-") && !k.starts_with("settings-assoc-table-") && !k.contains("-all-") && !k.ends_with("default-apps")).collect();
+    let formats = crate::shell::settings_associations::FORMATS.len();
+    assert_eq!(cells.len(), formats * 3, "three check cells for each of the {formats} formats: {keys:?}");
     for column in Column::ALL {
         assert!(buttons::bounds(&format!("settings-assoc-all-{}", column.name())).is_some(), "the すべて cell of {column:?}");
     }
     assert!(buttons::bounds("settings-assoc-csv-open").is_some(), "the CSV and TSV row");
-    assert_eq!(model::extensions_of("csv"), vec!["csv", "tsv"]);
+    assert_eq!(model::extensions_of("csv"), vec!["csv", "tsv", "tab"]);
     assert!(buttons::bounds("settings-assoc-default-apps").is_some());
     // Nothing is set at first: every cell is on (no other maker in the scenario's branch).
     for id in model::ids() {

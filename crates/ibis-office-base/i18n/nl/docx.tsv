@@ -458,8 +458,10 @@ docx.context-menu.delete-column	Kolom verwijderen
 docx.paragraph-panel.align-indent	Uitlijnen en inspringen
 docx.cell-structure.merging-splitting-cells-can-t	Het samenvoegen of splitsen van cellen kan niet worden opgeslagen in dit document: {error}
 docx.find.i-n	{i} van {n}
-docx.find.n-results	{n} resultaten
-docx.mod.n-characters	{n} tekens
+docx.find.n-results#one	{n} resultaat
+docx.find.n-results#other	{n} resultaten
+docx.mod.n-characters#one	{n} teken
+docx.mod.n-characters#other	{n} tekens
 docx.style-panel.modify-style-name	Opmaakprofiel wijzigen: {name}
 docx.help-panels.heading-n	Kop {n}
 docx.toolbar.toc-n	Inhoudsopgave {n}
@@ -474,6 +476,19 @@ docx.toolbar.phonetic-guide	Uitspraakhulp…
 docx.ruby-panel.phonetic-guide	Uitspraakhulp
 docx.ruby-panel.ruby-text	Ruby-tekst
 docx.ruby-panel.remove-ruby	Ruby verwijderen
+docx.ruby-panel.unify	Verschuiving, grootte en lettertype op het hele document toepassen
+docx.ruby-panel.offset	Verschuiving
+docx.ruby-panel.font	Lettertype
+docx.ruby-panel.size	Grootte
+docx.ruby-panel.alignment	Uitlijning
+docx.ruby-panel.align-center	Gecentreerd
+docx.ruby-panel.align-distribute-1	Verdeeld 1
+docx.ruby-panel.align-distribute-2	Verdeeld 2
+docx.ruby-panel.align-left	Links
+docx.ruby-panel.align-right	Rechts
+docx.ruby-panel.align-right-vertical	Rechts verticaal
+docx.ruby-panel.split	Splitsen
+docx.ruby-panel.join	Samenvoegen
 docx.ruby-panel.select-text-add-phonetic-guide	Selecteer de tekst waaraan een uitspraakhulp moet worden toegevoegd
 xlsx.table-to-range	Converteren naar bereik
 xlsx.conditional-menu	Voorwaardelijke opmaak
@@ -676,13 +691,6 @@ docx.picture.saturation.50	Verzadiging 50%
 docx.picture.saturation.100	Verzadiging 100% (normaal)
 docx.picture.saturation.200	Verzadiging 200%
 docx.picture.saturation.300	Verzadiging 300%
-docx.picture.transparency	Transparantie van afbeelding
-docx.picture.transparency.0	Transparantie 0% (ondoorzichtig)
-docx.picture.transparency.15	Transparantie 15%
-docx.picture.transparency.30	Transparantie 30%
-docx.picture.transparency.50	Transparantie 50%
-docx.picture.transparency.65	Transparantie 65%
-docx.picture.transparency.80	Transparantie 80%
 docx.picture.soft-edge	Zachte randen
 docx.picture.soft-edge.none	Geen
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1170,8 @@ docx.merge-panel.there-no-recipient-list	Er is geen ontvangerslijst
 docx.merge-panel.there-no-document	Er is geen document
 docx.merge-panel.mail-merge	Samenvoegen
 docx.mail-merge	Samenvoegen…
-merge.done	De resultaten voor {n} ontvangers zijn opgeslagen
+merge.done#one	De resultaten voor {n} ontvanger zijn opgeslagen
+merge.done#other	De resultaten voor {n} ontvangers zijn opgeslagen
 docx.picture-panel.picture-corrections	Afbeeldingscorrecties
 docx.picture-panel.brightness-10-percent	Helderheid −10%
 docx.picture-panel.brightness-plus-10-percent	Helderheid +10%
@@ -1214,7 +1223,7 @@ _docx.moved-to-item-name-idx	Naar {item_name} {idx} verplaatst
 _docx.moved-to-bookmark-name	Naar bladwijzer "{name}" verplaatst
 _docx.picture-n	Afbeelding {n}
 _docx.heading-level	Kop {level}
-_docx.table-rows-rows-columns-columns	Tabel ({rows} rijen × {columns} kolommen)
+_docx.table-rows-rows-columns-columns	Tabel ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Samengevoegd resultaat {n}
 _docx.style-st	Opmaakprofiel: {st}
@@ -1233,7 +1242,7 @@ _docx.form-item-2	Item 2
 _docx.form-item-3	Item 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Kopniveau overgeslagen van {prev} naar {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Onduidelijke linktekst ("{text}"). Gebruik beschrijvende tekst die aangeeft waar de link naartoe gaat.
-_docx.check-results-errors-errors-warnings-warnings-no	Controleresultaten: {errors} fouten, {warnings} waarschuwingen, {notices} tips
+_docx.check-results-errors-errors-warnings-warnings-no	Controleresultaten: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Symbolen
 _docx.no-index-entries-found	Geen registeritems gevonden.
 _docx.hyphen	Koppelteken
@@ -1281,7 +1290,8 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Wijzigingen kunnen niet w
 _docx.enter-a-field-code	Voer een veldcode in.
 _docx.caption-text	Bijschrifttekst
 _docx.caption-text-2	Bijschrifttekst
-_docx.count-results	{count} resultaten
+_docx.count-results#one	{count} resultaat
+_docx.count-results#other	{count} resultaten
 _docx.in-line-with-text	In lijn met tekst
 _docx.tab-stop-position-pt	Positie van tabstop
 _docx.distribute-horizontally	Horizontaal verdelen
@@ -1412,8 +1422,10 @@ docx.merge-panel.range-current	Huidige ontvanger
 docx.merge-panel.range-from-to	Van - tot
 docx.merge-panel.print-from	Van
 docx.merge-panel.print-to	Tot
-docx.merge.printed-count	{n} samengevoegde documenten afgedrukt
-docx.merge.exported-pdf-count	{n} samengevoegde documenten geëxporteerd naar PDF
+docx.merge.printed-count#one	{n} samengevoegd document afgedrukt
+docx.merge.printed-count#other	{n} samengevoegde documenten afgedrukt
+docx.merge.exported-pdf-count#one	{n} samengevoegd document geëxporteerd naar PDF
+docx.merge.exported-pdf-count#other	{n} samengevoegde documenten geëxporteerd naar PDF
 docx.merge.print-failed	Samengevoegde documenten konden niet worden afgedrukt: {error}
 docx.merge.pdf-failed	Samengevoegde PDF kon niet worden geëxporteerd: {error}
 docx.merge.printing	Samengevoegde documenten worden verwerkt…
@@ -1470,7 +1482,8 @@ docx.compress.print-220-ppi	Afdrukken (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	E-mail (96 ppi)
 docx.compress.no-smaller	Geen afbeeldingen kunnen worden verkleind
-docx.compress.compressed-n	{n} afbeelding(en) gecomprimeerd ({before} KB → {after} KB)
+docx.compress.compressed-n#one	{n} afbeelding gecomprimeerd ({before} KB → {after} KB)
+docx.compress.compressed-n#other	{n} afbeeldingen gecomprimeerd ({before} KB → {after} KB)
 docx.options.image-quality	Afbeeldingsgrootte en -kwaliteit…
 docx.options.image-quality.heading	Afbeeldingsgrootte en -kwaliteit
 docx.options.image.do-not-compress	Afbeeldingen in het bestand niet comprimeren
@@ -1538,8 +1551,9 @@ docx.merge-panel.check-errors	Controleren op fouten
 docx.merge-panel.error-check.no-recipients	Geen ontvangerslijst geladen.
 docx.merge-panel.error-check.no-fields	Geen samenvoegvelden gevonden in het document.
 docx.merge-panel.error-check.missing-fields	Velden niet gevonden in de ontvangerslijst: {fields}
-docx.merge-panel.error-check.empty-records	{count} lege records gevonden.
-docx.merge-panel.error-check.passed	Geen fouten bij samenvoegen gevonden ({count} records, {field_count} velden).
+docx.merge-panel.error-check.empty-records#one	{count} leeg record gevonden.
+docx.merge-panel.error-check.empty-records#other	{count} lege records gevonden.
+docx.merge-panel.error-check.passed	Geen fouten bij samenvoegen gevonden ({count}, {field_count}).
 docx.picture.artistic-effects	Artistieke effecten
 docx.picture.artistic-effects.applied	Artistiek effect toegepast.
 docx.picture.artistic-effects.none	Geen
@@ -1634,8 +1648,10 @@ docx.reference.insert-citation	Bron invoegen
 docx.reference.bibliography	Bronnenlijst
 docx.reference.bibliography.update	Bronnenlijst bijwerken
 docx.reference.citation.inserted	Bron "{tag}" ingevoegd.
-docx.reference.bibliography.inserted	Bronnenlijst ingevoegd ({count} items).
-docx.reference.bibliography.updated	Bronnenlijst bijgewerkt ({count} items).
+docx.reference.bibliography.inserted#one	Bronnenlijst ingevoegd ({count} item).
+docx.reference.bibliography.inserted#other	Bronnenlijst ingevoegd ({count} items).
+docx.reference.bibliography.updated#one	Bronnenlijst bijgewerkt ({count} item).
+docx.reference.bibliography.updated#other	Bronnenlijst bijgewerkt ({count} items).
 docx.reference.bibliography.heading	Bronnenlijst
 docx.reference.bibliography.no-citations	Geen bronnen in het huidige document.
 docx.reference.citation.default-tag	Bron
@@ -1796,9 +1812,12 @@ _docx.company-value	Bedrijf: {value}
 _docx.last-modified-by-value	Laatst gewijzigd door: {value}
 _docx.custom-properties-count	Aangepaste eigenschappen ({count})
 _docx.found-details	Gevonden: {details}
-_docx.count-comments-found	{count} opmerkingen gevonden
-_docx.count-revisions-found	{count} bijgehouden wijzigingen gevonden
-_docx.count-headers-footers-found	{count} koptekst- en voettekstonderdelen gevonden
+_docx.count-comments-found#one	{count} opmerking gevonden
+_docx.count-comments-found#other	{count} opmerkingen gevonden
+_docx.count-revisions-found#one	{count} bijgehouden wijziging gevonden
+_docx.count-revisions-found#other	{count} bijgehouden wijzigingen gevonden
+_docx.count-headers-footers-found#one	{count} koptekst- of voettekstonderdeel gevonden
+_docx.count-headers-footers-found#other	{count} koptekst- en voettekstonderdelen gevonden
 _docx.count-hidden-text-found	{count} reeksen verborgen tekst gevonden
 _docx.items	items
 _docx.para-item	Alinea {para}
@@ -1831,13 +1850,15 @@ docx.print-panel.nup.8	8 pagina's per vel
 docx.print-panel.nup.16	16 pagina's per vel
 docx.print-panel.page-border	Paginaranden afdrukken
 docx.print-panel.section.options	Afdrukopties
-docx.print-panel.summary	{pages} van {total} pagina's ({copies} exemplaren)
+docx.print-panel.summary#one	{pages} van {total} pagina ({copies})
+docx.print-panel.summary#other	{pages} van {total} pagina's ({copies})
 docx.print-panel.print	Afdrukken
 docx.print-panel.no-pages-selected	Geen pagina's geselecteerd om af te drukken.
 docx.print-panel.invalid-range-token	Ongeldige paginaspecificatie: '{token}'
 docx.print-panel.section-not-found	Opgegeven sectie niet gevonden: '{section}'
 docx.print-panel.page-in-section-not-found	Pagina {page} niet gevonden in sectie {section}
-docx.print-panel.page-out-of-range	Opgegeven pagina {page} valt buiten het bereik (in totaal {total} pagina's)
+docx.print-panel.page-out-of-range#one	Opgegeven pagina {page} valt buiten het bereik (in totaal {total} pagina)
+docx.print-panel.page-out-of-range#other	Opgegeven pagina {page} valt buiten het bereik (in totaal {total} pagina's)
 docx.reference.source-manager	Bronnenbeheer…
 docx.source-manager.title	Bronnenbeheer
 docx.source-manager.master-list	Hoofdlijst
@@ -2016,19 +2037,6 @@ docx.design.themes.slice	Segment
 docx.design.themes.customize	Themakleuren en -lettertypen bewerken…
 docx.design.themes.applied	Thema "{name}" toegepast
 docx.design.theme-colors	Kleuren
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013-2022
-docx.design.theme-colors.office_2007_2010	Office 2007-2010
-docx.design.theme-colors.grayscale	Grijstinten
-docx.design.theme-colors.blue_warm	Warm blauw
-docx.design.theme-colors.blue	Blauw
-docx.design.theme-colors.blue_green	Blauwgroen
-docx.design.theme-colors.green	Groen
-docx.design.theme-colors.orange	Oranje
-docx.design.theme-colors.red_orange	Rood-oranje
-docx.design.theme-colors.violet	Violet
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Mediaan
 docx.design.theme-colors.customize	Kleuren aanpassen…
 docx.design.theme-colors.applied	Themakleuren "{name}" toegepast
 docx.design.theme-colors.custom-applied	Aangepaste themakleuren en -lettertypen toegepast
@@ -2084,7 +2092,8 @@ docx.ink.erase-all	Alle inkt wissen
 docx.ink.status.drawn	Inktstreek toegevoegd
 docx.ink.status.converted-shape	Inkt omgezet naar vorm
 docx.ink.status.erased	Inkt gewist
-docx.ink.status.selected-count	{count} inktstreek(en) geselecteerd
+docx.ink.status.selected-count#one	{count} inktstreek geselecteerd
+docx.ink.status.selected-count#other	{count} inktstreken geselecteerd
 docx.ink.status.gesture-delete	Gebaar: tekst verwijderd door doorhalen
 docx.ink.status.gesture-select	Gebaar: tekst geselecteerd met cirkel
 docx.ink.status.gesture-highlight	Gebaar: tekst gemarkeerd
@@ -2173,7 +2182,8 @@ docx.source-manager.saved-current	"{tag}" is opgeslagen in het huidige document.
 docx.source-manager.citation-inserted	Bron "{tag}" is ingevoegd.
 docx.list-style.default-name	Aangepaste lijst
 docx.print-panel.range.no-selection	geen selectie
-docx.print-panel.pages-of-total	van {total} pagina's
+docx.print-panel.pages-of-total#one	van {total} pagina
+docx.print-panel.pages-of-total#other	van {total} pagina's
 docx.template.parse-error	Ontledingsfout: {error}
 docx.template.no-word-data	De sjabloon bevat geen Word-documentgegevens.
 docx.template.no-document	Er is geen document geopend.
@@ -2211,7 +2221,8 @@ merge.flow.formats	Indelingen: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Ontvangerslijst + dit document → gepersonaliseerde brieven
 merge.flow.edit-recipients	Ontvangers bewerken…
 merge.flow.count	{n} geselecteerd / {total} in totaal
-merge.flow.target-count	{n} ontvangers geselecteerd
+merge.flow.target-count#one	{n} ontvanger geselecteerd
+merge.flow.target-count#other	{n} ontvangers geselecteerd
 merge.flow.new-list	Ontvangerslijst maken…
 merge.flow.name	Naam
 merge.flow.company	Bedrijf
@@ -2267,13 +2278,15 @@ merge.flow.filter-value	Te zoeken waarde
 merge.review.fields-list	In te voegen samenvoegvelden
 merge.review.row-number	Ontvanger {n}
 merge.review.no-issues	Geen problemen met samenvoegvelden gevonden.
-merge.review.issue-count	{n} items moeten worden gecontroleerd
+merge.review.issue-count#one	{n} item moet worden gecontroleerd
+merge.review.issue-count#other	{n} items moeten worden gecontroleerd
 merge.review.empty-field	{name}: {field} is leeg
 merge.review.missing-field	Het veld "{field}" ontbreekt in de ontvangerslijst
 merge.review.more-issues	Er zijn nog meer lege velden. Controleer de ontvangerslijst.
 merge.review.continue-empty	Uitvoeren met lege velden
 merge.review.fix-missing	Selecteer een item om het document te controleren en het veld of de ontvangerslijst te corrigeren.
-merge.review.actual-output	Deze uitvoer: {n} ontvangers
+merge.review.actual-output#one	Deze uitvoer: {n} ontvanger
+merge.review.actual-output#other	Deze uitvoer: {n} ontvangers
 merge.review.more-recipients	en {n} meer
 merge.review.invalid-range	Voer een geldige start- en eindpositie in binnen de geselecteerde ontvangerslijst.
 merge.review.output-range	Uit te voeren ontvangers (posities in de doellijst)
@@ -2371,7 +2384,12 @@ docx.view.marks.optional-hyphens	Optionele koppeltekens
 docx.view.marks.anchors	Objectankers
 docx.page-setup.tab-other	Indeling
 docx.page-setup.columns	Kolommen
-docx.page-setup.columns-unit	kolommen
+docx.page-setup.columns-n#one	{n} kolom
+docx.page-setup.columns-n#other	{n} kolommen
+docx.page-setup.chars-unit#one	teken
+docx.page-setup.chars-unit#other	tekens
+docx.page-setup.lines-unit#one	regel
+docx.page-setup.lines-unit#other	regels
 docx.page-setup.grid-spec	Raster
 docx.page-setup.grid-default	Geen raster
 docx.page-setup.grid-lines	Alleen regelraster opgeven
@@ -2408,10 +2426,28 @@ docx.style-panel.theme-body-latin	+Hoofdtekst
 docx.style-panel.theme-heading-latin	+Koppen
 docx.style-panel.theme-body-east-asian	+Hoofdtekst Aziatisch
 docx.style-panel.theme-heading-east-asian	+Koppen Aziatisch
-docx.odt-unkept.headers	kop- en voetteksten
-docx.odt-unkept.notes	voetnoten en eindnoten
-docx.odt-unkept.comments	opmerkingen
 docx.odt-unkept.shapes	vormen en tekstvakken
-docx.odt-unkept.layout	pagina-instelling, inspringing en afstand van alinea's, nummering, tabelranden en -breedtes
-docx.odt-unkept.controls	formulier- en inhoudsbesturingselementen (selectievakjes, keuzelijsten, enz.; wat ze tonen blijft als tekst)
-docx.odt-unkept.table-styles	tabelstijlen (de opmaak van koprijen en banden; de tabellen behouden hun uiterlijk)
+docx.odt-unkept.row-lines	lijnen binnen tabelrijen (uit Ichitaro-documenten)
+docx.odt-unkept.format-changes	bijgehouden wijzigingen in de opmaak van alinea's, tabellen en pagina's
+docx.print.comment-balloon	Opmerking [{mark}]:
+docx.show-borders-and-shading	Randen en arcering…
+docx.borders-shading.title	Randen en arcering
+docx.borders-shading.setting	Instelling
+docx.borders-shading.box	Kader
+docx.borders-shading.all	Alle
+docx.borders-shading.grid	Raster
+docx.borders-shading.custom	Aangepast
+docx.borders-shading.edges	Randen
+docx.borders-shading.inside-horizontal	Binnenste horizontale rand
+docx.borders-shading.inside-vertical	Binnenste verticale rand
+docx.borders-shading.style	Stijl
+docx.borders-shading.width	Breedte
+docx.borders-shading.color	Kleur
+docx.borders-shading.shading	Opvulling
+docx.borders-shading.no-color	Geen kleur
+docx.borders-shading.apply-to	Toepassen op
+docx.borders-shading.cell	Cel
+docx.borders-shading.table	Tabel
+docx.borders-shading.paragraph	Alinea
+docx.ruby-panel.help-mouse	Selecteer de basistekst in het voorbeeld en voeg samen met een rechtsklik. Wordt de rode verticale lijn getoond, dan kun je splitsen met een rechtsklik.
+docx.ruby-panel.help-touch	Selecteer de basistekst in het voorbeeld en voeg samen met een lange druk. Wordt de rode verticale lijn getoond, dan kun je splitsen met een lange druk.

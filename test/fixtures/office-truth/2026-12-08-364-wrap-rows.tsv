@@ -1,0 +1,14 @@
+# GitHub issue #364 (reopened 2026-12-08: macOS' wrapped rows were 1.44 to 6.58 pt taller than Excel's). Microsoft Excel 365 for Windows (a development PC, 2026-12-08),
+# scripts/corpus/excel_pdf_rows_364_win.ps1 -Files test/fixtures/office-truth/364-wrap/wrap-rows.xlsx (A4, the file's margins). The height of each row in the PDF: the gap between the
+# centres of the borders over and under it (Excel draws each border as a filled rectangle 0.42 pt high). PDF SHA-256 85d815ef13dccb1051612bef15e8e272d036f952cc5cdfa000f82fc8b9269a00.
+# The workbook (made by tasks/doc/test-design/issue-364.md section 7's generator): 游ゴシック 11 pt Normal, column B 30 characters, rows without a height of their own, text wrapped
+# into 1, 2, 3, 4, 5, 6 and 10 lines, aligned to the top. The reporter's own workbook gives the same 18.48, 36.96, 55.46, 73.92, 92.43, 110.90 pt.
+row	lines	excel_pdf_row_pt
+1	1	18.50
+2	1	18.48
+3	2	36.96
+4	3	55.44
+5	4	73.95
+6	5	92.40
+7	6	110.90
+8	10	184.83

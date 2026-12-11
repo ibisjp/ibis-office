@@ -1,14 +1,14 @@
 # ibisOffice の UI の文字（日本語）：fix 担当。キー<TAB>文字（shell/i18n.rs）。
-dedupe.done	{gone} 個の重複する値が見つかり、削除されました。{left} 個の一意の値が残っています。
+dedupe.done#other	{gone} 個の重複する値が見つかり、削除されました。{left}
 dedupe.column-heading	列 {column}（{heading}）
 dedupe.column	列 {column}
-text-columns.done	{rows} 行を区切りました。
+text-columns.done#other	{rows} 行を区切りました。
 text-columns.source	区切るセル：{cells}
 text-columns.quote	文字列の引用符：{quote}
 text-columns.format	列のデータ形式：{format}
-goto-special.done	{count} 個のセルを選択しました。
+goto-special.done#other	{count} 個のセルを選択しました。
 edit.refused	この操作はできません（{error}）
-flash-fill.done	フラッシュ フィル: {count} 個のセルに入力しました。
+flash-fill.done#other	フラッシュ フィル: {count} 個のセルに入力しました。
 xlsx.protect-sheet	シートの保護…
 xlsx.unprotect-sheet	シート保護の解除…
 xlsx.lock-cells	セルのロック
@@ -556,7 +556,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	このフォルダに、ibisOffice のものではないファイルが {count} 個あります。更新しても消しません。念のため、別のフォルダへ移しておくことをおすすめします。
+fix.update.user-files#other	このフォルダに、ibisOffice のものではないファイルが {count} 個あります。更新しても消しません。念のため、別のフォルダへ移しておくことをおすすめします。
 fix.update.manual	新しいバージョン {version} があります。
 fix.update.flatpak.detail	ダウンロードのページから、お使いの環境（x86_64 または aarch64）の .flatpak を取り、次のコマンドで入れ直してください：{command}
 fix.update.source.detail	ソースを更新して、ビルドし直してください。ダウンロードのページ：{url}
@@ -583,7 +583,7 @@ docx.form-fill.export-csv	CSV で書き出し
 docx.form-fill.export-json	JSON で書き出し
 docx.form-fill.exported	書き出しました
 docx.form-fill.load-csv	CSV を読み込み
-docx.form-fill.csv-loaded	CSV の {count} 行を読み込みました。1 行目を入力しました。
+docx.form-fill.csv-loaded#other	CSV の {count} 行を読み込みました。1 行目を入力しました。
 docx.form-fill.csv-empty	CSV に行がありません。
 docx.form-fill.csv-native-only	ブラウザー版では、まだ CSV を読み込めません。
 docx.form-fill.prev	前の行
@@ -592,11 +592,11 @@ docx.form-fill.write-documents	入力済みの文書を書き出し
 docx.form-fill.write-needs-file	先にフォームを保存してください。そのファイルが文書のひな型になります。
 docx.form-fill.write-needs-csv	先に CSV を読み込んでください。1 行ごとに 1 つの文書を作ります。
 docx.form-fill.write-definition	フォームの定義（JSON または YAML）を選ぶ
-docx.form-fill.write-done	{count} 件の文書（record-1.docx …）をフォルダーに書き出しました。
+docx.form-fill.write-done#other	{count} 件の文書（record-1.docx …）をフォルダーに書き出しました。
 docx.form-fill.load-definition	フォームの定義を読み込み
 docx.form-fill.make-definition	フォームの定義を作る（各欄を文字として書き出し）
-docx.form-fill.definition-loaded	{count} 件の項目の定義（type・maxChars・format）を読み込みました。
-docx.form-fill.too-long	{chars} 文字です。上限は {max} 文字です。
+docx.form-fill.definition-loaded#other	{count} 件の項目の定義（type・maxChars・format）を読み込みました。
+docx.form-fill.too-long#other	{chars} 文字です。上限は {max} 文字です。
 docx.form-fill.not-number	数を入力してください（数字と小数点だけ。桁区切りや単位は不可）。
 docx.form-fill.export-refused	書き出しませんでした。先にこの項目を直してください：{fields}
 fix.update.log-none	更新のログはまだありません。

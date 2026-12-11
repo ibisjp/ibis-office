@@ -78,6 +78,8 @@ pub struct ShapeFormatFields {
     pub width: Entity<InputState>,
     pub height: Entity<InputState>,
     pub rotation: Option<Entity<InputState>>,
+    /// Whether the rotation field takes a value: not for what Office does not turn (`ShapeKind::is_unturnable`: a chart, a table, a SmartArt graphic ...; K0167). The row stays, greyed.
+    pub rotation_enabled: bool,
     pub left: Option<Entity<InputState>>,
     pub top: Option<Entity<InputState>>,
     /// `None` for a shape with no fill (a line, a picture).
@@ -123,6 +125,18 @@ pub struct ShapeFormatSpec<'a> {
     pub after_line: Vec<AnyElement>,
     /// At the end of the basic tab (the sheet's lock, placement and print rows).
     pub tail: Vec<AnyElement>,
+    /// A selection with a picture: the pane has the 図形／画像 tabs, and this is the picture's tab (K0180).
+    pub picture: Option<PictureTab>,
+}
+
+/// The 画像 tab of the pane, for a selection with a picture (K0180, the user 2026-12-06): the pane's header has the tabs 図形 and
+/// 画像; 図形 holds the shape's tabs (基本・装飾・文字) under them, 画像 this body. Which one shows is the editor's
+/// `shape_pane_picture_tab` (kept when the pane is closed and opened again, and on the three screens alike).
+pub struct PictureTab {
+    /// The 画像 tab is the one shown (`BaseEditor::shape_pane_picture_tab`).
+    pub shown: bool,
+    /// The picture's rows (the shared `*_row` parts).
+    pub body: AnyElement,
 }
 
 const STD_COLORS: &[(&str, u32, &str)] = &[
@@ -137,18 +151,6 @@ const STD_COLORS: &[(&str, u32, &str)] = &[
     ("_shell.blue", 0x0070c0, "tb.color.blue"),
     ("_shell.dark-blue", 0x002060, "tb.color.dark-blue"),
     ("_shell.purple", 0x7030a0, "tb.color.purple"),
-];
-const THEME_10: [Rgb; 10] = [
-    Rgb(0xffffff),
-    Rgb(0x000000),
-    Rgb(0xe7e6e6),
-    Rgb(0x44546a),
-    Rgb(0x4472c4),
-    Rgb(0xed7d31),
-    Rgb(0xa5a5a5),
-    Rgb(0xffc000),
-    Rgb(0x5b9bd5),
-    Rgb(0x70ad47),
 ];
 const LINE_WIDTH_STEPS: &[f32] = &[0.25, 0.5, 0.75, 1.0, 1.5, 2.25, 3.0, 4.5, 6.0];
 const FONT_STEPS: &[f32] = &[6.0, 7.0, 8.0, 9.0, 10.0, 10.5, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
@@ -194,6 +196,12 @@ fn dash_graphic(dash: LineDash, width_px: f32, color: Hsla) -> AnyElement {
     row.into_any_element()
 }
 
+/// The first row of the pane's colour fields' tables: the ten colours of the file's theme, the same as the screen's palettes (GitHub issue #389: they change with the colour
+/// scheme, and a square picked keeps its theme reference).
+pub fn field_theme_colors(editor: &BaseEditor) -> [Rgb; 10] {
+    crate::format::theme_ten(editor)
+}
+
 /// A colour field of the pane: the code, a swatch and the shared palette (theme row, standard colours; `allow_none` adds 塗りつぶしなし).
 /// A pick writes the field and sends its change, so the screen's subscription applies it.
 pub fn shape_color_field(id: &'static str, input: &Entity<InputState>, allow_none: bool, cx: &Context<BaseEditor>) -> AnyElement {
@@ -226,7 +234,8 @@ pub fn shape_color_field(id: &'static str, input: &Entity<InputState>, allow_non
         })
     });
     let std_list: Vec<(SharedString, Rgb, &'static str)> = STD_COLORS.iter().map(|&(k, c, id)| (text(k), Rgb(c), id)).collect();
-    let entries = crate::color_palette::simple_palette(none_item, Some(&THEME_10), &std_list, current, pick);
+    // No table of its own: `chrome::color_text_field` makes the theme's rows when it is drawn, of `field_theme_colors` (the file's theme, GitHub issue #389).
+    let entries = crate::color_palette::simple_palette(none_item, None, &std_list, current, pick);
     div().w(chrome::FIELD_WIDTH).child(chrome::color_text_field(id, input, current, entries, &cx.weak_entity())).into_any_element()
 }
 
@@ -337,6 +346,9 @@ fn dash_dropdown(prefix: &'static str, ui: DashUi, hooks: ShapeFormatHooks, cx: 
                         .child(text(dash_label(d))),
                 );
             }
+            // The scenarios find an option by its id, as they find a line.
+            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+            let row = crate::scenario::button_probe::observe_control(row, SharedString::from(format!("{prefix}-line-dash-opt-{index}")).into());
             list = list.child(row);
         }
         wrap = wrap.child(deferred(div().absolute().top(px(30.)).left_0().child(list)).with_priority(10));
@@ -346,18 +358,60 @@ fn dash_dropdown(prefix: &'static str, ui: DashUi, hooks: ShapeFormatHooks, cx: 
 
 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
 thread_local! {
-    /// The id prefix (`docx`, `pptx`, `xlsx`) and the tab of the pane built last: the scenarios check that every screen builds this pane.
-    pub static LAST_BUILT: std::cell::RefCell<Option<(&'static str, usize, bool)>> = const { std::cell::RefCell::new(None) };
+    /// The id prefix (`docx`, `pptx`, `xlsx`), the tab, whether it has the effects' tabs, and the 図形／画像 tab (K0180: `None` when it had no such tabs, `Some(1)` when the 画像
+    /// tab showed) of the pane built last: the scenarios check that every screen builds this pane. (The tab shown is the editor's `shape_pane_picture_tab`; this is only what was drawn.)
+    pub static LAST_BUILT: std::cell::RefCell<Option<(&'static str, usize, bool, Option<usize>)>> = const { std::cell::RefCell::new(None) };
 }
 
 /// The pane: the title, the three tabs (基本・装飾・文字) in the header, and the tab's body. Without effects (a shape the decoration
 /// does not edit) the basic tab shows alone under `plain_title_key`.
 pub fn shape_format_panel(spec: ShapeFormatSpec<'_>, cx: &Context<BaseEditor>) -> SidebarPanel {
-    let ShapeFormatSpec { id, plain_title_key, tab, fields, hooks, dash, effects, lead, after_place, after_line, tail } = spec;
+    let ShapeFormatSpec { id, plain_title_key, tab, fields, hooks, dash, effects, lead, after_place, after_line, tail, picture } = spec;
     let tab = if effects.is_some() { tab.min(2) } else { 0 };
     #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-    LAST_BUILT.with(|l| *l.borrow_mut() = Some((id, tab, effects.is_some())));
-    let body = match (&effects, tab) {
+    {
+        LAST_BUILT.with(|l| *l.borrow_mut() = Some((id, tab, effects.is_some(), picture.as_ref().map(|p| usize::from(p.shown)))));
+    }
+    let set_tab = hooks.set_tab;
+    if let Some(picture) = picture {
+        // 図形／画像 in the header; under 図形, the shape's own tabs at the top of the body.
+        let kind = usize::from(picture.shown);
+        let body = if picture.shown {
+            picture.body
+        } else {
+            let mut body = v_flex().gap_2();
+            if effects.is_some() {
+                body = body.child(chrome::tab_control([text("shape.effects.basic"), text("shape.effects.decoration"), text("shape.effects.text")], tab, leak_id(id, "tabs"), move |e, index, cx| {
+                    e.end_typed();
+                    set_tab(e, index);
+                    cx.notify();
+                }, cx));
+            }
+            body.child(shape_tab_body(id, tab, &fields, hooks, dash, effects.as_ref(), lead, after_place, after_line, tail, cx)).into_any_element()
+        };
+        let panel = SidebarPanel { title: text("shape.effects.panel-title"), body };
+        return panel.header_tabs(leak_id(id, "kinds"), [text("shape.kind.shape"), text("shape.kind.picture")], kind, |e, index, cx| {
+            e.end_typed();
+            e.shape_pane_picture_tab = index == 1;
+            cx.notify();
+        }, cx);
+    }
+    let body = shape_tab_body(id, tab, &fields, hooks, dash, effects.as_ref(), lead, after_place, after_line, tail, cx);
+    let panel = SidebarPanel { title: text(if effects.is_some() { "shape.effects.panel-title" } else { plain_title_key }), body: body.into_any_element() };
+    if effects.is_none() {
+        return panel;
+    }
+    panel.header_tabs(leak_id(id, "tabs"), [text("shape.effects.basic"), text("shape.effects.decoration"), text("shape.effects.text")], tab, move |e, index, cx| {
+        e.end_typed();
+        set_tab(e, index);
+        cx.notify();
+    }, cx)
+}
+
+/// The body of the shape's tab `tab` (基本・装飾・文字).
+#[allow(clippy::too_many_arguments)]
+fn shape_tab_body(id: &'static str, tab: usize, fields: &ShapeFormatFields, hooks: ShapeFormatHooks, dash: Option<DashUi>, effects: Option<&ShapeFormatEffects<'_>>, lead: Vec<AnyElement>, after_place: Vec<AnyElement>, after_line: Vec<AnyElement>, tail: Vec<AnyElement>, cx: &Context<BaseEditor>) -> gpui_kit::Div {
+    match (effects, tab) {
         (Some(e), 1) => v_flex().gap_2().child(effect_editor::panel(e.editor, &e.enabled, &[0, 1, 2, 3, 4], e.hooks, e.scroll.clone(), cx)),
         (Some(e), 2) => {
             let mut body = v_flex().gap_2();
@@ -366,17 +420,20 @@ pub fn shape_format_panel(spec: ShapeFormatSpec<'_>, cx: &Context<BaseEditor>) -
             }
             body.child(effect_editor::panel(e.editor, &e.enabled, &[5, 6, 7], e.hooks, e.scroll.clone(), cx))
         }
-        _ => basic_tab(id, &fields, hooks, dash, lead, after_place, after_line, tail, cx),
-    };
-    let panel = SidebarPanel { title: text(if effects.is_some() { "shape.effects.panel-title" } else { plain_title_key }), body: body.into_any_element() };
-    if effects.is_none() {
-        return panel;
+        _ => basic_tab(id, fields, hooks, dash, lead, after_place, after_line, tail, cx),
     }
-    let set_tab = hooks.set_tab;
-    panel.header_tabs(leak_id(id, "tabs"), [text("shape.effects.basic"), text("shape.effects.decoration"), text("shape.effects.text")], tab, move |e, index, cx| {
-        set_tab(e, index);
-        cx.notify();
-    }, cx)
+}
+
+/// The 画像 tab for a selection with a picture (`fields.picture_transparency` is there for one): the picture's transparency moves from the basic
+/// tab to it, after the screen's own picture rows (`rows`, built with the shared `*_row` parts). `None` (no tabs) for a selection without a picture.
+/// The one place the three screens make the tab (K0180).
+pub fn picture_tab(id: &'static str, fields: &mut ShapeFormatFields, hooks: ShapeFormatHooks, rows: Vec<AnyElement>, shown: bool, cx: &Context<BaseEditor>) -> Option<PictureTab> {
+    let transparency = fields.picture_transparency.take()?;
+    let body = v_flex()
+        .gap_2()
+        .children(rows)
+        .child(transparency_row("shape.picture-transparency", &transparency, SharedString::from(leak_id(id, "picture-transparency")), hooks.apply, cx));
+    Some(PictureTab { shown, body: body.into_any_element() })
 }
 
 /// An element id of the pane for `prefix` (`docx`, `pptx`, `xlsx`): the few prefixes are interned once.
@@ -400,7 +457,8 @@ fn basic_tab(id: &'static str, f: &ShapeFormatFields, hooks: ShapeFormatHooks, d
         .child(number_row("docx.picture-panel.width-pt", &f.width, unit, sid("width"), f.unit.size_spec(), hooks, cx))
         .child(number_row("docx.picture-panel.height-pt", &f.height, unit, sid("height"), f.unit.size_spec(), hooks, cx));
     if let Some(rotation) = &f.rotation {
-        body = body.child(number_row("_shell.rotate", rotation, "°", sid("rotation"), SpinnerSpec::new(1.0, 5).range(-360.0, 360.0), hooks, cx));
+        let (spec, id) = (SpinnerSpec::new(1.0, 5).range(-360.0, 360.0), sid("rotation"));
+        body = body.child(chrome::text_field_row(text("_shell.rotate"), chrome::text_field(rotation).disabled(!f.rotation_enabled).unit("°", px(22.)).spinner(id, spec, cx, move |this, _, window, cx| (hooks.apply)(this, window, cx))));
     }
     if let Some(left) = &f.left {
         body = body.child(number_row("docx.text-box-panel.left-pt", left, unit, sid("left"), f.unit.place_spec(), hooks, cx));

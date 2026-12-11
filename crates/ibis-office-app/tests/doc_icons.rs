@@ -30,13 +30,18 @@ fn the_icons_are_in_the_colours_of_the_start_screens_badges() {
 
 #[test]
 fn the_bundles_use_the_icons() {
+    // The Info.plist's document types are written from the one list of the kinds of file (`ibis_formats::document_types`, run by the bundle script: `ibis-document-types macos`).
     let mac = read("scripts/bundle-macos.sh");
+    let types = read("crates/ibis-formats/src/document_types.rs");
+    assert!(mac.contains("--bin ibis-document-types -- macos >> \"$APP/Contents/Info.plist\""), "the bundle writes the document types of the one list into the Info.plist");
+    assert!(types.contains("<key>CFBundleTypeIconFile</key><string>{icon}</string>"), "the document types name their icon");
     for icon in ["DocIcon", "SheetIcon", "SlideIcon"] {
-        assert!(mac.contains(&format!("<string>{icon}</string>")), "the Info.plist names {icon}");
+        assert!(types.contains(&format!("icon: Some(\"{icon}\")")), "the Info.plist names {icon}");
         assert!(mac.contains(&format!("Resources/{icon}.icns")), "{icon}.icns is copied into the app");
     }
     let linux = read("scripts/bundle-linux.sh");
     assert!(linux.contains("hicolor/${size}x${size}/mimetypes"), "the AppImage has the icons of the MIME types");
-    let windows = read("crates/ibis-office-app/src/open_with.rs");
-    assert!(windows.contains("DefaultIcon") && windows.contains("ibisOffice.Spreadsheet"), "Windows registers an icon for each kind");
+    // Windows: a program ID for each kind of the one list (K0185), registered with its icon by the handler's registration (what the start and the settings page write).
+    let register = read("crates/ibis-office-shellext/src/register.rs");
+    assert!(register.contains("\\\\DefaultIcon") && types.contains("\"ibisOffice.Spreadsheet\""), "Windows registers an icon for each kind");
 }

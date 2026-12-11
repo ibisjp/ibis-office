@@ -219,6 +219,7 @@ impl BaseEditor {
             let outline = canvas(
                 |_, _, _| (),
                 move |bounds, _, window, _| {
+                    crate::shell::frame_stats::count("reference_outline");
                     window.request_animation_frame();
                     let phase = crate::clock::unix_millis() % 800;
                     let offset = phase as f32 / 100.;

@@ -406,10 +406,115 @@ pub fn reset_evidence() {
     note_evidence(Evidence::None);
 }
 
-/// The smallest size, in logical pixels (pt, dp, CSS px), of what a finger presses (K0113 D): 40 on every system (the user's decision, 2026-11-29: Apple's 44 pt is too large for this
-/// application; Microsoft asks for at least 40 epx, Material 48 dp is not taken either).
-pub const fn min_target() -> f32 {
-    40.0
+/// **The table of the smallest size, in logical pixels (pt, dp, epx, CSS px), of what a finger presses, for each system (K0113 R1: the one place; nothing else writes 40, 44 or 48).**
+/// Today every system has 40 (the user's decision of 2026-11-29: Apple's 44 pt is too large for this application, and Material's 48 dp is not taken either). The published values, for the day
+/// the decision (board d-K0113-target-size) goes to them; to change the answer change the rows here and nothing else (`touch_reach` and every part below ask `min_target`):
+///  - iOS, iPadOS: 44 pt default (28 pt minimum). Apple, Human Interface Guidelines, Accessibility, "Offer sufficiently sized controls".
+///  - Android, Chrome OS: 48 dp. Android Developers, "Make apps more accessible" (touch target at least 48dp x 48dp; Material 3 the same).
+///  - Windows: 7.5 mm square = 40 x 40 epx at 135 PPI and scale 1.0. Microsoft Learn, "Guidelines for targeting".
+///  - macOS: 28 pt default (a pointer system; the row is for a "touch" setting on a Mac, K0113 R7). Linux: no published value (Windows's is taken). Web: follows the browser's system.
+pub const fn default_target(platform: Platform) -> f32 {
+    match platform {
+        Platform::Ios => 40.0,
+        Platform::Android => 40.0,
+        Platform::Windows => 40.0,
+        Platform::Macos => 40.0,
+        Platform::Linux => 40.0,
+        Platform::Web => 40.0,
+    }
+}
+
+// The system the table is read for: this build's, or the one a scenario asked for (0: this build's; else the number of the platform + 1).
+static PLATFORM_OVERRIDE: AtomicU8 = AtomicU8::new(0);
+
+const ALL_PLATFORMS: [Platform; 6] = [Platform::Ios, Platform::Android, Platform::Web, Platform::Windows, Platform::Macos, Platform::Linux];
+
+/// For the scenarios (K0113): read the size table as `platform` (`None`: as this build's own system, as in the application). Returns what it was. Like `set_device_touch_override`.
+pub fn set_platform_override(platform: Option<Platform>) -> Option<Platform> {
+    let new = platform.map_or(0, |p| ALL_PLATFORMS.iter().position(|x| *x == p).unwrap_or(0) as u8 + 1);
+    match PLATFORM_OVERRIDE.swap(new, Ordering::Relaxed) {
+        0 => None,
+        n => ALL_PLATFORMS.get(n as usize - 1).copied(),
+    }
+}
+
+/// For the scenarios: read the size table as `platform` until the guard is dropped (then as before).
+pub struct PlatformOverride(Option<Platform>);
+
+impl PlatformOverride {
+    pub fn new(platform: Platform) -> Self {
+        Self(set_platform_override(Some(platform)))
+    }
+}
+
+impl Drop for PlatformOverride {
+    fn drop(&mut self) {
+        set_platform_override(self.0);
+    }
+}
+
+/// The system whose row of the table is read: the override, else this build's.
+pub fn size_platform() -> Platform {
+    match PLATFORM_OVERRIDE.load(Ordering::Relaxed) {
+        0 => current_platform(),
+        n => ALL_PLATFORMS.get(n as usize - 1).copied().unwrap_or_else(current_platform),
+    }
+}
+
+/// **Whether a hover (a move with no button pressed) turns the window to a mouse's on this system (K0131 K2(5), K9: the one decision; the user's answer to d-K0131-phone-hover changes this row and the
+/// test's `HOVER` table together).** Today it does on every system (the 2026-11-30 decision: the hover or a right click is the mouse). Answer A is `false` for iOS and Android: a phone keeps the finger's
+/// sizes however a stylus or a mouse hovers.
+pub const fn hover_is_a_mouse(platform: Platform) -> bool {
+    match platform {
+        Platform::Ios | Platform::Android | Platform::Web | Platform::Windows | Platform::Macos | Platform::Linux => true,
+    }
+}
+
+/// [`hover_is_a_mouse`] for the system whose row is read (this build's, or a scenario's `PlatformOverride`).
+pub fn hover_makes_a_mouse() -> bool {
+    hover_is_a_mouse(size_platform())
+}
+
+/// The times and distances that tell a tap, a double tap and a long press apart, for one system (K0116 Q2).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Gesture {
+    /// A second tap within this of the first (and within `multi_tap_slop` of it) is a double tap.
+    pub multi_tap_interval_ms: u64,
+    /// The third tap of a triple within this of the second.
+    pub repeat_interval_ms: u64,
+    /// How far (logical px) the second tap may be from the first.
+    pub multi_tap_slop: f32,
+    /// A finger that moves less than this is still (a tap or a long press); more is a drag.
+    pub tap_slop: f32,
+    /// A finger held still this long is the long press (the right click).
+    pub long_press_ms: u64,
+}
+
+/// **The table of the gesture values for each system (K0116 Q2, the one place).** Today every system has what gpui's `GestureTuning` has had (500 ms long press, 400 ms double tap, 16 px, 8 px:
+/// the decision B of d-K0116-touch-timing). The published values, for the day the decision goes to them (change the rows here and the test's `GESTURES` table together):
+///  - iOS: long press 0.5 s, allowable movement 10 pt (Apple, `UILongPressGestureRecognizer.minimumPressDuration` and `allowableMovement`). The double tap's interval has no published value (measure it on a device).
+///  - Android: long press 400 ms (`ViewConfiguration.DEFAULT_LONG_PRESS_TIMEOUT`), touch slop 8 dp (`TOUCH_SLOP`), double tap 300 ms (`DOUBLE_TAP_TIMEOUT`), second tap within 100 dp (`DOUBLE_TAP_SLOP`).
+pub const fn gesture_for(platform: Platform) -> Gesture {
+    let same = Gesture { multi_tap_interval_ms: 400, repeat_interval_ms: 650, multi_tap_slop: 16.0, tap_slop: 8.0, long_press_ms: 500 };
+    match platform {
+        Platform::Ios | Platform::Android | Platform::Web | Platform::Windows | Platform::Macos | Platform::Linux => same,
+    }
+}
+
+/// The gesture values of the system whose row is read (this build's, or the scenario's `PlatformOverride`).
+pub fn gesture() -> Gesture {
+    gesture_for(size_platform())
+}
+
+/// The smallest size of what a finger presses (K0113 D): this system's row of [`default_target`].
+pub fn min_target() -> f32 {
+    default_target(size_platform())
+}
+
+/// How far a finger's press may lie from the edge of a thing that is smaller than a finger and still take hold of it (a selected shape and its handles, a splitter's line, a text
+/// selection's handle): half the target to each side, so the whole is [`min_target`] across. Derived, never written as a number (K0113 R2).
+pub fn touch_reach() -> f32 {
+    min_target() / 2.0
 }
 
 /// The height of a button, a text field and a row of a list with fingers (K0148 item 1, the user's decision 2026-12-02: 36; the finger's target `min_target` stays 40 where it is a width or a hit
@@ -561,5 +666,118 @@ mod tests {
         let parts: Vec<&str> = SETTING_KEY.split('.').collect();
         assert_eq!(parts.len(), 3, "{SETTING_KEY}");
         assert!(parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_lowercase() || c == '-')), "{SETTING_KEY}");
+    }
+
+    /// Every system, with the decided value (today the user's 40 everywhere, 2026-11-29) and the published one (the sources are in `default_target`'s comment).
+    const TABLE: [(Platform, f32, f32); 6] = [
+        (Platform::Ios, 40.0, 44.0),
+        (Platform::Android, 40.0, 48.0),
+        (Platform::Windows, 40.0, 40.0),
+        (Platform::Macos, 40.0, 28.0),
+        (Platform::Linux, 40.0, 40.0),
+        (Platform::Web, 40.0, 40.0),
+    ];
+
+    fn platform_lock() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// K0113 S1: each system's row of the table is the value that was decided for it (the one place; the answer to d-K0113-target-size changes these rows and this test's table together).
+    #[test]
+    fn k0113_s1_the_default_target_of_each_os_is_the_decided_value() {
+        for (platform, decided, _) in TABLE {
+            assert_eq!(default_target(platform), decided, "{platform:?}");
+        }
+    }
+
+    /// K0113 S1 for answer A: the rows are the published values (iOS 44, Android 48, Windows 40; macOS and Linux and Web as `default_target` says). Fails while the answer is B.
+    #[test]
+    #[ignore = "K0113: only when the decision d-K0113-target-size is A (the published values)"]
+    fn k0113_s1_the_default_target_of_each_os_is_the_published_value() {
+        for (platform, _, published) in TABLE {
+            if matches!(platform, Platform::Ios | Platform::Android | Platform::Windows) {
+                assert_eq!(default_target(platform), published, "{platform:?}");
+            }
+        }
+    }
+
+    const fn g(t: u64, r: u64, ms: f32, ts: f32, lp: u64) -> Gesture {
+        Gesture { multi_tap_interval_ms: t, repeat_interval_ms: r, multi_tap_slop: ms, tap_slop: ts, long_press_ms: lp }
+    }
+
+    const GESTURES: [(Platform, Gesture, Gesture); 6] = {
+        // (system, decided, published: only the fields that have a published value are compared; the others are copied from the decided)
+        [
+            (Platform::Ios, g(400, 650, 16.0, 8.0, 500), g(400, 650, 16.0, 10.0, 500)),
+            (Platform::Android, g(400, 650, 16.0, 8.0, 500), g(300, 650, 100.0, 8.0, 400)),
+            (Platform::Windows, g(400, 650, 16.0, 8.0, 500), g(400, 650, 16.0, 8.0, 500)),
+            (Platform::Macos, g(400, 650, 16.0, 8.0, 500), g(400, 650, 16.0, 8.0, 500)),
+            (Platform::Linux, g(400, 650, 16.0, 8.0, 500), g(400, 650, 16.0, 8.0, 500)),
+            (Platform::Web, g(400, 650, 16.0, 8.0, 500), g(400, 650, 16.0, 8.0, 500)),
+        ]
+    };
+
+    /// K0116 J11: each system's gesture row is the value decided for it (B: what it has been).
+    #[test]
+    fn k0116_j11_the_gesture_values_of_each_os_are_the_decided_ones() {
+        for (platform, decided, _) in GESTURES {
+            assert_eq!(gesture_for(platform), decided, "{platform:?}");
+        }
+    }
+
+    /// K0116 J11 for answer A: the published values (Android 400 ms / 300 ms / 100 dp, iOS 10 pt). Fails while the answer is B.
+    #[test]
+    #[ignore = "K0116: only when the decision d-K0116-touch-timing is A (the published values)"]
+    fn k0116_j11_the_gesture_values_of_each_os_are_the_published_ones() {
+        for (platform, _, published) in GESTURES {
+            if matches!(platform, Platform::Ios | Platform::Android) {
+                assert_eq!(gesture_for(platform), published, "{platform:?}");
+            }
+        }
+    }
+
+    /// K0113 S2: `min_target()` reads the row of the system it is asked for (the override), and the derived reach is half of it; the override goes back when its guard is dropped.
+    #[test]
+    fn k0113_s2_min_target_follows_the_platform() {
+        let _lock = platform_lock();
+        assert_eq!(size_platform(), current_platform());
+        assert_eq!(min_target(), default_target(current_platform()));
+        for (platform, ..) in TABLE {
+            let _forced = PlatformOverride::new(platform);
+            assert_eq!(size_platform(), platform);
+            assert_eq!(min_target(), default_target(platform), "{platform:?}");
+            assert_eq!(touch_reach(), default_target(platform) / 2.0, "{platform:?}");
+        }
+        assert_eq!(set_platform_override(Some(Platform::Android)), None);
+        assert_eq!(set_platform_override(None), Some(Platform::Android));
+        assert_eq!(size_platform(), current_platform());
+    }
+
+    /// K0131 decision table: (system, decided, answer A).
+    const HOVER: [(Platform, bool, bool); 6] = [
+        (Platform::Ios, true, false),
+        (Platform::Android, true, false),
+        (Platform::Windows, true, true),
+        (Platform::Macos, true, true),
+        (Platform::Linux, true, true),
+        (Platform::Web, true, true),
+    ];
+
+    /// K0131 K9 (the decided answer): every system's hover is a mouse's.
+    #[test]
+    fn k0131_hover_is_a_mouse_on_every_system_as_decided() {
+        for (platform, decided, _) in HOVER {
+            assert_eq!(hover_is_a_mouse(platform), decided, "{platform:?}");
+        }
+    }
+
+    /// K0131 K9 for answer A: a phone's hover is not a mouse. Fails while the answer is the decided one.
+    #[test]
+    #[ignore = "K0131: only when the decision d-K0131-phone-hover is A (a phone keeps the finger's sizes)"]
+    fn k0131_hover_is_not_a_mouse_on_a_phone_for_answer_a() {
+        for (platform, _, a) in HOVER {
+            assert_eq!(hover_is_a_mouse(platform), a, "{platform:?}");
+        }
     }
 }

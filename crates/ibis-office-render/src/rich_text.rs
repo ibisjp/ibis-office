@@ -62,6 +62,8 @@ pub struct Piece {
     /// A glow round the characters: colour, radius in pixels and the characters' font size in points (the glow's size depends on it,
     /// `text_glow_scale`).
     pub glow: Option<(Hsla, f32, f32)>,
+    /// A reflection of the characters under them (`text_reflection`).
+    pub reflection: Option<ibis_doc_model::Reflection>,
     /// The characters painted with a gradient or a pattern (`a:gradFill`,
     /// `a:pattFill`) instead of `color`, across the run's stretch of a line.
     pub fill: Option<ibis_doc_model::Fill>,
@@ -90,8 +92,23 @@ pub struct Piece {
     /// The East Asian language of the run (`a:rPr/@lang` and `altLang`, `ibis_doc_model::east_asian_language`): which line-start list it follows and
     /// whether its 、。 hang with `hangingPunct` (see `Kinsoku`, `hangs`).
     pub(crate) east_asian_lang: ibis_doc_model::EastAsianLang,
-    /// A line of this typeface on a worksheet's shape, in ems (`Resources::sheet_line_em`), or `None` where the lines are PowerPoint's.
-    pub sheet_line_em: Option<(f32, bool)>,
+    /// A line of this piece on a worksheet's shape (`SheetLine`), or `None` where the lines are PowerPoint's.
+    pub sheet_line_em: Option<SheetLine>,
+    /// The line Word gives this piece in a Word document's shape, as `sheet_line_em` (Word's line of a typeface is Excel's: the Windows ascent with GDI's external leading,
+    /// an East Asian typeface's room half above). Only what a reflection fades over is taken from it (`Line::above`); the shape's lines are laid out as they are.
+    pub word_line: Option<SheetLine>,
+}
+
+/// A line of a worksheet's shape (Excel for Windows) for one piece: of the typeface its characters are drawn in, which for the Japanese characters of a Latin
+/// typeface is the one that stands in for it (`Resources::default_east_asian_style`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SheetLine {
+    /// The line in ems and whether it is cut to whole pixels of the printer (`Resources::sheet_line_em`).
+    pub em: f32,
+    pub whole: bool,
+    /// That typeface's ascent and descent, pixels.
+    pub ascent: f32,
+    pub descent: f32,
 }
 
 impl Piece {
@@ -515,6 +532,19 @@ pub fn set_at_x_offset(offset: f32) {
 
 pub(crate) fn at_x_offset() -> f32 {
     AT_X_OFFSET.with(|o| o.get())
+}
+
+thread_local! {
+    /// The same down the page, for `text_body_element`'s exact top of a worksheet shape's text.
+    static AT_Y_OFFSET: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
+}
+
+pub fn set_at_y_offset(offset: f32) {
+    AT_Y_OFFSET.with(|o| o.set(offset));
+}
+
+pub(crate) fn at_y_offset() -> f32 {
+    AT_Y_OFFSET.with(|o| o.get())
 }
 
 /// The paragraphs of one text, placed together: the layout rounds each
@@ -1033,6 +1063,9 @@ pub struct ParagraphPositions {
     pub turn: Option<Turn>,
     /// The paragraph runs from right to left (its base direction): the arrow keys, Home and End follow the drawn order (K0129 T71).
     pub rtl: bool,
+    /// The boxes of the glyphs' ink are not read (`CharPosition::ink` stays `None`): positions kept only to tell where the letters are
+    /// (`TextPositions::on_letters`, GitHub issue #366), painted for every shape, read the typeface's file for nothing.
+    pub skip_ink: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1045,6 +1078,8 @@ pub struct CharPosition {
     /// The box of the glyph's ink (the glyph's box in the typeface's file, `xMin`, `xMax`, `yMax`, `yMin`), as (left, right, top, bottom) in pixels: left and right from `x`,
     /// top and bottom from the line's baseline (down is positive). `None` for a character with no ink (a space) or a typeface whose file cannot be read.
     pub ink: Option<(f32, f32, f32, f32)>,
+    /// The character is white space (a space, a tab, an ideographic space): no letter is drawn there (#366: a click there is not on the letters).
+    pub blank: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1157,6 +1192,8 @@ impl ParagraphPositions {
 #[derive(Clone, Debug, Default)]
 pub struct TextPositions {
     pub paragraphs: Rc<RefCell<Vec<Rc<RefCell<ParagraphPositions>>>>>,
+    /// The paragraphs' slots skip the glyphs' ink (`ParagraphPositions::skip_ink`).
+    pub skip_ink: bool,
 }
 
 impl TextPositions {
@@ -1164,7 +1201,64 @@ impl TextPositions {
     pub fn slots(&self, count: usize) -> Vec<Rc<RefCell<ParagraphPositions>>> {
         let mut list = self.paragraphs.borrow_mut();
         list.resize_with(count, Default::default);
+        if self.skip_ink {
+            for slot in list.iter() {
+                slot.borrow_mut().skip_ink = true;
+            }
+        }
         list.clone()
+    }
+
+    /// Whether the window's point (`x`, `y`) is on the letters as they were last painted (GitHub issue #366, the test design's D1): in the
+    /// box of a line, from its first letter's left edge to its last letter's right edge (white space at its ends is not a letter) and from
+    /// its top to its bottom, `slop` pixels larger every way; between two lines where both boxes span `x`. The point is taken into the
+    /// text's own coordinates first (a turned shape, vertical text: where the letters were drawn).
+    pub fn on_letters(&self, x: f32, y: f32, slop: f32) -> bool {
+        self.paragraphs.borrow().iter().any(|slot| slot.borrow().on_letters(x, y, slop))
+    }
+}
+
+impl ParagraphPositions {
+    /// The box of each line with letters (see `TextPositions::on_letters`): (left, right, top, bottom) in the text's coordinates.
+    fn letter_boxes(&self) -> Vec<(f32, f32, f32, f32)> {
+        self.lines
+            .iter()
+            .filter_map(|l| {
+                let letters = self.chars.get(l.start..l.end.min(self.chars.len()))?.iter().filter(|c| !c.blank);
+                let (left, right) = letters.fold((f32::INFINITY, f32::NEG_INFINITY), |(a, b), c| (a.min(c.x.min(c.x + c.advance)), b.max(c.x.max(c.x + c.advance))));
+                (left <= right).then_some((left, right, l.top, l.top + l.height))
+            })
+            .collect()
+    }
+
+    /// See `TextPositions::on_letters`.
+    pub fn on_letters(&self, x: f32, y: f32, slop: f32) -> bool {
+        let (tx, ty) = self.text_point(x, y);
+        let boxes = self.letter_boxes();
+        let inside = |&(l, r, t, b): &(f32, f32, f32, f32)| tx >= l - slop && tx <= r + slop && ty >= t - slop && ty <= b + slop;
+        boxes.iter().any(inside)
+            || boxes.windows(2).any(|w| {
+                let ((l0, r0, _, b0), (l1, r1, t1, _)) = (w[0], w[1]);
+                ty >= b0.min(t1) && ty <= b0.max(t1) && tx >= l0.max(l1) - slop && tx <= r0.min(r1) + slop
+            })
+    }
+}
+
+/// The positions of the text of every shape as it was last painted, by the shape (GitHub issue #366): where its letters are, for the
+/// one decision of a click on a shape (`shell::shape_click`). The three screens paint into it (the slide's and the sheet's shapes, the
+/// document's floating shapes); its slots skip the glyphs' ink. Shared (`Rc`): the editor and its resources hold the same one.
+#[derive(Clone, Debug, Default)]
+pub struct DrawnTexts(Rc<RefCell<std::collections::HashMap<ibis_doc_model::ShapeId, TextPositions>>>);
+
+impl DrawnTexts {
+    /// The slot `shape`'s text is painted into (made the first time).
+    pub fn slot(&self, shape: ibis_doc_model::ShapeId) -> TextPositions {
+        self.0.borrow_mut().entry(shape).or_insert_with(|| TextPositions { skip_ink: true, ..Default::default() }).clone()
+    }
+
+    /// Where `shape`'s text was last painted, if it was.
+    pub fn get(&self, shape: ibis_doc_model::ShapeId) -> Option<TextPositions> {
+        self.0.borrow().get(&shape).cloned()
     }
 }
 
@@ -1229,6 +1323,10 @@ struct Line {
     drop: f32,
     /// Text in columns among obstacles (`column_lane`): above 0, the line starts the next column and this is the space left in the one before.
     jump: f32,
+    /// How far the line reaches above its baseline in single spacing (PowerPoint's 1.2 × its size divided as the ascent and descent divide
+    /// it; a worksheet's shape's line as Excel makes it, `sheet_line_em`; a Word document's shape's as Word does, `Piece::word_line`): the
+    /// length a reflection fades over (`text_reflection`).
+    above: f32,
 }
 
 #[derive(Default)]
@@ -1411,7 +1509,7 @@ impl Element for RichParagraphElement {
             t.block.next.set(top + text_height(paragraph, &layout.lines) + t.after);
         }
         let turn = paragraph.text_top.as_ref().and_then(|t| t.block.turn.get());
-        let mut positions = paragraph.positions.as_ref().map(|_| ParagraphPositions { bounds, turn, rtl: paragraph.rtl, ..Default::default() });
+        let mut positions = paragraph.positions.as_ref().map(|_| ParagraphPositions { bounds, turn, rtl: paragraph.rtl, skip_ink: paragraph.positions.as_ref().is_some_and(|s| s.borrow().skip_ink), ..Default::default() });
         let x_correction = match (paragraph.at_x, paragraph.align) {
             // Where the text is meant to start, not where the box was snapped to (the box sits on its parent's snapped edge plus its
             // padding, which can round the other way than the exact position does: half a pixel off).
@@ -1503,7 +1601,12 @@ impl Element for RichParagraphElement {
                 };
             // PowerPoint on a screen puts a line's baseline on a whole point from the top of the text; its PDF does not (Windows PowerPoint's PDF of 009:
             // two lines of 14 pt are 16.80 pt apart, 1.2 x 14, on the 0.12 pt grid of the 600 dpi page; whole points would make 17).
-            let baseline = if window.is_recording_paints_only() { top + line.baseline } else { snap(top + line.baseline, paragraph.px_per_point) };
+            // Excel does not put the lines of a worksheet's shape on whole points (its PDFs of test/editing/issue372/f10-fallback-shapes.xlsx: Calibri's lines 13.44 pt
+            // apart; on whole points they were 14 and 13 in the picture exported at 288 dpi, 0.75 pt from Excel's).
+            // Its baselines are on the printer's pixels (600 dpi) from the top of the text instead (the same PDFs of 8 Latin typefaces at 8 to 24 pt in text boxes, #372: the lines
+            // of a box 105 and 106 pixels apart by turns where the line is 105.4, 12.65 pt of Times New Roman 11; the first baseline the line's part above it, rounded to a pixel).
+            let on_sheet = paragraph.pieces.iter().any(|p| p.sheet_line_em.is_some());
+            let baseline = if window.is_recording_paints_only() { top + line.baseline } else if on_sheet { snap(top + line.baseline, paragraph.px_per_point * 72.0 / 600.0) } else { snap(top + line.baseline, paragraph.px_per_point) };
             let mut baseline = text_top + baseline;
             let mut line_top = text_top + top;
             if paragraph.mirror && let Some(t) = &paragraph.text_top {
@@ -1537,9 +1640,9 @@ impl Element for RichParagraphElement {
                 let mut at = x;
                 for (k, c) in layout.chars[line.start..line.end].iter().enumerate() {
                     let adv = c.advance + char_extra(line.start + k);
-                    let ink = glyph_ink_box(window, &paragraph.pieces[c.piece], c);
+                    let ink = if p.skip_ink { None } else { glyph_ink_box(window, &paragraph.pieces[c.piece], c) };
                     let (cx, rtl) = drawn.as_ref().map_or((at, false), |d| (x + d[k].0, d[k].1));
-                    p.chars.push(CharPosition { x: cx, advance: adv, line: n, rtl, ink });
+                    p.chars.push(CharPosition { x: cx, advance: adv, line: n, rtl, ink, blank: c.c.is_whitespace() });
                     at += adv;
                 }
             }
@@ -1695,6 +1798,10 @@ impl Element for RichParagraphElement {
                         x += advance;
                         continue;
                     }
+                }
+                // The reflection under the characters (`text_reflection`), before anything of them.
+                if let (Some(r), None) = (piece.reflection, turn) {
+                    paint_reflection(&shaped, text, piece, extra, (x, y), advance, line.above, &r, paragraph.px_per_point, window);
                 }
                 // A gradient-filled piece with an outline, a glow or a shadow (Word's text effects) is painted where its plain text would be, over them.
                 let has_effects = piece.outline.is_some() || piece.glow.is_some() || piece.shadow.is_some() || piece.inner_shadow.is_some();
@@ -2198,6 +2305,34 @@ fn paint_filled(
     true
 }
 
+/// The reflection of a piece whose baseline starts at (`x`, `y`): its glyphs' outlines mirrored (`text_reflection::reflected_point`) and
+/// filled with its fill mirrored and faded over the line's part above its baseline, `line_above` (`text_reflection::reflection_fill`).
+/// Nothing is drawn when the outlines cannot be read.
+#[allow(clippy::too_many_arguments)]
+fn paint_reflection(shaped: &ShapedLine, text: &str, piece: &Piece, extra: f32, (x, y): (f32, f32), advance: f32, line_above: f32, r: &ibis_doc_model::Reflection, px_per_point: f32, window: &mut Window) {
+    let mut contours: Vec<Vec<(f32, f32)>> = Vec::new();
+    for run in &shaped.runs {
+        let Some((data, index)) = window.text_system().font_data(run.font_id) else { return };
+        for glyph in &run.glyphs {
+            let before = text[..glyph.index.min(text.len())].chars().count() as f32;
+            let (gx, gy) = (x + f32::from(glyph.position.x) + (piece.spacing_px() + extra) * before, y + f32::from(glyph.position.y));
+            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size) else { return };
+            let polygons = slanted_if_synthetic(polygons, window.text_system().synthetic_style(run.font_id).1);
+            contours.extend(polygons.into_iter().map(|p| p.into_iter().map(|(a, b)| crate::text_reflection::reflected_point(r, (gx + a, gy + b), x, y, px_per_point)).collect::<Vec<_>>()));
+        }
+    }
+    if contours.is_empty() {
+        return;
+    }
+    let rgba: Rgba = piece.color.into();
+    let channel = |v: f32| (v * 255.0).round().clamp(0.0, 255.0) as u8;
+    let base = ibis_doc_model::Color { rgb: ibis_doc_model::Rgb::from_rgb(channel(rgba.r), channel(rgba.g), channel(rgba.b)), alpha: ibis_doc_model::Alpha::from_ooxml((rgba.a * 100_000.0).round() as i64), theme: None };
+    let fill = piece.fill.clone().unwrap_or(ibis_doc_model::Fill::Solid(base));
+    let (top, height) = crate::text_reflection::reflected_box(r, piece.ascent, piece.descent, y, px_per_point);
+    let faded = crate::text_reflection::reflection_fill(r, &fill, base, piece.ascent, piece.descent, line_above, advance.max(1.0));
+    let local: Vec<Vec<(f32, f32)>> = contours.iter().map(|c| c.iter().map(|&(a, b)| (a - x, b - top)).collect()).collect();
+    crate::gradient::paint_gradient(window, &faded, &local, (advance.max(1.0), height.max(1.0)), 1.0, &|pts: &[(f32, f32)]| pts.iter().map(|&(a, b)| point(px(a + x), px(b + top))).collect());
+}
 /// How wide a bullet's text is, pixels.
 fn bullet_width(b: &BulletMark, window: &mut Window) -> f32 {
     let run = TextRun { len: b.text.len(), font: b.font.clone(), color: b.color, background_color: None, underline: None, strikethrough: None };
@@ -2660,15 +2795,30 @@ fn lay_out_in(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, tex
             };
             let largest = sized_by_mark.map_or(largest, |m| m.2);
             // (Word's SmartArt: a line of a font is the font's ascent plus descent, and the percentage is of that.)
-            // A line of an East Asian typeface of a shape on a worksheet (Excel for Windows): its em times the pixels of the printer the run's size is (`sheet_line_em`).
-            let sheet_single = if start == end {
-                paragraph.pieces.first()
+            // A line of a shape on a worksheet (Excel for Windows): each typeface its characters are drawn in has its line, its em times the pixels of the printer the
+            // run's size is (`sheet_line_em`), with its ascent and descent in it as below; the line is as high above its baseline as the highest of them and as deep below as the deepest. Excel 365's PDFs
+            // of test/editing/issue372/f9-shape-text-11 and -20.xlsx (游ゴシック, ＭＳ ゴシック and メイリオ at 11 and 20 pt: the first baseline within 0.12 pt) and
+            // f10-fallback-shapes.xlsx (Calibri and Arial: a line with a kanji, drawn in ＭＳ ゴシック, is 14.28 pt and its baseline ＭＳ ゴシック's, the lines without one
+            // the Latin typeface's 13.44 and 12.7, in the same shape). (PowerPoint's single line is divided as the ascent and descent are.)
+            let parts = |p: &Piece, l: SheetLine| {
+                {
+                    let single = if l.whole { (l.em * (p.size / paragraph.px_per_point * 600.0 / 72.0).round()).floor() * (72.0 / 600.0) * paragraph.px_per_point } else { l.em * p.size };
+                    // (An East Asian typeface's extra, `cjk_extra_units`, is half above and half below; a Latin typeface's line, its `hhea` total, has its descent below
+                    // the baseline and the rest above: its line gap is above the ascent, as GDI's external leading. Calibri, Arial and Times New Roman of F10: the first
+                    // baseline within 0.15 pt; split in half, Arial's and Times New Roman's were 0.23 and 0.38 pt high.)
+                    let below = if l.whole { l.descent + (single - l.ascent - l.descent).max(0.0) / 2.0 } else { l.descent.min(single) };
+                    (single - below, below)
+                }
+            };
+            let sheet_parts = |p: &Piece| p.sheet_line_em.map(|l| parts(p, l));
+            // (A Word document's shape: the part of Word's line above the baseline, the highest of its pieces'.)
+            let word_above = if start == end { paragraph.pieces.first().and_then(|p| p.word_line.map(|l| parts(p, l).0)) } else { chars[start..end].iter().filter_map(|c| { let p = &paragraph.pieces[c.piece]; p.word_line.map(|l| parts(p, l).0) }).reduce(f32::max) };
+            let sheet_line = if start == end {
+                paragraph.pieces.first().and_then(sheet_parts)
             } else {
-                chars[start..end].iter().map(|c| &paragraph.pieces[c.piece]).max_by(|x, y| x.size.total_cmp(&y.size))
-            }
-            .and_then(|p| {
-                p.sheet_line_em.map(|(em, whole)| if whole { (em * (p.size / paragraph.px_per_point * 600.0 / 72.0).round()).floor() * (72.0 / 600.0) * paragraph.px_per_point } else { em * p.size })
-            });
+                chars[start..end].iter().filter_map(|c| sheet_parts(&paragraph.pieces[c.piece])).reduce(|m, v| (m.0.max(v.0), m.1.max(v.1)))
+            };
+            let sheet_single = sheet_line.map(|(above, below)| above + below);
             let single = if let Some(h) = sheet_single { h } else if paragraph.font_lines && a + d > 0.0 { a + d } else { POWERPOINT_SINGLE * largest };
             let font_lines = paragraph.font_lines || sheet_single.is_some();
             let height = match paragraph.line {
@@ -2676,7 +2826,10 @@ fn lay_out_in(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, tex
                 LineRule::Multiple(m) => m * largest,
                 LineRule::Fixed(h) => h,
             };
-            let natural = natural_below(single, a, d);
+            let natural = match sheet_line {
+                Some((_, below)) => below,
+                None => natural_below(single, a, d),
+            };
             let baseline = height - powerpoint_below_baseline(height, single, natural);
             // Text horizontal in vertical that is not squeezed to the line (行の幅に合わせる off) makes its line as wide as it is.
             let grow = chars[start..end]
@@ -2705,7 +2858,7 @@ fn lay_out_in(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, tex
             } else {
                 (height, baseline)
             };
-            Line { start, end, width, height, baseline, natural, offset: lane.map_or(0.0, |l| l.offset), avail: lane.map(|l| l.room), drop: lane.map_or(0.0, |l| l.drop), jump: lane.map_or(0.0, |l| l.jump) }
+            Line { start, end, width, height, baseline, natural, above: word_above.unwrap_or(single - natural), offset: lane.map_or(0.0, |l| l.offset), avail: lane.map(|l| l.room), drop: lane.map_or(0.0, |l| l.drop), jump: lane.map_or(0.0, |l| l.jump) }
         })
         .collect();
     Layout { width, chars, lines, maths }
@@ -3031,32 +3184,7 @@ pub fn is_cjk(c: char) -> bool {
     matches!(c as u32, 0x2460..=0x24ff | 0x25a0..=0x25ff | 0x2e80..=0x9fff | 0xf900..=0xfaff | 0xfe30..=0xfe4f | 0xff00..=0xffef | 0x20000..=0x3ffff)
 }
 
-/// Whether `c` goes with the character before it into one glyph and takes no room of its own: what UAX #29 calls Extend (a variation selector, the zero width joiner and non-joiner,
-/// an emoji modifier, a tag character, a combining mark of every script, the combining enclosing keycap) or SpacingMark (K0121: the kinds are the ones of the Unicode data
-/// `unicode-segmentation` has, not a table of ours).
-pub fn is_cluster_extender(c: char) -> bool {
-    if (c as u32) < 0x300 {
-        return false;
-    }
-    // The half width voiced and semi-voiced marks (ﾞ ﾟ, U+FF9E and U+FF9F) are Extend in UAX #29 but characters of their own in Word (this PC's Word 365, 2026-11-30, ｶﾞ and ﾊﾟ:
-    // Delete takes the base alone, MoveRight goes one unit, Backspace takes the mark alone; and the quarter em of 和欧間 stands beside them: GitHub issue #304).
-    if matches!(c as u32, 0xFF9E | 0xFF9F) {
-        return false;
-    }
-    thread_local! {
-        static EXTENDS: RefCell<std::collections::HashMap<char, bool>> = RefCell::new(std::collections::HashMap::new());
-    }
-    EXTENDS.with(|cache| *cache.borrow_mut().entry(c).or_insert_with(|| one_cluster('a', c)))
-}
-
-/// Whether `a` and `b`, one after the other, are one extended grapheme cluster of UAX #29 (without the context of the characters before them).
-fn one_cluster(a: char, b: char) -> bool {
-    use unicode_segmentation::UnicodeSegmentation;
-    let mut buffer = [0u8; 8];
-    let mut at = a.encode_utf8(&mut buffer).len();
-    at += b.encode_utf8(&mut buffer[at..]).len();
-    std::str::from_utf8(&buffer[..at]).is_ok_and(|s| s.graphemes(true).count() == 1)
-}
+pub use ibis_doc_model::cluster::{is_cluster_extender, one_cluster};
 
 /// Whether `c` is a character of Hangul's jamo or a syllable, which join by their own rules (L V T, LV T).
 fn is_hangul(c: char) -> bool {
@@ -3325,7 +3453,7 @@ const TEXT_SHADOW_SIGMA_PER_BLUR: f32 = 0.265;
 /// pixel, else 3 rings of 8 points whose radii cut the Gaussian of deviation `TEXT_SHADOW_SIGMA_PER_BLUR * blur` into 3 parts of equal
 /// probability (the radius of the middle of each part: `sigma * sqrt(-2 ln(1 - p))` at p = 1/6, 1/2, 5/6), the rings turned
 /// by a third of the angle between points so that the points do not line up, and the radii scaled so that the offsets' variance is sigma^2 in each direction.
-fn text_shadow_offsets(blur: f32) -> Vec<(f32, f32)> {
+pub(crate) fn text_shadow_offsets(blur: f32) -> Vec<(f32, f32)> {
     if blur < 1.0 {
         return vec![(0.0, 0.0)];
     }
@@ -3409,7 +3537,7 @@ mod tests {
     /// "ab c" wrapped after "ab " (10 px a character), then "de".
     fn positions() -> ParagraphPositions {
         let chars = [(0.0, 0), (10.0, 0), (20.0, 0), (0.0, 1), (10.0, 1)]
-            .map(|(x, line)| CharPosition { x, advance: 10.0, line, rtl: false, ink: None })
+            .map(|(x, line)| CharPosition { x, advance: 10.0, line, rtl: false, ink: None, blank: false })
             .to_vec();
         let lines = vec![
             LinePosition { start: 0, end: 3, x: 0.0, top: 0.0, baseline: 8.0, height: 12.0, column: 0, left: 0.0, right: 100.0 },
@@ -3456,7 +3584,7 @@ mod tests {
     /// drawing, and a click in the left half of a letter puts the caret after it.
     #[test]
     fn a_right_to_left_line_has_its_caret_from_the_right() {
-        let chars = [20.0, 10.0, 0.0].map(|x| CharPosition { x, advance: 10.0, line: 0, rtl: true, ink: None }).to_vec();
+        let chars = [20.0, 10.0, 0.0].map(|x| CharPosition { x, advance: 10.0, line: 0, rtl: true, ink: None, blank: false }).to_vec();
         let lines = vec![LinePosition { start: 0, end: 3, x: 0.0, top: 0.0, baseline: 8.0, height: 12.0, column: 0, left: 0.0, right: 30.0 }];
         let p = ParagraphPositions { chars, lines, ..Default::default() };
         assert_eq!([0, 1, 2, 3].map(|i| p.caret(i).0), [30.0, 20.0, 10.0, 0.0]);
@@ -3465,7 +3593,7 @@ mod tests {
         assert_eq!(p.index_at(-5.0, 5.0), 3, "left of the line: its end");
         assert_eq!(p.index_at(100.0, 5.0), 0, "right of the line: its start");
         // A Latin word in it (logical 0..2, left to right) at the left of a letter at the right: the word's letters go left to right.
-        let mixed = [(0.0, false), (10.0, false), (20.0, true)].map(|(x, rtl)| CharPosition { x, advance: 10.0, line: 0, rtl, ink: None }).to_vec();
+        let mixed = [(0.0, false), (10.0, false), (20.0, true)].map(|(x, rtl)| CharPosition { x, advance: 10.0, line: 0, rtl, ink: None, blank: false }).to_vec();
         let q = ParagraphPositions { chars: mixed, lines: p.lines.clone(), ..Default::default() };
         assert_eq!([0, 1, 2].map(|i| q.caret(i).0), [0.0, 10.0, 30.0]);
         assert_eq!(q.index_at(4.0, 5.0), 0);
@@ -3818,6 +3946,10 @@ pub struct CharBox {
     pub y: f32,
     pub width: f32,
     pub height: f32,
+    /// The line's baseline, from the same top as `y`.
+    pub baseline: f32,
+    /// The size its run is drawn at, in pixels.
+    pub size: f32,
 }
 
 pub(crate) struct ParagraphBoxes {
@@ -3847,7 +3979,7 @@ pub(crate) fn paragraph_char_boxes(paragraph: &RichParagraph, width: Option<f32>
         };
         let mut x = paragraph.margin_left + line.offset + if paragraph.rtl { 0.0 } else { start } + shift;
         for (k, c) in layout.chars[line.start..line.end].iter().enumerate() {
-            chars.push(CharBox { paragraph: 0, index: line.start + k, x, y, width: c.advance, height: line.height });
+            chars.push(CharBox { paragraph: 0, index: line.start + k, x, y, width: c.advance, height: line.height, baseline: y + line.baseline, size: paragraph.pieces.get(c.piece).map_or(0.0, |p| p.size) });
             x += c.advance;
         }
         y += line.height;

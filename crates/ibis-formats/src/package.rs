@@ -74,11 +74,53 @@ impl<'a> Package<'a> {
         Ok(bytes)
     }
 
+    /// The first `len` bytes of `part` (less if it is shorter), unpacked no further: for what stands at the start of a big part.
+    pub(crate) fn read_head(&self, part: &str, len: u64) -> Option<Vec<u8>> {
+        use std::io::Read;
+        let mut reader = self.archive.open(part).ok()??;
+        let mut bytes = Vec::new();
+        (&mut reader).take(len).read_to_end(&mut bytes).ok()?;
+        Some(bytes)
+    }
+
+    /// The declared uncompressed size of `part`.
+    pub(crate) fn size_of(&self, part: &str) -> Option<u64> {
+        self.archive.size_of(part)
+    }
+
     pub(crate) fn read_xml(&self, part: &str) -> Result<String, Error> {
-        let bytes = self.read(part)?;
-        // Parts are UTF-8; strip a byte order mark if present.
-        let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
-        String::from_utf8(bytes.to_vec()).map_err(|_| Error::new(format!("{part} が UTF-8 ではありません")))
+        let mut bytes = self.read(part)?;
+        // Parts are UTF-8; strip a byte order mark if present. (The bytes become the string as they are: a copy of a part of 100 MB would hold it twice.)
+        if bytes.starts_with(b"\xef\xbb\xbf") {
+            bytes.drain(..3);
+        }
+        String::from_utf8(bytes).map_err(|_| Error::new(format!("{part} が UTF-8 ではありません")))
+    }
+
+    /// `read_xml`, a staged reading (`stepped`) unpacking a part a slice at a time with a stop (`yield_now`) after each, so that a part of tens
+    /// of megabytes does not take the app's thread for one task (GitHub issue #418, D2).
+    pub(crate) async fn read_xml_stepped(&self, part: &str, stepped: bool) -> Result<String, Error> {
+        use std::io::Read;
+        const SLICE: u64 = 4 << 20;
+        let reader = if stepped { self.archive.open(part)? } else { None };
+        let Some(mut reader) = reader else { return self.read_xml(part) };
+        let mut bytes = Vec::new();
+        loop {
+            let before = bytes.len();
+            (&mut reader).take(SLICE).read_to_end(&mut bytes).map_err(|e| Error::new(format!("{part}: {e}")))?;
+            if bytes.len() == before {
+                break;
+            }
+            crate::save::staged::yield_now().await;
+        }
+        drop(reader);
+        if ibis_ooxml::nesting::element_nesting_exceeds(&bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
+            return Err(Error::new(format!("{part} の要素の入れ子が深すぎます（{} 重まで）", ibis_ooxml::nesting::MAX_ELEMENT_NESTING)));
+        }
+        if bytes.starts_with(b"\xef\xbb\xbf") {
+            bytes.drain(..3);
+        }
+        String::from_utf8(bytes).map_err(|_| Error::new(format!("{part} が UTF-8 ではありません")))
     }
 
     /// Relationships of `part` ("" for the package itself), by id.

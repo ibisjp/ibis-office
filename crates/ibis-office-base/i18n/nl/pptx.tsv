@@ -228,6 +228,7 @@ pptx.normal-view	Normale weergave
 pptx.grid-view	Diasorteerweergave
 pptx.reading-view	Leesweergave
 pptx.reading.slide-count	Dia {current} van {total}
+pptx.thumbnails-pane	Miniaturen
 pptx.notes	Sprekersnotities weergeven
 pptx.new-slide	Nieuwe dia
 pptx.duplicate-slide	Dia dupliceren
@@ -862,7 +863,8 @@ fill.path.rect	Midden blauw naar wit, rechthoek
 fill.path.shape	Midden blauw naar wit, vorm
 pptx.chrome.clear-all-formatting	Alle opmaak wissen (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} s
-pptx.chrome.count-shapes-selected	{count} vormen geselecteerd
+pptx.chrome.count-shapes-selected#one	{count} vorm geselecteerd
+pptx.chrome.count-shapes-selected#other	{count} vormen geselecteerd
 pptx.chrome.pattern-preset	Patroon ({preset})
 pptx.chrome.slide-index	Dia {index}
 pptx.grid-view.slide-n	Dia {n}
@@ -1012,14 +1014,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Vormen worden geschaald om in het nie
 pptx.theme-colors	Themakleuren en -lettertypen…
 pptx.theme.palette	Themakleurenpalet
 pptx.theme.palette-selected	Themakleuren toepassen op geselecteerde dia's
-pptx.theme.palette.office	Office (standaard)
-pptx.theme.palette.office_2013_2022	Office 2013-2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Leisteen
-pptx.theme.palette.median	Mediaan
-pptx.theme.palette.orient	Oriëntatie
-pptx.theme.palette.blue	Blauw II
 pptx.theme.save-theme	Huidig thema opslaan...
 pptx.theme.effects	Themaeffecten
 pptx.theme.effects.office	Office (standaard)
@@ -1144,7 +1138,8 @@ pptx.replace-fonts	Lettertypen vervangen…
 pptx.replace-fonts.with	Met
 pptx.replace-fonts.replace	Vervangen door
 pptx.replace-fonts.fonts-used-presentation	Lettertypen in de presentatie
-pptx.replace-fonts.replaced-fonts-n-location-s	Lettertypen vervangen op {n} plek(ken)
+pptx.replace-fonts.replaced-fonts-n-location-s#one	Lettertypen vervangen op {n} plek
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Lettertypen vervangen op {n} plekken
 pptx.replace-fonts.font-replace-was-not-found	Het te vervangen lettertype is niet gevonden
 pptx.table-style-options	Opties voor tabelstijl
 pptx.table-style	Tabelstijl
@@ -1246,7 +1241,8 @@ pptx.misc.clear-all-ink-slide	Alle inkt op de dia wissen
 pptx.slideshow.see-all-slides	Alle dia's bekijken
 pptx.misc.see-all-slides	Alle dia's bekijken
 pptx.grid-view.slide-sorter	Diasorteerder
-pptx.grid-view.n-slides	{n} dia's
+pptx.grid-view.n-slides#one	{n} dia
+pptx.grid-view.n-slides#other	{n} dia's
 pptx.gridlines	Rasterlijnen
 pptx.guides	Hulplijnen
 pptx.snap-to-grid	Uitlijnen op raster
@@ -1594,7 +1590,8 @@ pptx.print-panel.current-slide	Huidige dia
 pptx.print-panel.custom-range	Aangepast bereik
 pptx.print-panel.slides-placeholder	bijv. 1,3,5-8
 pptx.print-panel.full-page-slides	Dia's op volledige pagina
-pptx.print-panel.handouts-n-slides-per-page	Handouts ({n} dia's per pagina)
+pptx.print-panel.handouts-n-slides-per-page#one	Handouts ({n} dia per pagina)
+pptx.print-panel.handouts-n-slides-per-page#other	Handouts ({n} dia's per pagina)
 pptx.print-panel.color	Kleur
 pptx.print-panel.grayscale	Grijstinten
 pptx.print-panel.pure-black-white	Puur zwart-wit
@@ -1620,7 +1617,8 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	E-mail (96 ppi)
 pptx.compress.compress-pictures	Afbeeldingen comprimeren
 pptx.compress.no-pictures-can-made-smaller	Geen afbeeldingen kunnen kleiner worden gemaakt
-pptx.compress.compressed-n-picture-s-before	{n} afbeelding(en) gecomprimeerd ({before} KB naar {after} KB)
+pptx.compress.compressed-n-picture-s-before#one	{n} afbeelding gecomprimeerd ({before} KB naar {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	{n} afbeeldingen gecomprimeerd ({before} KB naar {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objecten
 transition.dir.by-word	Woorden
@@ -1751,15 +1749,20 @@ _pptx.company-value	Bedrijf: {value}
 _pptx.last-modified-by-value	Laatst gewijzigd door: {value}
 _pptx.custom-properties-count	Aangepaste eigenschappen ({count})
 _pptx.found-details	Gevonden: {details}
-_pptx.count-comments-found	{count} opmerkingen gevonden
-_pptx.speaker-notes-found-on-count-slides	Sprekersnotities gevonden op {count} dia's
-_pptx.count-hidden-slides-found	{count} verborgen dia's gevonden
+_pptx.count-comments-found#one	{count} opmerking gevonden
+_pptx.count-comments-found#other	{count} opmerkingen gevonden
+_pptx.speaker-notes-found-on-count-slides#one	Sprekersnotities gevonden op {count} dia
+_pptx.speaker-notes-found-on-count-slides#other	Sprekersnotities gevonden op {count} dia's
+_pptx.count-hidden-slides-found#one	{count} verborgen dia gevonden
+_pptx.count-hidden-slides-found#other	{count} verborgen dia's gevonden
 _pptx.count-off-slide-objects-found	{count} objecten buiten de dia gevonden
 _pptx.series-number	Reeks {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} dia's)
+_pptx.count-slides#one	({count} dia)
+_pptx.count-slides#other	({count} dia's)
 _pptx.shape-n	Vorm {n}
-_pptx.n-times	🔁{n} keer
+_pptx.n-times#one	🔁{n} keer
+_pptx.n-times#other	🔁{n} keer
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ Bij klik: {name}
@@ -1774,7 +1777,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Dia {slide_num}: tekstcon
 _pptx.the-contrast-between-the-text-color-text-and-the	Het contrast tussen de tekstkleur (#{text}) en de achtergrondkleur (#{background}) is laag ({ratio}:1; aanbevolen {recommended}:1 of hoger), dus de tekst is mogelijk moeilijk leesbaar. Pas de tekst- of achtergrondkleur aan.
 _pptx.slide-slide-num-check-the-reading-order	Dia {slide_num}: controleer de leesvolgorde
 _pptx.slide-slide-num-duplicate-slide-title-title	Dia {slide_num}: dubbele diatitel ({title})
-_pptx.checked-again-count-issues	Opnieuw gecontroleerd: {count} problemen
+_pptx.checked-again-count-issues#one	Opnieuw gecontroleerd: {count} probleem
+_pptx.checked-again-count-issues#other	Opnieuw gecontroleerd: {count} problemen
 _pptx.slide-slide-num-shape-name	Dia {slide_num} - {shape_name}
 _pptx.group-n	Groep {n}
 _pptx.name-text	{name}: {text}
@@ -1849,10 +1853,12 @@ _pptx.poster-image	Voorbeeldafbeelding
 _pptx.kind-background	{kind}-achtergrond
 _pptx.slide-n-of-total	Dia {n} van {total}
 _pptx.left-indent-pt	Linker inspringing
-_pptx.outer-shadow-count-shapes	Buitenschaduw ({count} vormen)
+_pptx.outer-shadow-count-shapes#one	Buitenschaduw ({count} vorm)
+_pptx.outer-shadow-count-shapes#other	Buitenschaduw ({count} vormen)
 _pptx.100	100%
 _pptx.items	items
-_pptx.kind-count-shapes	{kind} ({count} vormen)
+_pptx.kind-count-shapes#one	{kind} ({count} vorm)
+_pptx.kind-count-shapes#other	{kind} ({count} vormen)
 _pptx.return-to-normal-view	Terug naar normale weergave
 _pptx.first-line-indent-pt	Inspringing eerste regel
 _pptx.custom-show	Aangepaste diavoorstelling
@@ -1861,7 +1867,8 @@ _pptx.n-of-total	{n} van {total}
 _pptx.speaker-notes	Sprekersnotities
 _pptx.paragraph-line-spacing-spacing-indentation	Alinea (regelafstand, afstand, inspringing)
 _pptx.this-file-is-not-a-picture	Dit bestand is geen afbeelding.
-_pptx.glow-count-shapes	Gloed ({count} vormen)
+_pptx.glow-count-shapes#one	Gloed ({count} vorm)
+_pptx.glow-count-shapes#other	Gloed ({count} vormen)
 _pptx.can-t-save	Kan niet opslaan.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Voer geldige waarden in punten in voor regelafstand, alinea-afstand of inspringing.
 _pptx.replace-fonts	Lettertypen vervangen
@@ -2035,7 +2042,8 @@ pptx.audio.insert-to-slide	Invoegen in dia
 pptx.audio.recorded-inserted	Audio "{name}" ingevoegd
 pptx.audio-record	Audio opnemen…
 pptx.media.section-title	Media comprimeren en compatibiliteit
-pptx.media.media-count	{count} mediabestanden
+pptx.media.media-count#one	{count} mediabestand
+pptx.media.media-count#other	{count} mediabestanden
 pptx.media.compress	Media comprimeren
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2139,7 +2147,8 @@ pptx.compare.kind.line	Lijn
 pptx.compare.kind.shape	Vorm
 pptx.compare.kind.table	Tabel
 pptx.compare.kind.object	Object
-pptx.compare.title-count	{title} ({n} wijzigingen)
+pptx.compare.title-count#one	{title} ({n} wijziging)
+pptx.compare.title-count#other	{title} ({n} wijzigingen)
 pptx.compare.slide-added	➕ [Dia toegevoegd] Dia {n}: {title}
 pptx.compare.slide-deleted	➖ [Dia verwijderd] Dia {n}: {title}
 pptx.compare.slide-modified	📝 Dia {n}: {title}
@@ -2714,3 +2723,7 @@ pptx.grid-guides-panel.show-guides	Tekenhulplijnen op scherm weergeven
 pptx.grid-guides-panel.smart-guides	Slimme hulplijnen tonen wanneer vormen zijn uitgelijnd
 pptx.grid-guides-panel.spacing-error	Voer de rasterafstand in als getal van 0,03 cm tot 14,2 cm
 pptx.links.enter-address	Voer het adres van de koppeling in, of kies een plek in dit document.
+pptx.marp-theme	Marp-thema…
+pptx.marp-theme.title	Marp-thema
+pptx.marp-theme.theme	Thema
+pptx.marp-theme.custom	(Aangepaste kleuren)

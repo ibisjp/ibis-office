@@ -9,16 +9,14 @@ use crate::format::with_format;
 use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::{h_flex, v_flex};
-use super::{chrome::{SidebarPanel, BORDER, TEXT, icon}, editor::BaseEditor, palette::rgb};
+use super::{chrome::{SidebarPanel, BORDER, TEXT}, editor::BaseEditor, palette::rgb};
+use gpui_kit::base::FocusTrapElement as _;
 
 pub(crate) mod form;
 pub use form::SubmitType;
-actions!(dialog,[SubmitEnter,SubmitModifiedEnter,DicomDeleteRect]);
-pub fn init(cx:&mut App){crate::settings_dialog::bind_keys(cx);cx.bind_keys([
+actions!(dialog,[SubmitEnter,SubmitModifiedEnter]);
+pub fn init(cx:&mut App){crate::settings_dialog::bind_keys(cx);crate::ai::select::bind_keys(cx);cx.bind_keys([
     KeyBinding::new("enter",SubmitEnter,Some("Dialog")),
-    // The medical image dialog's picture: Delete and Backspace take the chosen rectangle away (before the editor's own binding of these keys).
-    KeyBinding::new("delete",DicomDeleteRect,Some("DicomPicture")),
-    KeyBinding::new("backspace",DicomDeleteRect,Some("DicomPicture")),
     KeyBinding::new(if cfg!(target_os="macos"){"cmd-enter"}else{"ctrl-enter"},SubmitModifiedEnter,Some("Dialog")),
 ]);}
 
@@ -31,18 +29,8 @@ pub struct PendingAsk {
     pub yes_no: bool,
     /// The words of the two buttons when they are neither OK/キャンセル nor はい/いいえ (`ask_with_buttons`).
     pub labels: Option<(SharedString, SharedString)>,
-    /// A whole number to fill in under the message (`ask_number`): the field, its range, and what OK does with the number.
-    pub(crate) number: Option<NumberAsk>,
-}
-
-/// The number `ask_number` asks for.
-pub(crate) struct NumberAsk {
-    /// Whether the field has been given the keys (once, when the question is first drawn: `render_dialog_stack`).
-    pub(crate) focused: std::cell::Cell<bool>,
-    pub input: super::chrome::Field,
-    pub min: u32,
-    pub max: u32,
-    pub on_number: std::rc::Rc<dyn Fn(&mut BaseEditor, u32, &mut Context<BaseEditor>)>,
+    /// A third answer, shown between the first and キャンセル (K0163: Photos / Files): its words and what it runs.
+    pub alt: Option<(SharedString, std::rc::Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>)>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -77,7 +65,7 @@ fn remembered_size_keys(key: Option<&str>) -> Option<(&'static str, &'static str
 }
 
 fn remembered_number(setting: &str) -> Option<f32> {
-    crate::settings::get(setting).and_then(|v| v.trim().parse::<f32>().ok()).filter(|v| v.is_finite() && *v > 0.)
+    crate::settings::get(setting).and_then(|v| <f32 as super::chrome::binding::SettingValue>::parse(&v)).filter(|v| v.is_finite() && *v > 0.)
 }
 
 /// The place of a dialog that is at `base` when a soft keyboard that covers `covered` pixels of a window `window_height` high is up (K0148 item 14): its bottom at the keyboard's top, its top at
@@ -108,8 +96,16 @@ pub struct DialogState {
     pub drag: Option<DialogDrag>,
     pub user_resized: bool,
     pub user_moved: bool,
+    /// The size of the window the dialog was last placed in: when the window's size changes, a dialog the user has not moved is placed again by the rule it opened by (centred, or at the
+    /// right edge for the ones that open there), and one the user has not resized takes its opening width again as far as the window allows (K0147: it stayed where a low window had put it).
+    pub(crate) placed_in: Option<Size<Pixels>>,
+    /// The window's size changed: the next measuring of the content places the dialog again by its height (then this is cleared).
+    pub(crate) recentre: bool,
     /// Center once using the measured content, then preserve the top across content changes.
     pub(crate) content_measured: bool,
+    /// The highest the dialog's content has been since it opened (K0215 T34): it does not get lower again while it is open, so that another tab of it, or less in it, does not
+    /// make it jump (it stays as high as the highest tab shown).
+    pub(crate) tallest: Pixels,
     pub footer_height: Pixels,
     /// The attribute `esc_closes` turned OFF (`SidebarPanel::esc_closes(false)`): Escape does not close this modal dialog.
     pub(crate) esc_blocked: bool,
@@ -120,6 +116,9 @@ pub struct DialogState {
     pub(crate) submit_handler:Option<super::chrome::action_bar::ClickHandler>,
     pub(crate) single_normal:bool,
     pub(crate) has_submit_action:bool,
+    /// A field of the dialog took the Enter that is being dispatched (`on_field_enter`): the dialog's own Enter (its default button) is not done for it. Put down by `dialog_enter` and, if that
+    /// does not come, at the end of the dispatch.
+    pub(crate) enter_used:bool,
     pub(crate) confirmation_restore: Option<FocusHandle>,
     pub scroll: ScrollHandle,
     pub overlay: Option<AnyElement>,
@@ -142,7 +141,7 @@ impl BaseEditor {
         else if self.external_update_dialog_open() {InteractionLayer::FileChanged}
         else if self.comment_delete.is_some() {InteractionLayer::CommentDelete}
         else if self.alert.is_some() {InteractionLayer::Alert}
-        else if self.ask.is_some() {InteractionLayer::Ask}
+        else if self.ask.is_some() || self.count_question.is_some() {InteractionLayer::Ask}
         else if self.about_open {InteractionLayer::About}
         else if self.panel_message.is_some() {InteractionLayer::Message}
         else if with_format!(self, range_pick_active(self)) {InteractionLayer::SheetRange}
@@ -161,12 +160,9 @@ impl BaseEditor {
         } else if let Some(previous)=self.dialog.confirmation_restore.take() {
             if self.has_document {previous.focus(window,cx);} else {self.focus_handle.focus(window,cx);}
         }
-        // A number question has its field focused and selected (the keys stay on the editor under any other confirmation): typing the number replaces the 1. A question opened from a menu
-        // left the keys on the sheet behind it (a typed 3 went into A1, found on the real window, #273).
-        if layer == InteractionLayer::Ask && let Some(n) = self.ask.as_ref().and_then(|a| a.number.as_ref()) && !n.focused.replace(true) {
-            let input = n.input.clone();
-            input.update(cx, |state, cx| state.focus(window, cx));
-            window.defer(cx, move |window, cx| input.update(cx, |state, cx| state.select_all(window, cx)));
+        // A count question has its field focused and selected (the keys stay on the editor under any other confirmation).
+        if layer == InteractionLayer::Ask {
+            self.focus_count_question(window, cx);
         }
         if !matches!(layer, InteractionLayer::External|InteractionLayer::Save|InteractionLayer::FileChanged|InteractionLayer::CommentDelete|InteractionLayer::Alert|InteractionLayer::Ask|InteractionLayer::Message) { self.msgbox.clear(); }
         let d=d.children(self.dialog.overlay.take());
@@ -177,6 +173,7 @@ impl BaseEditor {
             InteractionLayer::FileChanged=>d.child(self.render_external_update_dialog(cx)),
             InteractionLayer::CommentDelete=>d.child(self.render_delete_confirm(cx)),
             InteractionLayer::Alert=>d.child(self.render_alert(cx)),
+            InteractionLayer::Ask if self.count_question.is_some()=>d.child(self.render_count_question(cx)),
             InteractionLayer::Ask=>d.child(self.render_ask(cx)),
             InteractionLayer::About=>d.child(self.render_about(cx)),
             InteractionLayer::Message=>d.child(self.render_panel_message(cx)),
@@ -209,35 +206,15 @@ impl BaseEditor {
         // The words of an alert can be copied whole (a service's error is sent to someone who can read it).
         let copy_text = message.to_string();
         let copy = ActionDefinition::new("alert-copy", super::i18n::text("_shell.copy"), ActionButtonKind::Normal)
+            .not_cancel()
             .on_click(cx.listener(move |_, _, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(copy_text.clone()))));
         super::message_box::message_box("alert-dialog", title, message, action_bar().action(ok).action(copy), &self.msgbox, true, cx)
     }
     /// Ask `message` under `title` in a message box with OK and キャンセル; OK runs `on_ok`, キャンセル (or Escape) does nothing.
     pub fn ask(&mut self, title: SharedString, message: SharedString, on_ok: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: None, number: None });
+        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: None, alt: None });
         self.dialog.drag = None;
         cx.notify();
-    }
-    /// `ask` with a whole number to fill in (`initial`, within `min` to `max`): OK is not pressed by 0, a negative, an empty or a larger one; OK runs `on_number` with it.
-    pub fn ask_number(&mut self, title: SharedString, message: SharedString, initial: u32, min: u32, max: u32, on_number: Rc<dyn Fn(&mut BaseEditor, u32, &mut Context<BaseEditor>)>, window: &mut Window, cx: &mut Context<Self>) {
-        let input = super::chrome::ShownNumber::one(i64::from(initial), 1.0, super::chrome::SpinnerSpec::new(1.0, 0)).input(window, cx);
-        self.ask = Some(PendingAsk { title, message, on_ok: Rc::new(|_, _| {}), yes_no: false, labels: None, number: Some(NumberAsk { input, min, max, on_number, focused: std::cell::Cell::new(false) }) });
-        self.dialog.drag = None;
-        cx.notify();
-    }
-    /// For the scenarios: the text in the field of `ask_number` (`None` when no such question is open).
-    pub fn ask_number_text(&self, cx: &App) -> Option<String> {
-        self.ask.as_ref().and_then(|a| a.number.as_ref()).map(|n| n.input.read(cx).value().to_string())
-    }
-    /// For the scenarios: whether the field of `ask_number` has the keys (it is given them when the question is first drawn).
-    pub fn ask_number_focused(&self, window: &Window, cx: &App) -> bool {
-        self.ask.as_ref().and_then(|a| a.number.as_ref()).is_some_and(|n| n.input.read(cx).focus_handle(cx).is_focused(window))
-    }
-    /// For the scenarios: put `text` in the field of `ask_number`.
-    pub fn set_ask_number_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(n) = self.ask.as_ref().and_then(|a| a.number.as_ref()) {
-            n.input.update(cx, |state, cx| state.set_value(text.to_string(), window, cx));
-        }
     }
     /// Whether a question is open.
     pub fn ask_open(&self) -> bool {
@@ -249,33 +226,25 @@ impl BaseEditor {
     }
     /// `ask` with the buttons はい and いいえ (the user's K0019: deleting a sheet asks so).
     pub fn ask_yes_no(&mut self, title: SharedString, message: SharedString, on_yes: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok: on_yes, yes_no: true, labels: None, number: None });
+        self.ask = Some(PendingAsk { title, message, on_ok: on_yes, yes_no: true, labels: None, alt: None });
         self.dialog.drag = None;
         cx.notify();
     }
     /// `ask` with the words of the two buttons given (the first runs `on_ok`; the second, or Escape, closes), e.g. 取り除く… and 閉じる.
     pub fn ask_with_buttons(&mut self, title: SharedString, message: SharedString, ok_label: SharedString, cancel_label: SharedString, on_ok: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: Some((ok_label, cancel_label)), number: None });
+        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: Some((ok_label, cancel_label)), alt: None });
+        self.dialog.drag = None;
+        cx.notify();
+    }
+    /// A question with three answers (K0163, the picture's source): `first` and `second` each run their own action, キャンセル (or Escape) does nothing.
+    pub fn ask_with_alternative(&mut self, title: SharedString, first: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>),
+        second: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>), cx: &mut Context<Self>) {
+        self.ask = Some(PendingAsk { title, message: SharedString::default(), on_ok: first.1, yes_no: false, labels: Some((first.0, super::i18n::text("shell.action.cancel"))), alt: Some(second) });
         self.dialog.drag = None;
         cx.notify();
     }
     /// The answer of `ask`: OK runs what was asked, キャンセル drops it.
     pub fn answer_ask(&mut self, ok: bool, cx: &mut Context<Self>) {
-        // A number that is not one of the range keeps the question open.
-        if ok && let Some(number) = self.ask.as_ref().and_then(|a| a.number.as_ref()) {
-            let typed = number.input.read(cx).value().to_string();
-            let spec = super::chrome::SpinnerSpec::new(1.0, 0);
-            match super::chrome::ShownNumber::one(0, 1.0, spec).resolve(&typed) {
-                super::chrome::Typed::Value(n) if n >= f64::from(number.min) && n <= f64::from(number.max) && n.fract() == 0.0 => {
-                    let (n, on_number) = (n as u32, number.on_number.clone());
-                    self.ask = None;
-                    on_number(self, n, cx);
-                }
-                _ => {}
-            }
-            cx.notify();
-            return;
-        }
         if let Some(pending) = self.ask.take() {
             if ok {
                 (pending.on_ok)(self, cx);
@@ -283,20 +252,42 @@ impl BaseEditor {
         }
         cx.notify();
     }
+    /// The third answer of `ask_with_alternative`.
+    pub fn answer_ask_alt(&mut self, cx: &mut Context<Self>) {
+        if let Some(pending) = self.ask.take() {
+            if let Some((_, run)) = pending.alt {
+                run(self, cx);
+            }
+        }
+        cx.notify();
+    }
     /// The message box of `ask`: OK and キャンセル.
     pub(crate) fn render_ask(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        use super::chrome::{ActionButtonKind, ActionDefinition, action_bar};
         let (title, message) = self.ask.as_ref().map(|a| (a.title.clone(), a.message.clone())).unwrap_or_default();
         let yes_no = self.ask.as_ref().is_some_and(|a| a.yes_no);
         let (ok_key, cancel_key) = if yes_no { ("shell.action.yes", "shell.action.no") } else { ("shell.action.ok", "shell.action.cancel") };
         let labels = self.ask.as_ref().and_then(|a| a.labels.clone());
         let (ok_text, cancel_text) = labels.map_or_else(|| (super::i18n::text(ok_key), super::i18n::text(cancel_key)), |(a, b)| (a, b));
+        // K0163: a third answer (Files) between the first (Photos) and キャンセル.
+        let alt_text = self.ask.as_ref().and_then(|a| a.alt.as_ref().map(|(text, _)| text.clone()));
+        let actions = self.question_actions(ok_text, cancel_text, alt_text, cx);
+        super::message_box::message_box_body("ask-dialog", title, message, None, actions, &self.msgbox, false, None, cx)
+    }
+    /// The buttons of a question on the confirmations' layer (`InteractionLayer::Ask`: `ask` and the count of `ask_count`): the first answers yes, the second (or
+    /// Escape) no, both through `answer_question`, which goes to the question that is open. One pair for both, so they look and answer the same. `alt`: a third
+    /// answer between them (`ask_with_alternative`, K0163), through `answer_ask_alt`.
+    pub(crate) fn question_actions(&self, ok_text: SharedString, cancel_text: SharedString, alt: Option<SharedString>, cx: &mut Context<Self>) -> super::chrome::ActionBar {
+        use super::chrome::{ActionButtonKind, ActionDefinition, action_bar};
         let ok = ActionDefinition::new("ask-ok", ok_text, ActionButtonKind::Primary)
-            .on_click(cx.listener(|this, _, _, cx| this.answer_ask(true, cx)));
+            .on_click(cx.listener(|this, _, _, cx| this.answer_question(true, cx)));
         let cancel = ActionDefinition::new("ask-cancel", cancel_text, ActionButtonKind::Normal)
-            .on_click(cx.listener(|this, _, _, cx| this.answer_ask(false, cx)));
-        let body = self.ask.as_ref().and_then(|a| a.number.as_ref()).map(|n| super::chrome::text_field(&n.input).into_any_element());
-        super::message_box::message_box_body("ask-dialog", title, message, body, action_bar().action(ok).action(cancel), &self.msgbox, false, None, cx)
+            .on_click(cx.listener(|this, _, _, cx| this.answer_question(false, cx)));
+        let bar = action_bar().action(ok);
+        let bar = match alt {
+            Some(alt_text) => bar.action(ActionDefinition::new("ask-alt", alt_text, ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| this.answer_ask_alt(cx)))),
+            None => bar,
+        };
+        bar.action(cancel)
     }
     /// Show the About screen as a modal dialog inside the window (every platform: shell/about.rs).
     pub fn show_about(&mut self, cx: &mut Context<Self>) {
@@ -356,6 +347,7 @@ impl BaseEditor {
         }
         if self.dialog.key==Some("dicom_dialog") && self.dicom_close_tags(false,cx){return;}
         if self.dialog.key==Some("color_picker_dialog"){self.close_color_picker_dialog(window,cx);return;}
+        if self.dialog.key==Some("cmyk_profile_dialog"){self.close_cmyk_profile_chooser(window,cx);return;}
         if self.theme_colors_ui.editing && matches!(self.dialog.key,Some("docx_theme_panel"|"xlsx_theme_panel"|"theme_panel")) {self.set_theme_colors_editor(false,window,cx);return;}
         if with_format!(self, close_dialog(self, window, cx)) { return; }
         if self.dialog.key.is_some_and(|key|key.contains("autocorrect")) && self.cancel_autocorrect_entry() { self.dialog.bounds=None;cx.notify();return; }
@@ -375,12 +367,46 @@ impl BaseEditor {
             cx.notify();
             return;
         }
-        self.sidebar_open = keep_chart_pane;
+        self.finish_dialog_close(keep_chart_pane, window, cx);
+    }
+
+    /// Reset dialog layout/overlay state when switching dialog content in place (K0162 R10: single owner in `dialog.rs`).
+    pub fn reset_dialog_state(&mut self) {
+        self.dialog = Default::default();
+    }
+
+    /// Single terminal step for closing any dialog (K0162 R10): clears dialog state, updates `sidebar_open`, releases pointer capture, and restores editor focus.
+    pub fn finish_dialog_close(&mut self, keep_sidebar: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.sidebar_open = keep_sidebar;
         self.dialog.active = false;
+        self.dialog.overlay = None;
+        self.dialog.key = None;
+        self.dialog.bounds = None;
         self.dialog.drag = None;
         window.release_pointer();
         self.focus_handle.focus(window, cx);
         cx.notify();
+    }
+
+    /// Single terminal step for closing a child dialog (restoring its parent) or a standalone dialog (`finish_dialog_close`).
+    pub fn finish_child_or_dialog_close(&mut self, keep_sidebar: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.close_child_dialog() {
+            window.release_pointer();
+            cx.notify();
+            return;
+        }
+        self.finish_dialog_close(keep_sidebar, window, cx);
+    }
+
+    /// Close the dialog via the single `close_dialog` exit from callbacks that only hold `Context<Self>` (such as `PendingAsk::on_ok`).
+    pub fn close_dialog_deferred(&mut self, cx: &mut Context<Self>) {
+        let editor = cx.weak_entity();
+        cx.defer(move |cx| {
+            let Some(handle) = cx.active_window().or_else(|| cx.windows().into_iter().next()) else { return };
+            let _ = handle.update(cx, |_, window, cx| {
+                let _ = editor.update(cx, |e, cx| e.close_dialog(window, cx));
+            });
+        });
     }
 
     /// Discard only the current command's UI draft. Applied document edits and unrelated live panes stay intact.
@@ -471,6 +497,9 @@ impl BaseEditor {
         if self.access_key_pressed(key, window, cx) {window.prevent_default();cx.stop_propagation();return;}
         // The menu bar's keys: Alt+letter, Alt+J, Alt+D, F10 (Windows and Linux).
         if self.bar_key_down(key, window, cx) {window.prevent_default();cx.stop_propagation();return;}
+        // The count question's field takes the keys it types and moves with (digits, arrows, Backspace): only Escape and Enter answer
+        // the question (K0171 T23; the other confirmations have no field and keep every key from the page under them).
+        if self.interaction_layer()==InteractionLayer::Ask && self.count_question.is_some() && !matches!(key.key.as_str(),"escape"|"enter") {return;}
         if self.interaction_layer().is_confirmation() {
             if self.panel_message.is_some() && matches!(key.key.as_str(),"escape"|"enter") {self.dismiss_panel_message(cx);}
             else if self.interaction_layer()==InteractionLayer::External && key.key == "escape" {self.close_office_path_confirm_dialog(cx);}
@@ -479,8 +508,8 @@ impl BaseEditor {
             else if self.save_confirm_dialog_open && key.key == "enter" {self.confirm_save_and_close(window, cx);}
             else if self.comment_delete.is_some() && key.key == "escape" {self.comment_delete = None; cx.notify();}
             else if self.interaction_layer()==InteractionLayer::Alert && matches!(key.key.as_str(),"escape"|"enter") {self.dismiss_alert(cx);}
-            else if self.interaction_layer()==InteractionLayer::Ask && key.key == "escape" {self.answer_ask(false, cx);}
-            else if self.interaction_layer()==InteractionLayer::Ask && key.key == "enter" {self.answer_ask(true, cx);}
+            else if self.interaction_layer()==InteractionLayer::Ask && key.key == "escape" {self.answer_question(false, cx);}
+            else if self.interaction_layer()==InteractionLayer::Ask && key.key == "enter" {self.answer_question(true, cx);}
             else if self.interaction_layer()==InteractionLayer::About && matches!(key.key.as_str(),"escape"|"enter") {self.dismiss_about(cx);}
             else if self.interaction_layer()==InteractionLayer::FileChanged {
                 // Escape is いいえ.
@@ -520,22 +549,38 @@ impl BaseEditor {
         }
     }
 
-    fn dialog_enter(&mut self,modified:bool,shift:bool,window:&mut Window,cx:&mut Context<Self>)->bool {
+    /// `pub` for the unit test of the Enter order (`shell::enter_used_mark_*`); the editor calls it from the dialog's Enter action only.
+    #[doc(hidden)]
+    pub fn dialog_enter(&mut self,modified:bool,shift:bool,window:&mut Window,cx:&mut Context<Self>)->bool {
         if shift || !self.sidebar_open || !self.dialog.active || self.font_size_menu_open || self.toolbar_search_open.is_some()
             || !(self.dialog_is_modal() || self.dialog.focus.as_ref().is_some_and(|f|f.contains_focused(window,cx))) {return false;}
+        // A field that did something with this Enter (`on_field_enter`) is the Enter's: the default button is not pressed for it as well (it would do the same twice).
+        if std::mem::take(&mut self.dialog.enter_used){return false;}
         let composing=self.dialog.form_controls.iter().find(|c|c.focus.as_ref().is_some_and(|f|f.is_focused(window))).and_then(|c|c.composing.clone());
         if composing.is_some_and(|f|f(window,cx)){return false;}
         if self.dialog.has_submit_action && form::shortcut(self.dialog.submit,&self.dialog.form_controls,self.dialog.single_normal,modified) {if let Some(handler)=self.dialog.submit_handler.clone(){window.defer(cx,move|w,cx|handler(&ClickEvent::default(),w,cx));}return true;}
         // Do not let old single-field Enter callbacks bypass a multi-field form's policy.
-        // A field with its own Enter (the import dialog's file path loads the file; it does not submit the form) keeps it.
-        if with_format!(self, dialog_field_owns_enter(self, window, cx)){return false;}
         self.dialog.has_submit_action && self.dialog.form_controls.iter().any(|c|c.kind==gpui_kit::component::form_controls::ControlKind::Text && c.focus.as_ref().is_some_and(|f|f.is_focused(window)))
+    }
+
+    /// The Enter that a field of the dialog took (`on_field_enter`) is marked as used, for `dialog_enter` to see.
+    #[doc(hidden)]
+    pub fn field_took_enter(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.dialog.enter_used = true;
+        // The Enter goes up to the dialog within this dispatch; if it does not (no dialog is open, or the action does not come), the mark must not wait for the next Enter.
+        let editor = cx.weak_entity();
+        window.defer(cx, move |_, cx| {
+            editor.update(cx, |e, _| e.dialog.enter_used = false).ok();
+        });
     }
 
     /// Actions dispatch before ordinary key handlers. Block document actions in capture,
     /// while leaving the input widget's own copy/paste/undo actions available.
     pub(crate) fn guard_panel_actions(&self, mut element: Stateful<Div>, cx: &Context<Self>) -> Stateful<Div> {
-        element=element.capture_action(cx.listener(|e,action:&gpui_kit::component::input::Enter,w,cx|{if e.dialog_enter(action.secondary,action.shift,w,cx){cx.stop_propagation();}}));
+        // Enter (with Ctrl or Cmd too) goes to the field that has the focus first (a single-line field takes its text with it: `PressEnter`, and lets the action go on); the dialog's own Enter (its
+        // default button, as the form's policy says: `form::shortcut`) is done when the action comes back up here, so a field that used the Enter is not also the dialog's OK. A field that does
+        // not use it (a button, a list) lets it through as before.
+        element=element.on_action(cx.listener(|e,action:&gpui_kit::component::input::Enter,w,cx|{if e.dialog_enter(action.secondary,action.shift,w,cx){cx.stop_propagation();}else{cx.propagate();}}));
         let names: Vec<_> = cx.all_action_names().iter().copied().filter(|name| {
             name.starts_with("ibis_office::") || name.starts_with("docx::") || name.starts_with("pptx::")
         }).collect();
@@ -547,22 +592,27 @@ impl BaseEditor {
             .map(|binding| binding.action().as_any().type_id())
             .collect();
         for name in names {
-            if ["::OpenStartWindow", "::Quit"]
+            if ["::OpenStartWindow", "::Quit", "::AndroidBack"]
                 .iter().any(|suffix| name.ends_with(suffix)) { continue; }
             let Ok(action) = cx.build_action(name, None) else { continue; };
             let editor = cx.weak_entity();
             let closes_alert = closes_alert.contains(&action.as_any().type_id());
+            // The medical image dialog has its own Delete, undo and redo (K0216 D3): they reach it (`BaseEditor::delete_selection`, `undo`, `redo`).
+            let dicom_own = ["::DeleteSelection", "::Undo", "::Redo"].iter().any(|suffix| name.ends_with(suffix));
             element.interactivity().capture_action_type(action.as_any().type_id(), move |_, window, app| {
                 editor.update(app, |this, cx| {
+                    // A command that does not only look at the sheet shown has every sheet of a workbook opened a sheet at a time read first (#418).
+                    this.read_before_input(Some(name), None);
                     // The grid inside the chart's data pane is a sheet editor of its own: its keys (Enter, the arrows, Tab, copy, ...) go
                     // to it, as they do in a sheet (Esc closes the dialog, unless a cell is being typed in).
                     if this.chart_grid_takes_keys(name.ends_with("::CancelTool"), window, cx) {return;}
                     if name.ends_with("::CancelTool")&&this.dismiss_toolbar_dropdown(window,cx){cx.stop_propagation();return;}
                     if name.ends_with("::CancelTool")&&this.cancel_table_reorder(window,cx){cx.stop_propagation();return;}
+                    if dicom_own && this.dicom_dialog.is_some() && !this.interaction_layer().is_confirmation() {return;}
                     if this.dialog_is_modal() || this.interaction_layer().is_confirmation() {
                         if closes_alert && this.interaction_layer()==InteractionLayer::Alert {this.dismiss_alert(cx);}
                         else if closes_alert && this.interaction_layer()==InteractionLayer::About {this.dismiss_about(cx);}
-                        else if closes_alert && this.interaction_layer()==InteractionLayer::Ask {this.answer_ask(name.ends_with("::CancelTool") == false, cx);}
+                        else if closes_alert && this.interaction_layer()==InteractionLayer::Ask {this.answer_question(name.ends_with("::CancelTool") == false, cx);}
                         else if name.ends_with("::CancelTool") {
                             if this.office_path_confirm_dialog_open { this.close_office_path_confirm_dialog(cx); }
                             else if this.save_confirm_dialog_open { this.close_save_confirm_dialog(cx); }
@@ -605,12 +655,81 @@ impl BaseEditor {
             }
             DialogDrag::Resize { pointer, bounds: original, edge } => {
                 self.dialog.user_resized = true;
+                // (A dialog the user has given a size by its edges stays where they left it when the window changes.)
+                self.dialog.user_moved = true;
                 bounds = edge.bounds(original, event.position-pointer, viewport);
             }
         }
         self.dialog.bounds = Some(bounds);
         cx.notify();
         true
+    }
+
+    /// The width the open dialog opens at (before it is fitted to the window).
+    fn dialog_preferred_width(&self) -> f32 {
+        match self.dialog.key {
+            Some("presentation_properties_panel") | Some("sheet_doc_properties_panel") => 520. * 0.7,
+            Some("font_panel") => 520. * 0.6,
+            Some("docx_compress_panel") | Some("compress_panel") => 520. * 0.55,
+            Some("fit_text_panel") | Some("tate_chu_yoko_panel") => 320.,
+            // K0211 R1: 2.5 times the 320 px it was drawn at (its 208 px was raised to the 320 px minimum), so its rows stay on one line.
+            Some("ruby_panel") => 800.,
+            Some("style_panel") | Some("doc_properties_panel") => 520. * 0.8,
+            Some("cells_dialog_panel") | Some("cell_size_panel") | Some("grid_guides_panel") => 520. * 0.7,
+            Some("tab_stop_editor") => 320.,
+            Some("names_dialog") => 400.,
+            Some("pivot_value_dialog") => 400.,
+            Some("pivot_field_dialog") => 360.,
+            Some("autofilter_condition_dialog") => 400.,
+            Some("autofilter_top_dialog") => 340.,
+            Some("data_table_panel") => 364.,
+            Some("conditional_panel") => 650.,
+            Some("conditional_rule_editor") => 480.,
+            Some("chart_series_editor") => if with_format!(self, range_pick_active(self)) {320.} else {520.},
+            Some("merge_recipients") | Some("merge_import") => 820.,
+            Some("scenario_manager_panel") => 760.,
+            Some("paragraph_panel") => 520. * 0.8,
+            Some("animation_options_panel") => 360.,
+            Some("tab_panel") => 520. * 0.7,
+            // The page setup dialog is 30 % wider than the default (its segment rows hold many items).
+            Some("page_setup_panel") => 520. * 1.3,
+            Some("settings_dialog") => crate::settings_dialog::DIALOG_WIDTH,
+            Some("toolbar_customize_dialog") => crate::toolbar_customize::DIALOG_WIDTH,
+            Some("host_file_dialog") => crate::host_file_dialog::DIALOG_WIDTH,
+            Some("dicom_dialog") => crate::dicom_dialog::DIALOG_WIDTH,
+            _ => 520.,
+        }
+    }
+
+    /// Where the left edge of the open dialog `width` wide is put in a window `viewport` big: at the right edge for the ones that open beside what they are about, else centred.
+    /// The top and bottom of the part of the window a dialog is placed in and held to (K0215 T34): under the menu bar and the toolbar (over the toolbar when the bars are at the
+    /// window's bottom), 8 points from them and from the window's edge. A window too low to leave 260 points that way gives its whole height.
+    pub fn dialog_area(&self, viewport: Size<Pixels>) -> (Pixels, Pixels) {
+        const GAP: f32 = 8.;
+        let bar = self.toolbar_bounds.get();
+        let (mut top, mut bottom) = (px(GAP), viewport.height - px(GAP));
+        if bar.size.height > px(0.) && bar.bottom() <= viewport.height {
+            if bar.origin.y + bar.size.height / 2. < viewport.height / 2. {
+                top = top.max(bar.bottom() + px(GAP));
+            } else {
+                bottom = bottom.min(bar.origin.y - px(GAP));
+            }
+        }
+        if bottom - top < px(260.) { (px(0.), viewport.height) } else { (top, bottom) }
+    }
+
+    /// Where the top of a dialog `height` high goes in the dialog's area: in its middle, and at its top when the dialog is higher.
+    pub fn dialog_top(&self, height: Pixels, viewport: Size<Pixels>) -> Pixels {
+        let (top, bottom) = self.dialog_area(viewport);
+        top + ((bottom - top - height) / 2.).max(px(0.))
+    }
+
+    fn dialog_left(&self, width: Pixels, viewport: Size<Pixels>) -> Pixels {
+        if matches!(self.dialog.key,Some("tab_stop_editor" | "chart_series_editor" | "names_dialog")) {viewport.width-width} else if self.dialog.key==Some("animation_options_panel") {
+            // At the main window's right edge, next to the animation pane (the list stays in sight).
+            let pane=if self.right_pane.shown {px(self.sidebar_width.max(super::chrome::SIDEBAR_WIDTH))} else {px(0.)};
+            (viewport.width-pane-width).max(px(0.))
+        } else {(viewport.width - width) / 2.}
     }
 
     pub(crate) fn render_dialog(&mut self, panel: SidebarPanel, footer: Option<crate::chrome::ActionBar>, mode: DialogMode,
@@ -623,52 +742,26 @@ impl BaseEditor {
             let footer=super::chrome::take_sidebar_footer();
             (picker,footer,DialogMode::Modeless)
         } else {(panel,footer,mode)};
-        let footer=footer.or_else(||Some(super::chrome::action_bar().action(super::chrome::ActionDefinition::new("dialog-default-close",super::i18n::text("_shell.close"),super::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,w,cx|e.close_dialog(w,cx))))));
+        // The default footer (閉じる only) is for a dialog with nothing to send: it is not a default button, Enter does not close it (Esc and a press do).
+        let footer=footer.or_else(||Some(super::chrome::action_bar().action({let close=super::chrome::ActionDefinition::new("dialog-default-close",super::i18n::text("_shell.close"),super::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,w,cx|e.close_dialog(w,cx)));close.no_submit()})));
         let options=form::OPTIONS.with(|o|o.get());
         let header=super::chrome::take_panel_header();
+        let title_actions=super::chrome::take_panel_title_actions();
         let header_height=if header.is_some(){px(super::chrome::panel::PANEL_HEADER_HEIGHT)}else{px(0.)};
         let (submit_handler,single_normal,has_submit_action)=footer.as_ref().map(|f|f.submit_action()).unwrap_or_default();
         self.dialog.submit=options.submit;self.dialog.submit_handler=submit_handler;self.dialog.single_normal=single_normal;self.dialog.has_submit_action=has_submit_action;
         let viewport = window.viewport_size();
         if self.dialog.title != panel.title || self.dialog.bounds.is_none() {
-            let preferred = match self.dialog.key {
-                Some("presentation_properties_panel") | Some("sheet_doc_properties_panel") => 520. * 0.7,
-                Some("font_panel") => 520. * 0.6,
-                Some("docx_compress_panel") | Some("compress_panel") => 520. * 0.55,
-                Some("fit_text_panel") | Some("tate_chu_yoko_panel") => 320.,
-                Some("ruby_panel") => 520. * 0.4,
-                Some("style_panel") | Some("doc_properties_panel") => 520. * 0.8,
-                Some("cells_dialog_panel") | Some("cell_size_panel") | Some("grid_guides_panel") => 520. * 0.7,
-                Some("tab_stop_editor") => 320.,
-                Some("names_dialog") => 400.,
-                Some("pivot_value_dialog") => 400.,
-                Some("pivot_field_dialog") => 360.,
-                Some("autofilter_condition_dialog") => 400.,
-                Some("autofilter_top_dialog") => 340.,
-                Some("data_table_panel") => 364.,
-                Some("conditional_panel") => 650.,
-                Some("conditional_rule_editor") => 480.,
-                Some("chart_series_editor") => if with_format!(self, range_pick_active(self)) {320.} else {520.},
-                Some("merge_recipients") | Some("merge_import") => 820.,
-                Some("scenario_manager_panel") => 760.,
-                Some("paragraph_panel") => 520. * 0.8,
-                Some("animation_options_panel") => 360.,
-                Some("tab_panel") => 520. * 0.7,
-                // The page setup dialog is 30 % wider than the default (its segment rows hold many items).
-                Some("page_setup_panel") => 520. * 1.3,
-                Some("settings_dialog") => crate::settings_dialog::DIALOG_WIDTH,
-                Some("toolbar_customize_dialog") => crate::toolbar_customize::DIALOG_WIDTH,
-                Some("host_file_dialog") => crate::host_file_dialog::DIALOG_WIDTH,
-                Some("dicom_dialog") => crate::dicom_dialog::DIALOG_WIDTH,
-                _ => 520.,
-            };
+            let preferred = self.dialog_preferred_width();
             let width = px(preferred).min(viewport.width).max(px(320.));
             self.dialog.user_resized = false;
             self.dialog.user_moved = false;
             self.dialog.content_measured = false;
+            self.dialog.tallest = px(0.);
             self.dialog.focus_initialized = false;
             self.dialog.footer_height = if footer.is_some() { px(super::chrome::button_height() + 2. * super::chrome::ACTION_BAR_PADDING_Y + 1.) } else { px(0.) };
-            let height = px(560.).min((viewport.height - px(80.)).max(px(180.)));
+            let (area_top, area_bottom) = self.dialog_area(viewport);
+            let height = px(560.).min((area_bottom - area_top).max(px(180.)));
             // The size the user gave it last time (kept to the window's view), else the default.
             let remembered = remembered_size(self.dialog.key);
             let (width, height) = match remembered {
@@ -676,16 +769,25 @@ impl BaseEditor {
                 None => (width, height),
             };
             self.dialog.bounds = Some(Bounds::new(
-                point(if matches!(self.dialog.key,Some("tab_stop_editor" | "chart_series_editor" | "names_dialog")) {viewport.width-width} else if self.dialog.key==Some("animation_options_panel") {
-                    // At the main window's right edge, next to the animation pane (the list stays in sight).
-                    let pane=if self.right_pane.shown {px(self.sidebar_width.max(super::chrome::SIDEBAR_WIDTH))} else {px(0.)};
-                    (viewport.width-pane-width).max(px(0.))
-                } else {(viewport.width - width) / 2.}, (viewport.height - height) / 2.), size(width, height)));
+                point(self.dialog_left(width, viewport), self.dialog_top(height, viewport)), size(width, height)));
             // A remembered size is a size the user chose: the height is the bounds' own, not the content's.
             self.dialog.user_resized = remembered.is_some();
             self.dialog.title = panel.title.clone();
             self.dialog.scroll = ScrollHandle::new();
+            self.dialog.recentre = false;
+        } else if let Some(mut bounds) = self.dialog.bounds && self.dialog.placed_in.is_some_and(|v| v != viewport) {
+            // The window's size changed (K0147): placed again as it opened, unless the user has moved or resized it.
+            if !self.dialog.user_resized {
+                bounds.size.width = px(self.dialog_preferred_width()).min(viewport.width).max(px(320.));
+            }
+            if !self.dialog.user_moved {
+                bounds.origin.x = self.dialog_left(bounds.size.width, viewport);
+                bounds.origin.y = self.dialog_top(bounds.size.height, viewport);
+                self.dialog.recentre = true;
+            }
+            self.dialog.bounds = Some(bounds);
         }
+        self.dialog.placed_in = Some(viewport);
         let focus = self.dialog.focus.get_or_insert_with(|| cx.focus_handle()).clone();
         self.dialog.mode = mode;
         self.dialog.active = true;
@@ -703,7 +805,9 @@ impl BaseEditor {
         let inert = self.dialog.inert;
         let autocorrect_parent = with_format!(self, autocorrect_dialog_parent_open(self));
         let fill_height = !with_format!(self, range_pick_active(self)) && (matches!(self.dialog.key,Some("field_panel"|"function_panel"|"dedupe_panel"|"settings_dialog"|"toolbar_customize_dialog"|"host_file_dialog")) || (autocorrect_parent && matches!(self.dialog.key,Some("doc_autocorrect_panel"|"autocorrect_panel"|"pptx_autocorrect_panel"))));
-        let max_height = (viewport.height - px(80.)).max(px(100.));
+        let (area_top, area_bottom) = self.dialog_area(viewport);
+        let max_height = (area_bottom - area_top).max(px(100.));
+        let tallest = self.dialog.tallest.min(max_height);
         // The settings dialog is as high as its content wants (the table fills it), not as high as the window allows.
         let fixed_height = match self.dialog.key { Some("toolbar_customize_dialog") => Some(px(crate::toolbar_customize::DIALOG_HEIGHT).min(max_height)), Some("settings_dialog") => Some(px(crate::settings_dialog::DIALOG_HEIGHT).min(max_height)), Some("host_file_dialog") => Some(px(crate::host_file_dialog::DIALOG_HEIGHT).min(max_height)), _ => None };
         let max_body = (max_height - px(46.) - self.dialog.footer_height - header_height).max(px(0.));
@@ -716,9 +820,9 @@ impl BaseEditor {
         let dialog = v_flex().id("settings-dialog").occlude().absolute().left(bounds.origin.x).top(bounds.origin.y)
             .w(bounds.size.width).min_w(px(320.))
             .when(manual || fill_height, |d| d.h(if fill_height && !manual { fixed_height.unwrap_or(max_height) } else { bounds.size.height }).min_h(if fill_height {px(260.)} else {px(180.)}))
-            .when(!manual && !fill_height, |d| d.h_auto().max_h(max_height))
+            .when(!manual && !fill_height, |d| d.h_auto().min_h(tallest).max_h(max_height))
             .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
-            .track_focus(&focus).key_context("Dialog")
+            .focus_trap("settings-dialog-trap", &focus).key_context("Dialog")
             .on_action(cx.listener(|e,_:&SubmitEnter,w,cx|{if e.dialog_enter(false,false,w,cx){cx.stop_propagation();}else{cx.propagate();}}))
             .on_action(cx.listener(|e,_:&SubmitModifiedEnter,w,cx|{if e.dialog_enter(true,false,w,cx){cx.stop_propagation();}else{cx.propagate();}}))
             .bg(rgb(0xffffff)).border_1().border_color(rgb(BORDER)).rounded(px(8.)).shadow_lg()
@@ -727,13 +831,12 @@ impl BaseEditor {
                 .child(if inert { div().absolute().left_0().top_0().bottom_0().right(px(44.)).into_any_element() } else { dialog_drag_surface(cx).into_any_element() })
                 .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(rgb(TEXT))
                     .child(super::chrome::panel::panel_title(&panel.title)))
-                .child(div().id("settings-dialog-close").size(px(28.)).flex().items_center().justify_center().cursor_pointer()
-                    .child(icon("close", 18., rgb(TEXT).into()))
-                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                    .when(!inert, |d| d.on_click(cx.listener(|this, _, window, cx| this.close_dialog(window, cx))))))
+                .child(h_flex().items_center().gap(px(2.)).children(title_actions).child(super::chrome::panel_close_button(&cx.weak_entity(), super::chrome::PanelPlace::Dialog, (!inert).then(|| -> super::chrome::Handler { std::rc::Rc::new(|this, window, cx| this.close_dialog(window, cx)) })))))
             .children(header.map(super::chrome::panel::panel_header_host))
             .child(div().relative().min_h_0().w_full()
                 .when(manual || fill_height, |d| d.flex_1())
+                // Held as high as its highest tab (`tallest`): the body takes the room, the footer stays at the bottom.
+                .when(!manual && !fill_height, |d| d.flex_grow(1.))
                 .child(div().id("settings-dialog-body").w_full()
                     .when(manual || fill_height, |d| d.h_full())
                     .when(!manual && !fill_height, |d| d.max_h(max_body))
@@ -759,12 +862,22 @@ impl BaseEditor {
                     let outer_height = measured.size.height + px(2.);
                     let first_measurement = !this.dialog.content_measured;
                     this.dialog.content_measured = true;
-                    if first_measurement || (actual.size.height - outer_height).abs() > px(0.5) {
+                    let recentre = std::mem::take(&mut this.dialog.recentre);
+                    this.dialog.tallest = this.dialog.tallest.max(outer_height);
+                    let before = actual;
+                    let grew = first_measurement || (actual.size.height - outer_height).abs() > px(0.5);
+                    if grew {
                         actual.size.height = outer_height;
-                        if !this.dialog.user_resized &&
-                            ((first_measurement && !this.dialog.user_moved) || actual.bottom() > viewport.height) {
-                            actual.origin.y = (viewport.height - actual.size.height) / 2.;
-                        }
+                    }
+                    // Placed by what is drawn now (the toolbar's place is the one of this frame: a window made wider puts its bars back at the top).
+                    let (area_top, area_bottom) = this.dialog_area(viewport);
+                    if !this.dialog.user_resized && (first_measurement || recentre) && !this.dialog.user_moved {
+                        actual.origin.y = this.dialog_top(actual.size.height, viewport);
+                    } else if grew && !this.dialog.user_resized && actual.bottom() > area_bottom + px(0.5) {
+                        // Higher than before (another tab): up only as far as the area's bottom makes it (its top stays where it can; where the user moved it, it stays).
+                        actual.origin.y = (area_bottom - actual.size.height).max(area_top.min(actual.origin.y));
+                    }
+                    if first_measurement || actual != before {
                         this.dialog.bounds = Some(actual); cx.notify();
                     }
                 }); });
@@ -900,4 +1013,43 @@ impl BaseEditor {
     pub fn dialog_is_child(&self) -> bool {
         self.dialog.parent.is_some() || self.dialog.extra_child
     }
+}
+
+/// The one way a dialog's or panel's text field does something with Enter (apply, load, add): `handler` runs on `PressEnter`, and the Enter is marked as used, so the dialog's own Enter (the default
+/// button, as `form::shortcut` says) is not done for it as well. A panel does not subscribe to `InputEvent::PressEnter` itself (`scripts/lint-enter-field.py`).
+pub fn on_field_enter(
+    field: &Entity<gpui_kit::component::input::InputState>,
+    window: &mut Window,
+    cx: &mut Context<BaseEditor>,
+    handler: impl Fn(&mut BaseEditor, &Entity<gpui_kit::component::input::InputState>, &mut Window, &mut Context<BaseEditor>) + 'static,
+) -> Subscription {
+    field_enter_subscription(field, window, cx, false, handler)
+}
+
+/// `on_field_enter` for a field that takes the plain Enter only: Ctrl/Cmd+Enter is the dialog's own (it presses the default button), so it is not marked and the handler does not run for it
+/// (the paragraph panel: the field and the button both applying made the second say "nothing changed").
+pub fn on_field_plain_enter(
+    field: &Entity<gpui_kit::component::input::InputState>,
+    window: &mut Window,
+    cx: &mut Context<BaseEditor>,
+    handler: impl Fn(&mut BaseEditor, &Entity<gpui_kit::component::input::InputState>, &mut Window, &mut Context<BaseEditor>) + 'static,
+) -> Subscription {
+    field_enter_subscription(field, window, cx, true, handler)
+}
+
+fn field_enter_subscription(
+    field: &Entity<gpui_kit::component::input::InputState>,
+    window: &mut Window,
+    cx: &mut Context<BaseEditor>,
+    plain_only: bool,
+    handler: impl Fn(&mut BaseEditor, &Entity<gpui_kit::component::input::InputState>, &mut Window, &mut Context<BaseEditor>) + 'static,
+) -> Subscription {
+    cx.subscribe_in(field, window, move |this, field, event: &gpui_kit::component::input::InputEvent, window, cx| {
+        if let gpui_kit::component::input::InputEvent::PressEnter { secondary, .. } = event
+            && !(plain_only && *secondary)
+        {
+            this.field_took_enter(window, cx);
+            handler(this, field, window, cx);
+        }
+    })
 }

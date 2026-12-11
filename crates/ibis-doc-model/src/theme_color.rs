@@ -84,7 +84,7 @@ pub struct ThemeRef {
     pub via: ThemeSlot,
     mods: [Option<ThemeMod>; MAX_MODS],
     pub resolved_rgb: Rgb,
-    pub resolved_alpha: u8,
+    pub resolved_alpha: crate::Alpha,
 }
 
 impl ThemeRef {
@@ -97,7 +97,7 @@ impl ThemeRef {
         for (slot, m) in slots.iter_mut().zip(mods) {
             *slot = Some(*m);
         }
-        Some(Self { name, via: via.standard(), mods: slots, resolved_rgb: Rgb::BLACK, resolved_alpha: 255 })
+        Some(Self { name, via: via.standard(), mods: slots, resolved_rgb: Rgb::BLACK, resolved_alpha: crate::Alpha::OPAQUE })
     }
 
     pub fn mods(&self) -> impl Iterator<Item = ThemeMod> + '_ {
@@ -141,18 +141,18 @@ impl ThemeRef {
         Some(color)
     }
 
-    /// This reference with its transparency (`a:alpha`) set to `alpha` (255 opaque: the transform is left out) and the other transforms kept, in their order. `None` when the
+    /// This reference with its transparency (`a:alpha`) set to `alpha` (opaque: the transform is left out) and the other transforms kept, in their order. `None` when the
     /// transforms would be more than [`MAX_MODS`] (the colour then stands for its RGB, as a colour chosen directly).
-    pub fn with_alpha(&self, alpha: u8) -> Option<Self> {
+    pub fn with_alpha(&self, alpha: crate::Alpha) -> Option<Self> {
         let mut mods: Vec<ThemeMod> = self.mods().filter(|m| !matches!(m.name(), "alpha" | "alphaMod" | "alphaOff")).collect();
-        if alpha < 255 {
-            mods.push(ThemeMod::new("alpha", (alpha as f64 / 255.0 * 100_000.0).round() as i32)?);
+        if !alpha.is_opaque() {
+            mods.push(ThemeMod::new("alpha", alpha.ooxml() as i32)?);
         }
         Some(Self::new(self.name, self.via, &mods)?.resolved_to(self.resolved_rgb, alpha))
     }
 
     /// This reference with the colour it resolved to recorded.
-    pub fn resolved_to(mut self, rgb: Rgb, alpha: u8) -> Self {
+    pub fn resolved_to(mut self, rgb: Rgb, alpha: crate::Alpha) -> Self {
         self.resolved_rgb = rgb;
         self.resolved_alpha = alpha;
         self
@@ -179,10 +179,51 @@ impl Color {
     pub fn themed(theme: ThemeRef, colors: &[(String, Rgb)], fallback: Rgb) -> Self {
         theme.resolve(colors).unwrap_or_else(|| {
             let mut c = Color::opaque(fallback);
-            c.theme = Some(theme.resolved_to(fallback, 255));
+            c.theme = Some(theme.resolved_to(fallback, crate::Alpha::OPAQUE));
             c
         })
     }
+}
+
+/// The scheme names of the ten colours of the pickers' order (lt1, dk1, lt2, dk2, accent 1 to 6), as `ibis_formats::document_theme_colors` gives them.
+const TEN: [ThemeSlot; 10] = [
+    ThemeSlot::Lt1, ThemeSlot::Dk1, ThemeSlot::Lt2, ThemeSlot::Dk2, ThemeSlot::Accent1, ThemeSlot::Accent2, ThemeSlot::Accent3, ThemeSlot::Accent4, ThemeSlot::Accent5, ThemeSlot::Accent6,
+];
+
+/// A colour of slot `slot` with the transforms `mods` (element name and `val`), worked out under the ten colours `ten`, following the slot.
+fn themed_of(ten: &[Rgb; 10], slot: ThemeSlot, mods: &[(&str, i32)]) -> Color {
+    let colors: Vec<(String, Rgb)> = TEN.iter().zip(ten).map(|(s, c)| (s.name().to_string(), *c)).collect();
+    let mods: Vec<ThemeMod> = mods.iter().filter_map(|(n, v)| ThemeMod::new(n, *v)).collect();
+    let reference = ThemeRef::new(slot, slot, &mods).expect("a few transforms");
+    Color::themed(reference, &colors, Rgb::BLACK)
+}
+
+/// The fill and the line of a shape Office inserts (挿入 > 図形): accent 1, and accent 1 `shade` 15 % for the line — the `a:fillRef`/`a:lnRef` of the style Word, Excel and
+/// PowerPoint 16 (Microsoft 365) give it (`Shapes.AddShape` by COM: 156082 and 042433 under the Office theme, DDDDDD and 5D5D5D after Grayscale,
+/// `test/editing/issue389-office-colours.tsv`). Both follow the theme. `ten`: the file's theme in the pickers' order.
+pub fn new_shape_colors(ten: &[Rgb; 10]) -> (Color, Color) {
+    (themed_of(ten, ThemeSlot::Accent1, &[]), themed_of(ten, ThemeSlot::Accent1, &[("shade", 15_000)]))
+}
+
+/// 図形のスタイル (the document's eight swatches): fill, line and the line's width (EMU, the model's unit: 1 pt and 2.25 pt). Office 16's shape styles (`Shape.ShapeStyle` = msoShapeStylePreset 2, 9, 10, 11, 12, 14
+/// and 8 by COM, their `p:style`: "Colored Outline - Accent 1" is a `lt1` fill with an accent 1 line, "Colored Fill - Accent N" an accent N fill with an accent N `shade` 15 % line,
+/// "Colored Fill - Dark 1" a `dk1` fill with a `dk1` `shade` 15 % line), and second accent 1 "lighter 80 %" (`lumMod` 20 %, `lumOff` 80 %, the colour table's square) with an
+/// accent 1 line. All follow the theme. `ten`: the file's theme in the pickers' order.
+pub fn shape_styles(ten: &[Rgb; 10]) -> [(Color, Color, crate::geometry::Emu); 8] {
+    const ONE_PT: crate::geometry::Emu = crate::geometry::EMU_PER_POINT;
+    // 2.25 pt: the "Colored Fill - Dark 1" style's line (9/4 pt, 28 575 EMU exactly).
+    const DARK_LINE: crate::geometry::Emu = crate::geometry::EMU_PER_POINT * 9 / 4;
+    let fill = |slot: ThemeSlot| (themed_of(ten, slot, &[]), themed_of(ten, slot, &[("shade", 15_000)]), ONE_PT);
+    [
+        (themed_of(ten, ThemeSlot::Lt1, &[]), themed_of(ten, ThemeSlot::Accent1, &[]), ONE_PT),
+        (themed_of(ten, ThemeSlot::Accent1, &[("lumMod", 20_000), ("lumOff", 80_000)]), themed_of(ten, ThemeSlot::Accent1, &[]), ONE_PT),
+        fill(ThemeSlot::Accent1),
+        fill(ThemeSlot::Accent2),
+        fill(ThemeSlot::Accent3),
+        fill(ThemeSlot::Accent4),
+        fill(ThemeSlot::Accent6),
+        (themed_of(ten, ThemeSlot::Dk1, &[]), themed_of(ten, ThemeSlot::Dk1, &[("shade", 15_000)]), DARK_LINE),
+    ]
 }
 
 /// Apply the transforms `mods` (element name and `val`) to `color`, in order (ECMA-376 20.1.2.3).
@@ -257,15 +298,15 @@ pub fn apply_color_modifiers(mut color: Color, mods: &[(&str, f32)]) -> Color {
             "tint" => map_linear(r, g, b, |c| 1.0 - (1.0 - c) * val),
             "shade" => map_linear(r, g, b, |c| c * val),
             "alpha" => {
-                color.alpha = (val.clamp(0.0, 1.0) * 255.0).round() as u8;
+                color.alpha = crate::Alpha::from_ooxml(raw_val.round() as i64);
                 (r, g, b)
             }
             "alphaOff" => {
-                color.alpha = (color.alpha as f32 + val * 255.0).clamp(0.0, 255.0).round() as u8;
+                color.alpha = crate::Alpha::from_ooxml(color.alpha.ooxml() as i64 + raw_val.round() as i64);
                 (r, g, b)
             }
             "alphaMod" => {
-                color.alpha = (color.alpha as f32 * val).clamp(0.0, 255.0).round() as u8;
+                color.alpha = crate::Alpha::from_ooxml((color.alpha.ooxml() as f64 * raw_val as f64 / 100_000.0).round() as i64);
                 (r, g, b)
             }
             "gray" => {
@@ -342,63 +383,105 @@ use crate::drawing::{Fill, GradientStop, Stroke};
 use crate::model::{Shape, ShapeKind};
 use crate::text::{RunStyle, TextBody, TextStyle};
 
-fn retheme_stops(stops: &mut [GradientStop], colors: &[(String, Rgb)]) {
-    for s in stops {
-        s.color.retheme(colors);
+/// What a walk over a shape's colours (`retheme_shape` and its parts) does to each colour that still follows a theme reference: works it out again under a
+/// theme's colours (`[(String, Rgb)]`), or keeps the colour it has and drops the reference (`DetachTheme`).
+pub(crate) trait Recolor {
+    fn color(&self, c: &mut Color);
+    /// A text colour, kept as its RGB and its reference apart.
+    fn text(&self, rgb: &mut Rgb, theme: &mut Option<ThemeRef>);
+}
+
+impl Recolor for [(String, Rgb)] {
+    fn color(&self, c: &mut Color) {
+        c.retheme(self);
+    }
+    fn text(&self, rgb: &mut Rgb, theme: &mut Option<ThemeRef>) {
+        let Some(t) = theme.filter(|t| t.resolved_rgb == *rgb) else { return };
+        if let Some(c) = t.resolve(self) {
+            *rgb = c.rgb;
+            *theme = c.theme;
+        }
     }
 }
 
-fn retheme_fill(fill: &mut Fill, colors: &[(String, Rgb)]) {
+impl Recolor for Vec<(String, Rgb)> {
+    fn color(&self, c: &mut Color) {
+        self.as_slice().color(c);
+    }
+    fn text(&self, rgb: &mut Rgb, theme: &mut Option<ThemeRef>) {
+        self.as_slice().text(rgb, theme);
+    }
+}
+
+/// The colours stay as they are and no longer follow the theme (`Shape::detach_theme_colors`).
+pub(crate) struct DetachTheme;
+
+impl Recolor for DetachTheme {
+    fn color(&self, c: &mut Color) {
+        if c.theme_ref().is_some() {
+            c.theme = None;
+        }
+    }
+    fn text(&self, rgb: &mut Rgb, theme: &mut Option<ThemeRef>) {
+        if theme.is_some_and(|t| t.resolved_rgb == *rgb) {
+            *theme = None;
+        }
+    }
+}
+
+fn retheme_stops(stops: &mut [GradientStop], colors: &(impl Recolor + ?Sized)) {
+    for s in stops {
+        colors.color(&mut s.color);
+    }
+}
+
+fn retheme_fill(fill: &mut Fill, colors: &(impl Recolor + ?Sized)) {
     match fill {
-        Fill::Solid(c) => c.retheme(colors),
+        Fill::Solid(c) => colors.color(c),
         Fill::Linear { stops, .. } | Fill::TileLinear { stops, .. } | Fill::Path { stops, .. } => retheme_stops(stops, colors),
         Fill::Pattern { foreground, background, .. } => {
-            foreground.retheme(colors);
-            background.retheme(colors);
+            colors.color(foreground);
+            colors.color(background);
         }
         _ => {}
     }
 }
 
-fn retheme_stroke(stroke: &mut Option<Stroke>, colors: &[(String, Rgb)]) {
+fn retheme_stroke(stroke: &mut Option<Stroke>, colors: &(impl Recolor + ?Sized)) {
     if let Some(s) = stroke {
-        s.color.retheme(colors);
+        colors.color(&mut s.color);
     }
 }
 
 /// The text colour of a style (or run) that follows a theme reference, worked out again.
-fn retheme_text_colour(rgb: &mut Rgb, theme: &mut Option<ThemeRef>, colors: &[(String, Rgb)]) {
-    let Some(t) = theme.filter(|t| t.resolved_rgb == *rgb) else { return };
-    if let Some(c) = t.resolve(colors) {
-        *rgb = c.rgb;
-        *theme = c.theme;
-    }
+fn retheme_text_colour(rgb: &mut Rgb, theme: &mut Option<ThemeRef>, colors: &(impl Recolor + ?Sized)) {
+    colors.text(rgb, theme);
 }
 
-fn retheme_style(style: &mut TextStyle, colors: &[(String, Rgb)]) {
+fn retheme_style(style: &mut TextStyle, colors: &(impl Recolor + ?Sized)) {
     retheme_text_colour(&mut style.color, &mut style.color_theme, colors);
 }
 
-fn retheme_run(run: &mut RunStyle, colors: &[(String, Rgb)]) {
+fn retheme_run(run: &mut RunStyle, colors: &(impl Recolor + ?Sized)) {
     if let Some(mut rgb) = run.color {
         retheme_text_colour(&mut rgb, &mut run.color_theme, colors);
         run.color = Some(rgb);
     }
     if let Some((c, _)) = &mut run.outline {
-        c.retheme(colors);
+        colors.color(c);
     }
     if let Some(f) = &mut run.fill {
         retheme_fill(f, colors);
     }
     if let Some(s) = &mut run.shadow {
-        s.color.retheme(colors);
+        colors.color(&mut s.color);
     }
     if let Some((c, _)) = &mut run.glow {
-        c.retheme(colors);
+        colors.color(c);
     }
 }
 
-fn retheme_body(body: &mut TextBody, colors: &[(String, Rgb)]) {
+fn retheme_body(body: &mut TextBody, colors: &(impl Recolor + ?Sized)) {
     retheme_style(&mut body.style, colors);
     for p in &mut body.paragraphs {
         if let Some(b) = &mut p.bullet
@@ -414,15 +497,15 @@ fn retheme_body(body: &mut TextBody, colors: &[(String, Rgb)]) {
     }
 }
 
-fn retheme_chart_text(text: &mut crate::chart::ChartText, colors: &[(String, Rgb)]) {
+fn retheme_chart_text(text: &mut crate::chart::ChartText, colors: &(impl Recolor + ?Sized)) {
     if let Some(c) = &mut text.color {
-        c.retheme(colors);
+        colors.color(c);
     }
 }
 
 /// A chart's colours that follow a theme reference (series, points, markers, labels, axes, gridlines, title, legend, areas).
-fn retheme_chart(chart: &mut crate::chart::Chart, colors: &[(String, Rgb)]) {
-    fn labels(l: &mut crate::chart::DataLabels, colors: &[(String, Rgb)]) {
+fn retheme_chart(chart: &mut crate::chart::Chart, colors: &(impl Recolor + ?Sized)) {
+    fn labels(l: &mut crate::chart::DataLabels, colors: &(impl Recolor + ?Sized)) {
         retheme_chart_text(&mut l.style, colors);
         retheme_fill(&mut l.fill, colors);
         retheme_stroke(&mut l.border, colors);
@@ -449,7 +532,7 @@ fn retheme_chart(chart: &mut crate::chart::Chart, colors: &[(String, Rgb)]) {
                 retheme_stroke(st, colors);
             }
             if let Some(sh) = &mut s.inner_shadow {
-                sh.color.retheme(colors);
+                colors.color(&mut sh.color);
             }
             if let Some(m) = &mut s.marker {
                 retheme_fill(&mut m.fill, colors);
@@ -487,7 +570,28 @@ fn retheme_chart(chart: &mut crate::chart::Chart, colors: &[(String, Rgb)]) {
     retheme_stroke(&mut chart.plot_border, colors);
 }
 
-fn retheme_shape(shape: &mut Shape, colors: &[(String, Rgb)]) {
+impl Shape {
+    /// Every colour of the shape that follows a theme reference, worked out again under `colors` (a shape pasted from another file: its theme colours are those of the
+    /// file pasted in, as Office's paste gives them by default).
+    pub fn retheme(&mut self, colors: &[(String, Rgb)]) {
+        retheme_shape(self, colors);
+    }
+
+    /// Every colour of the shape that follows a theme reference keeps the colour it has now and no longer follows the theme (the slides a theme is applied to
+    /// alone, `retheme_slides`: the file's theme stays the presentation's, so a reference would be worked out under it when the file is read again).
+    pub fn detach_theme_colors(&mut self) {
+        retheme_shape(self, &DetachTheme);
+    }
+}
+
+impl Fill {
+    /// `Shape::detach_theme_colors` for a fill (a slide's background).
+    pub fn detach_theme_colors(&mut self) {
+        retheme_fill(self, &DetachTheme);
+    }
+}
+
+pub(crate) fn retheme_shape(shape: &mut Shape, colors: &(impl Recolor + ?Sized)) {
     match &mut shape.kind {
         ShapeKind::TextBox(body) => retheme_body(body, colors),
         ShapeKind::Auto(a) => {
@@ -497,16 +601,16 @@ fn retheme_shape(shape: &mut Shape, colors: &[(String, Rgb)]) {
                 retheme_body(t, colors);
             }
             if let Some(s) = &mut a.shadow {
-                s.color.retheme(colors);
+                colors.color(&mut s.color);
             }
             if let Some(s) = &mut a.inner_shadow {
-                s.color.retheme(colors);
+                colors.color(&mut s.color);
             }
             if let Some((c, _)) = &mut a.glow {
-                c.retheme(colors);
+                colors.color(c);
             }
         }
-        ShapeKind::Line(stroke) => stroke.color.retheme(colors),
+        ShapeKind::Line(stroke) => colors.color(&mut stroke.color),
         ShapeKind::Chart(chart) => retheme_chart(chart, colors),
         ShapeKind::Table(table) => {
             for row in &mut table.rows {
@@ -563,5 +667,47 @@ impl crate::model::Presentation {
             }
         }
         self.theme_colors = colors;
+    }
+}
+
+/// WordprocessingML's names of the slots (`w:themeColor`, `w:themeFill`), each the slot of its own: `text1` is `tx1` (shown as `dk1`),
+/// `dark1` is `dk1` (K0151: a border keeps the name the file gave).
+const WORD_NAMES: [(ThemeSlot, &str); 16] = [
+    (ThemeSlot::Dk1, "dark1"), (ThemeSlot::Lt1, "light1"), (ThemeSlot::Dk2, "dark2"), (ThemeSlot::Lt2, "light2"),
+    (ThemeSlot::Accent1, "accent1"), (ThemeSlot::Accent2, "accent2"), (ThemeSlot::Accent3, "accent3"), (ThemeSlot::Accent4, "accent4"),
+    (ThemeSlot::Accent5, "accent5"), (ThemeSlot::Accent6, "accent6"), (ThemeSlot::Hlink, "hyperlink"), (ThemeSlot::FolHlink, "followedHyperlink"),
+    (ThemeSlot::Tx1, "text1"), (ThemeSlot::Bg1, "background1"), (ThemeSlot::Tx2, "text2"), (ThemeSlot::Bg2, "background2"),
+];
+
+impl ThemeRef {
+    /// A reference as WordprocessingML writes one (`w:themeColor` and its `w:themeTint` / `w:themeShade`, hex bytes): `themeTint` t as
+    /// `lumMod` t and `lumOff` 1 - t, `themeShade` s as `lumMod` s (as `FlowThemeColor::theme_ref`), the slot by its Word name.
+    /// `rgb` is the colour it stands for (worked out by Word's arithmetic, `FlowThemeColor::resolve`).
+    pub fn from_word(name: &str, tint: Option<&str>, shade: Option<&str>, rgb: Rgb) -> Option<Self> {
+        let slot = WORD_NAMES.iter().find(|(_, n)| *n == name).map(|(s, _)| *s)?;
+        let per = |v: Option<&str>| v.and_then(|s| u8::from_str_radix(s, 16).ok()).map(|b| (i32::from(b) * 100_000 + 127) / 255);
+        let mut mods = Vec::new();
+        if let Some(t) = per(tint) {
+            mods.push(ThemeMod::new("lumMod", t)?);
+            mods.push(ThemeMod::new("lumOff", 100_000 - t)?);
+        }
+        if let Some(s) = per(shade) {
+            mods.push(ThemeMod::new("lumMod", s)?);
+        }
+        Some(Self::new(slot, slot, &mods)?.resolved_to(rgb, crate::Alpha::OPAQUE))
+    }
+
+    /// The reference as WordprocessingML writes it: the slot's Word name, `themeTint` and `themeShade` (two hex digits). `None` when its
+    /// transforms are not Word's.
+    pub fn word_attrs(&self) -> Option<(&'static str, Option<String>, Option<String>)> {
+        let name = WORD_NAMES.iter().find(|(s, _)| *s == self.name).map(|(_, n)| *n)?;
+        let byte = |v: i32| format!("{:02X}", ((i64::from(v) * 255 + 50_000) / 100_000).clamp(0, 255));
+        let mods: Vec<ThemeMod> = self.mods().collect();
+        match mods.as_slice() {
+            [] => Some((name, None, None)),
+            [m, o] if m.name() == "lumMod" && o.name() == "lumOff" && m.val + o.val == 100_000 => Some((name, Some(byte(m.val)), None)),
+            [m] if m.name() == "lumMod" => Some((name, None, Some(byte(m.val)))),
+            _ => None,
+        }
     }
 }

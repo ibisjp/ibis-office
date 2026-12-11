@@ -101,7 +101,7 @@ pub fn reference_path(files: &[String], complete: bool, from: &str, reference: &
     resolve(from, reference).map(|(path, _)| path).ok_or_else(|| "The link does not identify a file inside the open folder.".into())
 }
 
-/// Whether the file `path` answers the `folder_list` query: `type:<kind>` matches the knowledge items whose `type` contains `<kind>` (`types` maps a path to its item's `type`,
+/// Whether the file `path` answers the `app_list_folder_files` query: `type:<kind>` matches the knowledge items whose `type` contains `<kind>` (`types` maps a path to its item's `type`,
 /// from [`concept`]; case does not matter); any other query is a part of the path. `query` is as the caller was given it (any case).
 ///
 /// Adapted from `folder_context.rs` of masanork's fork (`Folder::matches`).

@@ -41,6 +41,7 @@ mkdir -p \
   "$STAGE/bin" \
   "$STAGE/share/applications" \
   "$STAGE/share/metainfo" \
+  "$STAGE/share/mime/packages" \
   "$STAGE/share/ibisOffice/artborders" \
   "$STAGE/share/doc/ibisOffice"
 
@@ -50,6 +51,9 @@ strip -o "$STAGE/bin/ibisOffice" "target/dist/$PROFILE/ibisOffice"
 sed 's/^Icon=ibisoffice$/Icon=jp.ne.ibis.ibisOffice/' \
   crates/ibis-office-app/linux/ibisoffice.desktop \
   > "$STAGE/share/applications/jp.ne.ibis.ibisOffice.desktop"
+
+# The types the shared MIME database does not know (K0185).
+cp crates/ibis-office-app/linux/jp.ne.ibis.ibisOffice.mime.xml "$STAGE/share/mime/packages/jp.ne.ibis.ibisOffice.xml"
 
 cp crates/ibis-office-app/linux/jp.ne.ibis.ibisOffice.metainfo.xml \
   "$STAGE/share/metainfo/jp.ne.ibis.ibisOffice.metainfo.xml"

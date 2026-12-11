@@ -309,7 +309,7 @@ mod tests {
     #[test]
     fn punctuation_is_a_token_of_its_own() {
         let body = TextBody::plain("built, ok.", Default::default());
-        let boxes: Vec<CharBox> = (0..10).map(|i| CharBox { paragraph: 0, index: i, x: i as f32 * 10.0, y: 0.0, width: 10.0, height: 12.0 }).collect();
+        let boxes: Vec<CharBox> = (0..10).map(|i| CharBox { paragraph: 0, index: i, x: i as f32 * 10.0, y: 0.0, width: 10.0, height: 12.0, baseline: 10.0, size: 12.0 }).collect();
         let words: Vec<String> = tokens(&body, &boxes, Unit::Word).unwrap().into_iter().map(|t| t.text).collect();
         assert_eq!(words, ["built", ",", "ok", "."]);
         assert_eq!(tokens(&body, &boxes, Unit::Char).unwrap().len(), 9);

@@ -54,8 +54,7 @@ pub(crate) fn find_open_window(path: &Path, skip: Option<EntityId>, cx: &mut App
 
 /// Bring `window` to the front and make it visible (a minimized window is restored by the platform's activation).
 pub(crate) fn raise(window: AnyWindowHandle, cx: &mut App) {
-    window.update(cx, |_, window, _| window.activate_window()).ok();
-    cx.activate(true);
+    crate::front::bring_to_front(cx, Some(window));
 }
 
 /// If a window other than `skip`'s already has `path`, raise it and say so.
@@ -79,6 +78,8 @@ impl BaseEditor {
     /// another window has is raised instead; this window's own file is raised too (the window
     /// is already in front, so nothing changes: opening it again must not drop its edits).
     pub fn open_path_or_raise(&mut self, path: std::path::PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        // The user opens it by hand: the `--background` mode ends.
+        crate::front::end_background();
         let own = self.shows_path(&path);
         if own || raise_if_open(&path, Some(cx.entity_id()), cx) {
             if own {
@@ -87,6 +88,14 @@ impl BaseEditor {
             return;
         }
         // A window with a document of its own keeps it: the file opens in another window (the browser's page has one editor: `open_file`).
+        // K0170: on a phone the file is read from a copy; the copy is made again from the original now, so that what opens is the original as it is (not a copy left from an earlier
+        // open), or the reason it cannot be read is shown and nothing is opened.
+        #[cfg(not(target_family = "wasm"))]
+        if crate::working_copy::refresh_from_original(&path) == crate::working_copy::Refresh::Unreadable {
+            self.recent_exists.insert(path, false);
+            self.show_open_failed(crate::i18n::text("shell.open-original-unreadable"), cx);
+            return;
+        }
         #[cfg(not(target_family = "wasm"))]
         if !self.replaceable_by_open() {
             crate::app::open_editor_for(path, None, cx);

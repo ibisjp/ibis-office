@@ -49,10 +49,20 @@ fn unneeded_rel(kind: &str) -> bool {
 /// parts it relates to (not those left behind), once each (`copies`).
 // limit-ok: walks the XML of a package that `Package::read` checked
 fn copy_across(src: &Package, from: &str, dest: &mut Package, copies: &mut HashMap<String, String>) -> Result<String, Error> {
+    copy_across_into(src, from, dest, copies, None)
+}
+
+/// `copy_across`, the parts put under folder `root` of `dest` where `root` is `Some((theirs, ours))` (`xl` to `ppt`: a workbook's chart in a presentation).
+// limit-ok: walks the XML of a package that `Package::read` checked
+fn copy_across_into(src: &Package, from: &str, dest: &mut Package, copies: &mut HashMap<String, String>, root: Option<(&str, &str)>) -> Result<String, Error> {
     if let Some(done) = copies.get(from) {
         return Ok(done.clone());
     }
-    let to = next_part_name(dest, from);
+    let named = match root {
+        Some((theirs, ours)) if theirs != ours => from.strip_prefix(&format!("{theirs}/")).map_or_else(|| from.to_string(), |rest| format!("{ours}/{rest}")),
+        _ => from.to_string(),
+    };
+    let to = next_part_name(dest, &named);
     copies.insert(from.to_string(), to.clone());
     dest.set_bytes(&to, src.read(from)?);
     if let Some(ct) = src.content_type(from)? {
@@ -70,7 +80,7 @@ fn copy_across(src: &Package, from: &str, dest: &mut Package, copies: &mut HashM
             if !src.contains(&target) {
                 continue;
             }
-            let copied = copy_across(src, &target, dest, copies)?;
+            let copied = copy_across_into(src, &target, dest, copies, root)?;
             dest.add_relationship(&to, &rel.kind, &relative(&to, &copied), false)?
         };
         renamed.insert(rel.id.clone(), new_id);
@@ -85,6 +95,164 @@ fn copy_across(src: &Package, from: &str, dest: &mut Package, copies: &mut HashM
         dest.set_xml(&to, doc);
     }
     Ok(to)
+}
+
+/// The part of a chart of another file (`ForeignChart`) copied into `dest`, with what it holds (its workbook, style and colours): its name here.
+/// `folder` is the main folder of `dest` (`xl`, `ppt` or `word`): the parts go there, as Office puts a chart pasted from Excel.
+pub(crate) fn foreign_chart_part(dest: &mut Package, foreign: &super::ForeignChart, folder: &str) -> Result<String, Error> {
+    let src = Package::open(foreign.data.clone())?;
+    let theirs = foreign.part.split('/').next().unwrap_or("");
+    let part = copy_across_into(&src, &foreign.part, dest, &mut HashMap::new(), Some((theirs, folder)))?;
+    // A workbook's chart in a presentation or a document, as PowerPoint and Word paste it with Ctrl+V (W4a, Microsoft 365 on Windows, 2026-12-05):
+    // linked to the workbook's file (an external `oleObject` relationship named by the chart's `externalData`, not updated on opening), its
+    // references (`Data!$A$2:$A$5`) to that file's sheets; a workbook never saved is linked by the name its window shows (`Book1`, the same
+    // measurement). Without even a name, the workbook is kept in the file (embedded).
+    if theirs == "xl" && folder != "xl" {
+        let target = foreign.path.as_deref().map(file_url).or_else(|| (!foreign.name.is_empty()).then(|| foreign.name.clone()));
+        match target {
+            Some(target) => {
+                let rel = dest.add_relationship(&part, REL_OLE_OBJECT, &target, true)?;
+                super::pptx_chart_data::name_workbook(dest, &part, &rel)?;
+            }
+            None => super::pptx_chart_data::embed_workbook(dest, &part, &format!("{folder}/embeddings/Microsoft_Excel_Worksheet1.xlsx"), foreign.data.clone())?,
+        }
+    }
+    Ok(part)
+}
+
+const REL_OLE_OBJECT: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject";
+
+/// File `path` as Office names a linked workbook (`file:///C:\dir\book.xlsx` on Windows, `file:///Users/…` elsewhere): a drive's path with its own separators.
+fn file_url(path: &std::path::Path) -> String {
+    let text = path.display().to_string();
+    let windows = text.as_bytes().get(1) == Some(&b':');
+    format!("file:///{}", if windows { text.replace('/', "\\") } else { text.trim_start_matches('/').to_string() })
+}
+
+/// The sheets of the workbook in `data`, in order (`None` where it is not one).
+fn workbook_sheet_names(data: &std::sync::Arc<[u8]>) -> Option<Vec<String>> {
+    let src = Package::open(data.clone()).ok()?;
+    let doc = src.xml("xl/workbook.xml").ok()?;
+    let root = doc.root_element()?;
+    let sheets = doc.child(root, "sheets")?;
+    Some(doc.elements(sheets).filter(|&e| doc.local_name(e) == "sheet").filter_map(|e| doc.attr(e, "name").map(str::to_string)).collect())
+}
+
+/// The references of chart `part` (pasted from the workbook of `foreign`) to the sheets of that workbook this one does not have made links to it
+/// (GitHub issue #367), as Excel pastes a chart of another workbook: an external link (`xl/externalLinks`) to its file with the cells the chart
+/// shows as its cache, and the references `[n]Sheet!$A$1` (n its number among the links; one link per file). Without a file (never saved) or
+/// for a sheet it does not have, the references become the values they showed (`chart_refs_to_values`). Run after the model's own links are
+/// written, so that the numbers of those stay as their formulas have them.
+pub(crate) fn link_chart_refs(package: &mut Package, workbook_part: &str, part: &str, foreign: &super::ForeignChart, has_sheet: &dyn Fn(&str) -> bool) -> Result<(), Error> {
+    let sheets = foreign.path.as_ref().and_then(|_| workbook_sheet_names(&foreign.data)).unwrap_or_default();
+    let linked = |name: &str| !has_sheet(name) && sheets.iter().any(|s| s.eq_ignore_ascii_case(name));
+    let mut doc = package.xml(part)?;
+    let Some(root) = doc.root_element() else { return Ok(()) };
+    // The references to link, with the values their caches hold by cell.
+    let mut cells: std::collections::BTreeMap<String, std::collections::BTreeMap<(u32, u32), ibis_doc_model::CellValue>> = std::collections::BTreeMap::new();
+    let mut to_link: Vec<(NodeId, String, String)> = Vec::new();
+    for r in doc.descendants(root).into_iter().filter(|&e| doc.is_element(e) && matches!(doc.local_name(e), "numRef" | "strRef")) {
+        let Some(f) = doc.child(r, "f") else { continue };
+        let formula = doc.text(f);
+        let Some((sheet, range)) = formula.rsplit_once('!') else { continue };
+        if sheet.starts_with('[') || sheet.starts_with("'[") {
+            continue;
+        }
+        let name = sheet.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).map_or_else(|| sheet.to_string(), |s| s.replace("''", "'"));
+        if !linked(&name) {
+            continue;
+        }
+        let name = sheets.iter().find(|s| s.eq_ignore_ascii_case(&name)).cloned().unwrap_or(name);
+        // The cache's points in the order of the range's cells (a row or a column).
+        if let Some(range) = crate::xlsx::parse_range(range) {
+            let number = doc.local_name(r) == "numRef";
+            let cache = doc.child(r, if number { "numCache" } else { "strCache" });
+            let at: Vec<(u32, u32)> = (range.first_row..=range.last_row).flat_map(|row| (range.first_column..=range.last_column).map(move |col| (row, col))).collect();
+            let book = cells.entry(name.clone()).or_default();
+            let points: Vec<NodeId> = cache.map(|c| doc.elements(c).filter(|&e| doc.local_name(e) == "pt").collect()).unwrap_or_default();
+            for pt in points {
+                let (Some(idx), Some(v)) = (doc.attr(pt, "idx").and_then(|i| i.parse::<usize>().ok()), doc.child(pt, "v").map(|v| doc.text(v))) else { continue };
+                let Some(&cell) = at.get(idx) else { continue };
+                let value = match v.parse::<f64>() {
+                    Ok(n) if number => ibis_doc_model::CellValue::Number(n),
+                    _ => ibis_doc_model::CellValue::Text(v),
+                };
+                book.insert(cell, value);
+            }
+        }
+        to_link.push((f, name, range.to_string()));
+    }
+    if !to_link.is_empty() {
+        let path = foreign.path.as_deref().map(file_url).unwrap_or_default();
+        let book = ibis_doc_model::ExternalBook {
+            name: foreign.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+            path: path.clone(),
+            sheets: sheets.iter().map(|s| ibis_doc_model::ExternalSheet { name: s.clone(), cells: cells.remove(s).unwrap_or_default() }).collect(),
+            broken: false,
+        };
+        let n = super::xlsx::link_number(package, workbook_part, &book)?;
+        for (f, sheet, range) in to_link {
+            let plain = super::pptx_chart_data::quote_sheet(&sheet) == sheet;
+            let text = if plain { format!("[{n}]{sheet}!{range}") } else { format!("'[{n}]{}'!{range}", sheet.replace('\'', "''")) };
+            doc.set_text(f, &text);
+        }
+        package.set_xml(part, doc);
+    }
+    // What is left (no file, or a sheet the workbook did not have): the values.
+    chart_refs_to_values(package, part, has_sheet)
+}
+
+/// The references of chart `part` to the cells of a sheet `has_sheet` says no to made the values they showed (GitHub issue #367: a chart of
+/// another workbook pasted in a workbook without its sheets; Excel stops at a reference to a sheet a workbook does not have): a `numRef` becomes
+/// the `numLit` of its cache, a `strRef` the `strLit` of its cache, or, a series' name (`tx`), the `v` of its text, as Excel writes a chart
+/// whose links are broken. A reference to another workbook (`[1]Sheet!…`) is kept.
+pub(crate) fn chart_refs_to_values(package: &mut Package, part: &str, has_sheet: impl Fn(&str) -> bool) -> Result<(), Error> {
+    let mut doc = package.xml(part)?;
+    let Some(root) = doc.root_element() else { return Ok(()) };
+    let refs: Vec<NodeId> = doc.descendants(root).into_iter().filter(|&e| doc.is_element(e) && matches!(doc.local_name(e), "numRef" | "strRef")).collect();
+    let mut changed = false;
+    for r in refs {
+        let Some(f) = doc.child(r, "f") else { continue };
+        let formula = doc.text(f);
+        let Some((sheet, _)) = formula.rsplit_once('!') else { continue };
+        if sheet.starts_with('[') {
+            continue;
+        }
+        let sheet = sheet.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).map_or_else(|| sheet.to_string(), |s| s.replace("''", "'"));
+        if has_sheet(&sheet) {
+            continue;
+        }
+        changed = true;
+        let prefix = doc.prefix(r).map(|p| format!("{p}:")).unwrap_or_default();
+        let number = doc.local_name(r) == "numRef";
+        let cache = doc.child(r, if number { "numCache" } else { "strCache" });
+        let in_name = doc.parent(r).is_some_and(|p| doc.local_name(p) == "tx");
+        if !number && in_name {
+            let text = cache.and_then(|c| doc.elements(c).find(|&e| doc.local_name(e) == "pt")).and_then(|pt| doc.child(pt, "v")).map(|v| doc.text(v)).unwrap_or_default();
+            let kids: Vec<NodeId> = doc.children(r).to_vec();
+            for k in kids {
+                doc.detach(k);
+            }
+            doc.rename(r, &format!("{prefix}v"));
+            doc.set_text(r, &text);
+            continue;
+        }
+        doc.detach(f);
+        doc.rename(r, &format!("{prefix}{}", if number { "numLit" } else { "strLit" }));
+        if let Some(cache) = cache {
+            let kids: Vec<NodeId> = doc.children(cache).to_vec();
+            let at = doc.children(r).iter().position(|&k| k == cache).unwrap_or(0);
+            doc.detach(cache);
+            for (i, k) in kids.into_iter().enumerate() {
+                doc.detach(k);
+                doc.insert(r, at + i, k);
+            }
+        }
+    }
+    if changed {
+        package.set_xml(part, doc);
+    }
+    Ok(())
 }
 
 /// Remove customer data (`custDataLst`) elements whose `customXml` relationships are not copied.

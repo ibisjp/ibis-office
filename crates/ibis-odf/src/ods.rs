@@ -110,10 +110,12 @@ struct Picture {
     descr: String,
     /// An embedded chart (its object's folder in `href`) rather than a picture.
     chart: bool,
+    /// `draw:image-opacity` of its style (a fraction; `None` opaque): its transparency (GitHub issue #365).
+    opacity: Option<f64>,
 }
 
 /// The pictures of a cell (frames in it, each with its picture).
-fn cell_pictures(cell: Node, row: u32, col: u32) -> Vec<Picture> {
+fn cell_pictures(cell: Node, row: u32, col: u32, styles: &shapes::Styles) -> Vec<Picture> {
     let mut out = Vec::new();
     for frame in children(cell, DRAW, "frame") {
         // A frame with an embedded object: a chart (its folder), whose picture is only a stand-in.
@@ -131,7 +133,7 @@ fn cell_pictures(cell: Node, row: u32, col: u32) -> Vec<Picture> {
         }
         let end = attr(frame, TABLE, "end-cell-address").and_then(cell_address).map(|(c, r)| (c, r, attr(frame, TABLE, "end-x").and_then(emu).unwrap_or(0), attr(frame, TABLE, "end-y").and_then(emu).unwrap_or(0)));
         let text_of = |n: &'static str| children(frame, SVG, n).next().map(|d| d.text().unwrap_or("").to_string()).unwrap_or_default();
-        out.push(Picture { row, col, x: length("x"), y: length("y"), width: length("width"), height: length("height"), end, href: href.trim_start_matches("./").to_string(), name: attr(frame, DRAW, "name").unwrap_or("").to_string(), descr: text_of("desc"), chart: object.is_some() });
+        out.push(Picture { row, col, x: length("x"), y: length("y"), width: length("width"), height: length("height"), end, href: href.trim_start_matches("./").to_string(), name: attr(frame, DRAW, "name").unwrap_or("").to_string(), descr: text_of("desc"), chart: object.is_some(), opacity: attr(frame, DRAW, "style-name").and_then(|s| shapes::props(styles, s).get("image-opacity").and_then(|v| crate::odp_style::percent(v))) });
     }
     out
 }
@@ -1237,7 +1239,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 if covered {
                     // A shape or a picture can be anchored to a covered cell too (Excel draws a text box anchored there, positioned from that cell).
                     drawn.extend(shapes::cell_shapes(cell, row, c, &drawing_styles));
-                    pictures.extend(cell_pictures(cell, row, c));
+                    pictures.extend(cell_pictures(cell, row, c, &drawing_styles));
                     // Excel gives every cell a merge covers the format of the merge's first cell, whatever style the covered cell
                     // has (an ODS whose covered cells have no style, or have another one, is saved with the first cell's format
                     // on all of them: `-SaveAs toxlsx`), so the borders on the far edges of the merge are kept.
@@ -1277,7 +1279,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 let found_shapes = shapes::cell_shapes(cell, row, c, &drawing_styles);
                 let has_shapes = !found_shapes.is_empty();
                 drawn.extend(found_shapes);
-                let frames = cell_pictures(cell, row, c);
+                let frames = cell_pictures(cell, row, c, &drawing_styles);
                 let has_frames = !frames.is_empty();
                 pictures.extend(frames);
                 let has_content = value_type.is_some() || formula.is_some() || has_frames || has_shapes || children(cell, OFFICE, "annotation").next().is_some();
@@ -1484,7 +1486,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                     }
                 };
                 drawing_rels.push_str(&format!("<Relationship Id=\"{rid}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"../media/{file}\"/>"));
-                format!("<xdr:pic><xdr:nvPicPr><xdr:cNvPr id=\"{}\" name=\"{}\" descr=\"{}\"/><xdr:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed=\"{rid}\"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{}\" cy=\"{}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/>", n + 2, esc(&name), esc(&pic.descr), pic.width, pic.height)
+                format!("<xdr:pic><xdr:nvPicPr><xdr:cNvPr id=\"{}\" name=\"{}\" descr=\"{}\"/><xdr:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill>{}<a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{}\" cy=\"{}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/>", n + 2, esc(&name), esc(&pic.descr), crate::odp_style::blip(&rid, pic.opacity), pic.width, pic.height)
             };
             match pic.end {
                 Some((c, r, dx, dy)) => anchors.push_str(&format!("<xdr:twoCellAnchor editAs=\"oneCell\">{from}<xdr:to><xdr:col>{c}</xdr:col><xdr:colOff>{}</xdr:colOff><xdr:row>{r}</xdr:row><xdr:rowOff>{}</xdr:rowOff></xdr:to>{body}</xdr:twoCellAnchor>", dx.max(0), dy.max(0))),

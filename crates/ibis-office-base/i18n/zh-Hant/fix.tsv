@@ -44,16 +44,16 @@ fix.help-panels.start	起始值
 fix.dedupe-edit.select-all	全選
 fix.validation.clear-all	全部清除
 fix.pivot.settings	設定
-dedupe.done	已找到並移除 {gone} 個重複值；保留 {left} 個唯一值。
+dedupe.done#other	已找到並移除 {gone} 個重複值；{left}
 dedupe.column-heading	欄 {column} ({heading})
 dedupe.column	欄 {column}
-text-columns.done	已分割 {rows} 列。
+text-columns.done#other	已分割 {rows} 列。
 text-columns.source	要分割的儲存格：{cells}
 text-columns.quote	文字辨識符號：{quote}
 text-columns.format	欄資料格式：{format}
-goto-special.done	已選取 {count} 個儲存格。
+goto-special.done#other	已選取 {count} 個儲存格。
 edit.refused	無法執行此操作 ({error})。
-flash-fill.done	快速填入：已填入 {count} 個儲存格。
+flash-fill.done#other	快速填入：已填入 {count} 個儲存格。
 fix.misc.flash-fill-couldn-t-recognize	快速填入無法辨識模式。請在該欄輸入範例後再試一次。
 fix.validation.any-value	任何值
 fix.validation.whole-number	整數
@@ -548,7 +548,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	此資料夾中有 {count} 個不屬於 ibisOffice 的檔案。更新不會刪除這些檔案。為求安全，建議將它們移至其他資料夾。
+fix.update.user-files#other	此資料夾中有 {count} 個不屬於 ibisOffice 的檔案。更新不會刪除這些檔案。為求安全，建議將它們移至其他資料夾。
 fix.update.manual	有新版本 {version} 可用。
 fix.update.flatpak.detail	請從下載頁面取得適用於您系統 (x86_64 或 aarch64) 的 .flatpak，並以此命令重新安裝：{command}
 fix.update.source.detail	請更新原始碼並重新建置。下載頁面：{url}
@@ -575,7 +575,7 @@ docx.form-fill.export-csv	寫入為 CSV
 docx.form-fill.export-json	寫入為 JSON
 docx.form-fill.exported	已寫入
 docx.form-fill.load-csv	讀取 CSV
-docx.form-fill.csv-loaded	已讀取 CSV 的 {count} 列；第一列會填入表單。
+docx.form-fill.csv-loaded#other	已讀取 CSV 的 {count} 列；第一列會填入表單。
 docx.form-fill.csv-empty	CSV 中沒有資料列。
 docx.form-fill.csv-native-only	瀏覽器版尚無法讀取 CSV。
 docx.form-fill.prev	上一列
@@ -584,11 +584,11 @@ docx.form-fill.write-documents	寫入已填寫的文件
 docx.form-fill.write-needs-file	請先儲存表單；其檔案會作為文件的範本。
 docx.form-fill.write-needs-csv	請先讀取 CSV；每一列會產生一份文件。
 docx.form-fill.write-definition	選擇表單定義（JSON 或 YAML）
-docx.form-fill.write-done	已將 {count} 份文件 (record-1.docx ...) 寫入資料夾。
+docx.form-fill.write-done#other	已將 {count} 份文件 (record-1.docx ...) 寫入資料夾。
 docx.form-fill.load-definition	讀取表單定義
 docx.form-fill.make-definition	建立表單定義（所有欄位皆為文字）
-docx.form-fill.definition-loaded	已讀取 {count} 個欄位的定義 (type, maxChars, format)。
-docx.form-fill.too-long	{chars} 個字元；上限為 {max}。
+docx.form-fill.definition-loaded#other	已讀取 {count} 個欄位的定義 (type, maxChars, format)。
+docx.form-fill.too-long#other	{chars} 個字元；上限為 {max}。
 docx.form-fill.not-number	請輸入數字（數字與小數點，不含逗號或單位）。
 docx.form-fill.export-refused	未寫入：請先修正這些欄位：{fields}
 fix.update.log-none	尚無更新記錄。

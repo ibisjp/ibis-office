@@ -686,6 +686,8 @@ file.print-failed	Không thể in: {error}
 file.print-exit	Không thể in bằng Xem trước (mã thoát {status})
 file.pick-failed	Không thể chọn tệp: {error}
 file.opening	Đang mở {name}…
+file.saving-progress	Đang lưu {name}…
+file.exporting-progress	Đang xuất {name}…
 file.open-failed	Không thể mở {name}: {error}
 file.read-crashed	Không thể đọc nội dung tệp này (lỗi nội bộ)
 align.left	Căn trái
@@ -820,6 +822,10 @@ autocorrect.auto-lists	Chuyển đoạn văn bắt đầu bằng * hoặc 1. th�
 autocorrect.auto-borders	Chuyển đoạn văn có --- hoặc === thành đường viền khi nhấn Enter
 _shell.hide-notes-pane	Ẩn ghi chú
 _shell.show-notes-pane	Hiển thị ghi chú
+_shell.hide-thumbnails-pane	Ẩn hình thu nhỏ
+_shell.show-thumbnails-pane	Hiển thị hình thu nhỏ
+_shell.hide-navigation-pane	Ẩn ngăn dẫn hướng
+_shell.show-navigation-pane	Hiển thị ngăn dẫn hướng
 shell.linux-desktop.ask	Thêm ibisOffice vào danh sách ứng dụng của bạn?
 shell.linux-desktop.ask.detail	Sau đó bạn có thể khởi động từ danh sách ứng dụng, và nó xuất hiện trong "Mở bằng ứng dụng khác" đối với tài liệu, sổ làm việc và bản trình bày (.docx, .xlsx, .pptx và các loại khác). Nếu không, dock có thể không hiện biểu tượng của ibisOffice. Chỉ thư mục cá nhân của bạn bị thay đổi, và bạn có thể làm việc này sau bằng Trợ giúp > Thêm vào danh sách ứng dụng.
 shell.linux-desktop.yes	Thêm
@@ -835,8 +841,8 @@ grammar.missing-space	Thiếu khoảng trắng
 grammar.multiple-spaces	Nhiều khoảng trắng
 grammar.capitalization	Viết hoa
 editor.csv.loading-first	Đang tải CSV... (đã tải 100.000 hàng)
-editor.csv.loaded	Đã tải CSV ({rows} hàng)
-editor.csv.loading	Đang tải CSV... (đã tải {rows} hàng)
+editor.csv.loaded#other	Đã tải CSV ({rows} hàng)
+editor.csv.loading#other	Đang tải CSV... (đã tải {rows} hàng)
 shell.embed.download	Tải xuống
 shell.embed.close	Đóng
 settings.view.scrollbars-always	Luôn hiển thị thanh cuộn
@@ -1171,6 +1177,9 @@ shell.infobar.cmyk.choose-short	Chọn
 shell.infobar.cmyk.source	Mở trang tải xuống
 shell.infobar.cmyk.later	Để sau
 shell.infobar.cmyk.simple	Tiếp tục với chuyển đổi đơn giản
+shell.infobar.cjk-font.title	Phông chữ
+shell.infobar.cjk-font.message	PDF này dùng phông chữ tiếng Nhật, Trung hoặc Hàn không được nhúng và máy tính này không có phông nào trong số đó. Hãy tải phông chữ xuống để hiển thị văn bản.
+shell.infobar.cjk-font.download	Tải xuống phông chữ
 shell.cmyk.profile.title	Hồ sơ CMYK
 shell.cmyk.profile.simple	Chuyển đổi đơn giản (không có hồ sơ)
 shell.cmyk.profile.choose-file	Chọn tệp…
@@ -1285,7 +1294,7 @@ shell.web-pdf.making	Đang tạo PDF…
 shell.web-pdf.exported	Đã xuất PDF
 shell.web-pdf.print-opened	PDF đã được mở trong tab mới. Hãy in từ trình duyệt
 shell.web-pdf.pictures-skipped	Trong phiên bản trình duyệt, các cài đặt in về màu, khung, tờ phát, ghi chú và dàn ý không áp dụng cho PDF. Các trang được tạo như hiện có
-shell.web-pdf.missing-glyphs	Không thể lấy dữ liệu phông chữ, nên {count} ký tự bị thiếu trong PDF
+shell.web-pdf.missing-glyphs#other	Không thể lấy dữ liệu phông chữ, nên {count} ký tự bị thiếu trong PDF
 shell.host.export-not-allowed	Đã tắt xuất theo định dạng này.
 shell.host.local-save-refused	Tệp chưa được lưu vào máy tính này.
 shell.infobar.signature.title	Chữ ký số
@@ -1352,9 +1361,9 @@ shell.signature.report.pdf-signer	  Người ký (tên ghi trong trường chữ
 shell.signature.report.pdf-reason	  Lý do: {reason}
 shell.signature.report.pdf-format	  Định dạng chữ ký: {name}
 shell.signature.report.pdf-notice	Chỉ so sánh cấu trúc: vùng byte mà chữ ký bao phủ có khớp với tệp không và tệp có bị thêm dữ liệu sau khi ký không. Giá trị chữ ký (chữ ký của chứng chỉ), độ tin cậy và thu hồi của chứng chỉ, và dấu thời gian không được kiểm tra, nên đây không phải là kết luận chữ ký có hợp lệ.
-shell.signature.report.xps-count	Tệp này có {count} chữ ký số. Giá trị và giá trị băm của chúng không được so sánh.
+shell.signature.report.xps-count#other	Tệp này có {count} chữ ký số. Giá trị và giá trị băm của chúng không được so sánh.
 shell.signature.result.pdf-whole	vùng đã ký bao phủ toàn bộ tệp
-shell.signature.result.pdf-later	tệp được thêm dữ liệu sau khi ký (bản sửa đổi {revision}, {count} đối tượng bị thay đổi)
+shell.signature.result.pdf-later#other	tệp được thêm dữ liệu sau khi ký (bản sửa đổi {revision}, {count} đối tượng bị thay đổi)
 shell.signature.result.pdf-invalid	vùng đã ký bị lỗi cấu trúc hoặc không khớp với tệp
 shell.signature.report.ofd-algorithms	  Thuật toán: chữ ký {sig}, giá trị băm {check}
 toolbar.scene.doc.none	Không có
@@ -1407,7 +1416,7 @@ review.accessibility-check	Kiểm tra trợ năng…
 review.compatibility-check	Kiểm tra tương thích…
 review.pii-check	Kiểm tra thông tin cá nhân còn sót…
 pii.clean	Không tìm thấy thông tin cá nhân còn sót (slide hoặc trang tính ẩn, ghi chú, nhận xét, số giống Mã số cá nhân hoặc mã bệnh nhân).
-pii.found	{count} vị trí cần xem lại.
+pii.found#other	{count} vị trí cần xem lại.
 pii.more	{count} mục khác
 insert.medical-image	Hình ảnh y tế (DICOM)…
 dicom.insert.title	Ẩn danh và chèn hình ảnh y tế (DICOM)
@@ -1416,10 +1425,7 @@ dicom.insert.no-image	Không lấy được hình ảnh nào từ tệp DICOM n�
 dicom.insert.read-failed	Không thể đọc tệp: {error}
 dicom.insert.burned-in	Hình ảnh này được đánh dấu (BurnedInAnnotation) là có tên, ID hoặc ngày của bệnh nhân được in chìm vào điểm ảnh. Kéo qua các vùng đó ở ảnh bên trái để che đen trước khi chèn.
 dicom.insert.hint	Kéo qua hình ảnh để thêm vùng cần che đen. Kéo vùng để di chuyển.
-dicom.insert.ranges	Các vùng cần che đen
-dicom.insert.none	Chưa có vùng nào.
-dicom.insert.range-label	Vùng {no}   trái {x}   trên {y}   {width} × {height}
-dicom.rect.delete	Xóa
+dicom.insert.hint-select	{key}+bấm để thêm vùng vào vùng chọn hoặc bỏ ra. Bấm chuột phải để xóa các vùng đã chọn.
 dicom.insert.strip-dates	Xóa ngày (ngày nghiên cứu, chuỗi, thu nhận và nội dung)
 dicom.insert.extra-tags	Thêm thẻ cần xóa
 dicom.tags.open	Chọn thẻ...
@@ -1438,7 +1444,7 @@ dicom.tags.category.institution	Cơ sở
 dicom.tags.category.date	Ngày
 dicom.tags.category.device	Thiết bị
 dicom.tags.category.other	Khác
-dicom.insert.size	Kích thước hình ảnh: {width} × {height} điểm ảnh
+dicom.insert.size#other	Kích thước hình ảnh: {width} × {height} điểm ảnh
 dicom.insert.note	Dùng cho bài thuyết trình hội nghị, báo cáo ca bệnh và tài liệu nghiên cứu. Không dùng để chẩn đoán. Các vùng đã che đen được xóa khỏi điểm ảnh; điểm ảnh gốc không được giữ trong tài liệu.
 dicom.insert.apply	Chèn
 dicom.insert.inserted	Đã chèn hình ảnh y tế đã ẩn danh ({count} vùng đã che đen).
@@ -1484,7 +1490,7 @@ app.hide	Ẩn ibisOffice
 file.copy-download	Lưu bản sao (Tải xuống)
 shell.action.close	Đóng
 pii.remove	Xóa…
-pii.remove.what	Sẽ xóa: {slides} slide ẩn, {sheets} trang tính ẩn, {notes} ghi chú, {comments} nhận xét.
+pii.remove.what	Sẽ xóa: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Các mục này sẽ bị xóa khỏi tài liệu. Bạn có thể hoàn tác. Tiếp tục không?
 vsdx.read-only	Bản vẽ Visio chỉ đọc.
 vsdx.preview	Xem trước Visio · Chỉ đọc
@@ -1631,9 +1637,9 @@ view.show-jtd-images	Hiển thị hình ảnh nhúng Ichitaro
 view.show-jtd-body	Quay lại xem trước nội dung Ichitaro
 view.jtd-gallery-loading	Đang tải hình ảnh nhúng…
 view.jtd-no-embedded-images	Không tìm thấy hình ảnh nhúng nào có thể hiển thị. Xem trước nội dung không thay đổi.
-view.jtd-omitted-sheets	 {count} trang tính bổ sung không được hiển thị hoặc chuyển đổi.
+view.jtd-omitted-sheets#other	 {count} trang tính bổ sung không được hiển thị hoặc chuyển đổi.
 view.jtd-omitted-objects	 {count} vùng lưu đối tượng nhúng không được hiển thị hoặc chuyển đổi.
-view.jtd-omitted-frames	 Vị trí của {count} khung không được khôi phục (văn bản của chúng theo nội dung).
+view.jtd-omitted-frames#other	 Vị trí của {count} khung không được khôi phục (văn bản của chúng theo nội dung).
 file.jtd-read-only	Tài liệu Ichitaro chỉ đọc
 file.edit-as-docx	Chuyển thành tài liệu (DOCX) và sửa
 file.edit-as-docx-done	Đã chuyển thành tài liệu (DOCX). Định dạng không được hỗ trợ, hình ảnh và một số đường kẻ bảng bị bỏ qua. Hãy lưu riêng với tệp Ichitaro gốc.
@@ -1667,8 +1673,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Với mỗi định dạng, chọn xem ibisOffice có được liệt kê trong "Mở bằng" của Explorer không, và ảnh thu nhỏ cùng ngăn xem trước có hiển thị nội dung do ibisOffice vẽ không. Thay đổi có hiệu lực ngay. Ứng dụng mở tệp khi nhấp đúp (ứng dụng mặc định) được chọn trong cài đặt Windows.
 settings.assoc.col-format	Định dạng
+settings.assoc.col-current	Mặc định hiện tại
+settings.assoc.col-actions	Thao tác
 settings.assoc.col-open	Mở bằng
 settings.assoc.col-thumbnail	Ảnh thu nhỏ
 settings.assoc.col-preview	Xem trước
@@ -1686,6 +1699,8 @@ settings.assoc.mac-current	Mặc định:
 settings.assoc.mac-none	Mặc định: không có
 settings.assoc.mac-set-default	Đặt ibisOffice làm mặc định
 settings.assoc.mac-restore	Trả lại
+settings.assoc.mac-quicklook	Mở Cài đặt Hệ thống cho Quick Look
+settings.assoc.mac-quicklook-note	Xem trước và hình thu nhỏ Quick Look của tệp ibisOffice được bật trong Cài đặt Hệ thống > Cài đặt chung > Mục đăng nhập và tiện ích mở rộng (Quick Look). ibisOffice chỉ mở trang đó và không thay đổi cài đặt.
 settings.assoc.android-note	Trên Android, hệ thống quyết định ứng dụng nào mở định dạng nào. Các định dạng mà ibisOffice được đặt làm mặc định sẽ được hoàn tác trên màn hình này ("Mở theo mặc định").
 settings.assoc.android-open	Mở cài đặt "Mở theo mặc định"
 shell.ai.settings.connections	Kết nối AI
@@ -1751,7 +1766,7 @@ shell.ai.test.title	Kiểm tra kết nối
 shell.ai.test.running	Đang kiểm tra kết nối...
 shell.ai.test.ok	Đã kết nối ({model}, {millis} ms)
 shell.ai.test.ok-no-model	Đã kết nối ({millis} ms)
-shell.ai.test.ok-models	Đã kết nối ({count} mô hình, {millis} ms)
+shell.ai.test.ok-models#other	Đã kết nối ({count} mô hình, {millis} ms)
 shell.ai.test.ok-unlisted	Đã kết nối ({model}, {millis} ms). Mô hình không có trong danh sách của dịch vụ.
 shell.ai.save.question	Có lỗi kết nối. Vẫn lưu?
 shell.ai.error.detail	Chi tiết: {detail}
@@ -1799,7 +1814,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Thử lại
 shell.ai.panel.stop	Dừng
 shell.ai.error.too-long	Không thể gửi. Nội dung gửi quá nhiều. Hãy thu hẹp phạm vi.
-shell.ai.error.too-long-detail	{characters} ký tự (giới hạn là {limit})
+shell.ai.error.too-long-detail#other	{characters} ký tự (giới hạn là {limit})
 shell.ai.error.service	Dịch vụ AI trả về lỗi.
 shell.ai.note.applied	Đã áp dụng: {tool}
 shell.ai.note.read	Đã đọc: {what}
@@ -1809,8 +1824,20 @@ shell.ai.proposal.apply	Áp dụng
 shell.ai.proposal.reject	Bỏ
 shell.ai.proposal.undo-note	Sau khi áp dụng, Hoàn tác sẽ đưa chúng trở lại.
 shell.ai.error.tool-limit	Đã dừng: AI đã đạt giới hạn số vòng công cụ.
-shell.ai.error.tool-limit-detail	Tối đa {rounds} vòng
+shell.ai.error.tool-limit-detail#other	Tối đa {rounds} vòng
 shell.ai.proposal.now	Hiện tại: {value}
+shell.ai.file-access.title	Cho phép trợ lý AI đọc các tệp trong thư mục {folder}?
+shell.ai.file-access.note	Câu trả lời được giữ cho đến khi bạn thoát ibisOffice.
+shell.ai.file-access.allow	Cho phép
+shell.ai.file-access.deny	Không cho phép
+shell.ai.web-search.label	Cho phép AI dùng tìm kiếm web
+shell.ai.web-search.note	Dịch vụ AI có thể tính phí cho tìm kiếm web.
+shell.ai.send-limit.label	Số ký tự tối đa mỗi lần gửi
+shell.ai.send-limit.host-note	Giới hạn này do dịch vụ chủ quyết định.
+shell.ai.panel.shortened	Nội dung gửi quá dài nên các lượt trao đổi cũ được gửi ở dạng rút gọn.
+shell.ai.panel.attach	Đính kèm
+shell.ai.panel.new-session	Phiên mới
+shell.ai.panel.models	Mô hình
 shell.ai.web-unavailable	Trợ lý AI không có trong phiên bản trình duyệt.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Khu vực
@@ -1867,6 +1894,8 @@ pdf.copy-not-allowed	PDF này không cho phép sao chép (hãy mở bằng mật
 pdf.print-not-allowed	PDF này không cho phép in (hãy mở bằng mật khẩu chủ sở hữu để in).
 _shell.odf-protected-unsupported	Không hỗ trợ tệp OpenDocument được bảo vệ bằng mật khẩu.
 _shell.hwp-protected-unsupported	Không hỗ trợ tệp HWP 5.0 đã mã hóa, chỉ để phân phối hoặc có DRM.
+_shell.epub-fixed-layout	Không thể mở sách EPUB bố cục cố định. Chỉ có thể mở sách EPUB dàn trang linh hoạt.
+_shell.epub-encrypted	Sách EPUB này đã được mã hóa (DRM) nên không thể mở.
 _shell.ppt-protected	Bản trình bày PowerPoint 97-2003 (.ppt) này được bảo vệ bằng mật khẩu.
 _shell.xls-protected	Sổ làm việc Excel 97-2003 (.xls) này được bảo vệ bằng mật khẩu.
 _shell.encryption-unsupported	Không hỗ trợ cách mã hóa của tệp này ({what}).
@@ -1926,6 +1955,7 @@ shell.ai.object.fill	tô màu
 shell.ai.object.sql_query	truy vấn SQL
 shell.ai.did.other	Đã thay đổi tài liệu
 shell.ai.panel.to-bottom	Đến tin nhắn mới nhất
+shell.ai.panel.copy-selection	Sao chép
 shell.ai.doing.set	Đang thay đổi: {object}
 shell.ai.doing.insert	Đang chèn: {object}
 shell.ai.doing.delete	Đang xóa: {object}
@@ -1940,3 +1970,58 @@ shell.ai.doing.apply	Đang áp dụng: {object}
 shell.ai.doing.read	Đang đọc: {object}
 shell.ai.doing.other	Đang xử lý tài liệu
 shell.ai.progress.n	Đang xử lý {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Thang xám
+theme-colors.blue_warm	Xanh dương ấm
+theme-colors.blue	Xanh dương
+theme-colors.blue_ii	Xanh dương II
+theme-colors.blue_green	Xanh dương lục
+theme-colors.green	Xanh lục
+theme-colors.green_yellow	Xanh lá Vàng
+theme-colors.yellow	Vàng
+theme-colors.yellow_orange	Vàng Cam
+theme-colors.orange	Cam
+theme-colors.orange_red	Cam Đỏ
+theme-colors.red_orange	Đỏ cam
+theme-colors.red	Đỏ
+theme-colors.red_violet	Đỏ Tím
+theme-colors.violet	Tím
+theme-colors.violet_ii	Tím II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Độ trong suốt
+shape.kind.shape	Hình
+shape.kind.picture	Ảnh
+shell.open-original-unreadable	Không đọc được tệp gốc. Có thể tệp đã bị di chuyển hoặc xóa, hoặc quyền đọc đã hết hiệu lực. Hãy mở lại bằng “Mở”.
+shell.pick-image.title	Chọn hình ảnh từ
+shell.pick-image.photos	Ảnh
+shell.pick-image.files	Tệp
+view.oasys-read-only-notice	OASYS: bản xem trước chỉ đọc, chỉ có văn bản. Định dạng, hình ảnh, vị trí khung và chữ dọc bị lược bỏ.
+view.oasys-read-only-notice-unsupported#other	OASYS: bản xem trước chỉ đọc, chỉ có văn bản. Định dạng, hình ảnh, vị trí khung và chữ dọc bị lược bỏ. Có {count} ký tự không hiển thị được và được thay bằng �.
+file.oasys-read-only	Tài liệu OASYS chỉ đọc
+file.oasys-not-oasys	Đây không phải là tài liệu OASYS, hoặc là phiên bản OASYS không mở được (mở được tệp OASYS trực tuyến và tệp .oa2 của OASYS/Win)
+file.oasys-damaged	Tài liệu OASYS bị hỏng và không mở được
+file.oasys-too-large	Tài liệu OASYS quá lớn để mở
+sidebar.verifiable-credentials	Thông tin xác thực có thể kiểm chứng
+sidebar.marp-theme	Chủ đề Marp
+sidebar.reason.marp	Có trong bản trình bày .md của Marp
+sidebar.borders-shading	Viền và Tô bóng
+count.rows#other	{n} hàng
+count.columns#other	{n} cột
+count.errors#other	{n} lỗi
+count.warnings#other	{n} cảnh báo
+count.hints#other	{n} gợi ý
+count.records#other	{n} bản ghi
+count.fields#other	{n} trường
+count.hidden-slides#other	{n} slide ẩn
+count.hidden-sheets#other	{n} trang tính ẩn
+count.notes#other	{n} ghi chú
+count.comments#other	{n} nhận xét
+count.copies#other	{n} bản sao
+dedupe.unique-left#other	còn lại {n} giá trị duy nhất.
+_shell.live-update	Cập nhật Trực tiếp

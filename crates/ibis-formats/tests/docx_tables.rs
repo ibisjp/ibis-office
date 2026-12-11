@@ -234,10 +234,10 @@ fn table_style_apply_and_save() {
     let tbl = arc_flow.body.iter_mut().rev().find_map(|b| if let ibis_doc_model::Block::Table(t) = b { Some(t) } else { None }).expect("table");
     tbl.style = Some(ibis_doc_model::TableStyleRef {
         id: "LightShading".to_string(),
-        look: ibis_doc_model::TableLook::default(),
         row_band: 1,
         col_band: 1,
     });
+    tbl.look = ibis_doc_model::TableLook::default();
     let saved_data = opened.source.save(&pres, ibis_formats::SaveOptions::default()).unwrap();
 
     // Verify XML contains <w:tblStyle w:val="LightShading"

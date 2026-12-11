@@ -12,3 +12,9 @@ ibis-vsdx.workspace = true
 ibis-formats.workspace = true
 ibis-office-shell.workspace = true
 gpui-kit.workspace = true
+
+[features]
+# The scenario tests' probes of the palette (where each stencil's tile, preview and name are); ibis-office-app's `scenarios` turns it on.
+scenarios = ["ibis-office-shell/scenarios"]
+# The browser version's test build (ibis-office-app's `web-test`): the same probes, for the browser test of the previews (#292 F16-30).
+web-test = ["ibis-office-shell/web-test"]

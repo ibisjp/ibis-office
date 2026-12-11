@@ -9,12 +9,20 @@
 use super::Scenario;
 use ibis_office_docx::ext::*;
 
-/// C1, C2 and C3 pass (the lines: a page break and a section break take a line each, `help_panels::line_count_adjust`).
+/// C1 to C11 pass (the lines: a page break and a section break take a line each, `help_panels::line_count_adjust`).
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::issue295_c1_the_issues_own_document_gives_words_numbers", c1_issue_document),
         ("shell::issue295_c2_every_case_gives_words_numbers", c2_every_case),
         ("shell::issue295_c3_without_notes_gives_words_numbers", c3_without_notes),
+        ("shell::issue295_c4_the_selection_counts_eight_numbers_like_word_for_mac", c4_selection),
+        ("shell::issue295_c5_symbols_dashes_and_spaces_count_like_word", c5_symbols),
+        ("shell::issue295_c6_cjk_full_width_and_mixed_text_count_like_word", c6_cjk),
+        ("shell::issue295_c7_list_numbers_and_bullets_count_like_word", c7_lists),
+        ("shell::issue295_c8_the_selection_counts_part_words_like_word", c8_selection),
+        ("docx::issue295_c9_numwords_field_matches_word", c9_numwords),
+        ("shell::issue295_c10_the_securities_statement_has_66554_words", c10_securities),
+        ("shell::issue295_c11_panel_selection_and_numwords_agree", c11_agree),
     ]
 }
 
@@ -121,4 +129,226 @@ fn c3_without_notes() {
         })
         .collect();
     assert!(diffs.is_empty(), "{} cases differ from Word:\n{}", diffs.len(), diffs.join("\n"));
+}
+
+/// A document whose one paragraph is `text`, typed as the keyboard and the input method put it in (a tab with the Tab key, a line break with Shift+Enter).
+fn typed(text: &str) -> Scenario {
+    // The empty document of the cases (one empty paragraph), the caret in it.
+    let mut s = Scenario::open("test/editing/wc295/c00-empty.docx");
+    s.size(1200., 900.);
+    s.update(|e, w, cx| {
+        e.focus_handle.focus(w, cx);
+        let first = e.flow().and_then(|d| d.body.iter().find_map(|b| if let ibis_doc_model::Block::Paragraph(p) = b { Some(p.id) } else { None })).expect("a paragraph");
+        e.set_caret(ibis_doc_model::FlowPos::new(first, 0), false, cx);
+    });
+    let mut part = String::new();
+    for c in text.chars() {
+        if matches!(c, '\t' | '\u{b}') {
+            if !part.is_empty() {
+                s.ime_commit(&std::mem::take(&mut part));
+            }
+            s.key(if c == '\t' { "tab" } else { "shift-enter" });
+        } else {
+            part.push(c);
+        }
+    }
+    if !part.is_empty() {
+        s.ime_commit(&part);
+    }
+    s.settle();
+    let got = s.with(|e, _| e.flow().map(|d| d.body.iter().filter_map(|b| if let ibis_doc_model::Block::Paragraph(p) = b { Some(p.text()) } else { None }).collect::<Vec<_>>()));
+    assert_eq!(got, Some(vec![text.to_string()]), "the document holds the text as typed");
+    s
+}
+
+/// `U+0061 U+0020 U+0062` as the text.
+fn code_points(field: &str) -> String {
+    field.split_whitespace().map(|u| char::from_u32(u32::from_str_radix(u.trim_start_matches("U+"), 16).unwrap()).unwrap()).collect()
+}
+
+fn measured(name: &str) -> Vec<Vec<String>> {
+    std::fs::read_to_string(ibis_doc_model::test_fixture::require(&format!("editing/wc295/{name}")))
+        .unwrap()
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+        .map(|l| l.split('\t').map(str::to_string).collect())
+        .collect()
+}
+
+/// C5: Word's words of `a X b` and `aXb` for the dashes, the bullet, the symbols and the special spaces (`test/editing/wc295/word-symbols.tsv`, 68 texts).
+fn c5_symbols() {
+    let rows = measured("word-symbols.tsv");
+    assert!(rows.len() >= 68, "{} rows", rows.len());
+    let diffs: Vec<String> = rows
+        .iter()
+        .filter_map(|r| {
+            let (word, text) = (r[0].parse::<usize>().unwrap(), code_points(&r[1]));
+            let ours = typed(&text).with(|e, _| e.document_statistics_with(true).words);
+            (ours != word).then(|| format!("{:?} ({}): Word {word}, ours {ours}", text, r[1]))
+        })
+        .collect();
+    assert!(diffs.is_empty(), "{} of {} texts differ from Word:\n{}", diffs.len(), rows.len(), diffs.join("\n"));
+}
+
+/// C6: Word's words, characters, characters with spaces and East Asian characters (全角文字＋半角カタカナ) of CJK, full-width and mixed texts
+/// (`test/editing/wc295/word-cjk.tsv`, 29 texts).
+fn c6_cjk() {
+    let rows: Vec<Vec<String>> = measured("word-cjk.tsv").into_iter().filter(|r| r[0].starts_with("words=")).collect();
+    assert!(rows.len() >= 29, "{} rows", rows.len());
+    let num = |f: &str| f.split('=').nth(1).unwrap().parse::<usize>().unwrap();
+    let diffs: Vec<String> = rows
+        .iter()
+        .filter_map(|r| {
+            let word = (num(&r[0]), num(&r[1]), num(&r[2]), num(&r[3]));
+            let text = code_points(&r[4]);
+            let st = typed(&text).with(|e, _| e.document_statistics_with(true));
+            let ours = (st.words, st.characters_no_spaces, st.characters_with_spaces as usize, st.full_width_chars);
+            (ours != word).then(|| format!("{text:?}: Word (words, characters, with spaces, East Asian) {word:?}, ours {ours:?}"))
+        })
+        .collect();
+    assert!(diffs.is_empty(), "{} of {} texts differ from Word:\n{}", diffs.len(), rows.len(), diffs.join("\n"));
+}
+
+/// The words of the selection of the characters `from..to` of the one paragraph.
+fn selection_words(s: &mut Scenario, from: usize, to: usize) -> usize {
+    s.update(|e, _, cx| {
+        let first = e.flow().and_then(|d| d.body.iter().find_map(|b| if let ibis_doc_model::Block::Paragraph(p) = b { Some(p.id) } else { None })).expect("a paragraph");
+        e.set_caret(ibis_doc_model::FlowPos::new(first, 0), false, cx);
+    });
+    for _ in 0..from {
+        s.key("right");
+    }
+    for _ in from..to {
+        s.key("shift-right");
+    }
+    s.with(|e, _| {
+        assert!(e.has_selection());
+        let st = e.document_statistics();
+        assert!(st.is_selection);
+        st.words
+    })
+}
+
+/// C8: a selection counts each word it touches, the part of a word too (Word's `Range(s, e).ComputeStatistics(wdStatisticWords)`, 9.2 (F)).
+fn c8_selection() {
+    let mut diffs = Vec::new();
+    for (text, cases) in [
+        ("alpha beta gamma delta", vec![(6, 16, 2), (8, 13, 2), (5, 17, 2)]),
+        ("日本語テスト", vec![(1, 3, 2), (2, 4, 2), (0, 6, 6)]),
+        ("abc日本語", vec![(1, 4, 2), (2, 3, 1), (3, 5, 2)]),
+    ] {
+        let mut s = typed(text);
+        for (from, to, word) in cases {
+            let ours = selection_words(&mut s, from, to);
+            if ours != word {
+                diffs.push(format!("{text:?} {from}..{to}: Word {word}, ours {ours}"));
+            }
+        }
+    }
+    assert!(diffs.is_empty(), "{}", diffs.join("\n"));
+}
+
+/// What a `NUMWORDS` field put in the document shows.
+fn numwords(s: &mut Scenario) -> String {
+    s.with(|e, _| e.flow().and_then(|d| d.bare_info_text("NUMWORDS")).expect("NUMWORDS has a result"))
+}
+
+/// C9: `NUMWORDS` after "one two three" shows 3 (Word 365, 9.2 (G)); at the start of the securities statement 66554.
+fn c9_numwords() {
+    assert_eq!(numwords(&mut typed("one two three")), "3");
+    assert_eq!(numwords(&mut Scenario::open("test/benchmark/securities-registration-statement.docx")), "66554");
+}
+
+/// C10: the securities statement's words in the panel, with the box checked and not (Word: 66,554 both ways, 9.2 (H)).
+fn c10_securities() {
+    let mut s = Scenario::open("test/benchmark/securities-registration-statement.docx");
+    s.size(1200., 900.);
+    let (with, without) = s.with(|e, _| (e.document_statistics_with(true).words, e.document_statistics_with(false).words));
+    assert_eq!((with, without), (66_554, 66_554), "Word: 66554 with the box checked and not");
+}
+
+/// C11: the panel, the selection of the whole text and `NUMWORDS` give one number for the same text (two each of the dashes, the special spaces,
+/// U+2027, CJK and mixed text).
+fn c11_agree() {
+    let mut diffs = Vec::new();
+    for text in ["a — b", "1–2", "a\u{2002}b", "a\u{a0}b", "a‧b", "a‧日本語", "日本語、日本語。", "한국어 한국어", "abc\u{3000}日本語", "テスト test"] {
+        let mut s = typed(text);
+        let panel = s.with(|e, _| e.document_statistics_with(true).words);
+        let field: usize = numwords(&mut s).parse().unwrap();
+        let selection = selection_words(&mut s, 0, text.chars().count());
+        if !(panel == field && field == selection) {
+            diffs.push(format!("{text:?}: panel {panel}, NUMWORDS {field}, selection {selection}"));
+        }
+    }
+    assert!(diffs.is_empty(), "{}", diffs.join("\n"));
+}
+
+/// C7: Word counts a list item's number or bullet and the tab after it (9.2 (E), and Word 365 on `test/editing/wc295/c7-*.docx`, made by
+/// `scripts/test-data/make-wc295-lists.py`): "apple pie" and "banana split" are 4 words, 19 and 21 characters; with the bullet (Symbol U+F0B7) 6, 21
+/// and 25; with "1." and "2." 6, 23 and 27. The panel and `NUMWORDS` both.
+fn c7_lists() {
+    let mut diffs = Vec::new();
+    for (name, words, no_spaces, with_spaces) in [("plain", 4, 19, 21), ("bullet", 6, 21, 25), ("number", 6, 23, 27)] {
+        let mut s = Scenario::open(&format!("test/editing/wc295/c7-{name}.docx"));
+        s.size(1200., 900.);
+        let st = s.with(|e, _| e.document_statistics_with(true));
+        let got = (st.words as i64, st.characters_no_spaces as i64, st.characters_with_spaces);
+        if got != (words, no_spaces, with_spaces) {
+            diffs.push(format!("{name}: Word {:?}, ours {got:?}", (words, no_spaces, with_spaces)));
+        }
+        let field = numwords(&mut s);
+        if field != words.to_string() {
+            diffs.push(format!("{name}: NUMWORDS {field}, Word {words}"));
+        }
+    }
+    assert!(diffs.is_empty(), "{}", diffs.join("\n"));
+}
+
+/// C4 (R6): the eight numbers of the selection, against the 文字カウント dialog of Word for Mac (`test/editing/wc295/word-mac-selection.tsv`: each row a document and a range of Word's
+/// character positions, the end `end` for the whole text up to the last paragraph mark; read from the dialog's accessibility tree). A position counts one for a character, a line break
+/// and a paragraph mark alike, as the arrow key moves.
+fn c4_selection() {
+    let rows = measured("word-mac-selection.tsv");
+    assert!(rows.len() >= 17, "{} rows", rows.len());
+    let mut diffs = Vec::new();
+    for r in rows.iter().filter(|r| r[0] != "doc") {
+        let n: Vec<i64> = r[3..11].iter().map(|x| x.parse().unwrap()).collect();
+        let word = Counts { pages: n[0], words: n[1], chars_no_spaces: n[2], chars_with_spaces: n[3], paragraphs: n[4], lines: n[5], half_width_words: n[6], full_width_chars: n[7] };
+        let mut s = Scenario::open(&format!("test/editing/wc295/{}.docx", r[0]));
+        s.size(1200., 900.);
+        s.update(|e, _, cx| {
+            let first = e.flow().and_then(|d| d.body.iter().find_map(|b| if let ibis_doc_model::Block::Paragraph(p) = b { Some(p.id) } else { None })).expect("a paragraph");
+            e.set_caret(ibis_doc_model::FlowPos::new(first, 0), false, cx);
+        });
+        if r[2] == "end" {
+            s.key("cmd-a");
+        } else {
+            let (from, to): (usize, usize) = (r[1].parse().unwrap(), r[2].parse().unwrap());
+            for _ in 0..from {
+                s.key("right");
+            }
+            for _ in from..to {
+                s.key("shift-right");
+            }
+        }
+        let st = s.with(|e, _| {
+            assert!(e.has_selection(), "{} {}..{}: a selection", r[0], r[1], r[2]);
+            e.document_statistics_with(true)
+        });
+        assert!(st.is_selection, "{} {}..{}: the numbers are the selection's", r[0], r[1], r[2]);
+        let got = Counts {
+            pages: st.pages as i64,
+            words: st.words as i64,
+            chars_no_spaces: st.characters_no_spaces as i64,
+            chars_with_spaces: st.characters_with_spaces,
+            paragraphs: st.paragraphs as i64,
+            lines: st.lines as i64,
+            half_width_words: st.half_width_words as i64,
+            full_width_chars: st.full_width_chars as i64,
+        };
+        if let Some(d) = differences(&format!("{} {}..{}", r[0], r[1], r[2]), word, got) {
+            diffs.push(d);
+        }
+    }
+    assert!(diffs.is_empty(), "{} of {} selections differ from Word for Mac:\n{}", diffs.len(), rows.len(), diffs.join("\n"));
 }

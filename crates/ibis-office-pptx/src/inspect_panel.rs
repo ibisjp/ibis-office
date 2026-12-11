@@ -129,12 +129,11 @@ impl BaseEditor {
     }
 
     /// ドキュメント検査パネルを閉じる
-    pub(crate) fn close_presentation_inspect_panel(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn close_presentation_inspect_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.inspect_panel = None;
         }
-        self.sidebar_open = false;
-        cx.notify();
+        self.close_dialog(window, cx);
     }
 
     /// 検査を再実行
@@ -324,7 +323,7 @@ impl BaseEditor {
                 .into(),
             MenuItem::tr("_shell.close")
                 .icon("close")
-                .on(|e, _, cx| e.close_presentation_inspect_panel(cx))
+                .on(|e, w, cx| e.close_presentation_inspect_panel(w, cx))
                 .into(),
         ]);
         entries
@@ -423,7 +422,7 @@ impl BaseEditor {
             let status_text = if comments_removed {
                 text("pptx.inspect-panel.removed-all-comments").to_string()
             } else if found {
-                crate::shell::i18n::format("_pptx.count-comments-found", &[("count", &insp.comment_count)])
+                crate::shell::i18n::plural("_pptx.count-comments-found", Some(insp.comment_count as u64), &[("count", &insp.comment_count)])
             } else {
                 text("pptx.inspect-panel.no-comments-were-found").to_string()
             };
@@ -476,7 +475,7 @@ impl BaseEditor {
             let status_text = if notes_removed {
                 text("pptx.inspect-panel.removed-all-presentation-notes").to_string()
             } else if found {
-                crate::shell::i18n::format("_pptx.speaker-notes-found-on-count-slides", &[("count", &insp.notes_count)])
+                crate::shell::i18n::plural("_pptx.speaker-notes-found-on-count-slides", Some(insp.notes_count as u64), &[("count", &insp.notes_count)])
             } else {
                 text("pptx.inspect-panel.no-presentation-notes-were-found").to_string()
             };
@@ -529,7 +528,7 @@ impl BaseEditor {
             let status_text = if hidden_removed {
                 text("pptx.inspect-panel.removed-hidden-slides").to_string()
             } else if found {
-                crate::shell::i18n::format("_pptx.count-hidden-slides-found", &[("count", &insp.hidden_slide_count)])
+                crate::shell::i18n::plural("_pptx.count-hidden-slides-found", Some(insp.hidden_slide_count as u64), &[("count", &insp.hidden_slide_count)])
             } else {
                 text("pptx.inspect-panel.no-hidden-slides-were-found").to_string()
             };

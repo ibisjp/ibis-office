@@ -90,6 +90,7 @@ flow_operations! {
     /// The 禁則処理 pane's applying of the method and the two lists as typed.
     APPLY_KINSOKU_PANEL,
     /// The 画像の圧縮 pane's replacing of the pictures by the compressed ones.
+    #[cfg(all(target_os = "macos", feature = "export"))] // Only where the pictures are compressed (compress_panel.rs).
     COMPRESS_PICTURES,
     /// The content control pane's setting of the control's gallery, category and repeating section.
     SET_CONTENT_CONTROL,

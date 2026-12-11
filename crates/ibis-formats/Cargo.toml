@@ -7,6 +7,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+log = "0.4"
 base64 = "0.22"
 ibis-calc.workspace = true
 ibis-doc-model.workspace = true
@@ -15,7 +16,7 @@ ibis-ooxml.workspace = true
 # The CommonMark guard (markdown/guard.rs, #286) cuts a Markdown text into its blocks and compares what the reader writes back (MIT).
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 # Hangul import (hangul_structure.rs): decodes the pictures it shears (MIT OR Apache-2.0)
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "webp"] }
 miniz_oxide = "0.8"
 roxmltree = "0.21"
 percent-encoding = "2"
@@ -53,3 +54,7 @@ path = "src/bin/calc_check.rs"
 [[bin]]
 name = "ibis-lawtext-5set"
 path = "src/bin/lawtext_5set.rs"
+
+[[bin]]
+name = "ibis-document-types"
+path = "src/bin/document_types.rs"

@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 
 /// (file under src/, static, why it is not per-window UI state)
 const ALLOWED: &[(&str, &str, &str)] = &[
+    ("shell/embed.rs", "LOAD_NOTICES", "scenarios only (cfg(feature = \"scenarios\")): the last 64 load notices (#418), kept for the scenarios to read back (`take_load_notices`); the app keeps none"),
     ("shell/embed.rs", "OPEN_FAILURES", "tests only (#[cfg(test)]): the open failures told to the embedding page, collected for the assertions"),
     ("shell/access_key.rs", "DUPLICATES", "scenarios only: the count of duplicate access keys found while assigning"),
     ("shell/access_key.rs", "OVERRIDE", "scenarios only: forces the access keys on or off"),
@@ -30,6 +31,8 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("shell/scenario.rs", "WINDOW_SCALE", "scenarios only: the display scale the scenarios' windows open at (`with_window_scale`); a test thread's own, not a window's state"),
     ("shell/chrome.rs", "FORCED_SIDEBAR", "scenarios only: the panel a scenario forces"),
     ("shell/mobile_os.rs", "FORCED", "scenarios only (set by ForcedMobileOs): stands for the build's OS (iOS or Android), which is the process's and the same for every window (K0076)"),
+    ("shell/mobile_os.rs", "FORCED_SINGLE_WINDOW", "scenarios only (set by ForcedSingleWindow): stands for the single-window platform (such as wasm), which is the process's and the same for every window (K0128)"),
+    ("shell/editor.rs", "LOAD_SERIAL", "monotonic load serial for the embedding page's load notices (one browser page / host per process, #418)"),
     ("shell/chrome.rs", "LAST_SIDEBAR_TITLE", "scenarios only: the title the scenario reads back"),
     ("shell/chrome.rs", "DRAWN_DIALOG_CHAIN", "scenarios only (cfg(feature = \"scenarios\")): the keys of the dialogs drawn in the last frame that had a dialog over another, read back by the scenarios (K0134)"),
     ("shell/ai/models.rs", "LISTS", "a cache by connection id of the models a service lists (when it was read and what came): the connection is the user's, the same for every window, and the list is the service's; the panel (a window's) only reads it (K0138)"),
@@ -44,6 +47,7 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("shell/chrome.rs", "PANEL_FILL", "a hand-off inside one build of a panel (see PANEL_MODE)"),
     ("shell/chrome.rs", "SIDEBAR_FOOTER", "a hand-off inside one build of a panel (see PANEL_MODE)"),
     ("shell/chrome.rs", "PANEL_HEADER", "a hand-off inside one build of a panel (see PANEL_MODE)"),
+    ("shell/chrome.rs", "PANEL_TITLE_ACTIONS", "a hand-off inside one build of a panel (see PANEL_MODE)"),
     ("shell/chrome.rs", "PANEL_PINNED", "a hand-off inside one build of a panel (see PANEL_MODE)"),
     ("shell/chrome/synced_field.rs", "STRICT", "scenarios only: entity ids of the fields to check"),
     ("shell/dialog/form.rs", "OPTIONS", "a hand-off inside one build of a dialog form (set and read in the same call)"),
@@ -52,6 +56,7 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("shell/menu_bar.rs", "WIDTHS", "a cache of a menu label's width, keyed by the content (text system, font, bold, label): every window asking for the same label gets the same width (#299)"),
     ("shell/menu_search_history.rs", "CACHE", "the menu search history (data of the settings file, the same for every window)"),
     ("shell/menu_layout.rs", "PLANNED_OVERRIDE", "tests and scenarios only: forces the planned menu lines on or off for the thread that runs the check (both forms of the menus are checked in one process; not a state of a window)"),
+    ("shell/shape_clipboard.rs", "KEPT", "the app's own side table of the last copy of a chart (GitHub issue #367: the shapes GVML cannot carry, with the stamp of what the copy put on the system clipboard and the editor copied in, to tell a paste in the same file from one in another); the clipboard's, the same for every window"),
     ("shell/shape_clipboard.rs", "TATE_SIDE", "the app's own side table of the last copy in a document (the 縦中横 the native bytes do not carry; the same for every window, as the clipboard is)"),
     ("shell/native_shape_clipboard.rs", "SIMULATED", "scenarios only: the scenario's fake clipboard of shapes (the system's clipboard, the same for every window; moved here from the app's root with the shell's crate)"),
     ("shell/native_shape_clipboard.rs", "SIMULATED_HTML", "scenarios only: the scenario's fake clipboard's HTML (the system's clipboard, the same for every window; moved here from the app's root with the shell's crate)"),
@@ -101,6 +106,7 @@ const ALLOWED: &[(&str, &str, &str)] = &[
 /// (file under src/, static, why it is not per-window state): the statics of `src/docx/` that hold a value (`Atomic*`, `Mutex`,
 /// `RwLock`, `OnceLock`) and its `thread_local!`s.
 const ALLOWED_DOCX: &[(&str, &str, &str)] = &[
+    ("docx/ruby_reading.rs", "GIVEN", "scenarios only: the readings a test gives in place of the IME's, so the ruby dialog's pairs do not depend on the machine (#380); never set in the app"),
     ("docx/flow_layout.rs", "TABLE", "the emoji typeface table (`emoji_run_typeface.tsv`), read once from the file built in: constant, the same for every window, no window state"),
     ("docx/flow_layout.rs", "FONTS_SEEN", "the fonts' generation the layout caches (PIECES) were made for: the fonts are the process's, so a change clears the caches of every window"),
     ("docx/flow_layout.rs", "PIECES", "a cache of laid-out blocks, keyed by the block's content and by the window's `MarkupView`"),

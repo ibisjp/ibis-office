@@ -123,6 +123,32 @@ fn set_and_send(state: &Entity<SliderState>, value: f32, window: &mut Window, cx
     });
 }
 
+/// The track as a part of the keyboard (`keyboard_part`): Left and Down, Right and Up move the thumb by a step (the value is sent as a drag's is), Home and End go to the ends.
+fn keyed_track(id: &SharedString, state: &Entity<SliderState>, track: impl IntoElement) -> super::keyboard::KeyboardPart {
+    let state = state.clone();
+    let keys: ElementId = SharedString::from(format!("{id}-keys")).into();
+    super::keyboard::keyboard_part(div().id(keys.clone()).w_full().rounded(px(4.)).on_key_down(move |event: &KeyDownEvent, window, cx| {
+        let key = event.keystroke.key.as_str();
+        if event.keystroke.modifiers.modified() {
+            return;
+        }
+        let (min, max, step) = state.read_with(cx, |s, _| (s.min_value(), s.max_value(), s.step_value()));
+        let now = state.read_with(cx, |s, _| s.value().end());
+        let step = if step > 0. { step } else { (max - min) / 100. };
+        let next = match key {
+            "left" | "down" => now - step,
+            "right" | "up" => now + step,
+            "home" => min,
+            "end" => max,
+            "pageup" => now + step * 10.,
+            "pagedown" => now - step * 10.,
+            _ => return,
+        };
+        set_and_send(&state, next, window, cx);
+        cx.stop_propagation();
+    }), keys, false).child(track)
+}
+
 /// The value at the left of the slider: the number (a click turns it into the field), or the field.
 struct ValueView {
     id: SharedString,
@@ -176,7 +202,7 @@ impl Render for ValueView {
             let s = self.state.read(cx);
             (s.value().end(), s.step_value())
         };
-        if self.editing {
+        if self.editing && !self.disabled {
             let field = transient_text_field(&self.input).no_clear().select_on_focus().width(VALUE_WIDTH);
             let probe=format!("{}-field", self.id);
             // Esc is taken before the field sees it (as the font size list does), and stops there.
@@ -208,7 +234,7 @@ impl Render for ValueView {
             .text_right()
             .whitespace_nowrap()
             .when(!self.disabled, |d| d.cursor_pointer().hover(|h| h.bg(crate::palette::shade(0.0, 0.08))).on_click(cx.listener(|this, _, window, cx| this.begin(window, cx))))
-            .when(self.disabled, |d| d.text_color(disabled_color()))
+            .when(self.disabled, |d| d.text_color(disabled_color()).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()))
             .when(self.blank, |d| d.text_color(disabled_color()))
             .child(shown), probe)
             .into_any_element()
@@ -264,6 +290,10 @@ impl RenderOnce for ValueSlider {
             let at = self.state.read(cx).percentage().end;
             let top = (ROW_HEIGHT - GROOVE_HEIGHT) / 2.;
             div().relative().w_full().h(ROW_HEIGHT)
+                .on_mouse_down(MouseButton::Left, |_, window, cx| {
+                    window.prevent_default();
+                    cx.stop_propagation();
+                })
                 .child(div().absolute().left_0().top(top).w(relative(at)).h(GROOVE_HEIGHT).rounded_l_full().bg(left))
                 .child(div().absolute().right_0().top(top).w(relative(1. - at)).h(GROOVE_HEIGHT).rounded_r_full().bg(right))
                 .child(div().absolute().left(relative(at)).top((ROW_HEIGHT - THUMB_SIZE) / 2.).ml(-THUMB_SIZE / 2.).size(THUMB_SIZE).p(px(1.)).rounded_full().bg(grey)
@@ -281,6 +311,8 @@ impl RenderOnce for ValueSlider {
                 .on_mouse_up(MouseButton::Left, move |_, _, cx| release.update(cx, |s, cx| s.handle_release(cx)))
             })
         };
+        // K0228: the track takes the keyboard: the arrows move the thumb by a step, Home and End go to the ends.
+        let track = if self.disabled { track.into_any_element() } else { keyed_track(&self.id, &self.state, track).into_any_element() };
         if self.editor.is_none() {
             return div().w_full().flex_1().min_w(self.track_min).child(track).into_any_element();
         }

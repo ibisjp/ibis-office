@@ -50,11 +50,11 @@ impl HostChat for Via {
 }
 
 /// Send the conversation through the host.
-pub fn start(messages: &[ChatMsg], tools: &[ToolDef]) -> Result<Stream, TestError> {
+pub fn start(messages: &[ChatMsg], tools: &[ToolDef], guide: &str) -> Result<Stream, TestError> {
     let Some(bridge) = bridge() else {
         return Err(TestError { models: Vec::new(), summary: "shell.ai.error.host-disabled", detail: String::new() });
     };
-    host_chat::start(&Via(bridge), max_chars(), messages, tools)
+    host_chat::start_with(&Via(bridge), max_chars(), messages, tools, guide)
 }
 
 impl BaseEditor {

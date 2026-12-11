@@ -34,6 +34,8 @@
 pub mod docx;
 pub mod pptx;
 pub(crate) mod pptx_new;
+pub mod staged;
+pub(crate) mod blip_effects;
 pub(crate) mod pptx_cmyk;
 mod pptx_sections;
 pub(crate) mod pptx_guides;
@@ -62,6 +64,26 @@ pub(crate) struct NewChartEntry {
     pub(crate) template: Option<ibis_doc_model::Chart>,
     /// A chart of a sheet: where its series take their data from.
     pub(crate) refs: Vec<pptx_chart_data::SeriesRefs>,
+    /// A chart pasted from chart `copy_of` of the file (a workbook's): saved as a copy of that chart's part, with the changes
+    /// made to it since (`kind`, `template` and `refs` are not used). See [`Source::note_chart_copy`].
+    pub(crate) copy_of: Option<ibis_doc_model::ShapeId>,
+    /// A chart pasted from another file: saved as a copy of its part there, with the changes made to it since (`kind`, `template` and `refs`
+    /// are not used). See [`Source::note_foreign_chart`].
+    pub(crate) foreign: Option<ForeignChart>,
+}
+
+/// A chart of another file to paste (GitHub issue #367): that file as saved when the chart was copied, the chart's part in it, and the chart
+/// as read from it (what the changes made to the pasted chart are measured from). Excel keeps such a chart's part, its references to the cells of
+/// the other workbook and the values it showed then (its cache).
+#[derive(Clone, Debug)]
+pub struct ForeignChart {
+    pub data: Arc<[u8]>,
+    pub part: String,
+    pub chart: ibis_doc_model::Chart,
+    /// Where the file it was copied from is on disk (`None`: never saved): a workbook pasted in links to it (`[1]Sheet!A1`, as Excel does).
+    pub path: Option<std::path::PathBuf>,
+    /// The name its window shows (`Book1` for one never saved): what a presentation or a document links to when it has no file, as Office does.
+    pub name: String,
 }
 
 pub(crate) mod pptx_notes;
@@ -182,6 +204,10 @@ fn open_progressive_impl(
     if crate::xls::is_bare_biff(&data) {
         return Err(crate::xls::bare_biff_error());
     }
+    // A reflowable EPUB: read into the .docx the rest reads (#376; saving makes a new .docx, the book is never written).
+    if crate::epub::is_epub(&data) {
+        data = crate::epub::to_docx(&data)?.into();
+    }
     // An old workbook (.xls): read into the .xlsx the rest reads.
     if crate::ppt::is_ppt(&data) {
         data = crate::ppt_write::to_pptx(&data)?.into();
@@ -198,7 +224,7 @@ fn open_progressive_impl(
         data = crate::docx_convert::import_doc_to_docx_bytes(&data)?.into();
     }
     if !named_table && crate::markdown::is_markdown(&data) {
-        let opened = crate::markdown::open_markdown(data.to_vec())?;
+        let opened = crate::markdown::open_markdown_file(data.to_vec(), None)?;
         crate::progress::fraction(1.0);
         return Ok((opened, None));
     }
@@ -395,6 +421,24 @@ pub fn open_package_file(path: &std::path::Path) -> Result<Opened, Error> {
     Ok(Opened { presentation, source })
 }
 
+/// Whether `data` is a workbook package `open_staged` reads a sheet at a time (one whose new charts read every sheet is read whole all the same).
+pub fn can_open_staged(data: &[u8]) -> bool {
+    crate::reader::is_workbook(data).unwrap_or(false)
+}
+
+/// Read a workbook (`.xlsx`) a sheet at a time (GitHub issue #418, `staged`): the model as opening shows it (the sheet the file shows read,
+/// the others standing in), and the rest to read. Any other file, and a workbook that cannot be read so, is read whole (`open`), with no rest.
+pub fn open_staged(data: impl Into<Arc<[u8]>>) -> Result<(Opened, Option<staged::BookRest>), Error> {
+    let data: Arc<[u8]> = data.into();
+    if can_open_staged(&data) {
+        crate::progress::reset();
+        let opened = staged::open_staged(data)?;
+        crate::progress::fraction(1.0);
+        return Ok(opened);
+    }
+    open(data).map(|opened| (opened, None))
+}
+
 /// Read a `.pptx`, `.xlsx` or `.docx` for editing and saving.
 pub fn open(data: impl Into<Arc<[u8]>>) -> Result<Opened, Error> {
     open_progressive(data, usize::MAX).map(|(opened, _)| opened)
@@ -434,6 +478,13 @@ impl Source {
     /// heights, today's date) is not an edit of the user's, so it is no change
     /// to save. A file opened and saved with no edit is then the original file
     /// byte for byte, whatever the window made of it (review 0.8.5, 開いた直後の書き換え).
+    /// The baseline, for what the window finishes after the file opened (a workbook's sheets fitted to their rows after the first frame,
+    /// GitHub issue #418): done to the baseline as to the model, it is no change to save either. `None` for a text file (its baseline is the
+    /// empty sheet, not the model).
+    pub fn baseline_to_finish(&mut self) -> Option<&mut Presentation> {
+        (!self.from_text).then_some(&mut self.baseline)
+    }
+
     pub fn rebased(mut self: Arc<Self>, current: &Presentation) -> Arc<Self> {
         // A text file's baseline is the empty sheet its cells are written onto: rebased onto the model it would save nothing (the xlsx saved from a csv was empty).
         if self.from_text {
@@ -768,9 +819,18 @@ impl Source {
                     let frame = shape.frame;
                     *shape = fresh.clone();
                     shape.frame = frame;
+                    // The presentation's theme stays as it was (only these slides take the colours): a shape whose colours the palette changes keeps the new colours themselves, not
+                    // references that the file read again would work out under the presentation's theme (#389 keeps the references a file has). A shape the palette does not
+                    // change is left exactly as it was: its references still work out to the colours it has (the slide chosen with nothing to recolour does not change).
+                    if *shape != same {
+                        shape.detach_theme_colors();
+                    }
                 }
             }
-            if slide.background == was.background { new.background = now.background.clone(); }
+            if slide.background == was.background && now.background != was.background {
+                new.background = now.background.clone();
+                new.background.detach_theme_colors();
+            }
             new.backdrop = now.backdrop.iter().map(|s| { let mut s = s.clone(); s.frame = current.layout_scale.rect(s.frame); s }).collect();
             if new != *slide { commands.push(Command::SetSlide { slide: new }); }
         }
@@ -898,7 +958,7 @@ impl Source {
         let mut changed = current.clone();
         changed.slides[index].shapes.push(ibis_doc_model::Shape { id, frame, rotation: 0, flip_h: false, flip_v: false, kind: ibis_doc_model::ShapeKind::Chart(Box::new(empty)), floating: None });
         let lock = || self.new_charts.lock().unwrap_or_else(|e| e.into_inner());
-        lock().insert(id, NewChartEntry { kind, template: None, refs: Vec::new() });
+        lock().insert(id, NewChartEntry { kind, template: None, refs: Vec::new(), copy_of: None, foreign: None });
         let made = (|| {
             let again = crate::read(&self.save(&changed, SaveOptions::default())?)?;
             let read = again.slides.get(index).and_then(|s| s.shapes.last()).cloned().ok_or_else(|| Error::new("新しいグラフを読み直せません"))?;
@@ -909,7 +969,7 @@ impl Source {
         })();
         match made {
             Ok((chart, shape)) => {
-                lock().insert(id, NewChartEntry { kind, template: Some(chart), refs: Vec::new() });
+                lock().insert(id, NewChartEntry { kind, template: Some(chart), refs: Vec::new(), copy_of: None, foreign: None });
                 Ok(shape)
             }
             Err(e) => {
@@ -917,6 +977,42 @@ impl Source {
                 Err(e)
             }
         }
+    }
+
+    /// Chart `copy` was pasted from chart `original` of this file (⌘C, ⌘V): a copy of a chart inserted since is saved as that
+    /// one is (its kind, template and cells); a copy of a workbook's own chart as a copy of its part (`xlsx_shapes`). A chart of
+    /// another file, or of a document or presentation the file had, is not noted (saving it says it cannot yet).
+    pub fn note_chart_copy(&self, original: ibis_doc_model::ShapeId, copy: ibis_doc_model::ShapeId) {
+        let mut charts = self.new_charts.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(entry) = charts.get(&original).cloned() {
+            charts.insert(copy, entry);
+        } else if let SourceMap::Workbook(map) = &self.map
+            && map.charts.iter().any(|c| c.shape == original)
+        {
+            charts.insert(copy, NewChartEntry { kind: NewChartKind::ClusteredColumn, template: None, refs: Vec::new(), copy_of: Some(original), foreign: None });
+        }
+    }
+
+    /// Chart `shape` of `current` (a workbook's, as `current` has it now) for pasting into another file: the file saved, the chart's part in it and
+    /// the chart read back. `None` where the file cannot be saved or the chart is not a part of it.
+    pub fn foreign_chart(&self, current: &Presentation, shape: ibis_doc_model::ShapeId) -> Option<ForeignChart> {
+        let (slide, nth) = current.slides.iter().enumerate().find_map(|(i, s)| {
+            let charts = s.shapes.iter().filter(|x| matches!(x.kind, ibis_doc_model::ShapeKind::Chart(_)));
+            charts.enumerate().find(|(_, x)| x.id == shape).map(|(n, _)| (i, n))
+        })?;
+        let data: Arc<[u8]> = self.save(current, SaveOptions::default()).ok()?.into();
+        let opened = open(data.clone()).ok()?;
+        let SourceMap::Workbook(map) = &opened.source.map else { return None };
+        let again = opened.presentation.slides.get(slide)?.shapes.iter().filter(|x| matches!(x.kind, ibis_doc_model::ShapeKind::Chart(_))).nth(nth)?;
+        let part = map.charts.iter().find(|c| c.shape == again.id)?.chart.clone();
+        let ibis_doc_model::ShapeKind::Chart(chart) = &again.kind else { return None };
+        Some(ForeignChart { data, part, chart: (**chart).clone(), path: None, name: String::new() })
+    }
+
+    /// Chart `copy` was pasted from another file (`Source::foreign_chart` there): saving copies its part from that file.
+    pub fn note_foreign_chart(&self, copy: ibis_doc_model::ShapeId, foreign: ForeignChart) {
+        let mut charts = self.new_charts.lock().unwrap_or_else(|e| e.into_inner());
+        charts.insert(copy, NewChartEntry { kind: NewChartKind::ClusteredColumn, template: None, refs: Vec::new(), copy_of: None, foreign: Some(foreign) });
     }
 
     /// Whether chart `id` was inserted (挿入 > グラフ) since the file was opened: only such a chart's changes can be saved.
@@ -957,7 +1053,7 @@ impl Source {
         let ordinal = before.iter().position(|s| s.id == id).ok_or_else(|| Error::new("ここにはグラフを挿入できません"))?;
         changed.flow = Some(std::sync::Arc::new(doc));
         let lock = || self.new_charts.lock().unwrap_or_else(|e| e.into_inner());
-        lock().insert(id, NewChartEntry { kind, template: None, refs: Vec::new() });
+        lock().insert(id, NewChartEntry { kind, template: None, refs: Vec::new(), copy_of: None, foreign: None });
         let made = (|| {
             let again = crate::read(&self.save(&changed, SaveOptions::default())?)?;
             let mut read = Vec::new();
@@ -970,7 +1066,7 @@ impl Source {
         })();
         match made {
             Ok((chart, shape)) => {
-                lock().insert(id, NewChartEntry { kind, template: Some(chart), refs: Vec::new() });
+                lock().insert(id, NewChartEntry { kind, template: Some(chart), refs: Vec::new(), copy_of: None, foreign: None });
                 Ok(shape)
             }
             Err(e) => {
@@ -1043,7 +1139,7 @@ impl Source {
         }
         changed.slides[index].shapes.push(ibis_doc_model::Shape { id, frame, rotation: 0, flip_h: false, flip_v: false, kind: ibis_doc_model::ShapeKind::Chart(Box::new(empty)), floating: None });
         let lock = || self.new_charts.lock().unwrap_or_else(|e| e.into_inner());
-        lock().insert(id, NewChartEntry { kind, template: None, refs: refs.clone() });
+        lock().insert(id, NewChartEntry { kind, template: None, refs: refs.clone(), copy_of: None, foreign: None });
         let made = (|| {
             let again = crate::read(&self.save(&changed, SaveOptions::default())?)?;
             let read = again.slides.get(index).and_then(|s| s.shapes.last()).cloned().ok_or_else(|| Error::new("新しいグラフを読み直せません"))?;
@@ -1064,7 +1160,7 @@ impl Source {
                         }
                     }
                 }
-                lock().insert(id, NewChartEntry { kind, template: Some(template), refs });
+                lock().insert(id, NewChartEntry { kind, template: Some(template), refs, copy_of: None, foreign: None });
                 Ok(ibis_doc_model::Shape { id, kind: ibis_doc_model::ShapeKind::Chart(Box::new(chart)), ..read })
             }
             Err(e) => {
@@ -1361,6 +1457,29 @@ impl Source {
         }
         Ok(read)
     }
+}
+
+/// The commands that make table `shape` of slide `slide` of `current` into `table` with its frame grown by `grow` (width, height in EMU), the table as it reads back once saved
+/// (what a table's style gives new cells) when there is a `source` and it can be: the window's 行・列の挿入と削除 and the tools' (K0158) are this one change, one undo step.
+pub fn table_change(source: Option<&Source>, current: &Presentation, slide: ibis_doc_model::SlideId, shape: ibis_doc_model::ShapeId, table: ibis_doc_model::Table, grow: (i64, i64)) -> Vec<ibis_doc_model::Command> {
+    use ibis_doc_model::{Command, ShapeKind};
+    let Some(mut shaped) = current.slide_index(slide).and_then(|i| current.slides[i].shape(shape)).cloned() else { return Vec::new() };
+    shaped.kind = ShapeKind::Table(Box::new(table));
+    shaped.frame.width = (shaped.frame.width + grow.0).max(1);
+    shaped.frame.height = (shaped.frame.height + grow.1).max(1);
+    if let Some(source) = source {
+        let mut changed = current.clone();
+        if let Some(i) = changed.slide_index(slide)
+            && let Some(target) = changed.slides[i].shapes.iter_mut().find(|s| s.id == shape)
+        {
+            *target = shaped.clone();
+            match source.as_read(&changed, slide, shape) {
+                Ok(read) => shaped.kind = read.kind,
+                Err(err) => log::warn!("table not read back: {err}"),
+            }
+        }
+    }
+    vec![Command::SetShapeKind { slide, shape, kind: Box::new(shaped.kind) }, Command::SetFrame { slide, frames: vec![(shape, shaped.frame)], with_attached: true }]
 }
 
 /// An error for a change the writer cannot save yet.

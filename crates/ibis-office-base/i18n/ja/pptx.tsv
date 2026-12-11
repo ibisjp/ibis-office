@@ -228,6 +228,7 @@ pptx.normal-view	標準
 pptx.grid-view	グリッド表示
 pptx.reading-view	閲覧表示
 pptx.reading.slide-count	スライド {current} / {total}
+pptx.thumbnails-pane	サムネイル
 pptx.notes	スピーカー ノートを表示
 pptx.new-slide	新しいスライド
 pptx.duplicate-slide	スライドを複製
@@ -759,14 +760,6 @@ pptx.slide-size.portrait	スライドの向き：縦
 pptx.theme-colors	テーマの色とフォント…
 pptx.theme.palette	テーマの配色
 pptx.theme.palette-selected	選択したスライドにテーマの配色を適用
-pptx.theme.palette.office	Office（標準）
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	アスペクト
-pptx.theme.palette.apex	アペックス
-pptx.theme.palette.slate	スレート
-pptx.theme.palette.median	メディアン
-pptx.theme.palette.orient	オリエント
-pptx.theme.palette.blue	ブルー II
 pptx.theme.effects	テーマの効果
 pptx.theme.effects.office	Office（標準）
 pptx.theme.effects.office-2007-2010	Office 2007 - 2010
@@ -852,7 +845,7 @@ pptx.replace-fonts	フォントの置換…
 pptx.replace-fonts.with	置換前のフォント
 pptx.replace-fonts.replace	置換後のフォント
 pptx.replace-fonts.fonts-used-presentation	プレゼンテーションで使用されているフォント
-pptx.replace-fonts.replaced-fonts-n-location-s	{n} 箇所のフォントを置換しました
+pptx.replace-fonts.replaced-fonts-n-location-s#other	{n} 箇所のフォントを置換しました
 pptx.replace-fonts.font-replace-was-not-found	置換対象のフォントは見つかりませんでした
 pptx.table-style-options	表のスタイルオプション
 pptx.table-style	表スタイル
@@ -948,7 +941,7 @@ pptx.alt-text.decorative	装飾用としてマークする
 pptx.alt-text.decorative.hint	装飾用オブジェクトには説明が不要です。スクリーンリーダーでは読み飛ばされます。
 pptx.alt-text.apply	適用
 pptx.grid-view.slide-sorter	スライド一覧
-pptx.grid-view.n-slides	{n} 枚のスライド
+pptx.grid-view.n-slides#other	{n} 枚のスライド
 pptx.gridlines	グリッド線
 pptx.guides	ガイド
 pptx.snap-to-grid	グリッドに合わせる
@@ -1575,7 +1568,7 @@ pptx.misc.click-add-subtitle	クリックしてサブタイトルを入力
 pptx.misc.click-add-text	クリックしてテキストを入力
 pptx.chrome.clear-all-formatting	書式をクリア（⌘\）
 pptx.chrome.name-sec-s	{name}・{sec} 秒
-pptx.chrome.count-shapes-selected	{count} 個の図形を選択
+pptx.chrome.count-shapes-selected#other	{count} 個の図形を選択
 pptx.chrome.pattern-preset	パターン（{preset}）
 pptx.chrome.slide-index	スライド {index}
 pptx.grid-view.slide-n	スライド {n}
@@ -1664,7 +1657,7 @@ pptx.print-panel.current-slide	現在のスライド
 pptx.print-panel.custom-range	スライド指定
 pptx.print-panel.slides-placeholder	例：1,3,5-8
 pptx.print-panel.full-page-slides	フル ページ サイズのスライド
-pptx.print-panel.handouts-n-slides-per-page	配布資料（1 ページ {n} スライド）
+pptx.print-panel.handouts-n-slides-per-page#other	配布資料（1 ページ {n} スライド）
 pptx.print-panel.color	カラー
 pptx.print-panel.grayscale	グレースケール
 pptx.print-panel.pure-black-white	白黒
@@ -1681,7 +1674,7 @@ pptx.compress.web-150-ppi	Web 用（150 ppi）
 pptx.compress.e-mail-96-ppi	電子メール用（96 ppi）
 pptx.compress.compress-pictures	図の圧縮
 pptx.compress.no-pictures-can-made-smaller	これ以上小さくできる図はありません
-pptx.compress.compressed-n-picture-s-before	{n} 枚の図を圧縮しました（{before} KB → {after} KB）
+pptx.compress.compressed-n-picture-s-before#other	{n} 枚の図を圧縮しました（{before} KB → {after} KB）
 pptx.clips.linked-file-was-not-found	リンク先のファイルが見つかりません：{path}
 pptx.clips.linking-file-not-available-here	この環境ではファイルにリンクできません
 pptx.spelling-panel.spelling	スペルチェック
@@ -1752,15 +1745,15 @@ _pptx.company-value	会社名: {value}
 _pptx.last-modified-by-value	最終更新者: {value}
 _pptx.custom-properties-count	カスタム プロパティ ({count} 件)
 _pptx.found-details	見つかりました: {details}
-_pptx.count-comments-found	{count} 件のコメントが見つかりました
-_pptx.speaker-notes-found-on-count-slides	{count} 枚のスライドに発表者ノートが見つかりました
-_pptx.count-hidden-slides-found	{count} 枚の非表示スライドが見つかりました
+_pptx.count-comments-found#other	{count} 件のコメントが見つかりました
+_pptx.speaker-notes-found-on-count-slides#other	{count} 枚のスライドに発表者ノートが見つかりました
+_pptx.count-hidden-slides-found#other	{count} 枚の非表示スライドが見つかりました
 _pptx.count-off-slide-objects-found	{count} 個のスライド外オブジェクトが見つかりました
 _pptx.series-number	系列 {number}
 _pptx.hex-width-pt-dash	#{hex}・{width} pt{dash}
-_pptx.count-slides	({count} 枚)
+_pptx.count-slides#other	({count} 枚)
 _pptx.shape-n	図形{n}
-_pptx.n-times	🔁{n}回
+_pptx.n-times#other	🔁{n}回
 _pptx.start-s-end-s	{start}s〜{end}s
 _pptx.value-s	{value}秒
 _pptx.on-click-name	⚡️クリック時: {name}
@@ -1775,7 +1768,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	スライド {slide_num}:
 _pptx.the-contrast-between-the-text-color-text-and-the	テキスト色（#{text}）と背景色（#{background}）のコントラスト比が低いため（{ratio}:1、推奨: {recommended}:1以上）、読みにくい可能性があります。テキスト色または背景色を調整してください。
 _pptx.slide-slide-num-check-the-reading-order	スライド {slide_num}: 読み上げ順序を確認してください
 _pptx.slide-slide-num-duplicate-slide-title-title	スライド {slide_num}: スライド タイトルが重複しています ({title})
-_pptx.checked-again-count-issues	再検査しました: 問題 {count} 件
+_pptx.checked-again-count-issues#other	再検査しました: 問題 {count} 件
 _pptx.slide-slide-num-shape-name	スライド {slide_num} - {shape_name}
 _pptx.group-n	グループ {n}
 _pptx.name-text	{name}：{text}
@@ -1850,10 +1843,10 @@ _pptx.poster-image	ポスター画像
 _pptx.kind-background	背景の{kind}
 _pptx.slide-n-of-total	スライド {n} / {total}
 _pptx.left-indent-pt	左インデント
-_pptx.outer-shadow-count-shapes	図形の外側影（{count}個の図形）
+_pptx.outer-shadow-count-shapes#other	図形の外側影（{count}個の図形）
 _pptx.100	等倍
 _pptx.items	件
-_pptx.kind-count-shapes	{kind}（{count}個の対象）
+_pptx.kind-count-shapes#other	{kind}（{count}個の対象）
 _pptx.return-to-normal-view	標準表示に戻る
 _pptx.first-line-indent-pt	最初の行のインデント
 _pptx.custom-show	目的別スライド ショー
@@ -1862,7 +1855,7 @@ _pptx.n-of-total	{n} / {total} 件
 _pptx.speaker-notes	スピーカー ノート
 _pptx.paragraph-line-spacing-spacing-indentation	段落の設定（行間・間隔・インデント）
 _pptx.this-file-is-not-a-picture	このファイルは画像ではありません
-_pptx.glow-count-shapes	図形の光彩（{count}個の図形）
+_pptx.glow-count-shapes#other	図形の光彩（{count}個の図形）
 _pptx.can-t-save	保存できません
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	行間・段落前後の値、またはインデントの値（pt）を正しく入力してください
 _pptx.replace-fonts	フォントの置換
@@ -2036,7 +2029,7 @@ pptx.audio.insert-to-slide	スライドに挿入
 pptx.audio.recorded-inserted	オーディオ「{name}」を挿入しました
 pptx.audio-record	オーディオの録音…
 pptx.media.section-title	メディアの圧縮と互換性
-pptx.media.media-count	{count} 個のメディア ファイル
+pptx.media.media-count#other	{count} 個のメディア ファイル
 pptx.media.compress	メディアの圧縮
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -2140,7 +2133,7 @@ pptx.compare.kind.line	線
 pptx.compare.kind.shape	図形
 pptx.compare.kind.table	表
 pptx.compare.kind.object	オブジェクト
-pptx.compare.title-count	{title} ({n} 件)
+pptx.compare.title-count#other	{title} ({n} 件)
 pptx.compare.slide-added	➕ [スライド追加] スライド {n}: {title}
 pptx.compare.slide-deleted	➖ [スライド削除] スライド {n}: {title}
 pptx.compare.slide-modified	📝 スライド {n}: {title}
@@ -2715,3 +2708,7 @@ pptx.grid-guides-panel.show-guides	ガイドを表示
 pptx.grid-guides-panel.smart-guides	図形がそろったときにスマート ガイドを表示
 pptx.grid-guides-panel.spacing-error	グリッドの間隔は 0.03 cm から 14.2 cm の数値で入力してください
 pptx.links.enter-address	リンクのアドレスを入力するか、このドキュメント内の場所を選んでください。
+pptx.marp-theme	Marp のテーマ…
+pptx.marp-theme.title	Marp のテーマ
+pptx.marp-theme.theme	テーマ
+pptx.marp-theme.custom	（独自の配色）

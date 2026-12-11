@@ -42,11 +42,11 @@ fn shrunk_of(result: &JsValue) -> Option<Shrunk> {
     let width = field("width")?.as_f64()? as u32;
     let height = field("height")?.as_f64()? as u32;
     let data = js_sys::Uint8ClampedArray::new(&field("data")?).to_vec();
-    // The pixels were asked for at a size no bigger than the picture's own, and are no more than the biggest picture taken (`MAX_IMAGE_PIXELS`).
-    if width == 0 || height == 0 || u64::from(width) * u64::from(height) > crate::shrink_decode::MAX_IMAGE_PIXELS || data.len() != (width as usize) * (height as usize) * 4 {
+    // The pixels were asked for at a size no bigger than the picture's own, and are inside the app's one limit (`image_limit::within`).
+    if !ibis_formats::image_limit::within(width, height) || data.len() != (width as usize) * (height as usize) * 4 {
         return None;
     }
-    // limit-ok: as long as `data`, which the check above holds to `MAX_IMAGE_PIXELS` pixels.
+    // limit-ok: as long as `data`, which the check above holds inside `image_limit::within`.
     let mut bgra = Vec::with_capacity(data.len());
     for p in data.chunks_exact(4) {
         bgra.extend_from_slice(&[p[2], p[1], p[0], p[3]]);

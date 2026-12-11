@@ -7,7 +7,7 @@
 use ibis_formats::ibis_ooxml::zip::{EntryMeta, Writer};
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
-    vec![("shell::k0068_xps_pdf_is_drawn", xps_is_drawn), ("shell::k0068_ofd_pdf_is_drawn", ofd_is_drawn)]
+    vec![("shell::k0068_xps_pdf_is_drawn", xps_is_drawn), ("shell::k0068_ofd_pdf_is_drawn", ofd_is_drawn), ("shell::ql_all_pages_q01_q03", ql_all_pages), ("shell::ql_all_pages_q04_q05_rules", ql_all_pages_rules)]
 }
 
 fn xps_bytes(blank: bool) -> Vec<u8> {
@@ -37,7 +37,7 @@ fn first_page_pdf(name: &str, bytes: &[u8]) -> Vec<u8> {
     let dir = crate::shell::scenario::scenario_dir("k0068-fixed-layout");
     std::fs::create_dir_all(&dir).unwrap();
     let out = dir.join(format!("{name}.pdf"));
-    crate::quicklook_first_page_pdf(name, bytes, &out, true).unwrap_or_else(|e| panic!("{name}: {e}"));
+    crate::quicklook_pdf(name, bytes, &out, 1, true).unwrap_or_else(|e| panic!("{name}: {e}"));
     std::fs::read(&out).unwrap()
 }
 
@@ -115,4 +115,74 @@ fn docuworks_drawn() {
         assert!(fills(&pdf) > 2, "{name}: the PDF has more than the paper's fills ({})", fills(&pdf));
         assert!(png_ink > 500, "{name}: the PNG has something on it ({png_ink} pixels)");
     }
+}
+
+/// The pages of a PDF written by the export: the page objects (`/Type /Page`, not `/Pages`), looked for in the plain text and in the object streams.
+fn page_count(pdf: &[u8]) -> usize {
+    let mut text = pdf.to_vec();
+    let mut at = 0;
+    while let Some(i) = pdf[at..].windows(6).position(|w| w == b"stream") {
+        let start = at + i + 6;
+        let Some(end) = pdf[start..].windows(9).position(|w| w == b"endstream") else { break };
+        if let Ok(inflated) = miniz_oxide::inflate::decompress_to_vec_zlib(pdf[start..start + end].trim_ascii()) {
+            text.extend_from_slice(&inflated);
+        }
+        at = start + end + 9;
+    }
+    let mut count = 0;
+    for needle in [&b"/Type/Page"[..], &b"/Type /Page"[..]] {
+        let mut rest = &text[..];
+        while let Some(i) = rest.windows(needle.len()).position(|w| w == needle) {
+            if rest.get(i + needle.len()) != Some(&b's') {
+                count += 1;
+            }
+            rest = &rest[i + needle.len()..];
+        }
+    }
+    count
+}
+
+fn pdf_with(name: &str, bytes: &[u8], max_pages: u32) -> Vec<u8> {
+    let dir = crate::shell::scenario::scenario_dir("ql-all-pages");
+    std::fs::create_dir_all(&dir).unwrap();
+    let out = dir.join(format!("{name}-{max_pages}.pdf"));
+    crate::quicklook_pdf(name, bytes, &out, max_pages, true).unwrap_or_else(|e| panic!("{name}: {e}"));
+    std::fs::read(&out).unwrap()
+}
+
+/// ql-all-pages Q01, Q03 (and the cap of Q09's provisional iPhone preview): the preview (0) draws every page of a docx, a pptx and an xlsx, the thumbnail (1) the first only, and a cap of
+/// N the first N. The count of every page is what `--export pdf` writes (checked by hand with `pdfinfo` against the same file: see the report).
+fn ql_all_pages() {
+    let root = crate::shell::scenario::repo_root().join("test/benchmark");
+    for name in ["securities-registration-statement.docx", "earnings-presentation.pptx", "coffee-chain-sales-report.xlsx"] {
+        let bytes = std::fs::read(root.join(name)).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let all = page_count(&pdf_with(name, &bytes, 0));
+        let first = page_count(&pdf_with(name, &bytes, 1));
+        let three = page_count(&pdf_with(name, &bytes, 3));
+        println!("{name}: all {all}, first {first}, cap 3 -> {three}");
+        assert_eq!(first, 1, "{name}: the thumbnail's path is one page");
+        assert!(all > 3, "{name}: the preview has every page ({all})");
+        assert_eq!(three, 3, "{name}: a cap of 3 is three pages in all");
+    }
+}
+
+/// ql-all-pages Q04, Q05: only the thumbnail asks for one page, only `quicklook_pdf` turns a count into a range, and the old name is nowhere.
+fn ql_all_pages_rules() {
+    let root = crate::shell::scenario::repo_root();
+    let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap_or_else(|e| panic!("{p}: {e}"));
+    for dir in ["apps/macos/quicklook", "apps/ios/quicklook"] {
+        assert!(read(&format!("{dir}/ThumbnailProvider.m")).contains("IbisQLRenderPdf(file, 1, &status)"), "{dir}: the thumbnail draws one page");
+        let preview = read(&format!("{dir}/PreviewProvider.m"));
+        assert!(!preview.contains("IbisQLRenderPdf(file, 1,"), "{dir}: the preview does not ask for one page");
+    }
+    assert!(read("apps/macos/quicklook/PreviewProvider.m").contains("IbisQLRenderPdf(file, 0, &status)"), "macOS preview: every page");
+    assert!(read("apps/ios/quicklook/PreviewProvider.m").contains("kIbisQLPreviewPages"), "iOS preview: the cap is a named, provisional constant");
+    for file in ["crates/ibis-quicklook/src/lib.rs", "apps/macos/quicklook/PreviewProvider.m", "apps/macos/quicklook/IbisQLCommon.m", "apps/ios/quicklook/IbisQLCommon.m", "apps/macos/quicklook/ThumbnailProvider.m", "apps/ios/quicklook/PreviewProvider.m"] {
+        let text = read(file);
+        assert!(!text.contains("render_first_page_pdf") && !text.contains("IbisQLRenderFirstPage"), "{file}: the name that said one page is still here");
+    }
+    let lib = read("crates/ibis-office-app/src/lib.rs");
+    assert_eq!(lib.matches("export::set_slide_cap(max_pages as usize)").count(), 1, "the cap from the page count is made in one place");
+    assert!(!lib.contains("slides: (max_pages > 0)"), "no range `1-N` from the cap: it fails on a file of fewer than N slides");
+    assert!(!lib.contains("slides: Some(\"1\".into())"), "no fixed first page in the app's Quick Look path");
 }

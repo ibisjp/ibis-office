@@ -44,16 +44,24 @@ fix.help-panels.start	Начать с
 fix.dedupe-edit.select-all	Выделить все
 fix.validation.clear-all	Очистить все
 fix.pivot.settings	Параметры
-dedupe.done	Найдено и удалено повторяющихся значений: {gone}; осталось уникальных значений: {left}.
+dedupe.done#one	Найдено и удалено повторяющихся значений: {gone}; {left}
+dedupe.done#few	Найдено и удалено повторяющихся значений: {gone}; {left}
+dedupe.done#many	Найдено и удалено повторяющихся значений: {gone}; {left}
 dedupe.column-heading	Столбец {column} ({heading})
 dedupe.column	Столбец {column}
-text-columns.done	Разделено строк: {rows}.
+text-columns.done#one	Разделено строк: {rows}.
+text-columns.done#few	Разделено строк: {rows}.
+text-columns.done#many	Разделено строк: {rows}.
 text-columns.source	Ячейки для разделения: {cells}
 text-columns.quote	Текстовый разделитель: {quote}
 text-columns.format	Формат данных столбца: {format}
-goto-special.done	Выделено ячеек: {count}.
+goto-special.done#one	Выделено ячеек: {count}.
+goto-special.done#few	Выделено ячеек: {count}.
+goto-special.done#many	Выделено ячеек: {count}.
 edit.refused	Это невозможно выполнить ({error}).
-flash-fill.done	Мгновенное заполнение: заполнено ячеек: {count}.
+flash-fill.done#one	Мгновенное заполнение: заполнено ячеек: {count}.
+flash-fill.done#few	Мгновенное заполнение: заполнено ячеек: {count}.
+flash-fill.done#many	Мгновенное заполнение: заполнено ячеек: {count}.
 fix.misc.flash-fill-couldn-t-recognize	Мгновенное заполнение не смогло распознать шаблон. Введите пример в столбце и повторите попытку.
 fix.validation.any-value	Любое значение
 fix.validation.whole-number	Целое число
@@ -548,7 +556,9 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Эта папка содержит {count} файл(ов), которые не относятся к ibisOffice. Обновление их не удалит. Для надежности рекомендуем перенести их в другую папку.
+fix.update.user-files#one	Эта папка содержит {count} файл, который не относится к ibisOffice. Обновление его не удалит. Для надежности рекомендуем перенести его в другую папку.
+fix.update.user-files#few	Эта папка содержит {count} файла, которые не относятся к ibisOffice. Обновление их не удалит. Для надежности рекомендуем перенести их в другую папку.
+fix.update.user-files#many	Эта папка содержит {count} файлов, которые не относятся к ibisOffice. Обновление их не удалит. Для надежности рекомендуем перенести их в другую папку.
 fix.update.manual	Доступна новая версия {version}.
 fix.update.flatpak.detail	Со страницы загрузки получите .flatpak для вашей системы (x86_64 или aarch64) и установите его заново этой командой: {command}
 fix.update.source.detail	Обновите исходный код и соберите его заново. Страница загрузки: {url}
@@ -575,7 +585,9 @@ docx.form-fill.export-csv	Записать в CSV
 docx.form-fill.export-json	Записать в JSON
 docx.form-fill.exported	Записано
 docx.form-fill.load-csv	Прочитать CSV
-docx.form-fill.csv-loaded	Прочитано строк CSV: {count}; первая строка заполняет форму.
+docx.form-fill.csv-loaded#one	Прочитано строк CSV: {count}; первая строка заполняет форму.
+docx.form-fill.csv-loaded#few	Прочитано строк CSV: {count}; первая строка заполняет форму.
+docx.form-fill.csv-loaded#many	Прочитано строк CSV: {count}; первая строка заполняет форму.
 docx.form-fill.csv-empty	В CSV нет строк.
 docx.form-fill.csv-native-only	Чтение CSV пока недоступно в браузере.
 docx.form-fill.prev	Предыдущая строка
@@ -584,11 +596,17 @@ docx.form-fill.write-documents	Записать заполненные доку�
 docx.form-fill.write-needs-file	Сначала сохраните форму; ее файл является шаблоном документов.
 docx.form-fill.write-needs-csv	Сначала прочитайте CSV; каждая строка создает один документ.
 docx.form-fill.write-definition	Выберите описание формы (JSON или YAML)
-docx.form-fill.write-done	Записано документов: {count} (record-1.docx ...) в папку.
+docx.form-fill.write-done#one	Записано документов: {count} (record-1.docx ...) в папку.
+docx.form-fill.write-done#few	Записано документов: {count} (record-1.docx ...) в папку.
+docx.form-fill.write-done#many	Записано документов: {count} (record-1.docx ...) в папку.
 docx.form-fill.load-definition	Прочитать описание формы
 docx.form-fill.make-definition	Создать описание формы (каждое поле как текст)
-docx.form-fill.definition-loaded	Прочитано описание полей: {count} (тип, maxChars, format).
-docx.form-fill.too-long	{chars} символов; предел — {max}.
+docx.form-fill.definition-loaded#one	Прочитано описание полей: {count} (тип, maxChars, format).
+docx.form-fill.definition-loaded#few	Прочитано описание полей: {count} (тип, maxChars, format).
+docx.form-fill.definition-loaded#many	Прочитано описание полей: {count} (тип, maxChars, format).
+docx.form-fill.too-long#one	{chars} символ; предел — {max}.
+docx.form-fill.too-long#few	{chars} символа; предел — {max}.
+docx.form-fill.too-long#many	{chars} символов; предел — {max}.
 docx.form-fill.not-number	Введите число (цифры и десятичная точка, без запятых и единиц).
 docx.form-fill.export-refused	Не записано: сначала исправьте эти поля: {fields}
 fix.update.log-none	Журнала обновлений пока нет.

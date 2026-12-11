@@ -315,21 +315,20 @@ impl BaseEditor {
         let top10 = p.top10;
         let is_bold = p.bold;
         let is_italic = p.italic;
+        // 上位/下位 N: the box is the rank, a count (1–1000 items, 1–100 percent) with ▲▼. The rule is made by OK, not on
+        // Enter, so a step only changes the box. A value or a formula has none.
+        let formula_field = crate::shell::chrome::text_field(&p.formula).full_width();
+        let formula_field = match top10 {
+            Some((_, percent)) => formula_field.spinner("conditional-top10-rank", crate::shell::chrome::SpinnerSpec::new(1.0, 4).range(1.0, if percent { 100.0 } else { 1000.0 }).integer_only(), cx, |_, _, _, _| {}),
+            None => formula_field,
+        };
         let body = v_flex().gap_2().px(px(18.)).py(px(8.))
             .p_0().child(div().text_sm().child(SharedString::from(crate::shell::i18n::format("_xlsx.applies-to-range", &[("range", &range)]))))
             .child(crate::shell::chrome::dropdown_row("", mark("kind", crate::shell::chrome::Dropdown::from_entries("conditional-kind",kind_label,choices,true,0,&editor).wide().into_any_element())))
             .child(mark("range", super::range_field::local_range_field(&p.range,"conditional_edit-p-range",false,cx).into_any_element()))
-            .child(mark("formula", {
-                // 上位/下位 N: the box is the rank, a count (1–1000 items, 1–100 percent) with ▲▼. The rule is made by OK, not on
-                // Enter, so a step only changes the box. A value or a formula has none.
-                let field = crate::shell::chrome::text_field(&p.formula).full_width();
-                match top10 {
-                    Some((_, percent)) => field.spinner("conditional-top10-rank", crate::shell::chrome::SpinnerSpec::new(1.0, 4).range(1.0, if percent { 100.0 } else { 1000.0 }).integer_only(), cx, |_, _, _, _| {}),
-                    None => field,
-                }
-                .into_any_element()
-            }))
-            .when(top10.is_none() && p.kind.is_some_and(|k|k>=6), |d| d.child(mark("formula2",crate::shell::chrome::text_field(&p.formula2).full_width().into_any_element())))
+            // The kind above says what the boxes are: rows with no label of their own.
+            .child(crate::shell::chrome::control_row(SharedString::default(), mark("formula", formula_field.into_any_element())))
+            .when(top10.is_none() && p.kind.is_some_and(|k|k>=6), |d| d.child(crate::shell::chrome::control_row(SharedString::default(), mark("formula2",crate::shell::chrome::text_field(&p.formula2).full_width().into_any_element()))))
             .when_some(top10, |d, (bottom, percent)| {
                 d.child(h_flex().gap_1()
                     .child(mark("top10-bottom", crate::shell::chrome::action_button("conditional-top10-bottom").small().label(if bottom { crate::shell::i18n::text("_xlsx.cf-bottom") } else { crate::shell::i18n::text("_xlsx.cf-top") }).on_click(cx.listener(|this, _, _, cx| {

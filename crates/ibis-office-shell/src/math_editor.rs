@@ -77,6 +77,7 @@ pub fn math_dialog(spec: MathDialogSpec, cx: &Context<BaseEditor>) -> SidebarPan
         .child(format_control)
         .child(MathPreview { math: parsed })
         .child(div().text_sm().text_color(chrome::text_secondary()).child(text("math.editor.hint")))
+        // ui-row-ok: the formula's own text, the body of the editor under its preview (its hint above is a sentence, not a label)
         .child(chrome::text_field(&spec.input).full_width())
         .children(spec.options);
     if let Some(open) = spec.context_menu {
