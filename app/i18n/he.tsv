@@ -458,8 +458,12 @@ docx.context-menu.delete-column	מחיקת עמודה
 docx.paragraph-panel.align-indent	יישור והזחה
 docx.cell-structure.merging-splitting-cells-can-t	לא ניתן לשמור מיזוג או פיצול של תאים במסמך זה: {error}
 docx.find.i-n	{i} מתוך {n}
-docx.find.n-results	{n} תוצאות
-docx.mod.n-characters	{n} תווים
+docx.find.n-results#one	{n} תוצאה
+docx.find.n-results#two	{n} תוצאות
+docx.find.n-results#other	{n} תוצאות
+docx.mod.n-characters#one	{n} תו
+docx.mod.n-characters#two	{n} תווים
+docx.mod.n-characters#other	{n} תווים
 docx.style-panel.modify-style-name	שינוי סגנון: {name}
 docx.help-panels.heading-n	כותרת {n}
 docx.toolbar.toc-n	תוכן עניינים {n}
@@ -474,6 +478,19 @@ docx.toolbar.phonetic-guide	מדריך הגייה…
 docx.ruby-panel.phonetic-guide	מדריך הגייה
 docx.ruby-panel.ruby-text	טקסט הגייה
 docx.ruby-panel.remove-ruby	מחיקת הגייה
+docx.ruby-panel.unify	החלת היסט, גודל וגופן על כל המסמך
+docx.ruby-panel.offset	היסט
+docx.ruby-panel.font	גופן
+docx.ruby-panel.size	גודל
+docx.ruby-panel.alignment	יישור
+docx.ruby-panel.align-center	מרכז
+docx.ruby-panel.align-distribute-1	מפוזר 1
+docx.ruby-panel.align-distribute-2	מפוזר 2
+docx.ruby-panel.align-left	שמאל
+docx.ruby-panel.align-right	ימין
+docx.ruby-panel.align-right-vertical	ימין אנכי
+docx.ruby-panel.split	פיצול
+docx.ruby-panel.join	מיזוג
 docx.ruby-panel.select-text-add-phonetic-guide	בחר את הטקסט שאליו יש להוסיף מדריך הגייה
 xlsx.table-to-range	המרה לטווח
 xlsx.conditional-menu	עיצוב מותנה
@@ -676,13 +693,6 @@ docx.picture.saturation.50	רוויה 50%
 docx.picture.saturation.100	רוויה 100% (רגיל)
 docx.picture.saturation.200	רוויה 200%
 docx.picture.saturation.300	רוויה 300%
-docx.picture.transparency	שקיפות תמונה
-docx.picture.transparency.0	שקיפות 0% (אטום)
-docx.picture.transparency.15	שקיפות 15%
-docx.picture.transparency.30	שקיפות 30%
-docx.picture.transparency.50	שקיפות 50%
-docx.picture.transparency.65	שקיפות 65%
-docx.picture.transparency.80	שקיפות 80%
 docx.picture.soft-edge	קצוות רכים
 docx.picture.soft-edge.none	ללא
 docx.picture.soft-edge.1pt	1 נק׳
@@ -1162,7 +1172,9 @@ docx.merge-panel.there-no-recipient-list	אין רשימת נמענים
 docx.merge-panel.there-no-document	אין מסמך
 docx.merge-panel.mail-merge	מיזוג דואר
 docx.mail-merge	מיזוג דואר…
-merge.done	התוצאות של {n} נמענים נשמרו
+merge.done#one	התוצאות של {n} נמען נשמרו
+merge.done#two	התוצאות של {n} נמענים נשמרו
+merge.done#other	התוצאות של {n} נמענים נשמרו
 docx.picture-panel.picture-corrections	תיקוני תמונה
 docx.picture-panel.brightness-10-percent	בהירות −10%
 docx.picture-panel.brightness-plus-10-percent	בהירות +10%
@@ -1214,7 +1226,7 @@ _docx.moved-to-item-name-idx	עבר ל{item_name} {idx}
 _docx.moved-to-bookmark-name	עבר לסימנייה "{name}"
 _docx.picture-n	תמונה {n}
 _docx.heading-level	כותרת {level}
-_docx.table-rows-rows-columns-columns	טבלה ({rows} שורות × {columns} עמודות)
+_docx.table-rows-rows-columns-columns	טבלה ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	תוצאת מיזוג {n}
 _docx.style-st	סגנון: {st}
@@ -1233,7 +1245,7 @@ _docx.form-item-2	פריט 2
 _docx.form-item-3	פריט 3
 _docx.heading-level-skipped-from-prev-to-curr-title	דילוג ברמת כותרת מ-{prev} ל-{curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	טקסט קישור לא ברור ("{text}"). השתמש בטקסט תיאורי שמציין לאן הקישור מוביל.
-_docx.check-results-errors-errors-warnings-warnings-no	תוצאות בדיקה: {errors} שגיאות, {warnings} אזהרות, {notices} רמזים
+_docx.check-results-errors-errors-warnings-warnings-no	תוצאות בדיקה: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	סמלים
 _docx.no-index-entries-found	לא נמצאו ערכים במפתח.
 _docx.hyphen	מקף
@@ -1281,7 +1293,9 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	לא ניתן לקבל א
 _docx.enter-a-field-code	הזן קוד שדה.
 _docx.caption-text	טקסט כיתוב
 _docx.caption-text-2	טקסט כיתוב
-_docx.count-results	{count} תוצאות
+_docx.count-results#one	{count} תוצאה
+_docx.count-results#two	{count} תוצאות
+_docx.count-results#other	{count} תוצאות
 _docx.in-line-with-text	בשורה עם הטקסט
 _docx.tab-stop-position-pt	מיקום עצירת טאב
 _docx.distribute-horizontally	פיזור אופקי
@@ -1412,8 +1426,12 @@ docx.merge-panel.range-current	הנמען הנוכחי
 docx.merge-panel.range-from-to	מ- עד
 docx.merge-panel.print-from	מ-
 docx.merge-panel.print-to	עד
-docx.merge.printed-count	הודפסו {n} מסמכים ממוזגים
-docx.merge.exported-pdf-count	יוצאו {n} מסמכים ממוזגים ל-PDF
+docx.merge.printed-count#one	הודפס מסמך ממוזג אחד
+docx.merge.printed-count#two	הודפסו שני מסמכים ממוזגים
+docx.merge.printed-count#other	הודפסו {n} מסמכים ממוזגים
+docx.merge.exported-pdf-count#one	יוצא מסמך ממוזג אחד ל-PDF
+docx.merge.exported-pdf-count#two	יוצאו שני מסמכים ממוזגים ל-PDF
+docx.merge.exported-pdf-count#other	יוצאו {n} מסמכים ממוזגים ל-PDF
 docx.merge.print-failed	הדפסת המסמכים הממוזגים נכשלה: {error}
 docx.merge.pdf-failed	ייצוא ה-PDF הממוזג נכשל: {error}
 docx.merge.printing	מעבד מסמכים ממוזגים…
@@ -1470,7 +1488,9 @@ docx.compress.print-220-ppi	הדפסה (220 ppi)
 docx.compress.web-150-ppi	אינטרנט (150 ppi)
 docx.compress.email-96-ppi	דואר אלקטרוני (96 ppi)
 docx.compress.no-smaller	לא ניתן להקטין את התמונות
-docx.compress.compressed-n	נדחסו {n} תמונה/ות ({before} KB → {after} KB)
+docx.compress.compressed-n#one	נדחסה {n} תמונה ({before} KB → {after} KB)
+docx.compress.compressed-n#two	נדחסו {n} תמונות ({before} KB → {after} KB)
+docx.compress.compressed-n#other	נדחסו {n} תמונות ({before} KB → {after} KB)
 docx.options.image-quality	גודל ואיכות תמונה…
 docx.options.image-quality.heading	גודל ואיכות תמונה
 docx.options.image.do-not-compress	אל תדחוס תמונות בקובץ
@@ -1538,8 +1558,10 @@ docx.merge-panel.check-errors	בדוק שגיאות
 docx.merge-panel.error-check.no-recipients	לא נטענה רשימת נמענים.
 docx.merge-panel.error-check.no-fields	לא נמצאו שדות מיזוג במסמך.
 docx.merge-panel.error-check.missing-fields	שדות שלא נמצאו ברשימת הנמענים: {fields}
-docx.merge-panel.error-check.empty-records	נמצאו {count} רשומות ריקות.
-docx.merge-panel.error-check.passed	לא נמצאו שגיאות מיזוג דואר ({count} רשומות, {field_count} שדות).
+docx.merge-panel.error-check.empty-records#one	נמצאה רשומה ריקה אחת.
+docx.merge-panel.error-check.empty-records#two	נמצאו שתי רשומות ריקות.
+docx.merge-panel.error-check.empty-records#other	נמצאו {count} רשומות ריקות.
+docx.merge-panel.error-check.passed	לא נמצאו שגיאות מיזוג דואר ({count}, {field_count}).
 docx.picture.artistic-effects	אפקטים אמנותיים
 docx.picture.artistic-effects.applied	הופעל אפקט אמנותי.
 docx.picture.artistic-effects.none	ללא
@@ -1634,8 +1656,12 @@ docx.reference.insert-citation	הוספת ציטוט
 docx.reference.bibliography	ביבליוגרפיה
 docx.reference.bibliography.update	עדכון ביבליוגרפיה
 docx.reference.citation.inserted	נוסף הציטוט "{tag}".
-docx.reference.bibliography.inserted	נוספה ביבליוגרפיה ({count} ערכים).
-docx.reference.bibliography.updated	הביבליוגרפיה עודכנה ({count} ערכים).
+docx.reference.bibliography.inserted#one	נוספה ביבליוגרפיה ({count} ערך).
+docx.reference.bibliography.inserted#two	נוספה ביבליוגרפיה ({count} ערכים).
+docx.reference.bibliography.inserted#other	נוספה ביבליוגרפיה ({count} ערכים).
+docx.reference.bibliography.updated#one	הביבליוגרפיה עודכנה ({count} ערך).
+docx.reference.bibliography.updated#two	הביבליוגרפיה עודכנה ({count} ערכים).
+docx.reference.bibliography.updated#other	הביבליוגרפיה עודכנה ({count} ערכים).
 docx.reference.bibliography.heading	ביבליוגרפיה
 docx.reference.bibliography.no-citations	אין מקורות במסמך הנוכחי.
 docx.reference.citation.default-tag	מקור
@@ -1796,9 +1822,15 @@ _docx.company-value	חברה: {value}
 _docx.last-modified-by-value	עודכן לאחרונה על ידי: {value}
 _docx.custom-properties-count	מאפיינים מותאמים ({count})
 _docx.found-details	נמצא: {details}
-_docx.count-comments-found	נמצאו {count} הערות
-_docx.count-revisions-found	נמצאו {count} שינויים במעקב
-_docx.count-headers-footers-found	נמצאו {count} כותרות עליונות ותחתונות
+_docx.count-comments-found#one	נמצאה {count} הערה
+_docx.count-comments-found#two	נמצאו {count} הערות
+_docx.count-comments-found#other	נמצאו {count} הערות
+_docx.count-revisions-found#one	נמצא שינוי אחד במעקב
+_docx.count-revisions-found#two	נמצאו שני שינויים במעקב
+_docx.count-revisions-found#other	נמצאו {count} שינויים במעקב
+_docx.count-headers-footers-found#one	נמצאה {count} כותרת עליונה או תחתונה
+_docx.count-headers-footers-found#two	נמצאו {count} כותרות עליונות ותחתונות
+_docx.count-headers-footers-found#other	נמצאו {count} כותרות עליונות ותחתונות
 _docx.count-hidden-text-found	נמצאו {count} קטעי טקסט מוסתר
 _docx.items	פריטים
 _docx.para-item	פסקה {para}
@@ -1831,13 +1863,17 @@ docx.print-panel.nup.8	8 עמודים בכל גיליון
 docx.print-panel.nup.16	16 עמודים בכל גיליון
 docx.print-panel.page-border	צייר מסגרות עמוד
 docx.print-panel.section.options	אפשרויות הדפסה
-docx.print-panel.summary	{pages} מתוך {total} עמודים ({copies} עותקים)
+docx.print-panel.summary#one	{pages} מתוך {total} עמוד ({copies})
+docx.print-panel.summary#two	{pages} מתוך {total} עמודים ({copies})
+docx.print-panel.summary#other	{pages} מתוך {total} עמודים ({copies})
 docx.print-panel.print	הדפסה
 docx.print-panel.no-pages-selected	לא נבחרו עמודים להדפסה.
 docx.print-panel.invalid-range-token	מפרט עמודים לא תקין: '{token}'
 docx.print-panel.section-not-found	המקטע שצוין לא נמצא: '{section}'
 docx.print-panel.page-in-section-not-found	העמוד {page} לא נמצא במקטע {section}
-docx.print-panel.page-out-of-range	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמודים)
+docx.print-panel.page-out-of-range#one	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמוד)
+docx.print-panel.page-out-of-range#two	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמודים)
+docx.print-panel.page-out-of-range#other	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמודים)
 docx.reference.source-manager	מנהל מקורות…
 docx.source-manager.title	מנהל מקורות
 docx.source-manager.master-list	רשימה ראשית
@@ -2016,19 +2052,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	עריכת צבעים וגופנים של ערכת הנושא…
 docx.design.themes.applied	הוחלה ערכת הנושא "{name}"
 docx.design.theme-colors	צבעים
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	גווני אפור
-docx.design.theme-colors.blue_warm	כחול חם
-docx.design.theme-colors.blue	כחול
-docx.design.theme-colors.blue_green	כחול-ירוק
-docx.design.theme-colors.green	ירוק
-docx.design.theme-colors.orange	כתום
-docx.design.theme-colors.red_orange	אדום-כתום
-docx.design.theme-colors.violet	סגול
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	התאמה אישית של צבעים…
 docx.design.theme-colors.applied	הוחלו צבעי ערכת הנושא "{name}"
 docx.design.theme-colors.custom-applied	הוחלו צבעים וגופנים מותאמים אישית של ערכת הנושא
@@ -2084,7 +2107,9 @@ docx.ink.erase-all	מחק את כל הדיו
 docx.ink.status.drawn	נוספה קו דיו
 docx.ink.status.converted-shape	הדיו הומר לצורה
 docx.ink.status.erased	הדיו נמחק
-docx.ink.status.selected-count	נבחרו {count} קווי דיו
+docx.ink.status.selected-count#one	נבחר קו דיו אחד
+docx.ink.status.selected-count#two	נבחרו שני קווי דיו
+docx.ink.status.selected-count#other	נבחרו {count} קווי דיו
 docx.ink.status.gesture-delete	תנועה: הטקסט נמחק באמצעות קו חוצה
 docx.ink.status.gesture-select	תנועה: הטקסט נבחר באמצעות עיגול
 docx.ink.status.gesture-highlight	תנועה: הטקסט הודגש
@@ -2173,7 +2198,9 @@ docx.source-manager.saved-current	"{tag}" נשמר במסמך הנוכחי.
 docx.source-manager.citation-inserted	הציטוט "{tag}" הוסף.
 docx.list-style.default-name	רשימה מותאמת אישית
 docx.print-panel.range.no-selection	אין בחירה
-docx.print-panel.pages-of-total	מתוך {total} עמודים
+docx.print-panel.pages-of-total#one	מתוך {total} עמוד
+docx.print-panel.pages-of-total#two	מתוך {total} עמודים
+docx.print-panel.pages-of-total#other	מתוך {total} עמודים
 docx.template.parse-error	שגיאת ניתוח: {error}
 docx.template.no-word-data	לתבנית אין נתוני מסמך Word.
 docx.template.no-document	אין מסמך פתוח.
@@ -2211,7 +2238,9 @@ merge.flow.formats	פורמטים: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	רשימת נמענים + המסמך הזה ← מכתבים מותאמים אישית
 merge.flow.edit-recipients	ערוך נמענים…
 merge.flow.count	{n} נבחרו / {total} סך הכול
-merge.flow.target-count	נבחרו {n} נמענים
+merge.flow.target-count#one	נבחר {n} נמען
+merge.flow.target-count#two	נבחרו {n} נמענים
+merge.flow.target-count#other	נבחרו {n} נמענים
 merge.flow.new-list	צור רשימת נמענים…
 merge.flow.name	שם
 merge.flow.company	חברה
@@ -2267,13 +2296,17 @@ merge.flow.filter-value	ערך להתאמה
 merge.review.fields-list	שדות מיזוג להוספה
 merge.review.row-number	נמען {n}
 merge.review.no-issues	לא נמצאו בעיות בשדות המיזוג.
-merge.review.issue-count	{n} פריטים דורשים בדיקה
+merge.review.issue-count#one	{n} פריט דורש בדיקה
+merge.review.issue-count#two	{n} פריטים דורשים בדיקה
+merge.review.issue-count#other	{n} פריטים דורשים בדיקה
 merge.review.empty-field	{name}: {field} ריק
 merge.review.missing-field	השדה "{field}" חסר ברשימת הנמענים
 merge.review.more-issues	נותרו שדות ריקים נוספים. בדוק את רשימת הנמענים.
 merge.review.continue-empty	הפלט עם שדות ריקים
 merge.review.fix-missing	בחר פריט כדי לבדוק את המסמך ולתקן את השדה או את רשימת הנמענים.
-merge.review.actual-output	פלט זה: {n} נמענים
+merge.review.actual-output#one	פלט זה: {n} נמען
+merge.review.actual-output#two	פלט זה: {n} נמענים
+merge.review.actual-output#other	פלט זה: {n} נמענים
 merge.review.more-recipients	ועוד {n}
 merge.review.invalid-range	הזן מיקום התחלה וסיום תקינים בתוך רשימת הנמענים שנבחרה.
 merge.review.output-range	נמענים לפלט (מיקומים ברשימת היעד)
@@ -2371,7 +2404,15 @@ docx.view.marks.optional-hyphens	מקפים אופציונליים
 docx.view.marks.anchors	עוגנים של אובייקטים
 docx.page-setup.tab-other	פריסה
 docx.page-setup.columns	עמודות
-docx.page-setup.columns-unit	עמודות
+docx.page-setup.columns-n#one	{n} עמודה
+docx.page-setup.columns-n#two	{n} עמודות
+docx.page-setup.columns-n#other	{n} עמודות
+docx.page-setup.chars-unit#one	תו
+docx.page-setup.chars-unit#two	תווים
+docx.page-setup.chars-unit#other	תווים
+docx.page-setup.lines-unit#one	שורה
+docx.page-setup.lines-unit#two	שורות
+docx.page-setup.lines-unit#other	שורות
 docx.page-setup.grid-spec	רשת
 docx.page-setup.grid-default	ללא רשת
 docx.page-setup.grid-lines	הגדר רשת שורות בלבד
@@ -2408,13 +2449,31 @@ docx.style-panel.theme-body-latin	+גוף
 docx.style-panel.theme-heading-latin	+כותרות
 docx.style-panel.theme-body-east-asian	+גוף אסייתי
 docx.style-panel.theme-heading-east-asian	+כותרות אסייתי
-docx.odt-unkept.headers	כותרות עליונות ותחתונות
-docx.odt-unkept.notes	הערות שוליים והערות סיום
-docx.odt-unkept.comments	הערות
 docx.odt-unkept.shapes	צורות ותיבות טקסט
-docx.odt-unkept.layout	הגדרות עמוד, הזחות ורווחים בפסקאות, מספור, גבולות ורוחבים של טבלאות
-docx.odt-unkept.controls	פקדי טופס ותוכן (תיבות סימון, רשימות נפתחות ועוד; מה שהם מציגים נשאר כטקסט)
-docx.odt-unkept.table-styles	סגנונות טבלה (עיצוב שורות כותרת ופסים; הטבלאות שומרות על המראה שלהן)
+docx.odt-unkept.row-lines	קווים המצוירים בתוך שורות טבלה (ממסמכי Ichitaro)
+docx.odt-unkept.format-changes	שינויים במעקב בעיצוב פסקאות, טבלאות והגדרת עמוד
+docx.print.comment-balloon	הערה [{mark}]:
+docx.show-borders-and-shading	גבולות והצללה…
+docx.borders-shading.title	גבולות והצללה
+docx.borders-shading.setting	הגדרה
+docx.borders-shading.box	תיבה
+docx.borders-shading.all	הכל
+docx.borders-shading.grid	רשת
+docx.borders-shading.custom	מותאם אישית
+docx.borders-shading.edges	גבולות
+docx.borders-shading.inside-horizontal	גבול אופקי פנימי
+docx.borders-shading.inside-vertical	גבול אנכי פנימי
+docx.borders-shading.style	סגנון
+docx.borders-shading.width	רוחב
+docx.borders-shading.color	צבע
+docx.borders-shading.shading	מילוי
+docx.borders-shading.no-color	ללא צבע
+docx.borders-shading.apply-to	החל על
+docx.borders-shading.cell	תא
+docx.borders-shading.table	טבלה
+docx.borders-shading.paragraph	פיסקה
+docx.ruby-panel.help-mouse	בחרו בתצוגה המקדימה את טקסט הבסיס ולחצו לחיצה ימנית כדי לאחד. כשהקו האנכי האדום מוצג, לחצו לחיצה ימנית כדי לפצל.
+docx.ruby-panel.help-touch	בחרו בתצוגה המקדימה את טקסט הבסיס ולחצו לחיצה ארוכה כדי לאחד. כשהקו האנכי האדום מוצג, לחצו לחיצה ארוכה כדי לפצל.
 # ibisOffice UI text (Hebrew): fix. key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	לנתונים שלי יש כותרות: כן
 fix.dedupe-edit.my-data-has-headers-off	לנתונים שלי יש כותרות: לא
@@ -2461,16 +2520,24 @@ fix.help-panels.start	התחל מ
 fix.dedupe-edit.select-all	בחר הכול
 fix.validation.clear-all	נקה הכול
 fix.pivot.settings	הגדרות
-dedupe.done	נמצאו והוסרו {gone} ערכים כפולים; נותרו {left} ערכים ייחודיים.
+dedupe.done#one	נמצא והוסר ערך כפול אחד; {left}
+dedupe.done#two	נמצאו והוסרו שני ערכים כפולים; {left}
+dedupe.done#other	נמצאו והוסרו {gone} ערכים כפולים; {left}
 dedupe.column-heading	עמודה {column} ({heading})
 dedupe.column	עמודה {column}
-text-columns.done	פוצלו {rows} שורות.
+text-columns.done#one	פוצלה {rows} שורה.
+text-columns.done#two	פוצלו {rows} שורות.
+text-columns.done#other	פוצלו {rows} שורות.
 text-columns.source	תאים לפיצול: {cells}
 text-columns.quote	מזהה טקסט: {quote}
 text-columns.format	תבנית נתוני עמודה: {format}
-goto-special.done	נבחרו {count} תאים.
+goto-special.done#one	נבחר {count} תא.
+goto-special.done#two	נבחרו {count} תאים.
+goto-special.done#other	נבחרו {count} תאים.
 edit.refused	לא ניתן לבצע פעולה זו ({error}).
-flash-fill.done	מילוי מהיר: מולאו {count} תאים.
+flash-fill.done#one	מילוי מהיר: מולא {count} תא.
+flash-fill.done#two	מילוי מהיר: מולאו {count} תאים.
+flash-fill.done#other	מילוי מהיר: מולאו {count} תאים.
 fix.misc.flash-fill-couldn-t-recognize	מילוי מהיר לא זיהה תבנית. הקלד דוגמה בעמודה ונסה שוב.
 fix.validation.any-value	כל ערך
 fix.validation.whole-number	מספר שלם
@@ -2965,7 +3032,9 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	תיקייה זו מכילה {count} קבצים שאינם חלק מ-ibisOffice. העדכון לא ימחק אותם. לביטחון, מומלץ להעביר אותם לתיקייה אחרת.
+fix.update.user-files#one	תיקייה זו מכילה {count} קובץ שאינו חלק מ-ibisOffice. העדכון לא ימחק אותו. לביטחון, מומלץ להעביר אותו לתיקייה אחרת.
+fix.update.user-files#two	תיקייה זו מכילה {count} קבצים שאינם חלק מ-ibisOffice. העדכון לא ימחק אותם. לביטחון, מומלץ להעביר אותם לתיקייה אחרת.
+fix.update.user-files#other	תיקייה זו מכילה {count} קבצים שאינם חלק מ-ibisOffice. העדכון לא ימחק אותם. לביטחון, מומלץ להעביר אותם לתיקייה אחרת.
 fix.update.manual	גרסה חדשה {version} זמינה.
 fix.update.flatpak.detail	מדף ההורדה, קבל את קובץ ה-.flatpak המתאים למערכת שלך (x86_64 או aarch64) והתקן אותו מחדש בעזרת הפקודה: {command}
 fix.update.source.detail	עדכן את קוד המקור ובנה אותו מחדש. דף ההורדה: {url}
@@ -2992,7 +3061,9 @@ docx.form-fill.export-csv	כתוב כ-CSV
 docx.form-fill.export-json	כתוב כ-JSON
 docx.form-fill.exported	נכתב
 docx.form-fill.load-csv	קרא CSV
-docx.form-fill.csv-loaded	נקראו {count} שורות מה-CSV; הראשונה ממלאת את הטופס.
+docx.form-fill.csv-loaded#one	נקראה {count} שורה מה-CSV; הראשונה ממלאת את הטופס.
+docx.form-fill.csv-loaded#two	נקראו {count} שורות מה-CSV; הראשונה ממלאת את הטופס.
+docx.form-fill.csv-loaded#other	נקראו {count} שורות מה-CSV; הראשונה ממלאת את הטופס.
 docx.form-fill.csv-empty	ה-CSV לא מכיל שורות.
 docx.form-fill.csv-native-only	קריאת CSV עדיין אינה זמינה בדפדפן.
 docx.form-fill.prev	השורה הקודמת
@@ -3001,11 +3072,17 @@ docx.form-fill.write-documents	כתוב מסמכים מלאים
 docx.form-fill.write-needs-file	שמור תחילה את הטופס; הקובץ שלו הוא התבנית של המסמכים.
 docx.form-fill.write-needs-csv	קרא תחילה CSV; כל שורה יוצרת מסמך אחד.
 docx.form-fill.write-definition	בחר את הגדרת הטופס (JSON או YAML)
-docx.form-fill.write-done	נכתבו {count} מסמכים (record-1.docx ...) לתיקייה.
+docx.form-fill.write-done#one	נכתב {count} מסמך (record-1.docx ...) לתיקייה.
+docx.form-fill.write-done#two	נכתבו {count} מסמכים (record-1.docx ...) לתיקייה.
+docx.form-fill.write-done#other	נכתבו {count} מסמכים (record-1.docx ...) לתיקייה.
 docx.form-fill.load-definition	קרא הגדרת טופס
 docx.form-fill.make-definition	צור הגדרת טופס (כל שדה כטקסט)
-docx.form-fill.definition-loaded	נקראה הגדרה של {count} שדות (סוג, maxChars, format).
-docx.form-fill.too-long	{chars} תווים; המגבלה היא {max}.
+docx.form-fill.definition-loaded#one	נקראה הגדרה של {count} שדה (סוג, maxChars, format).
+docx.form-fill.definition-loaded#two	נקראה הגדרה של {count} שדות (סוג, maxChars, format).
+docx.form-fill.definition-loaded#other	נקראה הגדרה של {count} שדות (סוג, maxChars, format).
+docx.form-fill.too-long#one	{chars} תו; המגבלה היא {max}.
+docx.form-fill.too-long#two	{chars} תווים; המגבלה היא {max}.
+docx.form-fill.too-long#other	{chars} תווים; המגבלה היא {max}.
 docx.form-fill.not-number	הזן מספר (ספרות ונקודה עשרונית, בלי פסיקים או יחידות).
 docx.form-fill.export-refused	לא נכתב: תקן תחילה את השדות האלה: {fields}
 fix.update.log-none	עדיין אין יומן עדכון.
@@ -3036,6 +3113,7 @@ medical.dicom.params-heading	פרמטרים של הדמיה ותמונה (לא �
 medical.dicom.params-head	| פריט | ערך |
 medical.dicom.warning.compressed	תחביר ההעברה `{ts_uid}` דחוס, ולכן התמונה לא פוענחה במצב Wasm או במצב קל, וחולצו רק המטא-נתונים (השתמש בתמונה לא דחוסה או המר בגרסת שולחן העבודה).
 medical.dicom.warning.size	גודל התמונה מחוץ לטווח הנתמך, ולכן תצוגה מקדימה דולגה.
+medical.dicom.warning.pixels-short	נתוני התמונה קצרים מהגודל המוצהר, ולכן תצוגה מקדימה דולגה.
 medical.dicom.warning.pixel-format	פורמט הפיקסלים (samples={samples}, bits={bits}) אינו נתמך, ולכן חולצו רק המטא-נתונים.
 medical.dicom.warning.j2k-unreadable	לא ניתן לקרוא את נתוני הפיקסלים של JPEG 2000, ולכן חולצו רק המטא-נתונים.
 medical.dicom.warning.jls-unreadable	לא ניתן לקרוא את נתוני הפיקסלים של JPEG-LS, ולכן חולצו רק המטא-נתונים.
@@ -3044,15 +3122,23 @@ medical.dicom.warning.j2k-decode	פענוח JPEG 2000 נכשל, ולכן חול�
 medical.dicom.warning.jls-decode	פענוח JPEG-LS נכשל, ולכן חולצו רק המטא-נתונים: {error}
 medical.dicom.warning.jxl-header	לא ניתן לקרוא את הכותרת של JPEG-XL, ולכן חולצו רק המטא-נתונים: {error}
 medical.dicom.warning.jxl-frame	לא ניתן לרנדר מסגרת של JPEG-XL, ולכן חולצו רק המטא-נתונים: {error}
-medical.dicom.warning.j2k-channels	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
-medical.dicom.warning.jls-channels	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיבים ל-PNG, ולכן חולצו רק המטא-נתונים.
-medical.dicom.warning.jxl-channels	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.j2k-channels#one	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוץ ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.j2k-channels#two	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.j2k-channels#other	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jls-channels#one	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיב ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jls-channels#two	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיבים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jls-channels#other	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיבים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jxl-channels#one	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוץ ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jxl-channels#two	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jxl-channels#other	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
 medical.fhir.default-title	מסמך HL7 FHIR
 medical.fhir.default-title-xml	מסמך XML של HL7 FHIR
 medical.cda.default-title	מסמך בדיקה רפואית ספציפית (HL7 CDA)
 medical.fhir.default-title-docx	מכתב הפניה
 medical.fhir.notice	תצוגה זו היא תמלול מובנה נאמן של נתוני HL7 FHIR, ואינה תומכת בהחלטות לגבי אבחון או טיפול.
-medical.fhir.authenticity	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, {signatures} רכיבי חתימה (נחתם על ידי: {signers})
+medical.fhir.authenticity#one	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, רכיב חתימה אחד (נחתם על ידי: {signers})
+medical.fhir.authenticity#two	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, שני רכיבי חתימה (נחתם על ידי: {signers})
+medical.fhir.authenticity#other	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, {signatures} רכיבי חתימה (נחתם על ידי: {signers})
 medical.fhir.patient-heading	פרטי המטופל
 medical.fhir.patient-head	| פריט | תוכן |
 medical.fhir.patient-id	מזהה מטופל
@@ -3143,7 +3229,9 @@ medical.pii.location.document	מסמך
 medical.pii.location.paragraph	פסקה {no}
 medical.pii.detail.hidden-slide	יש שקופית מוסתרת
 medical.pii.detail.notes	הערות הדובר מכילות טקסט
-medical.pii.detail.comments	יש {count} הערות
+medical.pii.detail.comments#one	יש {count} הערה
+medical.pii.detail.comments#two	יש {count} הערות
+medical.pii.detail.comments#other	יש {count} הערות
 medical.pii.detail.hidden-sheet	יש גיליון עבודה מוסתר
 medical.pii.detail.personal-number	נמצאה מחרוזת בת 12 ספרות בצורת מספר אישי (My Number)
 medical.pii.detail.patient-id	נמצא טקסט עם מזהה מטופל או מספר מבוטח
@@ -3646,6 +3734,7 @@ pptx.normal-view	תצוגה רגילה
 pptx.grid-view	תצוגת רשת
 pptx.reading-view	תצוגת קריאה
 pptx.reading.slide-count	שקף {current} מתוך {total}
+pptx.thumbnails-pane	תמונות ממוזערות
 pptx.notes	הצג הערות דובר
 pptx.new-slide	שקף חדש
 pptx.duplicate-slide	שכפל שקף
@@ -4280,7 +4369,9 @@ fill.path.rect	מרכז כחול ללבן, מלבן
 fill.path.shape	מרכז כחול ללבן, צורה
 pptx.chrome.clear-all-formatting	נקה את כל העיצוב (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} שנ׳
-pptx.chrome.count-shapes-selected	נבחרו {count} צורות
+pptx.chrome.count-shapes-selected#one	נבחרה {count} צורה
+pptx.chrome.count-shapes-selected#two	נבחרו {count} צורות
+pptx.chrome.count-shapes-selected#other	נבחרו {count} צורות
 pptx.chrome.pattern-preset	תבנית ({preset})
 pptx.chrome.slide-index	שקף {index}
 pptx.grid-view.slide-n	שקף {n}
@@ -4430,14 +4521,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	הצורות יוקטנו או יוג
 pptx.theme-colors	צבעי ערכת נושא וגופנים…
 pptx.theme.palette	לוח צבעי ערכת נושא
 pptx.theme.palette-selected	החל צבעי ערכת נושא על השקפים שנבחרו
-pptx.theme.palette.office	Office (רגיל)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	שמור את ערכת הנושא הנוכחית...
 pptx.theme.effects	אפקטי ערכת נושא
 pptx.theme.effects.office	Office (רגיל)
@@ -4562,7 +4645,9 @@ pptx.replace-fonts	החלף גופנים…
 pptx.replace-fonts.with	עם
 pptx.replace-fonts.replace	החלף עם
 pptx.replace-fonts.fonts-used-presentation	גופנים שבשימוש במצגת
-pptx.replace-fonts.replaced-fonts-n-location-s	הגופנים הוחלפו ב-{n} מקומות
+pptx.replace-fonts.replaced-fonts-n-location-s#one	הגופנים הוחלפו ב-{n} מקום
+pptx.replace-fonts.replaced-fonts-n-location-s#two	הגופנים הוחלפו ב-{n} מקומות
+pptx.replace-fonts.replaced-fonts-n-location-s#other	הגופנים הוחלפו ב-{n} מקומות
 pptx.replace-fonts.font-replace-was-not-found	הגופן להחלפה לא נמצא
 pptx.table-style-options	אפשרויות סגנון טבלה
 pptx.table-style	סגנון טבלה
@@ -4664,7 +4749,9 @@ pptx.misc.clear-all-ink-slide	מחק את כל הדיו בשקף
 pptx.slideshow.see-all-slides	ראה את כל השקפים
 pptx.misc.see-all-slides	ראה את כל השקפים
 pptx.grid-view.slide-sorter	מיון שקפים
-pptx.grid-view.n-slides	{n} שקפים
+pptx.grid-view.n-slides#one	{n} שקף
+pptx.grid-view.n-slides#two	{n} שקפים
+pptx.grid-view.n-slides#other	{n} שקפים
 pptx.gridlines	קווי רשת
 pptx.guides	קווי עזר
 pptx.snap-to-grid	הצמדה לרשת
@@ -5012,7 +5099,9 @@ pptx.print-panel.current-slide	השקף הנוכחי
 pptx.print-panel.custom-range	טווח מותאם אישית
 pptx.print-panel.slides-placeholder	למשל 1,3,5-8
 pptx.print-panel.full-page-slides	שקפים בעמוד מלא
-pptx.print-panel.handouts-n-slides-per-page	חומרי עזר ({n} שקפים בעמוד)
+pptx.print-panel.handouts-n-slides-per-page#one	חומרי עזר ({n} שקף בעמוד)
+pptx.print-panel.handouts-n-slides-per-page#two	חומרי עזר ({n} שקפים בעמוד)
+pptx.print-panel.handouts-n-slides-per-page#other	חומרי עזר ({n} שקפים בעמוד)
 pptx.print-panel.color	צבע
 pptx.print-panel.grayscale	גווני אפור
 pptx.print-panel.pure-black-white	שחור ולבן טהור
@@ -5038,7 +5127,9 @@ pptx.compress.web-150-ppi	אינטרנט (150 ppi)
 pptx.compress.e-mail-96-ppi	דואר אלקטרוני (96 ppi)
 pptx.compress.compress-pictures	דחיסת תמונות
 pptx.compress.no-pictures-can-made-smaller	לא ניתן להקטין אף תמונה
-pptx.compress.compressed-n-picture-s-before	נדחסו {n} תמונות ({before} KB ל-{after} KB)
+pptx.compress.compressed-n-picture-s-before#one	נדחסה {n} תמונה ({before} KB ל-{after} KB)
+pptx.compress.compressed-n-picture-s-before#two	נדחסו {n} תמונות ({before} KB ל-{after} KB)
+pptx.compress.compressed-n-picture-s-before#other	נדחסו {n} תמונות ({before} KB ל-{after} KB)
 transition.morph	מורף
 transition.dir.by-object	אובייקטים
 transition.dir.by-word	מילים
@@ -5169,15 +5260,25 @@ _pptx.company-value	חברה: {value}
 _pptx.last-modified-by-value	עודכן לאחרונה על ידי: {value}
 _pptx.custom-properties-count	מאפיינים מותאמים אישית ({count})
 _pptx.found-details	נמצא: {details}
-_pptx.count-comments-found	נמצאו {count} הערות
-_pptx.speaker-notes-found-on-count-slides	נמצאו הערות דובר ב-{count} שקפים
-_pptx.count-hidden-slides-found	נמצאו {count} שקפים מוסתרים
+_pptx.count-comments-found#one	נמצאה {count} הערה
+_pptx.count-comments-found#two	נמצאו {count} הערות
+_pptx.count-comments-found#other	נמצאו {count} הערות
+_pptx.speaker-notes-found-on-count-slides#one	נמצאו הערות דובר ב-{count} שקף
+_pptx.speaker-notes-found-on-count-slides#two	נמצאו הערות דובר ב-{count} שקפים
+_pptx.speaker-notes-found-on-count-slides#other	נמצאו הערות דובר ב-{count} שקפים
+_pptx.count-hidden-slides-found#one	נמצא שקף מוסתר אחד
+_pptx.count-hidden-slides-found#two	נמצאו שני שקפים מוסתרים
+_pptx.count-hidden-slides-found#other	נמצאו {count} שקפים מוסתרים
 _pptx.count-off-slide-objects-found	נמצאו {count} אובייקטים מחוץ לשקף
 _pptx.series-number	סדרה {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} נק׳{dash}
-_pptx.count-slides	({count} שקפים)
+_pptx.count-slides#one	({count} שקף)
+_pptx.count-slides#two	({count} שקפים)
+_pptx.count-slides#other	({count} שקפים)
 _pptx.shape-n	צורה {n}
-_pptx.n-times	🔁{n} פעמים
+_pptx.n-times#one	🔁{n} פעם
+_pptx.n-times#two	🔁{n} פעמים
+_pptx.n-times#other	🔁{n} פעמים
 _pptx.start-s-end-s	{start}ש׳–{end}ש׳
 _pptx.value-s	{value}ש׳
 _pptx.on-click-name	⚡️ בלחיצה: {name}
@@ -5192,7 +5293,9 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	שקף {slide_num}: הנ�
 _pptx.the-contrast-between-the-text-color-text-and-the	הניגודיות בין צבע הטקסט (#{text}) לצבע הרקע (#{background}) נמוכה ({ratio}:1; מומלץ {recommended}:1 ומעלה), ולכן הטקסט עלול להיות קשה לקריאה. התאם את צבע הטקסט או הרקע.
 _pptx.slide-slide-num-check-the-reading-order	שקף {slide_num}: בדוק את סדר הקריאה
 _pptx.slide-slide-num-duplicate-slide-title-title	שקף {slide_num}: כותרת שקף כפולה ({title})
-_pptx.checked-again-count-issues	נבדק שוב: {count} בעיות
+_pptx.checked-again-count-issues#one	נבדק שוב: {count} בעיה
+_pptx.checked-again-count-issues#two	נבדק שוב: {count} בעיות
+_pptx.checked-again-count-issues#other	נבדק שוב: {count} בעיות
 _pptx.slide-slide-num-shape-name	שקף {slide_num} - {shape_name}
 _pptx.group-n	קבוצה {n}
 _pptx.name-text	{name}: {text}
@@ -5267,10 +5370,14 @@ _pptx.poster-image	תמונת כרזה
 _pptx.kind-background	רקע {kind}
 _pptx.slide-n-of-total	שקף {n} מתוך {total}
 _pptx.left-indent-pt	הזחה משמאל
-_pptx.outer-shadow-count-shapes	צל חיצוני ({count} צורות)
+_pptx.outer-shadow-count-shapes#one	צל חיצוני ({count} צורה)
+_pptx.outer-shadow-count-shapes#two	צל חיצוני ({count} צורות)
+_pptx.outer-shadow-count-shapes#other	צל חיצוני ({count} צורות)
 _pptx.100	100%
 _pptx.items	פריטים
-_pptx.kind-count-shapes	{kind} ({count} צורות)
+_pptx.kind-count-shapes#one	{kind} ({count} צורה)
+_pptx.kind-count-shapes#two	{kind} ({count} צורות)
+_pptx.kind-count-shapes#other	{kind} ({count} צורות)
 _pptx.return-to-normal-view	חזרה לתצוגה רגילה
 _pptx.first-line-indent-pt	הזחת שורה ראשונה
 _pptx.custom-show	הצגה מותאמת אישית
@@ -5279,7 +5386,9 @@ _pptx.n-of-total	{n} מתוך {total}
 _pptx.speaker-notes	הערות דובר
 _pptx.paragraph-line-spacing-spacing-indentation	פסקה (מרווח שורות, מרווח, הזחה)
 _pptx.this-file-is-not-a-picture	הקובץ הזה אינו תמונה.
-_pptx.glow-count-shapes	זוהר ({count} צורות)
+_pptx.glow-count-shapes#one	זוהר ({count} צורה)
+_pptx.glow-count-shapes#two	זוהר ({count} צורות)
+_pptx.glow-count-shapes#other	זוהר ({count} צורות)
 _pptx.can-t-save	לא ניתן לשמור.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	הזן ערכים תקינים בנקודות עבור מרווח שורות, מרווח פסקאות או הזחה.
 _pptx.replace-fonts	החלף גופנים
@@ -5453,7 +5562,9 @@ pptx.audio.insert-to-slide	הוסף לשקף
 pptx.audio.recorded-inserted	הוסף השמע "{name}"
 pptx.audio-record	הקלט שמע…
 pptx.media.section-title	דחיסת מדיה ותאימות
-pptx.media.media-count	{count} קובצי מדיה
+pptx.media.media-count#one	קובץ מדיה אחד
+pptx.media.media-count#two	שני קובצי מדיה
+pptx.media.media-count#other	{count} קובצי מדיה
 pptx.media.compress	דחוס מדיה
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -5557,7 +5668,9 @@ pptx.compare.kind.line	קו
 pptx.compare.kind.shape	צורה
 pptx.compare.kind.table	טבלה
 pptx.compare.kind.object	אובייקט
-pptx.compare.title-count	{title} ({n} שינויים)
+pptx.compare.title-count#one	{title} ({n} שינוי)
+pptx.compare.title-count#two	{title} ({n} שינויים)
+pptx.compare.title-count#other	{title} ({n} שינויים)
 pptx.compare.slide-added	➕ [שקף נוסף] שקף {n}: {title}
 pptx.compare.slide-deleted	➖ [שקף נמחק] שקף {n}: {title}
 pptx.compare.slide-modified	📝 שקף {n}: {title}
@@ -6132,6 +6245,10 @@ pptx.grid-guides-panel.show-guides	הצג קווי עזר לציור על המס
 pptx.grid-guides-panel.smart-guides	הצג קווי עזר חכמים כשצורות מיושרות
 pptx.grid-guides-panel.spacing-error	הזן מרווח רשת כמספר בין 0.03 ס״מ ל-14.2 ס״מ
 pptx.links.enter-address	הזן את כתובת הקישור, או בחר מקום במסמך זה.
+pptx.marp-theme	ערכת נושא של Marp…
+pptx.marp-theme.title	ערכת נושא של Marp
+pptx.marp-theme.theme	ערכת נושא
+pptx.marp-theme.custom	(צבעים מותאמים אישית)
 # ibisOffice UI text (Hebrew): shell (common). key<TAB>text (shell/i18n.rs).
 menu.file	קובץ
 menu.edit	עריכה
@@ -6820,6 +6937,8 @@ file.print-failed	לא ניתן להדפיס: {error}
 file.print-exit	לא ניתן להדפיס עם Preview (קוד יציאה {status})
 file.pick-failed	לא ניתן לבחור קובץ: {error}
 file.opening	פותח את {name}…
+file.saving-progress	שומר את {name}…
+file.exporting-progress	מייצא את {name}…
 file.open-failed	לא ניתן לפתוח את {name}: {error}
 file.read-crashed	לא ניתן היה לקרוא את תוכן הקובץ (שגיאה פנימית)
 align.left	יישור לשמאל
@@ -6954,6 +7073,10 @@ autocorrect.auto-lists	הפוך פסקאות שמתחילות ב-* או ב-1. ל
 autocorrect.auto-borders	הפוך פסקה של --- או === לקו גבול בלחיצה על Enter
 _shell.hide-notes-pane	הסתר הערות
 _shell.show-notes-pane	הצג הערות
+_shell.hide-thumbnails-pane	הסתר תמונות ממוזערות
+_shell.show-thumbnails-pane	הצג תמונות ממוזערות
+_shell.hide-navigation-pane	הסתר חלונית ניווט
+_shell.show-navigation-pane	הצג חלונית ניווט
 shell.linux-desktop.ask	להוסיף את ibisOffice לרשימת היישומים שלך?
 shell.linux-desktop.ask.detail	לאחר מכן אפשר להפעיל אותו מרשימת היישומים, והוא יופיע תחת "פתח באמצעות יישום אחר" עבור מסמכים, חוברות ומצגות (.docx, .xlsx, .pptx ועוד). בלעדיו, הסרגל עשוי לא להציג סמל עבור ibisOffice. רק תיקיית הבית שלך משתנה, ואפשר לעשות זאת מאוחר יותר מעזרה > הוסף לרשימת היישומים.
 shell.linux-desktop.yes	הוסף
@@ -6969,8 +7092,12 @@ grammar.missing-space	חסר רווח
 grammar.multiple-spaces	רווחים מרובים
 grammar.capitalization	אותיות גדולות וקטנות
 editor.csv.loading-first	טוען CSV... (נטענו 100,000 שורות)
-editor.csv.loaded	קובץ ה-CSV נטען ({rows} שורות)
-editor.csv.loading	טוען CSV... (נטענו {rows} שורות)
+editor.csv.loaded#one	קובץ ה-CSV נטען ({rows} שורה)
+editor.csv.loaded#two	קובץ ה-CSV נטען ({rows} שורות)
+editor.csv.loaded#other	קובץ ה-CSV נטען ({rows} שורות)
+editor.csv.loading#one	טוען CSV... (נטענה {rows} שורה)
+editor.csv.loading#two	טוען CSV... (נטענו {rows} שורות)
+editor.csv.loading#other	טוען CSV... (נטענו {rows} שורות)
 shell.embed.download	הורד
 shell.embed.close	סגור
 settings.view.scrollbars-always	הצג תמיד פסי גלילה
@@ -7305,6 +7432,9 @@ shell.infobar.cmyk.choose-short	בחר
 shell.infobar.cmyk.source	פתח את דף ההורדה
 shell.infobar.cmyk.later	מאוחר יותר
 shell.infobar.cmyk.simple	המשך בהמרה פשוטה
+shell.infobar.cjk-font.title	גופנים
+shell.infobar.cjk-font.message	קובץ PDF זה משתמש בגופנים יפניים, סיניים או קוריאניים שאינם מוטמעים בו, ואין אף אחד מהם במחשב זה. הורד גופן כדי להציג את הטקסט.
+shell.infobar.cjk-font.download	הורדת גופנים
 shell.cmyk.profile.title	פרופיל CMYK
 shell.cmyk.profile.simple	המרה פשוטה (ללא פרופיל)
 shell.cmyk.profile.choose-file	בחר קובץ…
@@ -7419,7 +7549,9 @@ shell.web-pdf.making	יוצר את ה-PDF…
 shell.web-pdf.exported	יוצא ל-PDF
 shell.web-pdf.print-opened	קובץ ה-PDF נפתח בלשונית חדשה. הדפס אותו מהדפדפן
 shell.web-pdf.pictures-skipped	בגרסת הדפדפן, הגדרות ההדפסה של צבע, מסגרת, חומרי עזר, הערות ומתאר אינן חלות על ה-PDF. העמודים נוצרו כפי שהם
-shell.web-pdf.missing-glyphs	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
+shell.web-pdf.missing-glyphs#one	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תו חסר ב-PDF
+shell.web-pdf.missing-glyphs#two	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
+shell.web-pdf.missing-glyphs#other	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
 shell.host.export-not-allowed	ייצוא בפורמט זה כבוי.
 shell.host.local-save-refused	הקובץ לא נשמר במחשב זה.
 shell.infobar.signature.title	חתימה דיגיטלית
@@ -7486,9 +7618,13 @@ shell.signature.report.pdf-signer	  החותם (השם בשדה החתימה): {
 shell.signature.report.pdf-reason	  סיבה: {reason}
 shell.signature.report.pdf-format	  פורמט החתימה: {name}
 shell.signature.report.pdf-notice	נבדק המבנה בלבד: האם טווח הבייטים שהחתימה מכסה מתאים לקובץ, ואם נוספו לקובץ תוספות לאחר החתימה. ערך החתימה (החתימה של התעודה), מהימנות התעודה וביטולה, וחותמות הזמן לא נבדקו, ולכן זו אינה קביעה שהחתימה תקפה.
-shell.signature.report.xps-count	לקובץ זה {count} חתימות דיגיטליות. הערכים והתקצירים שלהן לא הושוו.
+shell.signature.report.xps-count#one	לקובץ זה חתימה דיגיטלית אחת. הערך והתקציר שלה לא הושוו.
+shell.signature.report.xps-count#two	לקובץ זה שתי חתימות דיגיטליות. הערכים והתקצירים שלהן לא הושוו.
+shell.signature.report.xps-count#other	לקובץ זה {count} חתימות דיגיטליות. הערכים והתקצירים שלהן לא הושוו.
 shell.signature.result.pdf-whole	טווח החתימה מכסה את כל הקובץ
-shell.signature.result.pdf-later	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקטים השתנו)
+shell.signature.result.pdf-later#one	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקט השתנה)
+shell.signature.result.pdf-later#two	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקטים השתנו)
+shell.signature.result.pdf-later#other	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקטים השתנו)
 shell.signature.result.pdf-invalid	טווח החתימה פגום או אינו מתאים לקובץ
 shell.signature.report.ofd-algorithms	  אלגוריתמים: חתימה {sig}, תקציר {check}
 toolbar.scene.doc.none	ללא
@@ -7541,7 +7677,9 @@ review.accessibility-check	בדוק נגישות…
 review.compatibility-check	בדוק תאימות…
 review.pii-check	בדוק מידע אישי שנשאר בקובץ…
 pii.clean	לא נמצא מידע אישי שנשאר בקובץ (שקפים או גיליונות מוסתרים, הערות דובר, הערות, או מספרים שנראים כמספר אישי או כמזהה מטופל).
-pii.found	{count} מקומות דורשים בדיקה.
+pii.found#one	{count} מקום דורש בדיקה.
+pii.found#two	{count} מקומות דורשים בדיקה.
+pii.found#other	{count} מקומות דורשים בדיקה.
 pii.more	ועוד {count}
 insert.medical-image	תמונה רפואית (DICOM)…
 dicom.insert.title	הפוך לאנונימית והוסף תמונה רפואית (DICOM)
@@ -7550,10 +7688,7 @@ dicom.insert.no-image	לא ניתן היה להוציא תמונה מקובץ DI
 dicom.insert.read-failed	לא ניתן לקרוא את הקובץ: {error}
 dicom.insert.burned-in	התמונה מסומנת (BurnedInAnnotation) כמכילה את שם המטופל, המזהה או התאריכים מודפסים בפיקסלים שלה. גרור על החלקים האלה של התמונה משמאל כדי להסתיר אותם לפני ההוספה.
 dicom.insert.hint	גרור על התמונה כדי להוסיף אזור להסתרה. גרור אזור כדי להזיז אותו.
-dicom.insert.ranges	אזורים להסתרה
-dicom.insert.none	עדיין אין אזורים.
-dicom.insert.range-label	אזור {no}   משמאל {x}   מלמעלה {y}   {width} × {height}
-dicom.rect.delete	מחק
+dicom.insert.hint-select	{key}+לחיצה מוסיפה אזור לבחירה או מסירה אותו. לחץ לחיצה ימנית כדי למחוק את האזורים שנבחרו.
 dicom.insert.strip-dates	הסר תאריכים (תאריך הבדיקה, הסדרה, ההדמיה והתוכן)
 dicom.insert.extra-tags	תגים נוספים להסרה
 dicom.tags.open	בחר תגים...
@@ -7572,7 +7707,9 @@ dicom.tags.category.institution	מוסד
 dicom.tags.category.date	תאריך
 dicom.tags.category.device	מכשיר
 dicom.tags.category.other	אחר
-dicom.insert.size	גודל התמונה: {width} × {height} פיקסלים
+dicom.insert.size#one	גודל התמונה: {width} × {height} פיקסל
+dicom.insert.size#two	גודל התמונה: {width} × {height} פיקסלים
+dicom.insert.size#other	גודל התמונה: {width} × {height} פיקסלים
 dicom.insert.note	להרצאות בכנסים, דיווחי מקרה וחומרי מחקר. לא לאבחון. האזורים שהוסתרו נמחקו מהפיקסלים; הפיקסלים המקוריים אינם נשמרים במסמך.
 dicom.insert.apply	הוסף
 dicom.insert.inserted	הוספה תמונה רפואית אנונימית ({count} אזורים מוסתרים).
@@ -7618,7 +7755,7 @@ app.hide	הסתר את ibisOffice
 file.copy-download	שמור עותק (הורדה)
 shell.action.close	סגור
 pii.remove	הסר…
-pii.remove.what	להסרה: {slides} שקפים מוסתרים, {sheets} גיליונות מוסתרים, {notes} הערות דובר, {comments} הערות.
+pii.remove.what	להסרה: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	הם יוסרו מהמסמך. ניתן לבטל את הפעולה. להמשיך?
 vsdx.read-only	שרטוטי Visio הם לקריאה בלבד.
 vsdx.preview	תצוגה מקדימה של Visio · לקריאה בלבד
@@ -7765,9 +7902,13 @@ view.show-jtd-images	הצג תמונות מוטמעות של Ichitaro
 view.show-jtd-body	חזרה לתצוגת גוף Ichitaro
 view.jtd-gallery-loading	טוען תמונות מוטמעות…
 view.jtd-no-embedded-images	לא נמצאו תמונות מוטמעות שניתן להציג. תצוגת הגוף לא השתנתה.
-view.jtd-omitted-sheets	 {count} גיליונות נוספים אינם מוצגים או מומרים.
+view.jtd-omitted-sheets#one	 גיליון נוסף אחד אינו מוצג או מומר.
+view.jtd-omitted-sheets#two	 שני גיליונות נוספים אינם מוצגים או מומרים.
+view.jtd-omitted-sheets#other	 {count} גיליונות נוספים אינם מוצגים או מומרים.
 view.jtd-omitted-objects	 {count} אזורי אחסון של אובייקטים מוטמעים אינם מוצגים או מומרים.
-view.jtd-omitted-frames	 המיקומים של {count} מסגרות לא שוחזרו (הטקסט שלהן נמצא אחרי הגוף).
+view.jtd-omitted-frames#one	 המיקום של {count} מסגרת לא שוחזר (הטקסט שלה נמצא אחרי הגוף).
+view.jtd-omitted-frames#two	 המיקומים של {count} מסגרות לא שוחזרו (הטקסט שלהן נמצא אחרי הגוף).
+view.jtd-omitted-frames#other	 המיקומים של {count} מסגרות לא שוחזרו (הטקסט שלהן נמצא אחרי הגוף).
 file.jtd-read-only	מסמכי Ichitaro הם לקריאה בלבד
 file.edit-as-docx	המר למסמך (DOCX) וערוך
 file.edit-as-docx-done	הומר למסמך (DOCX). עיצוב לא נתמך, תמונות וחלק מקווי הטבלאות אינם נכללים. שמור בנפרד מקובץ Ichitaro המקורי.
@@ -7801,8 +7942,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	לכל פורמט, בחר אם ibisOffice יופיע תחת "פתח באמצעות" בסייר הקבצים, ואם התמונות הממוזערות וחלונית התצוגה המקדימה יציגו מה ש-ibisOffice מצייר. השינוי נכנס לתוקף מיד. היישום שפותח קובץ בלחיצה כפולה (יישום ברירת המחדל) נבחר בהגדרות של Windows.
 settings.assoc.col-format	פורמט
+settings.assoc.col-current	ברירת המחדל הנוכחית
+settings.assoc.col-actions	פעולות
 settings.assoc.col-open	פתח באמצעות
 settings.assoc.col-thumbnail	תמונה ממוזערת
 settings.assoc.col-preview	תצוגה מקדימה
@@ -7820,6 +7968,8 @@ settings.assoc.mac-current	ברירת מחדל:
 settings.assoc.mac-none	ברירת מחדל: אין
 settings.assoc.mac-set-default	הגדר את ibisOffice כברירת מחדל
 settings.assoc.mac-restore	החזר
+settings.assoc.mac-quicklook	פתח את הגדרות המערכת עבור Quick Look
+settings.assoc.mac-quicklook-note	תצוגות מקדימות ותמונות ממוזערות של Quick Look לקובצי ibisOffice מופעלות בהגדרות המערכת > כללי > פריטי כניסה והרחבות (Quick Look). ibisOffice רק פותח את הדף ואינו משנה את ההגדרה.
 settings.assoc.android-note	ב-Android המערכת מחליטה איזה יישום פותח פורמט. פורמטים שאת ברירת המחדל שלהם הגדיר ibisOffice מבוטלים במסך הזה ("פתח כברירת מחדל").
 settings.assoc.android-open	פתח את הגדרות "פתח כברירת מחדל"
 shell.ai.settings.connections	חיבורי AI
@@ -7885,7 +8035,9 @@ shell.ai.test.title	בדיקת חיבור
 shell.ai.test.running	בודק את החיבור...
 shell.ai.test.ok	מחובר ({model}, {millis} מ״ש)
 shell.ai.test.ok-no-model	מחובר ({millis} מ״ש)
-shell.ai.test.ok-models	מחובר ({count} מודלים, {millis} מ״ש)
+shell.ai.test.ok-models#one	מחובר ({count} מודל, {millis} מ״ש)
+shell.ai.test.ok-models#two	מחובר ({count} מודלים, {millis} מ״ש)
+shell.ai.test.ok-models#other	מחובר ({count} מודלים, {millis} מ״ש)
 shell.ai.test.ok-unlisted	מחובר ({model}, {millis} מ״ש). המודל אינו ברשימה של השירות.
 shell.ai.save.question	יש שגיאת חיבור. לשמור בכל זאת?
 shell.ai.error.detail	פרטים: {detail}
@@ -7933,7 +8085,9 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	נסה שוב
 shell.ai.panel.stop	עצור
 shell.ai.error.too-long	לא ניתן לשלוח. יש יותר מדי לשליחה. צמצם את הטווח.
-shell.ai.error.too-long-detail	{characters} תווים (המגבלה היא {limit})
+shell.ai.error.too-long-detail#one	{characters} תו (המגבלה היא {limit})
+shell.ai.error.too-long-detail#two	{characters} תווים (המגבלה היא {limit})
+shell.ai.error.too-long-detail#other	{characters} תווים (המגבלה היא {limit})
 shell.ai.error.service	שירות ה-AI החזיר שגיאה.
 shell.ai.note.applied	הוחל: {tool}
 shell.ai.note.read	נקרא: {what}
@@ -7943,8 +8097,22 @@ shell.ai.proposal.apply	החל
 shell.ai.proposal.reject	מחק
 shell.ai.proposal.undo-note	אחרי ההחלה, בטל מחזיר אותם.
 shell.ai.error.tool-limit	נעצר: ה-AI הגיע למגבלת הסבבים של הכלים.
-shell.ai.error.tool-limit-detail	עד {rounds} סבבים
+shell.ai.error.tool-limit-detail#one	עד {rounds} סבב
+shell.ai.error.tool-limit-detail#two	עד {rounds} סבבים
+shell.ai.error.tool-limit-detail#other	עד {rounds} סבבים
 shell.ai.proposal.now	עכשיו: {value}
+shell.ai.file-access.title	לאפשר לעוזר הבינה המלאכותית לקרוא קבצים בתיקייה {folder}?
+shell.ai.file-access.note	התשובה נשמרת עד לסגירת ibisOffice.
+shell.ai.file-access.allow	אפשר
+shell.ai.file-access.deny	אל תאפשר
+shell.ai.web-search.label	לאפשר ל-AI להשתמש בחיפוש באינטרנט
+shell.ai.web-search.note	שירות ה-AI עשוי לגבות תשלום על חיפוש באינטרנט.
+shell.ai.send-limit.label	מספר התווים המרבי בשליחה אחת
+shell.ai.send-limit.host-note	השירות המארח קובע את המגבלה הזו.
+shell.ai.panel.shortened	השליחה הייתה ארוכה מדי, ולכן ההודעות הישנות נשלחו בקיצור.
+shell.ai.panel.attach	צרף
+shell.ai.panel.new-session	הפעלה חדשה
+shell.ai.panel.models	מודל
 shell.ai.web-unavailable	עוזר ה-AI אינו זמין בגרסת הדפדפן.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	אזור
@@ -8001,6 +8169,8 @@ pdf.copy-not-allowed	קובץ PDF זה אינו מאפשר העתקה (פתחו 
 pdf.print-not-allowed	קובץ PDF זה אינו מאפשר הדפסה (פתחו אותו עם סיסמת הבעלים כדי להדפיס).
 _shell.odf-protected-unsupported	קובצי OpenDocument המוגנים בסיסמה אינם נתמכים.
 _shell.hwp-protected-unsupported	קובצי HWP 5.0 מוצפנים, להפצה בלבד או מוגנים ב-DRM אינם נתמכים.
+_shell.epub-fixed-layout	לא ניתן לפתוח ספרי EPUB בפריסה קבועה. ניתן לפתוח רק ספרי EPUB בפריסה זורמת.
+_shell.epub-encrypted	ספר EPUB זה מוצפן (DRM) ולא ניתן לפתוח אותו.
 _shell.ppt-protected	מצגת PowerPoint 97-2003 (‎.ppt) זו מוגנת בסיסמה.
 _shell.xls-protected	חוברת Excel 97-2003 (‎.xls) זו מוגנת בסיסמה.
 _shell.encryption-unsupported	הצפנת הקובץ ({what}) אינה נתמכת.
@@ -8060,6 +8230,7 @@ shell.ai.object.fill	מילוי
 shell.ai.object.sql_query	שאילתת SQL
 shell.ai.did.other	המסמך שונה
 shell.ai.panel.to-bottom	עבור להודעה האחרונה
+shell.ai.panel.copy-selection	העתק
 shell.ai.doing.set	משנה: {object}
 shell.ai.doing.insert	מכניס: {object}
 shell.ai.doing.delete	מוחק: {object}
@@ -8074,6 +8245,89 @@ shell.ai.doing.apply	מחיל: {object}
 shell.ai.doing.read	קורא: {object}
 shell.ai.doing.other	מעבד את המסמך
 shell.ai.progress.n	מעבד {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	גווני אפור
+theme-colors.blue_warm	כחול חם
+theme-colors.blue	כחול
+theme-colors.blue_ii	כחול II
+theme-colors.blue_green	כחול-ירוק
+theme-colors.green	ירוק
+theme-colors.green_yellow	ירוק צהוב
+theme-colors.yellow	צהוב
+theme-colors.yellow_orange	צהוב כתום
+theme-colors.orange	כתום
+theme-colors.orange_red	כתום אדום
+theme-colors.red_orange	אדום-כתום
+theme-colors.red	אדום
+theme-colors.red_violet	אדום סגול
+theme-colors.violet	סגול
+theme-colors.violet_ii	סגול II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	שקיפות
+shape.kind.shape	צורה
+shape.kind.picture	תמונה
+shell.open-original-unreadable	לא ניתן היה לקרוא את הקובץ המקורי. ייתכן שהועבר או נמחק, או שההרשאה לקרוא אותו פגה. פתחו אותו שוב דרך "פתח".
+shell.pick-image.title	בחירת תמונה מתוך
+shell.pick-image.photos	תמונות
+shell.pick-image.files	קבצים
+view.oasys-read-only-notice	OASYS: תצוגה מקדימה לקריאה בלבד של הטקסט בלבד. העיצוב, התמונות, מיקום המסגרות והכתיבה האנכית הושמטו.
+view.oasys-read-only-notice-unsupported#one	OASYS: תצוגה מקדימה לקריאה בלבד של הטקסט בלבד. העיצוב, התמונות, מיקום המסגרות והכתיבה האנכית הושמטו. לא ניתן להציג {count} תו והוא מופיע כ־�.
+view.oasys-read-only-notice-unsupported#two	OASYS: תצוגה מקדימה לקריאה בלבד של הטקסט בלבד. העיצוב, התמונות, מיקום המסגרות והכתיבה האנכית הושמטו. לא ניתן להציג {count} תווים והם מופיעים כ־�.
+view.oasys-read-only-notice-unsupported#other	OASYS: תצוגה מקדימה לקריאה בלבד של הטקסט בלבד. העיצוב, התמונות, מיקום המסגרות והכתיבה האנכית הושמטו. לא ניתן להציג {count} תווים והם מופיעים כ־�.
+file.oasys-read-only	מסמכי OASYS הם לקריאה בלבד
+file.oasys-not-oasys	זה אינו מסמך OASYS, או שזו גרסה של OASYS שלא ניתן לפתוח (ניתן לפתוח קובצי OASYS מקוון וקובצי .oa2 של OASYS/Win)
+file.oasys-damaged	מסמך ה־OASYS פגום ולא ניתן לפתוח אותו
+file.oasys-too-large	מסמך ה־OASYS גדול מדי לפתיחה
+sidebar.verifiable-credentials	אישורים הניתנים לאימות
+sidebar.marp-theme	ערכת נושא של Marp
+sidebar.reason.marp	זמין במצגת ‎.md של Marp
+sidebar.borders-shading	גבולות והצללה
+count.rows#one	{n} שורה
+count.rows#two	{n} שורות
+count.rows#other	{n} שורות
+count.columns#one	{n} עמודה
+count.columns#two	{n} עמודות
+count.columns#other	{n} עמודות
+count.errors#one	{n} שגיאה
+count.errors#two	{n} שגיאות
+count.errors#other	{n} שגיאות
+count.warnings#one	{n} אזהרה
+count.warnings#two	{n} אזהרות
+count.warnings#other	{n} אזהרות
+count.hints#one	{n} רמז
+count.hints#two	{n} רמזים
+count.hints#other	{n} רמזים
+count.records#one	{n} רשומה
+count.records#two	{n} רשומות
+count.records#other	{n} רשומות
+count.fields#one	{n} שדה
+count.fields#two	{n} שדות
+count.fields#other	{n} שדות
+count.hidden-slides#one	{n} שקף מוסתר
+count.hidden-slides#two	{n} שקפים מוסתרים
+count.hidden-slides#other	{n} שקפים מוסתרים
+count.hidden-sheets#one	{n} גיליון מוסתר
+count.hidden-sheets#two	{n} גיליונות מוסתרים
+count.hidden-sheets#other	{n} גיליונות מוסתרים
+count.notes#one	{n} הערת דובר
+count.notes#two	{n} הערות דובר
+count.notes#other	{n} הערות דובר
+count.comments#one	{n} הערה
+count.comments#two	{n} הערות
+count.comments#other	{n} הערות
+count.copies#one	{n} עותק
+count.copies#two	{n} עותקים
+count.copies#other	{n} עותקים
+dedupe.unique-left#one	נותר ערך ייחודי אחד.
+dedupe.unique-left#two	נותרו שני ערכים ייחודיים.
+dedupe.unique-left#other	נותרו {n} ערכים ייחודיים.
+_shell.live-update	עדכון חי
 # ibisOffice UI text (Hebrew): xlsx. key<TAB>text (shell/i18n.rs).
 xlsx.sort	מיון טווח
 xlsx.delete-row	מחק שורה
@@ -9051,7 +9305,9 @@ xlsx.chart-3d-depth	עומק
 xlsx.chart-3d-reset-defaults	אפס לברירות המחדל
 _xlsx.radar-style	סגנון רדאר
 xlsx.import-text	מטקסט/CSV…
-import-text.done	יובאו {rows} שורות.
+import-text.done#one	יובאה {rows} שורה.
+import-text.done#two	יובאו {rows} שורות.
+import-text.done#other	יובאו {rows} שורות.
 import-text.file	קובץ: {file}
 import-text.encoding	מקור הקובץ: {encoding}
 import-text.delimiter	מפריד: {delimiter}
@@ -9138,7 +9394,9 @@ _xlsx.hidden-hide-the-formula	מוסתר (הסתר את הנוסחה)
 xlsx.cf-icons-reverse-menu	סמלים הפוכים
 _xlsx.unnamed	(ללא שם)
 _xlsx.name-seconds-s	{name}, {seconds} שנ׳
-_xlsx.count-shapes-selected	נבחרו {count} צורות
+_xlsx.count-shapes-selected#one	נבחרה {count} צורה
+_xlsx.count-shapes-selected#two	נבחרו {count} צורות
+_xlsx.count-shapes-selected#other	נבחרו {count} צורות
 _xlsx.hex-width-pt-dashed	#{hex}, {width} נק׳{dashed}
 _xlsx.dashed	, מקווקו
 _xlsx.general	כללי
@@ -9163,7 +9421,9 @@ _xlsx.fill-fill-desc	מילוי ({fill_desc})
 _xlsx.protection-protect-desc	הגנה ({protect_desc})
 _xlsx.name-custom	{name} (מותאם אישית)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: טווח התאים חורג ממגבלת הגרסה הישנה (65,536 שורות / 256 עמודות) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	לגיליון זה יש {count} תאים מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	לגיליון זה יש {count} תא מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#two	לגיליון זה יש {count} תאים מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	לגיליון זה יש {count} תאים מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: מכיל פונקציה שאינה נתמכת "{func}"
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	הפונקציה "{func}" אינה נתמכת ב-Excel 97-2003 וגורמת לשגיאה #NAME? בפתיחה בגרסה ישנה.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: הוגדרו ארבעה כללי עיצוב מותנה או יותר
@@ -9173,7 +9433,9 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: הטבלה "{tbl_name}" תומר לטווח רגיל
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: ספרקליינים אינם מוצגים בגרסאות ישנות ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: מילויי מעבר צבע יומרו לצבעים מלאים ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	לגיליון זה יש {count} תאים עם מילויי מעבר צבע. Excel 97-2003 מחליף אותם בצבע מלא משוער (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	לגיליון זה יש {count} תא עם מילוי מעבר צבע. Excel 97-2003 מחליף אותו בצבע מלא משוער (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#two	לגיליון זה יש {count} תאים עם מילויי מעבר צבע. Excel 97-2003 מחליף אותם בצבע מלא משוער (התא הראשון: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	לגיליון זה יש {count} תאים עם מילויי מעבר צבע. Excel 97-2003 מחליף אותם בצבע מלא משוער (התא הראשון: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	שם "{name}": מכיל פונקציה שאינה נתמכת "{func}"
 _xlsx.the-function-func-in-this-defined-name-s-formula	הפונקציה "{func}" בנוסחה של השם המוגדר הזה אינה נתמכת ב-Excel 97-2003.
 _xlsx.formula-n	נוסחה{n}
@@ -9228,7 +9490,9 @@ _xlsx.mark-left-column	{mark} עמודה שמאלית
 _xlsx.mark-create-links-to-source-data	{mark} צור קישורים לנתוני המקור
 _xlsx.this-name-cannot-be-used-name	לא ניתן להשתמש בשם הזה: {name}
 _xlsx.cannot-find-query	לא נמצא "{query}"
-_xlsx.replaced-n-occurrence-s	הוחלפו {n} מופעים
+_xlsx.replaced-n-occurrence-s#one	הוחלף {n} מופע
+_xlsx.replaced-n-occurrence-s#two	הוחלפו {n} מופעים
+_xlsx.replaced-n-occurrence-s#other	הוחלפו {n} מופעים
 _xlsx.rotate-90-clockwise	סובב 90° עם כיוון השעון
 _xlsx.rotate-90-counterclockwise	סובב 90° נגד כיוון השעון
 _xlsx.2-2-table	טבלה 2 × 2
@@ -9435,7 +9699,9 @@ _xlsx.unhide-workbook	בטל הסתרת חוברת
 _xlsx.to-show-the-workbook-again-choose-unhide-window	כדי להציג שוב את החוברת, בחר בטל הסתרת חלון.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	הזן את טווח הרשימה כראוי (למשל A1:C10).
 _xlsx.advanced	מתקדם
-_xlsx.min-to-max-arguments	{min} עד {max} ארגומנטים
+_xlsx.min-to-max-arguments#one	{min} עד {max} ארגומנטים
+_xlsx.min-to-max-arguments#two	{min} עד {max} ארגומנטים
+_xlsx.min-to-max-arguments#other	{min} עד {max} ארגומנטים
 _xlsx.style-name	שם סגנון
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	הזן מספר שלם מ-0 עד 500 למרווח בין האלמנטים.
 _xlsx.apply-template	החל תבנית…
@@ -9515,7 +9781,9 @@ _xlsx.clear-validation-circles	נקה עיגולי אימות
 _xlsx.unhide-window	בטל הסתרת חלון
 _xlsx.enter-a-valid-extract-range-for-example-h1	הזן טווח חילוץ תקין (למשל H1).
 _xlsx.criteria-range	טווח קריטריונים
-_xlsx.n-arguments	{n} ארגומנטים
+_xlsx.n-arguments#one	{n} ארגומנט
+_xlsx.n-arguments#two	{n} ארגומנטים
+_xlsx.n-arguments#other	{n} ארגומנטים
 _xlsx.enter-a-style-name	הזן שם סגנון.
 _xlsx.new-cell-style	סגנון תא חדש
 _xlsx.marker	סמן
@@ -9973,12 +10241,18 @@ xlsx.slicer-settings.height	גובה לחצן
 xlsx.slicer-settings.connections	חיבורי דוח: טבלאות ציר שהמפלח מסנן
 xlsx.slicer-settings.bad-number	עמודות: מספר שלם מ-1 עד 20; גובה: 5 עד 200 נק׳.
 xlsx.slicer-settings.connect-one	חבר לפחות טבלת ציר אחת.
-xlsx.links-banner.text	אזהרת אבטחה: חוברת זו מקושרת ל-{count} חוברות אחרות. הערכים הם אלה שנשמרו לאחרונה.
+xlsx.links-banner.text#one	אזהרת אבטחה: חוברת זו מקושרת לחוברת אחרת אחת. הערכים הם אלה שנשמרו לאחרונה.
+xlsx.links-banner.text#two	אזהרת אבטחה: חוברת זו מקושרת לשתי חוברות אחרות. הערכים הם אלה שנשמרו לאחרונה.
+xlsx.links-banner.text#other	אזהרת אבטחה: חוברת זו מקושרת ל-{count} חוברות אחרות. הערכים הם אלה שנשמרו לאחרונה.
 xlsx.links-banner.update	עדכן ערכים
 xlsx.links-banner.edit	ערוך קישורים...
 xlsx.links-banner.close	סגור
-xlsx.links-banner.updated	עודכנו הערכים של {count} קישורים.
-xlsx.links-banner.partly	עודכנו {count} קישורים. קבצים שלא נמצאו: {missing}
+xlsx.links-banner.updated#one	עודכן הערך של {count} קישור.
+xlsx.links-banner.updated#two	עודכנו הערכים של {count} קישורים.
+xlsx.links-banner.updated#other	עודכנו הערכים של {count} קישורים.
+xlsx.links-banner.partly#one	עודכן {count} קישור. קבצים שלא נמצאו: {missing}
+xlsx.links-banner.partly#two	עודכנו {count} קישורים. קבצים שלא נמצאו: {missing}
+xlsx.links-banner.partly#other	עודכנו {count} קישורים. קבצים שלא נמצאו: {missing}
 xlsx.query-from-table	מטבלה/טווח…
 xlsx.query-from-sqlite	מקובץ SQLite
 query.sqlite-tables	בחר טבלת SQLite
@@ -10001,7 +10275,9 @@ query.refresh	רענן
 query.delete	מחק
 query.deleted	השאילתה {name} נמחקה. הגיליון שנטען נשאר.
 query.refresh-failed	לא ניתן לרענן את {name}: {error}
-query.refreshed	{name} רוענן ({rows} שורות).
+query.refreshed#one	{name} רוענן ({rows} שורה).
+query.refreshed#two	{name} רוענן ({rows} שורות).
+query.refreshed#other	{name} רוענן ({rows} שורות).
 query.queries-title	שאילתות וחיבורים
 query.editor-title	עורך שאילתות
 query.close-and-load	סגור וטען
@@ -10026,7 +10302,7 @@ query.source	מקור
 query.source-blank	שאילתה ריקה
 query.ok	אישור
 query.hint	בחר פעולה למעלה. כדי להשתמש בעמודות, בחר אותן לפי הכותרות שלהן קודם.
-query.status	{columns} עמודות, {rows} שורות
+query.status	{columns}, {rows}
 query.tab.home	בית
 query.tab.transform	שינוי
 query.tab.add	הוסף עמודה
@@ -10231,10 +10507,18 @@ import-text.to-this-sheet	טעינה אל: הגיליון הזה
 import-text.to-new-sheet	טעינה אל: גיליון חדש
 xlsx.export-xls	חוברת Excel 97-2003 (.xls, כל החוברת)
 xls.left-out	נשמר. הפורמט הישן (.xls) אינו יכול להכיל את אלה, ולכן הם הושמטו: {items}
-xls.item.drawings	{n} תמונות, תרשימים או צורות
-xls.item.other	{n} הערות, עיצובים מותנים, אימותים או טבלאות
-xls.item.formulas	{n} נוסחאות שנשמרו כערכים שלהן
-xls.item.cells	{n} תאים מעבר לגבולות השורות והעמודות
+xls.item.drawings#one	{n} תמונה, תרשים או צורה
+xls.item.drawings#two	{n} תמונות, תרשימים או צורות
+xls.item.drawings#other	{n} תמונות, תרשימים או צורות
+xls.item.other#one	{n} הערה, עיצוב מותנה, אימות או טבלה
+xls.item.other#two	{n} הערות, עיצובים מותנים, אימותים או טבלאות
+xls.item.other#other	{n} הערות, עיצובים מותנים, אימותים או טבלאות
+xls.item.formulas#one	{n} נוסחה שנשמרה כערך שלה
+xls.item.formulas#two	{n} נוסחאות שנשמרו כערכים שלהן
+xls.item.formulas#other	{n} נוסחאות שנשמרו כערכים שלהן
+xls.item.cells#one	{n} תא מעבר לגבולות השורות והעמודות
+xls.item.cells#two	{n} תאים מעבר לגבולות השורות והעמודות
+xls.item.cells#other	{n} תאים מעבר לגבולות השורות והעמודות
 xls.separator	;
 xlsx.timeline.all-periods	כל התקופות
 xlsx.timeline.level.years	שנים
@@ -10529,7 +10813,9 @@ _xlsx.pivot-style-applied	הוחל סגנון טבלת הציר "{style}"
 _xlsx.cannot-use-on-multiple-selections	לא ניתן להשתמש בפקודה זו בבחירות מרובות
 xlsx.match-entire-cell	התאמה לתוכן התא כולו
 xlsx.find-all	מצא הכול
-_xlsx.find-matches-count	נמצאו {n} תאים
+_xlsx.find-matches-count#one	נמצא {n} תא
+_xlsx.find-matches-count#two	נמצאו {n} תאים
+_xlsx.find-matches-count#other	נמצאו {n} תאים
 xlsx.find-results	תוצאות חיפוש
 xlsx.comment-new	הערה חדשה
 xlsx.comment-reply	השב להערה…
@@ -10665,7 +10951,9 @@ xlsx.solver.reset-all	אפס הכול
 xlsx.pivot.sum-of	סכום של {name}
 xlsx.pivot.count-of	ספירה של {name}
 xlsx.size.preset-default-row	18.75 נק' (ברירת מחדל)
-xlsx.size.preset-chars	{n} תווים
+xlsx.size.preset-chars#one	{n} תו
+xlsx.size.preset-chars#two	{n} תווים
+xlsx.size.preset-chars#other	{n} תווים
 xlsx.size.preset-default-column	8.43 תווים (ברירת מחדל)
 _xlsx.data-validation	אימות נתונים
 _xlsx.clear-all	נקה הכול
@@ -10826,7 +11114,6 @@ xlsx.sort-level.edit	עריכת תנאי מיון
 
 xlsx.sort.has-header	השתמש בשורה הראשונה ככותרות
 
-xlsx.sort-realtime	עדכן בזמן אמת
 
 text-columns.quote-label	מזהה טקסט
 text-columns.column-label	עמודה {n}
@@ -10874,7 +11161,9 @@ xlsx.names.filter.kind-lambda	סוג: LAMBDA
 xlsx.names.filter.errors-only	שמות עם שגיאות בלבד
 xlsx.names.filter.hide-helpers	הסתר שמות עזר (המתחילים ב-_ או ב-¥)
 xlsx.names.filter.clear	נקה מסננים
-xlsx.names.count	{total} שמות
+xlsx.names.count#one	{total} שם
+xlsx.names.count#two	{total} שמות
+xlsx.names.count#other	{total} שמות
 xlsx.names.count-filtered	מוצגים {shown} מתוך {total}
 xlsx.names.col.name	שם
 xlsx.names.col.value	ערך
@@ -10895,7 +11184,9 @@ xlsx.names.dialog.current-value	ערך נוכחי
 xlsx.names.dialog.lambda-args	פרמטרים
 xlsx.names.dialog.arg-required	נדרש
 xlsx.names.dialog.arg-optional	אופציונלי
-xlsx.names.dialog.length	{n} תווים
+xlsx.names.dialog.length#one	{n} תו
+xlsx.names.dialog.length#two	{n} תווים
+xlsx.names.dialog.length#other	{n} תווים
 xlsx.names.dialog.error-ref	הגיליון או התא שאליו הפניה נמחקו. בחר הפניה חדשה.
 xlsx.names.action.add	הוסף
 xlsx.names.action.update	עדכן
@@ -10903,7 +11194,9 @@ xlsx.names.action.cancel	ביטול
 xlsx.names.action.edit-row	עריכה: {name}
 xlsx.names.action.delete-row	מחיקה: {name}
 xlsx.names.action.more	פעולות נוספות
-xlsx.names.menu.paste	הדבק את הרשימה בגיליון ({n} שמות מוצגים בתא {cell})
+xlsx.names.menu.paste#one	הדבק את הרשימה בגיליון (שם מוצג אחד בתא {cell})
+xlsx.names.menu.paste#two	הדבק את הרשימה בגיליון (שני שמות מוצגים בתא {cell})
+xlsx.names.menu.paste#other	הדבק את הרשימה בגיליון ({n} שמות מוצגים בתא {cell})
 xlsx.names.menu.copy	העתק את השמות המוצגים כ-TSV
 xlsx.names.menu.create-from-selection	צור מהבחירה (השורה העליונה)
 xlsx.names.menu.create-left	צור מהבחירה (העמודה השמאלית)
@@ -10920,9 +11213,15 @@ xlsx.names.status.invalid-name	לא ניתן להשתמש ב-"{name}" כשם
 xlsx.names.toast.added	נוסף השם "{name}"
 xlsx.names.toast.updated	השם "{name}" עודכן
 xlsx.names.toast.deleted	השם "{name}" נמחק (ביטול מחזיר אותו)
-xlsx.names.toast.pasted	הודבקו {n} שמות בתא {cell} (ביטול מחזיר אותם)
-xlsx.names.toast.deleted-errors	נמחקו {n} שמות עם שגיאות (ביטול מחזיר אותם)
-xlsx.names.toast.copied	הועתקו {n} שמות
+xlsx.names.toast.pasted#one	הודבק {n} שם בתא {cell} (ביטול מחזיר אותו)
+xlsx.names.toast.pasted#two	הודבקו {n} שמות בתא {cell} (ביטול מחזיר אותם)
+xlsx.names.toast.pasted#other	הודבקו {n} שמות בתא {cell} (ביטול מחזיר אותם)
+xlsx.names.toast.deleted-errors#one	נמחק {n} שם עם שגיאות (ביטול מחזיר אותו)
+xlsx.names.toast.deleted-errors#two	נמחקו {n} שמות עם שגיאות (ביטול מחזיר אותם)
+xlsx.names.toast.deleted-errors#other	נמחקו {n} שמות עם שגיאות (ביטול מחזיר אותם)
+xlsx.names.toast.copied#one	הועתק {n} שם
+xlsx.names.toast.copied#two	הועתקו {n} שמות
+xlsx.names.toast.copied#other	הועתקו {n} שמות
 xlsx.cf.fill-color	צבע מילוי
 xlsx.cf.text-color	צבע טקסט
 xlsx.cf.stop-if-true	עצור אם מתקיים
@@ -10933,8 +11232,12 @@ xlsx.format-pane.tab-protection	הגנה
 xlsx.table-design.tab-design	עיצוב
 xlsx.table-design.tab-commands	פקודות
 xlsx.pivot-fields.search-placeholder	חפש שדות
-xlsx.pivot-fields.count-all	{n} שדות
-xlsx.pivot-fields.count-found	{n} מתוך {total} שדות
+xlsx.pivot-fields.count-all#one	{n} שדה
+xlsx.pivot-fields.count-all#two	{n} שדות
+xlsx.pivot-fields.count-all#other	{n} שדות
+xlsx.pivot-fields.count-found#one	{n} מתוך {total} שדה
+xlsx.pivot-fields.count-found#two	{n} מתוך {total} שדות
+xlsx.pivot-fields.count-found#other	{n} מתוך {total} שדות
 xlsx.pivot-fields.hint	גרור שדה, או סמן אותו, כדי למקם אותו
 xlsx.pivot-fields.column-field	שדה
 xlsx.pivot-fields.column-area	ממוקם ב
@@ -10987,7 +11290,6 @@ xlsx.pivot.name-exists	שם השדה של טבלת הציר כבר קיים.
 xlsx.pivot.name-null	לא ניתן להזין ערך ריק כשם של פריט או שדה בדוח טבלת ציר.
 xlsx.pivot.name-formula	לא ניתן להזין נוסחה כשם של פריט או שדה בדוח טבלת ציר.
 xlsx.pivot.not-an-item	'{item}' אינו פריט בשדה זה.
-xlsx.format-pane.live-update	עדכון חי
 xlsx.format-pane.rotation-numeric	מספרי
 xlsx.format-pane.underline	קו תחתון
 xlsx.format-pane.stop-color	צבע עצירה
@@ -11017,13 +11319,12 @@ xlsx.grid.plus-column	הוסף עמודה (לחיצה ימנית: כמה עמו�
 xlsx.grid.plus-row	הוסף שורה (לחיצה ימנית: כמה שורות)
 xlsx.grid.at-limit-columns	לרשת יש את מספר העמודות המרבי שהיא יכולה להכיל.
 xlsx.grid.at-limit-rows	לרשת יש את מספר השורות המרבי שהיא יכולה להכיל.
-xlsx.grid.paste-trimmed	ההדבקה גדולה מהרשת הגדולה ביותר ({columns} עמודות על {rows} שורות): מה שנמצא מחוצה לה הושמט.
+xlsx.grid.paste-trimmed	ההדבקה גדולה מהרשת הגדולה ביותר ({columns} על {rows}): מה שנמצא מחוצה לה הושמט.
 xlsx.machine-readability-check	הסוכנות הדיגיטלית (יפן): בדיקת קריאות מכונה…
 xlsx.machine.title	קריאות מכונה
 xlsx.machine.desc	בודק התאמה ל"{rule}" של הסוכנות הדיגיטלית. שווה ערך ל-{tool} גרסה {version}.
 xlsx.machine.rule-link	הכללים לקריאות מכונה בנתונים מנהליים
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	בדיקה בזמן אמת
 xlsx.machine.passed	לא נמצאו בעיות קריאות מכונה.
 xlsx.machine.passed-sub	לא נמצאו תאים ממוזגים, שורות או עמודות מוסתרות, נוסחאות או אובייקטים.
 xlsx.machine.scope-note	נבדקים רק פריטים שניתן לשפוט לפי תוכן הגיליון. טבלאות קודים, קודי אזור, יחידות וכדומה אינם נבדקים.
@@ -11147,10 +11448,12 @@ query.sql-alias-twice	שם הקלט "{alias}" משמש פעמיים
 query.sql-bad-max	הזן את הגבול כמספר שלם
 query.sql-unknown-file	"{name}" אינו סוג קובץ שניתן לקרוא
 query.sql-web-csv-only	גרסת הדפדפן יכולה לקרוא קובצי CSV ו-TSV עבור SQL (הסוגים האחרים דורשים את גרסת שולחן העבודה)
-query.sql-too-many	לכל היותר {max} קלטים
+query.sql-too-many#one	לכל היותר {max} קלט
+query.sql-too-many#two	לכל היותר {max} קלטים
+query.sql-too-many#other	לכל היותר {max} קלטים
 query.sql-file-missing	הקובץ "{name}" עבור "{alias}" לא נבחר
 query.sql-check-over	הבדיקה "{name}" חרגה מהגבול שלה: {value} (גבול {max}). שום דבר לא נטען.
-query.refreshed-change	הנתונים של {name} עודכנו ({before} שורות -> {rows} שורות).
+query.refreshed-change	הנתונים של {name} עודכנו ({before} -> {rows}).
 xlsx.refresh-sql-queries	רענן את כל שאילתות SQL…
 query.sql-none	אין שאילתות SQL בחוברת זו
 query.sql-refreshed-all	שאילתות SQL שרועננו: {done}; שלא רועננו: {failed}.
@@ -11203,3 +11506,132 @@ xlsx.cell-style.currency0	מטבע [0]
 xlsx.cell-style.percent	אחוזים
 docname.sheet	גיליון{n}
 docname.series	סדרה{n}
+xlsx.show-verifiable-credentials	אישורים הניתנים לאימות…
+xlsx.verifiable-credential.title	אישורים הניתנים לאימות
+xlsx.verifiable-credential.tab-present	הצגה
+xlsx.verifiable-credential.tab-issue	הנפקה
+xlsx.verifiable-credential.tab-verify	אימות
+xlsx.verifiable-credential.template	תבנית
+xlsx.verifiable-credential.template-pid	PID (זהות)
+xlsx.verifiable-credential.template-mdl	mDL (רישיון נהיגה)
+xlsx.verifiable-credential.template-applied	התבנית הוכנסה לגיליון.
+xlsx.verifiable-credential.claim-name	שם הטענה
+xlsx.verifiable-credential.bind-selective	חשיפה סלקטיבית של הבחירה
+xlsx.verifiable-credential.bind-always	חשיפה תמידית של הבחירה
+xlsx.verifiable-credential.bound	נקרא {name}.
+xlsx.verifiable-credential.bind-error	לא ניתן להפוך את הבחירה לטענה. הקלידו שם (אותיות, ספרות ו-. _ -) או כתבו שם בתא שמשמאל.
+xlsx.verifiable-credential.issuer	מנפיק (iss)
+xlsx.verifiable-credential.type	סוג (vct)
+xlsx.verifiable-credential.include-holder-key	קשירה למפתח המחזיק (cnf)
+xlsx.verifiable-credential.issuer-key	מפתח המנפיק
+xlsx.verifiable-credential.holder-key	מפתח המחזיק
+xlsx.verifiable-credential.no-key	אין
+xlsx.verifiable-credential.create-key	יצירה
+xlsx.verifiable-credential.import-key	ייבוא…
+xlsx.verifiable-credential.copy-public-key	העתקת המפתח הציבורי
+xlsx.verifiable-credential.delete-key	מחיקה
+xlsx.verifiable-credential.key-created	המפתח נוצר.
+xlsx.verifiable-credential.key-imported	המפתח יובא.
+xlsx.verifiable-credential.key-deleted	המפתח נמחק.
+xlsx.verifiable-credential.error.not-a-private-key	זה אינו מפתח פרטי EC P-256 (JWK עם d).
+xlsx.verifiable-credential.error.key-seal-lost	לא ניתן לפתוח את המפתח (החותם שלו השתנה או נעלם). צרו או ייבאו את המפתח מחדש.
+xlsx.verifiable-credential.error.key-unavailable	לא ניתן לשמור את המפתח (לא ניתן לכתוב לתיקיית ההגדרות).
+xlsx.verifiable-credential.file-unreadable	לא ניתן לקרוא את הקובץ.
+xlsx.verifiable-credential.no-issuer-key-guide	אין מפתח מנפיק. צרו מפתח או ייבאו קובץ JWK.
+xlsx.verifiable-credential.no-holder-key-guide	אין מפתח מחזיק. צרו מפתח או ייבאו קובץ JWK.
+xlsx.verifiable-credential.no-claims	בגיליון אין טענות. השתמשו בתבנית או הפכו טווח לטענה.
+xlsx.verifiable-credential.issue-credential	הנפקה
+xlsx.verifiable-credential.issued#one	הונפק ({count} טענה, מהן {selective} בחשיפה סלקטיבית).
+xlsx.verifiable-credential.issued#two	הונפק ({count} טענות, מהן {selective} בחשיפה סלקטיבית).
+xlsx.verifiable-credential.issued#other	הונפק ({count} טענות, מהן {selective} בחשיפה סלקטיבית).
+xlsx.verifiable-credential.copy-sd-jwt	העתקת SD-JWT
+xlsx.verifiable-credential.copy-mdoc	העתקת mdoc
+xlsx.verifiable-credential.copied	הועתק.
+xlsx.verifiable-credential.request	בקשת OpenID4VP
+xlsx.verifiable-credential.read-request	קריאת הבקשה
+xlsx.verifiable-credential.request-invalid	לא ניתן לקרוא זאת כבקשת OpenID4VP.
+xlsx.verifiable-credential.request-read#one	נקראה הבקשה של {verifier} (התבקשה {count} טענה).
+xlsx.verifiable-credential.request-read#two	נקראה הבקשה של {verifier} (התבקשו {count} טענות).
+xlsx.verifiable-credential.request-read#other	נקראה הבקשה של {verifier} (התבקשו {count} טענות).
+xlsx.verifiable-credential.refusal.no-audience	הבקשה אינה מציינת מאמת (client_id), ולכן לא נוצרת הצגה.
+xlsx.verifiable-credential.refusal.no-nonce	בבקשה אין nonce, ולכן לא נוצרת הצגה (אפשר היה לשדר אותה שוב).
+xlsx.verifiable-credential.claims	טענות לחשיפה
+xlsx.verifiable-credential.create-presentation	יצירת הצגה
+xlsx.verifiable-credential.presented#one	ההצגה נוצרה ({count} טענה נחשפת).
+xlsx.verifiable-credential.presented#two	ההצגה נוצרה ({count} טענות נחשפות).
+xlsx.verifiable-credential.presented#other	ההצגה נוצרה ({count} טענות נחשפות).
+xlsx.verifiable-credential.copy-vp-token	העתקת vp_token
+xlsx.verifiable-credential.send	שליחה למאמת
+xlsx.verifiable-credential.sending	שולח…
+xlsx.verifiable-credential.sent	נשלח (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	נשלח (HTTP {status}). המאמת ממשיך בכתובת: {uri}
+xlsx.verifiable-credential.send-refused	המאמת לא קיבל (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	בבקשה אין response_uri. העתיקו את ה-vp_token ומסרו אותו.
+xlsx.verifiable-credential.uri.empty	ה-response_uri ריק.
+xlsx.verifiable-credential.uri.too-long	ה-response_uri ארוך מדי.
+xlsx.verifiable-credential.uri.bad-character	ב-response_uri יש תו אסור.
+xlsx.verifiable-credential.uri.bad-host	המארח של ה-response_uri אינו תקין.
+xlsx.verifiable-credential.uri.not-encrypted	response_uri לא מוצפן (http://) משמש רק במחשב זה.
+xlsx.verifiable-credential.uri.not-http	ה-response_uri חייב להיות https://.
+xlsx.verifiable-credential.net.unreachable	לא ניתן להגיע למאמת.
+xlsx.verifiable-credential.net.timeout	המאמת לא ענה בזמן.
+xlsx.verifiable-credential.net.tls	לא ניתן לסמוך על החיבור המוצפן למאמת.
+xlsx.verifiable-credential.net.failed	לא ניתן היה לשלוח.
+xlsx.verifiable-credential.too-long	ארוך מדי (עד 512 KB).
+xlsx.verifiable-credential.credential	אישור (SD-JWT או mdoc)
+xlsx.verifiable-credential.issuer-public-key	המפתח הציבורי של המנפיק (JWK)
+xlsx.verifiable-credential.expected-audience	נמען (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	אימות
+xlsx.verifiable-credential.verified	אומת.
+xlsx.verifiable-credential.not-verified	לא ניתן היה לאמת.
+xlsx.verifiable-credential.read-failed	לא ניתן לקרוא זאת כ-SD-JWT או כ-mdoc.
+xlsx.verifiable-credential.import	ייבוא לגיליון
+xlsx.verifiable-credential.import-unverified	ייבוא גם אם לא אומת
+xlsx.verifiable-credential.imported	יובא לגיליון.
+xlsx.verifiable-credential.failure.no-issuer-key	אין מפתח ציבורי של המנפיק, ולכן החתימה לא נבדקה.
+xlsx.verifiable-credential.failure.issuer-signature	חתימת המנפיק אינה תואמת.
+xlsx.verifiable-credential.failure.hash-algorithm	אלגוריתם הגיבוב (_sd_alg) אינו נתמך.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	יש חשיפה שאינה מופיעה בתוכן החתום.
+xlsx.verifiable-credential.failure.repeated-disclosure	חשיפה מופיעה פעמיים.
+xlsx.verifiable-credential.failure.expired	פג תוקף (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	עדיין לא בתוקף (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	חתימת המחזיק (Key Binding JWT) חסרה.
+xlsx.verifiable-credential.failure.key-binding-form	חתימת המחזיק (Key Binding JWT) פגומה.
+xlsx.verifiable-credential.failure.key-binding-signature	חתימת המחזיק (Key Binding JWT) אינה תואמת את המפתח ב-cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	חתימת המחזיק אינה שייכת לאישור זה (sd_hash).
+xlsx.verifiable-credential.failure.audience	הנמען (aud) שונה.
+xlsx.verifiable-credential.failure.nonce	ה-nonce שונה.
+xlsx.verifiable-credential.failure.digests	הגיבובים של פריטי ה-mdoc אינם תואמים.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	טענה (PID)
+xlsx.verifiable-credential.template.header-element	רכיב (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	ערך
+xlsx.verifiable-credential.template.header-disclose	חשיפה
+xlsx.verifiable-credential.template.always	תמיד
+xlsx.verifiable-credential.template.vct	סוג האישור
+xlsx.verifiable-credential.template.iss	מנפיק
+xlsx.verifiable-credential.template.family-name	שם משפחה
+xlsx.verifiable-credential.template.given-name	שם פרטי
+xlsx.verifiable-credential.template.birth-date	תאריך לידה
+xlsx.verifiable-credential.template.country	קוד מדינה
+xlsx.verifiable-credential.template.region	אזור
+xlsx.verifiable-credential.template.locality	יישוב
+xlsx.verifiable-credential.template.postal-code	מיקוד
+xlsx.verifiable-credential.template.age-over-20	גיל 20 ומעלה
+xlsx.verifiable-credential.template.age-over-18	גיל 18 ומעלה
+xlsx.verifiable-credential.template.nationalities	אזרחויות
+xlsx.verifiable-credential.template.issuing-country	מדינה מנפיקה
+xlsx.verifiable-credential.template.issuing-authority	רשות מנפיקה
+xlsx.verifiable-credential.template.document-number	מספר רישיון
+xlsx.verifiable-credential.template.issue-date	תאריך הנפקה
+xlsx.verifiable-credential.template.expiry-date	תאריך תפוגה
+xlsx.verifiable-credential.template.driving-privileges	דרגות רישיון
+xlsx.verifiable-credential.template.sample-family-name	יאמאדה
+xlsx.verifiable-credential.template.sample-given-name	טארו
+xlsx.verifiable-credential.template.sample-region	טוקיו
+xlsx.verifiable-credential.template.sample-locality	צ'יודה
+xlsx.verifiable-credential.template.sample-authority	ועדת הביטחון הציבורי של טוקיו
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	הזן מספר 0 ומעלה עבור השוליים.
+xlsx.cell.calculating	מחשב…

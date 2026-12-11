@@ -458,8 +458,18 @@ docx.context-menu.delete-column	حذف العمود
 docx.paragraph-panel.align-indent	المحاذاة والمسافة البادئة
 docx.cell-structure.merging-splitting-cells-can-t	لا يمكن حفظ دمج الخلايا أو تقسيمها في هذا المستند: {error}
 docx.find.i-n	{i} من {n}
-docx.find.n-results	{n} نتيجة
-docx.mod.n-characters	{n} حرف
+docx.find.n-results#zero	{n} نتيجة
+docx.find.n-results#one	نتيجة واحدة
+docx.find.n-results#two	نتيجتان
+docx.find.n-results#few	{n} نتائج
+docx.find.n-results#many	{n} نتيجةً
+docx.find.n-results#other	{n} نتيجة
+docx.mod.n-characters#zero	{n} حرف
+docx.mod.n-characters#one	حرف واحد
+docx.mod.n-characters#two	حرفان
+docx.mod.n-characters#few	{n} أحرف
+docx.mod.n-characters#many	{n} حرفًا
+docx.mod.n-characters#other	{n} حرف
 docx.style-panel.modify-style-name	تعديل النمط: {name}
 docx.help-panels.heading-n	العنوان {n}
 docx.toolbar.toc-n	جدول المحتويات {n}
@@ -474,6 +484,19 @@ docx.toolbar.phonetic-guide	الدليل الصوتي…
 docx.ruby-panel.phonetic-guide	الدليل الصوتي
 docx.ruby-panel.ruby-text	نص الدليل الصوتي
 docx.ruby-panel.remove-ruby	حذف الدليل الصوتي
+docx.ruby-panel.unify	تطبيق الإزاحة والحجم والخط على المستند بأكمله
+docx.ruby-panel.offset	الإزاحة
+docx.ruby-panel.font	الخط
+docx.ruby-panel.size	الحجم
+docx.ruby-panel.alignment	المحاذاة
+docx.ruby-panel.align-center	توسيط
+docx.ruby-panel.align-distribute-1	موزع 1
+docx.ruby-panel.align-distribute-2	موزع 2
+docx.ruby-panel.align-left	يسار
+docx.ruby-panel.align-right	يمين
+docx.ruby-panel.align-right-vertical	يمين عمودي
+docx.ruby-panel.split	تقسيم
+docx.ruby-panel.join	دمج
 docx.ruby-panel.select-text-add-phonetic-guide	حدّد النص الذي تريد إضافة دليل صوتي إليه
 xlsx.table-to-range	التحويل إلى نطاق
 xlsx.conditional-menu	التنسيق الشرطي
@@ -676,13 +699,6 @@ docx.picture.saturation.50	تشبع 50%
 docx.picture.saturation.100	تشبع 100% (عادي)
 docx.picture.saturation.200	تشبع 200%
 docx.picture.saturation.300	تشبع 300%
-docx.picture.transparency	شفافية الصورة
-docx.picture.transparency.0	الشفافية 0% (معتمة)
-docx.picture.transparency.15	الشفافية 15%
-docx.picture.transparency.30	الشفافية 30%
-docx.picture.transparency.50	الشفافية 50%
-docx.picture.transparency.65	الشفافية 65%
-docx.picture.transparency.80	الشفافية 80%
 docx.picture.soft-edge	حواف ناعمة
 docx.picture.soft-edge.none	بدون
 docx.picture.soft-edge.1pt	1 نقطة
@@ -1162,7 +1178,12 @@ docx.merge-panel.there-no-recipient-list	لا توجد قائمة مستلمين
 docx.merge-panel.there-no-document	لا يوجد مستند
 docx.merge-panel.mail-merge	دمج المراسلات
 docx.mail-merge	دمج المراسلات…
-merge.done	تم حفظ نتائج {n} من المستلمين
+merge.done#zero	تم حفظ نتائج {n} مستلم
+merge.done#one	تم حفظ نتائج مستلم واحد
+merge.done#two	تم حفظ نتائج مستلمَين
+merge.done#few	تم حفظ نتائج {n} مستلمين
+merge.done#many	تم حفظ نتائج {n} مستلمًا
+merge.done#other	تم حفظ نتائج {n} مستلم
 docx.picture-panel.picture-corrections	تصحيحات الصورة
 docx.picture-panel.brightness-10-percent	السطوع −10%
 docx.picture-panel.brightness-plus-10-percent	السطوع +10%
@@ -1214,7 +1235,7 @@ _docx.moved-to-item-name-idx	تم النقل إلى {item_name} {idx}
 _docx.moved-to-bookmark-name	تم النقل إلى الإشارة المرجعية "{name}"
 _docx.picture-n	الصورة {n}
 _docx.heading-level	العنوان {level}
-_docx.table-rows-rows-columns-columns	جدول ({rows} صفوف × {columns} أعمدة)
+_docx.table-rows-rows-columns-columns	جدول ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	نتيجة الدمج {n}
 _docx.style-st	النمط: {st}
@@ -1233,7 +1254,7 @@ _docx.form-item-2	العنصر 2
 _docx.form-item-3	العنصر 3
 _docx.heading-level-skipped-from-prev-to-curr-title	تم تخطي مستوى العنوان من {prev} إلى {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	نص ارتباط غير واضح ("{text}"). استخدم نصًا وصفيًا يوضح وجهة الارتباط.
-_docx.check-results-errors-errors-warnings-warnings-no	نتائج الفحص: {errors} أخطاء، {warnings} تحذيرات، {notices} تلميحات
+_docx.check-results-errors-errors-warnings-warnings-no	نتائج الفحص: {errors}، {warnings}، {notices}
 _docx.index-heading-symbols	رموز
 _docx.no-index-entries-found	لم يُعثر على إدخالات فهرس.
 _docx.hyphen	شرطة واصلة
@@ -1281,7 +1302,12 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	لا يمكن قبول ا
 _docx.enter-a-field-code	أدخل رمز حقل.
 _docx.caption-text	نص التسمية التوضيحية
 _docx.caption-text-2	نص التسمية التوضيحية
-_docx.count-results	{count} نتيجة
+_docx.count-results#zero	{count} نتيجة
+_docx.count-results#one	نتيجة واحدة
+_docx.count-results#two	نتيجتان
+_docx.count-results#few	{count} نتائج
+_docx.count-results#many	{count} نتيجةً
+_docx.count-results#other	{count} نتيجة
 _docx.in-line-with-text	في السطر مع النص
 _docx.tab-stop-position-pt	موضع توقف الجدولة
 _docx.distribute-horizontally	توزيع أفقي
@@ -1412,8 +1438,18 @@ docx.merge-panel.range-current	المستلم الحالي
 docx.merge-panel.range-from-to	من - إلى
 docx.merge-panel.print-from	من
 docx.merge-panel.print-to	إلى
-docx.merge.printed-count	تمت طباعة {n} مستندات مدمجة
-docx.merge.exported-pdf-count	تم تصدير {n} مستندات مدمجة إلى PDF
+docx.merge.printed-count#zero	تمت طباعة {n} مستند مدمج
+docx.merge.printed-count#one	تمت طباعة مستند مدمج واحد
+docx.merge.printed-count#two	تمت طباعة مستندين مدمجين
+docx.merge.printed-count#few	تمت طباعة {n} مستندات مدمجة
+docx.merge.printed-count#many	تمت طباعة {n} مستندًا مدمجًا
+docx.merge.printed-count#other	تمت طباعة {n} مستند مدمج
+docx.merge.exported-pdf-count#zero	تم تصدير {n} مستند مدمج إلى PDF
+docx.merge.exported-pdf-count#one	تم تصدير مستند مدمج واحد إلى PDF
+docx.merge.exported-pdf-count#two	تم تصدير مستندين مدمجين إلى PDF
+docx.merge.exported-pdf-count#few	تم تصدير {n} مستندات مدمجة إلى PDF
+docx.merge.exported-pdf-count#many	تم تصدير {n} مستندًا مدمجًا إلى PDF
+docx.merge.exported-pdf-count#other	تم تصدير {n} مستند مدمج إلى PDF
 docx.merge.print-failed	تعذّرت طباعة المستندات المدمجة: {error}
 docx.merge.pdf-failed	تعذّر تصدير PDF المدمج: {error}
 docx.merge.printing	جارٍ معالجة المستندات المدمجة…
@@ -1470,7 +1506,12 @@ docx.compress.print-220-ppi	طباعة (220 ppi)
 docx.compress.web-150-ppi	ويب (150 ppi)
 docx.compress.email-96-ppi	بريد إلكتروني (96 ppi)
 docx.compress.no-smaller	لا يمكن تصغير أي صورة
-docx.compress.compressed-n	تم ضغط {n} صورة ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#zero	تم ضغط {n} صورة ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#one	تم ضغط صورة واحدة ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#two	تم ضغط صورتين ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#few	تم ضغط {n} صور ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#many	تم ضغط {n} صورةً ({before} كيلوبايت ← {after} كيلوبايت)
+docx.compress.compressed-n#other	تم ضغط {n} صورة ({before} كيلوبايت ← {after} كيلوبايت)
 docx.options.image-quality	حجم الصورة وجودتها…
 docx.options.image-quality.heading	حجم الصورة وجودتها
 docx.options.image.do-not-compress	عدم ضغط الصور في الملف
@@ -1538,8 +1579,13 @@ docx.merge-panel.check-errors	التحقق من الأخطاء
 docx.merge-panel.error-check.no-recipients	لم يتم تحميل قائمة مستلمين.
 docx.merge-panel.error-check.no-fields	لم يُعثر على حقول دمج في المستند.
 docx.merge-panel.error-check.missing-fields	حقول غير موجودة في قائمة المستلمين: {fields}
-docx.merge-panel.error-check.empty-records	تم العثور على {count} سجلات فارغة.
-docx.merge-panel.error-check.passed	لم يُعثر على أخطاء في دمج المراسلات ({count} سجلات، {field_count} حقول).
+docx.merge-panel.error-check.empty-records#zero	تم العثور على {count} سجل فارغ.
+docx.merge-panel.error-check.empty-records#one	تم العثور على سجل فارغ واحد.
+docx.merge-panel.error-check.empty-records#two	تم العثور على سجلين فارغين.
+docx.merge-panel.error-check.empty-records#few	تم العثور على {count} سجلات فارغة.
+docx.merge-panel.error-check.empty-records#many	تم العثور على {count} سجلًا فارغًا.
+docx.merge-panel.error-check.empty-records#other	تم العثور على {count} سجل فارغ.
+docx.merge-panel.error-check.passed	لم يُعثر على أخطاء في دمج المراسلات ({count}، {field_count}).
 docx.picture.artistic-effects	التأثيرات الفنية
 docx.picture.artistic-effects.applied	تم تطبيق التأثير الفني.
 docx.picture.artistic-effects.none	بدون
@@ -1634,8 +1680,18 @@ docx.reference.insert-citation	إدراج استشهاد
 docx.reference.bibliography	المراجع
 docx.reference.bibliography.update	تحديث المراجع
 docx.reference.citation.inserted	تم إدراج الاستشهاد "{tag}".
-docx.reference.bibliography.inserted	تم إدراج قائمة المراجع ({count} مدخلات).
-docx.reference.bibliography.updated	تم تحديث قائمة المراجع ({count} مدخلات).
+docx.reference.bibliography.inserted#zero	تم إدراج قائمة المراجع ({count} مدخل).
+docx.reference.bibliography.inserted#one	تم إدراج قائمة المراجع (مدخل واحد).
+docx.reference.bibliography.inserted#two	تم إدراج قائمة المراجع (مدخلان).
+docx.reference.bibliography.inserted#few	تم إدراج قائمة المراجع ({count} مدخلات).
+docx.reference.bibliography.inserted#many	تم إدراج قائمة المراجع ({count} مدخلًا).
+docx.reference.bibliography.inserted#other	تم إدراج قائمة المراجع ({count} مدخل).
+docx.reference.bibliography.updated#zero	تم تحديث قائمة المراجع ({count} مدخل).
+docx.reference.bibliography.updated#one	تم تحديث قائمة المراجع (مدخل واحد).
+docx.reference.bibliography.updated#two	تم تحديث قائمة المراجع (مدخلان).
+docx.reference.bibliography.updated#few	تم تحديث قائمة المراجع ({count} مدخلات).
+docx.reference.bibliography.updated#many	تم تحديث قائمة المراجع ({count} مدخلًا).
+docx.reference.bibliography.updated#other	تم تحديث قائمة المراجع ({count} مدخل).
 docx.reference.bibliography.heading	المراجع
 docx.reference.bibliography.no-citations	لا توجد مصادر في المستند الحالي.
 docx.reference.citation.default-tag	مصدر
@@ -1796,9 +1852,24 @@ _docx.company-value	الشركة: {value}
 _docx.last-modified-by-value	آخر تعديل بواسطة: {value}
 _docx.custom-properties-count	الخصائص المخصصة ({count})
 _docx.found-details	تم العثور على: {details}
-_docx.count-comments-found	تم العثور على {count} تعليقات
-_docx.count-revisions-found	تم العثور على {count} تغييرات متتبعة
-_docx.count-headers-footers-found	تم العثور على {count} ترويسات وتذييلات
+_docx.count-comments-found#zero	تم العثور على {count} تعليق
+_docx.count-comments-found#one	تم العثور على تعليق واحد
+_docx.count-comments-found#two	تم العثور على تعليقين
+_docx.count-comments-found#few	تم العثور على {count} تعليقات
+_docx.count-comments-found#many	تم العثور على {count} تعليقًا
+_docx.count-comments-found#other	تم العثور على {count} تعليق
+_docx.count-revisions-found#zero	تم العثور على {count} تغيير متتبع
+_docx.count-revisions-found#one	تم العثور على تغيير متتبع واحد
+_docx.count-revisions-found#two	تم العثور على تغييرين متتبعين
+_docx.count-revisions-found#few	تم العثور على {count} تغييرات متتبعة
+_docx.count-revisions-found#many	تم العثور على {count} تغييرًا متتبعًا
+_docx.count-revisions-found#other	تم العثور على {count} تغيير متتبع
+_docx.count-headers-footers-found#zero	تم العثور على {count} ترويسة وتذييل
+_docx.count-headers-footers-found#one	تم العثور على ترويسة أو تذييل واحد
+_docx.count-headers-footers-found#two	تم العثور على {count} من الترويسات والتذييلات
+_docx.count-headers-footers-found#few	تم العثور على {count} ترويسات وتذييلات
+_docx.count-headers-footers-found#many	تم العثور على {count} من الترويسات والتذييلات
+_docx.count-headers-footers-found#other	تم العثور على {count} ترويسة وتذييل
 _docx.count-hidden-text-found	تم العثور على {count} مقاطع نص مخفية
 _docx.items	عناصر
 _docx.para-item	الفقرة {para}
@@ -1831,13 +1902,23 @@ docx.print-panel.nup.8	8 صفحات لكل ورقة
 docx.print-panel.nup.16	16 صفحة لكل ورقة
 docx.print-panel.page-border	رسم حدود الصفحة
 docx.print-panel.section.options	خيارات الطباعة
-docx.print-panel.summary	{pages} من {total} صفحة ({copies} نسخة)
+docx.print-panel.summary#zero	{pages} من {total} صفحة ({copies})
+docx.print-panel.summary#one	{pages} من صفحة واحدة ({copies})
+docx.print-panel.summary#two	{pages} من صفحتين ({copies})
+docx.print-panel.summary#few	{pages} من {total} صفحات ({copies})
+docx.print-panel.summary#many	{pages} من {total} صفحةً ({copies})
+docx.print-panel.summary#other	{pages} من {total} صفحة ({copies})
 docx.print-panel.print	طباعة
 docx.print-panel.no-pages-selected	لم يتم تحديد صفحات للطباعة.
 docx.print-panel.invalid-range-token	مواصفات صفحات غير صالحة: '{token}'
 docx.print-panel.section-not-found	المقطع المحدد غير موجود: '{section}'
 docx.print-panel.page-in-section-not-found	الصفحة {page} غير موجودة في المقطع {section}
-docx.print-panel.page-out-of-range	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحة)
+docx.print-panel.page-out-of-range#zero	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحة)
+docx.print-panel.page-out-of-range#one	الصفحة المحددة {page} خارج النطاق (إجمالي صفحة واحدة)
+docx.print-panel.page-out-of-range#two	الصفحة المحددة {page} خارج النطاق (إجمالي صفحتين)
+docx.print-panel.page-out-of-range#few	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحات)
+docx.print-panel.page-out-of-range#many	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحةً)
+docx.print-panel.page-out-of-range#other	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحة)
 docx.reference.source-manager	مدير المصادر…
 docx.source-manager.title	مدير المصادر
 docx.source-manager.master-list	القائمة الرئيسية
@@ -2016,19 +2097,6 @@ docx.design.themes.slice	شريحة
 docx.design.themes.customize	تحرير ألوان السمة وخطوطها…
 docx.design.themes.applied	تم تطبيق السمة "{name}"
 docx.design.theme-colors	الألوان
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	تدرج الرمادي
-docx.design.theme-colors.blue_warm	أزرق دافئ
-docx.design.theme-colors.blue	أزرق
-docx.design.theme-colors.blue_green	أزرق مخضر
-docx.design.theme-colors.green	أخضر
-docx.design.theme-colors.orange	برتقالي
-docx.design.theme-colors.red_orange	أحمر برتقالي
-docx.design.theme-colors.violet	بنفسجي
-docx.design.theme-colors.aspect	الجانب
-docx.design.theme-colors.median	الوسيط
 docx.design.theme-colors.customize	تخصيص الألوان…
 docx.design.theme-colors.applied	تم تطبيق ألوان السمة "{name}"
 docx.design.theme-colors.custom-applied	تم تطبيق ألوان وخطوط سمة مخصصة
@@ -2084,7 +2152,12 @@ docx.ink.erase-all	مسح كل الحبر
 docx.ink.status.drawn	تمت إضافة خط حبر
 docx.ink.status.converted-shape	تم تحويل الحبر إلى شكل
 docx.ink.status.erased	تم مسح الحبر
-docx.ink.status.selected-count	تم تحديد {count} خط حبر
+docx.ink.status.selected-count#zero	تم تحديد {count} خط حبر
+docx.ink.status.selected-count#one	تم تحديد خط حبر واحد
+docx.ink.status.selected-count#two	تم تحديد خطي حبر
+docx.ink.status.selected-count#few	تم تحديد {count} خطوط حبر
+docx.ink.status.selected-count#many	تم تحديد {count} خطَّ حبر
+docx.ink.status.selected-count#other	تم تحديد {count} خط حبر
 docx.ink.status.gesture-delete	إيماءة: تم حذف النص بخط يتوسطه
 docx.ink.status.gesture-select	إيماءة: تم تحديد النص بدائرة
 docx.ink.status.gesture-highlight	إيماءة: تم تمييز النص
@@ -2173,7 +2246,12 @@ docx.source-manager.saved-current	تم حفظ "{tag}" في المستند الح
 docx.source-manager.citation-inserted	تم إدراج الاستشهاد "{tag}".
 docx.list-style.default-name	قائمة مخصصة
 docx.print-panel.range.no-selection	لا يوجد تحديد
-docx.print-panel.pages-of-total	من {total} صفحة
+docx.print-panel.pages-of-total#zero	من {total} صفحة
+docx.print-panel.pages-of-total#one	من صفحة واحدة
+docx.print-panel.pages-of-total#two	من صفحتين
+docx.print-panel.pages-of-total#few	من {total} صفحات
+docx.print-panel.pages-of-total#many	من {total} صفحةً
+docx.print-panel.pages-of-total#other	من {total} صفحة
 docx.template.parse-error	خطأ في التحليل: {error}
 docx.template.no-word-data	لا تحتوي القالب على بيانات مستند Word.
 docx.template.no-document	لا يوجد مستند مفتوح.
@@ -2211,7 +2289,12 @@ merge.flow.formats	التنسيقات: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	قائمة المستلمين + هذا المستند ← رسائل مخصصة
 merge.flow.edit-recipients	تحرير المستلمين…
 merge.flow.count	{n} محدد / {total} إجمالاً
-merge.flow.target-count	تم تحديد {n} مستلمين
+merge.flow.target-count#zero	تم تحديد {n} مستلم
+merge.flow.target-count#one	تم تحديد مستلم واحد
+merge.flow.target-count#two	تم تحديد مستلمَين
+merge.flow.target-count#few	تم تحديد {n} مستلمين
+merge.flow.target-count#many	تم تحديد {n} مستلمًا
+merge.flow.target-count#other	تم تحديد {n} مستلم
 merge.flow.new-list	إنشاء قائمة مستلمين…
 merge.flow.name	الاسم
 merge.flow.company	الشركة
@@ -2267,13 +2350,23 @@ merge.flow.filter-value	القيمة المطابقة
 merge.review.fields-list	حقول الدمج للإدراج
 merge.review.row-number	المستلم {n}
 merge.review.no-issues	لم يُعثر على مشكلات في حقول الدمج.
-merge.review.issue-count	{n} عناصر تحتاج إلى مراجعة
+merge.review.issue-count#zero	{n} عنصر بحاجة إلى مراجعة
+merge.review.issue-count#one	عنصر واحد بحاجة إلى مراجعة
+merge.review.issue-count#two	عنصران بحاجة إلى مراجعة
+merge.review.issue-count#few	{n} عناصر بحاجة إلى مراجعة
+merge.review.issue-count#many	{n} عنصرًا بحاجة إلى مراجعة
+merge.review.issue-count#other	{n} عنصر بحاجة إلى مراجعة
 merge.review.empty-field	{name}: {field} فارغ
 merge.review.missing-field	الحقل "{field}" غير موجود في قائمة المستلمين
 merge.review.more-issues	لا تزال هناك حقول فارغة. راجع قائمة المستلمين.
 merge.review.continue-empty	الإخراج مع حقول فارغة
 merge.review.fix-missing	حدّد عنصرًا لفحص المستند وتصحيح الحقل أو قائمة المستلمين.
-merge.review.actual-output	هذا الإخراج: {n} مستلمين
+merge.review.actual-output#zero	هذا الإخراج: {n} مستلم
+merge.review.actual-output#one	هذا الإخراج: مستلم واحد
+merge.review.actual-output#two	هذا الإخراج: مستلمان
+merge.review.actual-output#few	هذا الإخراج: {n} مستلمين
+merge.review.actual-output#many	هذا الإخراج: {n} مستلمًا
+merge.review.actual-output#other	هذا الإخراج: {n} مستلم
 merge.review.more-recipients	و{n} آخرين
 merge.review.invalid-range	أدخل موضع بداية ونهاية صالحين ضمن قائمة المستلمين المحددة.
 merge.review.output-range	المستلمون المراد إخراجهم (المواضع في قائمة الهدف)
@@ -2371,7 +2464,24 @@ docx.view.marks.optional-hyphens	الواصلات الاختيارية
 docx.view.marks.anchors	مراسي الكائنات
 docx.page-setup.tab-other	التخطيط
 docx.page-setup.columns	الأعمدة
-docx.page-setup.columns-unit	أعمدة
+docx.page-setup.columns-n#zero	{n} عمود
+docx.page-setup.columns-n#one	عمود واحد
+docx.page-setup.columns-n#two	عمودان
+docx.page-setup.columns-n#few	{n} أعمدة
+docx.page-setup.columns-n#many	{n} عمودًا
+docx.page-setup.columns-n#other	{n} عمود
+docx.page-setup.chars-unit#zero	حرف
+docx.page-setup.chars-unit#one	حرف
+docx.page-setup.chars-unit#two	حرفان
+docx.page-setup.chars-unit#few	أحرف
+docx.page-setup.chars-unit#many	حرفًا
+docx.page-setup.chars-unit#other	حرف
+docx.page-setup.lines-unit#zero	سطر
+docx.page-setup.lines-unit#one	سطر
+docx.page-setup.lines-unit#two	سطران
+docx.page-setup.lines-unit#few	أسطر
+docx.page-setup.lines-unit#many	سطرًا
+docx.page-setup.lines-unit#other	سطر
 docx.page-setup.grid-spec	الشبكة
 docx.page-setup.grid-default	بدون شبكة
 docx.page-setup.grid-lines	تحديد شبكة الأسطر فقط
@@ -2408,13 +2518,31 @@ docx.style-panel.theme-body-latin	+النص الأساسي
 docx.style-panel.theme-heading-latin	+العناوين
 docx.style-panel.theme-body-east-asian	+النص الأساسي الآسيوي
 docx.style-panel.theme-heading-east-asian	+العناوين الآسيوية
-docx.odt-unkept.headers	الرؤوس والتذييلات
-docx.odt-unkept.notes	الحواشي السفلية والحواشي الختامية
-docx.odt-unkept.comments	التعليقات
 docx.odt-unkept.shapes	الأشكال ومربعات النص
-docx.odt-unkept.layout	إعداد الصفحة، وتباعد الفقرات وإزاحتها، والترقيم، وحدود الجداول وعرضها
-docx.odt-unkept.controls	عناصر تحكم النماذج والمحتوى (خانات الاختيار والقوائم المنسدلة وغيرها؛ يبقى ما تعرضه كنص)
-docx.odt-unkept.table-styles	أنماط الجداول (تنسيق صفوف العناوين والأشرطة؛ تحتفظ الجداول بمظهرها)
+docx.odt-unkept.row-lines	الخطوط المرسومة داخل صفوف الجداول (من مستندات Ichitaro)
+docx.odt-unkept.format-changes	تعقب التغييرات في تنسيق الفقرات والجداول وإعداد الصفحة
+docx.print.comment-balloon	تم التعليق [{mark}]:
+docx.show-borders-and-shading	الحدود والتظليل…
+docx.borders-shading.title	الحدود والتظليل
+docx.borders-shading.setting	الإعداد
+docx.borders-shading.box	مربع
+docx.borders-shading.all	الكل
+docx.borders-shading.grid	شبكة
+docx.borders-shading.custom	مخصص
+docx.borders-shading.edges	الحدود
+docx.borders-shading.inside-horizontal	حد أفقي داخلي
+docx.borders-shading.inside-vertical	حد عمودي داخلي
+docx.borders-shading.style	النمط
+docx.borders-shading.width	العرض
+docx.borders-shading.color	اللون
+docx.borders-shading.shading	تعبئة
+docx.borders-shading.no-color	بلا لون
+docx.borders-shading.apply-to	تطبيق على
+docx.borders-shading.cell	خلية
+docx.borders-shading.table	جدول
+docx.borders-shading.paragraph	فقرة
+docx.ruby-panel.help-mouse	حدّد النص الأساسي في المعاينة ثم انقر بزر الماوس الأيمن للدمج. عند ظهور الخط العمودي الأحمر، انقر بزر الماوس الأيمن للتقسيم.
+docx.ruby-panel.help-touch	حدّد النص الأساسي في المعاينة ثم اضغط مطولًا للدمج. عند ظهور الخط العمودي الأحمر، اضغط مطولًا للتقسيم.
 # ibisOffice UI text (Arabic): fix. key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	تحتوي بياناتي على ترويسات: نعم
 fix.dedupe-edit.my-data-has-headers-off	تحتوي بياناتي على ترويسات: لا
@@ -2461,16 +2589,36 @@ fix.help-panels.start	ابدأ من
 fix.dedupe-edit.select-all	تحديد الكل
 fix.validation.clear-all	مسح الكل
 fix.pivot.settings	الإعدادات
-dedupe.done	تم العثور على {gone} قيمة مكررة وإزالتها؛ وتبقى {left} قيمة فريدة.
+dedupe.done#zero	تم العثور على {gone} قيمة مكررة وإزالتها؛ {left}
+dedupe.done#one	تم العثور على قيمة مكررة واحدة وإزالتها؛ {left}
+dedupe.done#two	تم العثور على قيمتين مكررتين وإزالتهما؛ {left}
+dedupe.done#few	تم العثور على {gone} قيم مكررة وإزالتها؛ {left}
+dedupe.done#many	تم العثور على {gone} قيمةً مكررةً وإزالتها؛ {left}
+dedupe.done#other	تم العثور على {gone} قيمة مكررة وإزالتها؛ {left}
 dedupe.column-heading	العمود {column} ({heading})
 dedupe.column	العمود {column}
-text-columns.done	تم تقسيم {rows} صفوف.
+text-columns.done#zero	تم تقسيم {rows} صف.
+text-columns.done#one	تم تقسيم صف واحد.
+text-columns.done#two	تم تقسيم صفين.
+text-columns.done#few	تم تقسيم {rows} صفوف.
+text-columns.done#many	تم تقسيم {rows} صفًا.
+text-columns.done#other	تم تقسيم {rows} صف.
 text-columns.source	الخلايا المراد تقسيمها: {cells}
 text-columns.quote	محدد النص: {quote}
 text-columns.format	تنسيق بيانات العمود: {format}
-goto-special.done	تم تحديد {count} خلية.
+goto-special.done#zero	تم تحديد {count} خلية.
+goto-special.done#one	تم تحديد خلية واحدة.
+goto-special.done#two	تم تحديد خليتين.
+goto-special.done#few	تم تحديد {count} خلايا.
+goto-special.done#many	تم تحديد {count} خليةً.
+goto-special.done#other	تم تحديد {count} خلية.
 edit.refused	لا يمكن إجراء هذا ({error}).
-flash-fill.done	التعبئة السريعة: تمت تعبئة {count} خلية.
+flash-fill.done#zero	التعبئة السريعة: تمت تعبئة {count} خلية.
+flash-fill.done#one	التعبئة السريعة: تمت تعبئة خلية واحدة.
+flash-fill.done#two	التعبئة السريعة: تمت تعبئة خليتين.
+flash-fill.done#few	التعبئة السريعة: تمت تعبئة {count} خلايا.
+flash-fill.done#many	التعبئة السريعة: تمت تعبئة {count} خليةً.
+flash-fill.done#other	التعبئة السريعة: تمت تعبئة {count} خلية.
 fix.misc.flash-fill-couldn-t-recognize	تعذّرت التعبئة السريعة من التعرف على نمط. اكتب مثالًا في العمود ثم حاول مرة أخرى.
 fix.validation.any-value	أي قيمة
 fix.validation.whole-number	عدد صحيح
@@ -2965,7 +3113,12 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	يحتوي هذا المجلد على {count} ملفات ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
+fix.update.user-files#zero	يحتوي هذا المجلد على {count} ملف ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
+fix.update.user-files#one	يحتوي هذا المجلد على ملف واحد ليس جزءًا من ibisOffice. لن يحذفه التحديث. للاحتياط، يُنصح بنقله إلى مجلد آخر.
+fix.update.user-files#two	يحتوي هذا المجلد على ملفين ليسا جزءًا من ibisOffice. لن يحذفهما التحديث. للاحتياط، يُنصح بنقلهما إلى مجلد آخر.
+fix.update.user-files#few	يحتوي هذا المجلد على {count} ملفات ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
+fix.update.user-files#many	يحتوي هذا المجلد على {count} ملفًا ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
+fix.update.user-files#other	يحتوي هذا المجلد على {count} ملف ليست جزءًا من ibisOffice. لن يحذفها التحديث. للاحتياط، يُنصح بنقلها إلى مجلد آخر.
 fix.update.manual	يتوفر إصدار جديد {version}.
 fix.update.flatpak.detail	من صفحة التنزيل، احصل على ملف .flatpak المناسب لنظامك (x86_64 أو aarch64) وأعد تثبيته بهذا الأمر: {command}
 fix.update.source.detail	حدّث الشيفرة المصدرية وأعد بناءها. صفحة التنزيل: {url}
@@ -2992,7 +3145,12 @@ docx.form-fill.export-csv	الكتابة بتنسيق CSV
 docx.form-fill.export-json	الكتابة بتنسيق JSON
 docx.form-fill.exported	تمت الكتابة
 docx.form-fill.load-csv	قراءة ملف CSV
-docx.form-fill.csv-loaded	تمت قراءة {count} صفوف من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#zero	تمت قراءة {count} صف من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#one	تمت قراءة صف واحد من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#two	تمت قراءة صفين من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#few	تمت قراءة {count} صفوف من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#many	تمت قراءة {count} صفًا من ملف CSV؛ يملأ الأول النموذج.
+docx.form-fill.csv-loaded#other	تمت قراءة {count} صف من ملف CSV؛ يملأ الأول النموذج.
 docx.form-fill.csv-empty	ملف CSV لا يحتوي على صفوف.
 docx.form-fill.csv-native-only	قراءة ملف CSV غير متاحة في المتصفح بعد.
 docx.form-fill.prev	الصف السابق
@@ -3001,11 +3159,26 @@ docx.form-fill.write-documents	كتابة المستندات المملوءة
 docx.form-fill.write-needs-file	احفظ النموذج أولًا؛ ملفه هو قالب المستندات.
 docx.form-fill.write-needs-csv	اقرأ ملف CSV أولًا؛ كل صف ينشئ مستندًا واحدًا.
 docx.form-fill.write-definition	اختر تعريف النموذج (JSON أو YAML)
-docx.form-fill.write-done	تمت كتابة {count} مستندات (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#zero	تمت كتابة {count} مستند (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#one	تمت كتابة مستند واحد (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#two	تمت كتابة مستندين (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#few	تمت كتابة {count} مستندات (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#many	تمت كتابة {count} مستندًا (record-1.docx ...) في المجلد.
+docx.form-fill.write-done#other	تمت كتابة {count} مستند (record-1.docx ...) في المجلد.
 docx.form-fill.load-definition	قراءة تعريف النموذج
 docx.form-fill.make-definition	إنشاء تعريف للنموذج (كل حقل كنص)
-docx.form-fill.definition-loaded	تمت قراءة تعريف {count} حقولًا (النوع، maxChars، format).
-docx.form-fill.too-long	{chars} حرفًا؛ الحد الأقصى هو {max}.
+docx.form-fill.definition-loaded#zero	تمت قراءة تعريف {count} حقل (النوع، maxChars، format).
+docx.form-fill.definition-loaded#one	تمت قراءة تعريف حقل واحد (النوع، maxChars، format).
+docx.form-fill.definition-loaded#two	تمت قراءة تعريف حقلين (النوع، maxChars، format).
+docx.form-fill.definition-loaded#few	تمت قراءة تعريف {count} حقول (النوع، maxChars، format).
+docx.form-fill.definition-loaded#many	تمت قراءة تعريف {count} حقلًا (النوع، maxChars، format).
+docx.form-fill.definition-loaded#other	تمت قراءة تعريف {count} حقل (النوع، maxChars، format).
+docx.form-fill.too-long#zero	{chars} حرف؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#one	حرف واحد؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#two	حرفان؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#few	{chars} أحرف؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#many	{chars} حرفًا؛ الحد الأقصى هو {max}.
+docx.form-fill.too-long#other	{chars} حرف؛ الحد الأقصى هو {max}.
 docx.form-fill.not-number	أدخل رقمًا (أرقامًا ونقطة عشرية، دون فواصل أو وحدات).
 docx.form-fill.export-refused	لم تتم الكتابة: صحّح هذه الحقول أولًا: {fields}
 fix.update.log-none	لا يوجد سجل تحديث بعد.
@@ -3036,6 +3209,7 @@ medical.dicom.params-heading	معلمات التصوير والصورة (ليس�
 medical.dicom.params-head	| البند | القيمة |
 medical.dicom.warning.compressed	بنية النقل `{ts_uid}` مضغوطة، لذلك لم تُفكّ الصورة في وضع Wasm أو الوضع الخفيف، واستُخرجت البيانات الوصفية فقط (استخدم صورة غير مضغوطة أو حوّلها في نسخة سطح المكتب).
 medical.dicom.warning.size	حجم الصورة خارج النطاق المدعوم، لذلك تم تخطي المعاينة.
+medical.dicom.warning.pixels-short	بيانات الصورة أقصر من الحجم المعلن، لذلك تم تخطي المعاينة.
 medical.dicom.warning.pixel-format	تنسيق البكسلات (samples={samples}, bits={bits}) غير مدعوم، لذلك استُخرجت البيانات الوصفية فقط.
 medical.dicom.warning.j2k-unreadable	تعذّرت قراءة بيانات بكسلات JPEG 2000، لذلك استُخرجت البيانات الوصفية فقط.
 medical.dicom.warning.jls-unreadable	تعذّرت قراءة بيانات بكسلات JPEG-LS، لذلك استُخرجت البيانات الوصفية فقط.
@@ -3044,15 +3218,35 @@ medical.dicom.warning.j2k-decode	فشل فك ترميز JPEG 2000، لذلك ا�
 medical.dicom.warning.jls-decode	فشل فك ترميز JPEG-LS، لذلك استُخرجت البيانات الوصفية فقط: {error}
 medical.dicom.warning.jxl-header	تعذّرت قراءة ترويسة JPEG-XL، لذلك استُخرجت البيانات الوصفية فقط: {error}
 medical.dicom.warning.jxl-frame	تعذّر عرض إطار JPEG-XL، لذلك استُخرجت البيانات الوصفية فقط: {error}
-medical.dicom.warning.j2k-channels	لا يمكن تحويل صورة JPEG 2000 ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
-medical.dicom.warning.jls-channels	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّنات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
-medical.dicom.warning.jxl-channels	لا يمكن تحويل صورة JPEG-XL ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#zero	لا يمكن تحويل صورة JPEG 2000 ذات {count} قناة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#one	لا يمكن تحويل صورة JPEG 2000 ذات قناة واحدة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#two	لا يمكن تحويل صورة JPEG 2000 ذات قناتين إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#few	لا يمكن تحويل صورة JPEG 2000 ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#many	لا يمكن تحويل صورة JPEG 2000 ذات {count} قناةً إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-channels#other	لا يمكن تحويل صورة JPEG 2000 ذات {count} قناة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#zero	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّن إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#one	لا يمكن تحويل صورة JPEG-LS ذات مكوّن واحد إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#two	لا يمكن تحويل صورة JPEG-LS ذات مكوّنين إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#few	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّنات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#many	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّنًا إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels#other	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّن إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#zero	لا يمكن تحويل صورة JPEG-XL ذات {count} قناة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#one	لا يمكن تحويل صورة JPEG-XL ذات قناة واحدة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#two	لا يمكن تحويل صورة JPEG-XL ذات قناتين إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#few	لا يمكن تحويل صورة JPEG-XL ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#many	لا يمكن تحويل صورة JPEG-XL ذات {count} قناةً إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels#other	لا يمكن تحويل صورة JPEG-XL ذات {count} قناة إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
 medical.fhir.default-title	مستند HL7 FHIR
 medical.fhir.default-title-xml	مستند HL7 FHIR بصيغة XML
 medical.cda.default-title	مستند فحص طبي محدد (HL7 CDA)
 medical.fhir.default-title-docx	خطاب إحالة
 medical.fhir.notice	هذا العرض نسخ منظّم أمين لبيانات HL7 FHIR، ولا يدعم القرارات المتعلقة بالتشخيص أو العلاج.
-medical.fhir.authenticity	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصر توقيع (وقّعه: {signers})
+medical.fhir.authenticity#zero	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصر توقيع (وقّعه: {signers})
+medical.fhir.authenticity#one	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، وعنصر توقيع واحد (وقّعه: {signers})
+medical.fhir.authenticity#two	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، وعنصرا توقيع (وقّعه: {signers})
+medical.fhir.authenticity#few	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عناصر توقيع (وقّعه: {signers})
+medical.fhir.authenticity#many	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصرَ توقيع (وقّعه: {signers})
+medical.fhir.authenticity#other	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصر توقيع (وقّعه: {signers})
 medical.fhir.patient-heading	معلومات المريض
 medical.fhir.patient-head	| البند | المحتوى |
 medical.fhir.patient-id	معرّف المريض
@@ -3143,7 +3337,12 @@ medical.pii.location.document	المستند
 medical.pii.location.paragraph	الفقرة {no}
 medical.pii.detail.hidden-slide	يحتوي على شريحة مخفية
 medical.pii.detail.notes	تحتوي ملاحظات المتحدث على نص
-medical.pii.detail.comments	يحتوي على {count} تعليقات
+medical.pii.detail.comments#zero	يحتوي على {count} تعليق
+medical.pii.detail.comments#one	يحتوي على تعليق واحد
+medical.pii.detail.comments#two	يحتوي على تعليقين
+medical.pii.detail.comments#few	يحتوي على {count} تعليقات
+medical.pii.detail.comments#many	يحتوي على {count} تعليقًا
+medical.pii.detail.comments#other	يحتوي على {count} تعليق
 medical.pii.detail.hidden-sheet	يحتوي على ورقة عمل مخفية
 medical.pii.detail.personal-number	عُثر على سلسلة من 12 رقمًا بصيغة الرقم الشخصي (My Number)
 medical.pii.detail.patient-id	عُثر على نص يتضمن معرّف مريض أو رقم مؤمَّن عليه
@@ -3646,6 +3845,7 @@ pptx.normal-view	العرض العادي
 pptx.grid-view	عرض الشبكة
 pptx.reading-view	عرض القراءة
 pptx.reading.slide-count	الشريحة {current} من {total}
+pptx.thumbnails-pane	الصور المصغرة
 pptx.notes	إظهار ملاحظات المتحدث
 pptx.new-slide	شريحة جديدة
 pptx.duplicate-slide	تكرار الشريحة
@@ -4280,7 +4480,12 @@ fill.path.rect	من الأزرق إلى الأبيض من المركز، مست�
 fill.path.shape	من الأزرق إلى الأبيض من المركز، شكل
 pptx.chrome.clear-all-formatting	مسح كل التنسيقات (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} ث
-pptx.chrome.count-shapes-selected	تم تحديد {count} شكلًا
+pptx.chrome.count-shapes-selected#zero	تم تحديد {count} شكل
+pptx.chrome.count-shapes-selected#one	تم تحديد شكل واحد
+pptx.chrome.count-shapes-selected#two	تم تحديد شكلين
+pptx.chrome.count-shapes-selected#few	تم تحديد {count} أشكال
+pptx.chrome.count-shapes-selected#many	تم تحديد {count} شكلًا
+pptx.chrome.count-shapes-selected#other	تم تحديد {count} شكل
 pptx.chrome.pattern-preset	نقش ({preset})
 pptx.chrome.slide-index	الشريحة {index}
 pptx.grid-view.slide-n	الشريحة {n}
@@ -4430,14 +4635,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	يتم قياس الأشكال لتل
 pptx.theme-colors	ألوان السمة والخطوط…
 pptx.theme.palette	لوحة ألوان السمة
 pptx.theme.palette-selected	تطبيق ألوان السمة على الشرائح المحددة
-pptx.theme.palette.office	Office (قياسي)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	الجانب
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	الأردواز
-pptx.theme.palette.median	الوسيط
-pptx.theme.palette.orient	أورينت
-pptx.theme.palette.blue	أزرق II
 pptx.theme.save-theme	حفظ السمة الحالية...
 pptx.theme.effects	تأثيرات السمة
 pptx.theme.effects.office	Office (قياسي)
@@ -4562,7 +4759,12 @@ pptx.replace-fonts	استبدال الخطوط…
 pptx.replace-fonts.with	بـ
 pptx.replace-fonts.replace	استبدال بـ
 pptx.replace-fonts.fonts-used-presentation	الخطوط المستخدمة في العرض التقديمي
-pptx.replace-fonts.replaced-fonts-n-location-s	تم استبدال الخطوط في {n} موقعًا
+pptx.replace-fonts.replaced-fonts-n-location-s#zero	تم استبدال الخطوط في {n} موقع
+pptx.replace-fonts.replaced-fonts-n-location-s#one	تم استبدال الخطوط في موقع واحد
+pptx.replace-fonts.replaced-fonts-n-location-s#two	تم استبدال الخطوط في موقعين
+pptx.replace-fonts.replaced-fonts-n-location-s#few	تم استبدال الخطوط في {n} مواقع
+pptx.replace-fonts.replaced-fonts-n-location-s#many	تم استبدال الخطوط في {n} موقعًا
+pptx.replace-fonts.replaced-fonts-n-location-s#other	تم استبدال الخطوط في {n} موقع
 pptx.replace-fonts.font-replace-was-not-found	لم يُعثر على الخط المراد استبداله
 pptx.table-style-options	خيارات نمط الجدول
 pptx.table-style	نمط الجدول
@@ -4664,7 +4866,12 @@ pptx.misc.clear-all-ink-slide	مسح كل الحبر في الشريحة
 pptx.slideshow.see-all-slides	عرض كل الشرائح
 pptx.misc.see-all-slides	عرض كل الشرائح
 pptx.grid-view.slide-sorter	فارز الشرائح
-pptx.grid-view.n-slides	{n} شرائح
+pptx.grid-view.n-slides#zero	{n} شريحة
+pptx.grid-view.n-slides#one	شريحة واحدة
+pptx.grid-view.n-slides#two	شريحتان
+pptx.grid-view.n-slides#few	{n} شرائح
+pptx.grid-view.n-slides#many	{n} شريحةً
+pptx.grid-view.n-slides#other	{n} شريحة
 pptx.gridlines	خطوط الشبكة
 pptx.guides	الأدلة
 pptx.snap-to-grid	المحاذاة إلى الشبكة
@@ -5012,7 +5219,12 @@ pptx.print-panel.current-slide	الشريحة الحالية
 pptx.print-panel.custom-range	نطاق مخصص
 pptx.print-panel.slides-placeholder	مثل 1,3,5-8
 pptx.print-panel.full-page-slides	شرائح بملء الصفحة
-pptx.print-panel.handouts-n-slides-per-page	المطبوعات ({n} شرائح لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#zero	المطبوعات ({n} شريحة لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#one	المطبوعات (شريحة واحدة لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#two	المطبوعات (شريحتان لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#few	المطبوعات ({n} شرائح لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#many	المطبوعات ({n} شريحةً لكل صفحة)
+pptx.print-panel.handouts-n-slides-per-page#other	المطبوعات ({n} شريحة لكل صفحة)
 pptx.print-panel.color	لون
 pptx.print-panel.grayscale	تدرج الرمادي
 pptx.print-panel.pure-black-white	أبيض وأسود خالص
@@ -5038,7 +5250,12 @@ pptx.compress.web-150-ppi	ويب (150 ppi)
 pptx.compress.e-mail-96-ppi	بريد إلكتروني (96 ppi)
 pptx.compress.compress-pictures	ضغط الصور
 pptx.compress.no-pictures-can-made-smaller	لا يمكن تصغير أي صورة
-pptx.compress.compressed-n-picture-s-before	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#zero	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#one	تم ضغط صورة واحدة ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#two	تم ضغط صورتين ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#few	تم ضغط {n} صور ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#many	تم ضغط {n} صورةً ({before} كيلوبايت إلى {after} كيلوبايت)
+pptx.compress.compressed-n-picture-s-before#other	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
 transition.morph	تحوّل
 transition.dir.by-object	الكائنات
 transition.dir.by-word	الكلمات
@@ -5169,15 +5386,40 @@ _pptx.company-value	الشركة: {value}
 _pptx.last-modified-by-value	آخر تعديل بواسطة: {value}
 _pptx.custom-properties-count	الخصائص المخصصة ({count})
 _pptx.found-details	تم العثور على: {details}
-_pptx.count-comments-found	تم العثور على {count} تعليقات
-_pptx.speaker-notes-found-on-count-slides	تم العثور على ملاحظات متحدث في {count} شرائح
-_pptx.count-hidden-slides-found	تم العثور على {count} شرائح مخفية
+_pptx.count-comments-found#zero	تم العثور على {count} تعليق
+_pptx.count-comments-found#one	تم العثور على تعليق واحد
+_pptx.count-comments-found#two	تم العثور على تعليقين
+_pptx.count-comments-found#few	تم العثور على {count} تعليقات
+_pptx.count-comments-found#many	تم العثور على {count} تعليقًا
+_pptx.count-comments-found#other	تم العثور على {count} تعليق
+_pptx.speaker-notes-found-on-count-slides#zero	تم العثور على ملاحظات متحدث في {count} شريحة
+_pptx.speaker-notes-found-on-count-slides#one	تم العثور على ملاحظات متحدث في شريحة واحدة
+_pptx.speaker-notes-found-on-count-slides#two	تم العثور على ملاحظات متحدث في شريحتين
+_pptx.speaker-notes-found-on-count-slides#few	تم العثور على ملاحظات متحدث في {count} شرائح
+_pptx.speaker-notes-found-on-count-slides#many	تم العثور على ملاحظات متحدث في {count} شريحةً
+_pptx.speaker-notes-found-on-count-slides#other	تم العثور على ملاحظات متحدث في {count} شريحة
+_pptx.count-hidden-slides-found#zero	تم العثور على {count} شريحة مخفية
+_pptx.count-hidden-slides-found#one	تم العثور على شريحة مخفية واحدة
+_pptx.count-hidden-slides-found#two	تم العثور على شريحتين مخفيتين
+_pptx.count-hidden-slides-found#few	تم العثور على {count} شرائح مخفية
+_pptx.count-hidden-slides-found#many	تم العثور على {count} شريحةً مخفيةً
+_pptx.count-hidden-slides-found#other	تم العثور على {count} شريحة مخفية
 _pptx.count-off-slide-objects-found	تم العثور على {count} كائنات خارج الشريحة
 _pptx.series-number	السلسلة {number}
 _pptx.hex-width-pt-dash	#{hex}، {width} نقطة{dash}
-_pptx.count-slides	({count} شرائح)
+_pptx.count-slides#zero	({count} شريحة)
+_pptx.count-slides#one	(شريحة واحدة)
+_pptx.count-slides#two	(شريحتان)
+_pptx.count-slides#few	({count} شرائح)
+_pptx.count-slides#many	({count} شريحةً)
+_pptx.count-slides#other	({count} شريحة)
 _pptx.shape-n	الشكل {n}
-_pptx.n-times	🔁{n} مرات
+_pptx.n-times#zero	🔁{n} مرة
+_pptx.n-times#one	🔁مرة واحدة
+_pptx.n-times#two	🔁مرتان
+_pptx.n-times#few	🔁{n} مرات
+_pptx.n-times#many	🔁{n} مرةً
+_pptx.n-times#other	🔁{n} مرة
 _pptx.start-s-end-s	{start} ث–{end} ث
 _pptx.value-s	{value} ث
 _pptx.on-click-name	⚡️ عند النقر: {name}
@@ -5192,7 +5434,12 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	الشريحة {slide_num
 _pptx.the-contrast-between-the-text-color-text-and-the	التباين بين لون النص (#{text}) ولون الخلفية (#{background}) منخفض ({ratio}:1؛ يُوصى بـ {recommended}:1 أو أكثر)، لذلك قد يصعب قراءة النص. عدّل لون النص أو الخلفية.
 _pptx.slide-slide-num-check-the-reading-order	الشريحة {slide_num}: تحقّق من ترتيب القراءة
 _pptx.slide-slide-num-duplicate-slide-title-title	الشريحة {slide_num}: عنوان شريحة مكرر ({title})
-_pptx.checked-again-count-issues	تم الفحص مرة أخرى: {count} مشكلة
+_pptx.checked-again-count-issues#zero	تم الفحص مرة أخرى: {count} مشكلة
+_pptx.checked-again-count-issues#one	تم الفحص مرة أخرى: مشكلة واحدة
+_pptx.checked-again-count-issues#two	تم الفحص مرة أخرى: مشكلتان
+_pptx.checked-again-count-issues#few	تم الفحص مرة أخرى: {count} مشكلات
+_pptx.checked-again-count-issues#many	تم الفحص مرة أخرى: {count} مشكلةً
+_pptx.checked-again-count-issues#other	تم الفحص مرة أخرى: {count} مشكلة
 _pptx.slide-slide-num-shape-name	الشريحة {slide_num} - {shape_name}
 _pptx.group-n	المجموعة {n}
 _pptx.name-text	{name}: {text}
@@ -5267,10 +5514,20 @@ _pptx.poster-image	صورة الملصق
 _pptx.kind-background	خلفية {kind}
 _pptx.slide-n-of-total	الشريحة {n} من {total}
 _pptx.left-indent-pt	المسافة البادئة من اليسار
-_pptx.outer-shadow-count-shapes	ظل خارجي ({count} أشكال)
+_pptx.outer-shadow-count-shapes#zero	ظل خارجي ({count} شكل)
+_pptx.outer-shadow-count-shapes#one	ظل خارجي (شكل واحد)
+_pptx.outer-shadow-count-shapes#two	ظل خارجي (شكلان)
+_pptx.outer-shadow-count-shapes#few	ظل خارجي ({count} أشكال)
+_pptx.outer-shadow-count-shapes#many	ظل خارجي ({count} شكلًا)
+_pptx.outer-shadow-count-shapes#other	ظل خارجي ({count} شكل)
 _pptx.100	100%
 _pptx.items	عناصر
-_pptx.kind-count-shapes	{kind} ({count} أشكال)
+_pptx.kind-count-shapes#zero	{kind} ({count} شكل)
+_pptx.kind-count-shapes#one	{kind} (شكل واحد)
+_pptx.kind-count-shapes#two	{kind} (شكلان)
+_pptx.kind-count-shapes#few	{kind} ({count} أشكال)
+_pptx.kind-count-shapes#many	{kind} ({count} شكلًا)
+_pptx.kind-count-shapes#other	{kind} ({count} شكل)
 _pptx.return-to-normal-view	العودة إلى العرض العادي
 _pptx.first-line-indent-pt	المسافة البادئة للسطر الأول
 _pptx.custom-show	عرض مخصص
@@ -5279,7 +5536,12 @@ _pptx.n-of-total	{n} من {total}
 _pptx.speaker-notes	ملاحظات المتحدث
 _pptx.paragraph-line-spacing-spacing-indentation	الفقرة (تباعد الأسطر، التباعد، المسافة البادئة)
 _pptx.this-file-is-not-a-picture	هذا الملف ليس صورة.
-_pptx.glow-count-shapes	توهج ({count} أشكال)
+_pptx.glow-count-shapes#zero	توهج ({count} شكل)
+_pptx.glow-count-shapes#one	توهج (شكل واحد)
+_pptx.glow-count-shapes#two	توهج (شكلان)
+_pptx.glow-count-shapes#few	توهج ({count} أشكال)
+_pptx.glow-count-shapes#many	توهج ({count} شكلًا)
+_pptx.glow-count-shapes#other	توهج ({count} شكل)
 _pptx.can-t-save	تعذّر الحفظ.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	أدخل قيمًا صالحة بالنقاط لتباعد الأسطر أو تباعد الفقرات أو المسافة البادئة.
 _pptx.replace-fonts	استبدال الخطوط
@@ -5453,7 +5715,12 @@ pptx.audio.insert-to-slide	إدراج في الشريحة
 pptx.audio.recorded-inserted	تم إدراج الصوت "{name}"
 pptx.audio-record	تسجيل صوت…
 pptx.media.section-title	ضغط الوسائط والتوافق
-pptx.media.media-count	{count} ملفات وسائط
+pptx.media.media-count#zero	{count} ملف وسائط
+pptx.media.media-count#one	ملف وسائط واحد
+pptx.media.media-count#two	ملفا وسائط
+pptx.media.media-count#few	{count} ملفات وسائط
+pptx.media.media-count#many	{count} ملفَّ وسائط
+pptx.media.media-count#other	{count} ملف وسائط
 pptx.media.compress	ضغط الوسائط
 pptx.media.compress-1080p	عالية الدقة كاملة (1080p)
 pptx.media.compress-720p	عالية الدقة (720p)
@@ -5557,7 +5824,12 @@ pptx.compare.kind.line	خط
 pptx.compare.kind.shape	شكل
 pptx.compare.kind.table	جدول
 pptx.compare.kind.object	كائن
-pptx.compare.title-count	{title} ({n} تغييرات)
+pptx.compare.title-count#zero	{title} ({n} تغيير)
+pptx.compare.title-count#one	{title} (تغيير واحد)
+pptx.compare.title-count#two	{title} (تغييران)
+pptx.compare.title-count#few	{title} ({n} تغييرات)
+pptx.compare.title-count#many	{title} ({n} تغييرًا)
+pptx.compare.title-count#other	{title} ({n} تغيير)
 pptx.compare.slide-added	➕ [تمت إضافة شريحة] الشريحة {n}: {title}
 pptx.compare.slide-deleted	➖ [تم حذف شريحة] الشريحة {n}: {title}
 pptx.compare.slide-modified	📝 الشريحة {n}: {title}
@@ -6132,6 +6404,10 @@ pptx.grid-guides-panel.show-guides	إظهار أدلة الرسم على الش�
 pptx.grid-guides-panel.smart-guides	إظهار الأدلة الذكية عند محاذاة الأشكال
 pptx.grid-guides-panel.spacing-error	أدخل تباعد الشبكة كرقم من 0.03 سم إلى 14.2 سم
 pptx.links.enter-address	أدخل عنوان الارتباط، أو اختر موضعًا في هذا المستند.
+pptx.marp-theme	سمة Marp…
+pptx.marp-theme.title	سمة Marp
+pptx.marp-theme.theme	السمة
+pptx.marp-theme.custom	(ألوان مخصصة)
 # ibisOffice UI text (Arabic): shell (common). key<TAB>text (shell/i18n.rs).
 menu.file	ملف
 menu.edit	تحرير
@@ -6820,6 +7096,8 @@ file.print-failed	تعذّرت الطباعة: {error}
 file.print-exit	تعذّرت الطباعة باستخدام Preview (رمز الخروج {status})
 file.pick-failed	تعذّر اختيار ملف: {error}
 file.opening	جارٍ فتح {name}…
+file.saving-progress	جارٍ حفظ {name}…
+file.exporting-progress	جارٍ تصدير {name}…
 file.open-failed	تعذّر فتح {name}: {error}
 file.read-crashed	تعذّرت قراءة محتويات هذا الملف (خطأ داخلي)
 align.left	محاذاة لليسار
@@ -6954,6 +7232,10 @@ autocorrect.auto-lists	تحويل الفقرات التي تبدأ بـ * أو 1
 autocorrect.auto-borders	تحويل فقرة من --- أو === إلى خط حدّ عند الضغط على Enter
 _shell.hide-notes-pane	إخفاء الملاحظات
 _shell.show-notes-pane	إظهار الملاحظات
+_shell.hide-thumbnails-pane	إخفاء الصور المصغرة
+_shell.show-thumbnails-pane	إظهار الصور المصغرة
+_shell.hide-navigation-pane	إخفاء جزء التنقل
+_shell.show-navigation-pane	إظهار جزء التنقل
 shell.linux-desktop.ask	هل تريد إضافة ibisOffice إلى قائمة التطبيقات لديك؟
 shell.linux-desktop.ask.detail	بعد ذلك يمكنك تشغيله من قائمة التطبيقات، وسيظهر ضمن "فتح باستخدام تطبيق آخر" للمستندات والمصنفات والعروض التقديمية (.docx و.xlsx و.pptx وغيرها). ومن دونه قد لا يظهر رمز ibisOffice في الشريط. يُعدَّل مجلد المنزل فقط، ويمكنك القيام بذلك لاحقًا من المساعدة > إضافة إلى قائمة التطبيقات.
 shell.linux-desktop.yes	إضافة
@@ -6969,8 +7251,18 @@ grammar.missing-space	مسافة مفقودة
 grammar.multiple-spaces	مسافات متعددة
 grammar.capitalization	حالة الأحرف
 editor.csv.loading-first	جارٍ تحميل CSV... (تم تحميل 100,000 صف)
-editor.csv.loaded	تم تحميل CSV ({rows} صفوف)
-editor.csv.loading	جارٍ تحميل CSV... (تم تحميل {rows} صفوف)
+editor.csv.loaded#zero	تم تحميل CSV ({rows} صف)
+editor.csv.loaded#one	تم تحميل CSV (صف واحد)
+editor.csv.loaded#two	تم تحميل CSV (صفان)
+editor.csv.loaded#few	تم تحميل CSV ({rows} صفوف)
+editor.csv.loaded#many	تم تحميل CSV ({rows} صفًا)
+editor.csv.loaded#other	تم تحميل CSV ({rows} صف)
+editor.csv.loading#zero	جارٍ تحميل CSV... (تم تحميل {rows} صف)
+editor.csv.loading#one	جارٍ تحميل CSV... (تم تحميل صف واحد)
+editor.csv.loading#two	جارٍ تحميل CSV... (تم تحميل صفين)
+editor.csv.loading#few	جارٍ تحميل CSV... (تم تحميل {rows} صفوف)
+editor.csv.loading#many	جارٍ تحميل CSV... (تم تحميل {rows} صفًا)
+editor.csv.loading#other	جارٍ تحميل CSV... (تم تحميل {rows} صف)
 shell.embed.download	تنزيل
 shell.embed.close	إغلاق
 settings.view.scrollbars-always	إظهار أشرطة التمرير دائمًا
@@ -7305,6 +7597,9 @@ shell.infobar.cmyk.choose-short	اختيار
 shell.infobar.cmyk.source	فتح صفحة التنزيل
 shell.infobar.cmyk.later	لاحقًا
 shell.infobar.cmyk.simple	المتابعة بالتحويل المبسّط
+shell.infobar.cjk-font.title	الخطوط
+shell.infobar.cjk-font.message	يستخدم ملف PDF هذا خطوطًا يابانية أو صينية أو كورية غير مضمّنة، ولا يوجد أي منها على هذا الجهاز. نزّل خطًا لعرض النص.
+shell.infobar.cjk-font.download	تنزيل الخطوط
 shell.cmyk.profile.title	ملف تعريف CMYK
 shell.cmyk.profile.simple	تحويل مبسّط (بدون ملف تعريف)
 shell.cmyk.profile.choose-file	اختيار ملف…
@@ -7419,7 +7714,12 @@ shell.web-pdf.making	جارٍ إنشاء ملف PDF…
 shell.web-pdf.exported	تم التصدير إلى PDF
 shell.web-pdf.print-opened	تم فتح ملف PDF في علامة تبويب جديدة. اطبعه من المتصفح
 shell.web-pdf.pictures-skipped	في نسخة المتصفح لا تنطبق إعدادات الطباعة الخاصة باللون والإطار والمطبوعات والملاحظات والمخطط على ملف PDF. أُنشئت الصفحات كما هي
-shell.web-pdf.missing-glyphs	تعذّر الحصول على بيانات الخط، لذلك فُقدت {count} أحرف من ملف PDF
+shell.web-pdf.missing-glyphs#zero	تعذّر الحصول على بيانات الخط، لذلك فُقد {count} حرف من ملف PDF
+shell.web-pdf.missing-glyphs#one	تعذّر الحصول على بيانات الخط، لذلك فُقد حرف واحد من ملف PDF
+shell.web-pdf.missing-glyphs#two	تعذّر الحصول على بيانات الخط، لذلك فُقد حرفان من ملف PDF
+shell.web-pdf.missing-glyphs#few	تعذّر الحصول على بيانات الخط، لذلك فُقدت {count} أحرف من ملف PDF
+shell.web-pdf.missing-glyphs#many	تعذّر الحصول على بيانات الخط، لذلك فُقد {count} حرفًا من ملف PDF
+shell.web-pdf.missing-glyphs#other	تعذّر الحصول على بيانات الخط، لذلك فُقد {count} حرف من ملف PDF
 shell.host.export-not-allowed	التصدير بهذا التنسيق موقوف.
 shell.host.local-save-refused	لم يتم حفظ الملف على هذا الكمبيوتر.
 shell.infobar.signature.title	التوقيع الرقمي
@@ -7486,9 +7786,19 @@ shell.signature.report.pdf-signer	  الموقّع (الاسم في حقل ال�
 shell.signature.report.pdf-reason	  السبب: {reason}
 shell.signature.report.pdf-format	  تنسيق التوقيع: {name}
 shell.signature.report.pdf-notice	جرت مقارنة البنية فقط: هل يتطابق نطاق البايتات الذي يغطيه التوقيع مع الملف، وهل أُضيف إلى الملف شيء بعد توقيعه. لم تُفحص قيمة التوقيع (توقيع الشهادة)، ولا ثقة الشهادة وإلغاؤها، ولا الأختام الزمنية، لذلك ليس هذا حكمًا بأن التوقيع صالح.
-shell.signature.report.xps-count	يحتوي هذا الملف على {count} توقيعات رقمية. لم تُقارَن قيمها وملخصاتها.
+shell.signature.report.xps-count#zero	يحتوي هذا الملف على {count} توقيع رقمي. لم تُقارَن قيمها وملخصاتها.
+shell.signature.report.xps-count#one	يحتوي هذا الملف على توقيع رقمي واحد. لم تُقارَن قيمته وملخصه.
+shell.signature.report.xps-count#two	يحتوي هذا الملف على توقيعين رقميين. لم تُقارَن قيمتاهما وملخصاهما.
+shell.signature.report.xps-count#few	يحتوي هذا الملف على {count} توقيعات رقمية. لم تُقارَن قيمها وملخصاتها.
+shell.signature.report.xps-count#many	يحتوي هذا الملف على {count} توقيعًا رقميًا. لم تُقارَن قيمها وملخصاتها.
+shell.signature.report.xps-count#other	يحتوي هذا الملف على {count} توقيع رقمي. لم تُقارَن قيمها وملخصاتها.
 shell.signature.result.pdf-whole	نطاق التوقيع يغطي الملف كله
-shell.signature.result.pdf-later	أُضيف إلى الملف شيء بعد توقيعه (المراجعة {revision}، تغيّر {count} كائنات)
+shell.signature.result.pdf-later#zero	أُضيف إلى الملف شيء بعد توقيعه (المراجعة {revision}، تغيّر {count} كائن)
+shell.signature.result.pdf-later#one	أُضيف إلى الملف شيء بعد توقيعه (المراجعة {revision}، تغيّر كائن واحد)
+shell.signature.result.pdf-later#two	أُضيف إلى الملف شيء بعد توقيعه (المراجعة {revision}، تغيّر كائنان)
+shell.signature.result.pdf-later#few	أُضيف إلى الملف شيء بعد توقيعه (المراجعة {revision}، تغيّر {count} كائنات)
+shell.signature.result.pdf-later#many	أُضيف إلى الملف شيء بعد توقيعه (المراجعة {revision}، تغيّر {count} كائنًا)
+shell.signature.result.pdf-later#other	أُضيف إلى الملف شيء بعد توقيعه (المراجعة {revision}، تغيّر {count} كائن)
 shell.signature.result.pdf-invalid	نطاق التوقيع تالف أو لا يتطابق مع الملف
 shell.signature.report.ofd-algorithms	  الخوارزميات: التوقيع {sig}، الملخص {check}
 toolbar.scene.doc.none	بدون
@@ -7541,7 +7851,12 @@ review.accessibility-check	فحص إمكانية الوصول…
 review.compatibility-check	فحص التوافق…
 review.pii-check	فحص المعلومات الشخصية المتبقية…
 pii.clean	لم يُعثر على معلومات شخصية متبقية (شرائح أو أوراق مخفية، أو ملاحظات، أو تعليقات، أو أرقام تشبه الرقم الشخصي أو معرّف المريض).
-pii.found	{count} مواضع تحتاج إلى مراجعة.
+pii.found#zero	{count} موضع بحاجة إلى مراجعة.
+pii.found#one	موضع واحد بحاجة إلى مراجعة.
+pii.found#two	موضعان بحاجة إلى مراجعة.
+pii.found#few	{count} مواضع بحاجة إلى مراجعة.
+pii.found#many	{count} موضعًا بحاجة إلى مراجعة.
+pii.found#other	{count} موضع بحاجة إلى مراجعة.
 pii.more	و{count} أخرى
 insert.medical-image	صورة طبية (DICOM)…
 dicom.insert.title	إخفاء الهوية وإدراج صورة طبية (DICOM)
@@ -7550,10 +7865,7 @@ dicom.insert.no-image	تعذّر استخراج صورة من ملف DICOM هذ�
 dicom.insert.read-failed	تعذّرت قراءة الملف: {error}
 dicom.insert.burned-in	الصورة موسومة (BurnedInAnnotation) بأن اسم المريض أو معرّفه أو تواريخه مطبوعة في بكسلاتها. اسحب فوق هذه الأجزاء من الصورة على اليسار لطمسها قبل الإدراج.
 dicom.insert.hint	اسحب فوق الصورة لإضافة منطقة للطمس. اسحب منطقة لنقلها.
-dicom.insert.ranges	المناطق المراد طمسها
-dicom.insert.none	لا توجد مناطق بعد.
-dicom.insert.range-label	المنطقة {no}   يسار {x}   أعلى {y}   {width} × {height}
-dicom.rect.delete	حذف
+dicom.insert.hint-select	{key}+النقر يضيف منطقة إلى التحديد أو يزيلها منه. انقر بزر الماوس الأيمن لحذف المناطق المحددة.
 dicom.insert.strip-dates	إزالة التواريخ (تاريخ الدراسة والسلسلة والالتقاط والمحتوى)
 dicom.insert.extra-tags	وسوم إضافية للإزالة
 dicom.tags.open	اختيار الوسوم...
@@ -7572,7 +7884,12 @@ dicom.tags.category.institution	المؤسسة
 dicom.tags.category.date	التاريخ
 dicom.tags.category.device	الجهاز
 dicom.tags.category.other	أخرى
-dicom.insert.size	حجم الصورة: {width} × {height} بكسل
+dicom.insert.size#zero	حجم الصورة: {width} × {height} بكسل
+dicom.insert.size#one	حجم الصورة: {width} × {height} بكسل
+dicom.insert.size#two	حجم الصورة: {width} × {height} بكسل
+dicom.insert.size#few	حجم الصورة: {width} × {height} بكسل
+dicom.insert.size#many	حجم الصورة: {width} × {height} بكسل
+dicom.insert.size#other	حجم الصورة: {width} × {height} بكسل
 dicom.insert.note	للمحاضرات في المؤتمرات وتقارير الحالات والمواد البحثية. ليست للتشخيص. المناطق المطموسة أُزيلت من البكسلات؛ ولا تُحفظ البكسلات الأصلية في المستند.
 dicom.insert.apply	إدراج
 dicom.insert.inserted	تم إدراج الصورة الطبية مجهولة الهوية ({count} منطقة مطموسة).
@@ -7618,7 +7935,7 @@ app.hide	إخفاء ibisOffice
 file.copy-download	حفظ نسخة (تنزيل)
 shell.action.close	إغلاق
 pii.remove	إزالة…
-pii.remove.what	للإزالة: {slides} شرائح مخفية، و{sheets} أوراق مخفية، و{notes} ملاحظات، و{comments} تعليقات.
+pii.remove.what	للإزالة: {slides}، و{sheets}، و{notes}، و{comments}.
 pii.remove.confirm	ستُزال من المستند. يمكنك التراجع عن ذلك. هل تريد المتابعة؟
 vsdx.read-only	رسومات Visio للقراءة فقط.
 vsdx.preview	معاينة Visio · للقراءة فقط
@@ -7765,9 +8082,19 @@ view.show-jtd-images	عرض الصور المضمّنة في Ichitaro
 view.show-jtd-body	العودة إلى معاينة نص Ichitaro
 view.jtd-gallery-loading	جارٍ تحميل الصور المضمّنة…
 view.jtd-no-embedded-images	لم يُعثر على صور مضمّنة يمكن عرضها. لم تتغير معاينة النص الأساسي.
-view.jtd-omitted-sheets	 لا يُعرض أو يُحوَّل {count} من الأوراق الإضافية.
+view.jtd-omitted-sheets#zero	 لا يُعرض أو يُحوَّل {count} من الأوراق الإضافية.
+view.jtd-omitted-sheets#one	 لا تُعرض ولا تُحوَّل ورقة إضافية واحدة.
+view.jtd-omitted-sheets#two	 لا تُعرض ولا تُحوَّل ورقتان إضافيتان.
+view.jtd-omitted-sheets#few	 لا يُعرض أو يُحوَّل {count} من الأوراق الإضافية.
+view.jtd-omitted-sheets#many	 لا يُعرض أو يُحوَّل {count} من الأوراق الإضافية.
+view.jtd-omitted-sheets#other	 لا يُعرض أو يُحوَّل {count} من الأوراق الإضافية.
 view.jtd-omitted-objects	 لا يُعرض أو يُحوَّل {count} من مساحات تخزين الكائنات المضمّنة.
-view.jtd-omitted-frames	 لم تُستعد مواضع {count} من الإطارات (يتبع نصها النص الأساسي).
+view.jtd-omitted-frames#zero	 لم تُستعد مواضع {count} إطار (يتبع نصها النص الأساسي).
+view.jtd-omitted-frames#one	 لم يُستعد موضع إطار واحد (يتبع نصه النص الأساسي).
+view.jtd-omitted-frames#two	 لم يُستعد موضعا إطارين (يتبع نصهما النص الأساسي).
+view.jtd-omitted-frames#few	 لم تُستعد مواضع {count} إطارات (يتبع نصها النص الأساسي).
+view.jtd-omitted-frames#many	 لم تُستعد مواضع {count} إطارًا (يتبع نصها النص الأساسي).
+view.jtd-omitted-frames#other	 لم تُستعد مواضع {count} إطار (يتبع نصها النص الأساسي).
 file.jtd-read-only	مستندات Ichitaro للقراءة فقط
 file.edit-as-docx	التحويل إلى مستند (DOCX) والتحرير
 file.edit-as-docx-done	تم التحويل إلى مستند (DOCX). يُحذف التنسيق غير المدعوم والصور وبعض أسطر الجداول. احفظ بشكل منفصل عن ملف Ichitaro الأصلي.
@@ -7801,8 +8128,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	لكل صيغة، اختر ما إذا كان ibisOffice سيُدرج تحت "فتح باستخدام" في مستكشف الملفات، وما إذا كانت الصور المصغّرة ولوحة المعاينة ستعرضان ما يرسمه ibisOffice. يسري التغيير فورًا. يُختار التطبيق الذي يفتح الملف بالنقر المزدوج (التطبيق الافتراضي) من إعدادات Windows.
 settings.assoc.col-format	الصيغة
+settings.assoc.col-current	الإعداد الافتراضي الحالي
+settings.assoc.col-actions	إجراءات
 settings.assoc.col-open	فتح باستخدام
 settings.assoc.col-thumbnail	الصورة المصغّرة
 settings.assoc.col-preview	المعاينة
@@ -7820,6 +8154,8 @@ settings.assoc.mac-current	الافتراضي:
 settings.assoc.mac-none	الافتراضي: لا شيء
 settings.assoc.mac-set-default	اجعل ibisOffice الافتراضي
 settings.assoc.mac-restore	استعادة
+settings.assoc.mac-quicklook	فتح إعدادات النظام لـ Quick Look
+settings.assoc.mac-quicklook-note	يتم تشغيل معاينات Quick Look والصور المصغرة لملفات ibisOffice من إعدادات النظام > عام > عناصر تسجيل الدخول والإضافات (Quick Look). يفتح ibisOffice هذه الصفحة فقط ولا يغيّر الإعداد.
 settings.assoc.android-note	على Android يقرر النظام أي تطبيق يفتح كل صيغة. تُلغى هنا الصيغ التي أصبح ibisOffice افتراضيًا لها ("فتح افتراضيًا").
 settings.assoc.android-open	فتح إعدادات "فتح افتراضيًا"
 shell.ai.settings.connections	اتصالات الذكاء الاصطناعي
@@ -7885,7 +8221,12 @@ shell.ai.test.title	اختبار الاتصال
 shell.ai.test.running	جارٍ فحص الاتصال...
 shell.ai.test.ok	متصل ({model}، {millis} مللي ثانية)
 shell.ai.test.ok-no-model	متصل ({millis} مللي ثانية)
-shell.ai.test.ok-models	تم الاتصال ({count} نموذجًا، {millis} مللي ثانية)
+shell.ai.test.ok-models#zero	تم الاتصال ({count} نموذج، {millis} مللي ثانية)
+shell.ai.test.ok-models#one	تم الاتصال (نموذج واحد، {millis} مللي ثانية)
+shell.ai.test.ok-models#two	تم الاتصال (نموذجان، {millis} مللي ثانية)
+shell.ai.test.ok-models#few	تم الاتصال ({count} نماذج، {millis} مللي ثانية)
+shell.ai.test.ok-models#many	تم الاتصال ({count} نموذجًا، {millis} مللي ثانية)
+shell.ai.test.ok-models#other	تم الاتصال ({count} نموذج، {millis} مللي ثانية)
 shell.ai.test.ok-unlisted	تم الاتصال ({model}، {millis} مللي ثانية). النموذج غير موجود في قائمة الخدمة.
 shell.ai.save.question	يوجد خطأ في الاتصال. هل تريد الحفظ على أي حال؟
 shell.ai.error.detail	التفاصيل: {detail}
@@ -7933,7 +8274,12 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	حاول مرة أخرى
 shell.ai.panel.stop	إيقاف
 shell.ai.error.too-long	تعذّر الإرسال. المحتوى المرسل كبير جدًا. قلّص النطاق.
-shell.ai.error.too-long-detail	{characters} حرفًا (الحد الأقصى {limit})
+shell.ai.error.too-long-detail#zero	{characters} حرف (الحد الأقصى {limit})
+shell.ai.error.too-long-detail#one	حرف واحد (الحد الأقصى {limit})
+shell.ai.error.too-long-detail#two	حرفان (الحد الأقصى {limit})
+shell.ai.error.too-long-detail#few	{characters} أحرف (الحد الأقصى {limit})
+shell.ai.error.too-long-detail#many	{characters} حرفًا (الحد الأقصى {limit})
+shell.ai.error.too-long-detail#other	{characters} حرف (الحد الأقصى {limit})
 shell.ai.error.service	أعادت خدمة الذكاء الاصطناعي خطأ.
 shell.ai.note.applied	تم التطبيق: {tool}
 shell.ai.note.read	تمت القراءة: {what}
@@ -7943,8 +8289,25 @@ shell.ai.proposal.apply	تطبيق
 shell.ai.proposal.reject	تجاهل
 shell.ai.proposal.undo-note	بعد التطبيق، يمكن التراجع عنها بأمر تراجع.
 shell.ai.error.tool-limit	توقف: وصل الذكاء الاصطناعي إلى حد جولات الأدوات.
-shell.ai.error.tool-limit-detail	حتى {rounds} جولات
+shell.ai.error.tool-limit-detail#zero	حتى {rounds} جولة
+shell.ai.error.tool-limit-detail#one	حتى جولة واحدة
+shell.ai.error.tool-limit-detail#two	حتى جولتين
+shell.ai.error.tool-limit-detail#few	حتى {rounds} جولات
+shell.ai.error.tool-limit-detail#many	حتى {rounds} جولةً
+shell.ai.error.tool-limit-detail#other	حتى {rounds} جولة
 shell.ai.proposal.now	الآن: {value}
+shell.ai.file-access.title	هل تسمح لمساعد الذكاء الاصطناعي بقراءة الملفات في المجلد {folder}؟
+shell.ai.file-access.note	يُحفظ الجواب حتى تُغلق ibisOffice.
+shell.ai.file-access.allow	السماح
+shell.ai.file-access.deny	عدم السماح
+shell.ai.web-search.label	السماح للذكاء الاصطناعي باستخدام البحث على الويب
+shell.ai.web-search.note	قد تفرض خدمة الذكاء الاصطناعي رسومًا على البحث على الويب.
+shell.ai.send-limit.label	الحد الأقصى لعدد الأحرف في الإرسال الواحد
+shell.ai.send-limit.host-note	تحدد الخدمة المضيفة هذا الحد.
+shell.ai.panel.shortened	كان الإرسال طويلاً، فتم إرسال المحادثات الأقدم بشكل مختصر.
+shell.ai.panel.attach	إرفاق
+shell.ai.panel.new-session	جلسة جديدة
+shell.ai.panel.models	النموذج
 shell.ai.web-unavailable	مساعد الذكاء الاصطناعي غير متاح في نسخة المتصفح.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	المنطقة
@@ -8001,6 +8364,8 @@ pdf.copy-not-allowed	لا يسمح ملف PDF هذا بالنسخ (افتحه ب
 pdf.print-not-allowed	لا يسمح ملف PDF هذا بالطباعة (افتحه بكلمة مرور المالك للطباعة).
 _shell.odf-protected-unsupported	ملفات OpenDocument المحمية بكلمة مرور غير مدعومة.
 _shell.hwp-protected-unsupported	ملفات HWP 5.0 المشفرة أو الخاصة بالتوزيع أو المحمية بـ DRM غير مدعومة.
+_shell.epub-fixed-layout	لا يمكن فتح كتب EPUB ذات التخطيط الثابت. يمكن فتح كتب EPUB القابلة لإعادة التدفق فقط.
+_shell.epub-encrypted	كتاب EPUB هذا مشفر (DRM) ولا يمكن فتحه.
 _shell.ppt-protected	هذا العرض التقديمي بتنسيق PowerPoint 97-2003 (‎.ppt) محمي بكلمة مرور.
 _shell.xls-protected	هذا المصنف بتنسيق Excel 97-2003 (‎.xls) محمي بكلمة مرور.
 _shell.encryption-unsupported	تشفير هذا الملف ({what}) غير مدعوم.
@@ -8060,6 +8425,7 @@ shell.ai.object.fill	تعبئة
 shell.ai.object.sql_query	استعلام SQL
 shell.ai.did.other	تم تغيير المستند
 shell.ai.panel.to-bottom	الانتقال إلى أحدث رسالة
+shell.ai.panel.copy-selection	نسخ
 shell.ai.doing.set	جارٍ التغيير: {object}
 shell.ai.doing.insert	جارٍ الإدراج: {object}
 shell.ai.doing.delete	جارٍ الحذف: {object}
@@ -8074,6 +8440,131 @@ shell.ai.doing.apply	جارٍ التطبيق: {object}
 shell.ai.doing.read	جارٍ القراءة: {object}
 shell.ai.doing.other	جارٍ معالجة المستند
 shell.ai.progress.n	جارٍ المعالجة {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	تدرج الرمادي
+theme-colors.blue_warm	أزرق دافئ
+theme-colors.blue	أزرق
+theme-colors.blue_ii	أزرق II
+theme-colors.blue_green	أزرق مخضر
+theme-colors.green	أخضر
+theme-colors.green_yellow	أخضر مصفر
+theme-colors.yellow	أصفر
+theme-colors.yellow_orange	برتقالي مصفر
+theme-colors.orange	برتقالي
+theme-colors.orange_red	أحمر برتقالي
+theme-colors.red_orange	أحمر برتقالي
+theme-colors.red	أحمر
+theme-colors.red_violet	أرجواني محمر
+theme-colors.violet	بنفسجي
+theme-colors.violet_ii	بنفسجي II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	الشفافية
+shape.kind.shape	شكل
+shape.kind.picture	صورة
+shell.open-original-unreadable	تعذّرت قراءة الملف الأصلي. ربما نُقل أو حُذف، أو انتهت صلاحية إذن قراءته. افتحه مرة أخرى من «فتح».
+shell.pick-image.title	اختيار صورة من
+shell.pick-image.photos	الصور
+shell.pick-image.files	الملفات
+view.oasys-read-only-notice	OASYS: معاينة للقراءة فقط للنص وحده. حُذف التنسيق والصور وموضع الإطارات والكتابة العمودية.
+view.oasys-read-only-notice-unsupported#zero	OASYS: معاينة للقراءة فقط للنص وحده. حُذف التنسيق والصور وموضع الإطارات والكتابة العمودية. يتعذر عرض {count} حرف وتظهر على شكل �.
+view.oasys-read-only-notice-unsupported#one	OASYS: معاينة للقراءة فقط للنص وحده. حُذف التنسيق والصور وموضع الإطارات والكتابة العمودية. يتعذر عرض حرف واحد ويظهر على شكل �.
+view.oasys-read-only-notice-unsupported#two	OASYS: معاينة للقراءة فقط للنص وحده. حُذف التنسيق والصور وموضع الإطارات والكتابة العمودية. يتعذر عرض حرفين ويظهران على شكل �.
+view.oasys-read-only-notice-unsupported#few	OASYS: معاينة للقراءة فقط للنص وحده. حُذف التنسيق والصور وموضع الإطارات والكتابة العمودية. يتعذر عرض {count} أحرف وتظهر على شكل �.
+view.oasys-read-only-notice-unsupported#many	OASYS: معاينة للقراءة فقط للنص وحده. حُذف التنسيق والصور وموضع الإطارات والكتابة العمودية. يتعذر عرض {count} حرفًا وتظهر على شكل �.
+view.oasys-read-only-notice-unsupported#other	OASYS: معاينة للقراءة فقط للنص وحده. حُذف التنسيق والصور وموضع الإطارات والكتابة العمودية. يتعذر عرض {count} حرف وتظهر على شكل �.
+file.oasys-read-only	مستندات OASYS للقراءة فقط
+file.oasys-not-oasys	هذا ليس مستند OASYS، أو إصدار من OASYS لا يمكن فتحه (يمكن فتح ملفات OASYS عبر الإنترنت وملفات .oa2 من OASYS/Win)
+file.oasys-damaged	مستند OASYS تالف ولا يمكن فتحه
+file.oasys-too-large	مستند OASYS كبير جدًا بحيث لا يمكن فتحه
+sidebar.verifiable-credentials	بيانات اعتماد قابلة للتحقق
+sidebar.marp-theme	سمة Marp
+sidebar.reason.marp	متاح في عرض Marp بصيغة ‎.md
+sidebar.borders-shading	الحدود والتظليل
+count.rows#zero	{n} صف
+count.rows#one	صف واحد
+count.rows#two	صفان
+count.rows#few	{n} صفوف
+count.rows#many	{n} صفًا
+count.rows#other	{n} صف
+count.columns#zero	{n} عمود
+count.columns#one	عمود واحد
+count.columns#two	عمودان
+count.columns#few	{n} أعمدة
+count.columns#many	{n} عمودًا
+count.columns#other	{n} عمود
+count.errors#zero	{n} خطأ
+count.errors#one	خطأ واحد
+count.errors#two	خطآن
+count.errors#few	{n} أخطاء
+count.errors#many	{n} خطأً
+count.errors#other	{n} خطأ
+count.warnings#zero	{n} تحذير
+count.warnings#one	تحذير واحد
+count.warnings#two	تحذيران
+count.warnings#few	{n} تحذيرات
+count.warnings#many	{n} تحذيرًا
+count.warnings#other	{n} تحذير
+count.hints#zero	{n} تلميح
+count.hints#one	تلميح واحد
+count.hints#two	تلميحان
+count.hints#few	{n} تلميحات
+count.hints#many	{n} تلميحًا
+count.hints#other	{n} تلميح
+count.records#zero	{n} سجل
+count.records#one	سجل واحد
+count.records#two	سجلان
+count.records#few	{n} سجلات
+count.records#many	{n} سجلًا
+count.records#other	{n} سجل
+count.fields#zero	{n} حقل
+count.fields#one	حقل واحد
+count.fields#two	حقلان
+count.fields#few	{n} حقول
+count.fields#many	{n} حقلًا
+count.fields#other	{n} حقل
+count.hidden-slides#zero	{n} شريحة مخفية
+count.hidden-slides#one	شريحة مخفية واحدة
+count.hidden-slides#two	شريحتان مخفيتان
+count.hidden-slides#few	{n} شرائح مخفية
+count.hidden-slides#many	{n} شريحةً مخفيةً
+count.hidden-slides#other	{n} شريحة مخفية
+count.hidden-sheets#zero	{n} ورقة مخفية
+count.hidden-sheets#one	ورقة مخفية واحدة
+count.hidden-sheets#two	ورقتان مخفيتان
+count.hidden-sheets#few	{n} أوراق مخفية
+count.hidden-sheets#many	{n} ورقةً مخفيةً
+count.hidden-sheets#other	{n} ورقة مخفية
+count.notes#zero	{n} ملاحظة
+count.notes#one	ملاحظة واحدة
+count.notes#two	ملاحظتان
+count.notes#few	{n} ملاحظات
+count.notes#many	{n} ملاحظةً
+count.notes#other	{n} ملاحظة
+count.comments#zero	{n} تعليق
+count.comments#one	تعليق واحد
+count.comments#two	تعليقان
+count.comments#few	{n} تعليقات
+count.comments#many	{n} تعليقًا
+count.comments#other	{n} تعليق
+count.copies#zero	{n} نسخة
+count.copies#one	نسخة واحدة
+count.copies#two	نسختان
+count.copies#few	{n} نسخ
+count.copies#many	{n} نسخةً
+count.copies#other	{n} نسخة
+dedupe.unique-left#zero	تبقى {n} قيمة فريدة.
+dedupe.unique-left#one	تبقى قيمة فريدة واحدة.
+dedupe.unique-left#two	تبقى قيمتان فريدتان.
+dedupe.unique-left#few	تبقى {n} قيم فريدة.
+dedupe.unique-left#many	تبقى {n} قيمةً فريدةً.
+dedupe.unique-left#other	تبقى {n} قيمة فريدة.
+_shell.live-update	التحديث المباشر
 # ibisOffice UI text (Arabic): xlsx. key<TAB>text (shell/i18n.rs).
 xlsx.sort	فرز النطاق
 xlsx.delete-row	حذف الصف
@@ -9051,7 +9542,12 @@ xlsx.chart-3d-depth	العمق
 xlsx.chart-3d-reset-defaults	إعادة تعيين الإعدادات الافتراضية
 _xlsx.radar-style	نمط الرادار
 xlsx.import-text	من نص/CSV…
-import-text.done	تم استيراد {rows} صفوف.
+import-text.done#zero	تم استيراد {rows} صف.
+import-text.done#one	تم استيراد صف واحد.
+import-text.done#two	تم استيراد صفين.
+import-text.done#few	تم استيراد {rows} صفوف.
+import-text.done#many	تم استيراد {rows} صفًا.
+import-text.done#other	تم استيراد {rows} صف.
 import-text.file	الملف: {file}
 import-text.encoding	أصل الملف: {encoding}
 import-text.delimiter	الفاصل: {delimiter}
@@ -9138,7 +9634,12 @@ _xlsx.hidden-hide-the-formula	مخفي (إخفاء الصيغة)
 xlsx.cf-icons-reverse-menu	مجموعات أيقونات معكوسة
 _xlsx.unnamed	(بدون اسم)
 _xlsx.name-seconds-s	{name}، {seconds} ث
-_xlsx.count-shapes-selected	تم تحديد {count} أشكال
+_xlsx.count-shapes-selected#zero	تم تحديد {count} شكل
+_xlsx.count-shapes-selected#one	تم تحديد شكل واحد
+_xlsx.count-shapes-selected#two	تم تحديد شكلين
+_xlsx.count-shapes-selected#few	تم تحديد {count} أشكال
+_xlsx.count-shapes-selected#many	تم تحديد {count} شكلًا
+_xlsx.count-shapes-selected#other	تم تحديد {count} شكل
 _xlsx.hex-width-pt-dashed	#{hex}، {width} نقطة{dashed}
 _xlsx.dashed	، متقطع
 _xlsx.general	عام
@@ -9163,7 +9664,12 @@ _xlsx.fill-fill-desc	التعبئة ({fill_desc})
 _xlsx.protection-protect-desc	الحماية ({protect_desc})
 _xlsx.name-custom	{name} (مخصص)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: نطاق الخلايا يتجاوز حد الإصدار الأقدم (65,536 صفًا / 256 عمودًا) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	تحتوي هذه الورقة على {count} خلية تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#zero	تحتوي هذه الورقة على {count} خلية تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	تحتوي هذه الورقة على خلية واحدة تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#two	تحتوي هذه الورقة على خليتين تتجاوزان الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#few	تحتوي هذه الورقة على {count} خلايا تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#many	تحتوي هذه الورقة على {count} خليةً تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	تحتوي هذه الورقة على {count} خلية تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: يحتوي على الدالة غير المدعومة "{func}"
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	الدالة "{func}" غير مدعومة في Excel 97-2003 وتسبب الخطأ #NAME? عند فتحها في إصدار أقدم.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: تم تعيين أربع قواعد تنسيق شرطي أو أكثر
@@ -9173,7 +9679,12 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: سيتم تحويل الجدول "{tbl_name}" إلى نطاق عادي
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: الخطوط المصغّرة لا تُعرض في الإصدارات الأقدم ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: سيتم تحويل تعبئات التدرج إلى ألوان مصمتة ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	تحتوي هذه الورقة على {count} خلية بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#zero	تحتوي هذه الورقة على {count} خلية بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	تحتوي هذه الورقة على خلية واحدة بتعبئة تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#two	تحتوي هذه الورقة على خليتين بتعبئة تدرج. يستبدلهما Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#few	تحتوي هذه الورقة على {count} خلايا بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#many	تحتوي هذه الورقة على {count} خليةً بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	تحتوي هذه الورقة على {count} خلية بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	الاسم "{name}": يحتوي على الدالة غير المدعومة "{func}"
 _xlsx.the-function-func-in-this-defined-name-s-formula	الدالة "{func}" في صيغة هذا الاسم المعرَّف غير مدعومة في Excel 97-2003.
 _xlsx.formula-n	الصيغة{n}
@@ -9228,7 +9739,12 @@ _xlsx.mark-left-column	{mark} العمود الأيسر
 _xlsx.mark-create-links-to-source-data	{mark} إنشاء روابط بالبيانات المصدر
 _xlsx.this-name-cannot-be-used-name	لا يمكن استخدام هذا الاسم: {name}
 _xlsx.cannot-find-query	تعذّر العثور على "{query}"
-_xlsx.replaced-n-occurrence-s	تم استبدال {n} مرة
+_xlsx.replaced-n-occurrence-s#zero	تم استبدال {n} مرة
+_xlsx.replaced-n-occurrence-s#one	تم استبدال مرة واحدة
+_xlsx.replaced-n-occurrence-s#two	تم استبدال مرتين
+_xlsx.replaced-n-occurrence-s#few	تم استبدال {n} مرات
+_xlsx.replaced-n-occurrence-s#many	تم استبدال {n} مرةً
+_xlsx.replaced-n-occurrence-s#other	تم استبدال {n} مرة
 _xlsx.rotate-90-clockwise	تدوير 90° مع اتجاه عقارب الساعة
 _xlsx.rotate-90-counterclockwise	تدوير 90° عكس اتجاه عقارب الساعة
 _xlsx.2-2-table	جدول 2 × 2
@@ -9435,7 +9951,12 @@ _xlsx.unhide-workbook	إظهار المصنف
 _xlsx.to-show-the-workbook-again-choose-unhide-window	لإظهار المصنف مرة أخرى، اختر إظهار النافذة.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	أدخل نطاق القائمة بشكل صحيح (مثلًا A1:C10).
 _xlsx.advanced	متقدم
-_xlsx.min-to-max-arguments	من {min} إلى {max} وسيطات
+_xlsx.min-to-max-arguments#zero	من {min} إلى {max} وسيطة
+_xlsx.min-to-max-arguments#one	من {min} إلى وسيطة واحدة
+_xlsx.min-to-max-arguments#two	من {min} إلى وسيطتين
+_xlsx.min-to-max-arguments#few	من {min} إلى {max} وسيطات
+_xlsx.min-to-max-arguments#many	من {min} إلى {max} وسيطةً
+_xlsx.min-to-max-arguments#other	من {min} إلى {max} وسيطة
 _xlsx.style-name	اسم النمط
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	أدخل عددًا صحيحًا من 0 إلى 500 للمسافة بين العناصر.
 _xlsx.apply-template	تطبيق قالب…
@@ -9515,7 +10036,12 @@ _xlsx.clear-validation-circles	مسح دوائر التحقق
 _xlsx.unhide-window	إظهار النافذة
 _xlsx.enter-a-valid-extract-range-for-example-h1	أدخل نطاق استخراج صالحًا (مثلًا H1).
 _xlsx.criteria-range	نطاق المعايير
-_xlsx.n-arguments	{n} وسيطات
+_xlsx.n-arguments#zero	{n} وسيطة
+_xlsx.n-arguments#one	وسيطة واحدة
+_xlsx.n-arguments#two	وسيطتان
+_xlsx.n-arguments#few	{n} وسيطات
+_xlsx.n-arguments#many	{n} وسيطةً
+_xlsx.n-arguments#other	{n} وسيطة
 _xlsx.enter-a-style-name	أدخل اسم نمط.
 _xlsx.new-cell-style	نمط خلية جديد
 _xlsx.marker	العلامة
@@ -9973,12 +10499,27 @@ xlsx.slicer-settings.height	ارتفاع الزر
 xlsx.slicer-settings.connections	اتصالات التقرير: الجداول المحورية التي تصفّيها الأداة
 xlsx.slicer-settings.bad-number	الأعمدة: عدد صحيح من 1 إلى 20؛ الارتفاع: من 5 إلى 200 نقطة.
 xlsx.slicer-settings.connect-one	اربط جدولًا محوريًا واحدًا على الأقل.
-xlsx.links-banner.text	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنف آخر. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#zero	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنف آخر. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#one	تحذير أمني: يرتبط هذا المصنف بمصنف آخر واحد. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#two	تحذير أمني: يرتبط هذا المصنف بمصنفين آخرين. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#few	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنفات أخرى. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#many	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنفًا آخر. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.text#other	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنف آخر. القيم هي آخر قيم محفوظة.
 xlsx.links-banner.update	تحديث القيم
 xlsx.links-banner.edit	تحرير الروابط...
 xlsx.links-banner.close	تجاهل
-xlsx.links-banner.updated	تم تحديث قيم {count} رابط.
-xlsx.links-banner.partly	تم تحديث {count} رابط. الملفات غير الموجودة: {missing}
+xlsx.links-banner.updated#zero	تم تحديث قيم {count} رابط.
+xlsx.links-banner.updated#one	تم تحديث قيم رابط واحد.
+xlsx.links-banner.updated#two	تم تحديث قيم رابطين.
+xlsx.links-banner.updated#few	تم تحديث قيم {count} روابط.
+xlsx.links-banner.updated#many	تم تحديث قيم {count} رابطًا.
+xlsx.links-banner.updated#other	تم تحديث قيم {count} رابط.
+xlsx.links-banner.partly#zero	تم تحديث {count} رابط. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#one	تم تحديث رابط واحد. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#two	تم تحديث رابطين. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#few	تم تحديث {count} روابط. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#many	تم تحديث {count} رابطًا. الملفات غير الموجودة: {missing}
+xlsx.links-banner.partly#other	تم تحديث {count} رابط. الملفات غير الموجودة: {missing}
 xlsx.query-from-table	من جدول/نطاق…
 xlsx.query-from-sqlite	من ملف SQLite
 query.sqlite-tables	اختر جدول SQLite
@@ -10001,7 +10542,12 @@ query.refresh	تحديث
 query.delete	حذف
 query.deleted	تم حذف الاستعلام {name}. الورقة التي تم تحميلها تبقى.
 query.refresh-failed	تعذّر تحديث {name}: {error}
-query.refreshed	تم تحديث {name} ({rows} صفوف).
+query.refreshed#zero	تم تحديث {name} ({rows} صف).
+query.refreshed#one	تم تحديث {name} (صف واحد).
+query.refreshed#two	تم تحديث {name} (صفان).
+query.refreshed#few	تم تحديث {name} ({rows} صفوف).
+query.refreshed#many	تم تحديث {name} ({rows} صفًا).
+query.refreshed#other	تم تحديث {name} ({rows} صف).
 query.queries-title	الاستعلامات والاتصالات
 query.editor-title	محرر الاستعلامات
 query.close-and-load	إغلاق وتحميل
@@ -10026,7 +10572,7 @@ query.source	المصدر
 query.source-blank	استعلام فارغ
 query.ok	موافق
 query.hint	اختر عملية أعلاه. لاستخدام الأعمدة، حدّدها بحسب عناوينها أولًا.
-query.status	{columns} أعمدة، {rows} صفوف
+query.status	{columns}، {rows}
 query.tab.home	الرئيسية
 query.tab.transform	تحويل
 query.tab.add	إضافة عمود
@@ -10231,10 +10777,30 @@ import-text.to-this-sheet	التحميل إلى: هذه الورقة
 import-text.to-new-sheet	التحميل إلى: ورقة جديدة
 xlsx.export-xls	مصنف Excel 97-2003 (.xls، المصنف بأكمله)
 xls.left-out	تم الحفظ. لا يمكن للتنسيق القديم (.xls) احتواء هذه العناصر، لذلك تم استبعادها: {items}
-xls.item.drawings	{n} صورة أو مخطط أو شكل
-xls.item.other	{n} ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول
-xls.item.formulas	{n} صيغة محفوظة كقيمها
-xls.item.cells	{n} خلية خارج حدود الصفوف والأعمدة
+xls.item.drawings#zero	{n} صورة أو مخطط أو شكل
+xls.item.drawings#one	صورة أو مخطط أو شكل واحد
+xls.item.drawings#two	صورتان أو مخططان أو شكلان
+xls.item.drawings#few	{n} صور أو مخططات أو أشكال
+xls.item.drawings#many	{n} صورةً أو مخططًا أو شكلًا
+xls.item.drawings#other	{n} صورة أو مخطط أو شكل
+xls.item.other#zero	{n} ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول
+xls.item.other#one	ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول واحد
+xls.item.other#two	ملاحظتان أو تنسيقان شرطيان أو تحققا صحة أو جدولان
+xls.item.other#few	{n} ملاحظات أو تنسيقات شرطية أو عمليات تحقق صحة أو جداول
+xls.item.other#many	{n} ملاحظةً أو تنسيقًا شرطيًا أو تحققًا من الصحة أو جدولًا
+xls.item.other#other	{n} ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول
+xls.item.formulas#zero	{n} صيغة محفوظة كقيمها
+xls.item.formulas#one	صيغة واحدة محفوظة كقيمتها
+xls.item.formulas#two	صيغتان محفوظتان كقيمتيهما
+xls.item.formulas#few	{n} صيغ محفوظة كقيمها
+xls.item.formulas#many	{n} صيغةً محفوظةً كقيمها
+xls.item.formulas#other	{n} صيغة محفوظة كقيمها
+xls.item.cells#zero	{n} خلية خارج حدود الصفوف والأعمدة
+xls.item.cells#one	خلية واحدة خارج حدود الصفوف والأعمدة
+xls.item.cells#two	خليتان خارج حدود الصفوف والأعمدة
+xls.item.cells#few	{n} خلايا خارج حدود الصفوف والأعمدة
+xls.item.cells#many	{n} خليةً خارج حدود الصفوف والأعمدة
+xls.item.cells#other	{n} خلية خارج حدود الصفوف والأعمدة
 xls.separator	;
 xlsx.timeline.all-periods	كل الفترات
 xlsx.timeline.level.years	السنوات
@@ -10529,7 +11095,12 @@ _xlsx.pivot-style-applied	تم تطبيق نمط PivotTable "{style}"
 _xlsx.cannot-use-on-multiple-selections	لا يمكن استخدام هذا الأمر مع عدة تحديدات
 xlsx.match-entire-cell	مطابقة محتويات الخلية كاملة
 xlsx.find-all	بحث عن الكل
-_xlsx.find-matches-count	تم العثور على {n} خلية
+_xlsx.find-matches-count#zero	تم العثور على {n} خلية
+_xlsx.find-matches-count#one	تم العثور على خلية واحدة
+_xlsx.find-matches-count#two	تم العثور على خليتين
+_xlsx.find-matches-count#few	تم العثور على {n} خلايا
+_xlsx.find-matches-count#many	تم العثور على {n} خليةً
+_xlsx.find-matches-count#other	تم العثور على {n} خلية
 xlsx.find-results	نتائج البحث
 xlsx.comment-new	تعليق جديد
 xlsx.comment-reply	الرد على التعليق…
@@ -10665,7 +11236,12 @@ xlsx.solver.reset-all	إعادة تعيين الكل
 xlsx.pivot.sum-of	مجموع {name}
 xlsx.pivot.count-of	عدد {name}
 xlsx.size.preset-default-row	18.75 نقطة (افتراضي)
-xlsx.size.preset-chars	{n} حرفًا
+xlsx.size.preset-chars#zero	{n} حرف
+xlsx.size.preset-chars#one	حرف واحد
+xlsx.size.preset-chars#two	حرفان
+xlsx.size.preset-chars#few	{n} أحرف
+xlsx.size.preset-chars#many	{n} حرفًا
+xlsx.size.preset-chars#other	{n} حرف
 xlsx.size.preset-default-column	8.43 حرفًا (افتراضي)
 _xlsx.data-validation	التحقق من صحة البيانات
 _xlsx.clear-all	مسح الكل
@@ -10826,7 +11402,6 @@ xlsx.sort-level.edit	تحرير شرط الفرز
 
 xlsx.sort.has-header	استخدام الصف الأول كترويسات
 
-xlsx.sort-realtime	التحديث في الوقت الفعلي
 
 text-columns.quote-label	محدِّد النص
 text-columns.column-label	العمود {n}
@@ -10874,7 +11449,12 @@ xlsx.names.filter.kind-lambda	النوع: LAMBDA
 xlsx.names.filter.errors-only	الأسماء التي بها أخطاء فقط
 xlsx.names.filter.hide-helpers	إخفاء الأسماء المساعدة (التي تبدأ بـ _ أو ¥)
 xlsx.names.filter.clear	مسح عوامل التصفية
-xlsx.names.count	{total} اسمًا
+xlsx.names.count#zero	{total} اسم
+xlsx.names.count#one	اسم واحد
+xlsx.names.count#two	اسمان
+xlsx.names.count#few	{total} أسماء
+xlsx.names.count#many	{total} اسمًا
+xlsx.names.count#other	{total} اسم
 xlsx.names.count-filtered	عرض {shown} من {total}
 xlsx.names.col.name	الاسم
 xlsx.names.col.value	القيمة
@@ -10895,7 +11475,12 @@ xlsx.names.dialog.current-value	القيمة الحالية
 xlsx.names.dialog.lambda-args	المعاملات
 xlsx.names.dialog.arg-required	مطلوب
 xlsx.names.dialog.arg-optional	اختياري
-xlsx.names.dialog.length	{n} حرفًا
+xlsx.names.dialog.length#zero	{n} حرف
+xlsx.names.dialog.length#one	حرف واحد
+xlsx.names.dialog.length#two	حرفان
+xlsx.names.dialog.length#few	{n} أحرف
+xlsx.names.dialog.length#many	{n} حرفًا
+xlsx.names.dialog.length#other	{n} حرف
 xlsx.names.dialog.error-ref	تم حذف الورقة أو الخلية المرجعية. اختر مرجعًا جديدًا.
 xlsx.names.action.add	إضافة
 xlsx.names.action.update	تحديث
@@ -10903,7 +11488,12 @@ xlsx.names.action.cancel	إلغاء
 xlsx.names.action.edit-row	تحرير: {name}
 xlsx.names.action.delete-row	حذف: {name}
 xlsx.names.action.more	إجراءات أخرى
-xlsx.names.menu.paste	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#zero	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#one	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#two	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#few	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#many	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.paste#other	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
 xlsx.names.menu.copy	نسخ الأسماء المعروضة كـ TSV
 xlsx.names.menu.create-from-selection	إنشاء من التحديد (الصف العلوي)
 xlsx.names.menu.create-left	إنشاء من التحديد (العمود الأيسر)
@@ -10920,9 +11510,24 @@ xlsx.names.status.invalid-name	لا يمكن استخدام "{name}" كاسم
 xlsx.names.toast.added	تمت إضافة الاسم "{name}"
 xlsx.names.toast.updated	تم تحديث الاسم "{name}"
 xlsx.names.toast.deleted	تم حذف الاسم "{name}" (التراجع يستعيده)
-xlsx.names.toast.pasted	تم لصق {n} أسماء عند {cell} (التراجع يستعيدها)
-xlsx.names.toast.deleted-errors	تم حذف {n} أسماء بها أخطاء (التراجع يستعيدها)
-xlsx.names.toast.copied	تم نسخ {n} أسماء
+xlsx.names.toast.pasted#zero	تم لصق {n} اسم عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.pasted#one	تم لصق اسم واحد عند {cell} (التراجع يستعيده)
+xlsx.names.toast.pasted#two	تم لصق اسمين عند {cell} (التراجع يستعيدهما)
+xlsx.names.toast.pasted#few	تم لصق {n} أسماء عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.pasted#many	تم لصق {n} اسمًا عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.pasted#other	تم لصق {n} اسم عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors#zero	تم حذف {n} اسم بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors#one	تم حذف اسم واحد به أخطاء (التراجع يستعيده)
+xlsx.names.toast.deleted-errors#two	تم حذف اسمين بهما أخطاء (التراجع يستعيدهما)
+xlsx.names.toast.deleted-errors#few	تم حذف {n} أسماء بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors#many	تم حذف {n} اسمًا بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors#other	تم حذف {n} اسم بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.copied#zero	تم نسخ {n} اسم
+xlsx.names.toast.copied#one	تم نسخ اسم واحد
+xlsx.names.toast.copied#two	تم نسخ اسمين
+xlsx.names.toast.copied#few	تم نسخ {n} أسماء
+xlsx.names.toast.copied#many	تم نسخ {n} اسمًا
+xlsx.names.toast.copied#other	تم نسخ {n} اسم
 xlsx.cf.fill-color	لون التعبئة
 xlsx.cf.text-color	لون النص
 xlsx.cf.stop-if-true	إيقاف إذا تحقق الشرط
@@ -10933,8 +11538,18 @@ xlsx.format-pane.tab-protection	الحماية
 xlsx.table-design.tab-design	تصميم
 xlsx.table-design.tab-commands	الأوامر
 xlsx.pivot-fields.search-placeholder	البحث في الحقول
-xlsx.pivot-fields.count-all	{n} حقلًا
-xlsx.pivot-fields.count-found	{n} من {total} حقلًا
+xlsx.pivot-fields.count-all#zero	{n} حقل
+xlsx.pivot-fields.count-all#one	حقل واحد
+xlsx.pivot-fields.count-all#two	حقلان
+xlsx.pivot-fields.count-all#few	{n} حقول
+xlsx.pivot-fields.count-all#many	{n} حقلًا
+xlsx.pivot-fields.count-all#other	{n} حقل
+xlsx.pivot-fields.count-found#zero	{n} من {total} حقل
+xlsx.pivot-fields.count-found#one	{n} من حقل واحد
+xlsx.pivot-fields.count-found#two	{n} من حقلين
+xlsx.pivot-fields.count-found#few	{n} من {total} حقول
+xlsx.pivot-fields.count-found#many	{n} من {total} حقلًا
+xlsx.pivot-fields.count-found#other	{n} من {total} حقل
 xlsx.pivot-fields.hint	اسحب حقلًا أو حدده لوضعه
 xlsx.pivot-fields.column-field	الحقل
 xlsx.pivot-fields.column-area	موضوع في
@@ -10987,7 +11602,6 @@ xlsx.pivot.name-exists	اسم حقل PivotTable موجود بالفعل.
 xlsx.pivot.name-null	لا يمكن إدخال قيمة فارغة كاسم عنصر أو حقل في تقرير PivotTable.
 xlsx.pivot.name-formula	لا يمكن إدخال صيغة كاسم عنصر أو حقل في تقرير PivotTable.
 xlsx.pivot.not-an-item	'{item}' ليس عنصرًا في هذا الحقل.
-xlsx.format-pane.live-update	التحديث المباشر
 xlsx.format-pane.rotation-numeric	رقمي
 xlsx.format-pane.underline	تسطير
 xlsx.format-pane.stop-color	لون نقطة التوقف
@@ -11017,13 +11631,12 @@ xlsx.grid.plus-column	إضافة عمود (النقر بالزر الأيمن: �
 xlsx.grid.plus-row	إضافة صف (النقر بالزر الأيمن: عدة صفوف)
 xlsx.grid.at-limit-columns	يحتوي الشبكة على أكبر عدد من الأعمدة يمكن أن تحتويه.
 xlsx.grid.at-limit-rows	تحتوي الشبكة على أكبر عدد من الصفوف يمكن أن تحتويه.
-xlsx.grid.paste-trimmed	اللصق أكبر من أكبر شبكة ({columns} عمودًا × {rows} صفًا): تم استبعاد ما يقع خارجها.
+xlsx.grid.paste-trimmed	اللصق أكبر من أكبر شبكة ({columns} × {rows}): تم استبعاد ما يقع خارجها.
 xlsx.machine-readability-check	وكالة التحول الرقمي (اليابان): التحقق من قابلية القراءة الآلية…
 xlsx.machine.title	قابلية القراءة الآلية
 xlsx.machine.desc	يتحقق من المطابقة لـ "{rule}" الصادرة عن وكالة التحول الرقمي. بما يعادل {tool} الإصدار {version}.
 xlsx.machine.rule-link	القواعد الخاصة بقابلية القراءة الآلية في البيانات الإدارية
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	تحقق في الوقت الفعلي
 xlsx.machine.passed	لم يُعثر على مشكلات في قابلية القراءة الآلية.
 xlsx.machine.passed-sub	لم يُعثر على خلايا مدمجة أو صفوف أو أعمدة مخفية أو صيغ أو كائنات.
 xlsx.machine.scope-note	يتم فحص العناصر التي يمكن الحكم عليها من محتوى الورقة فقط. لا يتم فحص جداول الرموز ورموز المناطق والوحدات وما شابهها.
@@ -11147,10 +11760,15 @@ query.sql-alias-twice	اسم الإدخال "{alias}" مستخدم مرتين
 query.sql-bad-max	أدخل الحد كعدد صحيح
 query.sql-unknown-file	"{name}" ليس نوع ملف يمكن قراءته
 query.sql-web-csv-only	يمكن لنسخة المتصفح قراءة ملفات CSV وTSV لأغراض SQL (الأنواع الأخرى تحتاج إلى نسخة سطح المكتب)
-query.sql-too-many	الحد الأقصى {max} إدخالات
+query.sql-too-many#zero	الحد الأقصى {max} إدخال
+query.sql-too-many#one	الحد الأقصى إدخال واحد
+query.sql-too-many#two	الحد الأقصى إدخالان
+query.sql-too-many#few	الحد الأقصى {max} إدخالات
+query.sql-too-many#many	الحد الأقصى {max} إدخالًا
+query.sql-too-many#other	الحد الأقصى {max} إدخال
 query.sql-file-missing	لم يتم تحديد الملف "{name}" لـ "{alias}"
 query.sql-check-over	التحقق "{name}" تجاوز حده: {value} (الحد {max}). لم يتم تحميل أي شيء.
-query.refreshed-change	تم تحديث {name} ({before} صف ← {rows} صف).
+query.refreshed-change	تم تحديث {name} ({before} ← {rows}).
 xlsx.refresh-sql-queries	تحديث كل استعلامات SQL…
 query.sql-none	لا توجد استعلامات SQL في هذا المصنف
 query.sql-refreshed-all	تم تحديث استعلامات SQL: {done}؛ لم يتم تحديث: {failed}.
@@ -11203,3 +11821,141 @@ xlsx.cell-style.currency0	عملة [0]
 xlsx.cell-style.percent	نسبة مئوية
 docname.sheet	ورقة{n}
 docname.series	سلسلة{n}
+xlsx.show-verifiable-credentials	بيانات اعتماد قابلة للتحقق…
+xlsx.verifiable-credential.title	بيانات اعتماد قابلة للتحقق
+xlsx.verifiable-credential.tab-present	تقديم
+xlsx.verifiable-credential.tab-issue	إصدار
+xlsx.verifiable-credential.tab-verify	تحقق
+xlsx.verifiable-credential.template	قالب
+xlsx.verifiable-credential.template-pid	PID (الهوية)
+xlsx.verifiable-credential.template-mdl	mDL (رخصة القيادة)
+xlsx.verifiable-credential.template-applied	تم وضع القالب في الورقة.
+xlsx.verifiable-credential.claim-name	اسم المطالبة
+xlsx.verifiable-credential.bind-selective	الكشف الانتقائي عن التحديد
+xlsx.verifiable-credential.bind-always	الكشف الدائم عن التحديد
+xlsx.verifiable-credential.bound	تمت التسمية {name}.
+xlsx.verifiable-credential.bind-error	لا يمكن جعل التحديد مطالبة. اكتب اسمًا (أحرف وأرقام و . _ -) أو اكتب اسمًا في الخلية اليسرى.
+xlsx.verifiable-credential.issuer	المُصدِر (iss)
+xlsx.verifiable-credential.type	النوع (vct)
+xlsx.verifiable-credential.include-holder-key	الربط بمفتاح الحامل (cnf)
+xlsx.verifiable-credential.issuer-key	مفتاح المُصدِر
+xlsx.verifiable-credential.holder-key	مفتاح الحامل
+xlsx.verifiable-credential.no-key	لا يوجد
+xlsx.verifiable-credential.create-key	إنشاء
+xlsx.verifiable-credential.import-key	استيراد…
+xlsx.verifiable-credential.copy-public-key	نسخ المفتاح العام
+xlsx.verifiable-credential.delete-key	حذف
+xlsx.verifiable-credential.key-created	تم إنشاء المفتاح.
+xlsx.verifiable-credential.key-imported	تم استيراد المفتاح.
+xlsx.verifiable-credential.key-deleted	تم حذف المفتاح.
+xlsx.verifiable-credential.error.not-a-private-key	هذا ليس مفتاحًا خاصًا من نوع EC P-256 (JWK يحتوي على d).
+xlsx.verifiable-credential.error.key-seal-lost	تعذر فتح المفتاح (تغير ختمه أو فُقد). أنشئ المفتاح أو استورده من جديد.
+xlsx.verifiable-credential.error.key-unavailable	تعذر الاحتفاظ بالمفتاح (لا يمكن الكتابة في مجلد الإعدادات).
+xlsx.verifiable-credential.file-unreadable	تعذرت قراءة الملف.
+xlsx.verifiable-credential.no-issuer-key-guide	لا يوجد مفتاح للمُصدِر. أنشئ مفتاحًا أو استورد ملف JWK.
+xlsx.verifiable-credential.no-holder-key-guide	لا يوجد مفتاح للحامل. أنشئ مفتاحًا أو استورد ملف JWK.
+xlsx.verifiable-credential.no-claims	لا تحتوي الورقة على مطالبات. استخدم قالبًا أو اجعل نطاقًا مطالبة.
+xlsx.verifiable-credential.issue-credential	إصدار
+xlsx.verifiable-credential.issued#zero	تم الإصدار ({count} مطالبة، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#one	تم الإصدار (مطالبة واحدة، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#two	تم الإصدار (مطالبتان، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#few	تم الإصدار ({count} مطالبات، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#many	تم الإصدار ({count} مطالبةً، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.issued#other	تم الإصدار ({count} مطالبة، منها {selective} بالكشف الانتقائي).
+xlsx.verifiable-credential.copy-sd-jwt	نسخ SD-JWT
+xlsx.verifiable-credential.copy-mdoc	نسخ mdoc
+xlsx.verifiable-credential.copied	تم النسخ.
+xlsx.verifiable-credential.request	طلب OpenID4VP
+xlsx.verifiable-credential.read-request	قراءة الطلب
+xlsx.verifiable-credential.request-invalid	تعذرت قراءة هذا كطلب OpenID4VP.
+xlsx.verifiable-credential.request-read#zero	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#one	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#two	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#few	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#many	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.request-read#other	تمت قراءة طلب {verifier} (المطالبات المطلوبة: {count}).
+xlsx.verifiable-credential.refusal.no-audience	لا يذكر الطلب جهة تحقق (client_id)، لذا لن يُنشأ عرض.
+xlsx.verifiable-credential.refusal.no-nonce	لا يحتوي الطلب على nonce، لذا لن يُنشأ عرض (قد يُعاد استخدامه).
+xlsx.verifiable-credential.claims	المطالبات المراد كشفها
+xlsx.verifiable-credential.create-presentation	إنشاء العرض
+xlsx.verifiable-credential.presented#zero	تم إنشاء العرض ({count} مطالبة مكشوفة).
+xlsx.verifiable-credential.presented#one	تم إنشاء العرض (مطالبة واحدة مكشوفة).
+xlsx.verifiable-credential.presented#two	تم إنشاء العرض (مطالبتان مكشوفتان).
+xlsx.verifiable-credential.presented#few	تم إنشاء العرض ({count} مطالبات مكشوفة).
+xlsx.verifiable-credential.presented#many	تم إنشاء العرض ({count} مطالبةً مكشوفةً).
+xlsx.verifiable-credential.presented#other	تم إنشاء العرض ({count} مطالبة مكشوفة).
+xlsx.verifiable-credential.copy-vp-token	نسخ vp_token
+xlsx.verifiable-credential.send	إرسال إلى جهة التحقق
+xlsx.verifiable-credential.sending	جارٍ الإرسال…
+xlsx.verifiable-credential.sent	تم الإرسال (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	تم الإرسال (HTTP {status}). تتابع جهة التحقق على: {uri}
+xlsx.verifiable-credential.send-refused	لم تقبله جهة التحقق (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	لا يحتوي الطلب على response_uri. انسخ vp_token وسلّمه.
+xlsx.verifiable-credential.uri.empty	response_uri فارغ.
+xlsx.verifiable-credential.uri.too-long	response_uri طويل جدًا.
+xlsx.verifiable-credential.uri.bad-character	يحتوي response_uri على حرف غير مسموح به.
+xlsx.verifiable-credential.uri.bad-host	مضيف response_uri غير صالح.
+xlsx.verifiable-credential.uri.not-encrypted	لا يُستخدم response_uri غير المشفر (http://) إلا على هذا الكمبيوتر.
+xlsx.verifiable-credential.uri.not-http	يجب أن يكون response_uri بصيغة https://.
+xlsx.verifiable-credential.net.unreachable	تعذر الوصول إلى جهة التحقق.
+xlsx.verifiable-credential.net.timeout	لم تستجب جهة التحقق في الوقت المحدد.
+xlsx.verifiable-credential.net.tls	لا يمكن الوثوق بالاتصال المشفر بجهة التحقق.
+xlsx.verifiable-credential.net.failed	تعذر الإرسال.
+xlsx.verifiable-credential.too-long	طويل جدًا (حتى 512 كيلوبايت).
+xlsx.verifiable-credential.credential	بيانات الاعتماد (SD-JWT أو mdoc)
+xlsx.verifiable-credential.issuer-public-key	المفتاح العام للمُصدِر (JWK)
+xlsx.verifiable-credential.expected-audience	الجمهور (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	تحقق
+xlsx.verifiable-credential.verified	تم التحقق.
+xlsx.verifiable-credential.not-verified	تعذر التحقق.
+xlsx.verifiable-credential.read-failed	تعذرت قراءة هذا كـ SD-JWT أو mdoc.
+xlsx.verifiable-credential.import	استيراد إلى الورقة
+xlsx.verifiable-credential.import-unverified	الاستيراد حتى لو لم يتم التحقق
+xlsx.verifiable-credential.imported	تم الاستيراد إلى الورقة.
+xlsx.verifiable-credential.failure.no-issuer-key	لا يوجد مفتاح عام للمُصدِر، لذا لم يُتحقق من التوقيع.
+xlsx.verifiable-credential.failure.issuer-signature	توقيع المُصدِر غير مطابق.
+xlsx.verifiable-credential.failure.hash-algorithm	خوارزمية التجزئة (_sd_alg) غير مدعومة.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	يوجد كشف غير مشار إليه في المحتوى الموقع.
+xlsx.verifiable-credential.failure.repeated-disclosure	يظهر كشف مرتين.
+xlsx.verifiable-credential.failure.expired	انتهت الصلاحية (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	ليس صالحًا بعد (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	توقيع الحامل (Key Binding JWT) مفقود.
+xlsx.verifiable-credential.failure.key-binding-form	توقيع الحامل (Key Binding JWT) غير صحيح الصيغة.
+xlsx.verifiable-credential.failure.key-binding-signature	توقيع الحامل (Key Binding JWT) لا يطابق المفتاح في cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	توقيع الحامل ليس لبيانات الاعتماد هذه (sd_hash).
+xlsx.verifiable-credential.failure.audience	الجمهور (aud) مختلف.
+xlsx.verifiable-credential.failure.nonce	قيمة nonce مختلفة.
+xlsx.verifiable-credential.failure.digests	تجزئات عناصر mdoc غير متطابقة.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	المطالبة (PID)
+xlsx.verifiable-credential.template.header-element	العنصر (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	القيمة
+xlsx.verifiable-credential.template.header-disclose	كشف
+xlsx.verifiable-credential.template.always	دائمًا
+xlsx.verifiable-credential.template.vct	نوع بيانات الاعتماد
+xlsx.verifiable-credential.template.iss	المُصدِر
+xlsx.verifiable-credential.template.family-name	اسم العائلة
+xlsx.verifiable-credential.template.given-name	الاسم الأول
+xlsx.verifiable-credential.template.birth-date	تاريخ الميلاد
+xlsx.verifiable-credential.template.country	رمز الدولة
+xlsx.verifiable-credential.template.region	المنطقة
+xlsx.verifiable-credential.template.locality	المدينة
+xlsx.verifiable-credential.template.postal-code	الرمز البريدي
+xlsx.verifiable-credential.template.age-over-20	20 عامًا أو أكثر
+xlsx.verifiable-credential.template.age-over-18	18 عامًا أو أكثر
+xlsx.verifiable-credential.template.nationalities	الجنسيات
+xlsx.verifiable-credential.template.issuing-country	دولة الإصدار
+xlsx.verifiable-credential.template.issuing-authority	الجهة المُصدِرة
+xlsx.verifiable-credential.template.document-number	رقم الرخصة
+xlsx.verifiable-credential.template.issue-date	تاريخ الإصدار
+xlsx.verifiable-credential.template.expiry-date	تاريخ الانتهاء
+xlsx.verifiable-credential.template.driving-privileges	فئات القيادة
+xlsx.verifiable-credential.template.sample-family-name	يامادا
+xlsx.verifiable-credential.template.sample-given-name	تارو
+xlsx.verifiable-credential.template.sample-region	طوكيو
+xlsx.verifiable-credential.template.sample-locality	تشيودا
+xlsx.verifiable-credential.template.sample-authority	لجنة السلامة العامة في طوكيو
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	أدخل رقمًا يساوي 0 أو أكبر للهوامش.
+xlsx.cell.calculating	جارٍ الحساب…

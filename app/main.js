@@ -557,7 +557,18 @@ async function fetchWasm() {
     // Let the browser paint the full bar and the new text before the page
     // gets busy compiling and starting the app.
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return new Response(new Blob(chunks), { headers: { 'Content-Type': 'application/wasm' } });
+    // Stream the chunks rather than wrapping them in a Blob: WebKit fails `new Response(new Blob(...))` for a 100+ MB wasm ("Blob loading failed").
+    let index = 0;
+    const body = new ReadableStream({
+        pull(controller) {
+            if (index >= chunks.length) {
+                controller.close();
+                return;
+            }
+            controller.enqueue(chunks[index++]);
+        },
+    });
+    return new Response(body, { headers: { 'Content-Type': 'application/wasm' } });
 }
 /** Japanese when the viewer chose it on the playground page, or when the browser prefers it. */
 function prefersJapanese() {
@@ -616,6 +627,21 @@ const testGpuMemory = wasmApi.test_gpu_memory;
 if (typeof testGpuMemory === 'function') {
     window.ibisOfficeGpuMemory = () => JSON.parse(testGpuMemory());
 }
+// The same build (#401 H1 H2): the wasm's linear memory and the sheets' layout parts and shaped lines kept.
+const testKeptMemory = wasmApi.test_kept_memory;
+if (typeof testKeptMemory === 'function') {
+    window.ibisOfficeKeptMemory = () => JSON.parse(testKeptMemory());
+}
+// The same build (#350 T36): a catalog tool on the windows' documents (`name`, the arguments as an object), as `ibisOffice --mcp --running-app` calls it; answers the result or `{ error }`.
+const testCallTool = wasmApi.test_call_tool;
+if (typeof testCallTool === 'function') {
+    window.ibisOfficeCallTool = (name, args) => JSON.parse(testCallTool(name, JSON.stringify(args ?? {})));
+}
+// The same build (#323 T50): the pictures' limit of graphics memory in bytes (0 leaves it) and whether a picture that does not fit is made smaller (`off`, `cpu`); answers the limit before.
+const testPictureLimit = wasmApi.test_picture_limit;
+if (typeof testPictureLimit === 'function') {
+    window.ibisOfficePictureLimit = (bytes, downscale) => testPictureLimit(bytes, downscale);
+}
 // The same build: drive the AIアシスタント's panel (K0110; `op`: open, send, stop, apply, reject, state; answers the panel's state as JSON).
 const testAi = wasmApi.test_ai;
 if (typeof testAi === 'function') {
@@ -665,6 +691,33 @@ function openFailed(name, error) {
     }
 }
 window.ibisOfficeOpenFailed = openFailed;
+/**
+ * Called from Rust as a document the page gave (or the user opened) is read and drawn (#418): `ibisoffice:rendered` (`detail`: `name`, `kind`)
+ * when its first view is drawn, `ibisoffice:load-progress` (`name`, `done`, `total`, `unit: 'sheet'`) as its parts are read, and
+ * `ibisoffice:load-completed` (`name`) when all of it is read; the same to the parent window, and to a host as `rendered`, `loadProgress`
+ * and `loadCompleted` (the host's `loaded` stays as it was).
+ */
+function loadNotice(kind, name, format, done, total) {
+    const notice = kind === 'rendered'
+        ? { type: 'rendered', host: { type: 'rendered', name, kind: format }, detail: { name, kind: format } }
+        : kind === 'progress'
+            ? { type: 'load-progress', host: { type: 'loadProgress', name, done, total, unit: 'sheet' }, detail: { name, done, total, unit: 'sheet' } }
+            : { type: 'load-completed', host: { type: 'loadCompleted', name }, detail: { name } };
+    if (hostSession) {
+        hostSession.event(notice.host);
+        return;
+    }
+    const options = embedOptions();
+    (options.eventTarget ?? window).dispatchEvent(new CustomEvent(`ibisoffice:${notice.type}`, { detail: notice.detail }));
+    // host-lint-allow: the existing embedding protocol (web-embedding.md), sent only to the origin the page was told
+    if (window.parent !== window) {
+        const origin = parentOrigin(options.targetOrigin);
+        if (origin !== null) {
+            window.parent.postMessage({ source: 'ibisoffice', type: notice.type, ...notice.detail }, origin); // host-lint-allow: the existing embedding protocol, to the named origin
+        }
+    }
+}
+window.ibisOfficeLoadNotice = loadNotice;
 window.ibisOfficeEmbedAction = embedAction;
 window.ibisOfficeSaveFile = saveFile;
 window.ibisOfficeBlankTab = blankTab;

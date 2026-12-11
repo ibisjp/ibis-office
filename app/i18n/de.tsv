@@ -458,8 +458,10 @@ docx.context-menu.delete-column	Spalte löschen
 docx.paragraph-panel.align-indent	Ausrichten und Einzug
 docx.cell-structure.merging-splitting-cells-can-t	Das Verbinden oder Teilen von Zellen kann in diesem Dokument nicht gespeichert werden: {error}
 docx.find.i-n	{i} von {n}
-docx.find.n-results	{n} Ergebnisse
-docx.mod.n-characters	{n} Zeichen
+docx.find.n-results#one	{n} Ergebnis
+docx.find.n-results#other	{n} Ergebnisse
+docx.mod.n-characters#one	{n} Zeichen
+docx.mod.n-characters#other	{n} Zeichen
 docx.style-panel.modify-style-name	Formatvorlage ändern: {name}
 docx.help-panels.heading-n	Überschrift {n}
 docx.toolbar.toc-n	Inhaltsverzeichnis {n}
@@ -474,6 +476,19 @@ docx.toolbar.phonetic-guide	Lautschrift…
 docx.ruby-panel.phonetic-guide	Lautschrift
 docx.ruby-panel.ruby-text	Ruby-Text
 docx.ruby-panel.remove-ruby	Ruby löschen
+docx.ruby-panel.unify	Abstand, Größe und Schrift im ganzen Dokument übernehmen
+docx.ruby-panel.offset	Abstand
+docx.ruby-panel.font	Schriftart
+docx.ruby-panel.size	Größe
+docx.ruby-panel.alignment	Ausrichtung
+docx.ruby-panel.align-center	Zentriert
+docx.ruby-panel.align-distribute-1	Verteilt 1
+docx.ruby-panel.align-distribute-2	Verteilt 2
+docx.ruby-panel.align-left	Links
+docx.ruby-panel.align-right	Rechts
+docx.ruby-panel.align-right-vertical	Rechts vertikal
+docx.ruby-panel.split	Teilen
+docx.ruby-panel.join	Verbinden
 docx.ruby-panel.select-text-add-phonetic-guide	Markieren Sie den Text, dem eine Lautschrift hinzugefügt werden soll
 xlsx.table-to-range	In Bereich umwandeln
 xlsx.conditional-menu	Bedingte Formatierung
@@ -676,13 +691,6 @@ docx.picture.saturation.50	Sättigung 50 %
 docx.picture.saturation.100	Sättigung 100 % (normal)
 docx.picture.saturation.200	Sättigung 200 %
 docx.picture.saturation.300	Sättigung 300 %
-docx.picture.transparency	Transparenz der Grafik
-docx.picture.transparency.0	Transparenz 0 % (deckend)
-docx.picture.transparency.15	Transparenz 15 %
-docx.picture.transparency.30	Transparenz 30 %
-docx.picture.transparency.50	Transparenz 50 %
-docx.picture.transparency.65	Transparenz 65 %
-docx.picture.transparency.80	Transparenz 80 %
 docx.picture.soft-edge	Weiche Kanten
 docx.picture.soft-edge.none	Keine
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1170,8 @@ docx.merge-panel.there-no-recipient-list	Es gibt keine Empfängerliste
 docx.merge-panel.there-no-document	Es gibt kein Dokument
 docx.merge-panel.mail-merge	Seriendruck
 docx.mail-merge	Seriendruck…
-merge.done	Die Ergebnisse für {n} Empfänger wurden gespeichert
+merge.done#one	Die Ergebnisse für {n} Empfänger wurden gespeichert
+merge.done#other	Die Ergebnisse für {n} Empfänger wurden gespeichert
 docx.picture-panel.picture-corrections	Bildkorrekturen
 docx.picture-panel.brightness-10-percent	Helligkeit −10 %
 docx.picture-panel.brightness-plus-10-percent	Helligkeit +10 %
@@ -1214,7 +1223,7 @@ _docx.moved-to-item-name-idx	Zu {item_name} {idx} verschoben
 _docx.moved-to-bookmark-name	Zur Textmarke "{name}" verschoben
 _docx.picture-n	Grafik {n}
 _docx.heading-level	Überschrift {level}
-_docx.table-rows-rows-columns-columns	Tabelle ({rows} Zeilen × {columns} Spalten)
+_docx.table-rows-rows-columns-columns	Tabelle ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Zusammengeführtes Ergebnis {n}
 _docx.style-st	Formatvorlage: {st}
@@ -1233,7 +1242,7 @@ _docx.form-item-2	Element 2
 _docx.form-item-3	Element 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Überschriftenebene übersprungen von {prev} zu {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Unklarer Linktext ("{text}"). Verwenden Sie einen beschreibenden Text, der angibt, wohin der Link führt.
-_docx.check-results-errors-errors-warnings-warnings-no	Prüfergebnisse: {errors} Fehler, {warnings} Warnungen, {notices} Hinweise
+_docx.check-results-errors-errors-warnings-warnings-no	Prüfergebnisse: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Symbole
 _docx.no-index-entries-found	Keine Registereinträge gefunden.
 _docx.hyphen	Bindestrich
@@ -1281,7 +1290,8 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Änderungen können nicht
 _docx.enter-a-field-code	Geben Sie einen Feldcode ein.
 _docx.caption-text	Beschriftungstext
 _docx.caption-text-2	Beschriftungstext
-_docx.count-results	{count} Ergebnisse
+_docx.count-results#one	{count} Ergebnis
+_docx.count-results#other	{count} Ergebnisse
 _docx.in-line-with-text	In Zeile mit Text
 _docx.tab-stop-position-pt	Position des Tabstopps
 _docx.distribute-horizontally	Horizontal verteilen
@@ -1412,8 +1422,10 @@ docx.merge-panel.range-current	Aktueller Empfänger
 docx.merge-panel.range-from-to	Von – bis
 docx.merge-panel.print-from	Von
 docx.merge-panel.print-to	Bis
-docx.merge.printed-count	{n} zusammengeführte Dokumente gedruckt
-docx.merge.exported-pdf-count	{n} zusammengeführte Dokumente als PDF exportiert
+docx.merge.printed-count#one	{n} zusammengeführtes Dokument gedruckt
+docx.merge.printed-count#other	{n} zusammengeführte Dokumente gedruckt
+docx.merge.exported-pdf-count#one	{n} zusammengeführtes Dokument als PDF exportiert
+docx.merge.exported-pdf-count#other	{n} zusammengeführte Dokumente als PDF exportiert
 docx.merge.print-failed	Zusammengeführte Dokumente konnten nicht gedruckt werden: {error}
 docx.merge.pdf-failed	Zusammengeführtes PDF konnte nicht exportiert werden: {error}
 docx.merge.printing	Zusammengeführte Dokumente werden verarbeitet…
@@ -1470,7 +1482,8 @@ docx.compress.print-220-ppi	Druck (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	E-Mail (96 ppi)
 docx.compress.no-smaller	Keine Grafik kann verkleinert werden
-docx.compress.compressed-n	{n} Grafik(en) komprimiert ({before} KB → {after} KB)
+docx.compress.compressed-n#one	{n} Grafik komprimiert ({before} KB → {after} KB)
+docx.compress.compressed-n#other	{n} Grafiken komprimiert ({before} KB → {after} KB)
 docx.options.image-quality	Bildgröße und -qualität…
 docx.options.image-quality.heading	Bildgröße und -qualität
 docx.options.image.do-not-compress	Bilder in der Datei nicht komprimieren
@@ -1538,8 +1551,9 @@ docx.merge-panel.check-errors	Auf Fehler prüfen
 docx.merge-panel.error-check.no-recipients	Keine Empfängerliste geladen.
 docx.merge-panel.error-check.no-fields	Im Dokument wurden keine Seriendruckfelder gefunden.
 docx.merge-panel.error-check.missing-fields	Felder nicht in der Empfängerliste gefunden: {fields}
-docx.merge-panel.error-check.empty-records	{count} leere Datensätze gefunden.
-docx.merge-panel.error-check.passed	Keine Fehler beim Seriendruck gefunden ({count} Datensätze, {field_count} Felder).
+docx.merge-panel.error-check.empty-records#one	{count} leerer Datensatz gefunden.
+docx.merge-panel.error-check.empty-records#other	{count} leere Datensätze gefunden.
+docx.merge-panel.error-check.passed	Keine Fehler beim Seriendruck gefunden ({count}, {field_count}).
 docx.picture.artistic-effects	Künstlerische Effekte
 docx.picture.artistic-effects.applied	Künstlerischer Effekt angewendet.
 docx.picture.artistic-effects.none	Keine
@@ -1634,8 +1648,10 @@ docx.reference.insert-citation	Quelle einfügen
 docx.reference.bibliography	Literaturverzeichnis
 docx.reference.bibliography.update	Literaturverzeichnis aktualisieren
 docx.reference.citation.inserted	Quelle "{tag}" eingefügt.
-docx.reference.bibliography.inserted	Literaturverzeichnis eingefügt ({count} Einträge).
-docx.reference.bibliography.updated	Literaturverzeichnis aktualisiert ({count} Einträge).
+docx.reference.bibliography.inserted#one	Literaturverzeichnis eingefügt ({count} Eintrag).
+docx.reference.bibliography.inserted#other	Literaturverzeichnis eingefügt ({count} Einträge).
+docx.reference.bibliography.updated#one	Literaturverzeichnis aktualisiert ({count} Eintrag).
+docx.reference.bibliography.updated#other	Literaturverzeichnis aktualisiert ({count} Einträge).
 docx.reference.bibliography.heading	Literaturverzeichnis
 docx.reference.bibliography.no-citations	Keine Quellen im aktuellen Dokument.
 docx.reference.citation.default-tag	Quelle
@@ -1796,9 +1812,12 @@ _docx.company-value	Unternehmen: {value}
 _docx.last-modified-by-value	Zuletzt geändert von: {value}
 _docx.custom-properties-count	Benutzerdefinierte Eigenschaften ({count})
 _docx.found-details	Gefunden: {details}
-_docx.count-comments-found	{count} Kommentare gefunden
-_docx.count-revisions-found	{count} nachverfolgte Änderungen gefunden
-_docx.count-headers-footers-found	{count} Kopf- und Fußzeilen gefunden
+_docx.count-comments-found#one	{count} Kommentar gefunden
+_docx.count-comments-found#other	{count} Kommentare gefunden
+_docx.count-revisions-found#one	{count} nachverfolgte Änderung gefunden
+_docx.count-revisions-found#other	{count} nachverfolgte Änderungen gefunden
+_docx.count-headers-footers-found#one	{count} Kopf- oder Fußzeile gefunden
+_docx.count-headers-footers-found#other	{count} Kopf- und Fußzeilen gefunden
 _docx.count-hidden-text-found	{count} Abschnitte mit ausgeblendetem Text gefunden
 _docx.items	Elemente
 _docx.para-item	Absatz {para}
@@ -1831,13 +1850,15 @@ docx.print-panel.nup.8	8 Seiten pro Blatt
 docx.print-panel.nup.16	16 Seiten pro Blatt
 docx.print-panel.page-border	Seitenrahmen drucken
 docx.print-panel.section.options	Druckoptionen
-docx.print-panel.summary	{pages} von {total} Seiten ({copies} Exemplare)
+docx.print-panel.summary#one	{pages} von {total} Seite ({copies})
+docx.print-panel.summary#other	{pages} von {total} Seiten ({copies})
 docx.print-panel.print	Drucken
 docx.print-panel.no-pages-selected	Keine Seiten zum Drucken ausgewählt.
 docx.print-panel.invalid-range-token	Ungültige Seitenangabe: '{token}'
 docx.print-panel.section-not-found	Der angegebene Abschnitt wurde nicht gefunden: '{section}'
 docx.print-panel.page-in-section-not-found	Seite {page} wurde in Abschnitt {section} nicht gefunden
-docx.print-panel.page-out-of-range	Die angegebene Seite {page} liegt außerhalb des Bereichs (insgesamt {total} Seiten)
+docx.print-panel.page-out-of-range#one	Die angegebene Seite {page} liegt außerhalb des Bereichs (insgesamt {total} Seite)
+docx.print-panel.page-out-of-range#other	Die angegebene Seite {page} liegt außerhalb des Bereichs (insgesamt {total} Seiten)
 docx.reference.source-manager	Quellenverwaltung…
 docx.source-manager.title	Quellenverwaltung
 docx.source-manager.master-list	Hauptliste
@@ -2016,19 +2037,6 @@ docx.design.themes.slice	Scheibe
 docx.design.themes.customize	Designfarben und -schriftarten bearbeiten…
 docx.design.themes.applied	Design "{name}" angewendet
 docx.design.theme-colors	Farben
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013–2022
-docx.design.theme-colors.office_2007_2010	Office 2007–2010
-docx.design.theme-colors.grayscale	Graustufen
-docx.design.theme-colors.blue_warm	Warmes Blau
-docx.design.theme-colors.blue	Blau
-docx.design.theme-colors.blue_green	Blaugrün
-docx.design.theme-colors.green	Grün
-docx.design.theme-colors.orange	Orange
-docx.design.theme-colors.red_orange	Rot-Orange
-docx.design.theme-colors.violet	Violett
-docx.design.theme-colors.aspect	Aspekt
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	Farben anpassen…
 docx.design.theme-colors.applied	Designfarben "{name}" angewendet
 docx.design.theme-colors.custom-applied	Benutzerdefinierte Designfarben und -schriftarten angewendet
@@ -2084,7 +2092,8 @@ docx.ink.erase-all	Gesamte Tinte löschen
 docx.ink.status.drawn	Tintenstrich hinzugefügt
 docx.ink.status.converted-shape	Tinte in Form umgewandelt
 docx.ink.status.erased	Tinte gelöscht
-docx.ink.status.selected-count	{count} Tintenstrich(e) ausgewählt
+docx.ink.status.selected-count#one	{count} Tintenstrich ausgewählt
+docx.ink.status.selected-count#other	{count} Tintenstriche ausgewählt
 docx.ink.status.gesture-delete	Geste: Text durch Durchstreichen gelöscht
 docx.ink.status.gesture-select	Geste: Text mit Kreis ausgewählt
 docx.ink.status.gesture-highlight	Geste: Text markiert
@@ -2173,7 +2182,8 @@ docx.source-manager.saved-current	"{tag}" wurde im aktuellen Dokument gespeicher
 docx.source-manager.citation-inserted	Quelle "{tag}" wurde eingefügt.
 docx.list-style.default-name	Benutzerdefinierte Liste
 docx.print-panel.range.no-selection	keine Auswahl
-docx.print-panel.pages-of-total	von {total} Seiten
+docx.print-panel.pages-of-total#one	von {total} Seite
+docx.print-panel.pages-of-total#other	von {total} Seiten
 docx.template.parse-error	Analysefehler: {error}
 docx.template.no-word-data	Die Vorlage enthält keine Word-Dokumentdaten.
 docx.template.no-document	Es ist kein Dokument geöffnet.
@@ -2211,7 +2221,8 @@ merge.flow.formats	Formate: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Empfängerliste + dieses Dokument → persönliche Briefe
 merge.flow.edit-recipients	Empfänger bearbeiten…
 merge.flow.count	{n} ausgewählt / {total} insgesamt
-merge.flow.target-count	{n} Empfänger ausgewählt
+merge.flow.target-count#one	{n} Empfänger ausgewählt
+merge.flow.target-count#other	{n} Empfänger ausgewählt
 merge.flow.new-list	Empfängerliste erstellen…
 merge.flow.name	Name
 merge.flow.company	Firma
@@ -2267,13 +2278,15 @@ merge.flow.filter-value	Zu suchender Wert
 merge.review.fields-list	Einzufügende Seriendruckfelder
 merge.review.row-number	Empfänger {n}
 merge.review.no-issues	Keine Probleme mit Seriendruckfeldern gefunden.
-merge.review.issue-count	{n} Elemente müssen geprüft werden
+merge.review.issue-count#one	{n} Element muss geprüft werden
+merge.review.issue-count#other	{n} Elemente müssen geprüft werden
 merge.review.empty-field	{name}: {field} ist leer
 merge.review.missing-field	Das Feld "{field}" fehlt in der Empfängerliste
 merge.review.more-issues	Es sind noch weitere leere Felder vorhanden. Prüfen Sie die Empfängerliste.
 merge.review.continue-empty	Mit leeren Feldern ausgeben
 merge.review.fix-missing	Wählen Sie ein Element, um das Dokument zu prüfen und das Feld oder die Empfängerliste zu korrigieren.
-merge.review.actual-output	Diese Ausgabe: {n} Empfänger
+merge.review.actual-output#one	Diese Ausgabe: {n} Empfänger
+merge.review.actual-output#other	Diese Ausgabe: {n} Empfänger
 merge.review.more-recipients	und {n} weitere
 merge.review.invalid-range	Geben Sie eine gültige Start- und Endposition innerhalb der ausgewählten Empfängerliste ein.
 merge.review.output-range	Auszugebende Empfänger (Positionen in der Zielliste)
@@ -2371,7 +2384,12 @@ docx.view.marks.optional-hyphens	Optionale Trennstriche
 docx.view.marks.anchors	Objektanker
 docx.page-setup.tab-other	Sonstiges
 docx.page-setup.columns	Spalten
-docx.page-setup.columns-unit	Spalten
+docx.page-setup.columns-n#one	{n} Spalte
+docx.page-setup.columns-n#other	{n} Spalten
+docx.page-setup.chars-unit#one	Zeichen
+docx.page-setup.chars-unit#other	Zeichen
+docx.page-setup.lines-unit#one	Zeile
+docx.page-setup.lines-unit#other	Zeilen
 docx.page-setup.grid-spec	Raster
 docx.page-setup.grid-default	Kein Raster
 docx.page-setup.grid-lines	Nur Zeilenraster festlegen
@@ -2408,13 +2426,31 @@ docx.style-panel.theme-body-latin	+Fließtext
 docx.style-panel.theme-heading-latin	+Überschriften
 docx.style-panel.theme-body-east-asian	+Fließtext Asiatisch
 docx.style-panel.theme-heading-east-asian	+Überschriften Asiatisch
-docx.odt-unkept.headers	Kopf- und Fußzeilen
-docx.odt-unkept.notes	Fuß- und Endnoten
-docx.odt-unkept.comments	Kommentare
 docx.odt-unkept.shapes	Formen und Textfelder
-docx.odt-unkept.layout	Seitenlayout, Absatzeinzüge und -abstände, Nummerierung, Tabellenrahmen und -breiten
-docx.odt-unkept.controls	Formular- und Inhaltssteuerelemente (Kontrollkästchen, Dropdownlisten usw.; was sie anzeigen, bleibt als Text)
-docx.odt-unkept.table-styles	Tabellenformatvorlagen (die Formatierung von Kopfzeilen und Bändern; die Tabellen behalten ihr Aussehen)
+docx.odt-unkept.row-lines	in Tabellenzeilen gezeichnete Linien (aus Ichitaro-Dokumenten)
+docx.odt-unkept.format-changes	nachverfolgte Änderungen der Absatz-, Tabellen- und Seitenformatierung
+docx.print.comment-balloon	Kommentiert [{mark}]:
+docx.show-borders-and-shading	Rahmen und Schattierung…
+docx.borders-shading.title	Rahmen und Schattierung
+docx.borders-shading.setting	Einstellung
+docx.borders-shading.box	Kontur
+docx.borders-shading.all	Alle
+docx.borders-shading.grid	Gitternetz
+docx.borders-shading.custom	Benutzerdefiniert
+docx.borders-shading.edges	Rahmenlinien
+docx.borders-shading.inside-horizontal	Innere horizontale Rahmenlinie
+docx.borders-shading.inside-vertical	Innere vertikale Rahmenlinie
+docx.borders-shading.style	Formatvorlage
+docx.borders-shading.width	Breite
+docx.borders-shading.color	Farbe
+docx.borders-shading.shading	Füllung
+docx.borders-shading.no-color	Keine Farbe
+docx.borders-shading.apply-to	Übernehmen für
+docx.borders-shading.cell	Zelle
+docx.borders-shading.table	Tabelle
+docx.borders-shading.paragraph	Absatz
+docx.ruby-panel.help-mouse	Wähle im Vorschaubereich den Basistext aus und verbinde ihn durch Rechtsklick. Wird die rote senkrechte Linie angezeigt, kannst du durch Rechtsklick teilen.
+docx.ruby-panel.help-touch	Wähle im Vorschaubereich den Basistext aus und verbinde ihn durch langes Drücken. Wird die rote senkrechte Linie angezeigt, kannst du durch langes Drücken teilen.
 # ibisOffice UI text (German): fix. key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Meine Daten haben Überschriften: Ja
 fix.dedupe-edit.my-data-has-headers-off	Meine Daten haben Überschriften: Nein
@@ -2461,16 +2497,20 @@ fix.help-panels.start	Beginnen bei
 fix.dedupe-edit.select-all	Alle auswählen
 fix.validation.clear-all	Alle löschen
 fix.pivot.settings	Einstellungen
-dedupe.done	{gone} doppelte Werte gefunden und entfernt; {left} eindeutige Werte verbleiben.
+dedupe.done#one	{gone} doppelter Wert gefunden und entfernt; {left}
+dedupe.done#other	{gone} doppelte Werte gefunden und entfernt; {left}
 dedupe.column-heading	Spalte {column} ({heading})
 dedupe.column	Spalte {column}
-text-columns.done	{rows} Zeilen geteilt.
+text-columns.done#one	{rows} Zeile geteilt.
+text-columns.done#other	{rows} Zeilen geteilt.
 text-columns.source	Zu teilende Zellen: {cells}
 text-columns.quote	Textqualifizierer: {quote}
 text-columns.format	Datenformat der Spalte: {format}
-goto-special.done	{count} Zellen ausgewählt.
+goto-special.done#one	{count} Zelle ausgewählt.
+goto-special.done#other	{count} Zellen ausgewählt.
 edit.refused	Das ist nicht möglich ({error}).
-flash-fill.done	Auto-Ausfüllen: {count} Zellen ausgefüllt.
+flash-fill.done#one	Auto-Ausfüllen: {count} Zelle ausgefüllt.
+flash-fill.done#other	Auto-Ausfüllen: {count} Zellen ausgefüllt.
 fix.misc.flash-fill-couldn-t-recognize	Das Auto-Ausfüllen konnte kein Muster erkennen. Geben Sie in der Spalte ein Beispiel ein und versuchen Sie es erneut.
 fix.validation.any-value	Beliebiger Wert
 fix.validation.whole-number	Ganze Zahl
@@ -2965,7 +3005,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Dieser Ordner enthält {count} Datei(en), die nicht zu ibisOffice gehören. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
+fix.update.user-files#one	Dieser Ordner enthält {count} Datei, die nicht zu ibisOffice gehört. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
+fix.update.user-files#other	Dieser Ordner enthält {count} Dateien, die nicht zu ibisOffice gehören. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
 fix.update.manual	Eine neue Version {version} ist verfügbar.
 fix.update.flatpak.detail	Holen Sie sich auf der Downloadseite die .flatpak-Datei für Ihr System (x86_64 oder aarch64) und installieren Sie sie mit diesem Befehl erneut: {command}
 fix.update.source.detail	Aktualisieren Sie den Quellcode und erstellen Sie ihn erneut. Downloadseite: {url}
@@ -2992,7 +3033,8 @@ docx.form-fill.export-csv	Als CSV schreiben
 docx.form-fill.export-json	Als JSON schreiben
 docx.form-fill.exported	Geschrieben
 docx.form-fill.load-csv	CSV lesen
-docx.form-fill.csv-loaded	{count} Zeilen der CSV gelesen; die erste füllt das Formular aus.
+docx.form-fill.csv-loaded#one	{count} Zeile der CSV gelesen; die erste füllt das Formular aus.
+docx.form-fill.csv-loaded#other	{count} Zeilen der CSV gelesen; die erste füllt das Formular aus.
 docx.form-fill.csv-empty	Die CSV enthält keine Zeilen.
 docx.form-fill.csv-native-only	Das Lesen einer CSV ist in der Browserversion noch nicht verfügbar.
 docx.form-fill.prev	Vorige Zeile
@@ -3001,11 +3043,14 @@ docx.form-fill.write-documents	Ausgefüllte Dokumente schreiben
 docx.form-fill.write-needs-file	Speichern Sie das Formular zuerst; seine Datei ist die Vorlage der Dokumente.
 docx.form-fill.write-needs-csv	Lesen Sie zuerst eine CSV; jede Zeile ergibt ein Dokument.
 docx.form-fill.write-definition	Wählen Sie die Formulardefinition (JSON oder YAML)
-docx.form-fill.write-done	{count} Dokumente (record-1.docx ...) in den Ordner geschrieben.
+docx.form-fill.write-done#one	{count} Dokument (record-1.docx ...) in den Ordner geschrieben.
+docx.form-fill.write-done#other	{count} Dokumente (record-1.docx ...) in den Ordner geschrieben.
 docx.form-fill.load-definition	Eine Formulardefinition lesen
 docx.form-fill.make-definition	Formulardefinition erstellen (jedes Feld als Text)
-docx.form-fill.definition-loaded	Die Definition von {count} Feldern gelesen (Typ, maxChars, Format).
-docx.form-fill.too-long	{chars} Zeichen; die Grenze ist {max}.
+docx.form-fill.definition-loaded#one	Die Definition von {count} Feld gelesen (Typ, maxChars, Format).
+docx.form-fill.definition-loaded#other	Die Definition von {count} Feldern gelesen (Typ, maxChars, Format).
+docx.form-fill.too-long#one	{chars} Zeichen; die Grenze ist {max}.
+docx.form-fill.too-long#other	{chars} Zeichen; die Grenze ist {max}.
 docx.form-fill.not-number	Geben Sie eine Zahl ein (Ziffern und ein Dezimalpunkt, keine Kommas oder Einheiten).
 docx.form-fill.export-refused	Nicht geschrieben: Korrigieren Sie zuerst diese Felder: {fields}
 fix.update.log-none	Es gibt noch kein Update-Protokoll.
@@ -3036,6 +3081,7 @@ medical.dicom.params-heading	Bildgebungs- und Bildparameter (keine personenbezog
 medical.dicom.params-head	| Element | Wert |
 medical.dicom.warning.compressed	Die Transfersyntax `{ts_uid}` ist komprimiert. Das Bild wurde daher im Wasm- oder Light-Modus nicht decodiert; es wurden nur die Metadaten extrahiert (verwenden Sie ein unkomprimiertes Bild oder konvertieren Sie es in der Desktop-Version).
 medical.dicom.warning.size	Die Bildgröße liegt außerhalb des unterstützten Bereichs, daher wurde die Vorschau übersprungen.
+medical.dicom.warning.pixels-short	Die Bilddaten sind kürzer als die angegebene Größe, daher wurde die Vorschau übersprungen.
 medical.dicom.warning.pixel-format	Das Pixelformat (samples={samples}, bits={bits}) wird nicht unterstützt; es wurden nur die Metadaten extrahiert.
 medical.dicom.warning.j2k-unreadable	Die JPEG-2000-Pixeldaten konnten nicht gelesen werden; es wurden nur die Metadaten extrahiert.
 medical.dicom.warning.jls-unreadable	Die JPEG-LS-Pixeldaten konnten nicht gelesen werden; es wurden nur die Metadaten extrahiert.
@@ -3044,15 +3090,19 @@ medical.dicom.warning.j2k-decode	Die Dekodierung von JPEG 2000 ist fehlgeschlage
 medical.dicom.warning.jls-decode	Die Dekodierung von JPEG-LS ist fehlgeschlagen; es wurden nur die Metadaten extrahiert: {error}
 medical.dicom.warning.jxl-header	Der JPEG-XL-Header konnte nicht gelesen werden; es wurden nur die Metadaten extrahiert: {error}
 medical.dicom.warning.jxl-frame	Ein JPEG-XL-Frame konnte nicht dargestellt werden; es wurden nur die Metadaten extrahiert: {error}
-medical.dicom.warning.j2k-channels	Ein JPEG-2000-Bild mit {count} Kanälen kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
-medical.dicom.warning.jls-channels	Ein JPEG-LS-Bild mit {count} Komponenten kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
-medical.dicom.warning.jxl-channels	Ein JPEG-XL-Bild mit {count} Kanälen kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
+medical.dicom.warning.j2k-channels#one	Ein JPEG-2000-Bild mit {count} Kanal kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
+medical.dicom.warning.j2k-channels#other	Ein JPEG-2000-Bild mit {count} Kanälen kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
+medical.dicom.warning.jls-channels#one	Ein JPEG-LS-Bild mit {count} Komponente kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
+medical.dicom.warning.jls-channels#other	Ein JPEG-LS-Bild mit {count} Komponenten kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
+medical.dicom.warning.jxl-channels#one	Ein JPEG-XL-Bild mit {count} Kanal kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
+medical.dicom.warning.jxl-channels#other	Ein JPEG-XL-Bild mit {count} Kanälen kann nicht in PNG umgewandelt werden; es wurden nur die Metadaten extrahiert.
 medical.fhir.default-title	HL7-FHIR-Dokument
 medical.fhir.default-title-xml	HL7-FHIR-XML-Dokument
 medical.cda.default-title	Dokument zur spezifischen Gesundheitsuntersuchung (HL7 CDA)
 medical.fhir.default-title-docx	Überweisungsschreiben
 medical.fhir.notice	Diese Ansicht ist eine originalgetreue strukturierte Wiedergabe von HL7-FHIR-Daten und unterstützt keine Entscheidungen zu Diagnose oder Behandlung.
-medical.fhir.authenticity	**Authentizität (Provenance/Signatur)**: {provenance} Provenance, {signatures} Signaturelemente (signiert von: {signers})
+medical.fhir.authenticity#one	**Authentizität (Provenance/Signatur)**: {provenance} Provenance, {signatures} Signaturelement (signiert von: {signers})
+medical.fhir.authenticity#other	**Authentizität (Provenance/Signatur)**: {provenance} Provenance, {signatures} Signaturelemente (signiert von: {signers})
 medical.fhir.patient-heading	Patientendaten
 medical.fhir.patient-head	| Element | Inhalt |
 medical.fhir.patient-id	Patienten-ID
@@ -3143,7 +3193,8 @@ medical.pii.location.document	Dokument
 medical.pii.location.paragraph	Absatz {no}
 medical.pii.detail.hidden-slide	Enthält eine ausgeblendete Folie
 medical.pii.detail.notes	Die Sprechernotizen enthalten Text
-medical.pii.detail.comments	Enthält {count} Kommentare
+medical.pii.detail.comments#one	Enthält {count} Kommentar
+medical.pii.detail.comments#other	Enthält {count} Kommentare
 medical.pii.detail.hidden-sheet	Enthält ein ausgeblendetes Tabellenblatt
 medical.pii.detail.personal-number	12-stellige Zeichenfolge in Form einer Individualnummer (My Number) gefunden
 medical.pii.detail.patient-id	Text mit einer Patienten-ID oder einer Versichertennummer gefunden
@@ -3646,6 +3697,7 @@ pptx.normal-view	Normalansicht
 pptx.grid-view	Foliensortierung
 pptx.reading-view	Lesemodus
 pptx.reading.slide-count	Folie {current} von {total}
+pptx.thumbnails-pane	Miniaturansichten
 pptx.notes	Sprechernotizen anzeigen
 pptx.new-slide	Neue Folie
 pptx.duplicate-slide	Folie duplizieren
@@ -4280,7 +4332,8 @@ fill.path.rect	Mitte Blau zu Weiß, Rechteck
 fill.path.shape	Mitte Blau zu Weiß, Form
 pptx.chrome.clear-all-formatting	Gesamte Formatierung löschen (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} s
-pptx.chrome.count-shapes-selected	{count} Formen ausgewählt
+pptx.chrome.count-shapes-selected#one	{count} Form ausgewählt
+pptx.chrome.count-shapes-selected#other	{count} Formen ausgewählt
 pptx.chrome.pattern-preset	Muster ({preset})
 pptx.chrome.slide-index	Folie {index}
 pptx.grid-view.slide-n	Folie {n}
@@ -4430,14 +4483,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Formen werden auf die neue Größe sk
 pptx.theme-colors	Designfarben und -schriftarten…
 pptx.theme.palette	Designfarbpalette
 pptx.theme.palette-selected	Designfarben auf ausgewählte Folien anwenden
-pptx.theme.palette.office	Office (Standard)
-pptx.theme.palette.office_2013_2022	Office 2013–2022
-pptx.theme.palette.aspect	Aspekt
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Schiefer
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Ausrichtung
-pptx.theme.palette.blue	Blau II
 pptx.theme.save-theme	Aktuelles Design speichern...
 pptx.theme.effects	Designeffekte
 pptx.theme.effects.office	Office (Standard)
@@ -4562,7 +4607,8 @@ pptx.replace-fonts	Schriftarten ersetzen…
 pptx.replace-fonts.with	Mit
 pptx.replace-fonts.replace	Ersetzen durch
 pptx.replace-fonts.fonts-used-presentation	Schriftarten in der Präsentation
-pptx.replace-fonts.replaced-fonts-n-location-s	Schriftarten an {n} Stelle(n) ersetzt
+pptx.replace-fonts.replaced-fonts-n-location-s#one	Schriftarten an {n} Stelle ersetzt
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Schriftarten an {n} Stellen ersetzt
 pptx.replace-fonts.font-replace-was-not-found	Die zu ersetzende Schriftart wurde nicht gefunden
 pptx.table-style-options	Tabellenformatvorlagenoptionen
 pptx.table-style	Tabellenformatvorlage
@@ -4664,7 +4710,8 @@ pptx.misc.clear-all-ink-slide	Gesamte Tinte auf der Folie löschen
 pptx.slideshow.see-all-slides	Alle Folien anzeigen
 pptx.misc.see-all-slides	Alle Folien anzeigen
 pptx.grid-view.slide-sorter	Foliensortierung
-pptx.grid-view.n-slides	{n} Folien
+pptx.grid-view.n-slides#one	{n} Folie
+pptx.grid-view.n-slides#other	{n} Folien
 pptx.gridlines	Raster
 pptx.guides	Hilfslinien
 pptx.snap-to-grid	An Raster ausrichten
@@ -5012,7 +5059,8 @@ pptx.print-panel.current-slide	Aktuelle Folie
 pptx.print-panel.custom-range	Benutzerdefinierter Bereich
 pptx.print-panel.slides-placeholder	z. B. 1,3,5-8
 pptx.print-panel.full-page-slides	Folien auf ganzer Seite
-pptx.print-panel.handouts-n-slides-per-page	Handzettel ({n} Folien pro Seite)
+pptx.print-panel.handouts-n-slides-per-page#one	Handzettel ({n} Folie pro Seite)
+pptx.print-panel.handouts-n-slides-per-page#other	Handzettel ({n} Folien pro Seite)
 pptx.print-panel.color	Farbe
 pptx.print-panel.grayscale	Graustufen
 pptx.print-panel.pure-black-white	Reines Schwarzweiß
@@ -5038,7 +5086,8 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	E-Mail (96 ppi)
 pptx.compress.compress-pictures	Bilder komprimieren
 pptx.compress.no-pictures-can-made-smaller	Keine Bilder können verkleinert werden
-pptx.compress.compressed-n-picture-s-before	{n} Bild(er) komprimiert ({before} KB auf {after} KB)
+pptx.compress.compressed-n-picture-s-before#one	{n} Bild komprimiert ({before} KB auf {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	{n} Bilder komprimiert ({before} KB auf {after} KB)
 transition.morph	Morphing
 transition.dir.by-object	Objekte
 transition.dir.by-word	Wörter
@@ -5169,15 +5218,20 @@ _pptx.company-value	Unternehmen: {value}
 _pptx.last-modified-by-value	Zuletzt geändert von: {value}
 _pptx.custom-properties-count	Benutzerdefinierte Eigenschaften ({count})
 _pptx.found-details	Gefunden: {details}
-_pptx.count-comments-found	{count} Kommentare gefunden
-_pptx.speaker-notes-found-on-count-slides	Vortragsnotizen auf {count} Folien gefunden
-_pptx.count-hidden-slides-found	{count} ausgeblendete Folien gefunden
+_pptx.count-comments-found#one	{count} Kommentar gefunden
+_pptx.count-comments-found#other	{count} Kommentare gefunden
+_pptx.speaker-notes-found-on-count-slides#one	Vortragsnotizen auf {count} Folie gefunden
+_pptx.speaker-notes-found-on-count-slides#other	Vortragsnotizen auf {count} Folien gefunden
+_pptx.count-hidden-slides-found#one	{count} ausgeblendete Folie gefunden
+_pptx.count-hidden-slides-found#other	{count} ausgeblendete Folien gefunden
 _pptx.count-off-slide-objects-found	{count} Objekte außerhalb der Folie gefunden
 _pptx.series-number	Reihe {number}
 _pptx.hex-width-pt-dash	#{hex}; {width} pt{dash}
-_pptx.count-slides	({count} Folien)
+_pptx.count-slides#one	({count} Folie)
+_pptx.count-slides#other	({count} Folien)
 _pptx.shape-n	Form {n}
-_pptx.n-times	🔁{n} Mal
+_pptx.n-times#one	🔁{n} Mal
+_pptx.n-times#other	🔁{n} Mal
 _pptx.start-s-end-s	{start} s–{end} s
 _pptx.value-s	{value} s
 _pptx.on-click-name	⚡️ Bei Klick: {name}
@@ -5192,7 +5246,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Folie {slide_num}: Der Te
 _pptx.the-contrast-between-the-text-color-text-and-the	Der Kontrast zwischen der Textfarbe (#{text}) und der Hintergrundfarbe (#{background}) ist gering ({ratio}:1; empfohlen {recommended}:1 oder mehr), daher ist der Text möglicherweise schwer lesbar. Passen Sie die Text- oder Hintergrundfarbe an.
 _pptx.slide-slide-num-check-the-reading-order	Folie {slide_num}: Prüfen Sie die Lesereihenfolge
 _pptx.slide-slide-num-duplicate-slide-title-title	Folie {slide_num}: Doppelter Folientitel ({title})
-_pptx.checked-again-count-issues	Erneut geprüft: {count} Probleme
+_pptx.checked-again-count-issues#one	Erneut geprüft: {count} Problem
+_pptx.checked-again-count-issues#other	Erneut geprüft: {count} Probleme
 _pptx.slide-slide-num-shape-name	Folie {slide_num} - {shape_name}
 _pptx.group-n	Gruppe {n}
 _pptx.name-text	{name}: {text}
@@ -5267,10 +5322,12 @@ _pptx.poster-image	Vorschaubild
 _pptx.kind-background	{kind}-Hintergrund
 _pptx.slide-n-of-total	Folie {n} von {total}
 _pptx.left-indent-pt	Linker Einzug
-_pptx.outer-shadow-count-shapes	Äußerer Schatten ({count} Formen)
+_pptx.outer-shadow-count-shapes#one	Äußerer Schatten ({count} Form)
+_pptx.outer-shadow-count-shapes#other	Äußerer Schatten ({count} Formen)
 _pptx.100	100 %
 _pptx.items	Elemente
-_pptx.kind-count-shapes	{kind} ({count} Formen)
+_pptx.kind-count-shapes#one	{kind} ({count} Form)
+_pptx.kind-count-shapes#other	{kind} ({count} Formen)
 _pptx.return-to-normal-view	Zur normalen Ansicht zurückkehren
 _pptx.first-line-indent-pt	Erstzeileneinzug
 _pptx.custom-show	Benutzerdefinierte Bildschirmpräsentation
@@ -5279,7 +5336,8 @@ _pptx.n-of-total	{n} von {total}
 _pptx.speaker-notes	Vortragsnotizen
 _pptx.paragraph-line-spacing-spacing-indentation	Absatz (Zeilenabstand, Abstand, Einzug)
 _pptx.this-file-is-not-a-picture	Diese Datei ist kein Bild.
-_pptx.glow-count-shapes	Leuchten ({count} Formen)
+_pptx.glow-count-shapes#one	Leuchten ({count} Form)
+_pptx.glow-count-shapes#other	Leuchten ({count} Formen)
 _pptx.can-t-save	Speichern nicht möglich.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Geben Sie gültige Werte in Punkt für Zeilenabstand, Absatzabstand oder Einzug ein.
 _pptx.replace-fonts	Schriftarten ersetzen
@@ -5453,7 +5511,8 @@ pptx.audio.insert-to-slide	In Folie einfügen
 pptx.audio.recorded-inserted	Audio „{name}“ eingefügt
 pptx.audio-record	Audio aufnehmen…
 pptx.media.section-title	Medien komprimieren und Kompatibilität
-pptx.media.media-count	{count} Mediendateien
+pptx.media.media-count#one	{count} Mediendatei
+pptx.media.media-count#other	{count} Mediendateien
 pptx.media.compress	Medien komprimieren
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -5557,7 +5616,8 @@ pptx.compare.kind.line	Linie
 pptx.compare.kind.shape	Form
 pptx.compare.kind.table	Tabelle
 pptx.compare.kind.object	Objekt
-pptx.compare.title-count	{title} ({n} Änderungen)
+pptx.compare.title-count#one	{title} ({n} Änderung)
+pptx.compare.title-count#other	{title} ({n} Änderungen)
 pptx.compare.slide-added	➕ [Folie hinzugefügt] Folie {n}: {title}
 pptx.compare.slide-deleted	➖ [Folie gelöscht] Folie {n}: {title}
 pptx.compare.slide-modified	📝 Folie {n}: {title}
@@ -6132,6 +6192,10 @@ pptx.grid-guides-panel.show-guides	Zeichenhilfslinien auf dem Bildschirm anzeige
 pptx.grid-guides-panel.smart-guides	Intelligente Hilfslinien anzeigen, wenn Formen ausgerichtet sind
 pptx.grid-guides-panel.spacing-error	Geben Sie den Rasterabstand als Zahl von 0,03 cm bis 14,2 cm ein
 pptx.links.enter-address	Geben Sie die Adresse des Links ein oder wählen Sie eine Stelle in diesem Dokument.
+pptx.marp-theme	Marp-Design…
+pptx.marp-theme.title	Marp-Design
+pptx.marp-theme.theme	Design
+pptx.marp-theme.custom	(Eigene Farben)
 # ibisOffice UI text (German): gemeinsam (shell). key<TAB>text (shell/i18n.rs).
 menu.file	Datei
 menu.edit	Bearbeiten
@@ -6820,6 +6884,8 @@ file.print-failed	Drucken nicht möglich: {error}
 file.print-exit	Drucken mit Vorschau nicht möglich (Exitcode {status})
 file.pick-failed	Datei konnte nicht ausgewählt werden: {error}
 file.opening	{name} wird geöffnet…
+file.saving-progress	{name} wird gespeichert…
+file.exporting-progress	{name} wird exportiert…
 file.open-failed	{name} konnte nicht geöffnet werden: {error}
 file.read-crashed	Der Inhalt dieser Datei konnte nicht gelesen werden (interner Fehler)
 align.left	Links ausrichten
@@ -6954,6 +7020,10 @@ autocorrect.auto-lists	Absätze, die mit * oder 1. beginnen, in Listen umwandeln
 autocorrect.auto-borders	Einen Absatz aus --- oder === mit Eingabe in eine Rahmenlinie umwandeln
 _shell.hide-notes-pane	Notizen ausblenden
 _shell.show-notes-pane	Notizen anzeigen
+_shell.hide-thumbnails-pane	Miniaturansichten ausblenden
+_shell.show-thumbnails-pane	Miniaturansichten anzeigen
+_shell.hide-navigation-pane	Navigationsbereich ausblenden
+_shell.show-navigation-pane	Navigationsbereich anzeigen
 shell.linux-desktop.ask	ibisOffice zu Ihrer Liste der Apps hinzufügen?
 shell.linux-desktop.ask.detail	Danach können Sie es aus der Liste der Apps starten; für Dokumente, Arbeitsmappen und Präsentationen (.docx, .xlsx, .pptx und andere) erscheint es unter „Mit anderer Anwendung öffnen“. Ohne diesen Schritt zeigt das Dock unter Umständen kein Symbol für ibisOffice an. Es wird nur Ihr Home-Ordner geändert; Sie können dies später unter Hilfe > Zur Liste der Apps hinzufügen tun.
 shell.linux-desktop.yes	Hinzufügen
@@ -6969,8 +7039,10 @@ grammar.missing-space	Fehlendes Leerzeichen
 grammar.multiple-spaces	Mehrere Leerzeichen
 grammar.capitalization	Groß-/Kleinschreibung
 editor.csv.loading-first	CSV wird geladen… (100.000 Zeilen geladen)
-editor.csv.loaded	CSV geladen ({rows} Zeilen)
-editor.csv.loading	CSV wird geladen… ({rows} Zeilen geladen)
+editor.csv.loaded#one	CSV geladen ({rows} Zeile)
+editor.csv.loaded#other	CSV geladen ({rows} Zeilen)
+editor.csv.loading#one	CSV wird geladen… ({rows} Zeile geladen)
+editor.csv.loading#other	CSV wird geladen… ({rows} Zeilen geladen)
 shell.embed.download	Herunterladen
 shell.embed.close	Schließen
 settings.view.scrollbars-always	Bildlaufleisten immer anzeigen
@@ -7305,6 +7377,9 @@ shell.infobar.cmyk.choose-short	Auswählen
 shell.infobar.cmyk.source	Downloadseite öffnen
 shell.infobar.cmyk.later	Später
 shell.infobar.cmyk.simple	Mit einfacher Umrechnung fortfahren
+shell.infobar.cjk-font.title	Schriftarten
+shell.infobar.cjk-font.message	Diese PDF verwendet nicht eingebettete japanische, chinesische oder koreanische Schriftarten, und dieser PC hat keine davon. Laden Sie eine Schriftart herunter, um den Text anzuzeigen.
+shell.infobar.cjk-font.download	Schriftarten herunterladen
 shell.cmyk.profile.title	CMYK-Profil
 shell.cmyk.profile.simple	Einfache Umrechnung (kein Profil)
 shell.cmyk.profile.choose-file	Datei auswählen…
@@ -7419,7 +7494,8 @@ shell.web-pdf.making	PDF wird erstellt…
 shell.web-pdf.exported	Als PDF exportiert
 shell.web-pdf.print-opened	Die PDF-Datei wurde in einem neuen Tab geöffnet. Drucken Sie sie aus dem Browser.
 shell.web-pdf.pictures-skipped	In der Browserversion gelten die Druckeinstellungen für Farbe, Rahmen, Handzettel, Notizen und Gliederung nicht für die PDF-Datei. Die Seiten wurden so erstellt, wie sie sind.
-shell.web-pdf.missing-glyphs	Die Schriftdaten konnten nicht abgerufen werden, daher fehlen {count} Zeichen in der PDF-Datei
+shell.web-pdf.missing-glyphs#one	Die Schriftdaten konnten nicht abgerufen werden, daher fehlt {count} Zeichen in der PDF-Datei
+shell.web-pdf.missing-glyphs#other	Die Schriftdaten konnten nicht abgerufen werden, daher fehlen {count} Zeichen in der PDF-Datei
 shell.host.export-not-allowed	Der Export in diesem Format ist ausgeschaltet.
 shell.host.local-save-refused	Die Datei wurde nicht auf diesem Computer gespeichert.
 shell.infobar.signature.title	Digitale Signatur
@@ -7486,9 +7562,11 @@ shell.signature.report.pdf-signer	  Unterzeichner (Name im Signaturfeld): {name}
 shell.signature.report.pdf-reason	  Grund: {reason}
 shell.signature.report.pdf-format	  Signaturformat: {name}
 shell.signature.report.pdf-notice	Verglichen wurde nur die Struktur: ob der von der Signatur erfasste Bytebereich zur Datei passt und ob der Datei nach dem Signieren etwas angehängt wurde. Der Signaturwert (die Signatur des Zertifikats), das Vertrauen in das Zertifikat und den Widerruf sowie Zeitstempel wurden nicht geprüft; dies ist daher kein Urteil, dass die Signatur gültig ist.
-shell.signature.report.xps-count	Diese Datei hat {count} digitale Signatur(en). Ihre Werte und Digests wurden nicht verglichen.
+shell.signature.report.xps-count#one	Diese Datei hat {count} digitale Signatur. Ihr Wert und Digest wurden nicht verglichen.
+shell.signature.report.xps-count#other	Diese Datei hat {count} digitale Signaturen. Ihre Werte und Digests wurden nicht verglichen.
 shell.signature.result.pdf-whole	der signierte Bereich umfasst die ganze Datei
-shell.signature.result.pdf-later	der Datei wurde nach dem Signieren etwas angehängt (Revision {revision}, {count} Objekt(e) geändert)
+shell.signature.result.pdf-later#one	der Datei wurde nach dem Signieren etwas angehängt (Revision {revision}, {count} Objekt geändert)
+shell.signature.result.pdf-later#other	der Datei wurde nach dem Signieren etwas angehängt (Revision {revision}, {count} Objekte geändert)
 shell.signature.result.pdf-invalid	der signierte Bereich ist fehlerhaft oder passt nicht zur Datei
 shell.signature.report.ofd-algorithms	  Algorithmen: Signatur {sig}, Digest {check}
 toolbar.scene.doc.none	Keine
@@ -7541,7 +7619,8 @@ review.accessibility-check	Barrierefreiheit prüfen…
 review.compatibility-check	Kompatibilität prüfen…
 review.pii-check	Verbliebene persönliche Informationen prüfen…
 pii.clean	Es wurden keine verbliebenen persönlichen Informationen gefunden (ausgeblendete Folien oder Blätter, Notizen, Kommentare, Zahlen, die wie eine Individualnummer oder eine Patienten-ID aussehen).
-pii.found	{count} Stellen sollten geprüft werden.
+pii.found#one	{count} Stelle sollte geprüft werden.
+pii.found#other	{count} Stellen sollten geprüft werden.
 pii.more	{count} weitere
 insert.medical-image	Medizinisches Bild (DICOM)…
 dicom.insert.title	Medizinisches Bild (DICOM) anonymisieren und einfügen
@@ -7550,10 +7629,7 @@ dicom.insert.no-image	Aus dieser DICOM-Datei konnte kein Bild entnommen werden.\
 dicom.insert.read-failed	Die Datei konnte nicht gelesen werden: {error}
 dicom.insert.burned-in	Dieses Bild ist (BurnedInAnnotation) als Bild markiert, in dessen Bildpunkte der Name, die ID oder die Datumsangaben des Patienten eingebrannt sind. Ziehen Sie über die entsprechenden Stellen des Bildes links, um sie vor dem Einfügen zu schwärzen.
 dicom.insert.hint	Ziehen Sie über das Bild, um einen Bereich zum Schwärzen hinzuzufügen. Ziehen Sie einen Bereich, um ihn zu verschieben.
-dicom.insert.ranges	Zu schwärzende Bereiche
-dicom.insert.none	Es gibt noch keine Bereiche.
-dicom.insert.range-label	Bereich {no}   links {x}   oben {y}   {width} × {height}
-dicom.rect.delete	Löschen
+dicom.insert.hint-select	{key}+Klick fügt einen Bereich zur Auswahl hinzu oder entfernt ihn. Klicken Sie mit der rechten Maustaste, um die ausgewählten Bereiche zu löschen.
 dicom.insert.strip-dates	Datumsangaben entfernen (Untersuchungs-, Serien-, Aufnahme- und Inhaltsdatum)
 dicom.insert.extra-tags	Weitere zu entfernende Tags
 dicom.tags.open	Tags auswählen...
@@ -7572,7 +7648,8 @@ dicom.tags.category.institution	Einrichtung
 dicom.tags.category.date	Datum
 dicom.tags.category.device	Gerät
 dicom.tags.category.other	Sonstiges
-dicom.insert.size	Bildgröße: {width} × {height} Bildpunkte
+dicom.insert.size#one	Bildgröße: {width} × {height} Bildpunkt
+dicom.insert.size#other	Bildgröße: {width} × {height} Bildpunkte
 dicom.insert.note	Für Konferenzvorträge, Fallberichte und Forschungsmaterial. Nicht für die Diagnose. Geschwärzte Bereiche sind aus den Bildpunkten entfernt; die ursprünglichen Bildpunkte werden im Dokument nicht aufbewahrt.
 dicom.insert.apply	Einfügen
 dicom.insert.inserted	Das anonymisierte medizinische Bild wurde eingefügt ({count} geschwärzte Bereiche).
@@ -7618,7 +7695,7 @@ app.hide	ibisOffice ausblenden
 file.copy-download	Kopie speichern (Download)
 shell.action.close	Schließen
 pii.remove	Entfernen…
-pii.remove.what	Zu entfernen: {slides} ausgeblendete Folien, {sheets} ausgeblendete Blätter, {notes} Notizen, {comments} Kommentare.
+pii.remove.what	Zu entfernen: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Sie werden aus dem Dokument entfernt. Sie können dies rückgängig machen. Fortfahren?
 vsdx.read-only	Visio-Zeichnungen sind schreibgeschützt.
 vsdx.preview	Visio-Vorschau · Schreibgeschützt
@@ -7765,9 +7842,11 @@ view.show-jtd-images	Eingebettete Ichitaro-Bilder anzeigen
 view.show-jtd-body	Zur Ichitaro-Textvorschau zurückkehren
 view.jtd-gallery-loading	Eingebettete Bilder werden geladen…
 view.jtd-no-embedded-images	Es wurden keine anzeigbaren eingebetteten Bilder gefunden. Die Textvorschau bleibt unverändert.
-view.jtd-omitted-sheets	 {count} weitere Blatt/Blätter werden nicht angezeigt oder umgewandelt.
+view.jtd-omitted-sheets#one	 {count} weiteres Blatt wird nicht angezeigt oder umgewandelt.
+view.jtd-omitted-sheets#other	 {count} weitere Blätter werden nicht angezeigt oder umgewandelt.
 view.jtd-omitted-objects	 {count} Speicher für eingebettete Objekte werden nicht angezeigt oder umgewandelt.
-view.jtd-omitted-frames	 Die Positionen von {count} Rahmen werden nicht wiederhergestellt (ihr Text folgt dem Haupttext).
+view.jtd-omitted-frames#one	 Die Position von {count} Rahmen wird nicht wiederhergestellt (sein Text folgt dem Haupttext).
+view.jtd-omitted-frames#other	 Die Positionen von {count} Rahmen werden nicht wiederhergestellt (ihr Text folgt dem Haupttext).
 file.jtd-read-only	Ichitaro-Dokumente sind schreibgeschützt
 file.edit-as-docx	In ein Dokument (DOCX) umwandeln und bearbeiten
 file.edit-as-docx-done	In ein Dokument (DOCX) umgewandelt. Nicht unterstützte Formatierung, Bilder und einige Tabellenlinien fehlen. Speichern Sie getrennt von der ursprünglichen Ichitaro-Datei.
@@ -7801,8 +7880,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Wählen Sie für jedes Format, ob ibisOffice im Explorer unter „Öffnen mit“ aufgeführt wird und ob die Miniaturansichten und der Vorschaubereich zeigen, was ibisOffice zeichnet. Eine Änderung wirkt sofort. Die App, die eine Datei per Doppelklick öffnet (die Standard-App), wird in den Windows-Einstellungen gewählt.
 settings.assoc.col-format	Format
+settings.assoc.col-current	Aktuelle Standard-App
+settings.assoc.col-actions	Aktionen
 settings.assoc.col-open	Öffnen mit
 settings.assoc.col-thumbnail	Miniaturansicht
 settings.assoc.col-preview	Vorschau
@@ -7820,6 +7906,8 @@ settings.assoc.mac-current	Standard:
 settings.assoc.mac-none	Standard: keine
 settings.assoc.mac-set-default	ibisOffice als Standard festlegen
 settings.assoc.mac-restore	Zurücksetzen
+settings.assoc.mac-quicklook	Systemeinstellungen für Quick Look öffnen
+settings.assoc.mac-quicklook-note	Quick-Look-Vorschauen und -Miniaturen für ibisOffice-Dateien schalten Sie in den Systemeinstellungen > Allgemein > Anmeldeobjekte & Erweiterungen (Quick Look) ein. ibisOffice öffnet nur diese Seite und ändert die Einstellung nicht.
 settings.assoc.android-note	Unter Android entscheidet das System, welche App ein Format öffnet. Formate, für die ibisOffice Standard geworden ist, werden auf diesem Bildschirm rückgängig gemacht („Standardmäßig öffnen“).
 settings.assoc.android-open	Einstellungen „Standardmäßig öffnen“ öffnen
 shell.ai.settings.connections	KI-Verbindungen
@@ -7885,7 +7973,8 @@ shell.ai.test.title	Verbindung testen
 shell.ai.test.running	Verbindung wird geprüft...
 shell.ai.test.ok	Verbunden ({model}, {millis} ms)
 shell.ai.test.ok-no-model	Verbunden ({millis} ms)
-shell.ai.test.ok-models	Verbunden ({count} Modelle, {millis} ms)
+shell.ai.test.ok-models#one	Verbunden ({count} Modell, {millis} ms)
+shell.ai.test.ok-models#other	Verbunden ({count} Modelle, {millis} ms)
 shell.ai.test.ok-unlisted	Verbunden ({model}, {millis} ms). Das Modell steht nicht in der Liste des Dienstes.
 shell.ai.save.question	Es gibt einen Verbindungsfehler. Trotzdem speichern?
 shell.ai.error.detail	Details: {detail}
@@ -7933,7 +8022,8 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Erneut versuchen
 shell.ai.panel.stop	Stoppen
 shell.ai.error.too-long	Senden nicht möglich. Es ist zu viel zu senden. Engen Sie den Bereich ein.
-shell.ai.error.too-long-detail	{characters} Zeichen (die Grenze ist {limit})
+shell.ai.error.too-long-detail#one	{characters} Zeichen (die Grenze ist {limit})
+shell.ai.error.too-long-detail#other	{characters} Zeichen (die Grenze ist {limit})
 shell.ai.error.service	Der KI-Dienst hat einen Fehler gemeldet.
 shell.ai.note.applied	Angewendet: {tool}
 shell.ai.note.read	Gelesen: {what}
@@ -7943,8 +8033,21 @@ shell.ai.proposal.apply	Anwenden
 shell.ai.proposal.reject	Verwerfen
 shell.ai.proposal.undo-note	Nach dem Anwenden nimmt „Rückgängig“ sie zurück.
 shell.ai.error.tool-limit	Gestoppt: Die KI hat die Grenze der Werkzeugrunden erreicht.
-shell.ai.error.tool-limit-detail	Bis zu {rounds} Runden
+shell.ai.error.tool-limit-detail#one	Bis zu {rounds} Runde
+shell.ai.error.tool-limit-detail#other	Bis zu {rounds} Runden
 shell.ai.proposal.now	Jetzt: {value}
+shell.ai.file-access.title	Soll der KI-Assistent Dateien im Ordner {folder} lesen dürfen?
+shell.ai.file-access.note	Die Antwort gilt, bis Sie ibisOffice beenden.
+shell.ai.file-access.allow	Erlauben
+shell.ai.file-access.deny	Nicht erlauben
+shell.ai.web-search.label	Die KI darf die Websuche nutzen
+shell.ai.web-search.note	Die Websuche kann beim KI-Dienst Kosten verursachen.
+shell.ai.send-limit.label	Höchstzahl der Zeichen pro Senden
+shell.ai.send-limit.host-note	Dieses Limit legt der einbettende Dienst fest.
+shell.ai.panel.shortened	Das Senden war zu lang; ältere Beiträge wurden gekürzt gesendet.
+shell.ai.panel.attach	Anhängen
+shell.ai.panel.new-session	Neue Sitzung
+shell.ai.panel.models	Modell
 shell.ai.web-unavailable	Der KI-Assistent ist in der Browserversion nicht verfügbar.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Region
@@ -8001,6 +8104,8 @@ pdf.copy-not-allowed	Dieses PDF erlaubt kein Kopieren (mit dem Besitzerkennwort 
 pdf.print-not-allowed	Dieses PDF erlaubt kein Drucken (mit dem Besitzerkennwort öffnen, um zu drucken).
 _shell.odf-protected-unsupported	Mit einem Kennwort geschützte OpenDocument-Dateien werden nicht unterstützt.
 _shell.hwp-protected-unsupported	Verschlüsselte, nur zur Verteilung bestimmte und DRM-geschützte HWP-5.0-Dateien werden nicht unterstützt.
+_shell.epub-fixed-layout	EPUB-Bücher mit festem Layout können nicht geöffnet werden. Nur umfließende EPUB-Bücher lassen sich öffnen.
+_shell.epub-encrypted	Dieses EPUB-Buch ist verschlüsselt (DRM) und kann nicht geöffnet werden.
 _shell.ppt-protected	Diese PowerPoint-97-2003-Präsentation (.ppt) ist mit einem Kennwort geschützt.
 _shell.xls-protected	Diese Excel-97-2003-Arbeitsmappe (.xls) ist mit einem Kennwort geschützt.
 _shell.encryption-unsupported	Die Verschlüsselung dieser Datei ({what}) wird nicht unterstützt.
@@ -8060,6 +8165,7 @@ shell.ai.object.fill	Füllung
 shell.ai.object.sql_query	SQL-Abfrage
 shell.ai.did.other	Dokument geändert
 shell.ai.panel.to-bottom	Zur neuesten Nachricht
+shell.ai.panel.copy-selection	Kopieren
 shell.ai.doing.set	Ändere: {object}
 shell.ai.doing.insert	Füge ein: {object}
 shell.ai.doing.delete	Lösche: {object}
@@ -8074,6 +8180,75 @@ shell.ai.doing.apply	Wende an: {object}
 shell.ai.doing.read	Lese: {object}
 shell.ai.doing.other	Bearbeite das Dokument
 shell.ai.progress.n	Verarbeitung {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Graustufen
+theme-colors.blue_warm	Warmes Blau
+theme-colors.blue	Blau
+theme-colors.blue_ii	Blau II
+theme-colors.blue_green	Blaugrün
+theme-colors.green	Grün
+theme-colors.green_yellow	Grüngelb
+theme-colors.yellow	Gelb
+theme-colors.yellow_orange	Gelborange
+theme-colors.orange	Orange
+theme-colors.orange_red	Orangerot
+theme-colors.red_orange	Rot-Orange
+theme-colors.red	Rot
+theme-colors.red_violet	Rotviolett
+theme-colors.violet	Violett
+theme-colors.violet_ii	Violett II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Transparenz
+shape.kind.shape	Form
+shape.kind.picture	Bild
+shell.open-original-unreadable	Die Originaldatei konnte nicht gelesen werden. Sie wurde möglicherweise verschoben oder gelöscht, oder die Leseberechtigung ist abgelaufen. Öffnen Sie sie erneut über „Öffnen“.
+shell.pick-image.title	Bild auswählen aus
+shell.pick-image.photos	Fotos
+shell.pick-image.files	Dateien
+view.oasys-read-only-notice	OASYS: Schreibgeschützte Vorschau nur des Textes. Formatierung, Bilder, Rahmenplatzierung und vertikale Schrift fehlen.
+view.oasys-read-only-notice-unsupported#one	OASYS: Schreibgeschützte Vorschau nur des Textes. Formatierung, Bilder, Rahmenplatzierung und vertikale Schrift fehlen. {count} Zeichen kann nicht angezeigt werden und erscheint als �.
+view.oasys-read-only-notice-unsupported#other	OASYS: Schreibgeschützte Vorschau nur des Textes. Formatierung, Bilder, Rahmenplatzierung und vertikale Schrift fehlen. {count} Zeichen können nicht angezeigt werden und erscheinen als �.
+file.oasys-read-only	OASYS-Dokumente sind schreibgeschützt
+file.oasys-not-oasys	Dies ist kein OASYS-Dokument oder eine OASYS-Version, die nicht geöffnet werden kann (geöffnet werden OASYS-Online-Dateien und OASYS/Win-.oa2-Dateien)
+file.oasys-damaged	Das OASYS-Dokument ist beschädigt und kann nicht geöffnet werden
+file.oasys-too-large	Das OASYS-Dokument ist zu groß zum Öffnen
+sidebar.verifiable-credentials	Überprüfbare Nachweise
+sidebar.marp-theme	Marp-Design
+sidebar.reason.marp	In einer Marp-.md-Präsentation verfügbar
+sidebar.borders-shading	Rahmen und Schattierung
+count.rows#one	{n} Zeile
+count.rows#other	{n} Zeilen
+count.columns#one	{n} Spalte
+count.columns#other	{n} Spalten
+count.errors#one	{n} Fehler
+count.errors#other	{n} Fehler
+count.warnings#one	{n} Warnung
+count.warnings#other	{n} Warnungen
+count.hints#one	{n} Hinweis
+count.hints#other	{n} Hinweise
+count.records#one	{n} Datensatz
+count.records#other	{n} Datensätze
+count.fields#one	{n} Feld
+count.fields#other	{n} Felder
+count.hidden-slides#one	{n} ausgeblendete Folie
+count.hidden-slides#other	{n} ausgeblendete Folien
+count.hidden-sheets#one	{n} ausgeblendetes Blatt
+count.hidden-sheets#other	{n} ausgeblendete Blätter
+count.notes#one	{n} Notiz
+count.notes#other	{n} Notizen
+count.comments#one	{n} Kommentar
+count.comments#other	{n} Kommentare
+count.copies#one	{n} Exemplar
+count.copies#other	{n} Exemplare
+dedupe.unique-left#one	{n} eindeutiger Wert verbleibt.
+dedupe.unique-left#other	{n} eindeutige Werte verbleiben.
+_shell.live-update	Live-Aktualisierung
 # ibisOffice UI text (German): xlsx. key<TAB>text (shell/i18n.rs).
 xlsx.sort	Bereich sortieren
 xlsx.delete-row	Zeile löschen
@@ -9051,7 +9226,8 @@ xlsx.chart-3d-depth	Tiefe
 xlsx.chart-3d-reset-defaults	Auf Standardwerte zurücksetzen
 _xlsx.radar-style	Radar-Stil
 xlsx.import-text	Aus Text/CSV…
-import-text.done	{rows} Zeilen importiert.
+import-text.done#one	{rows} Zeile importiert.
+import-text.done#other	{rows} Zeilen importiert.
 import-text.file	Datei: {file}
 import-text.encoding	Dateiherkunft: {encoding}
 import-text.delimiter	Trennzeichen: {delimiter}
@@ -9138,7 +9314,8 @@ _xlsx.hidden-hide-the-formula	Ausgeblendet (Formel ausblenden)
 xlsx.cf-icons-reverse-menu	Umgekehrte Symbolsätze
 _xlsx.unnamed	(Ohne Namen)
 _xlsx.name-seconds-s	{name}; {seconds} s
-_xlsx.count-shapes-selected	{count} Formen ausgewählt
+_xlsx.count-shapes-selected#one	{count} Form ausgewählt
+_xlsx.count-shapes-selected#other	{count} Formen ausgewählt
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, gestrichelt
 _xlsx.general	Standard
@@ -9163,7 +9340,8 @@ _xlsx.fill-fill-desc	Füllung ({fill_desc})
 _xlsx.protection-protect-desc	Schutz ({protect_desc})
 _xlsx.name-custom	{name} (benutzerdefiniert)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Zellbereich überschreitet das Limit der älteren Version (65.536 Zeilen / 256 Spalten) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Dieses Blatt hat {count} Zellen außerhalb der maximalen Größe von Excel 97-2003 (65.536 Zeilen, 256 Spalten). In einer älteren Version geöffnet, gehen Daten außerhalb des Bereichs verloren (erste Zelle: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	Dieses Blatt hat {count} Zelle außerhalb der maximalen Größe von Excel 97-2003 (65.536 Zeilen, 256 Spalten). In einer älteren Version geöffnet, gehen Daten außerhalb des Bereichs verloren (erste Zelle: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Dieses Blatt hat {count} Zellen außerhalb der maximalen Größe von Excel 97-2003 (65.536 Zeilen, 256 Spalten). In einer älteren Version geöffnet, gehen Daten außerhalb des Bereichs verloren (erste Zelle: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Enthält die nicht unterstützte Funktion „{func}“
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Die Funktion „{func}“ wird in Excel 97-2003 nicht unterstützt und führt in einer älteren Version zu einem Fehler #NAME?.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Vier oder mehr Regeln der bedingten Formatierung sind festgelegt
@@ -9173,7 +9351,8 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Die Tabelle „{tbl_name}“ wird in einen normalen Bereich umgewandelt
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparklines werden in älteren Versionen nicht angezeigt ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Verlaufsfüllungen werden in Volltonfarben umgewandelt ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Dieses Blatt hat {count} Zellen mit Verlaufsfüllungen. Excel 97-2003 ersetzt sie durch eine ungefähre Volltonfarbe (erste Zelle: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	Dieses Blatt hat {count} Zelle mit Verlaufsfüllung. Excel 97-2003 ersetzt sie durch eine ungefähre Volltonfarbe (erste Zelle: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Dieses Blatt hat {count} Zellen mit Verlaufsfüllungen. Excel 97-2003 ersetzt sie durch eine ungefähre Volltonfarbe (erste Zelle: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Name „{name}“: enthält die nicht unterstützte Funktion „{func}“
 _xlsx.the-function-func-in-this-defined-name-s-formula	Die Funktion „{func}“ in der Formel dieses definierten Namens wird in Excel 97-2003 nicht unterstützt.
 _xlsx.formula-n	Formel{n}
@@ -9228,7 +9407,8 @@ _xlsx.mark-left-column	{mark} Erste Spalte
 _xlsx.mark-create-links-to-source-data	{mark} Verknüpfungen zu Quelldaten erstellen
 _xlsx.this-name-cannot-be-used-name	Dieser Name kann nicht verwendet werden: {name}
 _xlsx.cannot-find-query	„{query}“ nicht gefunden
-_xlsx.replaced-n-occurrence-s	{n} Vorkommen ersetzt
+_xlsx.replaced-n-occurrence-s#one	{n} Vorkommen ersetzt
+_xlsx.replaced-n-occurrence-s#other	{n} Vorkommen ersetzt
 _xlsx.rotate-90-clockwise	Um 90° im Uhrzeigersinn drehen
 _xlsx.rotate-90-counterclockwise	Um 90° gegen den Uhrzeigersinn drehen
 _xlsx.2-2-table	2 × 2-Tabelle
@@ -9435,7 +9615,8 @@ _xlsx.unhide-workbook	Arbeitsmappe einblenden
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Um die Arbeitsmappe wieder anzuzeigen, wählen Sie Fenster einblenden.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Geben Sie den Listenbereich korrekt ein (zum Beispiel A1:C10).
 _xlsx.advanced	Erweitert
-_xlsx.min-to-max-arguments	{min} bis {max} Argumente
+_xlsx.min-to-max-arguments#one	{min} bis {max} Argument
+_xlsx.min-to-max-arguments#other	{min} bis {max} Argumente
 _xlsx.style-name	Formatvorlagenname
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Geben Sie eine ganze Zahl von 0 bis 500 für den Elementabstand ein.
 _xlsx.apply-template	Vorlage anwenden…
@@ -9515,7 +9696,8 @@ _xlsx.clear-validation-circles	Gültigkeitskreise löschen
 _xlsx.unhide-window	Fenster einblenden
 _xlsx.enter-a-valid-extract-range-for-example-h1	Geben Sie einen gültigen Extraktionsbereich ein (zum Beispiel H1).
 _xlsx.criteria-range	Kriterienbereich
-_xlsx.n-arguments	{n} Argumente
+_xlsx.n-arguments#one	{n} Argument
+_xlsx.n-arguments#other	{n} Argumente
 _xlsx.enter-a-style-name	Geben Sie einen Formatvorlagennamen ein.
 _xlsx.new-cell-style	Neue Zellformatvorlage
 _xlsx.marker	Markierung
@@ -9973,12 +10155,15 @@ xlsx.slicer-settings.height	Schaltflächenhöhe
 xlsx.slicer-settings.connections	Berichtsverbindungen: PivotTables, die der Datenschnitt filtert
 xlsx.slicer-settings.bad-number	Spalten: eine ganze Zahl von 1 bis 20; Höhe: 5 bis 200 pt.
 xlsx.slicer-settings.connect-one	Verbinden Sie mindestens eine PivotTable.
-xlsx.links-banner.text	Sicherheitswarnung: Diese Arbeitsmappe ist mit {count} anderen Arbeitsmappe(n) verknüpft. Die Werte sind die zuletzt gespeicherten.
+xlsx.links-banner.text#one	Sicherheitswarnung: Diese Arbeitsmappe ist mit {count} anderen Arbeitsmappe verknüpft. Die Werte sind die zuletzt gespeicherten.
+xlsx.links-banner.text#other	Sicherheitswarnung: Diese Arbeitsmappe ist mit {count} anderen Arbeitsmappen verknüpft. Die Werte sind die zuletzt gespeicherten.
 xlsx.links-banner.update	Werte aktualisieren
 xlsx.links-banner.edit	Verknüpfungen bearbeiten...
 xlsx.links-banner.close	Schließen
-xlsx.links-banner.updated	Die Werte von {count} Verknüpfung(en) wurden aktualisiert.
-xlsx.links-banner.partly	{count} Verknüpfung(en) aktualisiert. Nicht gefundene Dateien: {missing}
+xlsx.links-banner.updated#one	Die Werte von {count} Verknüpfung wurden aktualisiert.
+xlsx.links-banner.updated#other	Die Werte von {count} Verknüpfungen wurden aktualisiert.
+xlsx.links-banner.partly#one	{count} Verknüpfung aktualisiert. Nicht gefundene Dateien: {missing}
+xlsx.links-banner.partly#other	{count} Verknüpfungen aktualisiert. Nicht gefundene Dateien: {missing}
 xlsx.query-from-table	Aus Tabelle/Bereich…
 xlsx.query-from-sqlite	Aus SQLite-Datei
 query.sqlite-tables	Wählen Sie eine SQLite-Tabelle aus
@@ -10001,7 +10186,8 @@ query.refresh	Aktualisieren
 query.delete	Löschen
 query.deleted	Die Abfrage {name} wurde gelöscht. Das Blatt, in das sie geladen wurde, bleibt erhalten.
 query.refresh-failed	{name} kann nicht aktualisiert werden: {error}
-query.refreshed	{name} aktualisiert ({rows} Zeilen).
+query.refreshed#one	{name} aktualisiert ({rows} Zeile).
+query.refreshed#other	{name} aktualisiert ({rows} Zeilen).
 query.queries-title	Abfragen und Verbindungen
 query.editor-title	Abfrage-Editor
 query.close-and-load	Schließen und laden
@@ -10026,7 +10212,7 @@ query.source	Quelle
 query.source-blank	Leere Abfrage
 query.ok	OK
 query.hint	Wählen Sie oben einen Vorgang. Wählen Sie zuerst Spalten über ihre Überschriften aus, um sie zu verwenden.
-query.status	{columns} Spalten, {rows} Zeilen
+query.status	{columns}, {rows}
 query.tab.home	Start
 query.tab.transform	Transformieren
 query.tab.add	Spalte hinzufügen
@@ -10231,10 +10417,14 @@ import-text.to-this-sheet	Laden in: dieses Blatt
 import-text.to-new-sheet	Laden in: neues Blatt
 xlsx.export-xls	Excel 97-2003-Arbeitsmappe (.xls, ganze Arbeitsmappe)
 xls.left-out	Gespeichert. Das alte Format (.xls) kann diese nicht enthalten, daher wurden sie weggelassen: {items}
-xls.item.drawings	{n} Bilder, Diagramme oder Formen
-xls.item.other	{n} Notizen, bedingte Formate, Gültigkeitsprüfungen oder Tabellen
-xls.item.formulas	{n} Formeln als Werte gespeichert
-xls.item.cells	{n} Zellen außerhalb der Zeilen- und Spaltengrenzen
+xls.item.drawings#one	{n} Bild, Diagramm oder Form
+xls.item.drawings#other	{n} Bilder, Diagramme oder Formen
+xls.item.other#one	{n} Notiz, bedingtes Format, Gültigkeitsprüfung oder Tabelle
+xls.item.other#other	{n} Notizen, bedingte Formate, Gültigkeitsprüfungen oder Tabellen
+xls.item.formulas#one	{n} Formel als Wert gespeichert
+xls.item.formulas#other	{n} Formeln als Werte gespeichert
+xls.item.cells#one	{n} Zelle außerhalb der Zeilen- und Spaltengrenzen
+xls.item.cells#other	{n} Zellen außerhalb der Zeilen- und Spaltengrenzen
 xls.separator	;
 xlsx.timeline.all-periods	Alle Zeiträume
 xlsx.timeline.level.years	Jahre
@@ -10529,7 +10719,8 @@ _xlsx.pivot-style-applied	PivotTable-Formatvorlage „{style}“ angewendet
 _xlsx.cannot-use-on-multiple-selections	Dieser Befehl kann nicht bei mehreren Auswahlen verwendet werden
 xlsx.match-entire-cell	Ganze Zellinhalte abgleichen
 xlsx.find-all	Alle suchen
-_xlsx.find-matches-count	{n} Zelle(n) gefunden
+_xlsx.find-matches-count#one	{n} Zelle gefunden
+_xlsx.find-matches-count#other	{n} Zellen gefunden
 xlsx.find-results	Suchergebnisse
 xlsx.comment-new	Neuer Kommentar
 xlsx.comment-reply	Auf Kommentar antworten…
@@ -10665,7 +10856,8 @@ xlsx.solver.reset-all	Alle zurücksetzen
 xlsx.pivot.sum-of	Summe von {name}
 xlsx.pivot.count-of	Anzahl von {name}
 xlsx.size.preset-default-row	18,75 pt (Standard)
-xlsx.size.preset-chars	{n} Zeichen
+xlsx.size.preset-chars#one	{n} Zeichen
+xlsx.size.preset-chars#other	{n} Zeichen
 xlsx.size.preset-default-column	8,43 Zeichen (Standard)
 _xlsx.data-validation	Datenüberprüfung
 _xlsx.clear-all	Alle löschen
@@ -10826,7 +11018,6 @@ xlsx.sort-level.edit	Sortierbedingung bearbeiten
 
 xlsx.sort.has-header	Erste Zeile als Überschriften verwenden
 
-xlsx.sort-realtime	In Echtzeit aktualisieren
 
 text-columns.quote-label	Textqualifizierer
 text-columns.column-label	Spalte {n}
@@ -10874,7 +11065,8 @@ xlsx.names.filter.kind-lambda	Typ: LAMBDA
 xlsx.names.filter.errors-only	Nur Namen mit Fehlern
 xlsx.names.filter.hide-helpers	Hilfsnamen ausblenden (beginnend mit _ oder ¥)
 xlsx.names.filter.clear	Filter löschen
-xlsx.names.count	{total} Namen
+xlsx.names.count#one	{total} Name
+xlsx.names.count#other	{total} Namen
 xlsx.names.count-filtered	{shown} von {total} werden angezeigt
 xlsx.names.col.name	Name
 xlsx.names.col.value	Wert
@@ -10895,7 +11087,8 @@ xlsx.names.dialog.current-value	Aktueller Wert
 xlsx.names.dialog.lambda-args	Parameter
 xlsx.names.dialog.arg-required	Erforderlich
 xlsx.names.dialog.arg-optional	Optional
-xlsx.names.dialog.length	{n} Zeichen
+xlsx.names.dialog.length#one	{n} Zeichen
+xlsx.names.dialog.length#other	{n} Zeichen
 xlsx.names.dialog.error-ref	Das referenzierte Blatt oder die Zelle wurde gelöscht. Wählen Sie einen neuen Bezug.
 xlsx.names.action.add	Hinzufügen
 xlsx.names.action.update	Aktualisieren
@@ -10903,7 +11096,8 @@ xlsx.names.action.cancel	Abbrechen
 xlsx.names.action.edit-row	Bearbeiten: {name}
 xlsx.names.action.delete-row	Löschen: {name}
 xlsx.names.action.more	Weitere Aktionen
-xlsx.names.menu.paste	Liste in Blatt einfügen ({n} angezeigte Namen ab {cell})
+xlsx.names.menu.paste#one	Liste in Blatt einfügen ({n} angezeigter Name ab {cell})
+xlsx.names.menu.paste#other	Liste in Blatt einfügen ({n} angezeigte Namen ab {cell})
 xlsx.names.menu.copy	Angezeigte Namen als TSV kopieren
 xlsx.names.menu.create-from-selection	Aus Auswahl erstellen (oberste Zeile)
 xlsx.names.menu.create-left	Aus Auswahl erstellen (linke Spalte)
@@ -10920,9 +11114,12 @@ xlsx.names.status.invalid-name	„{name}“ kann nicht als Name verwendet werden
 xlsx.names.toast.added	Name „{name}“ hinzugefügt
 xlsx.names.toast.updated	Name „{name}“ aktualisiert
 xlsx.names.toast.deleted	Name „{name}“ gelöscht (Rückgängig stellt ihn wieder her)
-xlsx.names.toast.pasted	{n} Namen bei {cell} eingefügt (Rückgängig stellt sie wieder her)
-xlsx.names.toast.deleted-errors	{n} Namen mit Fehlern gelöscht (Rückgängig stellt sie wieder her)
-xlsx.names.toast.copied	{n} Namen kopiert
+xlsx.names.toast.pasted#one	{n} Name bei {cell} eingefügt (Rückgängig stellt ihn wieder her)
+xlsx.names.toast.pasted#other	{n} Namen bei {cell} eingefügt (Rückgängig stellt sie wieder her)
+xlsx.names.toast.deleted-errors#one	{n} Name mit Fehlern gelöscht (Rückgängig stellt ihn wieder her)
+xlsx.names.toast.deleted-errors#other	{n} Namen mit Fehlern gelöscht (Rückgängig stellt sie wieder her)
+xlsx.names.toast.copied#one	{n} Name kopiert
+xlsx.names.toast.copied#other	{n} Namen kopiert
 xlsx.cf.fill-color	Füllfarbe
 xlsx.cf.text-color	Textfarbe
 xlsx.cf.stop-if-true	Stopp, wenn WAHR
@@ -10933,8 +11130,10 @@ xlsx.format-pane.tab-protection	Schutz
 xlsx.table-design.tab-design	Entwurf
 xlsx.table-design.tab-commands	Befehle
 xlsx.pivot-fields.search-placeholder	Felder suchen
-xlsx.pivot-fields.count-all	{n} Felder
-xlsx.pivot-fields.count-found	{n} von {total} Feldern
+xlsx.pivot-fields.count-all#one	{n} Feld
+xlsx.pivot-fields.count-all#other	{n} Felder
+xlsx.pivot-fields.count-found#one	{n} von {total} Feld
+xlsx.pivot-fields.count-found#other	{n} von {total} Feldern
 xlsx.pivot-fields.hint	Ziehen Sie ein Feld oder setzen Sie ein Häkchen, um es zu platzieren
 xlsx.pivot-fields.column-field	Feld
 xlsx.pivot-fields.column-area	Platziert in
@@ -10987,7 +11186,6 @@ xlsx.pivot.name-exists	Der PivotTable-Feldname ist bereits vorhanden.
 xlsx.pivot.name-null	In einem PivotTable-Bericht kann kein Nullwert als Element- oder Feldname eingegeben werden.
 xlsx.pivot.name-formula	In einem PivotTable-Bericht kann keine Formel als Element- oder Feldname eingegeben werden.
 xlsx.pivot.not-an-item	„{item}“ ist kein Element in diesem Feld.
-xlsx.format-pane.live-update	Live-Aktualisierung
 xlsx.format-pane.rotation-numeric	Numerisch
 xlsx.format-pane.underline	Unterstreichen
 xlsx.format-pane.stop-color	Stoppfarbe
@@ -11017,13 +11215,12 @@ xlsx.grid.plus-column	Spalte hinzufügen (Rechtsklick: mehrere)
 xlsx.grid.plus-row	Zeile hinzufügen (Rechtsklick: mehrere)
 xlsx.grid.at-limit-columns	Das Raster hat bereits die maximale Anzahl an Spalten.
 xlsx.grid.at-limit-rows	Das Raster hat bereits die maximale Anzahl an Zeilen.
-xlsx.grid.paste-trimmed	Das Einfügen ist größer als das größte Raster ({columns} Spalten mal {rows} Zeilen): Was außerhalb liegt, wurde weggelassen.
+xlsx.grid.paste-trimmed	Das Einfügen ist größer als das größte Raster ({columns} mal {rows}): Was außerhalb liegt, wurde weggelassen.
 xlsx.machine-readability-check	Digitalagentur: Maschinenlesbarkeit prüfen…
 xlsx.machine.title	Maschinenlesbarkeit
 xlsx.machine.desc	Prüft die Übereinstimmung mit der „{rule}“ der Digitalagentur. Entspricht {tool} Ver. {version}.
 xlsx.machine.rule-link	Regeln zur Maschinenlesbarkeit in Verwaltungsdaten
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Echtzeitprüfung
 xlsx.machine.passed	Keine Probleme mit der Maschinenlesbarkeit gefunden.
 xlsx.machine.passed-sub	Es wurden keine verbundenen Zellen, ausgeblendeten Zeilen oder Spalten, Formeln oder Objekte gefunden.
 xlsx.machine.scope-note	Geprüft werden nur Punkte, die sich am Inhalt des Blatts beurteilen lassen. Codetabellen, Gebietsschlüssel, Einheiten und Ähnliches werden nicht geprüft.
@@ -11147,10 +11344,11 @@ query.sql-alias-twice	Der Eingabename „{alias}“ wird zweimal verwendet
 query.sql-bad-max	Geben Sie den Grenzwert als ganze Zahl ein
 query.sql-unknown-file	„{name}“ ist kein lesbarer Dateityp
 query.sql-web-csv-only	Die Browserversion kann für SQL nur CSV- und TSV-Dateien lesen (die anderen Arten erfordern die Desktop-Version)
-query.sql-too-many	Höchstens {max} Eingaben
+query.sql-too-many#one	Höchstens {max} Eingabe
+query.sql-too-many#other	Höchstens {max} Eingaben
 query.sql-file-missing	Die Datei „{name}“ für „{alias}“ wurde nicht ausgewählt
 query.sql-check-over	Die Prüfung „{name}“ liegt über ihrem Grenzwert: {value} (Grenzwert {max}). Es wird nichts geladen.
-query.refreshed-change	{name} aktualisiert ({before} Zeilen -> {rows} Zeilen).
+query.refreshed-change	{name} aktualisiert ({before} -> {rows}).
 xlsx.refresh-sql-queries	Alle SQL-Abfragen aktualisieren…
 query.sql-none	Diese Arbeitsmappe hat keine SQL-Abfragen
 query.sql-refreshed-all	SQL-Abfragen aktualisiert: {done}; nicht aktualisiert: {failed}.
@@ -11203,3 +11401,129 @@ xlsx.cell-style.currency0	Währung [0]
 xlsx.cell-style.percent	Prozent
 docname.sheet	Tabelle{n}
 docname.series	Reihe{n}
+xlsx.show-verifiable-credentials	Überprüfbare Nachweise…
+xlsx.verifiable-credential.title	Überprüfbare Nachweise
+xlsx.verifiable-credential.tab-present	Vorlegen
+xlsx.verifiable-credential.tab-issue	Ausstellen
+xlsx.verifiable-credential.tab-verify	Prüfen
+xlsx.verifiable-credential.template	Vorlage
+xlsx.verifiable-credential.template-pid	PID (Identität)
+xlsx.verifiable-credential.template-mdl	mDL (Führerschein)
+xlsx.verifiable-credential.template-applied	Die Vorlage wurde in das Blatt eingefügt.
+xlsx.verifiable-credential.claim-name	Claim-Name
+xlsx.verifiable-credential.bind-selective	Auswahl selektiv offenlegen
+xlsx.verifiable-credential.bind-always	Auswahl immer offenlegen
+xlsx.verifiable-credential.bound	Als {name} benannt.
+xlsx.verifiable-credential.bind-error	Die Auswahl kann kein Claim werden. Geben Sie einen Claim-Namen ein (Buchstaben, Ziffern und . _ -) oder schreiben Sie einen Namen in die Zelle links.
+xlsx.verifiable-credential.issuer	Aussteller (iss)
+xlsx.verifiable-credential.type	Typ (vct)
+xlsx.verifiable-credential.include-holder-key	An den Schlüssel des Inhabers binden (cnf)
+xlsx.verifiable-credential.issuer-key	Schlüssel des Ausstellers
+xlsx.verifiable-credential.holder-key	Schlüssel des Inhabers
+xlsx.verifiable-credential.no-key	Keiner
+xlsx.verifiable-credential.create-key	Erstellen
+xlsx.verifiable-credential.import-key	Importieren…
+xlsx.verifiable-credential.copy-public-key	Öffentlichen Schlüssel kopieren
+xlsx.verifiable-credential.delete-key	Löschen
+xlsx.verifiable-credential.key-created	Der Schlüssel wurde erstellt.
+xlsx.verifiable-credential.key-imported	Der Schlüssel wurde importiert.
+xlsx.verifiable-credential.key-deleted	Der Schlüssel wurde gelöscht.
+xlsx.verifiable-credential.error.not-a-private-key	Dies ist kein privater EC-P-256-Schlüssel (ein JWK mit d).
+xlsx.verifiable-credential.error.key-seal-lost	Der Schlüssel kann nicht geöffnet werden (sein Siegel hat sich geändert oder fehlt). Erstellen oder importieren Sie ihn erneut.
+xlsx.verifiable-credential.error.key-unavailable	Der Schlüssel kann nicht gespeichert werden (der Einstellungsordner ist nicht beschreibbar).
+xlsx.verifiable-credential.file-unreadable	Die Datei kann nicht gelesen werden.
+xlsx.verifiable-credential.no-issuer-key-guide	Es gibt keinen Schlüssel des Ausstellers. Erstellen Sie einen oder importieren Sie eine JWK-Datei.
+xlsx.verifiable-credential.no-holder-key-guide	Es gibt keinen Schlüssel des Inhabers. Erstellen Sie einen oder importieren Sie eine JWK-Datei.
+xlsx.verifiable-credential.no-claims	Das Blatt hat keine Claims. Verwenden Sie eine Vorlage oder machen Sie einen Bereich zum Claim.
+xlsx.verifiable-credential.issue-credential	Ausstellen
+xlsx.verifiable-credential.issued#one	Ausgestellt ({count} Claim, davon {selective} selektiv offengelegt).
+xlsx.verifiable-credential.issued#other	Ausgestellt ({count} Claims, davon {selective} selektiv offengelegt).
+xlsx.verifiable-credential.copy-sd-jwt	SD-JWT kopieren
+xlsx.verifiable-credential.copy-mdoc	mdoc kopieren
+xlsx.verifiable-credential.copied	Kopiert.
+xlsx.verifiable-credential.request	OpenID4VP-Anfrage
+xlsx.verifiable-credential.read-request	Anfrage lesen
+xlsx.verifiable-credential.request-invalid	Dies kann nicht als OpenID4VP-Anfrage gelesen werden.
+xlsx.verifiable-credential.request-read#one	Die Anfrage von {verifier} wurde gelesen ({count} Claim angefordert).
+xlsx.verifiable-credential.request-read#other	Die Anfrage von {verifier} wurde gelesen ({count} Claims angefordert).
+xlsx.verifiable-credential.refusal.no-audience	Die Anfrage nennt keinen Prüfer (client_id); es wird keine Vorlage erstellt.
+xlsx.verifiable-credential.refusal.no-nonce	Die Anfrage hat keine Nonce; es wird keine Vorlage erstellt (sie könnte wiederverwendet werden).
+xlsx.verifiable-credential.claims	Offenzulegende Claims
+xlsx.verifiable-credential.create-presentation	Vorlage erstellen
+xlsx.verifiable-credential.presented#one	Die Vorlage wurde erstellt ({count} Claim offengelegt).
+xlsx.verifiable-credential.presented#other	Die Vorlage wurde erstellt ({count} Claims offengelegt).
+xlsx.verifiable-credential.copy-vp-token	vp_token kopieren
+xlsx.verifiable-credential.send	An Prüfer senden
+xlsx.verifiable-credential.sending	Wird gesendet…
+xlsx.verifiable-credential.sent	Gesendet (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Gesendet (HTTP {status}). Der Prüfer setzt fort unter: {uri}
+xlsx.verifiable-credential.send-refused	Der Prüfer hat es nicht angenommen (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	Die Anfrage hat keine response_uri. Kopieren Sie das vp_token und übergeben Sie es.
+xlsx.verifiable-credential.uri.empty	Die response_uri ist leer.
+xlsx.verifiable-credential.uri.too-long	Die response_uri ist zu lang.
+xlsx.verifiable-credential.uri.bad-character	Die response_uri enthält ein unzulässiges Zeichen.
+xlsx.verifiable-credential.uri.bad-host	Der Host der response_uri ist ungültig.
+xlsx.verifiable-credential.uri.not-encrypted	Eine unverschlüsselte response_uri (http://) wird nur auf diesem Computer verwendet.
+xlsx.verifiable-credential.uri.not-http	Die response_uri muss https:// sein.
+xlsx.verifiable-credential.net.unreachable	Der Prüfer ist nicht erreichbar.
+xlsx.verifiable-credential.net.timeout	Der Prüfer hat nicht rechtzeitig geantwortet.
+xlsx.verifiable-credential.net.tls	Der verschlüsselten Verbindung zum Prüfer kann nicht vertraut werden.
+xlsx.verifiable-credential.net.failed	Es konnte nicht gesendet werden.
+xlsx.verifiable-credential.too-long	Zu lang (höchstens 512 KB).
+xlsx.verifiable-credential.credential	Nachweis (SD-JWT oder mdoc)
+xlsx.verifiable-credential.issuer-public-key	Öffentlicher Schlüssel des Ausstellers (JWK)
+xlsx.verifiable-credential.expected-audience	Empfänger (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Prüfen
+xlsx.verifiable-credential.verified	Geprüft.
+xlsx.verifiable-credential.not-verified	Es konnte nicht geprüft werden.
+xlsx.verifiable-credential.read-failed	Dies kann weder als SD-JWT noch als mdoc gelesen werden.
+xlsx.verifiable-credential.import	In das Blatt importieren
+xlsx.verifiable-credential.import-unverified	Auch ungeprüft importieren
+xlsx.verifiable-credential.imported	In das Blatt importiert.
+xlsx.verifiable-credential.failure.no-issuer-key	Es gibt keinen öffentlichen Schlüssel des Ausstellers; die Signatur wurde nicht geprüft.
+xlsx.verifiable-credential.failure.issuer-signature	Die Signatur des Ausstellers stimmt nicht.
+xlsx.verifiable-credential.failure.hash-algorithm	Der Hash-Algorithmus (_sd_alg) wird nicht unterstützt.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Eine Offenlegung wird vom signierten Inhalt nicht referenziert.
+xlsx.verifiable-credential.failure.repeated-disclosure	Eine Offenlegung kommt doppelt vor.
+xlsx.verifiable-credential.failure.expired	Abgelaufen (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Noch nicht gültig (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Die Signatur des Inhabers (Key Binding JWT) fehlt.
+xlsx.verifiable-credential.failure.key-binding-form	Die Signatur des Inhabers (Key Binding JWT) ist fehlerhaft.
+xlsx.verifiable-credential.failure.key-binding-signature	Die Signatur des Inhabers (Key Binding JWT) passt nicht zum Schlüssel in cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	Die Signatur des Inhabers gehört nicht zu diesem Nachweis (sd_hash).
+xlsx.verifiable-credential.failure.audience	Der Empfänger (aud) weicht ab.
+xlsx.verifiable-credential.failure.nonce	Die Nonce weicht ab.
+xlsx.verifiable-credential.failure.digests	Die Hashwerte der mdoc-Elemente stimmen nicht.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Claim (PID)
+xlsx.verifiable-credential.template.header-element	Element (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Wert
+xlsx.verifiable-credential.template.header-disclose	Offenlegen
+xlsx.verifiable-credential.template.always	Immer
+xlsx.verifiable-credential.template.vct	Nachweistyp
+xlsx.verifiable-credential.template.iss	Aussteller
+xlsx.verifiable-credential.template.family-name	Nachname
+xlsx.verifiable-credential.template.given-name	Vorname
+xlsx.verifiable-credential.template.birth-date	Geburtsdatum
+xlsx.verifiable-credential.template.country	Ländercode
+xlsx.verifiable-credential.template.region	Region
+xlsx.verifiable-credential.template.locality	Ort
+xlsx.verifiable-credential.template.postal-code	Postleitzahl
+xlsx.verifiable-credential.template.age-over-20	Mindestens 20 Jahre
+xlsx.verifiable-credential.template.age-over-18	Mindestens 18 Jahre
+xlsx.verifiable-credential.template.nationalities	Staatsangehörigkeiten
+xlsx.verifiable-credential.template.issuing-country	Ausstellungsland
+xlsx.verifiable-credential.template.issuing-authority	Ausstellende Behörde
+xlsx.verifiable-credential.template.document-number	Führerscheinnummer
+xlsx.verifiable-credential.template.issue-date	Ausstellungsdatum
+xlsx.verifiable-credential.template.expiry-date	Ablaufdatum
+xlsx.verifiable-credential.template.driving-privileges	Fahrerlaubnisklassen
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokio
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Kommission für öffentliche Sicherheit Tokio
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Geben Sie für die Ränder eine Zahl von 0 oder größer ein.
+xlsx.cell.calculating	Wird berechnet…

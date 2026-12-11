@@ -171,7 +171,7 @@ export interface HostFolderListing {
  * - saveFileAs: the host judges conflicts and holds the locks; a failure is a HostFailure with its reason.
  * The smallest one (a SaaS where a folder is chosen and a file saved) is listFolder and saveFileAs. ibisOffice turns on what is given.
  */
-export type HostStorage = Pick<IbisOfficeHost, 'listFolder' | 'checkSaveTarget' | 'openFile' | 'saveFile' | 'saveFileAs' | 'renameFile' | 'getFileLocation' | 'listRecentFiles' | 'addRecentFile'>;
+export type HostStorage = Pick<IbisOfficeHost, 'listFolder' | 'checkSaveTarget' | 'openFile' | 'readFile' | 'saveFile' | 'saveFileAs' | 'renameFile' | 'getFileLocation' | 'listRecentFiles' | 'addRecentFile'>;
 export interface IbisOfficeHost {
     /**
      * One page of the children of a folder (null: the top). Used by the file window (open, save as, export).
@@ -181,7 +181,8 @@ export interface IbisOfficeHost {
      */
     listFolder?(req: {
         folderId: string | null;
-        purpose: 'open' | 'saveAs' | 'export';
+        /** 'ai' (K0212): the AIアシスタント's folder tools list the document's folder, a sub folder at a time (at most 200 calls for one tool call). */
+        purpose: 'open' | 'saveAs' | 'export' | 'ai';
         include: {
             folders: boolean;
             files: boolean;
@@ -213,6 +214,21 @@ export interface IbisOfficeHost {
         fileId: string;
     }): Promise<{
         ok: true;
+    } | HostFailure>;
+    /**
+     * K0212: the contents of a file, only read: the open document is not replaced, no lock moves and nothing is written. Used by the AIアシスタント's folder tools
+     * (`app_list_folder_files`, `app_get_folder_file`) on the files of the folder of the open document (`load`'s `folderId`), with `listFolder({ purpose: 'ai' })`.
+     * A file larger than `maxBytes` (4 MiB) is refused with `tooLarge` without being sent. The host judges the user's permission as for opening it (`noPermission`).
+     * ibisOffice waits 30 s. What it reads is not kept after the tool call, and the AI is told only the paths from the document's folder and the text (no id, no folder's name, no person).
+     * Without it (or without listFolder) the folder tools answer that the folder cannot be read.
+     */
+    readFile?(req: {
+        fileId: string;
+        maxBytes: number;
+        purpose: 'ai';
+    }): Promise<{
+        ok: true;
+        bytes: ArrayBuffer;
     } | HostFailure>;
     /** Save (Ctrl+S). bytes: the contents with the edits, in the file's own format. */
     saveFile?(req: {
@@ -348,6 +364,19 @@ export type IbisOfficeEvent = {
     name: string;
     error: string;
 } | {
+    type: 'rendered';
+    name: string;
+    kind: string;
+} | {
+    type: 'loadProgress';
+    name: string;
+    done: number;
+    total: number;
+    unit: 'sheet';
+} | {
+    type: 'loadCompleted';
+    name: string;
+} | {
     type: 'closeRequested';
 } | {
     type: 'download';
@@ -443,7 +472,7 @@ declare global {
 /** Direct embedding: the loader (main.js) is in this very page. The editor fills the page; `container` is the element it is for. */
 export declare function mount(container: HTMLElement, init: IbisOfficeMount): Promise<IbisOfficeHandle>;
 /** The names of the functions of `IbisOfficeHost`. */
-export declare const HOST_METHODS: readonly ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'];
+export declare const HOST_METHODS: readonly ['listFolder', 'checkSaveTarget', 'openFile', 'readFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'];
 export type HostMethod = (typeof HOST_METHODS)[number];
 export type AttachIframeInit = IbisOfficeMount & {
     /**

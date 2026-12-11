@@ -458,8 +458,10 @@ docx.context-menu.delete-column	कॉलम हटाएँ
 docx.paragraph-panel.align-indent	संरेखित करें & इंडेंट
 docx.cell-structure.merging-splitting-cells-can-t	इस दस्तावेज़ में सेल मर्ज या विभाजित करना सहेजा नहीं जा सकता: {error}
 docx.find.i-n	{n} में से {i}
-docx.find.n-results	{n} परिणाम
-docx.mod.n-characters	{n} वर्ण
+docx.find.n-results#one	{n} परिणाम
+docx.find.n-results#other	{n} परिणाम
+docx.mod.n-characters#one	{n} वर्ण
+docx.mod.n-characters#other	{n} वर्ण
 docx.style-panel.modify-style-name	शैली बदलें: {name}
 docx.help-panels.heading-n	शीर्षक {n}
 docx.toolbar.toc-n	विषय-सूची {n}
@@ -474,6 +476,19 @@ docx.toolbar.phonetic-guide	ध्वन्यात्मक गाइड…
 docx.ruby-panel.phonetic-guide	ध्वन्यात्मक गाइड
 docx.ruby-panel.ruby-text	रूबी टेक्स्ट
 docx.ruby-panel.remove-ruby	रूबी हटाएँ
+docx.ruby-panel.unify	ऑफ़सेट, आकार और फ़ॉन्ट पूरे दस्तावेज़ पर लागू करें
+docx.ruby-panel.offset	ऑफ़सेट
+docx.ruby-panel.font	फ़ॉन्ट
+docx.ruby-panel.size	आकार
+docx.ruby-panel.alignment	संरेखण
+docx.ruby-panel.align-center	मध्य
+docx.ruby-panel.align-distribute-1	वितरित 1
+docx.ruby-panel.align-distribute-2	वितरित 2
+docx.ruby-panel.align-left	बाएँ
+docx.ruby-panel.align-right	दाएँ
+docx.ruby-panel.align-right-vertical	दाएँ लंबवत
+docx.ruby-panel.split	विभाजित करें
+docx.ruby-panel.join	जोड़ें
 docx.ruby-panel.select-text-add-phonetic-guide	जिस टेक्स्ट में ध्वन्यात्मक गाइड जोड़नी है, उसे चुनें
 xlsx.table-to-range	सीमा में बदलें
 xlsx.conditional-menu	सशर्त फ़ॉर्मैटिंग
@@ -676,13 +691,6 @@ docx.picture.saturation.50	संतृप्ति 50%
 docx.picture.saturation.100	संतृप्ति 100% (सामान्य)
 docx.picture.saturation.200	संतृप्ति 200%
 docx.picture.saturation.300	संतृप्ति 300%
-docx.picture.transparency	चित्र पारदर्शिता
-docx.picture.transparency.0	पारदर्शिता 0% (अपारदर्शी)
-docx.picture.transparency.15	पारदर्शिता 15%
-docx.picture.transparency.30	पारदर्शिता 30%
-docx.picture.transparency.50	पारदर्शिता 50%
-docx.picture.transparency.65	पारदर्शिता 65%
-docx.picture.transparency.80	पारदर्शिता 80%
 docx.picture.soft-edge	नरम किनारे
 docx.picture.soft-edge.none	कोई नहीं
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1170,8 @@ docx.merge-panel.there-no-recipient-list	कोई प्राप्तकर�
 docx.merge-panel.there-no-document	कोई दस्तावेज़ नहीं है
 docx.merge-panel.mail-merge	मेल मर्ज
 docx.mail-merge	मेल मर्ज…
-merge.done	{n} प्राप्तकर्ताओं के परिणाम सहेजे गए
+merge.done#one	{n} प्राप्तकर्ता के परिणाम सहेजे गए
+merge.done#other	{n} प्राप्तकर्ताओं के परिणाम सहेजे गए
 docx.picture-panel.picture-corrections	चित्र सुधार
 docx.picture-panel.brightness-10-percent	चमक −10%
 docx.picture-panel.brightness-plus-10-percent	चमक +10%
@@ -1214,7 +1223,7 @@ _docx.moved-to-item-name-idx	{item_name} {idx} पर ले जाया गय
 _docx.moved-to-bookmark-name	बुकमार्क "{name}" पर ले जाया गया
 _docx.picture-n	चित्र {n}
 _docx.heading-level	शीर्षक {level}
-_docx.table-rows-rows-columns-columns	तालिका ({rows} पंक्तियाँ × {columns} कॉलम)
+_docx.table-rows-rows-columns-columns	तालिका ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	मर्ज किया परिणाम {n}
 _docx.style-st	शैली: {st}
@@ -1233,7 +1242,7 @@ _docx.form-item-2	आइटम 2
 _docx.form-item-3	आइटम 3
 _docx.heading-level-skipped-from-prev-to-curr-title	{prev} से {curr} तक शीर्षक स्तर छोड़ा गया ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	अस्पष्ट लिंक टेक्स्ट ("{text}")। ऐसा टेक्स्ट लिखें जो बताए कि लिंक कहाँ जाता है।
-_docx.check-results-errors-errors-warnings-warnings-no	जाँच परिणाम: {errors} त्रुटियाँ, {warnings} चेतावनियाँ, {notices} संकेत
+_docx.check-results-errors-errors-warnings-warnings-no	जाँच परिणाम: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	प्रतीक
 _docx.no-index-entries-found	कोई सूचकांक प्रविष्टि नहीं मिली।
 _docx.hyphen	हाइफ़न
@@ -1281,7 +1290,8 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	परिवर्तन 
 _docx.enter-a-field-code	फ़ील्ड कोड लिखें।
 _docx.caption-text	कैप्शन टेक्स्ट
 _docx.caption-text-2	कैप्शन टेक्स्ट
-_docx.count-results	{count} परिणाम
+_docx.count-results#one	{count} परिणाम
+_docx.count-results#other	{count} परिणाम
 _docx.in-line-with-text	पाठ के साथ पंक्ति में
 _docx.tab-stop-position-pt	टैब स्टॉप की स्थिति
 _docx.distribute-horizontally	क्षैतिज वितरित करें
@@ -1412,8 +1422,10 @@ docx.merge-panel.range-current	वर्तमान प्राप्तकर
 docx.merge-panel.range-from-to	से - तक
 docx.merge-panel.print-from	से
 docx.merge-panel.print-to	तक
-docx.merge.printed-count	{n} मर्ज किए दस्तावेज़ छापे गए
-docx.merge.exported-pdf-count	{n} मर्ज किए दस्तावेज़ PDF में निर्यात किए गए
+docx.merge.printed-count#one	{n} मर्ज किया दस्तावेज़ छापा गया
+docx.merge.printed-count#other	{n} मर्ज किए दस्तावेज़ छापे गए
+docx.merge.exported-pdf-count#one	{n} मर्ज किया दस्तावेज़ PDF में निर्यात किया गया
+docx.merge.exported-pdf-count#other	{n} मर्ज किए दस्तावेज़ PDF में निर्यात किए गए
 docx.merge.print-failed	मर्ज किए दस्तावेज़ छापने में विफल: {error}
 docx.merge.pdf-failed	मर्ज किया PDF निर्यात करने में विफल: {error}
 docx.merge.printing	मर्ज किए दस्तावेज़ संसाधित हो रहे हैं…
@@ -1470,7 +1482,8 @@ docx.compress.print-220-ppi	प्रिंट (220 ppi)
 docx.compress.web-150-ppi	वेब (150 ppi)
 docx.compress.email-96-ppi	ई-मेल (96 ppi)
 docx.compress.no-smaller	कोई चित्र छोटा नहीं किया जा सकता
-docx.compress.compressed-n	{n} चित्र संपीड़ित किए गए ({before} KB → {after} KB)
+docx.compress.compressed-n#one	{n} चित्र संपीड़ित किया गया ({before} KB → {after} KB)
+docx.compress.compressed-n#other	{n} चित्र संपीड़ित किए गए ({before} KB → {after} KB)
 docx.options.image-quality	इमेज आकार और गुणवत्ता…
 docx.options.image-quality.heading	इमेज आकार और गुणवत्ता
 docx.options.image.do-not-compress	फ़ाइल में इमेज संपीड़ित न करें
@@ -1538,8 +1551,9 @@ docx.merge-panel.check-errors	त्रुटियों की जाँच �
 docx.merge-panel.error-check.no-recipients	कोई प्राप्तकर्ता सूची लोड नहीं है।
 docx.merge-panel.error-check.no-fields	दस्तावेज़ में कोई मर्ज फ़ील्ड नहीं मिला।
 docx.merge-panel.error-check.missing-fields	प्राप्तकर्ता सूची में ये फ़ील्ड नहीं मिले: {fields}
-docx.merge-panel.error-check.empty-records	{count} खाली रिकॉर्ड मिले।
-docx.merge-panel.error-check.passed	मेल मर्ज में कोई त्रुटि नहीं मिली ({count} रिकॉर्ड, {field_count} फ़ील्ड)।
+docx.merge-panel.error-check.empty-records#one	{count} खाली रिकॉर्ड मिला।
+docx.merge-panel.error-check.empty-records#other	{count} खाली रिकॉर्ड मिले।
+docx.merge-panel.error-check.passed	मेल मर्ज में कोई त्रुटि नहीं मिली ({count}, {field_count})।
 docx.picture.artistic-effects	कलात्मक प्रभाव
 docx.picture.artistic-effects.applied	कलात्मक प्रभाव लागू किया गया।
 docx.picture.artistic-effects.none	कोई नहीं
@@ -1634,8 +1648,10 @@ docx.reference.insert-citation	उद्धरण सम्मिलित क�
 docx.reference.bibliography	संदर्भ सूची
 docx.reference.bibliography.update	संदर्भ सूची अद्यतन करें
 docx.reference.citation.inserted	उद्धरण "{tag}" सम्मिलित किया गया।
-docx.reference.bibliography.inserted	संदर्भ सूची सम्मिलित की गई ({count} प्रविष्टियाँ)।
-docx.reference.bibliography.updated	संदर्भ सूची अद्यतन की गई ({count} प्रविष्टियाँ)।
+docx.reference.bibliography.inserted#one	संदर्भ सूची सम्मिलित की गई ({count} प्रविष्टि)।
+docx.reference.bibliography.inserted#other	संदर्भ सूची सम्मिलित की गई ({count} प्रविष्टियाँ)।
+docx.reference.bibliography.updated#one	संदर्भ सूची अद्यतन की गई ({count} प्रविष्टि)।
+docx.reference.bibliography.updated#other	संदर्भ सूची अद्यतन की गई ({count} प्रविष्टियाँ)।
 docx.reference.bibliography.heading	संदर्भ सूची
 docx.reference.bibliography.no-citations	वर्तमान दस्तावेज़ में कोई स्रोत नहीं है।
 docx.reference.citation.default-tag	स्रोत
@@ -1796,9 +1812,12 @@ _docx.company-value	कंपनी: {value}
 _docx.last-modified-by-value	अंतिम बार संशोधित करने वाला: {value}
 _docx.custom-properties-count	कस्टम गुण ({count})
 _docx.found-details	मिला: {details}
-_docx.count-comments-found	{count} टिप्पणियाँ मिलीं
-_docx.count-revisions-found	{count} ट्रैक किए गए परिवर्तन मिले
-_docx.count-headers-footers-found	{count} हेडर और फ़ुटर मिले
+_docx.count-comments-found#one	{count} टिप्पणी मिली
+_docx.count-comments-found#other	{count} टिप्पणियाँ मिलीं
+_docx.count-revisions-found#one	{count} ट्रैक किया गया परिवर्तन मिला
+_docx.count-revisions-found#other	{count} ट्रैक किए गए परिवर्तन मिले
+_docx.count-headers-footers-found#one	{count} हेडर या फ़ुटर मिला
+_docx.count-headers-footers-found#other	{count} हेडर और फ़ुटर मिले
 _docx.count-hidden-text-found	{count} छिपे टेक्स्ट अंश मिले
 _docx.items	आइटम
 _docx.para-item	अनुच्छेद {para}
@@ -1831,13 +1850,15 @@ docx.print-panel.nup.8	प्रति शीट 8 पृष्ठ
 docx.print-panel.nup.16	प्रति शीट 16 पृष्ठ
 docx.print-panel.page-border	पृष्ठ बॉर्डर बनाएँ
 docx.print-panel.section.options	छपाई विकल्प
-docx.print-panel.summary	{total} में से {pages} पृष्ठ ({copies} प्रतियाँ)
+docx.print-panel.summary#one	{total} में से {pages} पृष्ठ ({copies})
+docx.print-panel.summary#other	{total} में से {pages} पृष्ठ ({copies})
 docx.print-panel.print	छापें
 docx.print-panel.no-pages-selected	छापने के लिए कोई पृष्ठ नहीं चुना गया।
 docx.print-panel.invalid-range-token	अमान्य पृष्ठ विनिर्देश: '{token}'
 docx.print-panel.section-not-found	निर्दिष्ट अनुभाग नहीं मिला: '{section}'
 docx.print-panel.page-in-section-not-found	अनुभाग {section} में पृष्ठ {page} नहीं मिला
-docx.print-panel.page-out-of-range	निर्दिष्ट पृष्ठ {page} सीमा से बाहर है (कुल {total} पृष्ठ)
+docx.print-panel.page-out-of-range#one	निर्दिष्ट पृष्ठ {page} सीमा से बाहर है (कुल {total} पृष्ठ)
+docx.print-panel.page-out-of-range#other	निर्दिष्ट पृष्ठ {page} सीमा से बाहर है (कुल {total} पृष्ठ)
 docx.reference.source-manager	स्रोत प्रबंधक…
 docx.source-manager.title	स्रोत प्रबंधक
 docx.source-manager.master-list	मास्टर सूची
@@ -2016,19 +2037,6 @@ docx.design.themes.slice	स्लाइस
 docx.design.themes.customize	थीम रंग और फ़ॉन्ट संपादित करें…
 docx.design.themes.applied	"{name}" थीम लागू की गई
 docx.design.theme-colors	रंग
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	ग्रेस्केल
-docx.design.theme-colors.blue_warm	नीला गर्म
-docx.design.theme-colors.blue	नीला
-docx.design.theme-colors.blue_green	नीला हरा
-docx.design.theme-colors.green	हरा
-docx.design.theme-colors.orange	नारंगी
-docx.design.theme-colors.red_orange	लाल नारंगी
-docx.design.theme-colors.violet	बैंगनी
-docx.design.theme-colors.aspect	एस्पेक्ट
-docx.design.theme-colors.median	मीडियन
 docx.design.theme-colors.customize	रंग अनुकूलित करें…
 docx.design.theme-colors.applied	"{name}" थीम रंग लागू किए गए
 docx.design.theme-colors.custom-applied	कस्टम थीम रंग और फ़ॉन्ट लागू किए गए
@@ -2084,7 +2092,8 @@ docx.ink.erase-all	सारा इंक मिटाएँ
 docx.ink.status.drawn	इंक स्ट्रोक जोड़ा गया
 docx.ink.status.converted-shape	इंक को आकार में बदला गया
 docx.ink.status.erased	इंक मिटाया गया
-docx.ink.status.selected-count	{count} इंक स्ट्रोक चुने गए
+docx.ink.status.selected-count#one	{count} इंक स्ट्रोक चुना गया
+docx.ink.status.selected-count#other	{count} इंक स्ट्रोक चुने गए
 docx.ink.status.gesture-delete	इशारा: स्ट्राइकथ्रू से टेक्स्ट हटाया गया
 docx.ink.status.gesture-select	इशारा: गोले से टेक्स्ट चुना गया
 docx.ink.status.gesture-highlight	इशारा: टेक्स्ट हाइलाइट किया गया
@@ -2173,7 +2182,8 @@ docx.source-manager.saved-current	"{tag}" वर्तमान दस्ता�
 docx.source-manager.citation-inserted	उद्धरण "{tag}" सम्मिलित किया गया।
 docx.list-style.default-name	कस्टम सूची
 docx.print-panel.range.no-selection	कोई चयन नहीं
-docx.print-panel.pages-of-total	{total} पृष्ठों में से
+docx.print-panel.pages-of-total#one	{total} पृष्ठ में से
+docx.print-panel.pages-of-total#other	{total} पृष्ठों में से
 docx.template.parse-error	पार्स त्रुटि: {error}
 docx.template.no-word-data	टेम्पलेट में Word दस्तावेज़ का डेटा नहीं है।
 docx.template.no-document	कोई दस्तावेज़ खुला नहीं है।
@@ -2211,7 +2221,8 @@ merge.flow.formats	फ़ॉर्मैट: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	प्राप्तकर्ता सूची + यह दस्तावेज़ → व्यक्तिगत पत्र
 merge.flow.edit-recipients	प्राप्तकर्ता संपादित करें…
 merge.flow.count	{n} चयनित / कुल {total}
-merge.flow.target-count	{n} प्राप्तकर्ता चुने गए
+merge.flow.target-count#one	{n} प्राप्तकर्ता चुना गया
+merge.flow.target-count#other	{n} प्राप्तकर्ता चुने गए
 merge.flow.new-list	प्राप्तकर्ता सूची बनाएँ…
 merge.flow.name	नाम
 merge.flow.company	कंपनी
@@ -2267,13 +2278,15 @@ merge.flow.filter-value	मिलाने वाला मान
 merge.review.fields-list	सम्मिलित करने वाले मर्ज फ़ील्ड
 merge.review.row-number	प्राप्तकर्ता {n}
 merge.review.no-issues	कोई मर्ज फ़ील्ड समस्या नहीं मिली।
-merge.review.issue-count	{n} आइटम जाँच माँगते हैं
+merge.review.issue-count#one	{n} आइटम जाँच माँगता है
+merge.review.issue-count#other	{n} आइटम जाँच माँगते हैं
 merge.review.empty-field	{name}: {field} खाली है
 merge.review.missing-field	फ़ील्ड “{field}” प्राप्तकर्ता सूची में नहीं है
 merge.review.more-issues	और खाली फ़ील्ड बचे हैं। प्राप्तकर्ता सूची जाँचें।
 merge.review.continue-empty	खाली फ़ील्ड के साथ आउटपुट करें
 merge.review.fix-missing	दस्तावेज़ देखने और फ़ील्ड या प्राप्तकर्ता सूची सुधारने के लिए कोई आइटम चुनें।
-merge.review.actual-output	यह आउटपुट: {n} प्राप्तकर्ता
+merge.review.actual-output#one	यह आउटपुट: {n} प्राप्तकर्ता
+merge.review.actual-output#other	यह आउटपुट: {n} प्राप्तकर्ता
 merge.review.more-recipients	और {n} अन्य
 merge.review.invalid-range	चुनी गई प्राप्तकर्ता सूची के भीतर मान्य आरंभ और अंत स्थिति लिखें।
 merge.review.output-range	आउटपुट के प्राप्तकर्ता (लक्ष्य सूची में स्थितियाँ)
@@ -2371,7 +2384,12 @@ docx.view.marks.optional-hyphens	वैकल्पिक हाइफ़न
 docx.view.marks.anchors	ऑब्जेक्ट एंकर
 docx.page-setup.tab-other	लेआउट
 docx.page-setup.columns	कॉलम
-docx.page-setup.columns-unit	कॉलम
+docx.page-setup.columns-n#one	{n} कॉलम
+docx.page-setup.columns-n#other	{n} कॉलम
+docx.page-setup.chars-unit#one	वर्ण
+docx.page-setup.chars-unit#other	वर्ण
+docx.page-setup.lines-unit#one	पंक्ति
+docx.page-setup.lines-unit#other	पंक्तियाँ
 docx.page-setup.grid-spec	ग्रिड
 docx.page-setup.grid-default	कोई ग्रिड नहीं
 docx.page-setup.grid-lines	केवल पंक्ति ग्रिड निर्दिष्ट करें
@@ -2408,13 +2426,31 @@ docx.style-panel.theme-body-latin	+मुख्य टेक्स्ट
 docx.style-panel.theme-heading-latin	+शीर्षक
 docx.style-panel.theme-body-east-asian	+मुख्य टेक्स्ट (एशियाई)
 docx.style-panel.theme-heading-east-asian	+शीर्षक (एशियाई)
-docx.odt-unkept.headers	हेडर और फ़ूटर
-docx.odt-unkept.notes	फ़ुटनोट और एंडनोट
-docx.odt-unkept.comments	टिप्पणियाँ
 docx.odt-unkept.shapes	आकृतियाँ और टेक्स्ट बॉक्स
-docx.odt-unkept.layout	पृष्ठ सेटअप, अनुच्छेद इंडेंट और अंतर, क्रमांकन, तालिका की सीमाएँ और चौड़ाई
-docx.odt-unkept.controls	फ़ॉर्म और सामग्री नियंत्रण (चेक बॉक्स, ड्रॉप-डाउन सूचियाँ आदि; जो वे दिखाते हैं वह पाठ के रूप में रहता है)
-docx.odt-unkept.table-styles	तालिका शैलियाँ (शीर्ष पंक्तियों और पट्टियों का स्वरूप; तालिकाएँ अपना रूप बनाए रखती हैं)
+docx.odt-unkept.row-lines	तालिका की पंक्तियों के भीतर खींची गई रेखाएँ (Ichitaro दस्तावेज़ों से)
+docx.odt-unkept.format-changes	अनुच्छेद, तालिका और पृष्ठ स्वरूपण के ट्रैक किए गए परिवर्तन
+docx.print.comment-balloon	टिप्पणी की गई [{mark}]:
+docx.show-borders-and-shading	बॉर्डर और छायांकन…
+docx.borders-shading.title	बॉर्डर और छायांकन
+docx.borders-shading.setting	सेटिंग
+docx.borders-shading.box	बॉक्स
+docx.borders-shading.all	सभी
+docx.borders-shading.grid	ग्रिड
+docx.borders-shading.custom	कस्टम
+docx.borders-shading.edges	बॉर्डर
+docx.borders-shading.inside-horizontal	अंदर का क्षैतिज बॉर्डर
+docx.borders-shading.inside-vertical	अंदर का लंबवत बॉर्डर
+docx.borders-shading.style	शैली
+docx.borders-shading.width	चौड़ाई
+docx.borders-shading.color	रंग
+docx.borders-shading.shading	भराव
+docx.borders-shading.no-color	कोई रंग नहीं
+docx.borders-shading.apply-to	इस पर लागू करें
+docx.borders-shading.cell	सेल
+docx.borders-shading.table	तालिका
+docx.borders-shading.paragraph	अनुच्छेद
+docx.ruby-panel.help-mouse	पूर्वावलोकन में आधार पाठ चुनें और राइट-क्लिक से जोड़ें। लाल ऊर्ध्वाधर रेखा दिखने पर राइट-क्लिक से विभाजित करें।
+docx.ruby-panel.help-touch	पूर्वावलोकन में आधार पाठ चुनें और देर तक दबाने से जोड़ें। लाल ऊर्ध्वाधर रेखा दिखने पर देर तक दबाने से विभाजित करें।
 # ibisOffice UI text (Hindi): fix. key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	मेरे डेटा में हेडर हैं: चालू
 fix.dedupe-edit.my-data-has-headers-off	मेरे डेटा में हेडर हैं: बंद
@@ -2461,16 +2497,20 @@ fix.help-panels.start	इससे शुरू करें
 fix.dedupe-edit.select-all	सभी चुनें
 fix.validation.clear-all	सभी साफ़ करें
 fix.pivot.settings	सेटिंग
-dedupe.done	{gone} डुप्लिकेट मान मिले और हटाए गए; {left} अनोखे मान बचे हैं।
+dedupe.done#one	{gone} डुप्लिकेट मान मिला और हटाया गया; {left}
+dedupe.done#other	{gone} डुप्लिकेट मान मिले और हटाए गए; {left}
 dedupe.column-heading	कॉलम {column} ({heading})
 dedupe.column	कॉलम {column}
-text-columns.done	{rows} पंक्तियाँ विभाजित की गईं।
+text-columns.done#one	{rows} पंक्ति विभाजित की गई।
+text-columns.done#other	{rows} पंक्तियाँ विभाजित की गईं।
 text-columns.source	विभाजित किए जाने वाले सेल: {cells}
 text-columns.quote	टेक्स्ट क्वालिफ़ायर: {quote}
 text-columns.format	कॉलम डेटा फ़ॉर्मैट: {format}
-goto-special.done	{count} सेल चुने गए।
+goto-special.done#one	{count} सेल चुना गया।
+goto-special.done#other	{count} सेल चुने गए।
 edit.refused	यह नहीं किया जा सकता ({error})।
-flash-fill.done	फ़्लैश फ़िल: {count} सेल भरे गए।
+flash-fill.done#one	फ़्लैश फ़िल: {count} सेल भरा गया।
+flash-fill.done#other	फ़्लैश फ़िल: {count} सेल भरे गए।
 fix.misc.flash-fill-couldn-t-recognize	फ़्लैश फ़िल कोई पैटर्न नहीं पहचान सका। कॉलम में एक उदाहरण लिखें और फिर कोशिश करें।
 fix.validation.any-value	कोई भी मान
 fix.validation.whole-number	पूर्ण संख्या
@@ -2965,7 +3005,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	इस फ़ोल्डर में {count} फ़ाइल(एँ) हैं जो ibisOffice का हिस्सा नहीं हैं। अपडेट इन्हें नहीं हटाएगा। सुरक्षा के लिए इन्हें किसी दूसरे फ़ोल्डर में ले जाने की सलाह दी जाती है।
+fix.update.user-files#one	इस फ़ोल्डर में {count} फ़ाइल है जो ibisOffice का हिस्सा नहीं है। अपडेट इसे नहीं हटाएगा। सुरक्षा के लिए इसे किसी दूसरे फ़ोल्डर में ले जाने की सलाह दी जाती है।
+fix.update.user-files#other	इस फ़ोल्डर में {count} फ़ाइलें हैं जो ibisOffice का हिस्सा नहीं हैं। अपडेट इन्हें नहीं हटाएगा। सुरक्षा के लिए इन्हें किसी दूसरे फ़ोल्डर में ले जाने की सलाह दी जाती है।
 fix.update.manual	नया संस्करण {version} उपलब्ध है।
 fix.update.flatpak.detail	डाउनलोड पेज से अपने सिस्टम (x86_64 या aarch64) के लिए .flatpak लें और इस कमांड से फिर से इंस्टॉल करें: {command}
 fix.update.source.detail	सोर्स अपडेट करके फिर से बिल्ड करें। डाउनलोड पेज: {url}
@@ -2992,7 +3033,8 @@ docx.form-fill.export-csv	CSV के रूप में लिखें
 docx.form-fill.export-json	JSON के रूप में लिखें
 docx.form-fill.exported	लिखा गया
 docx.form-fill.load-csv	CSV पढ़ें
-docx.form-fill.csv-loaded	CSV की {count} पंक्तियाँ पढ़ी गईं; पहली पंक्ति फ़ॉर्म भरती है।
+docx.form-fill.csv-loaded#one	CSV की {count} पंक्ति पढ़ी गई; पहली पंक्ति फ़ॉर्म भरती है।
+docx.form-fill.csv-loaded#other	CSV की {count} पंक्तियाँ पढ़ी गईं; पहली पंक्ति फ़ॉर्म भरती है।
 docx.form-fill.csv-empty	CSV में कोई पंक्ति नहीं है।
 docx.form-fill.csv-native-only	ब्राउज़र में अभी CSV पढ़ना उपलब्ध नहीं है।
 docx.form-fill.prev	पिछली पंक्ति
@@ -3001,11 +3043,14 @@ docx.form-fill.write-documents	भरे दस्तावेज़ लिख�
 docx.form-fill.write-needs-file	पहले फ़ॉर्म सहेजें; उसकी फ़ाइल दस्तावेज़ों का टेम्पलेट है।
 docx.form-fill.write-needs-csv	पहले CSV पढ़ें; हर पंक्ति से एक दस्तावेज़ बनता है।
 docx.form-fill.write-definition	फ़ॉर्म परिभाषा चुनें (JSON या YAML)
-docx.form-fill.write-done	फ़ोल्डर में {count} दस्तावेज़ (record-1.docx ...) लिखे गए।
+docx.form-fill.write-done#one	फ़ोल्डर में {count} दस्तावेज़ (record-1.docx ...) लिखा गया।
+docx.form-fill.write-done#other	फ़ोल्डर में {count} दस्तावेज़ (record-1.docx ...) लिखे गए।
 docx.form-fill.load-definition	फ़ॉर्म परिभाषा पढ़ें
 docx.form-fill.make-definition	फ़ॉर्म परिभाषा बनाएँ (हर फ़ील्ड टेक्स्ट के रूप में)
-docx.form-fill.definition-loaded	{count} फ़ील्ड की परिभाषा पढ़ी गई (type, maxChars, format)।
-docx.form-fill.too-long	{chars} वर्ण; सीमा {max} है।
+docx.form-fill.definition-loaded#one	{count} फ़ील्ड की परिभाषा पढ़ी गई (type, maxChars, format)।
+docx.form-fill.definition-loaded#other	{count} फ़ील्ड की परिभाषा पढ़ी गई (type, maxChars, format)।
+docx.form-fill.too-long#one	{chars} वर्ण; सीमा {max} है।
+docx.form-fill.too-long#other	{chars} वर्ण; सीमा {max} है।
 docx.form-fill.not-number	संख्या लिखें (अंक और दशमलव बिंदु, कॉमा या इकाइयाँ नहीं)।
 docx.form-fill.export-refused	नहीं लिखा गया: पहले ये फ़ील्ड सुधारें: {fields}
 fix.update.log-none	अभी तक कोई अपडेट लॉग नहीं है।
@@ -3036,6 +3081,7 @@ medical.dicom.params-heading	इमेजिंग और चित्र मा
 medical.dicom.params-head	| मद | मान |
 medical.dicom.warning.compressed	ट्रांसफ़र सिंटैक्स `{ts_uid}` संपीड़ित है, इसलिए Wasm या लाइट मोड में चित्र डीकोड नहीं हुआ और केवल मेटाडेटा निकाला गया (असंपीड़ित चित्र उपयोग करें या डेस्कटॉप संस्करण पर बदलें)।
 medical.dicom.warning.size	चित्र का आकार समर्थित सीमा से बाहर है, इसलिए पूर्वावलोकन छोड़ा गया।
+medical.dicom.warning.pixels-short	चित्र का डेटा घोषित आकार से छोटा है, इसलिए पूर्वावलोकन छोड़ दिया गया।
 medical.dicom.warning.pixel-format	पिक्सल फ़ॉर्मैट (samples={samples}, bits={bits}) समर्थित नहीं है, इसलिए केवल मेटाडेटा निकाला गया।
 medical.dicom.warning.j2k-unreadable	JPEG 2000 पिक्सल डेटा पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया।
 medical.dicom.warning.jls-unreadable	JPEG-LS पिक्सल डेटा पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया।
@@ -3044,15 +3090,19 @@ medical.dicom.warning.j2k-decode	JPEG 2000 डीकोडिंग विफल
 medical.dicom.warning.jls-decode	JPEG-LS डीकोडिंग विफल रही, इसलिए केवल मेटाडेटा निकाला गया: {error}
 medical.dicom.warning.jxl-header	JPEG-XL हेडर पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया: {error}
 medical.dicom.warning.jxl-frame	JPEG-XL फ़्रेम रेंडर नहीं हो सका, इसलिए केवल मेटाडेटा निकाला गया: {error}
-medical.dicom.warning.j2k-channels	{count} चैनल वाला JPEG 2000 चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
-medical.dicom.warning.jls-channels	{count} घटकों वाला JPEG-LS चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
-medical.dicom.warning.jxl-channels	{count} चैनल वाला JPEG-XL चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.j2k-channels#one	{count} चैनल वाला JPEG 2000 चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.j2k-channels#other	{count} चैनल वाला JPEG 2000 चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jls-channels#one	{count} घटक वाला JPEG-LS चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jls-channels#other	{count} घटकों वाला JPEG-LS चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jxl-channels#one	{count} चैनल वाला JPEG-XL चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jxl-channels#other	{count} चैनल वाला JPEG-XL चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
 medical.fhir.default-title	HL7 FHIR दस्तावेज़
 medical.fhir.default-title-xml	HL7 FHIR XML दस्तावेज़
 medical.cda.default-title	विशिष्ट स्वास्थ्य जाँच (HL7 CDA) दस्तावेज़
 medical.fhir.default-title-docx	रेफ़रल पत्र
 medical.fhir.notice	यह दृश्य HL7 FHIR डेटा का सटीक संरचित प्रतिलेखन है और निदान या उपचार संबंधी निर्णयों का समर्थन नहीं करता।
-medical.fhir.authenticity	**प्रामाणिकता (Provenance/हस्ताक्षर)**: {provenance} Provenance, {signatures} हस्ताक्षर तत्व (हस्ताक्षरकर्ता: {signers})
+medical.fhir.authenticity#one	**प्रामाणिकता (Provenance/हस्ताक्षर)**: {provenance} Provenance, {signatures} हस्ताक्षर तत्व (हस्ताक्षरकर्ता: {signers})
+medical.fhir.authenticity#other	**प्रामाणिकता (Provenance/हस्ताक्षर)**: {provenance} Provenance, {signatures} हस्ताक्षर तत्व (हस्ताक्षरकर्ता: {signers})
 medical.fhir.patient-heading	रोगी की जानकारी
 medical.fhir.patient-head	| मद | सामग्री |
 medical.fhir.patient-id	रोगी ID
@@ -3143,7 +3193,8 @@ medical.pii.location.document	दस्तावेज़
 medical.pii.location.paragraph	अनुच्छेद {no}
 medical.pii.detail.hidden-slide	इसमें छिपी स्लाइड है
 medical.pii.detail.notes	स्पीकर नोट्स में टेक्स्ट है
-medical.pii.detail.comments	इसमें {count} टिप्पणियाँ हैं
+medical.pii.detail.comments#one	इसमें {count} टिप्पणी है
+medical.pii.detail.comments#other	इसमें {count} टिप्पणियाँ हैं
 medical.pii.detail.hidden-sheet	इसमें छिपी वर्कशीट है
 medical.pii.detail.personal-number	व्यक्तिगत संख्या (My Number) के रूप में 12 अंकों की स्ट्रिंग मिली
 medical.pii.detail.patient-id	रोगी ID या बीमित व्यक्ति संख्या वाला टेक्स्ट मिला
@@ -3646,6 +3697,7 @@ pptx.normal-view	सामान्य दृश्य
 pptx.grid-view	ग्रिड दृश्य
 pptx.reading-view	पठन दृश्य
 pptx.reading.slide-count	स्लाइड {current} / {total}
+pptx.thumbnails-pane	थंबनेल
 pptx.notes	स्पीकर नोट्स दिखाएँ
 pptx.new-slide	नई स्लाइड
 pptx.duplicate-slide	स्लाइड की प्रतिलिपि बनाएँ
@@ -4280,7 +4332,8 @@ fill.path.rect	केंद्र में नीले से सफ़ेद,
 fill.path.shape	केंद्र में नीले से सफ़ेद, आकार
 pptx.chrome.clear-all-formatting	सारा फ़ॉर्मैटिंग साफ़ करें (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} सेकंड
-pptx.chrome.count-shapes-selected	{count} आकार चुने गए
+pptx.chrome.count-shapes-selected#one	{count} आकार चुना गया
+pptx.chrome.count-shapes-selected#other	{count} आकार चुने गए
 pptx.chrome.pattern-preset	पैटर्न ({preset})
 pptx.chrome.slide-index	स्लाइड {index}
 pptx.grid-view.slide-n	स्लाइड {n}
@@ -4430,14 +4483,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	नए आकार में फ़�
 pptx.theme-colors	थीम रंग और फ़ॉन्ट…
 pptx.theme.palette	थीम रंग पैलेट
 pptx.theme.palette-selected	चयनित स्लाइड पर थीम रंग लागू करें
-pptx.theme.palette.office	Office (मानक)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	एस्पेक्ट
-pptx.theme.palette.apex	एपेक्स
-pptx.theme.palette.slate	स्लेट
-pptx.theme.palette.median	मीडियन
-pptx.theme.palette.orient	ओरिएंट
-pptx.theme.palette.blue	नीला II
 pptx.theme.save-theme	वर्तमान थीम सहेजें...
 pptx.theme.effects	थीम प्रभाव
 pptx.theme.effects.office	Office (मानक)
@@ -4562,7 +4607,8 @@ pptx.replace-fonts	फ़ॉन्ट बदलें…
 pptx.replace-fonts.with	के साथ
 pptx.replace-fonts.replace	इससे बदलें
 pptx.replace-fonts.fonts-used-presentation	प्रस्तुति में उपयोग किए गए फ़ॉन्ट
-pptx.replace-fonts.replaced-fonts-n-location-s	{n} स्थानों पर फ़ॉन्ट बदले गए
+pptx.replace-fonts.replaced-fonts-n-location-s#one	{n} स्थान पर फ़ॉन्ट बदले गए
+pptx.replace-fonts.replaced-fonts-n-location-s#other	{n} स्थानों पर फ़ॉन्ट बदले गए
 pptx.replace-fonts.font-replace-was-not-found	बदलने वाला फ़ॉन्ट नहीं मिला
 pptx.table-style-options	तालिका शैली विकल्प
 pptx.table-style	तालिका शैली
@@ -4664,7 +4710,8 @@ pptx.misc.clear-all-ink-slide	स्लाइड की सारी इंक �
 pptx.slideshow.see-all-slides	सभी स्लाइड देखें
 pptx.misc.see-all-slides	सभी स्लाइड देखें
 pptx.grid-view.slide-sorter	स्लाइड सॉर्टर
-pptx.grid-view.n-slides	{n} स्लाइड
+pptx.grid-view.n-slides#one	{n} स्लाइड
+pptx.grid-view.n-slides#other	{n} स्लाइड
 pptx.gridlines	ग्रिडलाइन
 pptx.guides	गाइड
 pptx.snap-to-grid	ग्रिड पर स्नैप करें
@@ -5012,7 +5059,8 @@ pptx.print-panel.current-slide	वर्तमान स्लाइड
 pptx.print-panel.custom-range	कस्टम सीमा
 pptx.print-panel.slides-placeholder	जैसे 1,3,5-8
 pptx.print-panel.full-page-slides	पूरे पृष्ठ पर स्लाइड
-pptx.print-panel.handouts-n-slides-per-page	हैंडआउट (प्रति पृष्ठ {n} स्लाइड)
+pptx.print-panel.handouts-n-slides-per-page#one	हैंडआउट (प्रति पृष्ठ {n} स्लाइड)
+pptx.print-panel.handouts-n-slides-per-page#other	हैंडआउट (प्रति पृष्ठ {n} स्लाइड)
 pptx.print-panel.color	रंग
 pptx.print-panel.grayscale	ग्रेस्केल
 pptx.print-panel.pure-black-white	शुद्ध काला और सफ़ेद
@@ -5038,7 +5086,8 @@ pptx.compress.web-150-ppi	वेब (150 ppi)
 pptx.compress.e-mail-96-ppi	ई-मेल (96 ppi)
 pptx.compress.compress-pictures	चित्र संपीड़ित करें
 pptx.compress.no-pictures-can-made-smaller	कोई चित्र छोटा नहीं किया जा सकता
-pptx.compress.compressed-n-picture-s-before	{n} चित्र संपीड़ित किए गए ({before} KB से {after} KB)
+pptx.compress.compressed-n-picture-s-before#one	{n} चित्र संपीड़ित किया गया ({before} KB से {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	{n} चित्र संपीड़ित किए गए ({before} KB से {after} KB)
 transition.morph	मॉर्फ़
 transition.dir.by-object	ऑब्जेक्ट
 transition.dir.by-word	शब्द
@@ -5169,15 +5218,20 @@ _pptx.company-value	कंपनी: {value}
 _pptx.last-modified-by-value	अंतिम बार संशोधित करने वाला: {value}
 _pptx.custom-properties-count	कस्टम गुण ({count})
 _pptx.found-details	मिला: {details}
-_pptx.count-comments-found	{count} टिप्पणियाँ मिलीं
-_pptx.speaker-notes-found-on-count-slides	{count} स्लाइड पर स्पीकर नोट्स मिले
-_pptx.count-hidden-slides-found	{count} छिपी स्लाइड मिलीं
+_pptx.count-comments-found#one	{count} टिप्पणी मिली
+_pptx.count-comments-found#other	{count} टिप्पणियाँ मिलीं
+_pptx.speaker-notes-found-on-count-slides#one	{count} स्लाइड पर स्पीकर नोट्स मिले
+_pptx.speaker-notes-found-on-count-slides#other	{count} स्लाइड पर स्पीकर नोट्स मिले
+_pptx.count-hidden-slides-found#one	{count} छिपी स्लाइड मिली
+_pptx.count-hidden-slides-found#other	{count} छिपी स्लाइड मिलीं
 _pptx.count-off-slide-objects-found	{count} स्लाइड से बाहर के ऑब्जेक्ट मिले
 _pptx.series-number	श्रृंखला {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} स्लाइड)
+_pptx.count-slides#one	({count} स्लाइड)
+_pptx.count-slides#other	({count} स्लाइड)
 _pptx.shape-n	आकार {n}
-_pptx.n-times	🔁{n} बार
+_pptx.n-times#one	🔁{n} बार
+_pptx.n-times#other	🔁{n} बार
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ क्लिक पर: {name}
@@ -5192,7 +5246,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	स्लाइड {slide
 _pptx.the-contrast-between-the-text-color-text-and-the	टेक्स्ट रंग (#{text}) और पृष्ठभूमि रंग (#{background}) के बीच कंट्रास्ट कम है ({ratio}:1; अनुशंसित {recommended}:1 या अधिक), इसलिए टेक्स्ट पढ़ने में कठिन हो सकता है। टेक्स्ट या पृष्ठभूमि रंग समायोजित करें।
 _pptx.slide-slide-num-check-the-reading-order	स्लाइड {slide_num}: पढ़ने का क्रम जाँचें
 _pptx.slide-slide-num-duplicate-slide-title-title	स्लाइड {slide_num}: दोहराया गया स्लाइड शीर्षक ({title})
-_pptx.checked-again-count-issues	फिर से जाँचा: {count} समस्याएँ
+_pptx.checked-again-count-issues#one	फिर से जाँचा: {count} समस्या
+_pptx.checked-again-count-issues#other	फिर से जाँचा: {count} समस्याएँ
 _pptx.slide-slide-num-shape-name	स्लाइड {slide_num} - {shape_name}
 _pptx.group-n	समूह {n}
 _pptx.name-text	{name}: {text}
@@ -5267,10 +5322,12 @@ _pptx.poster-image	पोस्टर चित्र
 _pptx.kind-background	{kind} पृष्ठभूमि
 _pptx.slide-n-of-total	स्लाइड {n} / {total}
 _pptx.left-indent-pt	बायाँ इंडेंट
-_pptx.outer-shadow-count-shapes	बाहरी छाया ({count} आकार)
+_pptx.outer-shadow-count-shapes#one	बाहरी छाया ({count} आकार)
+_pptx.outer-shadow-count-shapes#other	बाहरी छाया ({count} आकार)
 _pptx.100	100%
 _pptx.items	आइटम
-_pptx.kind-count-shapes	{kind} ({count} आकार)
+_pptx.kind-count-shapes#one	{kind} ({count} आकार)
+_pptx.kind-count-shapes#other	{kind} ({count} आकार)
 _pptx.return-to-normal-view	सामान्य दृश्य पर लौटें
 _pptx.first-line-indent-pt	पहली पंक्ति का इंडेंट
 _pptx.custom-show	कस्टम शो
@@ -5279,7 +5336,8 @@ _pptx.n-of-total	{total} में से {n}
 _pptx.speaker-notes	स्पीकर नोट्स
 _pptx.paragraph-line-spacing-spacing-indentation	अनुच्छेद (पंक्ति अंतराल, अंतराल, इंडेंट)
 _pptx.this-file-is-not-a-picture	यह फ़ाइल चित्र नहीं है।
-_pptx.glow-count-shapes	चमक ({count} आकार)
+_pptx.glow-count-shapes#one	चमक ({count} आकार)
+_pptx.glow-count-shapes#other	चमक ({count} आकार)
 _pptx.can-t-save	सहेजा नहीं जा सका।
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	पंक्ति अंतराल, अनुच्छेद अंतराल या इंडेंट के लिए pt में मान्य मान लिखें।
 _pptx.replace-fonts	फ़ॉन्ट बदलें
@@ -5453,7 +5511,8 @@ pptx.audio.insert-to-slide	स्लाइड में सम्मिलित
 pptx.audio.recorded-inserted	ऑडियो "{name}" सम्मिलित किया गया
 pptx.audio-record	ऑडियो रिकॉर्ड करें…
 pptx.media.section-title	मीडिया संपीड़न & संगतता
-pptx.media.media-count	{count} मीडिया फ़ाइलें
+pptx.media.media-count#one	{count} मीडिया फ़ाइल
+pptx.media.media-count#other	{count} मीडिया फ़ाइलें
 pptx.media.compress	मीडिया संपीड़ित करें
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -5557,7 +5616,8 @@ pptx.compare.kind.line	रेखा
 pptx.compare.kind.shape	आकार
 pptx.compare.kind.table	तालिका
 pptx.compare.kind.object	ऑब्जेक्ट
-pptx.compare.title-count	{title} ({n} परिवर्तन)
+pptx.compare.title-count#one	{title} ({n} परिवर्तन)
+pptx.compare.title-count#other	{title} ({n} परिवर्तन)
 pptx.compare.slide-added	➕ [स्लाइड जोड़ी गई] स्लाइड {n}: {title}
 pptx.compare.slide-deleted	➖ [स्लाइड हटाई गई] स्लाइड {n}: {title}
 pptx.compare.slide-modified	📝 स्लाइड {n}: {title}
@@ -6132,6 +6192,10 @@ pptx.grid-guides-panel.show-guides	स्क्रीन पर ड्रॉइ�
 pptx.grid-guides-panel.smart-guides	आकार संरेखित होने पर स्मार्ट गाइड दिखाएँ
 pptx.grid-guides-panel.spacing-error	ग्रिड अंतराल 0.03 cm से 14.2 cm के बीच संख्या में लिखें
 pptx.links.enter-address	लिंक का पता लिखें, या इस दस्तावेज़ में कोई स्थान चुनें।
+pptx.marp-theme	Marp थीम…
+pptx.marp-theme.title	Marp थीम
+pptx.marp-theme.theme	थीम
+pptx.marp-theme.custom	(कस्टम रंग)
 # ibisOffice UI text (Hindi): shell (common). key<TAB>text (shell/i18n.rs).
 menu.file	फ़ाइल
 menu.edit	संपादित करें
@@ -6820,6 +6884,8 @@ file.print-failed	छापा नहीं जा सका: {error}
 file.print-exit	Preview से छापा नहीं जा सका (निकास कोड {status})
 file.pick-failed	फ़ाइल चुनी नहीं जा सकी: {error}
 file.opening	{name} खोला जा रहा है…
+file.saving-progress	{name} सहेजा जा रहा है…
+file.exporting-progress	{name} निर्यात किया जा रहा है…
 file.open-failed	{name} खोला नहीं जा सका: {error}
 file.read-crashed	इस फ़ाइल की सामग्री नहीं पढ़ी जा सकी (आंतरिक त्रुटि)
 align.left	बाएँ संरेखित करें
@@ -6954,6 +7020,10 @@ autocorrect.auto-lists	* या 1. से शुरू होने वाले
 autocorrect.auto-borders	--- या === का अनुच्छेद Enter दबाने पर बॉर्डर रेखा बनाएँ
 _shell.hide-notes-pane	नोट्स छिपाएँ
 _shell.show-notes-pane	नोट्स दिखाएँ
+_shell.hide-thumbnails-pane	थंबनेल छिपाएँ
+_shell.show-thumbnails-pane	थंबनेल दिखाएँ
+_shell.hide-navigation-pane	नेविगेशन फलक छिपाएँ
+_shell.show-navigation-pane	नेविगेशन फलक दिखाएँ
 shell.linux-desktop.ask	ibisOffice को ऐप्स की सूची में जोड़ें?
 shell.linux-desktop.ask.detail	इसके बाद आप इसे ऐप्स की सूची से शुरू कर सकते हैं, और दस्तावेज़, कार्यपुस्तिका और प्रस्तुतियों (.docx, .xlsx, .pptx आदि) के लिए "किसी अन्य ऐप से खोलें" में दिखेगा। इसके बिना डॉक में ibisOffice का आइकन नहीं दिख सकता। केवल आपका होम फ़ोल्डर बदला जाता है, और यह बाद में सहायता > ऐप्स की सूची में जोड़ें से किया जा सकता है।
 shell.linux-desktop.yes	जोड़ें
@@ -6969,8 +7039,10 @@ grammar.missing-space	स्पेस गायब है
 grammar.multiple-spaces	एकाधिक स्पेस
 grammar.capitalization	बड़े अक्षर का उपयोग
 editor.csv.loading-first	CSV लोड हो रहा है... (100,000 पंक्तियाँ लोड हुईं)
-editor.csv.loaded	CSV लोड हुआ ({rows} पंक्तियाँ)
-editor.csv.loading	CSV लोड हो रहा है... ({rows} पंक्तियाँ लोड हुईं)
+editor.csv.loaded#one	CSV लोड हुआ ({rows} पंक्ति)
+editor.csv.loaded#other	CSV लोड हुआ ({rows} पंक्तियाँ)
+editor.csv.loading#one	CSV लोड हो रहा है... ({rows} पंक्ति लोड हुई)
+editor.csv.loading#other	CSV लोड हो रहा है... ({rows} पंक्तियाँ लोड हुईं)
 shell.embed.download	डाउनलोड
 shell.embed.close	बंद करें
 settings.view.scrollbars-always	हमेशा स्क्रॉल बार दिखाएँ
@@ -7305,6 +7377,9 @@ shell.infobar.cmyk.choose-short	चुनें
 shell.infobar.cmyk.source	डाउनलोड पेज खोलें
 shell.infobar.cmyk.later	बाद में
 shell.infobar.cmyk.simple	सरल रूपांतरण के साथ जारी रखें
+shell.infobar.cjk-font.title	फ़ॉन्ट
+shell.infobar.cjk-font.message	यह PDF जापानी, चीनी या कोरियाई फ़ॉन्ट का उपयोग करता है जो इसमें एम्बेड नहीं हैं, और इस PC पर उनमें से कोई नहीं है। टेक्स्ट दिखाने के लिए फ़ॉन्ट डाउनलोड करें।
+shell.infobar.cjk-font.download	फ़ॉन्ट डाउनलोड करें
 shell.cmyk.profile.title	CMYK प्रोफ़ाइल
 shell.cmyk.profile.simple	सरल रूपांतरण (कोई प्रोफ़ाइल नहीं)
 shell.cmyk.profile.choose-file	फ़ाइल चुनें…
@@ -7419,7 +7494,8 @@ shell.web-pdf.making	PDF बनाया जा रहा है…
 shell.web-pdf.exported	PDF में निर्यात किया गया
 shell.web-pdf.print-opened	PDF नए टैब में खोला गया। ब्राउज़र से छापें।
 shell.web-pdf.pictures-skipped	ब्राउज़र संस्करण में रंग, फ़्रेम, हैंडआउट, नोट्स और रूपरेखा की छपाई सेटिंग PDF पर लागू नहीं होतीं। पृष्ठ जैसे हैं वैसे बनाए गए
-shell.web-pdf.missing-glyphs	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं हैं
+shell.web-pdf.missing-glyphs#one	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं है
+shell.web-pdf.missing-glyphs#other	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं हैं
 shell.host.export-not-allowed	इस प्रारूप में निर्यात बंद है।
 shell.host.local-save-refused	फ़ाइल इस कंप्यूटर पर सहेजी नहीं गई।
 shell.infobar.signature.title	डिजिटल हस्ताक्षर
@@ -7486,9 +7562,11 @@ shell.signature.report.pdf-signer	  हस्ताक्षरकर्ता (
 shell.signature.report.pdf-reason	  कारण: {reason}
 shell.signature.report.pdf-format	  हस्ताक्षर प्रारूप: {name}
 shell.signature.report.pdf-notice	केवल ढाँचे की तुलना की गई: हस्ताक्षर जिस बाइट सीमा को ढकता है वह फ़ाइल में फ़िट होती है या नहीं, और हस्ताक्षर के बाद फ़ाइल में कुछ जोड़ा गया या नहीं। हस्ताक्षर मान (प्रमाणपत्र का हस्ताक्षर), प्रमाणपत्र का भरोसा और निरस्तीकरण, तथा टाइम स्टैंप नहीं जाँचे गए, इसलिए यह हस्ताक्षर के वैध होने का निर्णय नहीं है।
-shell.signature.report.xps-count	इस फ़ाइल में {count} डिजिटल हस्ताक्षर हैं। उनके मान और डाइजेस्ट की तुलना नहीं की गई।
+shell.signature.report.xps-count#one	इस फ़ाइल में {count} डिजिटल हस्ताक्षर है। उसके मान और डाइजेस्ट की तुलना नहीं की गई।
+shell.signature.report.xps-count#other	इस फ़ाइल में {count} डिजिटल हस्ताक्षर हैं। उनके मान और डाइजेस्ट की तुलना नहीं की गई।
 shell.signature.result.pdf-whole	हस्ताक्षरित सीमा पूरी फ़ाइल को ढकती है
-shell.signature.result.pdf-later	हस्ताक्षर के बाद फ़ाइल में जोड़ा गया (संशोधन {revision}, {count} ऑब्जेक्ट बदले)
+shell.signature.result.pdf-later#one	हस्ताक्षर के बाद फ़ाइल में जोड़ा गया (संशोधन {revision}, {count} ऑब्जेक्ट बदला)
+shell.signature.result.pdf-later#other	हस्ताक्षर के बाद फ़ाइल में जोड़ा गया (संशोधन {revision}, {count} ऑब्जेक्ट बदले)
 shell.signature.result.pdf-invalid	हस्ताक्षरित सीमा खराब है या फ़ाइल में फ़िट नहीं होती
 shell.signature.report.ofd-algorithms	  एल्गोरिदम: हस्ताक्षर {sig}, डाइजेस्ट {check}
 toolbar.scene.doc.none	कोई नहीं
@@ -7541,7 +7619,8 @@ review.accessibility-check	सुलभता जाँचें…
 review.compatibility-check	संगतता जाँचें…
 review.pii-check	बची व्यक्तिगत जानकारी जाँचें…
 pii.clean	कोई बची व्यक्तिगत जानकारी नहीं मिली (छिपी स्लाइड या शीट, नोट्स, टिप्पणियाँ, व्यक्तिगत संख्या या रोगी ID जैसी दिखने वाली संख्याएँ)।
-pii.found	{count} स्थानों को देखने की ज़रूरत है।
+pii.found#one	{count} स्थान को देखने की ज़रूरत है।
+pii.found#other	{count} स्थानों को देखने की ज़रूरत है।
 pii.more	{count} और
 insert.medical-image	चिकित्सा चित्र (DICOM)…
 dicom.insert.title	चिकित्सा चित्र (DICOM) को गुमनाम करके सम्मिलित करें
@@ -7550,10 +7629,7 @@ dicom.insert.no-image	इस DICOM फ़ाइल से कोई चित्
 dicom.insert.read-failed	फ़ाइल पढ़ी नहीं जा सकी: {error}
 dicom.insert.burned-in	इस चित्र पर (BurnedInAnnotation) चिह्न है, यानी रोगी का नाम, ID या तारीखें पिक्सल में अंकित हैं। सम्मिलित करने से पहले बाईं ओर चित्र के उन हिस्सों पर खींचकर उन्हें काला करें।
 dicom.insert.hint	काला करने का क्षेत्र जोड़ने के लिए चित्र पर खींचें। क्षेत्र को हिलाने के लिए उसे खींचें।
-dicom.insert.ranges	काले किए जाने वाले क्षेत्र
-dicom.insert.none	अभी कोई क्षेत्र नहीं है।
-dicom.insert.range-label	क्षेत्र {no}   बाएँ {x}   ऊपर {y}   {width} × {height}
-dicom.rect.delete	हटाएँ
+dicom.insert.hint-select	{key}+क्लिक से क्षेत्र चयन में जुड़ता है या उससे हटता है। चुने गए क्षेत्रों को हटाने के लिए राइट-क्लिक करें।
 dicom.insert.strip-dates	तारीखें हटाएँ (अध्ययन, श्रृंखला, अधिग्रहण और सामग्री की तारीखें)
 dicom.insert.extra-tags	हटाने के लिए और टैग
 dicom.tags.open	टैग चुनें...
@@ -7572,7 +7648,8 @@ dicom.tags.category.institution	संस्थान
 dicom.tags.category.date	तारीख
 dicom.tags.category.device	उपकरण
 dicom.tags.category.other	अन्य
-dicom.insert.size	चित्र आकार: {width} × {height} पिक्सल
+dicom.insert.size#one	चित्र आकार: {width} × {height} पिक्सल
+dicom.insert.size#other	चित्र आकार: {width} × {height} पिक्सल
 dicom.insert.note	सम्मेलन भाषणों, केस रिपोर्ट और शोध सामग्री के लिए। निदान के लिए नहीं। काले किए गए क्षेत्र पिक्सल से हट जाते हैं; मूल पिक्सल दस्तावेज़ में नहीं रखे जाते।
 dicom.insert.apply	सम्मिलित करें
 dicom.insert.inserted	गुमनाम चिकित्सा चित्र सम्मिलित किया गया ({count} काले किए गए क्षेत्र)।
@@ -7618,7 +7695,7 @@ app.hide	ibisOffice छिपाएँ
 file.copy-download	प्रति सहेजें (डाउनलोड)
 shell.action.close	बंद करें
 pii.remove	हटाएँ…
-pii.remove.what	हटाए जाने वाले: {slides} छिपी स्लाइड, {sheets} छिपी शीट, {notes} नोट्स, {comments} टिप्पणियाँ।
+pii.remove.what	हटाए जाने वाले: {slides}, {sheets}, {notes}, {comments}।
 pii.remove.confirm	ये दस्तावेज़ से हटा दिए जाएँगे। आप इसे पूर्ववत कर सकते हैं। जारी रखें?
 vsdx.read-only	Visio ड्रॉइंग केवल-पठन हैं।
 vsdx.preview	Visio पूर्वावलोकन · केवल-पठन
@@ -7765,9 +7842,11 @@ view.show-jtd-images	Ichitaro एम्बेडेड चित्र दिख
 view.show-jtd-body	Ichitaro मुख्य भाग पूर्वावलोकन पर लौटें
 view.jtd-gallery-loading	एम्बेडेड चित्र लोड हो रहे हैं…
 view.jtd-no-embedded-images	दिखाने योग्य एम्बेडेड चित्र नहीं मिले। मुख्य भाग पूर्वावलोकन नहीं बदला गया।
-view.jtd-omitted-sheets	 {count} अतिरिक्त शीट दिखाई या बदली नहीं गईं।
+view.jtd-omitted-sheets#one	 {count} अतिरिक्त शीट दिखाई या बदली नहीं गई।
+view.jtd-omitted-sheets#other	 {count} अतिरिक्त शीट दिखाई या बदली नहीं गईं।
 view.jtd-omitted-objects	 {count} एम्बेडेड-ऑब्जेक्ट स्टोरेज दिखाए या बदले नहीं गए।
-view.jtd-omitted-frames	 {count} फ़्रेम की स्थिति पुनर्स्थापित नहीं की गई (उनका टेक्स्ट मुख्य भाग के साथ चलता है)।
+view.jtd-omitted-frames#one	 {count} फ़्रेम की स्थिति पुनर्स्थापित नहीं की गई (उसका टेक्स्ट मुख्य भाग के साथ चलता है)।
+view.jtd-omitted-frames#other	 {count} फ़्रेम की स्थिति पुनर्स्थापित नहीं की गई (उनका टेक्स्ट मुख्य भाग के साथ चलता है)।
 file.jtd-read-only	Ichitaro दस्तावेज़ केवल-पठन हैं
 file.edit-as-docx	दस्तावेज़ (DOCX) में बदलें और संपादित करें
 file.edit-as-docx-done	दस्तावेज़ (DOCX) में बदला गया। असमर्थित फ़ॉर्मैटिंग, चित्र और कुछ तालिका रेखाएँ छोड़ी गई हैं। मूल Ichitaro फ़ाइल से अलग सहेजें।
@@ -7801,8 +7880,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	प्रारूप के अनुसार चुनें कि Explorer में "इससे खोलें" में ibisOffice दिखे या नहीं, और थंबनेल तथा पूर्वावलोकन फलक में ibisOffice द्वारा बनाया दिखे या नहीं। बदलाव तुरंत लागू होता है। डबल-क्लिक से फ़ाइल जिस ऐप से खुलती है (डिफ़ॉल्ट ऐप), वह Windows की सेटिंग में चुना जाता है।
 settings.assoc.col-format	प्रारूप
+settings.assoc.col-current	वर्तमान डिफ़ॉल्ट
+settings.assoc.col-actions	कार्रवाइयाँ
 settings.assoc.col-open	इससे खोलें
 settings.assoc.col-thumbnail	थंबनेल
 settings.assoc.col-preview	पूर्वावलोकन
@@ -7820,6 +7906,8 @@ settings.assoc.mac-current	डिफ़ॉल्ट:
 settings.assoc.mac-none	डिफ़ॉल्ट: कोई नहीं
 settings.assoc.mac-set-default	ibisOffice को डिफ़ॉल्ट बनाएँ
 settings.assoc.mac-restore	वापस करें
+settings.assoc.mac-quicklook	Quick Look के लिए सिस्टम सेटिंग्स खोलें
+settings.assoc.mac-quicklook-note	ibisOffice फ़ाइलों के Quick Look प्रीव्यू और थंबनेल सिस्टम सेटिंग्स > सामान्य > लॉगिन आइटम और एक्सटेंशन (Quick Look) में चालू होते हैं। ibisOffice केवल वह पेज खोलता है, सेटिंग नहीं बदलता।
 settings.assoc.android-note	Android पर सिस्टम तय करता है कि कौन-सा ऐप कोई प्रारूप खोलेगा। जिन प्रारूपों का डिफ़ॉल्ट ibisOffice बन गया है, उन्हें इस स्क्रीन पर वापस किया जा सकता है ("डिफ़ॉल्ट रूप से खोलें")।
 settings.assoc.android-open	"डिफ़ॉल्ट रूप से खोलें" सेटिंग खोलें
 shell.ai.settings.connections	AI कनेक्शन
@@ -7885,7 +7973,8 @@ shell.ai.test.title	कनेक्शन जाँचें
 shell.ai.test.running	कनेक्शन जाँचा जा रहा है...
 shell.ai.test.ok	जुड़ा ({model}, {millis} ms)
 shell.ai.test.ok-no-model	जुड़ा ({millis} ms)
-shell.ai.test.ok-models	कनेक्ट हो गया ({count} मॉडल, {millis} ms)
+shell.ai.test.ok-models#one	कनेक्ट हो गया ({count} मॉडल, {millis} ms)
+shell.ai.test.ok-models#other	कनेक्ट हो गया ({count} मॉडल, {millis} ms)
 shell.ai.test.ok-unlisted	कनेक्ट हो गया ({model}, {millis} ms)। यह मॉडल सेवा की सूची में नहीं है।
 shell.ai.save.question	कनेक्शन में त्रुटि है। फिर भी सहेजें?
 shell.ai.error.detail	विवरण: {detail}
@@ -7933,7 +8022,8 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	फिर कोशिश करें
 shell.ai.panel.stop	रोकें
 shell.ai.error.too-long	भेजा नहीं जा सकता। भेजने के लिए बहुत अधिक है। सीमा कम करें।
-shell.ai.error.too-long-detail	{characters} वर्ण (सीमा {limit} है)
+shell.ai.error.too-long-detail#one	{characters} वर्ण (सीमा {limit} है)
+shell.ai.error.too-long-detail#other	{characters} वर्ण (सीमा {limit} है)
 shell.ai.error.service	AI सेवा ने त्रुटि लौटाई।
 shell.ai.note.applied	लागू किया: {tool}
 shell.ai.note.read	पढ़ा: {what}
@@ -7943,8 +8033,21 @@ shell.ai.proposal.apply	लागू करें
 shell.ai.proposal.reject	त्यागें
 shell.ai.proposal.undo-note	लागू करने के बाद पूर्ववत करने से ये वापस हो जाते हैं।
 shell.ai.error.tool-limit	रोका गया: AI टूल दौर की सीमा तक पहुँच गया।
-shell.ai.error.tool-limit-detail	अधिकतम {rounds} दौर
+shell.ai.error.tool-limit-detail#one	अधिकतम {rounds} दौर
+shell.ai.error.tool-limit-detail#other	अधिकतम {rounds} दौर
 shell.ai.proposal.now	अभी: {value}
+shell.ai.file-access.title	क्या AI सहायक को फ़ोल्डर {folder} की फ़ाइलें पढ़ने दें?
+shell.ai.file-access.note	यह उत्तर ibisOffice बंद करने तक याद रखा जाता है।
+shell.ai.file-access.allow	अनुमति दें
+shell.ai.file-access.deny	अनुमति न दें
+shell.ai.web-search.label	AI को वेब खोज इस्तेमाल करने दें
+shell.ai.web-search.note	वेब खोज पर AI सेवा की ओर से शुल्क लग सकता है।
+shell.ai.send-limit.label	एक बार में भेजे जाने वाले अधिकतम अक्षर
+shell.ai.send-limit.host-note	यह सीमा होस्ट सेवा तय करती है।
+shell.ai.panel.shortened	भेजना बहुत लंबा था, इसलिए पुरानी बातचीत छोटी करके भेजी गई।
+shell.ai.panel.attach	संलग्न करें
+shell.ai.panel.new-session	नया सत्र
+shell.ai.panel.models	मॉडल
 shell.ai.web-unavailable	ब्राउज़र संस्करण में AI सहायक उपलब्ध नहीं है।
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	क्षेत्र
@@ -8001,6 +8104,8 @@ pdf.copy-not-allowed	यह PDF कॉपी करने की अनुमत
 pdf.print-not-allowed	यह PDF प्रिंट करने की अनुमति नहीं देता (प्रिंट करने के लिए इसे स्वामी पासवर्ड से खोलें)।
 _shell.odf-protected-unsupported	पासवर्ड से सुरक्षित OpenDocument फ़ाइलें समर्थित नहीं हैं।
 _shell.hwp-protected-unsupported	एन्क्रिप्टेड, केवल-वितरण और DRM-सुरक्षित HWP 5.0 फ़ाइलें समर्थित नहीं हैं।
+_shell.epub-fixed-layout	फ़िक्स्ड-लेआउट EPUB पुस्तकें नहीं खोली जा सकतीं। केवल रीफ़्लो करने योग्य EPUB पुस्तकें खोली जा सकती हैं।
+_shell.epub-encrypted	यह EPUB पुस्तक एन्क्रिप्टेड (DRM) है और इसे खोला नहीं जा सकता।
 _shell.ppt-protected	यह PowerPoint 97-2003 (.ppt) प्रस्तुति पासवर्ड से सुरक्षित है।
 _shell.xls-protected	यह Excel 97-2003 (.xls) कार्यपुस्तिका पासवर्ड से सुरक्षित है।
 _shell.encryption-unsupported	इस फ़ाइल का एन्क्रिप्शन ({what}) समर्थित नहीं है।
@@ -8060,6 +8165,7 @@ shell.ai.object.fill	भरण
 shell.ai.object.sql_query	SQL क्वेरी
 shell.ai.did.other	दस्तावेज़ बदला गया
 shell.ai.panel.to-bottom	नवीनतम संदेश पर जाएँ
+shell.ai.panel.copy-selection	कॉपी करें
 shell.ai.doing.set	बदल रहा है: {object}
 shell.ai.doing.insert	सम्मिलित कर रहा है: {object}
 shell.ai.doing.delete	हटा रहा है: {object}
@@ -8074,6 +8180,75 @@ shell.ai.doing.apply	लागू कर रहा है: {object}
 shell.ai.doing.read	पढ़ रहा है: {object}
 shell.ai.doing.other	दस्तावेज़ संसाधित कर रहा है
 shell.ai.progress.n	संसाधित हो रहा है {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	ग्रेस्केल
+theme-colors.blue_warm	नीला गर्म
+theme-colors.blue	नीला
+theme-colors.blue_ii	नीला II
+theme-colors.blue_green	नीला हरा
+theme-colors.green	हरा
+theme-colors.green_yellow	हरा पीला
+theme-colors.yellow	पीला
+theme-colors.yellow_orange	पीला नारंगी
+theme-colors.orange	नारंगी
+theme-colors.orange_red	नारंगी लाल
+theme-colors.red_orange	लाल नारंगी
+theme-colors.red	लाल
+theme-colors.red_violet	लाल बैंगनी
+theme-colors.violet	बैंगनी
+theme-colors.violet_ii	बैंगनी II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	पारदर्शिता
+shape.kind.shape	आकृति
+shape.kind.picture	चित्र
+shell.open-original-unreadable	मूल फ़ाइल पढ़ी नहीं जा सकी। हो सकता है उसे हटा या स्थानांतरित कर दिया गया हो, या पढ़ने की अनुमति समाप्त हो गई हो। उसे "खोलें" से फिर चुनें।
+shell.pick-image.title	चित्र चुनें
+shell.pick-image.photos	फ़ोटो
+shell.pick-image.files	फ़ाइलें
+view.oasys-read-only-notice	OASYS: केवल पाठ का केवल-पढ़ने योग्य पूर्वावलोकन। फ़ॉर्मैटिंग, चित्र, फ़्रेम की स्थिति और ऊर्ध्वाधर लेखन छोड़ दिए गए हैं।
+view.oasys-read-only-notice-unsupported#one	OASYS: केवल पाठ का केवल-पढ़ने योग्य पूर्वावलोकन। फ़ॉर्मैटिंग, चित्र, फ़्रेम की स्थिति और ऊर्ध्वाधर लेखन छोड़ दिए गए हैं। {count} वर्ण दिखाया नहीं जा सकता और � के रूप में दिखता है।
+view.oasys-read-only-notice-unsupported#other	OASYS: केवल पाठ का केवल-पढ़ने योग्य पूर्वावलोकन। फ़ॉर्मैटिंग, चित्र, फ़्रेम की स्थिति और ऊर्ध्वाधर लेखन छोड़ दिए गए हैं। {count} वर्ण दिखाए नहीं जा सकते और � के रूप में दिखते हैं।
+file.oasys-read-only	OASYS दस्तावेज़ केवल-पढ़ने योग्य हैं
+file.oasys-not-oasys	यह OASYS दस्तावेज़ नहीं है, या OASYS का ऐसा संस्करण है जिसे खोला नहीं जा सकता (OASYS ऑनलाइन फ़ाइलें और OASYS/Win की .oa2 फ़ाइलें खोली जा सकती हैं)
+file.oasys-damaged	OASYS दस्तावेज़ क्षतिग्रस्त है और खोला नहीं जा सकता
+file.oasys-too-large	OASYS दस्तावेज़ खोलने के लिए बहुत बड़ा है
+sidebar.verifiable-credentials	सत्यापन योग्य क्रेडेंशियल
+sidebar.marp-theme	Marp थीम
+sidebar.reason.marp	Marp .md प्रस्तुति में उपलब्ध
+sidebar.borders-shading	बॉर्डर और छायांकन
+count.rows#one	{n} पंक्ति
+count.rows#other	{n} पंक्तियाँ
+count.columns#one	{n} कॉलम
+count.columns#other	{n} कॉलम
+count.errors#one	{n} त्रुटि
+count.errors#other	{n} त्रुटियाँ
+count.warnings#one	{n} चेतावनी
+count.warnings#other	{n} चेतावनियाँ
+count.hints#one	{n} संकेत
+count.hints#other	{n} संकेत
+count.records#one	{n} रिकॉर्ड
+count.records#other	{n} रिकॉर्ड
+count.fields#one	{n} फ़ील्ड
+count.fields#other	{n} फ़ील्ड
+count.hidden-slides#one	{n} छिपी स्लाइड
+count.hidden-slides#other	{n} छिपी स्लाइड
+count.hidden-sheets#one	{n} छिपी शीट
+count.hidden-sheets#other	{n} छिपी शीट
+count.notes#one	{n} नोट
+count.notes#other	{n} नोट्स
+count.comments#one	{n} टिप्पणी
+count.comments#other	{n} टिप्पणियाँ
+count.copies#one	{n} प्रति
+count.copies#other	{n} प्रतियाँ
+dedupe.unique-left#one	{n} अनोखा मान बचा है।
+dedupe.unique-left#other	{n} अनोखे मान बचे हैं।
+_shell.live-update	लाइव अपडेट
 # ibisOffice UI text (Hindi): xlsx. key<TAB>text (shell/i18n.rs).
 xlsx.sort	सीमा क्रमबद्ध करें
 xlsx.delete-row	पंक्ति हटाएँ
@@ -9051,7 +9226,8 @@ xlsx.chart-3d-depth	गहराई
 xlsx.chart-3d-reset-defaults	डिफ़ॉल्ट पर रीसेट करें
 _xlsx.radar-style	रडार शैली
 xlsx.import-text	टेक्स्ट/CSV से…
-import-text.done	{rows} पंक्तियाँ आयात हुईं।
+import-text.done#one	{rows} पंक्ति आयात हुई।
+import-text.done#other	{rows} पंक्तियाँ आयात हुईं।
 import-text.file	फ़ाइल: {file}
 import-text.encoding	फ़ाइल का मूल: {encoding}
 import-text.delimiter	विभाजक: {delimiter}
@@ -9138,7 +9314,8 @@ _xlsx.hidden-hide-the-formula	छिपा हुआ (सूत्र छिप�
 xlsx.cf-icons-reverse-menu	उल्टे आइकन सेट
 _xlsx.unnamed	(बिना नाम)
 _xlsx.name-seconds-s	{name}, {seconds} से
-_xlsx.count-shapes-selected	{count} आकृतियाँ चुनी गईं
+_xlsx.count-shapes-selected#one	{count} आकृति चुनी गई
+_xlsx.count-shapes-selected#other	{count} आकृतियाँ चुनी गईं
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, डैश वाली
 _xlsx.general	सामान्य
@@ -9163,7 +9340,8 @@ _xlsx.fill-fill-desc	भरण ({fill_desc})
 _xlsx.protection-protect-desc	सुरक्षा ({protect_desc})
 _xlsx.name-custom	{name} (कस्टम)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: सेल सीमा पुराने संस्करण की सीमा (65,536 पंक्तियाँ / 256 कॉलम) से अधिक है ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	इस शीट में Excel 97-2003 के अधिकतम आकार (65,536 पंक्तियाँ, 256 कॉलम) से बाहर {count} सेल हैं। पुराने संस्करण में खोलने पर इस सीमा के बाहर का डेटा खो जाता है (पहली सेल: {cell_ref})।
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	इस शीट में Excel 97-2003 के अधिकतम आकार (65,536 पंक्तियाँ, 256 कॉलम) से बाहर {count} सेल है। पुराने संस्करण में खोलने पर इस सीमा के बाहर का डेटा खो जाता है (पहली सेल: {cell_ref})।
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	इस शीट में Excel 97-2003 के अधिकतम आकार (65,536 पंक्तियाँ, 256 कॉलम) से बाहर {count} सेल हैं। पुराने संस्करण में खोलने पर इस सीमा के बाहर का डेटा खो जाता है (पहली सेल: {cell_ref})।
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: असमर्थित फ़ंक्शन “{func}” है
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	फ़ंक्शन “{func}” Excel 97-2003 में समर्थित नहीं है और पुराने संस्करण में खोलने पर #NAME? त्रुटि देता है।
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: चार या अधिक सशर्त फ़ॉर्मैटिंग नियम सेट हैं
@@ -9173,7 +9351,8 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: तालिका “{tbl_name}” को सामान्य सीमा में बदल दिया जाएगा
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: स्पार्कलाइन पुराने संस्करणों में नहीं दिखतीं ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: ग्रेडिएंट भरण को ठोस रंगों में बदला जाएगा ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	इस शीट में {count} सेल ग्रेडिएंट भरण वाले हैं। Excel 97-2003 उन्हें लगभग एक ठोस रंग से बदल देता है (पहली सेल: {cell_ref})।
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	इस शीट में {count} सेल ग्रेडिएंट भरण वाला है। Excel 97-2003 उसे लगभग एक ठोस रंग से बदल देता है (पहली सेल: {cell_ref})।
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	इस शीट में {count} सेल ग्रेडिएंट भरण वाले हैं। Excel 97-2003 उन्हें लगभग एक ठोस रंग से बदल देता है (पहली सेल: {cell_ref})।
 _xlsx.name-name-contains-unsupported-function-func	नाम “{name}”: असमर्थित फ़ंक्शन “{func}” है
 _xlsx.the-function-func-in-this-defined-name-s-formula	इस परिभाषित नाम के सूत्र में फ़ंक्शन “{func}” Excel 97-2003 में समर्थित नहीं है।
 _xlsx.formula-n	सूत्र{n}
@@ -9228,7 +9407,8 @@ _xlsx.mark-left-column	{mark} बायाँ कॉलम
 _xlsx.mark-create-links-to-source-data	{mark} स्रोत डेटा से लिंक बनाएँ
 _xlsx.this-name-cannot-be-used-name	यह नाम उपयोग नहीं किया जा सकता: {name}
 _xlsx.cannot-find-query	"{query}" नहीं मिला
-_xlsx.replaced-n-occurrence-s	{n} बार बदला गया
+_xlsx.replaced-n-occurrence-s#one	{n} बार बदला गया
+_xlsx.replaced-n-occurrence-s#other	{n} बार बदला गया
 _xlsx.rotate-90-clockwise	90° दक्षिणावर्त घुमाएँ
 _xlsx.rotate-90-counterclockwise	90° वामावर्त घुमाएँ
 _xlsx.2-2-table	2 × 2 तालिका
@@ -9435,7 +9615,8 @@ _xlsx.unhide-workbook	कार्यपुस्तिका दिखाएँ
 _xlsx.to-show-the-workbook-again-choose-unhide-window	कार्यपुस्तिका फिर से दिखाने के लिए "विंडो दिखाएँ" चुनें।
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	सूची की सीमा सही लिखें (उदाहरण के लिए A1:C10)।
 _xlsx.advanced	उन्नत
-_xlsx.min-to-max-arguments	{min} से {max} तर्क
+_xlsx.min-to-max-arguments#one	{min} से {max} तर्क
+_xlsx.min-to-max-arguments#other	{min} से {max} तर्क
 _xlsx.style-name	शैली का नाम
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	तत्वों के बीच की दूरी के लिए 0 से 500 के बीच पूर्ण संख्या लिखें।
 _xlsx.apply-template	टेम्पलेट लागू करें…
@@ -9515,7 +9696,8 @@ _xlsx.clear-validation-circles	सत्यापन घेरे साफ़ �
 _xlsx.unhide-window	विंडो दिखाएँ
 _xlsx.enter-a-valid-extract-range-for-example-h1	मान्य निकालने की सीमा लिखें (उदाहरण के लिए H1)।
 _xlsx.criteria-range	मानदंड सीमा
-_xlsx.n-arguments	{n} तर्क
+_xlsx.n-arguments#one	{n} तर्क
+_xlsx.n-arguments#other	{n} तर्क
 _xlsx.enter-a-style-name	शैली का नाम लिखें।
 _xlsx.new-cell-style	नई सेल शैली
 _xlsx.marker	मार्कर
@@ -9973,12 +10155,15 @@ xlsx.slicer-settings.height	बटन की ऊँचाई
 xlsx.slicer-settings.connections	रिपोर्ट कनेक्शन: वे PivotTable जिन्हें स्लाइसर फ़िल्टर करता है
 xlsx.slicer-settings.bad-number	कॉलम: 1 से 20 के बीच पूर्ण संख्या; ऊँचाई: 5 से 200 pt।
 xlsx.slicer-settings.connect-one	कम से कम एक PivotTable जोड़ें।
-xlsx.links-banner.text	सुरक्षा चेतावनी: यह कार्यपुस्तिका {count} अन्य कार्यपुस्तिका(एँ) से लिंक है। मान वही हैं जो अंतिम बार सहेजे गए थे।
+xlsx.links-banner.text#one	सुरक्षा चेतावनी: यह कार्यपुस्तिका {count} अन्य कार्यपुस्तिका से लिंक है। मान वही हैं जो अंतिम बार सहेजे गए थे।
+xlsx.links-banner.text#other	सुरक्षा चेतावनी: यह कार्यपुस्तिका {count} अन्य कार्यपुस्तिकाओं से लिंक है। मान वही हैं जो अंतिम बार सहेजे गए थे।
 xlsx.links-banner.update	मान अद्यतन करें
 xlsx.links-banner.edit	लिंक संपादित करें...
 xlsx.links-banner.close	बंद करें
-xlsx.links-banner.updated	{count} लिंक के मान अद्यतन किए गए।
-xlsx.links-banner.partly	{count} लिंक अद्यतन किए गए। ये फ़ाइलें नहीं मिलीं: {missing}
+xlsx.links-banner.updated#one	{count} लिंक का मान अद्यतन किया गया।
+xlsx.links-banner.updated#other	{count} लिंक के मान अद्यतन किए गए।
+xlsx.links-banner.partly#one	{count} लिंक अद्यतन किया गया। ये फ़ाइलें नहीं मिलीं: {missing}
+xlsx.links-banner.partly#other	{count} लिंक अद्यतन किए गए। ये फ़ाइलें नहीं मिलीं: {missing}
 xlsx.query-from-table	तालिका/सीमा से…
 xlsx.query-from-sqlite	SQLite फ़ाइल से
 query.sqlite-tables	एक SQLite तालिका चुनें
@@ -10001,7 +10186,8 @@ query.refresh	ताज़ा करें
 query.delete	हटाएँ
 query.deleted	क्वेरी {name} हटाई गई। जिस शीट में वह लोड हुई थी, वह बनी रहती है।
 query.refresh-failed	{name} ताज़ा नहीं हो सकती: {error}
-query.refreshed	{name} ताज़ा किया गया ({rows} पंक्तियाँ)।
+query.refreshed#one	{name} ताज़ा किया गया ({rows} पंक्ति)।
+query.refreshed#other	{name} ताज़ा किया गया ({rows} पंक्तियाँ)।
 query.queries-title	क्वेरी & कनेक्शन
 query.editor-title	क्वेरी संपादक
 query.close-and-load	बंद करें & लोड करें
@@ -10026,7 +10212,7 @@ query.source	स्रोत
 query.source-blank	खाली क्वेरी
 query.ok	ठीक है
 query.hint	ऊपर से कोई क्रिया चुनें। उपयोग से पहले कॉलम उनके शीर्षक से चुनें।
-query.status	{columns} कॉलम, {rows} पंक्तियाँ
+query.status	{columns}, {rows}
 query.tab.home	होम
 query.tab.transform	बदलें
 query.tab.add	कॉलम जोड़ें
@@ -10231,10 +10417,14 @@ import-text.to-this-sheet	लोड करें: यही शीट
 import-text.to-new-sheet	लोड करें: नई शीट
 xlsx.export-xls	Excel 97-2003 कार्यपुस्तिका (.xls, पूरी कार्यपुस्तिका)
 xls.left-out	सहेज दिया गया। पुराना प्रारूप (.xls) ये चीज़ें नहीं रख सकता, इसलिए ये छोड़ दी गईं: {items}
-xls.item.drawings	{n} चित्र, चार्ट या आकृतियाँ
-xls.item.other	{n} नोट, सशर्त फ़ॉर्मैट, सत्यापन या तालिकाएँ
-xls.item.formulas	{n} सूत्र उनके मानों के रूप में सहेजे गए
-xls.item.cells	{n} सेल पंक्ति और कॉलम की सीमा से बाहर
+xls.item.drawings#one	{n} चित्र, चार्ट या आकृति
+xls.item.drawings#other	{n} चित्र, चार्ट या आकृतियाँ
+xls.item.other#one	{n} नोट, सशर्त फ़ॉर्मैट, सत्यापन या तालिका
+xls.item.other#other	{n} नोट, सशर्त फ़ॉर्मैट, सत्यापन या तालिकाएँ
+xls.item.formulas#one	{n} सूत्र अपने मान के रूप में सहेजा गया
+xls.item.formulas#other	{n} सूत्र उनके मानों के रूप में सहेजे गए
+xls.item.cells#one	{n} सेल पंक्ति और कॉलम की सीमा से बाहर
+xls.item.cells#other	{n} सेल पंक्ति और कॉलम की सीमा से बाहर
 xls.separator	;
 xlsx.timeline.all-periods	सभी अवधियाँ
 xlsx.timeline.level.years	वर्ष
@@ -10529,7 +10719,8 @@ _xlsx.pivot-style-applied	PivotTable शैली "{style}" लागू की 
 _xlsx.cannot-use-on-multiple-selections	यह आदेश एक से अधिक चयन पर उपयोग नहीं किया जा सकता
 xlsx.match-entire-cell	पूरी सेल की सामग्री से मिलाएँ
 xlsx.find-all	सभी खोजें
-_xlsx.find-matches-count	{n} सेल मिलीं
+_xlsx.find-matches-count#one	{n} सेल मिली
+_xlsx.find-matches-count#other	{n} सेल मिलीं
 xlsx.find-results	खोज परिणाम
 xlsx.comment-new	नई टिप्पणी
 xlsx.comment-reply	टिप्पणी का उत्तर दें…
@@ -10665,7 +10856,8 @@ xlsx.solver.reset-all	सब रीसेट करें
 xlsx.pivot.sum-of	{name} का योग
 xlsx.pivot.count-of	{name} की गिनती
 xlsx.size.preset-default-row	18.75 pt (डिफ़ॉल्ट)
-xlsx.size.preset-chars	{n} अक्षर
+xlsx.size.preset-chars#one	{n} अक्षर
+xlsx.size.preset-chars#other	{n} अक्षर
 xlsx.size.preset-default-column	8.43 अक्षर (डिफ़ॉल्ट)
 _xlsx.data-validation	डेटा सत्यापन
 _xlsx.clear-all	सब साफ़ करें
@@ -10826,7 +11018,6 @@ xlsx.sort-level.edit	क्रमबद्ध शर्त संपादित
 
 xlsx.sort.has-header	पहली पंक्ति को शीर्षक के रूप में उपयोग करें
 
-xlsx.sort-realtime	वास्तविक समय में अद्यतन करें
 
 text-columns.quote-label	टेक्स्ट क्वालिफ़ायर
 text-columns.column-label	कॉलम {n}
@@ -10874,7 +11065,8 @@ xlsx.names.filter.kind-lambda	प्रकार: LAMBDA
 xlsx.names.filter.errors-only	केवल त्रुटि वाले नाम
 xlsx.names.filter.hide-helpers	सहायक नाम छिपाएँ (_ या ¥ से शुरू होने वाले)
 xlsx.names.filter.clear	फ़िल्टर साफ़ करें
-xlsx.names.count	{total} नाम
+xlsx.names.count#one	{total} नाम
+xlsx.names.count#other	{total} नाम
 xlsx.names.count-filtered	{total} में से {shown} दिख रहे हैं
 xlsx.names.col.name	नाम
 xlsx.names.col.value	मान
@@ -10895,7 +11087,8 @@ xlsx.names.dialog.current-value	वर्तमान मान
 xlsx.names.dialog.lambda-args	पैरामीटर
 xlsx.names.dialog.arg-required	आवश्यक
 xlsx.names.dialog.arg-optional	वैकल्पिक
-xlsx.names.dialog.length	{n} अक्षर
+xlsx.names.dialog.length#one	{n} अक्षर
+xlsx.names.dialog.length#other	{n} अक्षर
 xlsx.names.dialog.error-ref	संदर्भित शीट या सेल हटा दी गई है। नया संदर्भ चुनें।
 xlsx.names.action.add	जोड़ें
 xlsx.names.action.update	अद्यतन करें
@@ -10903,7 +11096,8 @@ xlsx.names.action.cancel	रद्द करें
 xlsx.names.action.edit-row	संपादित करें: {name}
 xlsx.names.action.delete-row	हटाएँ: {name}
 xlsx.names.action.more	और क्रियाएँ
-xlsx.names.menu.paste	सूची शीट में चिपकाएँ ({cell} पर {n} दिख रहे नाम)
+xlsx.names.menu.paste#one	सूची शीट में चिपकाएँ ({cell} पर {n} दिख रहा नाम)
+xlsx.names.menu.paste#other	सूची शीट में चिपकाएँ ({cell} पर {n} दिख रहे नाम)
 xlsx.names.menu.copy	दिख रहे नाम TSV के रूप में कॉपी करें
 xlsx.names.menu.create-from-selection	चयन से बनाएँ (ऊपर की पंक्ति)
 xlsx.names.menu.create-left	चयन से बनाएँ (बायाँ कॉलम)
@@ -10920,9 +11114,12 @@ xlsx.names.status.invalid-name	"{name}" को नाम के रूप मे
 xlsx.names.toast.added	नाम "{name}" जोड़ा गया
 xlsx.names.toast.updated	नाम "{name}" अद्यतन किया गया
 xlsx.names.toast.deleted	नाम "{name}" हटाया गया (पूर्ववत करें से वापस आ जाएगा)
-xlsx.names.toast.pasted	{cell} पर {n} नाम चिपकाए गए (पूर्ववत करें से वापस आ जाएँगे)
-xlsx.names.toast.deleted-errors	त्रुटि वाले {n} नाम हटाए गए (पूर्ववत करें से वापस आ जाएँगे)
-xlsx.names.toast.copied	{n} नाम कॉपी किए गए
+xlsx.names.toast.pasted#one	{cell} पर {n} नाम चिपकाया गया (पूर्ववत करें से वापस आ जाएगा)
+xlsx.names.toast.pasted#other	{cell} पर {n} नाम चिपकाए गए (पूर्ववत करें से वापस आ जाएँगे)
+xlsx.names.toast.deleted-errors#one	त्रुटि वाला {n} नाम हटाया गया (पूर्ववत करें से वापस आ जाएगा)
+xlsx.names.toast.deleted-errors#other	त्रुटि वाले {n} नाम हटाए गए (पूर्ववत करें से वापस आ जाएँगे)
+xlsx.names.toast.copied#one	{n} नाम कॉपी किया गया
+xlsx.names.toast.copied#other	{n} नाम कॉपी किए गए
 xlsx.cf.fill-color	भरण रंग
 xlsx.cf.text-color	टेक्स्ट रंग
 xlsx.cf.stop-if-true	सत्य होने पर रोकें
@@ -10933,8 +11130,10 @@ xlsx.format-pane.tab-protection	सुरक्षा
 xlsx.table-design.tab-design	डिज़ाइन
 xlsx.table-design.tab-commands	आदेश
 xlsx.pivot-fields.search-placeholder	फ़ील्ड खोजें
-xlsx.pivot-fields.count-all	{n} फ़ील्ड
-xlsx.pivot-fields.count-found	{total} में से {n} फ़ील्ड
+xlsx.pivot-fields.count-all#one	{n} फ़ील्ड
+xlsx.pivot-fields.count-all#other	{n} फ़ील्ड
+xlsx.pivot-fields.count-found#one	{total} में से {n} फ़ील्ड
+xlsx.pivot-fields.count-found#other	{total} में से {n} फ़ील्ड
 xlsx.pivot-fields.hint	कोई फ़ील्ड खींचें, या उसे चिह्नित करें ताकि वह जगह ले
 xlsx.pivot-fields.column-field	फ़ील्ड
 xlsx.pivot-fields.column-area	रखा गया
@@ -10987,7 +11186,6 @@ xlsx.pivot.name-exists	PivotTable फ़ील्ड का नाम पहल�
 xlsx.pivot.name-null	PivotTable रिपोर्ट में मद या फ़ील्ड का नाम खाली (null) नहीं हो सकता।
 xlsx.pivot.name-formula	PivotTable रिपोर्ट में मद या फ़ील्ड के नाम के लिए सूत्र नहीं लिखा जा सकता।
 xlsx.pivot.not-an-item	'{item}' इस फ़ील्ड की मद नहीं है।
-xlsx.format-pane.live-update	लाइव अपडेट
 xlsx.format-pane.rotation-numeric	संख्यात्मक
 xlsx.format-pane.underline	रेखांकन
 xlsx.format-pane.stop-color	स्टॉप का रंग
@@ -11017,13 +11215,12 @@ xlsx.grid.plus-column	कॉलम जोड़ें (दायाँ क्ल
 xlsx.grid.plus-row	पंक्ति जोड़ें (दायाँ क्लिक: कई)
 xlsx.grid.at-limit-columns	ग्रिड में जितने कॉलम हो सकते हैं, उतने पहले से हैं।
 xlsx.grid.at-limit-rows	ग्रिड में जितनी पंक्तियाँ हो सकती हैं, उतनी पहले से हैं।
-xlsx.grid.paste-trimmed	चिपकाया गया डेटा सबसे बड़े ग्रिड ({columns} कॉलम × {rows} पंक्तियाँ) से बड़ा है: उसके बाहर का हिस्सा छोड़ दिया गया।
+xlsx.grid.paste-trimmed	चिपकाया गया डेटा सबसे बड़े ग्रिड ({columns} × {rows}) से बड़ा है: उसके बाहर का हिस्सा छोड़ दिया गया।
 xlsx.machine-readability-check	डिजिटल एजेंसी: मशीन पठनीयता जाँचें…
 xlsx.machine.title	मशीन पठनीयता
 xlsx.machine.desc	डिजिटल एजेंसी के “{rule}” के अनुरूपता की जाँच करता है। {tool} ver.{version} के बराबर।
 xlsx.machine.rule-link	प्रशासनिक डेटा में मशीन पठनीयता के नियम
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	वास्तविक समय में जाँच
 xlsx.machine.passed	मशीन पठनीयता की कोई समस्या नहीं मिली।
 xlsx.machine.passed-sub	कोई मर्ज की गई सेल, छिपी पंक्तियाँ या कॉलम, सूत्र या ऑब्जेक्ट नहीं मिले।
 xlsx.machine.scope-note	केवल वे बातें जाँची जाती हैं जो शीट की सामग्री से तय हो सकती हैं। कोड तालिकाएँ, क्षेत्र कोड, इकाइयाँ आदि नहीं जाँची जातीं।
@@ -11147,10 +11344,11 @@ query.sql-alias-twice	इनपुट नाम "{alias}" दो बार उ�
 query.sql-bad-max	सीमा पूर्ण संख्या में लिखें
 query.sql-unknown-file	"{name}" एक ऐसा फ़ाइल प्रकार है जो पढ़ा नहीं जा सकता
 query.sql-web-csv-only	ब्राउज़र संस्करण SQL के लिए केवल CSV और TSV फ़ाइलें पढ़ सकता है (अन्य प्रकारों के लिए डेस्कटॉप संस्करण चाहिए)
-query.sql-too-many	अधिकतम {max} इनपुट
+query.sql-too-many#one	अधिकतम {max} इनपुट
+query.sql-too-many#other	अधिकतम {max} इनपुट
 query.sql-file-missing	"{alias}" के लिए फ़ाइल "{name}" चुनी नहीं गई
 query.sql-check-over	जाँच "{name}" अपनी सीमा से अधिक है: {value} (सीमा {max})। कुछ भी लोड नहीं हुआ।
-query.refreshed-change	{name} ताज़ा किया गया ({before} पंक्तियाँ -> {rows} पंक्तियाँ)।
+query.refreshed-change	{name} ताज़ा किया गया ({before} -> {rows})।
 xlsx.refresh-sql-queries	सभी SQL क्वेरी ताज़ा करें…
 query.sql-none	इस कार्यपुस्तिका में कोई SQL क्वेरी नहीं है
 query.sql-refreshed-all	SQL क्वेरी ताज़ा हुईं: {done}; ताज़ा नहीं हुईं: {failed}।
@@ -11203,3 +11401,129 @@ xlsx.cell-style.currency0	मुद्रा [0]
 xlsx.cell-style.percent	प्रतिशत
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	सत्यापन योग्य क्रेडेंशियल…
+xlsx.verifiable-credential.title	सत्यापन योग्य क्रेडेंशियल
+xlsx.verifiable-credential.tab-present	प्रस्तुत करें
+xlsx.verifiable-credential.tab-issue	जारी करें
+xlsx.verifiable-credential.tab-verify	सत्यापित करें
+xlsx.verifiable-credential.template	टेम्पलेट
+xlsx.verifiable-credential.template-pid	PID (पहचान)
+xlsx.verifiable-credential.template-mdl	mDL (ड्राइविंग लाइसेंस)
+xlsx.verifiable-credential.template-applied	टेम्पलेट शीट पर रख दिया गया।
+xlsx.verifiable-credential.claim-name	दावे का नाम
+xlsx.verifiable-credential.bind-selective	चयन को चुनिंदा रूप से प्रकट करें
+xlsx.verifiable-credential.bind-always	चयन को हमेशा प्रकट करें
+xlsx.verifiable-credential.bound	{name} नाम दिया गया।
+xlsx.verifiable-credential.bind-error	चयन को दावा नहीं बनाया जा सकता। दावे का नाम (अक्षर, अंक और . _ -) लिखें या बाईं सेल में नाम लिखें।
+xlsx.verifiable-credential.issuer	जारीकर्ता (iss)
+xlsx.verifiable-credential.type	प्रकार (vct)
+xlsx.verifiable-credential.include-holder-key	धारक की कुंजी से बाँधें (cnf)
+xlsx.verifiable-credential.issuer-key	जारीकर्ता की कुंजी
+xlsx.verifiable-credential.holder-key	धारक की कुंजी
+xlsx.verifiable-credential.no-key	कोई नहीं
+xlsx.verifiable-credential.create-key	बनाएँ
+xlsx.verifiable-credential.import-key	आयात करें…
+xlsx.verifiable-credential.copy-public-key	सार्वजनिक कुंजी कॉपी करें
+xlsx.verifiable-credential.delete-key	हटाएँ
+xlsx.verifiable-credential.key-created	कुंजी बना दी गई।
+xlsx.verifiable-credential.key-imported	कुंजी आयात कर दी गई।
+xlsx.verifiable-credential.key-deleted	कुंजी हटा दी गई।
+xlsx.verifiable-credential.error.not-a-private-key	यह EC P-256 निजी कुंजी (d वाला JWK) नहीं है।
+xlsx.verifiable-credential.error.key-seal-lost	कुंजी नहीं खुल सकती (उसकी मुहर बदल गई या खो गई)। कुंजी फिर से बनाएँ या आयात करें।
+xlsx.verifiable-credential.error.key-unavailable	कुंजी सहेजी नहीं जा सकती (सेटिंग फ़ोल्डर में लिखा नहीं जा सकता)।
+xlsx.verifiable-credential.file-unreadable	फ़ाइल पढ़ी नहीं जा सकती।
+xlsx.verifiable-credential.no-issuer-key-guide	जारीकर्ता की कुंजी नहीं है। एक बनाएँ, या JWK फ़ाइल आयात करें।
+xlsx.verifiable-credential.no-holder-key-guide	धारक की कुंजी नहीं है। एक बनाएँ, या JWK फ़ाइल आयात करें।
+xlsx.verifiable-credential.no-claims	शीट में कोई दावा नहीं है। टेम्पलेट का उपयोग करें या किसी श्रेणी को दावा बनाएँ।
+xlsx.verifiable-credential.issue-credential	जारी करें
+xlsx.verifiable-credential.issued#one	जारी किया गया ({count} दावा, जिसमें {selective} चुनिंदा रूप से प्रकट)।
+xlsx.verifiable-credential.issued#other	जारी किया गया ({count} दावे, जिनमें {selective} चुनिंदा रूप से प्रकट)।
+xlsx.verifiable-credential.copy-sd-jwt	SD-JWT कॉपी करें
+xlsx.verifiable-credential.copy-mdoc	mdoc कॉपी करें
+xlsx.verifiable-credential.copied	कॉपी किया गया।
+xlsx.verifiable-credential.request	OpenID4VP अनुरोध
+xlsx.verifiable-credential.read-request	अनुरोध पढ़ें
+xlsx.verifiable-credential.request-invalid	इसे OpenID4VP अनुरोध के रूप में पढ़ा नहीं जा सकता।
+xlsx.verifiable-credential.request-read#one	{verifier} का अनुरोध पढ़ा गया ({count} दावा माँगा गया)।
+xlsx.verifiable-credential.request-read#other	{verifier} का अनुरोध पढ़ा गया ({count} दावे माँगे गए)।
+xlsx.verifiable-credential.refusal.no-audience	अनुरोध में सत्यापनकर्ता (client_id) नहीं है, इसलिए प्रस्तुति नहीं बनाई जाती।
+xlsx.verifiable-credential.refusal.no-nonce	अनुरोध में nonce नहीं है, इसलिए प्रस्तुति नहीं बनाई जाती (उसे दोबारा इस्तेमाल किया जा सकता था)।
+xlsx.verifiable-credential.claims	प्रकट करने के दावे
+xlsx.verifiable-credential.create-presentation	प्रस्तुति बनाएँ
+xlsx.verifiable-credential.presented#one	प्रस्तुति बनाई गई ({count} दावा प्रकट)।
+xlsx.verifiable-credential.presented#other	प्रस्तुति बनाई गई ({count} दावे प्रकट)।
+xlsx.verifiable-credential.copy-vp-token	vp_token कॉपी करें
+xlsx.verifiable-credential.send	सत्यापनकर्ता को भेजें
+xlsx.verifiable-credential.sending	भेजा जा रहा है…
+xlsx.verifiable-credential.sent	भेज दिया गया (HTTP {status})।
+xlsx.verifiable-credential.sent-redirect	भेज दिया गया (HTTP {status})। सत्यापनकर्ता यहाँ जारी रखता है: {uri}
+xlsx.verifiable-credential.send-refused	सत्यापनकर्ता ने स्वीकार नहीं किया (HTTP {status})।
+xlsx.verifiable-credential.no-response-uri	अनुरोध में response_uri नहीं है। vp_token कॉपी करके सौंपें।
+xlsx.verifiable-credential.uri.empty	response_uri खाली है।
+xlsx.verifiable-credential.uri.too-long	response_uri बहुत लंबा है।
+xlsx.verifiable-credential.uri.bad-character	response_uri में ऐसा वर्ण है जिसकी अनुमति नहीं है।
+xlsx.verifiable-credential.uri.bad-host	response_uri का होस्ट मान्य नहीं है।
+xlsx.verifiable-credential.uri.not-encrypted	बिना एन्क्रिप्शन वाला response_uri (http://) केवल इसी कंप्यूटर पर उपयोग होता है।
+xlsx.verifiable-credential.uri.not-http	response_uri https:// होना चाहिए।
+xlsx.verifiable-credential.net.unreachable	सत्यापनकर्ता तक पहुँचा नहीं जा सकता।
+xlsx.verifiable-credential.net.timeout	सत्यापनकर्ता ने समय पर उत्तर नहीं दिया।
+xlsx.verifiable-credential.net.tls	सत्यापनकर्ता से एन्क्रिप्टेड कनेक्शन पर भरोसा नहीं किया जा सकता।
+xlsx.verifiable-credential.net.failed	भेजा नहीं जा सका।
+xlsx.verifiable-credential.too-long	बहुत लंबा है (512 KB तक)।
+xlsx.verifiable-credential.credential	क्रेडेंशियल (SD-JWT या mdoc)
+xlsx.verifiable-credential.issuer-public-key	जारीकर्ता की सार्वजनिक कुंजी (JWK)
+xlsx.verifiable-credential.expected-audience	प्राप्तकर्ता (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	सत्यापित करें
+xlsx.verifiable-credential.verified	सत्यापित हुआ।
+xlsx.verifiable-credential.not-verified	सत्यापित नहीं हो सका।
+xlsx.verifiable-credential.read-failed	इसे SD-JWT या mdoc के रूप में पढ़ा नहीं जा सकता।
+xlsx.verifiable-credential.import	शीट में आयात करें
+xlsx.verifiable-credential.import-unverified	सत्यापित न होने पर भी आयात करें
+xlsx.verifiable-credential.imported	शीट में आयात किया गया।
+xlsx.verifiable-credential.failure.no-issuer-key	जारीकर्ता की सार्वजनिक कुंजी नहीं है, इसलिए हस्ताक्षर जाँचा नहीं गया।
+xlsx.verifiable-credential.failure.issuer-signature	जारीकर्ता का हस्ताक्षर मेल नहीं खाता।
+xlsx.verifiable-credential.failure.hash-algorithm	हैश एल्गोरिदम (_sd_alg) समर्थित नहीं है।
+xlsx.verifiable-credential.failure.unreferenced-disclosure	एक प्रकटीकरण हस्ताक्षरित सामग्री में संदर्भित नहीं है।
+xlsx.verifiable-credential.failure.repeated-disclosure	एक प्रकटीकरण दो बार है।
+xlsx.verifiable-credential.failure.expired	समाप्त हो चुका है (exp)।
+xlsx.verifiable-credential.failure.not-yet-valid	अभी मान्य नहीं है (nbf)।
+xlsx.verifiable-credential.failure.key-binding-missing	धारक का हस्ताक्षर (Key Binding JWT) नहीं है।
+xlsx.verifiable-credential.failure.key-binding-form	धारक का हस्ताक्षर (Key Binding JWT) गलत रूप में है।
+xlsx.verifiable-credential.failure.key-binding-signature	धारक का हस्ताक्षर (Key Binding JWT) cnf की कुंजी से मेल नहीं खाता।
+xlsx.verifiable-credential.failure.key-binding-hash	धारक का हस्ताक्षर इस क्रेडेंशियल का नहीं है (sd_hash)।
+xlsx.verifiable-credential.failure.audience	प्राप्तकर्ता (aud) अलग है।
+xlsx.verifiable-credential.failure.nonce	nonce अलग है।
+xlsx.verifiable-credential.failure.digests	mdoc के आइटमों के हैश मेल नहीं खाते।
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	दावा (PID)
+xlsx.verifiable-credential.template.header-element	तत्व (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	मान
+xlsx.verifiable-credential.template.header-disclose	प्रकट करें
+xlsx.verifiable-credential.template.always	हमेशा
+xlsx.verifiable-credential.template.vct	क्रेडेंशियल प्रकार
+xlsx.verifiable-credential.template.iss	जारीकर्ता
+xlsx.verifiable-credential.template.family-name	उपनाम
+xlsx.verifiable-credential.template.given-name	प्रथम नाम
+xlsx.verifiable-credential.template.birth-date	जन्म तिथि
+xlsx.verifiable-credential.template.country	देश कोड
+xlsx.verifiable-credential.template.region	क्षेत्र
+xlsx.verifiable-credential.template.locality	स्थान
+xlsx.verifiable-credential.template.postal-code	पिन कोड
+xlsx.verifiable-credential.template.age-over-20	20 वर्ष या अधिक
+xlsx.verifiable-credential.template.age-over-18	18 वर्ष या अधिक
+xlsx.verifiable-credential.template.nationalities	राष्ट्रीयताएँ
+xlsx.verifiable-credential.template.issuing-country	जारी करने वाला देश
+xlsx.verifiable-credential.template.issuing-authority	जारी करने वाला प्राधिकरण
+xlsx.verifiable-credential.template.document-number	लाइसेंस संख्या
+xlsx.verifiable-credential.template.issue-date	जारी करने की तिथि
+xlsx.verifiable-credential.template.expiry-date	समाप्ति तिथि
+xlsx.verifiable-credential.template.driving-privileges	ड्राइविंग श्रेणियाँ
+xlsx.verifiable-credential.template.sample-family-name	यामादा
+xlsx.verifiable-credential.template.sample-given-name	तारो
+xlsx.verifiable-credential.template.sample-region	टोक्यो
+xlsx.verifiable-credential.template.sample-locality	चियोदा
+xlsx.verifiable-credential.template.sample-authority	टोक्यो सार्वजनिक सुरक्षा आयोग
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	मार्जिन के लिए 0 या अधिक की संख्या दर्ज करें।
+xlsx.cell.calculating	गणना हो रही है…

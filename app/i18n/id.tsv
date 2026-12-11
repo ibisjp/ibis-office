@@ -458,8 +458,8 @@ docx.context-menu.delete-column	Hapus Kolom
 docx.paragraph-panel.align-indent	Perataan & Indentasi
 docx.cell-structure.merging-splitting-cells-can-t	Penggabungan atau pemisahan sel tidak dapat disimpan dalam dokumen ini: {error}
 docx.find.i-n	{i} dari {n}
-docx.find.n-results	{n} hasil
-docx.mod.n-characters	{n} karakter
+docx.find.n-results#other	{n} hasil
+docx.mod.n-characters#other	{n} karakter
 docx.style-panel.modify-style-name	Ubah Gaya: {name}
 docx.help-panels.heading-n	Judul {n}
 docx.toolbar.toc-n	Daftar Isi {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	Panduan Fonetik…
 docx.ruby-panel.phonetic-guide	Panduan Fonetik
 docx.ruby-panel.ruby-text	Teks ruby
 docx.ruby-panel.remove-ruby	Hapus ruby
+docx.ruby-panel.unify	Terapkan offset, ukuran, dan font ke seluruh dokumen
+docx.ruby-panel.offset	Pergeseran
+docx.ruby-panel.font	Fon
+docx.ruby-panel.size	Ukuran
+docx.ruby-panel.alignment	Perataan
+docx.ruby-panel.align-center	Tengah
+docx.ruby-panel.align-distribute-1	Terdistribusi 1
+docx.ruby-panel.align-distribute-2	Terdistribusi 2
+docx.ruby-panel.align-left	Kiri
+docx.ruby-panel.align-right	Kanan
+docx.ruby-panel.align-right-vertical	Kanan vertikal
+docx.ruby-panel.split	Pisahkan
+docx.ruby-panel.join	Gabungkan
 docx.ruby-panel.select-text-add-phonetic-guide	Pilih teks untuk menambahkan panduan fonetik
 xlsx.table-to-range	Ubah ke Rentang
 xlsx.conditional-menu	Pemformatan Bersyarat
@@ -676,13 +689,6 @@ docx.picture.saturation.50	Saturasi 50%
 docx.picture.saturation.100	Saturasi 100% (Normal)
 docx.picture.saturation.200	Saturasi 200%
 docx.picture.saturation.300	Saturasi 300%
-docx.picture.transparency	Transparansi Gambar
-docx.picture.transparency.0	Transparansi 0% (Buram)
-docx.picture.transparency.15	Transparansi 15%
-docx.picture.transparency.30	Transparansi 30%
-docx.picture.transparency.50	Transparansi 50%
-docx.picture.transparency.65	Transparansi 65%
-docx.picture.transparency.80	Transparansi 80%
 docx.picture.soft-edge	Tepi Lembut
 docx.picture.soft-edge.none	Tidak Ada
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	Tidak ada daftar penerima
 docx.merge-panel.there-no-document	Tidak ada dokumen
 docx.merge-panel.mail-merge	Cetak Surat Gabungan
 docx.mail-merge	Cetak Surat Gabungan…
-merge.done	Hasil untuk {n} penerima telah disimpan
+merge.done#other	Hasil untuk {n} penerima telah disimpan
 docx.picture-panel.picture-corrections	Koreksi Gambar
 docx.picture-panel.brightness-10-percent	Kecerahan −10%
 docx.picture-panel.brightness-plus-10-percent	Kecerahan +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	Dipindahkan ke {item_name} {idx}
 _docx.moved-to-bookmark-name	Dipindahkan ke penanda "{name}"
 _docx.picture-n	Gambar {n}
 _docx.heading-level	Judul {level}
-_docx.table-rows-rows-columns-columns	Tabel ({rows} baris × {columns} kolom)
+_docx.table-rows-rows-columns-columns	Tabel ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Hasil Gabungan {n}
 _docx.style-st	Gaya: {st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	Item 2
 _docx.form-item-3	Item 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Tingkat judul dilewati dari {prev} ke {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Teks tautan tidak jelas ("{text}"). Gunakan teks deskriptif yang menunjukkan tujuan tautan.
-_docx.check-results-errors-errors-warnings-warnings-no	Hasil pemeriksaan: {errors} kesalahan, {warnings} peringatan, {notices} petunjuk
+_docx.check-results-errors-errors-warnings-warnings-no	Hasil pemeriksaan: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Simbol
 _docx.no-index-entries-found	Tidak ada entri indeks yang ditemukan.
 _docx.hyphen	Tanda hubung
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Perubahan tidak dapat dit
 _docx.enter-a-field-code	Masukkan kode bidang.
 _docx.caption-text	Teks keterangan
 _docx.caption-text-2	Teks keterangan
-_docx.count-results	{count} hasil
+_docx.count-results#other	{count} hasil
 _docx.in-line-with-text	Sebaris dengan Teks
 _docx.tab-stop-position-pt	Posisi Berhenti Tab
 _docx.distribute-horizontally	Distribusikan Secara Horizontal
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	Penerima Saat Ini
 docx.merge-panel.range-from-to	Dari - Sampai
 docx.merge-panel.print-from	Dari
 docx.merge-panel.print-to	Sampai
-docx.merge.printed-count	{n} dokumen gabungan dicetak
-docx.merge.exported-pdf-count	{n} dokumen gabungan diekspor ke PDF
+docx.merge.printed-count#other	{n} dokumen gabungan dicetak
+docx.merge.exported-pdf-count#other	{n} dokumen gabungan diekspor ke PDF
 docx.merge.print-failed	Gagal mencetak dokumen gabungan: {error}
 docx.merge.pdf-failed	Gagal mengekspor PDF dokumen gabungan: {error}
 docx.merge.printing	Memproses dokumen gabungan…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	Cetak (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	Surel (96 ppi)
 docx.compress.no-smaller	Tidak ada gambar yang dapat diperkecil
-docx.compress.compressed-n	{n} gambar dikompres ({before} KB → {after} KB)
+docx.compress.compressed-n#other	{n} gambar dikompres ({before} KB → {after} KB)
 docx.options.image-quality	Ukuran dan Kualitas Gambar…
 docx.options.image-quality.heading	Ukuran dan Kualitas Gambar
 docx.options.image.do-not-compress	Jangan kompres gambar dalam berkas
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	Periksa Kesalahan
 docx.merge-panel.error-check.no-recipients	Daftar penerima belum dimuat.
 docx.merge-panel.error-check.no-fields	Tidak ada kolom gabungan dalam dokumen.
 docx.merge-panel.error-check.missing-fields	Kolom tidak ditemukan dalam daftar penerima: {fields}
-docx.merge-panel.error-check.empty-records	Ditemukan {count} rekaman kosong.
-docx.merge-panel.error-check.passed	Tidak ditemukan kesalahan surat gabungan ({count} rekaman, {field_count} kolom).
+docx.merge-panel.error-check.empty-records#other	Ditemukan {count} rekaman kosong.
+docx.merge-panel.error-check.passed	Tidak ditemukan kesalahan surat gabungan ({count}, {field_count}).
 docx.picture.artistic-effects	Efek Artistik
 docx.picture.artistic-effects.applied	Efek artistik diterapkan.
 docx.picture.artistic-effects.none	Tidak Ada
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	Sisipkan Kutipan
 docx.reference.bibliography	Daftar Pustaka
 docx.reference.bibliography.update	Perbarui Daftar Pustaka
 docx.reference.citation.inserted	Kutipan "{tag}" disisipkan.
-docx.reference.bibliography.inserted	Daftar pustaka disisipkan ({count} entri).
-docx.reference.bibliography.updated	Daftar pustaka diperbarui ({count} entri).
+docx.reference.bibliography.inserted#other	Daftar pustaka disisipkan ({count} entri).
+docx.reference.bibliography.updated#other	Daftar pustaka diperbarui ({count} entri).
 docx.reference.bibliography.heading	Daftar Pustaka
 docx.reference.bibliography.no-citations	Tidak ada sumber dalam dokumen saat ini.
 docx.reference.citation.default-tag	Sumber
@@ -1796,9 +1802,9 @@ _docx.company-value	Perusahaan: {value}
 _docx.last-modified-by-value	Terakhir Diubah Oleh: {value}
 _docx.custom-properties-count	Properti Kustom ({count})
 _docx.found-details	Ditemukan: {details}
-_docx.count-comments-found	{count} komentar ditemukan
-_docx.count-revisions-found	{count} perubahan terlacak ditemukan
-_docx.count-headers-footers-found	{count} tajuk dan footer ditemukan
+_docx.count-comments-found#other	{count} komentar ditemukan
+_docx.count-revisions-found#other	{count} perubahan terlacak ditemukan
+_docx.count-headers-footers-found#other	{count} tajuk dan footer ditemukan
 _docx.count-hidden-text-found	{count} rangkaian teks tersembunyi ditemukan
 _docx.items	item
 _docx.para-item	Paragraf {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	8 halaman per lembar
 docx.print-panel.nup.16	16 halaman per lembar
 docx.print-panel.page-border	Gambar batas halaman
 docx.print-panel.section.options	Opsi Cetak
-docx.print-panel.summary	{pages} dari {total} halaman ({copies} salinan)
+docx.print-panel.summary#other	{pages} dari {total} halaman ({copies})
 docx.print-panel.print	Cetak
 docx.print-panel.no-pages-selected	Tidak ada halaman yang dipilih untuk dicetak.
 docx.print-panel.invalid-range-token	Spesifikasi halaman tidak valid: '{token}'
 docx.print-panel.section-not-found	Bagian yang ditentukan tidak ditemukan: '{section}'
 docx.print-panel.page-in-section-not-found	Halaman {page} tidak ditemukan dalam bagian {section}
-docx.print-panel.page-out-of-range	Halaman {page} yang ditentukan di luar rentang ({total} halaman seluruhnya)
+docx.print-panel.page-out-of-range#other	Halaman {page} yang ditentukan di luar rentang ({total} halaman seluruhnya)
 docx.reference.source-manager	Pengelola Sumber…
 docx.source-manager.title	Pengelola Sumber
 docx.source-manager.master-list	Daftar Induk
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	Edit Warna dan Font Tema…
 docx.design.themes.applied	Tema "{name}" diterapkan
 docx.design.theme-colors	Warna
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	Skala Abu-abu
-docx.design.theme-colors.blue_warm	Biru Hangat
-docx.design.theme-colors.blue	Biru
-docx.design.theme-colors.blue_green	Biru Hijau
-docx.design.theme-colors.green	Hijau
-docx.design.theme-colors.orange	Oranye
-docx.design.theme-colors.red_orange	Merah Oranye
-docx.design.theme-colors.violet	Ungu
-docx.design.theme-colors.aspect	Aspek
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	Sesuaikan Warna…
 docx.design.theme-colors.applied	Warna tema "{name}" diterapkan
 docx.design.theme-colors.custom-applied	Warna dan font tema kustom diterapkan
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	Hapus Semua Tinta
 docx.ink.status.drawn	Goresan tinta ditambahkan
 docx.ink.status.converted-shape	Tinta diubah menjadi bentuk
 docx.ink.status.erased	Tinta dihapus
-docx.ink.status.selected-count	{count} goresan tinta dipilih
+docx.ink.status.selected-count#other	{count} goresan tinta dipilih
 docx.ink.status.gesture-delete	Gerakan: Teks dihapus dengan coret
 docx.ink.status.gesture-select	Gerakan: Teks dipilih dengan lingkaran
 docx.ink.status.gesture-highlight	Gerakan: Teks disorot
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	"{tag}" telah disimpan ke dokumen saat ini.
 docx.source-manager.citation-inserted	Kutipan "{tag}" telah disisipkan.
 docx.list-style.default-name	Daftar Kustom
 docx.print-panel.range.no-selection	tidak ada pilihan
-docx.print-panel.pages-of-total	dari {total} halaman
+docx.print-panel.pages-of-total#other	dari {total} halaman
 docx.template.parse-error	Kesalahan penguraian: {error}
 docx.template.no-word-data	Templat tidak memiliki data dokumen Word.
 docx.template.no-document	Tidak ada dokumen yang terbuka.
@@ -2211,7 +2204,7 @@ merge.flow.formats	Format: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Daftar penerima + dokumen ini → surat yang dipersonalisasi
 merge.flow.edit-recipients	Edit penerima…
 merge.flow.count	{n} dipilih / {total} seluruhnya
-merge.flow.target-count	{n} penerima dipilih
+merge.flow.target-count#other	{n} penerima dipilih
 merge.flow.new-list	Buat daftar penerima…
 merge.flow.name	Nama
 merge.flow.company	Perusahaan
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	Nilai yang dicocokkan
 merge.review.fields-list	Kolom gabungan yang akan disisipkan
 merge.review.row-number	Penerima {n}
 merge.review.no-issues	Tidak ditemukan masalah pada kolom gabungan.
-merge.review.issue-count	{n} item perlu ditinjau
+merge.review.issue-count#other	{n} item perlu ditinjau
 merge.review.empty-field	{name}: {field} kosong
 merge.review.missing-field	Kolom “{field}” tidak ada dalam daftar penerima
 merge.review.more-issues	Masih ada kolom kosong lainnya. Tinjau daftar penerima.
 merge.review.continue-empty	Keluarkan dengan kolom kosong
 merge.review.fix-missing	Pilih item untuk memeriksa dokumen dan memperbaiki kolom atau daftar penerima.
-merge.review.actual-output	Keluaran ini: {n} penerima
+merge.review.actual-output#other	Keluaran ini: {n} penerima
 merge.review.more-recipients	dan {n} lainnya
 merge.review.invalid-range	Masukkan posisi awal dan akhir yang valid dalam daftar penerima yang dipilih.
 merge.review.output-range	Penerima yang akan dikeluarkan (posisi dalam daftar target)
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	Tanda hubung opsional
 docx.view.marks.anchors	Jangkar objek
 docx.page-setup.tab-other	Tata letak
 docx.page-setup.columns	Kolom
-docx.page-setup.columns-unit	kolom
+docx.page-setup.columns-n#other	{n} kolom
+docx.page-setup.chars-unit#other	karakter
+docx.page-setup.lines-unit#other	baris
 docx.page-setup.grid-spec	Kisi
 docx.page-setup.grid-default	Tanpa kisi
 docx.page-setup.grid-lines	Tentukan kisi baris saja
@@ -2408,13 +2403,31 @@ docx.style-panel.theme-body-latin	+Isi
 docx.style-panel.theme-heading-latin	+Judul
 docx.style-panel.theme-body-east-asian	+Isi Asia
 docx.style-panel.theme-heading-east-asian	+Judul Asia
-docx.odt-unkept.headers	header dan footer
-docx.odt-unkept.notes	catatan kaki dan catatan akhir
-docx.odt-unkept.comments	komentar
 docx.odt-unkept.shapes	bentuk dan kotak teks
-docx.odt-unkept.layout	pengaturan halaman, indentasi dan spasi paragraf, penomoran, batas dan lebar tabel
-docx.odt-unkept.controls	kontrol formulir dan konten (kotak centang, daftar tarik-turun, dll.; yang ditampilkan tetap sebagai teks)
-docx.odt-unkept.table-styles	gaya tabel (pemformatan baris judul dan pita; tabel tetap berpenampilan sama)
+docx.odt-unkept.row-lines	garis yang digambar di dalam baris tabel (dari dokumen Ichitaro)
+docx.odt-unkept.format-changes	perubahan terlacak pada format paragraf, tabel, dan halaman
+docx.print.comment-balloon	Dikomentari [{mark}]:
+docx.show-borders-and-shading	Batas dan Bayangan…
+docx.borders-shading.title	Batas dan Bayangan
+docx.borders-shading.setting	Pengaturan
+docx.borders-shading.box	Kotak
+docx.borders-shading.all	Semua
+docx.borders-shading.grid	Kisi
+docx.borders-shading.custom	Kustom
+docx.borders-shading.edges	Batas
+docx.borders-shading.inside-horizontal	Batas Horizontal Dalam
+docx.borders-shading.inside-vertical	Batas Vertikal Dalam
+docx.borders-shading.style	Gaya
+docx.borders-shading.width	Lebar
+docx.borders-shading.color	Warna
+docx.borders-shading.shading	Isian
+docx.borders-shading.no-color	Tanpa Warna
+docx.borders-shading.apply-to	Terapkan ke
+docx.borders-shading.cell	Sel
+docx.borders-shading.table	Tabel
+docx.borders-shading.paragraph	Paragraf
+docx.ruby-panel.help-mouse	Pilih teks dasar di pratinjau lalu gabungkan dengan klik kanan. Saat garis vertikal merah ditampilkan, pisahkan dengan klik kanan.
+docx.ruby-panel.help-touch	Pilih teks dasar di pratinjau lalu gabungkan dengan tekan lama. Saat garis vertikal merah ditampilkan, pisahkan dengan tekan lama.
 # ibisOffice UI text (Indonesian): fix. Kunci<TAB>teks (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Data saya memiliki judul: Aktif
 fix.dedupe-edit.my-data-has-headers-off	Data saya memiliki judul: Nonaktif
@@ -2461,16 +2474,16 @@ fix.help-panels.start	Mulai Dari
 fix.dedupe-edit.select-all	Pilih Semua
 fix.validation.clear-all	Hapus Semua
 fix.pivot.settings	Pengaturan
-dedupe.done	{gone} nilai duplikat ditemukan dan dihapus; {left} nilai unik tersisa.
+dedupe.done#other	{gone} nilai duplikat ditemukan dan dihapus; {left}
 dedupe.column-heading	Kolom {column} ({heading})
 dedupe.column	Kolom {column}
-text-columns.done	Memisahkan {rows} baris.
+text-columns.done#other	Memisahkan {rows} baris.
 text-columns.source	Sel yang akan dipisahkan: {cells}
 text-columns.quote	Pembatas teks: {quote}
 text-columns.format	Format data kolom: {format}
-goto-special.done	{count} sel dipilih.
+goto-special.done#other	{count} sel dipilih.
 edit.refused	Tidak dapat dilakukan ({error}).
-flash-fill.done	Isi Kilat: mengisi {count} sel.
+flash-fill.done#other	Isi Kilat: mengisi {count} sel.
 fix.misc.flash-fill-couldn-t-recognize	Isi Kilat tidak dapat mengenali pola. Ketik contoh di kolom lalu coba lagi.
 fix.validation.any-value	Nilai apa pun
 fix.validation.whole-number	Bilangan bulat
@@ -2965,7 +2978,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Folder ini berisi {count} berkas yang bukan bagian dari ibisOffice. Pembaruan tidak akan menghapusnya. Untuk amannya, kami menyarankan memindahkannya ke folder lain.
+fix.update.user-files#other	Folder ini berisi {count} berkas yang bukan bagian dari ibisOffice. Pembaruan tidak akan menghapusnya. Untuk amannya, kami menyarankan memindahkannya ke folder lain.
 fix.update.manual	Versi baru {version} tersedia.
 fix.update.flatpak.detail	Dari halaman unduhan, ambil .flatpak untuk sistem Anda (x86_64 atau aarch64) lalu pasang ulang dengan perintah ini: {command}
 fix.update.source.detail	Perbarui sumber dan bangun ulang. Halaman unduhan: {url}
@@ -2992,7 +3005,7 @@ docx.form-fill.export-csv	Tulis sebagai CSV
 docx.form-fill.export-json	Tulis sebagai JSON
 docx.form-fill.exported	Ditulis
 docx.form-fill.load-csv	Baca CSV
-docx.form-fill.csv-loaded	Membaca {count} baris CSV; baris pertama mengisi formulir.
+docx.form-fill.csv-loaded#other	Membaca {count} baris CSV; baris pertama mengisi formulir.
 docx.form-fill.csv-empty	CSV tidak memiliki baris.
 docx.form-fill.csv-native-only	Membaca CSV belum tersedia di versi browser.
 docx.form-fill.prev	Baris sebelumnya
@@ -3001,11 +3014,11 @@ docx.form-fill.write-documents	Tulis dokumen yang sudah diisi
 docx.form-fill.write-needs-file	Simpan formulir terlebih dahulu; berkasnya menjadi templat dokumen.
 docx.form-fill.write-needs-csv	Baca CSV terlebih dahulu; setiap baris menghasilkan satu dokumen.
 docx.form-fill.write-definition	Pilih definisi formulir (JSON atau YAML)
-docx.form-fill.write-done	Menulis {count} dokumen (record-1.docx ...) ke folder.
+docx.form-fill.write-done#other	Menulis {count} dokumen (record-1.docx ...) ke folder.
 docx.form-fill.load-definition	Baca definisi formulir
 docx.form-fill.make-definition	Buat definisi formulir (setiap kolom sebagai teks)
-docx.form-fill.definition-loaded	Membaca definisi {count} kolom (jenis, maxChars, format).
-docx.form-fill.too-long	{chars} karakter; batasnya {max}.
+docx.form-fill.definition-loaded#other	Membaca definisi {count} kolom (jenis, maxChars, format).
+docx.form-fill.too-long#other	{chars} karakter; batasnya {max}.
 docx.form-fill.not-number	Masukkan angka (digit dan titik desimal, tanpa koma atau satuan).
 docx.form-fill.export-refused	Tidak ditulis: perbaiki kolom berikut terlebih dahulu: {fields}
 fix.update.log-none	Belum ada log pembaruan.
@@ -3036,6 +3049,7 @@ medical.dicom.params-heading	Parameter pencitraan dan gambar (bukan informasi pr
 medical.dicom.params-head	| Item | Nilai |
 medical.dicom.warning.compressed	Sintaks transfer `{ts_uid}` terkompresi, sehingga gambar tidak didekode dalam mode Wasm atau ringan dan hanya metadata yang diekstrak (gunakan gambar tanpa kompresi atau konversi di versi desktop).
 medical.dicom.warning.size	Ukuran gambar di luar rentang yang didukung, sehingga pratinjau dilewati.
+medical.dicom.warning.pixels-short	Data gambar lebih pendek daripada ukuran yang dinyatakan, sehingga pratinjau dilewati.
 medical.dicom.warning.pixel-format	Format piksel (samples={samples}, bits={bits}) tidak didukung, sehingga hanya metadata yang diekstrak.
 medical.dicom.warning.j2k-unreadable	Data piksel JPEG 2000 tidak dapat dibaca, sehingga hanya metadata yang diekstrak.
 medical.dicom.warning.jls-unreadable	Data piksel JPEG-LS tidak dapat dibaca, sehingga hanya metadata yang diekstrak.
@@ -3044,15 +3058,15 @@ medical.dicom.warning.j2k-decode	Dekode JPEG 2000 gagal, sehingga hanya metadata
 medical.dicom.warning.jls-decode	Dekode JPEG-LS gagal, sehingga hanya metadata yang diekstrak: {error}
 medical.dicom.warning.jxl-header	Header JPEG-XL tidak dapat dibaca, sehingga hanya metadata yang diekstrak: {error}
 medical.dicom.warning.jxl-frame	Bingkai JPEG-XL tidak dapat dirender, sehingga hanya metadata yang diekstrak: {error}
-medical.dicom.warning.j2k-channels	Gambar JPEG 2000 dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
-medical.dicom.warning.jls-channels	Gambar JPEG-LS dengan {count} komponen tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
-medical.dicom.warning.jxl-channels	Gambar JPEG-XL dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.j2k-channels#other	Gambar JPEG 2000 dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.jls-channels#other	Gambar JPEG-LS dengan {count} komponen tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.jxl-channels#other	Gambar JPEG-XL dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
 medical.fhir.default-title	Dokumen HL7 FHIR
 medical.fhir.default-title-xml	Dokumen XML HL7 FHIR
 medical.cda.default-title	Dokumen pemeriksaan kesehatan khusus (HL7 CDA)
 medical.fhir.default-title-docx	Surat rujukan
 medical.fhir.notice	Tampilan ini adalah transkripsi terstruktur yang setia dari data HL7 FHIR dan tidak mendukung keputusan tentang diagnosis atau pengobatan.
-medical.fhir.authenticity	**Keaslian (Provenance/Tanda Tangan)**: {provenance} Provenance, {signatures} elemen tanda tangan (ditandatangani oleh: {signers})
+medical.fhir.authenticity#other	**Keaslian (Provenance/Tanda Tangan)**: {provenance} Provenance, {signatures} elemen tanda tangan (ditandatangani oleh: {signers})
 medical.fhir.patient-heading	Informasi pasien
 medical.fhir.patient-head	| Item | Isi |
 medical.fhir.patient-id	ID Pasien
@@ -3143,7 +3157,7 @@ medical.pii.location.document	Dokumen
 medical.pii.location.paragraph	Paragraf {no}
 medical.pii.detail.hidden-slide	Berisi slide tersembunyi
 medical.pii.detail.notes	Catatan pembicara berisi teks
-medical.pii.detail.comments	Berisi {count} komentar
+medical.pii.detail.comments#other	Berisi {count} komentar
 medical.pii.detail.hidden-sheet	Berisi lembar kerja tersembunyi
 medical.pii.detail.personal-number	Ditemukan string 12 digit berbentuk Nomor Individu (My Number)
 medical.pii.detail.patient-id	Ditemukan teks berisi ID pasien atau nomor peserta asuransi
@@ -3646,6 +3660,7 @@ pptx.normal-view	Tampilan Normal
 pptx.grid-view	Tampilan Kisi
 pptx.reading-view	Tampilan Baca
 pptx.reading.slide-count	Slide {current} dari {total}
+pptx.thumbnails-pane	Gambar Mini
 pptx.notes	Tampilkan Catatan Pembicara
 pptx.new-slide	Slide Baru
 pptx.duplicate-slide	Duplikat Slide
@@ -4280,7 +4295,7 @@ fill.path.rect	Biru ke Putih dari Tengah, Persegi Panjang
 fill.path.shape	Biru ke Putih dari Tengah, Bentuk
 pptx.chrome.clear-all-formatting	Hapus Semua Format (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} d
-pptx.chrome.count-shapes-selected	{count} bentuk dipilih
+pptx.chrome.count-shapes-selected#other	{count} bentuk dipilih
 pptx.chrome.pattern-preset	Pola ({preset})
 pptx.chrome.slide-index	Slide {index}
 pptx.grid-view.slide-n	Slide {n}
@@ -4430,14 +4445,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Bentuk diskalakan agar sesuai dengan 
 pptx.theme-colors	Warna dan Font Tema…
 pptx.theme.palette	Palet Warna Tema
 pptx.theme.palette-selected	Terapkan Warna Tema ke Slide yang Dipilih
-pptx.theme.palette.office	Office (Standar)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	Simpan Tema Saat Ini...
 pptx.theme.effects	Efek Tema
 pptx.theme.effects.office	Office (Standar)
@@ -4562,7 +4569,7 @@ pptx.replace-fonts	Ganti Font…
 pptx.replace-fonts.with	Dengan
 pptx.replace-fonts.replace	Ganti dengan
 pptx.replace-fonts.fonts-used-presentation	Font yang digunakan dalam presentasi
-pptx.replace-fonts.replaced-fonts-n-location-s	Font diganti di {n} lokasi
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Font diganti di {n} lokasi
 pptx.replace-fonts.font-replace-was-not-found	Font yang akan diganti tidak ditemukan
 pptx.table-style-options	Opsi Gaya Tabel
 pptx.table-style	Gaya Tabel
@@ -4664,7 +4671,7 @@ pptx.misc.clear-all-ink-slide	Hapus Semua Coretan di Slide
 pptx.slideshow.see-all-slides	Lihat Semua Slide
 pptx.misc.see-all-slides	Lihat Semua Slide
 pptx.grid-view.slide-sorter	Pengurut Slide
-pptx.grid-view.n-slides	{n} Slide
+pptx.grid-view.n-slides#other	{n} Slide
 pptx.gridlines	Garis Kisi
 pptx.guides	Panduan
 pptx.snap-to-grid	Tangkap ke Kisi
@@ -5012,7 +5019,7 @@ pptx.print-panel.current-slide	Slide Saat Ini
 pptx.print-panel.custom-range	Rentang Kustom
 pptx.print-panel.slides-placeholder	misalnya 1,3,5-8
 pptx.print-panel.full-page-slides	Slide Satu Halaman Penuh
-pptx.print-panel.handouts-n-slides-per-page	Selebaran ({n} Slide Per Halaman)
+pptx.print-panel.handouts-n-slides-per-page#other	Selebaran ({n} Slide Per Halaman)
 pptx.print-panel.color	Warna
 pptx.print-panel.grayscale	Skala Abu-abu
 pptx.print-panel.pure-black-white	Hitam Putih Murni
@@ -5038,7 +5045,7 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	Email (96 ppi)
 pptx.compress.compress-pictures	Kompres Gambar
 pptx.compress.no-pictures-can-made-smaller	Tidak ada gambar yang dapat dikecilkan
-pptx.compress.compressed-n-picture-s-before	Mengompres {n} gambar ({before} KB menjadi {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	Mengompres {n} gambar ({before} KB menjadi {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objek
 transition.dir.by-word	Kata
@@ -5169,15 +5176,15 @@ _pptx.company-value	Perusahaan: {value}
 _pptx.last-modified-by-value	Terakhir Diubah oleh: {value}
 _pptx.custom-properties-count	Properti Kustom ({count})
 _pptx.found-details	Ditemukan: {details}
-_pptx.count-comments-found	{count} komentar ditemukan
-_pptx.speaker-notes-found-on-count-slides	Catatan pembicara ditemukan di {count} slide
-_pptx.count-hidden-slides-found	{count} slide tersembunyi ditemukan
+_pptx.count-comments-found#other	{count} komentar ditemukan
+_pptx.speaker-notes-found-on-count-slides#other	Catatan pembicara ditemukan di {count} slide
+_pptx.count-hidden-slides-found#other	{count} slide tersembunyi ditemukan
 _pptx.count-off-slide-objects-found	{count} objek di luar slide ditemukan
 _pptx.series-number	Seri {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} slide)
+_pptx.count-slides#other	({count} slide)
 _pptx.shape-n	Bentuk {n}
-_pptx.n-times	🔁{n} Kali
+_pptx.n-times#other	🔁{n} Kali
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value} detik
 _pptx.on-click-name	⚡️ Saat Diklik: {name}
@@ -5192,7 +5199,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slide {slide_num}: Kontra
 _pptx.the-contrast-between-the-text-color-text-and-the	Kontras antara warna teks (#{text}) dan warna latar belakang (#{background}) rendah ({ratio}:1; disarankan {recommended}:1 atau lebih), sehingga teks mungkin sulit dibaca. Ubah warna teks atau latar belakang.
 _pptx.slide-slide-num-check-the-reading-order	Slide {slide_num}: Periksa urutan pembacaan
 _pptx.slide-slide-num-duplicate-slide-title-title	Slide {slide_num}: Judul slide duplikat ({title})
-_pptx.checked-again-count-issues	Diperiksa ulang: {count} masalah
+_pptx.checked-again-count-issues#other	Diperiksa ulang: {count} masalah
 _pptx.slide-slide-num-shape-name	Slide {slide_num} - {shape_name}
 _pptx.group-n	Grup {n}
 _pptx.name-text	{name}: {text}
@@ -5267,10 +5274,10 @@ _pptx.poster-image	Gambar Poster
 _pptx.kind-background	Latar Belakang {kind}
 _pptx.slide-n-of-total	Slide {n} dari {total}
 _pptx.left-indent-pt	Indentasi kiri
-_pptx.outer-shadow-count-shapes	Bayangan Luar ({count} bentuk)
+_pptx.outer-shadow-count-shapes#other	Bayangan Luar ({count} bentuk)
 _pptx.100	100%
 _pptx.items	item
-_pptx.kind-count-shapes	{kind} ({count} bentuk)
+_pptx.kind-count-shapes#other	{kind} ({count} bentuk)
 _pptx.return-to-normal-view	Kembali ke Tampilan Normal
 _pptx.first-line-indent-pt	Indentasi baris pertama
 _pptx.custom-show	Presentasi Kustom
@@ -5279,7 +5286,7 @@ _pptx.n-of-total	{n} dari {total}
 _pptx.speaker-notes	Catatan Pembicara
 _pptx.paragraph-line-spacing-spacing-indentation	Paragraf (Spasi Baris, Spasi, Indentasi)
 _pptx.this-file-is-not-a-picture	Berkas ini bukan gambar.
-_pptx.glow-count-shapes	Pendar ({count} bentuk)
+_pptx.glow-count-shapes#other	Pendar ({count} bentuk)
 _pptx.can-t-save	Tidak dapat menyimpan.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Masukkan nilai yang valid dalam pt untuk spasi baris, spasi paragraf, atau indentasi.
 _pptx.replace-fonts	Ganti Font
@@ -5453,7 +5460,7 @@ pptx.audio.insert-to-slide	Sisipkan ke Slide
 pptx.audio.recorded-inserted	Audio "{name}" telah disisipkan
 pptx.audio-record	Rekam Audio…
 pptx.media.section-title	Kompres Media & Kompatibilitas
-pptx.media.media-count	{count} berkas media
+pptx.media.media-count#other	{count} berkas media
 pptx.media.compress	Kompres Media
 pptx.media.compress-1080p	HD Penuh (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -5557,7 +5564,7 @@ pptx.compare.kind.line	Garis
 pptx.compare.kind.shape	Bentuk
 pptx.compare.kind.table	Tabel
 pptx.compare.kind.object	Objek
-pptx.compare.title-count	{title} ({n} perubahan)
+pptx.compare.title-count#other	{title} ({n} perubahan)
 pptx.compare.slide-added	➕ [Slide ditambahkan] Slide {n}: {title}
 pptx.compare.slide-deleted	➖ [Slide dihapus] Slide {n}: {title}
 pptx.compare.slide-modified	📝 Slide {n}: {title}
@@ -6132,6 +6139,10 @@ pptx.grid-guides-panel.show-guides	Tampilkan panduan gambar di layar
 pptx.grid-guides-panel.smart-guides	Tampilkan panduan cerdas saat bentuk sejajar
 pptx.grid-guides-panel.spacing-error	Masukkan jarak kisi sebagai angka dari 0,03 cm sampai 14,2 cm
 pptx.links.enter-address	Masukkan alamat tautan, atau pilih tempat dalam dokumen ini.
+pptx.marp-theme	Tema Marp…
+pptx.marp-theme.title	Tema Marp
+pptx.marp-theme.theme	Tema
+pptx.marp-theme.custom	(Warna kustom)
 # ibisOffice UI text (Indonesian): bersama (shell). Kunci<TAB>teks (shell/i18n.rs).
 menu.file	Berkas
 menu.edit	Edit
@@ -6820,6 +6831,8 @@ file.print-failed	Tidak dapat mencetak: {error}
 file.print-exit	Tidak dapat mencetak dengan Pratinjau (kode keluar {status})
 file.pick-failed	Tidak dapat memilih berkas: {error}
 file.opening	Membuka {name}…
+file.saving-progress	Menyimpan {name}…
+file.exporting-progress	Mengekspor {name}…
 file.open-failed	Tidak dapat membuka {name}: {error}
 file.read-crashed	Isi berkas ini tidak dapat dibaca (galat internal)
 align.left	Rata Kiri
@@ -6954,6 +6967,10 @@ autocorrect.auto-lists	Ubah paragraf yang diawali * atau 1. menjadi daftar
 autocorrect.auto-borders	Ubah paragraf berisi --- atau === menjadi garis batas dengan Enter
 _shell.hide-notes-pane	Sembunyikan Catatan
 _shell.show-notes-pane	Tampilkan Catatan
+_shell.hide-thumbnails-pane	Sembunyikan Gambar Mini
+_shell.show-thumbnails-pane	Tampilkan Gambar Mini
+_shell.hide-navigation-pane	Sembunyikan Panel Navigasi
+_shell.show-navigation-pane	Tampilkan Panel Navigasi
 shell.linux-desktop.ask	Tambahkan ibisOffice ke daftar aplikasi Anda?
 shell.linux-desktop.ask.detail	Setelah itu Anda dapat memulainya dari daftar aplikasi, dan muncul di "Buka dengan Aplikasi Lain" untuk dokumen, buku kerja, dan presentasi (.docx, .xlsx, .pptx dan lainnya). Tanpa ini, dok mungkin tidak menampilkan ikon untuk ibisOffice. Hanya folder beranda Anda yang diubah, dan Anda dapat melakukannya nanti dari Bantuan > Tambahkan ke Daftar Aplikasi.
 shell.linux-desktop.yes	Tambahkan
@@ -6969,8 +6986,8 @@ grammar.missing-space	Spasi hilang
 grammar.multiple-spaces	Spasi ganda
 grammar.capitalization	Huruf kapital
 editor.csv.loading-first	Memuat CSV... (100.000 baris dimuat)
-editor.csv.loaded	CSV dimuat ({rows} baris)
-editor.csv.loading	Memuat CSV... ({rows} baris dimuat)
+editor.csv.loaded#other	CSV dimuat ({rows} baris)
+editor.csv.loading#other	Memuat CSV... ({rows} baris dimuat)
 shell.embed.download	Unduh
 shell.embed.close	Tutup
 settings.view.scrollbars-always	Selalu tampilkan bilah gulir
@@ -7305,6 +7322,9 @@ shell.infobar.cmyk.choose-short	Pilih
 shell.infobar.cmyk.source	Buka Halaman Unduhan
 shell.infobar.cmyk.later	Nanti
 shell.infobar.cmyk.simple	Lanjutkan dengan Konversi Sederhana
+shell.infobar.cjk-font.title	Font
+shell.infobar.cjk-font.message	PDF ini menggunakan font Jepang, Tiongkok, atau Korea yang tidak disematkan, dan PC ini tidak memiliki satu pun. Unduh font untuk menampilkan teks.
+shell.infobar.cjk-font.download	Unduh Font
 shell.cmyk.profile.title	Profil CMYK
 shell.cmyk.profile.simple	Konversi sederhana (tanpa profil)
 shell.cmyk.profile.choose-file	Pilih Berkas…
@@ -7419,7 +7439,7 @@ shell.web-pdf.making	Membuat PDF…
 shell.web-pdf.exported	Diekspor ke PDF
 shell.web-pdf.print-opened	PDF dibuka di tab baru. Cetaklah dari browser
 shell.web-pdf.pictures-skipped	Di versi browser, pengaturan cetak untuk warna, bingkai, selebaran, catatan, dan garis besar tidak berlaku pada PDF. Halaman dibuat apa adanya
-shell.web-pdf.missing-glyphs	Data font tidak dapat diambil, sehingga {count} karakter tidak ada di PDF
+shell.web-pdf.missing-glyphs#other	Data font tidak dapat diambil, sehingga {count} karakter tidak ada di PDF
 shell.host.export-not-allowed	Ekspor dalam format ini dimatikan.
 shell.host.local-save-refused	File tidak disimpan di komputer ini.
 shell.infobar.signature.title	Tanda Tangan Digital
@@ -7486,9 +7506,9 @@ shell.signature.report.pdf-signer	  Penandatangan (nama yang tertulis di kolom t
 shell.signature.report.pdf-reason	  Alasan: {reason}
 shell.signature.report.pdf-format	  Format tanda tangan: {name}
 shell.signature.report.pdf-notice	Hanya struktur yang dibandingkan: apakah rentang byte yang dicakup tanda tangan sesuai dengan berkas dan apakah berkas ditambahi setelah ditandatangani. Nilai tanda tangan (tanda tangan sertifikat), kepercayaan dan pencabutan sertifikat, serta stempel waktu tidak diperiksa, jadi ini bukan penilaian bahwa tanda tangan itu sah.
-shell.signature.report.xps-count	Berkas ini memiliki {count} tanda tangan digital. Nilai dan digest-nya tidak dibandingkan.
+shell.signature.report.xps-count#other	Berkas ini memiliki {count} tanda tangan digital. Nilai dan digest-nya tidak dibandingkan.
 shell.signature.result.pdf-whole	rentang yang ditandatangani mencakup seluruh berkas
-shell.signature.result.pdf-later	berkas ditambahi setelah ditandatangani (revisi {revision}, {count} objek berubah)
+shell.signature.result.pdf-later#other	berkas ditambahi setelah ditandatangani (revisi {revision}, {count} objek berubah)
 shell.signature.result.pdf-invalid	rentang yang ditandatangani rusak atau tidak sesuai dengan berkas
 shell.signature.report.ofd-algorithms	  Algoritme: tanda tangan {sig}, digest {check}
 toolbar.scene.doc.none	Tidak ada
@@ -7541,7 +7561,7 @@ review.accessibility-check	Periksa Aksesibilitas…
 review.compatibility-check	Periksa Kompatibilitas…
 review.pii-check	Periksa Informasi Pribadi yang Tertinggal…
 pii.clean	Tidak ditemukan informasi pribadi yang tertinggal (slide atau lembar tersembunyi, catatan, komentar, angka yang mirip Nomor Individu atau ID pasien).
-pii.found	{count} tempat perlu diperiksa.
+pii.found#other	{count} tempat perlu diperiksa.
 pii.more	{count} lainnya
 insert.medical-image	Gambar Medis (DICOM)…
 dicom.insert.title	Anonimkan dan Sisipkan Gambar Medis (DICOM)
@@ -7550,10 +7570,7 @@ dicom.insert.no-image	Tidak ada gambar yang dapat diambil dari berkas DICOM ini.
 dicom.insert.read-failed	Berkas tidak dapat dibaca: {error}
 dicom.insert.burned-in	Gambar ini ditandai (BurnedInAnnotation) memiliki nama, ID, atau tanggal pasien yang tertanam di pikselnya. Seret di atas bagian gambar di sebelah kiri untuk menghitamkannya sebelum disisipkan.
 dicom.insert.hint	Seret di atas gambar untuk menambahkan area yang akan dihitamkan. Seret area untuk memindahkannya.
-dicom.insert.ranges	Area yang akan dihitamkan
-dicom.insert.none	Belum ada area.
-dicom.insert.range-label	Area {no}   kiri {x}   atas {y}   {width} × {height}
-dicom.rect.delete	Hapus
+dicom.insert.hint-select	{key}+klik menambahkan area ke pilihan atau menghapusnya dari pilihan. Klik kanan untuk menghapus area yang dipilih.
 dicom.insert.strip-dates	Hapus tanggal (tanggal studi, seri, akuisisi, dan konten)
 dicom.insert.extra-tags	Tag tambahan untuk dihapus
 dicom.tags.open	Pilih tag...
@@ -7572,7 +7589,7 @@ dicom.tags.category.institution	Institusi
 dicom.tags.category.date	Tanggal
 dicom.tags.category.device	Perangkat
 dicom.tags.category.other	Lainnya
-dicom.insert.size	Ukuran gambar: {width} × {height} piksel
+dicom.insert.size#other	Ukuran gambar: {width} × {height} piksel
 dicom.insert.note	Untuk presentasi konferensi, laporan kasus, dan materi penelitian. Tidak untuk diagnosis. Area yang dihitamkan hilang dari piksel; piksel asli tidak disimpan dalam dokumen.
 dicom.insert.apply	Sisipkan
 dicom.insert.inserted	Gambar medis yang dianonimkan disisipkan ({count} area dihitamkan).
@@ -7618,7 +7635,7 @@ app.hide	Sembunyikan ibisOffice
 file.copy-download	Simpan Salinan (Unduh)
 shell.action.close	Tutup
 pii.remove	Hapus…
-pii.remove.what	Yang akan dihapus: {slides} slide tersembunyi, {sheets} lembar tersembunyi, {notes} catatan, {comments} komentar.
+pii.remove.what	Yang akan dihapus: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Semuanya dihapus dari dokumen. Anda dapat membatalkannya. Lanjutkan?
 vsdx.read-only	Gambar Visio hanya baca.
 vsdx.preview	Pratinjau Visio · Hanya baca
@@ -7765,9 +7782,9 @@ view.show-jtd-images	Tampilkan gambar tertanam Ichitaro
 view.show-jtd-body	Kembali ke pratinjau isi Ichitaro
 view.jtd-gallery-loading	Memuat gambar tertanam…
 view.jtd-no-embedded-images	Tidak ditemukan gambar tertanam yang dapat ditampilkan. Pratinjau isi tidak berubah.
-view.jtd-omitted-sheets	 {count} lembar tambahan tidak ditampilkan atau dikonversi.
+view.jtd-omitted-sheets#other	 {count} lembar tambahan tidak ditampilkan atau dikonversi.
 view.jtd-omitted-objects	 {count} penyimpanan objek tertanam tidak ditampilkan atau dikonversi.
-view.jtd-omitted-frames	 Posisi {count} bingkai tidak dipulihkan (teksnya mengikuti isi).
+view.jtd-omitted-frames#other	 Posisi {count} bingkai tidak dipulihkan (teksnya mengikuti isi).
 file.jtd-read-only	Dokumen Ichitaro hanya baca
 file.edit-as-docx	Ubah menjadi dokumen (DOCX) dan edit
 file.edit-as-docx-done	Diubah menjadi dokumen (DOCX). Format, gambar, dan sebagian garis tabel yang tidak didukung dihilangkan. Simpan secara terpisah dari berkas Ichitaro asli.
@@ -7801,8 +7818,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Untuk setiap format, pilih apakah ibisOffice tercantum di "Buka dengan" pada Explorer, dan apakah miniatur serta panel pratinjau menampilkan hasil gambar ibisOffice. Perubahan langsung berlaku. Aplikasi yang membuka berkas dengan klik ganda (aplikasi default) dipilih di pengaturan Windows.
 settings.assoc.col-format	Format
+settings.assoc.col-current	Default saat ini
+settings.assoc.col-actions	Tindakan
 settings.assoc.col-open	Buka dengan
 settings.assoc.col-thumbnail	Miniatur
 settings.assoc.col-preview	Pratinjau
@@ -7820,6 +7844,8 @@ settings.assoc.mac-current	Default:
 settings.assoc.mac-none	Default: tidak ada
 settings.assoc.mac-set-default	Jadikan ibisOffice sebagai default
 settings.assoc.mac-restore	Kembalikan
+settings.assoc.mac-quicklook	Buka Pengaturan Sistem untuk Quick Look
+settings.assoc.mac-quicklook-note	Pratinjau dan gambar mini Quick Look untuk file ibisOffice diaktifkan di Pengaturan Sistem > Umum > Item Login & Ekstensi (Quick Look). ibisOffice hanya membuka halaman itu dan tidak mengubah pengaturan.
 settings.assoc.android-note	Di Android, sistem memutuskan aplikasi yang membuka suatu format. Format yang ibisOffice jadikan default dibatalkan di layar ini ("Buka secara default").
 settings.assoc.android-open	Buka pengaturan "Buka secara default"
 shell.ai.settings.connections	Koneksi AI
@@ -7885,7 +7911,7 @@ shell.ai.test.title	Uji koneksi
 shell.ai.test.running	Memeriksa koneksi...
 shell.ai.test.ok	Terhubung ({model}, {millis} md)
 shell.ai.test.ok-no-model	Terhubung ({millis} md)
-shell.ai.test.ok-models	Terhubung ({count} model, {millis} md)
+shell.ai.test.ok-models#other	Terhubung ({count} model, {millis} md)
 shell.ai.test.ok-unlisted	Terhubung ({model}, {millis} md). Model tidak ada dalam daftar layanan.
 shell.ai.save.question	Ada galat koneksi. Tetap simpan?
 shell.ai.error.detail	Rincian: {detail}
@@ -7933,7 +7959,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Coba lagi
 shell.ai.panel.stop	Berhenti
 shell.ai.error.too-long	Tidak dapat mengirim. Data yang dikirim terlalu banyak. Persempit rentang.
-shell.ai.error.too-long-detail	{characters} karakter (batasnya {limit})
+shell.ai.error.too-long-detail#other	{characters} karakter (batasnya {limit})
 shell.ai.error.service	Layanan AI mengembalikan galat.
 shell.ai.note.applied	Diterapkan: {tool}
 shell.ai.note.read	Dibaca: {what}
@@ -7943,8 +7969,20 @@ shell.ai.proposal.apply	Terapkan
 shell.ai.proposal.reject	Buang
 shell.ai.proposal.undo-note	Setelah diterapkan, Batalkan akan mengembalikannya.
 shell.ai.error.tool-limit	Dihentikan: AI mencapai batas putaran alat.
-shell.ai.error.tool-limit-detail	Hingga {rounds} putaran
+shell.ai.error.tool-limit-detail#other	Hingga {rounds} putaran
 shell.ai.proposal.now	Sekarang: {value}
+shell.ai.file-access.title	Izinkan asisten AI membaca berkas di folder {folder}?
+shell.ai.file-access.note	Jawaban diingat sampai Anda keluar dari ibisOffice.
+shell.ai.file-access.allow	Izinkan
+shell.ai.file-access.deny	Jangan izinkan
+shell.ai.web-search.label	Izinkan AI memakai pencarian web
+shell.ai.web-search.note	Pencarian web dapat dikenai biaya oleh layanan AI.
+shell.ai.send-limit.label	Jumlah karakter maksimum per pengiriman
+shell.ai.send-limit.host-note	Batas ini ditentukan oleh layanan host.
+shell.ai.panel.shortened	Pengiriman terlalu panjang, sehingga percakapan lama dikirim lebih singkat.
+shell.ai.panel.attach	Lampirkan
+shell.ai.panel.new-session	Sesi baru
+shell.ai.panel.models	Model
 shell.ai.web-unavailable	Asisten AI tidak tersedia di versi browser.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Wilayah
@@ -8001,6 +8039,8 @@ pdf.copy-not-allowed	PDF ini tidak mengizinkan penyalinan (buka dengan kata sand
 pdf.print-not-allowed	PDF ini tidak mengizinkan pencetakan (buka dengan kata sandi pemilik untuk mencetak).
 _shell.odf-protected-unsupported	Berkas OpenDocument yang dilindungi kata sandi tidak didukung.
 _shell.hwp-protected-unsupported	Berkas HWP 5.0 terenkripsi, khusus distribusi, atau berpelindung DRM tidak didukung.
+_shell.epub-fixed-layout	Buku EPUB tata letak tetap tidak dapat dibuka. Hanya buku EPUB yang dapat mengalir ulang yang dapat dibuka.
+_shell.epub-encrypted	Buku EPUB ini terenkripsi (DRM) dan tidak dapat dibuka.
 _shell.ppt-protected	Presentasi PowerPoint 97-2003 (.ppt) ini dilindungi kata sandi.
 _shell.xls-protected	Buku kerja Excel 97-2003 (.xls) ini dilindungi kata sandi.
 _shell.encryption-unsupported	Enkripsi berkas ini ({what}) tidak didukung.
@@ -8060,6 +8100,7 @@ shell.ai.object.fill	isian
 shell.ai.object.sql_query	kueri SQL
 shell.ai.did.other	Dokumen diubah
 shell.ai.panel.to-bottom	Ke pesan terbaru
+shell.ai.panel.copy-selection	Salin
 shell.ai.doing.set	Mengubah: {object}
 shell.ai.doing.insert	Menyisipkan: {object}
 shell.ai.doing.delete	Menghapus: {object}
@@ -8074,6 +8115,61 @@ shell.ai.doing.apply	Menerapkan: {object}
 shell.ai.doing.read	Membaca: {object}
 shell.ai.doing.other	Memproses dokumen
 shell.ai.progress.n	Memproses {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Skala Abu-abu
+theme-colors.blue_warm	Biru Hangat
+theme-colors.blue	Biru
+theme-colors.blue_ii	Biru II
+theme-colors.blue_green	Biru Hijau
+theme-colors.green	Hijau
+theme-colors.green_yellow	Hijau Kuning
+theme-colors.yellow	Kuning
+theme-colors.yellow_orange	Kuning Oranye
+theme-colors.orange	Oranye
+theme-colors.orange_red	Oranye Merah
+theme-colors.red_orange	Merah Oranye
+theme-colors.red	Merah
+theme-colors.red_violet	Merah Violet
+theme-colors.violet	Ungu
+theme-colors.violet_ii	Ungu II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Transparansi
+shape.kind.shape	Bentuk
+shape.kind.picture	Gambar
+shell.open-original-unreadable	File asli tidak dapat dibaca. File mungkin dipindahkan atau dihapus, atau izin membacanya telah hilang. Buka kembali melalui Buka.
+shell.pick-image.title	Pilih gambar dari
+shell.pick-image.photos	Foto
+shell.pick-image.files	File
+view.oasys-read-only-notice	OASYS: pratinjau hanya-baca untuk teks saja. Format, gambar, penempatan bingkai, dan tulisan vertikal dihilangkan.
+view.oasys-read-only-notice-unsupported#other	OASYS: pratinjau hanya-baca untuk teks saja. Format, gambar, penempatan bingkai, dan tulisan vertikal dihilangkan. {count} karakter tidak dapat ditampilkan dan muncul sebagai �.
+file.oasys-read-only	Dokumen OASYS hanya-baca
+file.oasys-not-oasys	Ini bukan dokumen OASYS, atau versi OASYS yang tidak dapat dibuka (berkas OASYS online dan berkas .oa2 OASYS/Win dapat dibuka)
+file.oasys-damaged	Dokumen OASYS rusak dan tidak dapat dibuka
+file.oasys-too-large	Dokumen OASYS terlalu besar untuk dibuka
+sidebar.verifiable-credentials	Kredensial yang Dapat Diverifikasi
+sidebar.marp-theme	Tema Marp
+sidebar.reason.marp	Tersedia di presentasi .md Marp
+sidebar.borders-shading	Batas dan Bayangan
+count.rows#other	{n} baris
+count.columns#other	{n} kolom
+count.errors#other	{n} kesalahan
+count.warnings#other	{n} peringatan
+count.hints#other	{n} petunjuk
+count.records#other	{n} rekaman
+count.fields#other	{n} kolom
+count.hidden-slides#other	{n} slide tersembunyi
+count.hidden-sheets#other	{n} lembar tersembunyi
+count.notes#other	{n} catatan
+count.comments#other	{n} komentar
+count.copies#other	{n} salinan
+dedupe.unique-left#other	{n} nilai unik tersisa.
+_shell.live-update	Pembaruan Langsung
 # ibisOffice UI text (Indonesian): xlsx. Kunci<TAB>teks (shell/i18n.rs).
 xlsx.sort	Urutkan Rentang
 xlsx.delete-row	Hapus Baris
@@ -9051,7 +9147,7 @@ xlsx.chart-3d-depth	Kedalaman
 xlsx.chart-3d-reset-defaults	Atur Ulang ke Default
 _xlsx.radar-style	Gaya Radar
 xlsx.import-text	Dari Teks/CSV…
-import-text.done	Mengimpor {rows} baris.
+import-text.done#other	Mengimpor {rows} baris.
 import-text.file	Berkas: {file}
 import-text.encoding	Asal berkas: {encoding}
 import-text.delimiter	Pemisah: {delimiter}
@@ -9138,7 +9234,7 @@ _xlsx.hidden-hide-the-formula	Tersembunyi (sembunyikan rumus)
 xlsx.cf-icons-reverse-menu	Set Ikon Terbalik
 _xlsx.unnamed	(Tanpa nama)
 _xlsx.name-seconds-s	{name}, {seconds} dtk
-_xlsx.count-shapes-selected	{count} Bentuk Dipilih
+_xlsx.count-shapes-selected#other	{count} Bentuk Dipilih
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, Putus-putus
 _xlsx.general	Umum
@@ -9163,7 +9259,7 @@ _xlsx.fill-fill-desc	Isian ({fill_desc})
 _xlsx.protection-protect-desc	Perlindungan ({protect_desc})
 _xlsx.name-custom	{name} (Kustom)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Rentang sel melebihi batas versi lama (65.536 baris / 256 kolom) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Lembar ini memiliki {count} sel di luar ukuran maksimum Excel 97-2003 (65.536 baris, 256 kolom). Jika dibuka di versi lama, data di luar rentang akan hilang (sel pertama: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Lembar ini memiliki {count} sel di luar ukuran maksimum Excel 97-2003 (65.536 baris, 256 kolom). Jika dibuka di versi lama, data di luar rentang akan hilang (sel pertama: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Berisi fungsi yang tidak didukung “{func}”
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Fungsi “{func}” tidak didukung di Excel 97-2003 dan menyebabkan galat #NAME? saat dibuka di versi lama.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Empat aturan pemformatan bersyarat atau lebih diatur
@@ -9173,7 +9269,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Tabel “{tbl_name}” akan diubah menjadi rentang biasa
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline tidak ditampilkan di versi lama ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Isian gradasi akan diubah menjadi warna solid ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Lembar ini memiliki {count} sel dengan isian gradasi. Excel 97-2003 menggantinya dengan warna solid yang mendekati (sel pertama: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Lembar ini memiliki {count} sel dengan isian gradasi. Excel 97-2003 menggantinya dengan warna solid yang mendekati (sel pertama: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Nama “{name}”: berisi fungsi yang tidak didukung “{func}”
 _xlsx.the-function-func-in-this-defined-name-s-formula	Fungsi “{func}” dalam rumus nama yang ditentukan ini tidak didukung di Excel 97-2003.
 _xlsx.formula-n	Rumus{n}
@@ -9228,7 +9324,7 @@ _xlsx.mark-left-column	{mark} Kolom Kiri
 _xlsx.mark-create-links-to-source-data	{mark} Buat Tautan ke Data Sumber
 _xlsx.this-name-cannot-be-used-name	Nama ini tidak dapat digunakan: {name}
 _xlsx.cannot-find-query	Tidak dapat menemukan "{query}"
-_xlsx.replaced-n-occurrence-s	{n} kemunculan telah diganti
+_xlsx.replaced-n-occurrence-s#other	{n} kemunculan telah diganti
 _xlsx.rotate-90-clockwise	Putar 90° Searah Jarum Jam
 _xlsx.rotate-90-counterclockwise	Putar 90° Berlawanan Arah Jarum Jam
 _xlsx.2-2-table	Tabel 2 × 2
@@ -9435,7 +9531,7 @@ _xlsx.unhide-workbook	Tampilkan buku kerja
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Untuk menampilkan buku kerja lagi, pilih Tampilkan Jendela.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Masukkan rentang daftar dengan benar (misalnya A1:C10).
 _xlsx.advanced	Lanjutan
-_xlsx.min-to-max-arguments	{min} sampai {max} argumen
+_xlsx.min-to-max-arguments#other	{min} sampai {max} argumen
 _xlsx.style-name	Nama Gaya
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Masukkan bilangan bulat dari 0 sampai 500 untuk jarak elemen.
 _xlsx.apply-template	Terapkan Templat…
@@ -9515,7 +9611,7 @@ _xlsx.clear-validation-circles	Hapus Lingkaran Validasi
 _xlsx.unhide-window	Tampilkan Jendela
 _xlsx.enter-a-valid-extract-range-for-example-h1	Masukkan rentang ekstrak yang valid (misalnya H1).
 _xlsx.criteria-range	Rentang kriteria
-_xlsx.n-arguments	{n} argumen
+_xlsx.n-arguments#other	{n} argumen
 _xlsx.enter-a-style-name	Masukkan nama gaya.
 _xlsx.new-cell-style	Gaya Sel Baru
 _xlsx.marker	Penanda
@@ -9973,12 +10069,12 @@ xlsx.slicer-settings.height	Tinggi tombol
 xlsx.slicer-settings.connections	Koneksi laporan: PivotTable yang difilter pengiris
 xlsx.slicer-settings.bad-number	Kolom: bilangan bulat 1 sampai 20; tinggi: 5 sampai 200 pt.
 xlsx.slicer-settings.connect-one	Hubungkan setidaknya satu PivotTable.
-xlsx.links-banner.text	Peringatan keamanan: buku kerja ini tertaut ke {count} buku kerja lain. Nilai yang ditampilkan adalah nilai saat terakhir disimpan.
+xlsx.links-banner.text#other	Peringatan keamanan: buku kerja ini tertaut ke {count} buku kerja lain. Nilai yang ditampilkan adalah nilai saat terakhir disimpan.
 xlsx.links-banner.update	Perbarui Nilai
 xlsx.links-banner.edit	Edit Tautan...
 xlsx.links-banner.close	Tutup
-xlsx.links-banner.updated	Telah memperbarui nilai {count} tautan.
-xlsx.links-banner.partly	Telah memperbarui {count} tautan. Berkas tidak ditemukan: {missing}
+xlsx.links-banner.updated#other	Telah memperbarui nilai {count} tautan.
+xlsx.links-banner.partly#other	Telah memperbarui {count} tautan. Berkas tidak ditemukan: {missing}
 xlsx.query-from-table	Dari Tabel/Rentang…
 xlsx.query-from-sqlite	Dari Berkas SQLite
 query.sqlite-tables	Pilih Tabel SQLite
@@ -10001,7 +10097,7 @@ query.refresh	Segarkan
 query.delete	Hapus
 query.deleted	Kueri {name} telah dihapus. Lembar hasil muatannya tetap ada.
 query.refresh-failed	Tidak dapat menyegarkan {name}: {error}
-query.refreshed	{name} telah disegarkan ({rows} baris).
+query.refreshed#other	{name} telah disegarkan ({rows} baris).
 query.queries-title	Kueri & Koneksi
 query.editor-title	Editor Kueri
 query.close-and-load	Tutup & Muat
@@ -10026,7 +10122,7 @@ query.source	Sumber
 query.source-blank	Kueri Kosong
 query.ok	OK
 query.hint	Pilih operasi di atas. Pilih kolom menurut judulnya terlebih dahulu untuk memakainya.
-query.status	{columns} kolom, {rows} baris
+query.status	{columns}, {rows}
 query.tab.home	Beranda
 query.tab.transform	Transformasi
 query.tab.add	Tambah Kolom
@@ -10231,10 +10327,10 @@ import-text.to-this-sheet	Muat ke: lembar ini
 import-text.to-new-sheet	Muat ke: lembar baru
 xlsx.export-xls	Buku Kerja Excel 97-2003 (.xls, Seluruh Buku Kerja)
 xls.left-out	Tersimpan. Format lama (.xls) tidak dapat menyimpan ini, sehingga dilewati: {items}
-xls.item.drawings	{n} gambar, bagan, atau bentuk
-xls.item.other	{n} catatan, pemformatan bersyarat, validasi, atau tabel
-xls.item.formulas	{n} rumus disimpan sebagai nilainya
-xls.item.cells	{n} sel di luar batas baris dan kolom
+xls.item.drawings#other	{n} gambar, bagan, atau bentuk
+xls.item.other#other	{n} catatan, pemformatan bersyarat, validasi, atau tabel
+xls.item.formulas#other	{n} rumus disimpan sebagai nilainya
+xls.item.cells#other	{n} sel di luar batas baris dan kolom
 xls.separator	;
 xlsx.timeline.all-periods	Semua Periode
 xlsx.timeline.level.years	Tahun
@@ -10529,7 +10625,7 @@ _xlsx.pivot-style-applied	Gaya PivotTable "{style}" diterapkan
 _xlsx.cannot-use-on-multiple-selections	Perintah itu tidak dapat digunakan pada beberapa pilihan
 xlsx.match-entire-cell	Cocokkan seluruh isi sel
 xlsx.find-all	Temukan Semua
-_xlsx.find-matches-count	{n} sel ditemukan
+_xlsx.find-matches-count#other	{n} sel ditemukan
 xlsx.find-results	Hasil Pencarian
 xlsx.comment-new	Komentar Baru
 xlsx.comment-reply	Balas Komentar…
@@ -10665,7 +10761,7 @@ xlsx.solver.reset-all	Atur Ulang Semua
 xlsx.pivot.sum-of	Jumlah {name}
 xlsx.pivot.count-of	Hitungan {name}
 xlsx.size.preset-default-row	18.75 pt (Default)
-xlsx.size.preset-chars	{n} karakter
+xlsx.size.preset-chars#other	{n} karakter
 xlsx.size.preset-default-column	8.43 karakter (Default)
 _xlsx.data-validation	Validasi Data
 _xlsx.clear-all	Hapus Semua
@@ -10826,7 +10922,6 @@ xlsx.sort-level.edit	Edit kondisi pengurutan
 
 xlsx.sort.has-header	Gunakan baris pertama sebagai judul
 
-xlsx.sort-realtime	Perbarui secara real time
 
 text-columns.quote-label	Pembatas teks
 text-columns.column-label	Kolom {n}
@@ -10874,7 +10969,7 @@ xlsx.names.filter.kind-lambda	Jenis: LAMBDA
 xlsx.names.filter.errors-only	Hanya nama dengan galat
 xlsx.names.filter.hide-helpers	Sembunyikan nama bantu (diawali _ atau ¥)
 xlsx.names.filter.clear	Hapus filter
-xlsx.names.count	{total} nama
+xlsx.names.count#other	{total} nama
 xlsx.names.count-filtered	Menampilkan {shown} dari {total}
 xlsx.names.col.name	Nama
 xlsx.names.col.value	Nilai
@@ -10895,7 +10990,7 @@ xlsx.names.dialog.current-value	Nilai saat ini
 xlsx.names.dialog.lambda-args	Parameter
 xlsx.names.dialog.arg-required	Wajib
 xlsx.names.dialog.arg-optional	Opsional
-xlsx.names.dialog.length	{n} karakter
+xlsx.names.dialog.length#other	{n} karakter
 xlsx.names.dialog.error-ref	Lembar atau sel yang dirujuk telah dihapus. Pilih rujukan baru.
 xlsx.names.action.add	Tambah
 xlsx.names.action.update	Perbarui
@@ -10903,7 +10998,7 @@ xlsx.names.action.cancel	Batal
 xlsx.names.action.edit-row	Edit: {name}
 xlsx.names.action.delete-row	Hapus: {name}
 xlsx.names.action.more	Tindakan lainnya
-xlsx.names.menu.paste	Tempel daftar ke lembar ({n} nama yang ditampilkan di {cell})
+xlsx.names.menu.paste#other	Tempel daftar ke lembar ({n} nama yang ditampilkan di {cell})
 xlsx.names.menu.copy	Salin nama yang ditampilkan sebagai TSV
 xlsx.names.menu.create-from-selection	Buat dari pilihan (baris atas)
 xlsx.names.menu.create-left	Buat dari pilihan (kolom kiri)
@@ -10920,9 +11015,9 @@ xlsx.names.status.invalid-name	"{name}" tidak dapat digunakan sebagai nama
 xlsx.names.toast.added	Nama "{name}" telah ditambahkan
 xlsx.names.toast.updated	Nama "{name}" telah diperbarui
 xlsx.names.toast.deleted	Nama "{name}" telah dihapus (Urungkan untuk memulihkan)
-xlsx.names.toast.pasted	{n} nama telah ditempel di {cell} (Urungkan untuk memulihkan)
-xlsx.names.toast.deleted-errors	{n} nama dengan galat telah dihapus (Urungkan untuk memulihkan)
-xlsx.names.toast.copied	{n} nama telah disalin
+xlsx.names.toast.pasted#other	{n} nama telah ditempel di {cell} (Urungkan untuk memulihkan)
+xlsx.names.toast.deleted-errors#other	{n} nama dengan galat telah dihapus (Urungkan untuk memulihkan)
+xlsx.names.toast.copied#other	{n} nama telah disalin
 xlsx.cf.fill-color	Warna isian
 xlsx.cf.text-color	Warna teks
 xlsx.cf.stop-if-true	Berhenti jika benar
@@ -10933,8 +11028,8 @@ xlsx.format-pane.tab-protection	Perlindungan
 xlsx.table-design.tab-design	Desain
 xlsx.table-design.tab-commands	Perintah
 xlsx.pivot-fields.search-placeholder	Cari bidang
-xlsx.pivot-fields.count-all	{n} bidang
-xlsx.pivot-fields.count-found	{n} dari {total} bidang
+xlsx.pivot-fields.count-all#other	{n} bidang
+xlsx.pivot-fields.count-found#other	{n} dari {total} bidang
 xlsx.pivot-fields.hint	Seret bidang, atau centang untuk menempatkannya
 xlsx.pivot-fields.column-field	Bidang
 xlsx.pivot-fields.column-area	Ditempatkan di
@@ -10987,7 +11082,6 @@ xlsx.pivot.name-exists	Nama bidang PivotTable sudah ada.
 xlsx.pivot.name-null	Nilai null tidak dapat dimasukkan sebagai nama item atau bidang dalam laporan PivotTable.
 xlsx.pivot.name-formula	Rumus tidak dapat dimasukkan sebagai nama item atau bidang dalam laporan PivotTable.
 xlsx.pivot.not-an-item	'{item}' bukan item dalam bidang ini.
-xlsx.format-pane.live-update	Pembaruan Langsung
 xlsx.format-pane.rotation-numeric	Numerik
 xlsx.format-pane.underline	Garis Bawah
 xlsx.format-pane.stop-color	Warna Henti
@@ -11017,13 +11111,12 @@ xlsx.grid.plus-column	Tambahkan kolom (klik kanan: beberapa)
 xlsx.grid.plus-row	Tambahkan baris (klik kanan: beberapa)
 xlsx.grid.at-limit-columns	Kisi sudah memiliki jumlah kolom maksimum.
 xlsx.grid.at-limit-rows	Kisi sudah memiliki jumlah baris maksimum.
-xlsx.grid.paste-trimmed	Tempelan lebih besar dari kisi terbesar ({columns} kolom kali {rows} baris): bagian di luarnya tidak disertakan.
+xlsx.grid.paste-trimmed	Tempelan lebih besar dari kisi terbesar ({columns} kali {rows}): bagian di luarnya tidak disertakan.
 xlsx.machine-readability-check	Digital Agency: Periksa Keterbacaan Mesin…
 xlsx.machine.title	Keterbacaan mesin
 xlsx.machine.desc	Memeriksa kesesuaian dengan “{rule}” dari Digital Agency. Setara dengan {tool} ver.{version}.
 xlsx.machine.rule-link	Aturan tentang Keterbacaan Mesin dalam Data Administratif
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Pemeriksaan real-time
 xlsx.machine.passed	Tidak ditemukan masalah keterbacaan mesin.
 xlsx.machine.passed-sub	Tidak ditemukan sel gabungan, baris atau kolom tersembunyi, rumus, atau objek.
 xlsx.machine.scope-note	Hanya item yang dapat dinilai dari isi lembar yang diperiksa. Tabel kode, kode wilayah, satuan, dan sejenisnya tidak diperiksa.
@@ -11147,10 +11240,10 @@ query.sql-alias-twice	Nama masukan "{alias}" dipakai dua kali
 query.sql-bad-max	Masukkan batas sebagai bilangan bulat
 query.sql-unknown-file	"{name}" bukan jenis berkas yang dapat dibaca
 query.sql-web-csv-only	Versi browser dapat membaca berkas CSV dan TSV untuk SQL (jenis lainnya memerlukan versi desktop)
-query.sql-too-many	Paling banyak {max} masukan
+query.sql-too-many#other	Paling banyak {max} masukan
 query.sql-file-missing	Berkas "{name}" untuk "{alias}" belum dipilih
 query.sql-check-over	Pemeriksaan "{name}" melebihi batasnya: {value} (batas {max}). Tidak ada yang dimuat.
-query.refreshed-change	{name} telah disegarkan ({before} baris -> {rows} baris).
+query.refreshed-change	{name} telah disegarkan ({before} -> {rows}).
 xlsx.refresh-sql-queries	Segarkan Semua Kueri SQL…
 query.sql-none	Buku kerja ini tidak memiliki kueri SQL
 query.sql-refreshed-all	Kueri SQL telah disegarkan: {done}; tidak disegarkan: {failed}.
@@ -11203,3 +11296,126 @@ xlsx.cell-style.currency0	Mata Uang [0]
 xlsx.cell-style.percent	Persen
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	Kredensial yang Dapat Diverifikasi…
+xlsx.verifiable-credential.title	Kredensial yang Dapat Diverifikasi
+xlsx.verifiable-credential.tab-present	Sajikan
+xlsx.verifiable-credential.tab-issue	Terbitkan
+xlsx.verifiable-credential.tab-verify	Verifikasi
+xlsx.verifiable-credential.template	Templat
+xlsx.verifiable-credential.template-pid	PID (identitas)
+xlsx.verifiable-credential.template-mdl	mDL (SIM)
+xlsx.verifiable-credential.template-applied	Templat telah ditempatkan di lembar.
+xlsx.verifiable-credential.claim-name	Nama klaim
+xlsx.verifiable-credential.bind-selective	Ungkap pilihan secara selektif
+xlsx.verifiable-credential.bind-always	Selalu ungkap pilihan
+xlsx.verifiable-credential.bound	Dinamai {name}.
+xlsx.verifiable-credential.bind-error	Pilihan tidak dapat dijadikan klaim. Ketik nama klaim (huruf, angka, dan . _ -) atau tulis nama di sel sebelah kiri.
+xlsx.verifiable-credential.issuer	Penerbit (iss)
+xlsx.verifiable-credential.type	Jenis (vct)
+xlsx.verifiable-credential.include-holder-key	Ikat ke kunci pemegang (cnf)
+xlsx.verifiable-credential.issuer-key	Kunci penerbit
+xlsx.verifiable-credential.holder-key	Kunci pemegang
+xlsx.verifiable-credential.no-key	Tidak ada
+xlsx.verifiable-credential.create-key	Buat
+xlsx.verifiable-credential.import-key	Impor…
+xlsx.verifiable-credential.copy-public-key	Salin kunci publik
+xlsx.verifiable-credential.delete-key	Hapus
+xlsx.verifiable-credential.key-created	Kunci telah dibuat.
+xlsx.verifiable-credential.key-imported	Kunci telah diimpor.
+xlsx.verifiable-credential.key-deleted	Kunci telah dihapus.
+xlsx.verifiable-credential.error.not-a-private-key	Ini bukan kunci privat EC P-256 (JWK dengan d).
+xlsx.verifiable-credential.error.key-seal-lost	Kunci tidak dapat dibuka (segelnya berubah atau hilang). Buat atau impor kunci lagi.
+xlsx.verifiable-credential.error.key-unavailable	Kunci tidak dapat disimpan (folder pengaturan tidak dapat ditulis).
+xlsx.verifiable-credential.file-unreadable	Berkas tidak dapat dibaca.
+xlsx.verifiable-credential.no-issuer-key-guide	Tidak ada kunci penerbit. Buat kunci, atau impor berkas JWK.
+xlsx.verifiable-credential.no-holder-key-guide	Tidak ada kunci pemegang. Buat kunci, atau impor berkas JWK.
+xlsx.verifiable-credential.no-claims	Lembar tidak memiliki klaim. Gunakan templat, atau jadikan rentang sebagai klaim.
+xlsx.verifiable-credential.issue-credential	Terbitkan
+xlsx.verifiable-credential.issued#other	Diterbitkan ({count} klaim, {selective} diungkap secara selektif).
+xlsx.verifiable-credential.copy-sd-jwt	Salin SD-JWT
+xlsx.verifiable-credential.copy-mdoc	Salin mdoc
+xlsx.verifiable-credential.copied	Disalin.
+xlsx.verifiable-credential.request	Permintaan OpenID4VP
+xlsx.verifiable-credential.read-request	Baca permintaan
+xlsx.verifiable-credential.request-invalid	Ini tidak dapat dibaca sebagai permintaan OpenID4VP.
+xlsx.verifiable-credential.request-read#other	Permintaan {verifier} telah dibaca ({count} klaim diminta).
+xlsx.verifiable-credential.refusal.no-audience	Permintaan tidak menyebut pemverifikasi (client_id), jadi presentasi tidak dibuat.
+xlsx.verifiable-credential.refusal.no-nonce	Permintaan tidak memiliki nonce, jadi presentasi tidak dibuat (bisa diputar ulang).
+xlsx.verifiable-credential.claims	Klaim yang diungkap
+xlsx.verifiable-credential.create-presentation	Buat presentasi
+xlsx.verifiable-credential.presented#other	Presentasi telah dibuat ({count} klaim diungkap).
+xlsx.verifiable-credential.copy-vp-token	Salin vp_token
+xlsx.verifiable-credential.send	Kirim ke pemverifikasi
+xlsx.verifiable-credential.sending	Mengirim…
+xlsx.verifiable-credential.sent	Terkirim (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Terkirim (HTTP {status}). Pemverifikasi melanjutkan di: {uri}
+xlsx.verifiable-credential.send-refused	Pemverifikasi tidak menerimanya (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	Permintaan tidak memiliki response_uri. Salin vp_token lalu serahkan.
+xlsx.verifiable-credential.uri.empty	response_uri kosong.
+xlsx.verifiable-credential.uri.too-long	response_uri terlalu panjang.
+xlsx.verifiable-credential.uri.bad-character	response_uri berisi karakter yang tidak diizinkan.
+xlsx.verifiable-credential.uri.bad-host	Host response_uri tidak valid.
+xlsx.verifiable-credential.uri.not-encrypted	response_uri tanpa enkripsi (http://) hanya dipakai di komputer ini.
+xlsx.verifiable-credential.uri.not-http	response_uri harus https://.
+xlsx.verifiable-credential.net.unreachable	Pemverifikasi tidak dapat dijangkau.
+xlsx.verifiable-credential.net.timeout	Pemverifikasi tidak menjawab tepat waktu.
+xlsx.verifiable-credential.net.tls	Koneksi terenkripsi ke pemverifikasi tidak dapat dipercaya.
+xlsx.verifiable-credential.net.failed	Tidak dapat dikirim.
+xlsx.verifiable-credential.too-long	Terlalu panjang (maksimal 512 KB).
+xlsx.verifiable-credential.credential	Kredensial (SD-JWT atau mdoc)
+xlsx.verifiable-credential.issuer-public-key	Kunci publik penerbit (JWK)
+xlsx.verifiable-credential.expected-audience	Audiens (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Verifikasi
+xlsx.verifiable-credential.verified	Terverifikasi.
+xlsx.verifiable-credential.not-verified	Tidak dapat diverifikasi.
+xlsx.verifiable-credential.read-failed	Ini tidak dapat dibaca sebagai SD-JWT maupun mdoc.
+xlsx.verifiable-credential.import	Impor ke lembar
+xlsx.verifiable-credential.import-unverified	Impor meskipun tidak terverifikasi
+xlsx.verifiable-credential.imported	Diimpor ke lembar.
+xlsx.verifiable-credential.failure.no-issuer-key	Tidak ada kunci publik penerbit, jadi tanda tangan tidak diperiksa.
+xlsx.verifiable-credential.failure.issuer-signature	Tanda tangan penerbit tidak cocok.
+xlsx.verifiable-credential.failure.hash-algorithm	Algoritma hash (_sd_alg) tidak didukung.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Ada pengungkapan yang tidak dirujuk oleh konten bertanda tangan.
+xlsx.verifiable-credential.failure.repeated-disclosure	Ada pengungkapan yang muncul dua kali.
+xlsx.verifiable-credential.failure.expired	Sudah kedaluwarsa (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Belum berlaku (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Tanda tangan pemegang (Key Binding JWT) tidak ada.
+xlsx.verifiable-credential.failure.key-binding-form	Tanda tangan pemegang (Key Binding JWT) salah bentuk.
+xlsx.verifiable-credential.failure.key-binding-signature	Tanda tangan pemegang (Key Binding JWT) tidak cocok dengan kunci di cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	Tanda tangan pemegang bukan untuk kredensial ini (sd_hash).
+xlsx.verifiable-credential.failure.audience	Audiens (aud) berbeda.
+xlsx.verifiable-credential.failure.nonce	Nonce berbeda.
+xlsx.verifiable-credential.failure.digests	Hash item mdoc tidak cocok.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Klaim (PID)
+xlsx.verifiable-credential.template.header-element	Elemen (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Nilai
+xlsx.verifiable-credential.template.header-disclose	Ungkap
+xlsx.verifiable-credential.template.always	Selalu
+xlsx.verifiable-credential.template.vct	Jenis kredensial
+xlsx.verifiable-credential.template.iss	Penerbit
+xlsx.verifiable-credential.template.family-name	Nama keluarga
+xlsx.verifiable-credential.template.given-name	Nama depan
+xlsx.verifiable-credential.template.birth-date	Tanggal lahir
+xlsx.verifiable-credential.template.country	Kode negara
+xlsx.verifiable-credential.template.region	Wilayah
+xlsx.verifiable-credential.template.locality	Kota
+xlsx.verifiable-credential.template.postal-code	Kode pos
+xlsx.verifiable-credential.template.age-over-20	Usia 20 atau lebih
+xlsx.verifiable-credential.template.age-over-18	Usia 18 atau lebih
+xlsx.verifiable-credential.template.nationalities	Kewarganegaraan
+xlsx.verifiable-credential.template.issuing-country	Negara penerbit
+xlsx.verifiable-credential.template.issuing-authority	Instansi penerbit
+xlsx.verifiable-credential.template.document-number	Nomor SIM
+xlsx.verifiable-credential.template.issue-date	Tanggal terbit
+xlsx.verifiable-credential.template.expiry-date	Tanggal kedaluwarsa
+xlsx.verifiable-credential.template.driving-privileges	Golongan SIM
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokyo
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Komisi Keamanan Publik Tokyo
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Masukkan angka 0 atau lebih untuk margin.
+xlsx.cell.calculating	Menghitung…

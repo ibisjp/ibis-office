@@ -458,8 +458,12 @@ docx.context-menu.delete-column	Удалить столбцы
 docx.paragraph-panel.align-indent	Выравнивание и отступы
 docx.cell-structure.merging-splitting-cells-can-t	Объединение или разделение ячеек нельзя сохранить в этом документе: {error}
 docx.find.i-n	{i} из {n}
-docx.find.n-results	Результатов: {n}
-docx.mod.n-characters	Символов: {n}
+docx.find.n-results#one	Результатов: {n}
+docx.find.n-results#few	Результатов: {n}
+docx.find.n-results#many	Результатов: {n}
+docx.mod.n-characters#one	Символов: {n}
+docx.mod.n-characters#few	Символов: {n}
+docx.mod.n-characters#many	Символов: {n}
 docx.style-panel.modify-style-name	Изменить стиль: {name}
 docx.help-panels.heading-n	Заголовок {n}
 docx.toolbar.toc-n	Оглавление {n}
@@ -474,6 +478,19 @@ docx.toolbar.phonetic-guide	Фонетические подсказки…
 docx.ruby-panel.phonetic-guide	Фонетические подсказки
 docx.ruby-panel.ruby-text	Текст подсказки (руби)
 docx.ruby-panel.remove-ruby	Удалить руби
+docx.ruby-panel.unify	Применить смещение, размер и шрифт ко всему документу
+docx.ruby-panel.offset	Смещение
+docx.ruby-panel.font	Шрифт
+docx.ruby-panel.size	Размер
+docx.ruby-panel.alignment	Выравнивание
+docx.ruby-panel.align-center	По центру
+docx.ruby-panel.align-distribute-1	Распределить 1
+docx.ruby-panel.align-distribute-2	Распределить 2
+docx.ruby-panel.align-left	По левому краю
+docx.ruby-panel.align-right	По правому краю
+docx.ruby-panel.align-right-vertical	Справа вертикально
+docx.ruby-panel.split	Разделить
+docx.ruby-panel.join	Объединить
 docx.ruby-panel.select-text-add-phonetic-guide	Выберите текст, для которого нужно добавить фонетическую подсказку
 xlsx.table-to-range	Преобразовать в диапазон
 xlsx.conditional-menu	Условное форматирование
@@ -676,13 +693,6 @@ docx.picture.saturation.50	Насыщенность 50%
 docx.picture.saturation.100	Насыщенность 100% (обычная)
 docx.picture.saturation.200	Насыщенность 200%
 docx.picture.saturation.300	Насыщенность 300%
-docx.picture.transparency	Прозрачность рисунка
-docx.picture.transparency.0	Прозрачность 0% (непрозрачный)
-docx.picture.transparency.15	Прозрачность 15%
-docx.picture.transparency.30	Прозрачность 30%
-docx.picture.transparency.50	Прозрачность 50%
-docx.picture.transparency.65	Прозрачность 65%
-docx.picture.transparency.80	Прозрачность 80%
 docx.picture.soft-edge	Мягкие края
 docx.picture.soft-edge.none	Нет
 docx.picture.soft-edge.1pt	1 пт
@@ -1162,7 +1172,9 @@ docx.merge-panel.there-no-recipient-list	Список получателей о�
 docx.merge-panel.there-no-document	Документ отсутствует
 docx.merge-panel.mail-merge	Слияние
 docx.mail-merge	Слияние…
-merge.done	Результаты для получателей: {n} сохранены
+merge.done#one	Результаты для получателей: {n} сохранены
+merge.done#few	Результаты для получателей: {n} сохранены
+merge.done#many	Результаты для получателей: {n} сохранены
 docx.picture-panel.picture-corrections	Коррекция рисунка
 docx.picture-panel.brightness-10-percent	Яркость −10%
 docx.picture-panel.brightness-plus-10-percent	Яркость +10%
@@ -1214,7 +1226,7 @@ _docx.moved-to-item-name-idx	Переход к: {item_name} {idx}
 _docx.moved-to-bookmark-name	Переход к закладке "{name}"
 _docx.picture-n	Рисунок {n}
 _docx.heading-level	Заголовок {level}
-_docx.table-rows-rows-columns-columns	Таблица ({rows} строк × {columns} столбцов)
+_docx.table-rows-rows-columns-columns	Таблица ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Результат слияния {n}
 _docx.style-st	Стиль: {st}
@@ -1233,7 +1245,7 @@ _docx.form-item-2	Элемент 2
 _docx.form-item-3	Элемент 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Пропущен уровень заголовка: с {prev} на {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Неясный текст гиперссылки ("{text}"). Используйте текст, поясняющий, куда ведет ссылка.
-_docx.check-results-errors-errors-warnings-warnings-no	Результаты проверки: ошибок: {errors}, предупреждений: {warnings}, подсказок: {notices}
+_docx.check-results-errors-errors-warnings-warnings-no	Результаты проверки: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Символы
 _docx.no-index-entries-found	Элементы указателя не найдены.
 _docx.hyphen	Дефис
@@ -1281,7 +1293,9 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Нельзя принят
 _docx.enter-a-field-code	Введите код поля.
 _docx.caption-text	Текст подписи
 _docx.caption-text-2	Текст подписи
-_docx.count-results	Результатов: {count}
+_docx.count-results#one	Результатов: {count}
+_docx.count-results#few	Результатов: {count}
+_docx.count-results#many	Результатов: {count}
 _docx.in-line-with-text	В тексте
 _docx.tab-stop-position-pt	Положение позиции табуляции
 _docx.distribute-horizontally	Распределить по горизонтали
@@ -1412,8 +1426,12 @@ docx.merge-panel.range-current	Текущий получатель
 docx.merge-panel.range-from-to	С - по
 docx.merge-panel.print-from	С
 docx.merge-panel.print-to	По
-docx.merge.printed-count	Напечатано документов слияния: {n}
-docx.merge.exported-pdf-count	Экспортировано в PDF документов слияния: {n}
+docx.merge.printed-count#one	Напечатано документов слияния: {n}
+docx.merge.printed-count#few	Напечатано документов слияния: {n}
+docx.merge.printed-count#many	Напечатано документов слияния: {n}
+docx.merge.exported-pdf-count#one	Экспортировано в PDF документов слияния: {n}
+docx.merge.exported-pdf-count#few	Экспортировано в PDF документов слияния: {n}
+docx.merge.exported-pdf-count#many	Экспортировано в PDF документов слияния: {n}
 docx.merge.print-failed	Не удалось напечатать документы слияния: {error}
 docx.merge.pdf-failed	Не удалось экспортировать PDF слияния: {error}
 docx.merge.printing	Обработка документов слияния…
@@ -1470,7 +1488,9 @@ docx.compress.print-220-ppi	Печать (220 ppi)
 docx.compress.web-150-ppi	Веб (150 ppi)
 docx.compress.email-96-ppi	Эл. почта (96 ppi)
 docx.compress.no-smaller	Рисунки нельзя уменьшить
-docx.compress.compressed-n	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+docx.compress.compressed-n#one	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+docx.compress.compressed-n#few	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+docx.compress.compressed-n#many	Сжато рисунков: {n} ({before} КБ → {after} КБ)
 docx.options.image-quality	Размер и качество изображений…
 docx.options.image-quality.heading	Размер и качество изображений
 docx.options.image.do-not-compress	Не сжимать изображения в файле
@@ -1538,8 +1558,10 @@ docx.merge-panel.check-errors	Проверить ошибки
 docx.merge-panel.error-check.no-recipients	Список получателей не загружен.
 docx.merge-panel.error-check.no-fields	В документе не найдены поля слияния.
 docx.merge-panel.error-check.missing-fields	Поля не найдены в списке получателей: {fields}
-docx.merge-panel.error-check.empty-records	Найдено пустых записей: {count}.
-docx.merge-panel.error-check.passed	Ошибок слияния не найдено (записей: {count}, полей: {field_count}).
+docx.merge-panel.error-check.empty-records#one	Найдено пустых записей: {count}.
+docx.merge-panel.error-check.empty-records#few	Найдено пустых записей: {count}.
+docx.merge-panel.error-check.empty-records#many	Найдено пустых записей: {count}.
+docx.merge-panel.error-check.passed	Ошибок слияния не найдено ({count}, {field_count}).
 docx.picture.artistic-effects	Художественные эффекты
 docx.picture.artistic-effects.applied	Художественный эффект применен.
 docx.picture.artistic-effects.none	Нет
@@ -1634,8 +1656,12 @@ docx.reference.insert-citation	Вставить ссылку на источни
 docx.reference.bibliography	Список литературы
 docx.reference.bibliography.update	Обновить список литературы
 docx.reference.citation.inserted	Вставлена ссылка на источник "{tag}".
-docx.reference.bibliography.inserted	Вставлен список литературы (записей: {count}).
-docx.reference.bibliography.updated	Список литературы обновлен (записей: {count}).
+docx.reference.bibliography.inserted#one	Вставлен список литературы (записей: {count}).
+docx.reference.bibliography.inserted#few	Вставлен список литературы (записей: {count}).
+docx.reference.bibliography.inserted#many	Вставлен список литературы (записей: {count}).
+docx.reference.bibliography.updated#one	Список литературы обновлен (записей: {count}).
+docx.reference.bibliography.updated#few	Список литературы обновлен (записей: {count}).
+docx.reference.bibliography.updated#many	Список литературы обновлен (записей: {count}).
 docx.reference.bibliography.heading	Список литературы
 docx.reference.bibliography.no-citations	В текущем документе нет источников.
 docx.reference.citation.default-tag	Источник
@@ -1796,9 +1822,15 @@ _docx.company-value	Организация: {value}
 _docx.last-modified-by-value	Последнее изменение: {value}
 _docx.custom-properties-count	Пользовательские свойства ({count})
 _docx.found-details	Найдено: {details}
-_docx.count-comments-found	Найдено примечаний: {count}
-_docx.count-revisions-found	Найдено исправлений: {count}
-_docx.count-headers-footers-found	Найдено колонтитулов: {count}
+_docx.count-comments-found#one	Найдено примечаний: {count}
+_docx.count-comments-found#few	Найдено примечаний: {count}
+_docx.count-comments-found#many	Найдено примечаний: {count}
+_docx.count-revisions-found#one	Найдено исправлений: {count}
+_docx.count-revisions-found#few	Найдено исправлений: {count}
+_docx.count-revisions-found#many	Найдено исправлений: {count}
+_docx.count-headers-footers-found#one	Найдено колонтитулов: {count}
+_docx.count-headers-footers-found#few	Найдено колонтитулов: {count}
+_docx.count-headers-footers-found#many	Найдено колонтитулов: {count}
 _docx.count-hidden-text-found	Найдено фрагментов скрытого текста: {count}
 _docx.items	элементов
 _docx.para-item	Абзац {para}
@@ -1831,13 +1863,17 @@ docx.print-panel.nup.8	8 страниц на листе
 docx.print-panel.nup.16	16 страниц на листе
 docx.print-panel.page-border	Печатать рамки страниц
 docx.print-panel.section.options	Параметры печати
-docx.print-panel.summary	{pages} из {total} страниц (копий: {copies})
+docx.print-panel.summary#one	{pages} из {total} страницы ({copies})
+docx.print-panel.summary#few	{pages} из {total} страниц ({copies})
+docx.print-panel.summary#many	{pages} из {total} страниц ({copies})
 docx.print-panel.print	Печать
 docx.print-panel.no-pages-selected	Не выбрано страниц для печати.
 docx.print-panel.invalid-range-token	Недопустимая спецификация страниц: '{token}'
 docx.print-panel.section-not-found	Указанный раздел не найден: '{section}'
 docx.print-panel.page-in-section-not-found	Страница {page} не найдена в разделе {section}
-docx.print-panel.page-out-of-range	Указанная страница {page} вне диапазона (всего страниц: {total})
+docx.print-panel.page-out-of-range#one	Указанная страница {page} вне диапазона (всего страниц: {total})
+docx.print-panel.page-out-of-range#few	Указанная страница {page} вне диапазона (всего страниц: {total})
+docx.print-panel.page-out-of-range#many	Указанная страница {page} вне диапазона (всего страниц: {total})
 docx.reference.source-manager	Диспетчер источников…
 docx.source-manager.title	Диспетчер источников
 docx.source-manager.master-list	Главный список
@@ -2016,19 +2052,6 @@ docx.design.themes.slice	Срез
 docx.design.themes.customize	Изменить цвета и шрифты темы…
 docx.design.themes.applied	Применена тема "{name}"
 docx.design.theme-colors	Цвета
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013–2022
-docx.design.theme-colors.office_2007_2010	Office 2007–2010
-docx.design.theme-colors.grayscale	Оттенки серого
-docx.design.theme-colors.blue_warm	Синяя теплая
-docx.design.theme-colors.blue	Синяя
-docx.design.theme-colors.blue_green	Сине-зеленая
-docx.design.theme-colors.green	Зеленая
-docx.design.theme-colors.orange	Оранжевая
-docx.design.theme-colors.red_orange	Красно-оранжевая
-docx.design.theme-colors.violet	Фиолетовая
-docx.design.theme-colors.aspect	Аспект
-docx.design.theme-colors.median	Медиана
 docx.design.theme-colors.customize	Настроить цвета…
 docx.design.theme-colors.applied	Применены цвета темы "{name}"
 docx.design.theme-colors.custom-applied	Применены пользовательские цвета и шрифты темы
@@ -2084,7 +2107,9 @@ docx.ink.erase-all	Стереть весь рукописный ввод
 docx.ink.status.drawn	Добавлен штрих рукописного ввода
 docx.ink.status.converted-shape	Рукописный ввод преобразован в фигуру
 docx.ink.status.erased	Рукописный ввод стерт
-docx.ink.status.selected-count	Выделено штрихов рукописного ввода: {count}
+docx.ink.status.selected-count#one	Выделено штрихов рукописного ввода: {count}
+docx.ink.status.selected-count#few	Выделено штрихов рукописного ввода: {count}
+docx.ink.status.selected-count#many	Выделено штрихов рукописного ввода: {count}
 docx.ink.status.gesture-delete	Жест: текст удален зачеркиванием
 docx.ink.status.gesture-select	Жест: текст выделен обводкой
 docx.ink.status.gesture-highlight	Жест: текст выделен
@@ -2173,7 +2198,9 @@ docx.source-manager.saved-current	"{tag}" сохранен в текущий д�
 docx.source-manager.citation-inserted	Ссылка "{tag}" вставлена.
 docx.list-style.default-name	Пользовательский список
 docx.print-panel.range.no-selection	нет выделения
-docx.print-panel.pages-of-total	из {total} страниц
+docx.print-panel.pages-of-total#one	из {total} страницы
+docx.print-panel.pages-of-total#few	из {total} страниц
+docx.print-panel.pages-of-total#many	из {total} страниц
 docx.template.parse-error	Ошибка разбора: {error}
 docx.template.no-word-data	В шаблоне нет данных документа Word.
 docx.template.no-document	Нет открытого документа.
@@ -2211,7 +2238,9 @@ merge.flow.formats	Форматы: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Список получателей + этот документ → персонализированные письма
 merge.flow.edit-recipients	Изменить получателей…
 merge.flow.count	Выбрано: {n} из {total}
-merge.flow.target-count	Выбрано получателей: {n}
+merge.flow.target-count#one	Выбрано получателей: {n}
+merge.flow.target-count#few	Выбрано получателей: {n}
+merge.flow.target-count#many	Выбрано получателей: {n}
 merge.flow.new-list	Создать список получателей…
 merge.flow.name	Имя
 merge.flow.company	Организация
@@ -2267,13 +2296,17 @@ merge.flow.filter-value	Значение для поиска
 merge.review.fields-list	Поля слияния для вставки
 merge.review.row-number	Получатель {n}
 merge.review.no-issues	Проблем с полями слияния не найдено.
-merge.review.issue-count	Элементов для проверки: {n}
+merge.review.issue-count#one	Элементов для проверки: {n}
+merge.review.issue-count#few	Элементов для проверки: {n}
+merge.review.issue-count#many	Элементов для проверки: {n}
 merge.review.empty-field	{name}: поле {field} пусто
 merge.review.missing-field	Поле «{field}» отсутствует в списке получателей
 merge.review.more-issues	Остались пустые поля. Проверьте список получателей.
 merge.review.continue-empty	Вывести с пустыми полями
 merge.review.fix-missing	Выберите элемент, чтобы просмотреть документ и исправить поле или список получателей.
-merge.review.actual-output	Этот вывод: получателей {n}
+merge.review.actual-output#one	Этот вывод: получателей {n}
+merge.review.actual-output#few	Этот вывод: получателей {n}
+merge.review.actual-output#many	Этот вывод: получателей {n}
 merge.review.more-recipients	и еще {n}
 merge.review.invalid-range	Введите корректные начальную и конечную позиции в пределах выбранного списка получателей.
 merge.review.output-range	Получатели для вывода (позиции в целевом списке)
@@ -2371,7 +2404,15 @@ docx.view.marks.optional-hyphens	Необязательные переносы
 docx.view.marks.anchors	Якоря объектов
 docx.page-setup.tab-other	Разметка
 docx.page-setup.columns	Колонки
-docx.page-setup.columns-unit	колонок
+docx.page-setup.columns-n#one	{n} колонка
+docx.page-setup.columns-n#few	{n} колонки
+docx.page-setup.columns-n#many	{n} колонок
+docx.page-setup.chars-unit#one	символ
+docx.page-setup.chars-unit#few	символа
+docx.page-setup.chars-unit#many	символов
+docx.page-setup.lines-unit#one	строка
+docx.page-setup.lines-unit#few	строки
+docx.page-setup.lines-unit#many	строк
 docx.page-setup.grid-spec	Сетка
 docx.page-setup.grid-default	Без сетки
 docx.page-setup.grid-lines	Только линейная сетка
@@ -2408,13 +2449,31 @@ docx.style-panel.theme-body-latin	+Основной текст
 docx.style-panel.theme-heading-latin	+Заголовки
 docx.style-panel.theme-body-east-asian	+Основной текст (азиатский)
 docx.style-panel.theme-heading-east-asian	+Заголовки (азиатский)
-docx.odt-unkept.headers	колонтитулы
-docx.odt-unkept.notes	сноски и концевые сноски
-docx.odt-unkept.comments	примечания
 docx.odt-unkept.shapes	фигуры и надписи
-docx.odt-unkept.layout	параметры страницы, отступы и интервалы абзацев, нумерацию, границы и ширину таблиц
-docx.odt-unkept.controls	элементы управления формы и содержимого (флажки, раскрывающиеся списки и др.; то, что они показывают, остаётся текстом)
-docx.odt-unkept.table-styles	стили таблиц (оформление строк заголовка и полос; таблицы сохраняют свой вид)
+docx.odt-unkept.row-lines	линии внутри строк таблиц (из документов Ichitaro)
+docx.odt-unkept.format-changes	записанные изменения форматирования абзацев, таблиц и страниц
+docx.print.comment-balloon	Примечание [{mark}]:
+docx.show-borders-and-shading	Границы и заливка…
+docx.borders-shading.title	Границы и заливка
+docx.borders-shading.setting	Тип
+docx.borders-shading.box	Рамка
+docx.borders-shading.all	Все
+docx.borders-shading.grid	Сетка
+docx.borders-shading.custom	Другая
+docx.borders-shading.edges	Границы
+docx.borders-shading.inside-horizontal	Внутренняя горизонтальная граница
+docx.borders-shading.inside-vertical	Внутренняя вертикальная граница
+docx.borders-shading.style	Тип линии
+docx.borders-shading.width	Ширина
+docx.borders-shading.color	Цвет
+docx.borders-shading.shading	Заливка
+docx.borders-shading.no-color	Нет цвета
+docx.borders-shading.apply-to	Применить к
+docx.borders-shading.cell	Ячейке
+docx.borders-shading.table	Таблице
+docx.borders-shading.paragraph	Абзацу
+docx.ruby-panel.help-mouse	Выделите основной текст в предпросмотре и объедините его щелчком правой кнопки мыши. Когда отображается красная вертикальная линия, разделите его щелчком правой кнопки мыши.
+docx.ruby-panel.help-touch	Выделите основной текст в предпросмотре и объедините его долгим нажатием. Когда отображается красная вертикальная линия, разделите его долгим нажатием.
 # ibisOffice UI text (Russian): fix. Key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Мои данные содержат заголовки: Да
 fix.dedupe-edit.my-data-has-headers-off	Мои данные содержат заголовки: Нет
@@ -2461,16 +2520,24 @@ fix.help-panels.start	Начать с
 fix.dedupe-edit.select-all	Выделить все
 fix.validation.clear-all	Очистить все
 fix.pivot.settings	Параметры
-dedupe.done	Найдено и удалено повторяющихся значений: {gone}; осталось уникальных значений: {left}.
+dedupe.done#one	Найдено и удалено повторяющихся значений: {gone}; {left}
+dedupe.done#few	Найдено и удалено повторяющихся значений: {gone}; {left}
+dedupe.done#many	Найдено и удалено повторяющихся значений: {gone}; {left}
 dedupe.column-heading	Столбец {column} ({heading})
 dedupe.column	Столбец {column}
-text-columns.done	Разделено строк: {rows}.
+text-columns.done#one	Разделено строк: {rows}.
+text-columns.done#few	Разделено строк: {rows}.
+text-columns.done#many	Разделено строк: {rows}.
 text-columns.source	Ячейки для разделения: {cells}
 text-columns.quote	Текстовый разделитель: {quote}
 text-columns.format	Формат данных столбца: {format}
-goto-special.done	Выделено ячеек: {count}.
+goto-special.done#one	Выделено ячеек: {count}.
+goto-special.done#few	Выделено ячеек: {count}.
+goto-special.done#many	Выделено ячеек: {count}.
 edit.refused	Это невозможно выполнить ({error}).
-flash-fill.done	Мгновенное заполнение: заполнено ячеек: {count}.
+flash-fill.done#one	Мгновенное заполнение: заполнено ячеек: {count}.
+flash-fill.done#few	Мгновенное заполнение: заполнено ячеек: {count}.
+flash-fill.done#many	Мгновенное заполнение: заполнено ячеек: {count}.
 fix.misc.flash-fill-couldn-t-recognize	Мгновенное заполнение не смогло распознать шаблон. Введите пример в столбце и повторите попытку.
 fix.validation.any-value	Любое значение
 fix.validation.whole-number	Целое число
@@ -2965,7 +3032,9 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Эта папка содержит {count} файл(ов), которые не относятся к ibisOffice. Обновление их не удалит. Для надежности рекомендуем перенести их в другую папку.
+fix.update.user-files#one	Эта папка содержит {count} файл, который не относится к ibisOffice. Обновление его не удалит. Для надежности рекомендуем перенести его в другую папку.
+fix.update.user-files#few	Эта папка содержит {count} файла, которые не относятся к ibisOffice. Обновление их не удалит. Для надежности рекомендуем перенести их в другую папку.
+fix.update.user-files#many	Эта папка содержит {count} файлов, которые не относятся к ibisOffice. Обновление их не удалит. Для надежности рекомендуем перенести их в другую папку.
 fix.update.manual	Доступна новая версия {version}.
 fix.update.flatpak.detail	Со страницы загрузки получите .flatpak для вашей системы (x86_64 или aarch64) и установите его заново этой командой: {command}
 fix.update.source.detail	Обновите исходный код и соберите его заново. Страница загрузки: {url}
@@ -2992,7 +3061,9 @@ docx.form-fill.export-csv	Записать в CSV
 docx.form-fill.export-json	Записать в JSON
 docx.form-fill.exported	Записано
 docx.form-fill.load-csv	Прочитать CSV
-docx.form-fill.csv-loaded	Прочитано строк CSV: {count}; первая строка заполняет форму.
+docx.form-fill.csv-loaded#one	Прочитано строк CSV: {count}; первая строка заполняет форму.
+docx.form-fill.csv-loaded#few	Прочитано строк CSV: {count}; первая строка заполняет форму.
+docx.form-fill.csv-loaded#many	Прочитано строк CSV: {count}; первая строка заполняет форму.
 docx.form-fill.csv-empty	В CSV нет строк.
 docx.form-fill.csv-native-only	Чтение CSV пока недоступно в браузере.
 docx.form-fill.prev	Предыдущая строка
@@ -3001,11 +3072,17 @@ docx.form-fill.write-documents	Записать заполненные доку�
 docx.form-fill.write-needs-file	Сначала сохраните форму; ее файл является шаблоном документов.
 docx.form-fill.write-needs-csv	Сначала прочитайте CSV; каждая строка создает один документ.
 docx.form-fill.write-definition	Выберите описание формы (JSON или YAML)
-docx.form-fill.write-done	Записано документов: {count} (record-1.docx ...) в папку.
+docx.form-fill.write-done#one	Записано документов: {count} (record-1.docx ...) в папку.
+docx.form-fill.write-done#few	Записано документов: {count} (record-1.docx ...) в папку.
+docx.form-fill.write-done#many	Записано документов: {count} (record-1.docx ...) в папку.
 docx.form-fill.load-definition	Прочитать описание формы
 docx.form-fill.make-definition	Создать описание формы (каждое поле как текст)
-docx.form-fill.definition-loaded	Прочитано описание полей: {count} (тип, maxChars, format).
-docx.form-fill.too-long	{chars} символов; предел — {max}.
+docx.form-fill.definition-loaded#one	Прочитано описание полей: {count} (тип, maxChars, format).
+docx.form-fill.definition-loaded#few	Прочитано описание полей: {count} (тип, maxChars, format).
+docx.form-fill.definition-loaded#many	Прочитано описание полей: {count} (тип, maxChars, format).
+docx.form-fill.too-long#one	{chars} символ; предел — {max}.
+docx.form-fill.too-long#few	{chars} символа; предел — {max}.
+docx.form-fill.too-long#many	{chars} символов; предел — {max}.
 docx.form-fill.not-number	Введите число (цифры и десятичная точка, без запятых и единиц).
 docx.form-fill.export-refused	Не записано: сначала исправьте эти поля: {fields}
 fix.update.log-none	Журнала обновлений пока нет.
@@ -3037,6 +3114,7 @@ medical.dicom.params-heading	Параметры съемки и изображе
 medical.dicom.params-head	| Элемент | Значение |
 medical.dicom.warning.compressed	Синтаксис передачи `{ts_uid}` сжатый, поэтому изображение не декодировано в режимах Wasm или light; извлечены только метаданные (используйте несжатое изображение или выполните преобразование в настольной версии).
 medical.dicom.warning.size	Размер изображения вне поддерживаемого диапазона, поэтому предпросмотр пропущен.
+medical.dicom.warning.pixels-short	Данные изображения короче заявленного размера, поэтому предварительный просмотр пропущен.
 medical.dicom.warning.pixel-format	Формат пикселей (samples={samples}, bits={bits}) не поддерживается, поэтому извлечены только метаданные.
 medical.dicom.warning.j2k-unreadable	Пиксельные данные JPEG 2000 не удалось прочитать, поэтому извлечены только метаданные.
 medical.dicom.warning.jls-unreadable	Пиксельные данные JPEG-LS не удалось прочитать, поэтому извлечены только метаданные.
@@ -3045,15 +3123,23 @@ medical.dicom.warning.j2k-decode	Декодирование JPEG 2000 не уд�
 medical.dicom.warning.jls-decode	Декодирование JPEG-LS не удалось, поэтому извлечены только метаданные: {error}
 medical.dicom.warning.jxl-header	Не удалось прочитать заголовок JPEG-XL, поэтому извлечены только метаданные: {error}
 medical.dicom.warning.jxl-frame	Не удалось отрисовать кадр JPEG-XL, поэтому извлечены только метаданные: {error}
-medical.dicom.warning.j2k-channels	Изображение JPEG 2000 с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
-medical.dicom.warning.jls-channels	Изображение JPEG-LS с {count} компонентами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
-medical.dicom.warning.jxl-channels	Изображение JPEG-XL с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.j2k-channels#one	Изображение JPEG 2000 с {count} каналом нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.j2k-channels#few	Изображение JPEG 2000 с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.j2k-channels#many	Изображение JPEG 2000 с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jls-channels#one	Изображение JPEG-LS с {count} компонентом нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jls-channels#few	Изображение JPEG-LS с {count} компонентами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jls-channels#many	Изображение JPEG-LS с {count} компонентами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jxl-channels#one	Изображение JPEG-XL с {count} каналом нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jxl-channels#few	Изображение JPEG-XL с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jxl-channels#many	Изображение JPEG-XL с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
 medical.fhir.default-title	Документ HL7 FHIR
 medical.fhir.default-title-xml	Документ HL7 FHIR XML
 medical.cda.default-title	Документ о медицинском осмотре (HL7 CDA)
 medical.fhir.default-title-docx	Направительное письмо
 medical.fhir.notice	Этот вид — точная структурированная передача данных HL7 FHIR и не поддерживает решения о диагнозе или лечении.
-medical.fhir.authenticity	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
+medical.fhir.authenticity#one	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
+medical.fhir.authenticity#few	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
+medical.fhir.authenticity#many	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
 medical.fhir.patient-heading	Сведения о пациенте
 medical.fhir.patient-head	| Элемент | Содержимое |
 medical.fhir.patient-id	Идентификатор пациента
@@ -3144,7 +3230,9 @@ medical.pii.location.document	Документ
 medical.pii.location.paragraph	Абзац {no}
 medical.pii.detail.hidden-slide	Содержит скрытый слайд
 medical.pii.detail.notes	Заметки докладчика содержат текст
-medical.pii.detail.comments	Содержит комментариев: {count}
+medical.pii.detail.comments#one	Содержит комментариев: {count}
+medical.pii.detail.comments#few	Содержит комментариев: {count}
+medical.pii.detail.comments#many	Содержит комментариев: {count}
 medical.pii.detail.hidden-sheet	Содержит скрытый лист
 medical.pii.detail.personal-number	Найдена 12-значная строка в формате Individual Number (My Number)
 medical.pii.detail.patient-id	Найден текст с идентификатором пациента или номером застрахованного лица
@@ -3647,6 +3735,7 @@ pptx.normal-view	Обычный режим
 pptx.grid-view	Сортировщик слайдов
 pptx.reading-view	Режим чтения
 pptx.reading.slide-count	Слайд {current} из {total}
+pptx.thumbnails-pane	Эскизы
 pptx.notes	Показывать заметки докладчика
 pptx.new-slide	Новый слайд
 pptx.duplicate-slide	Дублировать слайд
@@ -4281,7 +4370,9 @@ fill.path.rect	От центра синий к белому, прямоугол�
 fill.path.shape	От центра синий к белому, фигура
 pptx.chrome.clear-all-formatting	Очистить все форматирование (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} с
-pptx.chrome.count-shapes-selected	Выбрано фигур: {count}
+pptx.chrome.count-shapes-selected#one	Выбрано фигур: {count}
+pptx.chrome.count-shapes-selected#few	Выбрано фигур: {count}
+pptx.chrome.count-shapes-selected#many	Выбрано фигур: {count}
 pptx.chrome.pattern-preset	Узор ({preset})
 pptx.chrome.slide-index	Слайд {index}
 pptx.grid-view.slide-n	Слайд {n}
@@ -4431,14 +4522,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Фигуры масштабируют
 pptx.theme-colors	Цвета и шрифты темы…
 pptx.theme.palette	Палитра цветов темы
 pptx.theme.palette-selected	Применить цвета темы к выбранным слайдам
-pptx.theme.palette.office	Office (стандартная)
-pptx.theme.palette.office_2013_2022	Office 2013–2022
-pptx.theme.palette.aspect	Аспект
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Сланец
-pptx.theme.palette.median	Медиана
-pptx.theme.palette.orient	Ориент
-pptx.theme.palette.blue	Синий II
 pptx.theme.save-theme	Сохранить текущую тему...
 pptx.theme.effects	Эффекты темы
 pptx.theme.effects.office	Office (стандартные)
@@ -4563,7 +4646,9 @@ pptx.replace-fonts	Заменить шрифты…
 pptx.replace-fonts.with	На
 pptx.replace-fonts.replace	Заменить на
 pptx.replace-fonts.fonts-used-presentation	Шрифты, используемые в презентации
-pptx.replace-fonts.replaced-fonts-n-location-s	Заменено шрифтов в местах: {n}
+pptx.replace-fonts.replaced-fonts-n-location-s#one	Заменено шрифтов в местах: {n}
+pptx.replace-fonts.replaced-fonts-n-location-s#few	Заменено шрифтов в местах: {n}
+pptx.replace-fonts.replaced-fonts-n-location-s#many	Заменено шрифтов в местах: {n}
 pptx.replace-fonts.font-replace-was-not-found	Заменяемый шрифт не найден
 pptx.table-style-options	Параметры стиля таблицы
 pptx.table-style	Стиль таблицы
@@ -4665,7 +4750,9 @@ pptx.misc.clear-all-ink-slide	Удалить весь рукописный вв�
 pptx.slideshow.see-all-slides	Показать все слайды
 pptx.misc.see-all-slides	Показать все слайды
 pptx.grid-view.slide-sorter	Сортировщик слайдов
-pptx.grid-view.n-slides	Слайдов: {n}
+pptx.grid-view.n-slides#one	Слайдов: {n}
+pptx.grid-view.n-slides#few	Слайдов: {n}
+pptx.grid-view.n-slides#many	Слайдов: {n}
 pptx.gridlines	Линии сетки
 pptx.guides	Направляющие
 pptx.snap-to-grid	Привязка к сетке
@@ -5013,7 +5100,9 @@ pptx.print-panel.current-slide	Текущий слайд
 pptx.print-panel.custom-range	Произвольный диапазон
 pptx.print-panel.slides-placeholder	например, 1,3,5-8
 pptx.print-panel.full-page-slides	Слайды на всю страницу
-pptx.print-panel.handouts-n-slides-per-page	Раздаточные материалы ({n} слайдов на странице)
+pptx.print-panel.handouts-n-slides-per-page#one	Раздаточные материалы ({n} слайд на странице)
+pptx.print-panel.handouts-n-slides-per-page#few	Раздаточные материалы ({n} слайда на странице)
+pptx.print-panel.handouts-n-slides-per-page#many	Раздаточные материалы ({n} слайдов на странице)
 pptx.print-panel.color	Цветная
 pptx.print-panel.grayscale	Оттенки серого
 pptx.print-panel.pure-black-white	Чисто черно-белая
@@ -5039,7 +5128,9 @@ pptx.compress.web-150-ppi	Веб (150 ppi)
 pptx.compress.e-mail-96-ppi	Эл. почта (96 ppi)
 pptx.compress.compress-pictures	Сжатие рисунков
 pptx.compress.no-pictures-can-made-smaller	Рисунки нельзя уменьшить
-pptx.compress.compressed-n-picture-s-before	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+pptx.compress.compressed-n-picture-s-before#one	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+pptx.compress.compressed-n-picture-s-before#few	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+pptx.compress.compressed-n-picture-s-before#many	Сжато рисунков: {n} ({before} КБ → {after} КБ)
 transition.morph	Морфинг
 transition.dir.by-object	Объекты
 transition.dir.by-word	Слова
@@ -5170,15 +5261,25 @@ _pptx.company-value	Организация: {value}
 _pptx.last-modified-by-value	Последнее изменение: {value}
 _pptx.custom-properties-count	Пользовательские свойства ({count})
 _pptx.found-details	Найдено: {details}
-_pptx.count-comments-found	Найдено комментариев: {count}
-_pptx.speaker-notes-found-on-count-slides	Заметки докладчика найдены на слайдах: {count}
-_pptx.count-hidden-slides-found	Найдено скрытых слайдов: {count}
+_pptx.count-comments-found#one	Найдено комментариев: {count}
+_pptx.count-comments-found#few	Найдено комментариев: {count}
+_pptx.count-comments-found#many	Найдено комментариев: {count}
+_pptx.speaker-notes-found-on-count-slides#one	Заметки докладчика найдены на слайдах: {count}
+_pptx.speaker-notes-found-on-count-slides#few	Заметки докладчика найдены на слайдах: {count}
+_pptx.speaker-notes-found-on-count-slides#many	Заметки докладчика найдены на слайдах: {count}
+_pptx.count-hidden-slides-found#one	Найдено скрытых слайдов: {count}
+_pptx.count-hidden-slides-found#few	Найдено скрытых слайдов: {count}
+_pptx.count-hidden-slides-found#many	Найдено скрытых слайдов: {count}
 _pptx.count-off-slide-objects-found	Найдено объектов за пределами слайдов: {count}
 _pptx.series-number	Ряд {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} пт{dash}
-_pptx.count-slides	({count} слайдов)
+_pptx.count-slides#one	({count} слайд)
+_pptx.count-slides#few	({count} слайда)
+_pptx.count-slides#many	({count} слайдов)
 _pptx.shape-n	Фигура {n}
-_pptx.n-times	🔁{n} раз
+_pptx.n-times#one	🔁{n} раз
+_pptx.n-times#few	🔁{n} раза
+_pptx.n-times#many	🔁{n} раз
 _pptx.start-s-end-s	{start} с – {end} с
 _pptx.value-s	{value} с
 _pptx.on-click-name	⚡️ По щелчку: {name}
@@ -5193,7 +5294,9 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Слайд {slide_num}: �
 _pptx.the-contrast-between-the-text-color-text-and-the	Контрастность между цветом текста (#{text}) и цветом фона (#{background}) низкая ({ratio}:1; рекомендуется {recommended}:1 или выше), поэтому текст может быть трудно читать. Измените цвет текста или фона.
 _pptx.slide-slide-num-check-the-reading-order	Слайд {slide_num}: проверьте порядок чтения
 _pptx.slide-slide-num-duplicate-slide-title-title	Слайд {slide_num}: повторяющийся заголовок слайда ({title})
-_pptx.checked-again-count-issues	Проверено повторно: проблем {count}
+_pptx.checked-again-count-issues#one	Проверено повторно: проблем {count}
+_pptx.checked-again-count-issues#few	Проверено повторно: проблем {count}
+_pptx.checked-again-count-issues#many	Проверено повторно: проблем {count}
 _pptx.slide-slide-num-shape-name	Слайд {slide_num} – {shape_name}
 _pptx.group-n	Группа {n}
 _pptx.name-text	{name}: {text}
@@ -5268,10 +5371,14 @@ _pptx.poster-image	Изображение-постер
 _pptx.kind-background	Фон: {kind}
 _pptx.slide-n-of-total	Слайд {n} из {total}
 _pptx.left-indent-pt	Отступ слева
-_pptx.outer-shadow-count-shapes	Внешняя тень ({count} фигур)
+_pptx.outer-shadow-count-shapes#one	Внешняя тень ({count} фигура)
+_pptx.outer-shadow-count-shapes#few	Внешняя тень ({count} фигуры)
+_pptx.outer-shadow-count-shapes#many	Внешняя тень ({count} фигур)
 _pptx.100	100%
 _pptx.items	элементов
-_pptx.kind-count-shapes	{kind} ({count} фигур)
+_pptx.kind-count-shapes#one	{kind} ({count} фигура)
+_pptx.kind-count-shapes#few	{kind} ({count} фигуры)
+_pptx.kind-count-shapes#many	{kind} ({count} фигур)
 _pptx.return-to-normal-view	Вернуться к обычному режиму
 _pptx.first-line-indent-pt	Отступ первой строки
 _pptx.custom-show	Произвольный показ
@@ -5280,7 +5387,9 @@ _pptx.n-of-total	{n} из {total}
 _pptx.speaker-notes	Заметки докладчика
 _pptx.paragraph-line-spacing-spacing-indentation	Абзац (междустрочный интервал, интервал, отступ)
 _pptx.this-file-is-not-a-picture	Этот файл не является рисунком.
-_pptx.glow-count-shapes	Свечение ({count} фигур)
+_pptx.glow-count-shapes#one	Свечение ({count} фигура)
+_pptx.glow-count-shapes#few	Свечение ({count} фигуры)
+_pptx.glow-count-shapes#many	Свечение ({count} фигур)
 _pptx.can-t-save	Не удалось сохранить.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Введите допустимые значения в пунктах для междустрочного интервала, интервала между абзацами или отступа.
 _pptx.replace-fonts	Заменить шрифты
@@ -5454,7 +5563,9 @@ pptx.audio.insert-to-slide	Вставить на слайд
 pptx.audio.recorded-inserted	Аудио «{name}» вставлено
 pptx.audio-record	Записать аудио…
 pptx.media.section-title	Сжатие медиа и совместимость
-pptx.media.media-count	Медиафайлов: {count}
+pptx.media.media-count#one	Медиафайлов: {count}
+pptx.media.media-count#few	Медиафайлов: {count}
+pptx.media.media-count#many	Медиафайлов: {count}
 pptx.media.compress	Сжать медиа
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -5558,7 +5669,9 @@ pptx.compare.kind.line	Линия
 pptx.compare.kind.shape	Фигура
 pptx.compare.kind.table	Таблица
 pptx.compare.kind.object	Объект
-pptx.compare.title-count	{title} (изменений: {n})
+pptx.compare.title-count#one	{title} (изменений: {n})
+pptx.compare.title-count#few	{title} (изменений: {n})
+pptx.compare.title-count#many	{title} (изменений: {n})
 pptx.compare.slide-added	➕ [Слайд добавлен] Слайд {n}: {title}
 pptx.compare.slide-deleted	➖ [Слайд удален] Слайд {n}: {title}
 pptx.compare.slide-modified	📝 Слайд {n}: {title}
@@ -6133,6 +6246,10 @@ pptx.grid-guides-panel.show-guides	Показывать направляющие
 pptx.grid-guides-panel.smart-guides	Показывать умные направляющие при выравнивании фигур
 pptx.grid-guides-panel.spacing-error	Введите шаг сетки числом от 0,03 см до 14,2 см
 pptx.links.enter-address	Введите адрес ссылки или выберите место в этом документе.
+pptx.marp-theme	Тема Marp…
+pptx.marp-theme.title	Тема Marp
+pptx.marp-theme.theme	Тема
+pptx.marp-theme.custom	(Свои цвета)
 # ibisOffice UI text (Russian): common (shell). Key<TAB>text (shell/i18n.rs).
 menu.file	Файл
 menu.edit	Правка
@@ -6821,6 +6938,8 @@ file.print-failed	Не удалось напечатать: {error}
 file.print-exit	Не удалось напечатать через Просмотр (код выхода {status})
 file.pick-failed	Не удалось выбрать файл: {error}
 file.opening	Открывается {name}…
+file.saving-progress	Сохранение {name}…
+file.exporting-progress	Экспорт {name}…
 file.open-failed	Не удалось открыть {name}: {error}
 file.read-crashed	Не удалось прочитать содержимое этого файла (внутренняя ошибка)
 align.left	По левому краю
@@ -6955,6 +7074,10 @@ autocorrect.auto-lists	Превращать абзацы, начинающиес
 autocorrect.auto-borders	Превращать абзац из --- или === в линию границы при нажатии Enter
 _shell.hide-notes-pane	Скрыть заметки
 _shell.show-notes-pane	Показать заметки
+_shell.hide-thumbnails-pane	Скрыть эскизы
+_shell.show-thumbnails-pane	Показать эскизы
+_shell.hide-navigation-pane	Скрыть область навигации
+_shell.show-navigation-pane	Показать область навигации
 shell.linux-desktop.ask	Добавить ibisOffice в список приложений?
 shell.linux-desktop.ask.detail	Потом его можно запустить из списка приложений, и он появится в «Открыть в другом приложении» для документов, таблиц и презентаций (.docx, .xlsx, .pptx и других). Без этого на панели может не отображаться значок ibisOffice. Изменяется только ваша домашняя папка; это можно сделать позже через «Справка» > «Добавить в список приложений».
 shell.linux-desktop.yes	Добавить
@@ -6970,8 +7093,12 @@ grammar.missing-space	Пропущен пробел
 grammar.multiple-spaces	Несколько пробелов
 grammar.capitalization	Регистр букв
 editor.csv.loading-first	Загрузка CSV... (загружено 100 000 строк)
-editor.csv.loaded	CSV загружен (строк: {rows})
-editor.csv.loading	Загрузка CSV... (загружено строк: {rows})
+editor.csv.loaded#one	CSV загружен (строк: {rows})
+editor.csv.loaded#few	CSV загружен (строк: {rows})
+editor.csv.loaded#many	CSV загружен (строк: {rows})
+editor.csv.loading#one	Загрузка CSV... (загружено строк: {rows})
+editor.csv.loading#few	Загрузка CSV... (загружено строк: {rows})
+editor.csv.loading#many	Загрузка CSV... (загружено строк: {rows})
 shell.embed.download	Скачать
 shell.embed.close	Закрыть
 settings.view.scrollbars-always	Всегда показывать полосы прокрутки
@@ -7306,6 +7433,9 @@ shell.infobar.cmyk.choose-short	Выбрать
 shell.infobar.cmyk.source	Открыть страницу загрузки
 shell.infobar.cmyk.later	Позже
 shell.infobar.cmyk.simple	Продолжить с простым преобразованием
+shell.infobar.cjk-font.title	Шрифты
+shell.infobar.cjk-font.message	Этот PDF использует невстроенные японские, китайские или корейские шрифты, а на этом компьютере их нет. Скачайте шрифт, чтобы показать текст.
+shell.infobar.cjk-font.download	Скачать шрифты
 shell.cmyk.profile.title	Профиль CMYK
 shell.cmyk.profile.simple	Простое преобразование (без профиля)
 shell.cmyk.profile.choose-file	Выбрать файл…
@@ -7420,7 +7550,9 @@ shell.web-pdf.making	Создание PDF…
 shell.web-pdf.exported	Экспортировано в PDF
 shell.web-pdf.print-opened	PDF открыт в новой вкладке. Напечатайте его из браузера
 shell.web-pdf.pictures-skipped	В веб-версии параметры печати для цвета, рамки, раздаточных материалов, заметок и структуры не применяются к PDF. Страницы созданы как есть
-shell.web-pdf.missing-glyphs	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.web-pdf.missing-glyphs#one	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.web-pdf.missing-glyphs#few	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.web-pdf.missing-glyphs#many	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
 shell.host.export-not-allowed	Экспорт в этом формате отключен.
 shell.host.local-save-refused	Файл не сохранён на этом компьютере.
 shell.infobar.signature.title	Цифровая подпись
@@ -7487,9 +7619,13 @@ shell.signature.report.pdf-signer	  Подписавший (имя в поле �
 shell.signature.report.pdf-reason	  Причина: {reason}
 shell.signature.report.pdf-format	  Формат подписи: {name}
 shell.signature.report.pdf-notice	Сравнивалась только структура: укладывается ли диапазон байтов, охватываемый подписью, в файл и добавлялось ли в файл что-либо после подписания. Значение подписи (подпись сертификата), доверие и отзыв сертификата и метки времени не проверялись, поэтому это не вывод о действительности подписи.
-shell.signature.report.xps-count	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
+shell.signature.report.xps-count#one	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
+shell.signature.report.xps-count#few	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
+shell.signature.report.xps-count#many	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
 shell.signature.result.pdf-whole	подписанный диапазон охватывает весь файл
-shell.signature.result.pdf-later	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
+shell.signature.result.pdf-later#one	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
+shell.signature.result.pdf-later#few	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
+shell.signature.result.pdf-later#many	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
 shell.signature.result.pdf-invalid	подписанный диапазон записан неверно или не укладывается в файл
 shell.signature.report.ofd-algorithms	  Алгоритмы: подпись {sig}, дайджест {check}
 toolbar.scene.doc.none	Нет
@@ -7542,7 +7678,9 @@ review.accessibility-check	Проверить специальные возмо�
 review.compatibility-check	Проверить совместимость…
 review.pii-check	Проверить наличие личных данных…
 pii.clean	Оставшихся личных данных (скрытых слайдов или листов, заметок, примечаний, чисел, похожих на индивидуальный номер или идентификатор пациента) не найдено.
-pii.found	Мест для проверки: {count}.
+pii.found#one	Мест для проверки: {count}.
+pii.found#few	Мест для проверки: {count}.
+pii.found#many	Мест для проверки: {count}.
 pii.more	Еще: {count}
 insert.medical-image	Медицинское изображение (DICOM)…
 dicom.insert.title	Обезличивание и вставка медицинского изображения (DICOM)
@@ -7551,10 +7689,7 @@ dicom.insert.no-image	Из этого файла DICOM не удалось по�
 dicom.insert.read-failed	Не удалось прочитать файл: {error}
 dicom.insert.burned-in	Для этого изображения отмечено (BurnedInAnnotation), что имя пациента, идентификатор или даты впечатаны в его пиксели. Перетащите мышью по этим частям рисунка слева, чтобы закрасить их черным, прежде чем вставлять.
 dicom.insert.hint	Перетащите по изображению, чтобы добавить область для закрашивания. Перетащите область, чтобы переместить ее.
-dicom.insert.ranges	Области для закрашивания
-dicom.insert.none	Областей пока нет.
-dicom.insert.range-label	Область {no}   слева {x}   сверху {y}   {width} × {height}
-dicom.rect.delete	Удалить
+dicom.insert.hint-select	{key}+щелчок добавляет область к выделению или убирает ее. Щелкните правой кнопкой, чтобы удалить выделенные области.
 dicom.insert.strip-dates	Удалить даты (исследования, серии, получения и содержимого)
 dicom.insert.extra-tags	Другие теги для удаления
 dicom.tags.open	Выбрать теги...
@@ -7573,7 +7708,9 @@ dicom.tags.category.institution	Учреждение
 dicom.tags.category.date	Дата
 dicom.tags.category.device	Устройство
 dicom.tags.category.other	Прочее
-dicom.insert.size	Размер изображения: {width} × {height} пикселей
+dicom.insert.size#one	Размер изображения: {width} × {height} пиксель
+dicom.insert.size#few	Размер изображения: {width} × {height} пикселя
+dicom.insert.size#many	Размер изображения: {width} × {height} пикселей
 dicom.insert.note	Для докладов на конференциях, описаний случаев и исследовательских материалов. Не для диагностики. Закрашенные области удалены из пикселей; исходные пиксели в документе не сохраняются.
 dicom.insert.apply	Вставить
 dicom.insert.inserted	Вставлено обезличенное медицинское изображение (закрашенных областей: {count}).
@@ -7619,7 +7756,7 @@ app.hide	Скрыть ibisOffice
 file.copy-download	Сохранить копию (загрузка)
 shell.action.close	Закрыть
 pii.remove	Удалить…
-pii.remove.what	Будет удалено: скрытых слайдов: {slides}, скрытых листов: {sheets}, заметок: {notes}, примечаний: {comments}.
+pii.remove.what	Будет удалено: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Они будут удалены из документа. Действие можно отменить. Продолжить?
 vsdx.read-only	Чертежи Visio доступны только для чтения.
 vsdx.preview	Просмотр Visio · только чтение
@@ -7766,9 +7903,13 @@ view.show-jtd-images	Показать внедренные изображени�
 view.show-jtd-body	Вернуться к предпросмотру текста Ichitaro
 view.jtd-gallery-loading	Загрузка внедренных изображений…
 view.jtd-no-embedded-images	Внедренные изображения для показа не найдены. Предпросмотр текста не изменен.
-view.jtd-omitted-sheets	 Дополнительных листов не показано и не преобразовано: {count}.
+view.jtd-omitted-sheets#one	 Дополнительных листов не показано и не преобразовано: {count}.
+view.jtd-omitted-sheets#few	 Дополнительных листов не показано и не преобразовано: {count}.
+view.jtd-omitted-sheets#many	 Дополнительных листов не показано и не преобразовано: {count}.
 view.jtd-omitted-objects	 Хранилищ внедренных объектов не показано и не преобразовано: {count}.
-view.jtd-omitted-frames	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
+view.jtd-omitted-frames#one	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
+view.jtd-omitted-frames#few	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
+view.jtd-omitted-frames#many	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
 file.jtd-read-only	Документы Ichitaro доступны только для чтения
 file.edit-as-docx	Преобразовать в документ (DOCX) и редактировать
 file.edit-as-docx-done	Преобразовано в документ (DOCX). Неподдерживаемое форматирование, изображения и часть линий таблиц не сохранены. Сохраняйте отдельно от исходного файла Ichitaro.
@@ -7802,8 +7943,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Для каждого формата выберите, перечисляется ли ibisOffice в «Открыть в» в Проводнике и показывают ли миниатюры и область предпросмотра то, что рисует ibisOffice. Изменение действует сразу. Программа, которая открывает файл двойным щелчком (программа по умолчанию), выбирается в параметрах Windows.
 settings.assoc.col-format	Формат
+settings.assoc.col-current	Текущее приложение по умолчанию
+settings.assoc.col-actions	Действия
 settings.assoc.col-open	Открыть в
 settings.assoc.col-thumbnail	Миниатюра
 settings.assoc.col-preview	Предпросмотр
@@ -7821,6 +7969,8 @@ settings.assoc.mac-current	По умолчанию:
 settings.assoc.mac-none	По умолчанию: нет
 settings.assoc.mac-set-default	Сделать ibisOffice программой по умолчанию
 settings.assoc.mac-restore	Вернуть
+settings.assoc.mac-quicklook	Открыть системные настройки для Quick Look
+settings.assoc.mac-quicklook-note	Просмотр и миниатюры Quick Look для файлов ibisOffice включаются в Системных настройках > Основные > Объекты входа и расширения (Quick Look). ibisOffice только открывает эту страницу и не меняет настройку.
 settings.assoc.android-note	На Android систему решает, какое приложение открывает формат. Форматы, для которых ibisOffice стал программой по умолчанию, отменяются на этом экране («Открывать по умолчанию»).
 settings.assoc.android-open	Открыть параметры «Открывать по умолчанию»
 shell.ai.settings.connections	Подключения ИИ
@@ -7886,7 +8036,9 @@ shell.ai.test.title	Проверка подключения
 shell.ai.test.running	Проверка подключения...
 shell.ai.test.ok	Подключено ({model}, {millis} мс)
 shell.ai.test.ok-no-model	Подключено ({millis} мс)
-shell.ai.test.ok-models	Подключено (моделей: {count}, {millis} мс)
+shell.ai.test.ok-models#one	Подключено (моделей: {count}, {millis} мс)
+shell.ai.test.ok-models#few	Подключено (моделей: {count}, {millis} мс)
+shell.ai.test.ok-models#many	Подключено (моделей: {count}, {millis} мс)
 shell.ai.test.ok-unlisted	Подключено ({model}, {millis} мс). Этой модели нет в списке сервиса.
 shell.ai.save.question	Есть ошибка подключения. Все равно сохранить?
 shell.ai.error.detail	Подробности: {detail}
@@ -7934,7 +8086,9 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Повторить
 shell.ai.panel.stop	Остановить
 shell.ai.error.too-long	Не удалось отправить. Слишком много данных. Сузьте диапазон.
-shell.ai.error.too-long-detail	{characters} символов (предел: {limit})
+shell.ai.error.too-long-detail#one	{characters} символ (предел: {limit})
+shell.ai.error.too-long-detail#few	{characters} символа (предел: {limit})
+shell.ai.error.too-long-detail#many	{characters} символов (предел: {limit})
 shell.ai.error.service	Служба ИИ вернула ошибку.
 shell.ai.note.applied	Применено: {tool}
 shell.ai.note.read	Прочитано: {what}
@@ -7944,8 +8098,22 @@ shell.ai.proposal.apply	Применить
 shell.ai.proposal.reject	Отменить
 shell.ai.proposal.undo-note	После применения «Отменить» вернет их назад.
 shell.ai.error.tool-limit	Остановлено: ИИ достиг предела циклов инструментов.
-shell.ai.error.tool-limit-detail	До {rounds} циклов
+shell.ai.error.tool-limit-detail#one	До {rounds} цикла
+shell.ai.error.tool-limit-detail#few	До {rounds} циклов
+shell.ai.error.tool-limit-detail#many	До {rounds} циклов
 shell.ai.proposal.now	Сейчас: {value}
+shell.ai.file-access.title	Разрешить ИИ-ассистенту читать файлы в папке {folder}?
+shell.ai.file-access.note	Ответ запоминается до закрытия ibisOffice.
+shell.ai.file-access.allow	Разрешить
+shell.ai.file-access.deny	Не разрешать
+shell.ai.web-search.label	Разрешить ИИ использовать веб-поиск
+shell.ai.web-search.note	За веб-поиск сервис ИИ может взимать плату.
+shell.ai.send-limit.label	Максимум символов в одной отправке
+shell.ai.send-limit.host-note	Этот предел задаёт служба-хозяин.
+shell.ai.panel.shortened	Отправка была слишком длинной, поэтому прежние реплики отправлены сокращёнными.
+shell.ai.panel.attach	Прикрепить
+shell.ai.panel.new-session	Новый сеанс
+shell.ai.panel.models	Модель
 shell.ai.web-unavailable	Помощник ИИ недоступен в веб-версии.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Регион
@@ -8002,6 +8170,8 @@ pdf.copy-not-allowed	Этот PDF не разрешает копирование
 pdf.print-not-allowed	Этот PDF не разрешает печать (откройте его с паролем владельца, чтобы печатать).
 _shell.odf-protected-unsupported	Файлы OpenDocument, защищённые паролем, не поддерживаются.
 _shell.hwp-protected-unsupported	Зашифрованные, предназначенные только для распространения и защищённые DRM файлы HWP 5.0 не поддерживаются.
+_shell.epub-fixed-layout	Книги EPUB с фиксированной вёрсткой открыть нельзя. Открываются только книги EPUB с перетекающим текстом.
+_shell.epub-encrypted	Эта книга EPUB зашифрована (DRM), и её нельзя открыть.
 _shell.ppt-protected	Эта презентация PowerPoint 97–2003 (.ppt) защищена паролем.
 _shell.xls-protected	Эта книга Excel 97–2003 (.xls) защищена паролем.
 _shell.encryption-unsupported	Шифрование этого файла ({what}) не поддерживается.
@@ -8061,6 +8231,7 @@ shell.ai.object.fill	заливка
 shell.ai.object.sql_query	SQL-запрос
 shell.ai.did.other	Документ изменён
 shell.ai.panel.to-bottom	К последнему сообщению
+shell.ai.panel.copy-selection	Копировать
 shell.ai.doing.set	Изменение: {object}
 shell.ai.doing.insert	Вставка: {object}
 shell.ai.doing.delete	Удаление: {object}
@@ -8075,6 +8246,89 @@ shell.ai.doing.apply	Применение: {object}
 shell.ai.doing.read	Чтение: {object}
 shell.ai.doing.other	Обработка документа
 shell.ai.progress.n	Обработка {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Оттенки серого
+theme-colors.blue_warm	Синяя теплая
+theme-colors.blue	Синяя
+theme-colors.blue_ii	Синяя II
+theme-colors.blue_green	Сине-зеленая
+theme-colors.green	Зеленая
+theme-colors.green_yellow	Зелено-желтый
+theme-colors.yellow	Желтый
+theme-colors.yellow_orange	Желто-оранжевый
+theme-colors.orange	Оранжевая
+theme-colors.orange_red	Оранжево-красный
+theme-colors.red_orange	Красно-оранжевая
+theme-colors.red	Красный
+theme-colors.red_violet	Красно-фиолетовый
+theme-colors.violet	Фиолетовая
+theme-colors.violet_ii	Фиолетовая II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Прозрачность
+shape.kind.shape	Фигура
+shape.kind.picture	Рисунок
+shell.open-original-unreadable	Не удалось прочитать исходный файл. Возможно, его переместили или удалили, либо разрешение на чтение истекло. Откройте его снова через «Открыть».
+shell.pick-image.title	Выбрать изображение из
+shell.pick-image.photos	Фото
+shell.pick-image.files	Файлы
+view.oasys-read-only-notice	OASYS: предварительный просмотр только текста, только для чтения. Форматирование, рисунки, расположение рамок и вертикальное письмо опущены.
+view.oasys-read-only-notice-unsupported#one	OASYS: предварительный просмотр только текста, только для чтения. Форматирование, рисунки, расположение рамок и вертикальное письмо опущены. Символов, которые нельзя показать: {count}; они отображаются как �.
+view.oasys-read-only-notice-unsupported#few	OASYS: предварительный просмотр только текста, только для чтения. Форматирование, рисунки, расположение рамок и вертикальное письмо опущены. Символов, которые нельзя показать: {count}; они отображаются как �.
+view.oasys-read-only-notice-unsupported#many	OASYS: предварительный просмотр только текста, только для чтения. Форматирование, рисунки, расположение рамок и вертикальное письмо опущены. Символов, которые нельзя показать: {count}; они отображаются как �.
+file.oasys-read-only	Документы OASYS доступны только для чтения
+file.oasys-not-oasys	Это не документ OASYS или версия OASYS, которую нельзя открыть (открываются файлы OASYS online и файлы .oa2 OASYS/Win)
+file.oasys-damaged	Документ OASYS повреждён и не может быть открыт
+file.oasys-too-large	Документ OASYS слишком велик для открытия
+sidebar.verifiable-credentials	Проверяемые учётные данные
+sidebar.marp-theme	Тема Marp
+sidebar.reason.marp	Доступно в презентации Marp (.md)
+sidebar.borders-shading	Границы и заливка
+count.rows#one	{n} строка
+count.rows#few	{n} строки
+count.rows#many	{n} строк
+count.columns#one	{n} столбец
+count.columns#few	{n} столбца
+count.columns#many	{n} столбцов
+count.errors#one	{n} ошибка
+count.errors#few	{n} ошибки
+count.errors#many	{n} ошибок
+count.warnings#one	{n} предупреждение
+count.warnings#few	{n} предупреждения
+count.warnings#many	{n} предупреждений
+count.hints#one	{n} подсказка
+count.hints#few	{n} подсказки
+count.hints#many	{n} подсказок
+count.records#one	{n} запись
+count.records#few	{n} записи
+count.records#many	{n} записей
+count.fields#one	{n} поле
+count.fields#few	{n} поля
+count.fields#many	{n} полей
+count.hidden-slides#one	{n} скрытый слайд
+count.hidden-slides#few	{n} скрытых слайда
+count.hidden-slides#many	{n} скрытых слайдов
+count.hidden-sheets#one	{n} скрытый лист
+count.hidden-sheets#few	{n} скрытых листа
+count.hidden-sheets#many	{n} скрытых листов
+count.notes#one	{n} заметка
+count.notes#few	{n} заметки
+count.notes#many	{n} заметок
+count.comments#one	{n} примечание
+count.comments#few	{n} примечания
+count.comments#many	{n} примечаний
+count.copies#one	{n} копия
+count.copies#few	{n} копии
+count.copies#many	{n} копий
+dedupe.unique-left#one	осталось уникальных значений: {n}.
+dedupe.unique-left#few	осталось уникальных значений: {n}.
+dedupe.unique-left#many	осталось уникальных значений: {n}.
+_shell.live-update	Обновлять на лету
 # ibisOffice UI text (Russian): xlsx. Key<TAB>text (shell/i18n.rs).
 xlsx.sort	Сортировка диапазона
 xlsx.delete-row	Удалить строку
@@ -9052,7 +9306,9 @@ xlsx.chart-3d-depth	Глубина
 xlsx.chart-3d-reset-defaults	Восстановить значения по умолчанию
 _xlsx.radar-style	Стиль лепестковой диаграммы
 xlsx.import-text	Из текста/CSV…
-import-text.done	Импортировано строк: {rows}.
+import-text.done#one	Импортировано строк: {rows}.
+import-text.done#few	Импортировано строк: {rows}.
+import-text.done#many	Импортировано строк: {rows}.
 import-text.file	Файл: {file}
 import-text.encoding	Источник файла: {encoding}
 import-text.delimiter	Разделитель: {delimiter}
@@ -9139,7 +9395,9 @@ _xlsx.hidden-hide-the-formula	Скрытая (скрыть формулу)
 xlsx.cf-icons-reverse-menu	Обратные наборы значков
 _xlsx.unnamed	(Без имени)
 _xlsx.name-seconds-s	{name}, {seconds} с
-_xlsx.count-shapes-selected	Выбрано фигур: {count}
+_xlsx.count-shapes-selected#one	Выбрано фигур: {count}
+_xlsx.count-shapes-selected#few	Выбрано фигур: {count}
+_xlsx.count-shapes-selected#many	Выбрано фигур: {count}
 _xlsx.hex-width-pt-dashed	#{hex}, {width} пт{dashed}
 _xlsx.dashed	, пунктирная
 _xlsx.general	Общий
@@ -9164,7 +9422,9 @@ _xlsx.fill-fill-desc	Заливка ({fill_desc})
 _xlsx.protection-protect-desc	Защита ({protect_desc})
 _xlsx.name-custom	{name} (настраиваемый)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: диапазон ячеек превышает ограничение старой версии (65 536 строк / 256 столбцов) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	На этом листе {count} ячеек за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	На этом листе {count} ячейка за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#few	На этом листе {count} ячейки за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#many	На этом листе {count} ячеек за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: содержит неподдерживаемую функцию «{func}»
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Функция «{func}» не поддерживается в Excel 97–2003 и при открытии в старой версии вызывает ошибку #ИМЯ?.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: задано четыре или более правил условного форматирования
@@ -9174,7 +9434,9 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: таблица «{tbl_name}» будет преобразована в обычный диапазон
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: спарклайны не отображаются в старых версиях ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: градиентные заливки будут преобразованы в сплошные цвета ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	На этом листе {count} ячеек с градиентной заливкой. Excel 97–2003 заменяет их приблизительным сплошным цветом (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	На этом листе {count} ячейка с градиентной заливкой. Excel 97–2003 заменяет ее приблизительным сплошным цветом (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#few	На этом листе {count} ячейки с градиентной заливкой. Excel 97–2003 заменяет их приблизительным сплошным цветом (первая ячейка: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#many	На этом листе {count} ячеек с градиентной заливкой. Excel 97–2003 заменяет их приблизительным сплошным цветом (первая ячейка: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Имя «{name}»: содержит неподдерживаемую функцию «{func}»
 _xlsx.the-function-func-in-this-defined-name-s-formula	Функция «{func}» в формуле этого имени не поддерживается в Excel 97–2003.
 _xlsx.formula-n	Формула{n}
@@ -9229,7 +9491,9 @@ _xlsx.mark-left-column	{mark} Левый столбец
 _xlsx.mark-create-links-to-source-data	{mark} Создать связи с исходными данными
 _xlsx.this-name-cannot-be-used-name	Это имя нельзя использовать: {name}
 _xlsx.cannot-find-query	Не удалось найти «{query}»
-_xlsx.replaced-n-occurrence-s	Заменено вхождений: {n}
+_xlsx.replaced-n-occurrence-s#one	Заменено вхождений: {n}
+_xlsx.replaced-n-occurrence-s#few	Заменено вхождений: {n}
+_xlsx.replaced-n-occurrence-s#many	Заменено вхождений: {n}
 _xlsx.rotate-90-clockwise	Повернуть на 90° по часовой стрелке
 _xlsx.rotate-90-counterclockwise	Повернуть на 90° против часовой стрелки
 _xlsx.2-2-table	Таблица 2 × 2
@@ -9436,7 +9700,9 @@ _xlsx.unhide-workbook	Отобразить книгу
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Чтобы снова показать книгу, выберите «Отобразить окно».
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Введите диапазон списка правильно (например, A1:C10).
 _xlsx.advanced	Дополнительно
-_xlsx.min-to-max-arguments	От {min} до {max} аргументов
+_xlsx.min-to-max-arguments#one	От {min} до {max} аргумента
+_xlsx.min-to-max-arguments#few	От {min} до {max} аргументов
+_xlsx.min-to-max-arguments#many	От {min} до {max} аргументов
 _xlsx.style-name	Имя стиля
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Введите целое число от 0 до 500 для интервала между элементами.
 _xlsx.apply-template	Применить шаблон…
@@ -9516,7 +9782,9 @@ _xlsx.clear-validation-circles	Убрать круги проверки
 _xlsx.unhide-window	Отобразить окно
 _xlsx.enter-a-valid-extract-range-for-example-h1	Введите допустимый диапазон извлечения (например, H1).
 _xlsx.criteria-range	Диапазон условий
-_xlsx.n-arguments	Аргументов: {n}
+_xlsx.n-arguments#one	Аргументов: {n}
+_xlsx.n-arguments#few	Аргументов: {n}
+_xlsx.n-arguments#many	Аргументов: {n}
 _xlsx.enter-a-style-name	Введите имя стиля.
 _xlsx.new-cell-style	Новый стиль ячейки
 _xlsx.marker	Маркер
@@ -9974,12 +10242,18 @@ xlsx.slicer-settings.height	Высота кнопки
 xlsx.slicer-settings.connections	Подключения к отчетам: сводные таблицы, которые фильтрует срез
 xlsx.slicer-settings.bad-number	Столбцы: целое число от 1 до 20; высота: от 5 до 200 пт.
 xlsx.slicer-settings.connect-one	Подключите хотя бы одну сводную таблицу.
-xlsx.links-banner.text	Предупреждение системы безопасности: эта книга связана с книгами ({count}). Показаны значения, сохраненные в последний раз.
+xlsx.links-banner.text#one	Предупреждение системы безопасности: эта книга связана с {count} другой книгой. Показаны значения, сохраненные в последний раз.
+xlsx.links-banner.text#few	Предупреждение системы безопасности: эта книга связана с {count} другими книгами. Показаны значения, сохраненные в последний раз.
+xlsx.links-banner.text#many	Предупреждение системы безопасности: эта книга связана с {count} другими книгами. Показаны значения, сохраненные в последний раз.
 xlsx.links-banner.update	Обновить значения
 xlsx.links-banner.edit	Изменить связи...
 xlsx.links-banner.close	Скрыть
-xlsx.links-banner.updated	Обновлены значения связей: {count}.
-xlsx.links-banner.partly	Обновлено связей: {count}. Не найдены файлы: {missing}
+xlsx.links-banner.updated#one	Обновлены значения связей: {count}.
+xlsx.links-banner.updated#few	Обновлены значения связей: {count}.
+xlsx.links-banner.updated#many	Обновлены значения связей: {count}.
+xlsx.links-banner.partly#one	Обновлено связей: {count}. Не найдены файлы: {missing}
+xlsx.links-banner.partly#few	Обновлено связей: {count}. Не найдены файлы: {missing}
+xlsx.links-banner.partly#many	Обновлено связей: {count}. Не найдены файлы: {missing}
 xlsx.query-from-table	Из таблицы или диапазона…
 xlsx.query-from-sqlite	Из файла SQLite
 query.sqlite-tables	Выберите таблицу SQLite
@@ -10002,7 +10276,9 @@ query.refresh	Обновить
 query.delete	Удалить
 query.deleted	Запрос {name} удален. Лист, в который он был загружен, сохранен.
 query.refresh-failed	Не удалось обновить {name}: {error}
-query.refreshed	Обновлен {name} (строк: {rows}).
+query.refreshed#one	Обновлен {name} (строк: {rows}).
+query.refreshed#few	Обновлен {name} (строк: {rows}).
+query.refreshed#many	Обновлен {name} (строк: {rows}).
 query.queries-title	Запросы и подключения
 query.editor-title	Редактор запросов
 query.close-and-load	Закрыть и загрузить
@@ -10027,7 +10303,7 @@ query.source	Источник
 query.source-blank	Пустой запрос
 query.ok	ОК
 query.hint	Выберите действие выше. Чтобы использовать столбцы, сначала выберите их по заголовкам.
-query.status	Столбцов: {columns}, строк: {rows}
+query.status	{columns}, {rows}
 query.tab.home	Главная
 query.tab.transform	Преобразование
 query.tab.add	Добавить столбец
@@ -10232,10 +10508,18 @@ import-text.to-this-sheet	Загрузить в: этот лист
 import-text.to-new-sheet	Загрузить в: новый лист
 xlsx.export-xls	Книга Excel 97–2003 (.xls, вся книга)
 xls.left-out	Сохранено. Старый формат (.xls) не может хранить следующее, поэтому это не сохранено: {items}
-xls.item.drawings	рисунков, диаграмм или фигур: {n}
-xls.item.other	примечаний, условных форматов, проверок или таблиц: {n}
-xls.item.formulas	формул, сохраненных как значения: {n}
-xls.item.cells	ячеек за пределами ограничений строк и столбцов: {n}
+xls.item.drawings#one	рисунков, диаграмм или фигур: {n}
+xls.item.drawings#few	рисунков, диаграмм или фигур: {n}
+xls.item.drawings#many	рисунков, диаграмм или фигур: {n}
+xls.item.other#one	примечаний, условных форматов, проверок или таблиц: {n}
+xls.item.other#few	примечаний, условных форматов, проверок или таблиц: {n}
+xls.item.other#many	примечаний, условных форматов, проверок или таблиц: {n}
+xls.item.formulas#one	формул, сохраненных как значения: {n}
+xls.item.formulas#few	формул, сохраненных как значения: {n}
+xls.item.formulas#many	формул, сохраненных как значения: {n}
+xls.item.cells#one	ячеек за пределами ограничений строк и столбцов: {n}
+xls.item.cells#few	ячеек за пределами ограничений строк и столбцов: {n}
+xls.item.cells#many	ячеек за пределами ограничений строк и столбцов: {n}
 xls.separator	; 
 xlsx.timeline.all-periods	Все периоды
 xlsx.timeline.level.years	Годы
@@ -10530,7 +10814,9 @@ _xlsx.pivot-style-applied	Применен стиль сводной табли�
 _xlsx.cannot-use-on-multiple-selections	Эту команду нельзя использовать для нескольких выделений
 xlsx.match-entire-cell	Сравнивать все содержимое ячейки
 xlsx.find-all	Найти все
-_xlsx.find-matches-count	Найдено ячеек: {n}
+_xlsx.find-matches-count#one	Найдено ячеек: {n}
+_xlsx.find-matches-count#few	Найдено ячеек: {n}
+_xlsx.find-matches-count#many	Найдено ячеек: {n}
 xlsx.find-results	Результаты поиска
 xlsx.comment-new	Новое примечание
 xlsx.comment-reply	Ответить на примечание…
@@ -10666,7 +10952,9 @@ xlsx.solver.reset-all	Сбросить все
 xlsx.pivot.sum-of	Сумма: {name}
 xlsx.pivot.count-of	Количество: {name}
 xlsx.size.preset-default-row	18,75 пт (по умолчанию)
-xlsx.size.preset-chars	{n} символов
+xlsx.size.preset-chars#one	{n} символ
+xlsx.size.preset-chars#few	{n} символа
+xlsx.size.preset-chars#many	{n} символов
 xlsx.size.preset-default-column	8,43 символа (по умолчанию)
 _xlsx.data-validation	Проверка данных
 _xlsx.clear-all	Очистить все
@@ -10827,7 +11115,6 @@ xlsx.sort-level.edit	Изменить условие сортировки
 
 xlsx.sort.has-header	Использовать первую строку как заголовки
 
-xlsx.sort-realtime	Обновлять в реальном времени
 
 text-columns.quote-label	Ограничитель текста
 text-columns.column-label	Столбец {n}
@@ -10875,7 +11162,9 @@ xlsx.names.filter.kind-lambda	Тип: LAMBDA
 xlsx.names.filter.errors-only	Только имена с ошибками
 xlsx.names.filter.hide-helpers	Скрыть служебные имена (начинающиеся с _ или ¥)
 xlsx.names.filter.clear	Очистить фильтры
-xlsx.names.count	Имен: {total}
+xlsx.names.count#one	Имен: {total}
+xlsx.names.count#few	Имен: {total}
+xlsx.names.count#many	Имен: {total}
 xlsx.names.count-filtered	Показано {shown} из {total}
 xlsx.names.col.name	Имя
 xlsx.names.col.value	Значение
@@ -10896,7 +11185,9 @@ xlsx.names.dialog.current-value	Текущее значение
 xlsx.names.dialog.lambda-args	Параметры
 xlsx.names.dialog.arg-required	Обязательный
 xlsx.names.dialog.arg-optional	Необязательный
-xlsx.names.dialog.length	Символов: {n}
+xlsx.names.dialog.length#one	Символов: {n}
+xlsx.names.dialog.length#few	Символов: {n}
+xlsx.names.dialog.length#many	Символов: {n}
 xlsx.names.dialog.error-ref	Лист или ячейка, на которые ссылалось имя, были удалены. Выберите новую ссылку.
 xlsx.names.action.add	Добавить
 xlsx.names.action.update	Обновить
@@ -10904,7 +11195,9 @@ xlsx.names.action.cancel	Отмена
 xlsx.names.action.edit-row	Изменить: {name}
 xlsx.names.action.delete-row	Удалить: {name}
 xlsx.names.action.more	Другие действия
-xlsx.names.menu.paste	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
+xlsx.names.menu.paste#one	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
+xlsx.names.menu.paste#few	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
+xlsx.names.menu.paste#many	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
 xlsx.names.menu.copy	Копировать показанные имена как TSV
 xlsx.names.menu.create-from-selection	Создать из выделенного (верхняя строка)
 xlsx.names.menu.create-left	Создать из выделенного (левый столбец)
@@ -10921,9 +11214,15 @@ xlsx.names.status.invalid-name	«{name}» нельзя использовать 
 xlsx.names.toast.added	Добавлено имя «{name}»
 xlsx.names.toast.updated	Имя «{name}» обновлено
 xlsx.names.toast.deleted	Имя «{name}» удалено (отмена восстановит его)
-xlsx.names.toast.pasted	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
-xlsx.names.toast.deleted-errors	Удалено имен с ошибками: {n} (отмена восстановит их)
-xlsx.names.toast.copied	Скопировано имен: {n}
+xlsx.names.toast.pasted#one	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
+xlsx.names.toast.pasted#few	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
+xlsx.names.toast.pasted#many	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
+xlsx.names.toast.deleted-errors#one	Удалено имен с ошибками: {n} (отмена восстановит их)
+xlsx.names.toast.deleted-errors#few	Удалено имен с ошибками: {n} (отмена восстановит их)
+xlsx.names.toast.deleted-errors#many	Удалено имен с ошибками: {n} (отмена восстановит их)
+xlsx.names.toast.copied#one	Скопировано имен: {n}
+xlsx.names.toast.copied#few	Скопировано имен: {n}
+xlsx.names.toast.copied#many	Скопировано имен: {n}
 xlsx.cf.fill-color	Цвет заливки
 xlsx.cf.text-color	Цвет текста
 xlsx.cf.stop-if-true	Остановить, если истина
@@ -10934,8 +11233,12 @@ xlsx.format-pane.tab-protection	Защита
 xlsx.table-design.tab-design	Конструктор
 xlsx.table-design.tab-commands	Команды
 xlsx.pivot-fields.search-placeholder	Поиск полей
-xlsx.pivot-fields.count-all	Полей: {n}
-xlsx.pivot-fields.count-found	Найдено полей: {n} из {total}
+xlsx.pivot-fields.count-all#one	Полей: {n}
+xlsx.pivot-fields.count-all#few	Полей: {n}
+xlsx.pivot-fields.count-all#many	Полей: {n}
+xlsx.pivot-fields.count-found#one	Найдено полей: {n} из {total}
+xlsx.pivot-fields.count-found#few	Найдено полей: {n} из {total}
+xlsx.pivot-fields.count-found#many	Найдено полей: {n} из {total}
 xlsx.pivot-fields.hint	Перетащите поле или отметьте его, чтобы разместить
 xlsx.pivot-fields.column-field	Поле
 xlsx.pivot-fields.column-area	Размещено в
@@ -10988,7 +11291,6 @@ xlsx.pivot.name-exists	Имя поля сводной таблицы уже су
 xlsx.pivot.name-null	В отчете сводной таблицы нельзя ввести пустое значение как имя элемента или поля.
 xlsx.pivot.name-formula	В отчете сводной таблицы нельзя ввести формулу как имя элемента или поля.
 xlsx.pivot.not-an-item	«{item}» не является элементом этого поля.
-xlsx.format-pane.live-update	Обновлять на лету
 xlsx.format-pane.rotation-numeric	Число
 xlsx.format-pane.underline	Подчеркивание
 xlsx.format-pane.stop-color	Цвет остановки
@@ -11018,13 +11320,12 @@ xlsx.grid.plus-column	Добавить столбец (правый щелчок
 xlsx.grid.plus-row	Добавить строку (правый щелчок: несколько)
 xlsx.grid.at-limit-columns	Таблица уже имеет максимально возможное количество столбцов.
 xlsx.grid.at-limit-rows	Таблица уже имеет максимально возможное количество строк.
-xlsx.grid.paste-trimmed	Вставляемые данные больше самой большой таблицы ({columns} столбцов на {rows} строк): то, что за ее пределами, не вставлено.
+xlsx.grid.paste-trimmed	Вставляемые данные больше самой большой таблицы ({columns} на {rows}): то, что за ее пределами, не вставлено.
 xlsx.machine-readability-check	Цифровое агентство: проверить машиночитаемость…
 xlsx.machine.title	Машиночитаемость
 xlsx.machine.desc	Проверяет соответствие правилу «{rule}» Цифрового агентства. Эквивалентно {tool} ver.{version}.
 xlsx.machine.rule-link	Правила машиночитаемости административных данных
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Проверка в реальном времени
 xlsx.machine.passed	Проблем машиночитаемости не найдено.
 xlsx.machine.passed-sub	Объединенных ячеек, скрытых строк или столбцов, формул и объектов не найдено.
 xlsx.machine.scope-note	Проверяются только пункты, которые можно определить по содержимому листа. Таблицы кодов, коды регионов, единицы измерения и подобное не проверяются.
@@ -11148,10 +11449,12 @@ query.sql-alias-twice	Имя входных данных «{alias}» испол�
 query.sql-bad-max	Введите предел целым числом
 query.sql-unknown-file	«{name}» — тип файла, который нельзя прочитать
 query.sql-web-csv-only	Версия для браузера может читать для SQL только файлы CSV и TSV (другие типы требуют настольной версии)
-query.sql-too-many	Не больше {max} входных данных
+query.sql-too-many#one	Не больше {max} входных данных
+query.sql-too-many#few	Не больше {max} входных данных
+query.sql-too-many#many	Не больше {max} входных данных
 query.sql-file-missing	Файл «{name}» для «{alias}» не выбран
 query.sql-check-over	Проверка «{name}» превышает предел: {value} (предел {max}). Ничего не загружено.
-query.refreshed-change	Обновлен {name} (строк: {before} → {rows}).
+query.refreshed-change	Обновлен {name} ({before} → {rows}).
 xlsx.refresh-sql-queries	Обновить все SQL-запросы…
 query.sql-none	В этой книге нет SQL-запросов
 query.sql-refreshed-all	SQL-запросы обновлены: {done}; не обновлены: {failed}.
@@ -11204,3 +11507,132 @@ xlsx.cell-style.currency0	Денежный [0]
 xlsx.cell-style.percent	Процентный
 docname.sheet	Лист{n}
 docname.series	Ряд{n}
+xlsx.show-verifiable-credentials	Проверяемые учётные данные…
+xlsx.verifiable-credential.title	Проверяемые учётные данные
+xlsx.verifiable-credential.tab-present	Предъявить
+xlsx.verifiable-credential.tab-issue	Выпустить
+xlsx.verifiable-credential.tab-verify	Проверить
+xlsx.verifiable-credential.template	Шаблон
+xlsx.verifiable-credential.template-pid	PID (личность)
+xlsx.verifiable-credential.template-mdl	mDL (водительское удостоверение)
+xlsx.verifiable-credential.template-applied	Шаблон помещён на лист.
+xlsx.verifiable-credential.claim-name	Имя утверждения
+xlsx.verifiable-credential.bind-selective	Выборочно раскрывать выделенное
+xlsx.verifiable-credential.bind-always	Всегда раскрывать выделенное
+xlsx.verifiable-credential.bound	Назначено имя {name}.
+xlsx.verifiable-credential.bind-error	Выделенное нельзя сделать утверждением. Введите имя (буквы, цифры и . _ -) или напишите имя в ячейке слева.
+xlsx.verifiable-credential.issuer	Издатель (iss)
+xlsx.verifiable-credential.type	Тип (vct)
+xlsx.verifiable-credential.include-holder-key	Привязать к ключу владельца (cnf)
+xlsx.verifiable-credential.issuer-key	Ключ издателя
+xlsx.verifiable-credential.holder-key	Ключ владельца
+xlsx.verifiable-credential.no-key	Нет
+xlsx.verifiable-credential.create-key	Создать
+xlsx.verifiable-credential.import-key	Импорт…
+xlsx.verifiable-credential.copy-public-key	Копировать открытый ключ
+xlsx.verifiable-credential.delete-key	Удалить
+xlsx.verifiable-credential.key-created	Ключ создан.
+xlsx.verifiable-credential.key-imported	Ключ импортирован.
+xlsx.verifiable-credential.key-deleted	Ключ удалён.
+xlsx.verifiable-credential.error.not-a-private-key	Это не закрытый ключ EC P-256 (JWK с d).
+xlsx.verifiable-credential.error.key-seal-lost	Не удаётся открыть ключ (его печать изменилась или пропала). Создайте или импортируйте ключ заново.
+xlsx.verifiable-credential.error.key-unavailable	Не удаётся сохранить ключ (папка настроек недоступна для записи).
+xlsx.verifiable-credential.file-unreadable	Не удаётся прочитать файл.
+xlsx.verifiable-credential.no-issuer-key-guide	Нет ключа издателя. Создайте его или импортируйте файл JWK.
+xlsx.verifiable-credential.no-holder-key-guide	Нет ключа владельца. Создайте его или импортируйте файл JWK.
+xlsx.verifiable-credential.no-claims	На листе нет утверждений. Используйте шаблон или сделайте диапазон утверждением.
+xlsx.verifiable-credential.issue-credential	Выпустить
+xlsx.verifiable-credential.issued#one	Выпущено (утверждений: {count}, выборочно раскрываемых: {selective}).
+xlsx.verifiable-credential.issued#few	Выпущено (утверждений: {count}, выборочно раскрываемых: {selective}).
+xlsx.verifiable-credential.issued#many	Выпущено (утверждений: {count}, выборочно раскрываемых: {selective}).
+xlsx.verifiable-credential.copy-sd-jwt	Копировать SD-JWT
+xlsx.verifiable-credential.copy-mdoc	Копировать mdoc
+xlsx.verifiable-credential.copied	Скопировано.
+xlsx.verifiable-credential.request	Запрос OpenID4VP
+xlsx.verifiable-credential.read-request	Прочитать запрос
+xlsx.verifiable-credential.request-invalid	Не удаётся прочитать это как запрос OpenID4VP.
+xlsx.verifiable-credential.request-read#one	Запрос {verifier} прочитан (запрошено утверждений: {count}).
+xlsx.verifiable-credential.request-read#few	Запрос {verifier} прочитан (запрошено утверждений: {count}).
+xlsx.verifiable-credential.request-read#many	Запрос {verifier} прочитан (запрошено утверждений: {count}).
+xlsx.verifiable-credential.refusal.no-audience	В запросе не указан проверяющий (client_id), предъявление не создаётся.
+xlsx.verifiable-credential.refusal.no-nonce	В запросе нет nonce, предъявление не создаётся (его можно было бы использовать повторно).
+xlsx.verifiable-credential.claims	Раскрываемые утверждения
+xlsx.verifiable-credential.create-presentation	Создать предъявление
+xlsx.verifiable-credential.presented#one	Предъявление создано (раскрыто утверждений: {count}).
+xlsx.verifiable-credential.presented#few	Предъявление создано (раскрыто утверждений: {count}).
+xlsx.verifiable-credential.presented#many	Предъявление создано (раскрыто утверждений: {count}).
+xlsx.verifiable-credential.copy-vp-token	Копировать vp_token
+xlsx.verifiable-credential.send	Отправить проверяющему
+xlsx.verifiable-credential.sending	Отправка…
+xlsx.verifiable-credential.sent	Отправлено (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Отправлено (HTTP {status}). Проверяющий продолжает по адресу: {uri}
+xlsx.verifiable-credential.send-refused	Проверяющий не принял (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	В запросе нет response_uri. Скопируйте vp_token и передайте его.
+xlsx.verifiable-credential.uri.empty	response_uri пуст.
+xlsx.verifiable-credential.uri.too-long	response_uri слишком длинный.
+xlsx.verifiable-credential.uri.bad-character	response_uri содержит недопустимый символ.
+xlsx.verifiable-credential.uri.bad-host	Недопустимый узел в response_uri.
+xlsx.verifiable-credential.uri.not-encrypted	Незашифрованный response_uri (http://) используется только на этом компьютере.
+xlsx.verifiable-credential.uri.not-http	response_uri должен начинаться с https://.
+xlsx.verifiable-credential.net.unreachable	Проверяющий недоступен.
+xlsx.verifiable-credential.net.timeout	Проверяющий не ответил вовремя.
+xlsx.verifiable-credential.net.tls	Зашифрованному соединению с проверяющим нельзя доверять.
+xlsx.verifiable-credential.net.failed	Не удалось отправить.
+xlsx.verifiable-credential.too-long	Слишком длинно (не более 512 КБ).
+xlsx.verifiable-credential.credential	Учётные данные (SD-JWT или mdoc)
+xlsx.verifiable-credential.issuer-public-key	Открытый ключ издателя (JWK)
+xlsx.verifiable-credential.expected-audience	Получатель (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Проверить
+xlsx.verifiable-credential.verified	Проверено.
+xlsx.verifiable-credential.not-verified	Не удалось проверить.
+xlsx.verifiable-credential.read-failed	Не удаётся прочитать это ни как SD-JWT, ни как mdoc.
+xlsx.verifiable-credential.import	Импортировать на лист
+xlsx.verifiable-credential.import-unverified	Импортировать даже без проверки
+xlsx.verifiable-credential.imported	Импортировано на лист.
+xlsx.verifiable-credential.failure.no-issuer-key	Нет открытого ключа издателя, подпись не проверялась.
+xlsx.verifiable-credential.failure.issuer-signature	Подпись издателя не совпадает.
+xlsx.verifiable-credential.failure.hash-algorithm	Алгоритм хеширования (_sd_alg) не поддерживается.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Раскрытие не упоминается в подписанном содержимом.
+xlsx.verifiable-credential.failure.repeated-disclosure	Раскрытие встречается дважды.
+xlsx.verifiable-credential.failure.expired	Срок действия истёк (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Ещё не действует (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Нет подписи владельца (Key Binding JWT).
+xlsx.verifiable-credential.failure.key-binding-form	Подпись владельца (Key Binding JWT) имеет неверный формат.
+xlsx.verifiable-credential.failure.key-binding-signature	Подпись владельца (Key Binding JWT) не совпадает с ключом в cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	Подпись владельца относится не к этим учётным данным (sd_hash).
+xlsx.verifiable-credential.failure.audience	Получатель (aud) не совпадает.
+xlsx.verifiable-credential.failure.nonce	Nonce не совпадает.
+xlsx.verifiable-credential.failure.digests	Хеши элементов mdoc не совпадают.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Утверждение (PID)
+xlsx.verifiable-credential.template.header-element	Элемент (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Значение
+xlsx.verifiable-credential.template.header-disclose	Раскрыть
+xlsx.verifiable-credential.template.always	Всегда
+xlsx.verifiable-credential.template.vct	Тип учётных данных
+xlsx.verifiable-credential.template.iss	Издатель
+xlsx.verifiable-credential.template.family-name	Фамилия
+xlsx.verifiable-credential.template.given-name	Имя
+xlsx.verifiable-credential.template.birth-date	Дата рождения
+xlsx.verifiable-credential.template.country	Код страны
+xlsx.verifiable-credential.template.region	Регион
+xlsx.verifiable-credential.template.locality	Населённый пункт
+xlsx.verifiable-credential.template.postal-code	Почтовый индекс
+xlsx.verifiable-credential.template.age-over-20	20 лет и старше
+xlsx.verifiable-credential.template.age-over-18	18 лет и старше
+xlsx.verifiable-credential.template.nationalities	Гражданства
+xlsx.verifiable-credential.template.issuing-country	Страна выдачи
+xlsx.verifiable-credential.template.issuing-authority	Выдавший орган
+xlsx.verifiable-credential.template.document-number	Номер удостоверения
+xlsx.verifiable-credential.template.issue-date	Дата выдачи
+xlsx.verifiable-credential.template.expiry-date	Дата окончания
+xlsx.verifiable-credential.template.driving-privileges	Категории прав
+xlsx.verifiable-credential.template.sample-family-name	Ямада
+xlsx.verifiable-credential.template.sample-given-name	Таро
+xlsx.verifiable-credential.template.sample-region	Токио
+xlsx.verifiable-credential.template.sample-locality	Тиёда
+xlsx.verifiable-credential.template.sample-authority	Комиссия общественной безопасности Токио
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Введите для полей число не меньше 0.
+xlsx.cell.calculating	Вычисление…

@@ -458,8 +458,10 @@ docx.context-menu.delete-column	Sütunu Sil
 docx.paragraph-panel.align-indent	Hizalama ve Girinti
 docx.cell-structure.merging-splitting-cells-can-t	Hücreleri birleştirme veya bölme bu belgede kaydedilemiyor: {error}
 docx.find.i-n	{i} / {n}
-docx.find.n-results	{n} sonuç
-docx.mod.n-characters	{n} karakter
+docx.find.n-results#one	{n} sonuç
+docx.find.n-results#other	{n} sonuç
+docx.mod.n-characters#one	{n} karakter
+docx.mod.n-characters#other	{n} karakter
 docx.style-panel.modify-style-name	Stili Değiştir: {name}
 docx.help-panels.heading-n	Başlık {n}
 docx.toolbar.toc-n	İçindekiler {n}
@@ -474,6 +476,19 @@ docx.toolbar.phonetic-guide	Okunuş Kılavuzu…
 docx.ruby-panel.phonetic-guide	Okunuş Kılavuzu
 docx.ruby-panel.ruby-text	Ruby metni
 docx.ruby-panel.remove-ruby	Ruby'yi sil
+docx.ruby-panel.unify	Kaydırma, boyut ve yazı tipini tüm belgeye uygula
+docx.ruby-panel.offset	Kaydırma
+docx.ruby-panel.font	Yazı tipi
+docx.ruby-panel.size	Boyut
+docx.ruby-panel.alignment	Hizalama
+docx.ruby-panel.align-center	Ortala
+docx.ruby-panel.align-distribute-1	Dağıtılmış 1
+docx.ruby-panel.align-distribute-2	Dağıtılmış 2
+docx.ruby-panel.align-left	Sola
+docx.ruby-panel.align-right	Sağa
+docx.ruby-panel.align-right-vertical	Sağ dikey
+docx.ruby-panel.split	Böl
+docx.ruby-panel.join	Birleştir
 docx.ruby-panel.select-text-add-phonetic-guide	Okunuş kılavuzu eklenecek metni seçin
 xlsx.table-to-range	Aralığa Dönüştür
 xlsx.conditional-menu	Koşullu Biçimlendirme
@@ -676,13 +691,6 @@ docx.picture.saturation.50	Doygunluk %50
 docx.picture.saturation.100	Doygunluk %100 (Normal)
 docx.picture.saturation.200	Doygunluk %200
 docx.picture.saturation.300	Doygunluk %300
-docx.picture.transparency	Resim Saydamlığı
-docx.picture.transparency.0	Saydamlık %0 (Opak)
-docx.picture.transparency.15	Saydamlık %15
-docx.picture.transparency.30	Saydamlık %30
-docx.picture.transparency.50	Saydamlık %50
-docx.picture.transparency.65	Saydamlık %65
-docx.picture.transparency.80	Saydamlık %80
 docx.picture.soft-edge	Yumuşak Kenarlar
 docx.picture.soft-edge.none	Yok
 docx.picture.soft-edge.1pt	1 nk
@@ -1162,7 +1170,8 @@ docx.merge-panel.there-no-recipient-list	Alıcı listesi yok
 docx.merge-panel.there-no-document	Belge yok
 docx.merge-panel.mail-merge	Yazışma Birleştirme
 docx.mail-merge	Yazışma Birleştirme…
-merge.done	{n} alıcı için sonuçlar kaydedildi
+merge.done#one	{n} alıcı için sonuçlar kaydedildi
+merge.done#other	{n} alıcı için sonuçlar kaydedildi
 docx.picture-panel.picture-corrections	Resim Düzeltmeleri
 docx.picture-panel.brightness-10-percent	Parlaklık −%10
 docx.picture-panel.brightness-plus-10-percent	Parlaklık +%10
@@ -1214,7 +1223,7 @@ _docx.moved-to-item-name-idx	{item_name} {idx} konumuna taşındı
 _docx.moved-to-bookmark-name	"{name}" yer imine taşındı
 _docx.picture-n	Resim {n}
 _docx.heading-level	Başlık {level}
-_docx.table-rows-rows-columns-columns	Tablo ({rows} satır × {columns} sütun)
+_docx.table-rows-rows-columns-columns	Tablo ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Birleştirilmiş Sonuç {n}
 _docx.style-st	Stil: {st}
@@ -1233,7 +1242,7 @@ _docx.form-item-2	Öğe 2
 _docx.form-item-3	Öğe 3
 _docx.heading-level-skipped-from-prev-to-curr-title	{prev} düzeyinden {curr} düzeyine geçilirken başlık düzeyi atlandı ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Belirsiz bağlantı metni ("{text}"). Bağlantının nereye gittiğini belirten bir metin kullanın.
-_docx.check-results-errors-errors-warnings-warnings-no	Denetim sonuçları: {errors} hata, {warnings} uyarı, {notices} ipucu
+_docx.check-results-errors-errors-warnings-warnings-no	Denetim sonuçları: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Simgeler
 _docx.no-index-entries-found	Dizin girdisi bulunamadı.
 _docx.hyphen	Kısa Çizgi
@@ -1281,7 +1290,8 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Değişiklikleri izleme k
 _docx.enter-a-field-code	Bir alan kodu girin.
 _docx.caption-text	Başlık metni
 _docx.caption-text-2	Başlık metni
-_docx.count-results	{count} sonuç
+_docx.count-results#one	{count} sonuç
+_docx.count-results#other	{count} sonuç
 _docx.in-line-with-text	Metinle Satır İçi
 _docx.tab-stop-position-pt	Sekme Durağı Konumu
 _docx.distribute-horizontally	Yatay Dağıt
@@ -1412,8 +1422,10 @@ docx.merge-panel.range-current	Geçerli Alıcı
 docx.merge-panel.range-from-to	Başlangıç - Bitiş
 docx.merge-panel.print-from	Başlangıç
 docx.merge-panel.print-to	Bitiş
-docx.merge.printed-count	{n} birleştirilmiş belge yazdırıldı
-docx.merge.exported-pdf-count	{n} birleştirilmiş belge PDF olarak dışa aktarıldı
+docx.merge.printed-count#one	{n} birleştirilmiş belge yazdırıldı
+docx.merge.printed-count#other	{n} birleştirilmiş belge yazdırıldı
+docx.merge.exported-pdf-count#one	{n} birleştirilmiş belge PDF olarak dışa aktarıldı
+docx.merge.exported-pdf-count#other	{n} birleştirilmiş belge PDF olarak dışa aktarıldı
 docx.merge.print-failed	Birleştirilmiş belgeler yazdırılamadı: {error}
 docx.merge.pdf-failed	Birleştirilmiş PDF dışa aktarılamadı: {error}
 docx.merge.printing	Birleştirilmiş belgeler işleniyor…
@@ -1470,7 +1482,8 @@ docx.compress.print-220-ppi	Yazdırma (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	E-posta (96 ppi)
 docx.compress.no-smaller	Hiçbir resim daha küçük yapılamaz
-docx.compress.compressed-n	{n} resim sıkıştırıldı ({before} KB → {after} KB)
+docx.compress.compressed-n#one	{n} resim sıkıştırıldı ({before} KB → {after} KB)
+docx.compress.compressed-n#other	{n} resim sıkıştırıldı ({before} KB → {after} KB)
 docx.options.image-quality	Resim Boyutu ve Kalitesi…
 docx.options.image-quality.heading	Resim Boyutu ve Kalitesi
 docx.options.image.do-not-compress	Dosyadaki resimleri sıkıştırma
@@ -1538,8 +1551,9 @@ docx.merge-panel.check-errors	Hataları Denetle
 docx.merge-panel.error-check.no-recipients	Alıcı listesi yüklenmedi.
 docx.merge-panel.error-check.no-fields	Belgede birleştirme alanı bulunamadı.
 docx.merge-panel.error-check.missing-fields	Alıcı listesinde bulunamayan alanlar: {fields}
-docx.merge-panel.error-check.empty-records	{count} boş kayıt bulundu.
-docx.merge-panel.error-check.passed	Yazışma birleştirme hatası bulunamadı ({count} kayıt, {field_count} alan).
+docx.merge-panel.error-check.empty-records#one	{count} boş kayıt bulundu.
+docx.merge-panel.error-check.empty-records#other	{count} boş kayıt bulundu.
+docx.merge-panel.error-check.passed	Yazışma birleştirme hatası bulunamadı ({count}, {field_count}).
 docx.picture.artistic-effects	Sanatsal Efektler
 docx.picture.artistic-effects.applied	Sanatsal efekt uygulandı.
 docx.picture.artistic-effects.none	Yok
@@ -1634,8 +1648,10 @@ docx.reference.insert-citation	Alıntı Ekle
 docx.reference.bibliography	Kaynakça
 docx.reference.bibliography.update	Kaynakçayı Güncelle
 docx.reference.citation.inserted	"{tag}" alıntısı eklendi.
-docx.reference.bibliography.inserted	Kaynakça eklendi ({count} girdi).
-docx.reference.bibliography.updated	Kaynakça güncellendi ({count} girdi).
+docx.reference.bibliography.inserted#one	Kaynakça eklendi ({count} girdi).
+docx.reference.bibliography.inserted#other	Kaynakça eklendi ({count} girdi).
+docx.reference.bibliography.updated#one	Kaynakça güncellendi ({count} girdi).
+docx.reference.bibliography.updated#other	Kaynakça güncellendi ({count} girdi).
 docx.reference.bibliography.heading	Kaynakça
 docx.reference.bibliography.no-citations	Geçerli belgede kaynak yok.
 docx.reference.citation.default-tag	Kaynak
@@ -1796,9 +1812,12 @@ _docx.company-value	Şirket: {value}
 _docx.last-modified-by-value	Son Değiştiren: {value}
 _docx.custom-properties-count	Özel Özellikler ({count})
 _docx.found-details	Bulunan: {details}
-_docx.count-comments-found	{count} açıklama bulundu
-_docx.count-revisions-found	{count} izlenen değişiklik bulundu
-_docx.count-headers-footers-found	{count} üst ve alt bilgi bulundu
+_docx.count-comments-found#one	{count} açıklama bulundu
+_docx.count-comments-found#other	{count} açıklama bulundu
+_docx.count-revisions-found#one	{count} izlenen değişiklik bulundu
+_docx.count-revisions-found#other	{count} izlenen değişiklik bulundu
+_docx.count-headers-footers-found#one	{count} üst ve alt bilgi bulundu
+_docx.count-headers-footers-found#other	{count} üst ve alt bilgi bulundu
 _docx.count-hidden-text-found	{count} gizli metin parçası bulundu
 _docx.items	öğe
 _docx.para-item	Paragraf {para}
@@ -1831,13 +1850,15 @@ docx.print-panel.nup.8	Sayfa başına 8 sayfa
 docx.print-panel.nup.16	Sayfa başına 16 sayfa
 docx.print-panel.page-border	Sayfa kenarlıklarını çiz
 docx.print-panel.section.options	Yazdırma Seçenekleri
-docx.print-panel.summary	{pages} / {total} sayfa ({copies} kopya)
+docx.print-panel.summary#one	{pages} / {total} sayfa ({copies})
+docx.print-panel.summary#other	{pages} / {total} sayfa ({copies})
 docx.print-panel.print	Yazdır
 docx.print-panel.no-pages-selected	Yazdırılacak sayfa seçilmedi.
 docx.print-panel.invalid-range-token	Geçersiz sayfa belirtimi: '{token}'
 docx.print-panel.section-not-found	Belirtilen bölüm bulunamadı: '{section}'
 docx.print-panel.page-in-section-not-found	{section} bölümünde {page} numaralı sayfa bulunamadı
-docx.print-panel.page-out-of-range	Belirtilen {page} numaralı sayfa aralık dışında (toplam {total} sayfa)
+docx.print-panel.page-out-of-range#one	Belirtilen {page} numaralı sayfa aralık dışında (toplam {total} sayfa)
+docx.print-panel.page-out-of-range#other	Belirtilen {page} numaralı sayfa aralık dışında (toplam {total} sayfa)
 docx.reference.source-manager	Kaynak Yöneticisi…
 docx.source-manager.title	Kaynak Yöneticisi
 docx.source-manager.master-list	Ana Liste
@@ -2016,19 +2037,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	Tema Renklerini ve Yazı Tiplerini Düzenle…
 docx.design.themes.applied	"{name}" teması uygulandı
 docx.design.theme-colors	Renkler
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	Gri Tonlama
-docx.design.theme-colors.blue_warm	Mavi Sıcak
-docx.design.theme-colors.blue	Mavi
-docx.design.theme-colors.blue_green	Mavi Yeşil
-docx.design.theme-colors.green	Yeşil
-docx.design.theme-colors.orange	Turuncu
-docx.design.theme-colors.red_orange	Kırmızı Turuncu
-docx.design.theme-colors.violet	Mor
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	Renkleri Özelleştir…
 docx.design.theme-colors.applied	"{name}" teması renkleri uygulandı
 docx.design.theme-colors.custom-applied	Özel tema renkleri ve yazı tipleri uygulandı
@@ -2084,7 +2092,8 @@ docx.ink.erase-all	Tüm Mürekkebi Sil
 docx.ink.status.drawn	Mürekkep çizgisi eklendi
 docx.ink.status.converted-shape	Mürekkep şekle dönüştürüldü
 docx.ink.status.erased	Mürekkep silindi
-docx.ink.status.selected-count	{count} mürekkep çizgisi seçildi
+docx.ink.status.selected-count#one	{count} mürekkep çizgisi seçildi
+docx.ink.status.selected-count#other	{count} mürekkep çizgisi seçildi
 docx.ink.status.gesture-delete	Jest: Üstü çizilerek metin silindi
 docx.ink.status.gesture-select	Jest: Daire çizilerek metin seçildi
 docx.ink.status.gesture-highlight	Jest: Metin vurgulandı
@@ -2173,7 +2182,8 @@ docx.source-manager.saved-current	"{tag}" geçerli belgeye kaydedildi.
 docx.source-manager.citation-inserted	"{tag}" alıntısı eklendi.
 docx.list-style.default-name	Özel Liste
 docx.print-panel.range.no-selection	seçim yok
-docx.print-panel.pages-of-total	/ {total} sayfa
+docx.print-panel.pages-of-total#one	/ {total} sayfa
+docx.print-panel.pages-of-total#other	/ {total} sayfa
 docx.template.parse-error	Ayrıştırma hatası: {error}
 docx.template.no-word-data	Şablonda Word belge verisi yok.
 docx.template.no-document	Açık belge yok.
@@ -2211,7 +2221,8 @@ merge.flow.formats	Biçimler: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Alıcı listesi + bu belge → kişiselleştirilmiş mektuplar
 merge.flow.edit-recipients	Alıcıları düzenle…
 merge.flow.count	{n} seçili / {total} toplam
-merge.flow.target-count	{n} alıcı seçili
+merge.flow.target-count#one	{n} alıcı seçili
+merge.flow.target-count#other	{n} alıcı seçili
 merge.flow.new-list	Alıcı listesi oluştur…
 merge.flow.name	Ad
 merge.flow.company	Şirket
@@ -2267,13 +2278,15 @@ merge.flow.filter-value	Eşleşecek değer
 merge.review.fields-list	Eklenecek birleştirme alanları
 merge.review.row-number	Alıcı {n}
 merge.review.no-issues	Birleştirme alanı sorunu bulunamadı.
-merge.review.issue-count	{n} öğe gözden geçirilmeli
+merge.review.issue-count#one	{n} öğe gözden geçirilmeli
+merge.review.issue-count#other	{n} öğe gözden geçirilmeli
 merge.review.empty-field	{name}: {field} boş
 merge.review.missing-field	"{field}" alanı alıcı listesinde yok
 merge.review.more-issues	Hâlâ boş alanlar var. Alıcı listesini gözden geçirin.
 merge.review.continue-empty	Boş alanlarla çıktı al
 merge.review.fix-missing	Belgeyi incelemek ve alanı veya alıcı listesini düzeltmek için bir öğe seçin.
-merge.review.actual-output	Bu çıktı: {n} alıcı
+merge.review.actual-output#one	Bu çıktı: {n} alıcı
+merge.review.actual-output#other	Bu çıktı: {n} alıcı
 merge.review.more-recipients	ve {n} tane daha
 merge.review.invalid-range	Seçili alıcı listesi içinde geçerli bir başlangıç ve bitiş konumu girin.
 merge.review.output-range	Çıktı alınacak alıcılar (hedef listedeki konumlar)
@@ -2371,7 +2384,12 @@ docx.view.marks.optional-hyphens	İsteğe bağlı kısa çizgiler
 docx.view.marks.anchors	Nesne çapaları
 docx.page-setup.tab-other	Düzen
 docx.page-setup.columns	Sütunlar
-docx.page-setup.columns-unit	sütun
+docx.page-setup.columns-n#one	{n} sütun
+docx.page-setup.columns-n#other	{n} sütun
+docx.page-setup.chars-unit#one	karakter
+docx.page-setup.chars-unit#other	karakter
+docx.page-setup.lines-unit#one	satır
+docx.page-setup.lines-unit#other	satır
 docx.page-setup.grid-spec	Izgara
 docx.page-setup.grid-default	Izgara yok
 docx.page-setup.grid-lines	Yalnızca satır ızgarası belirtin
@@ -2408,13 +2426,31 @@ docx.style-panel.theme-body-latin	+Gövde
 docx.style-panel.theme-heading-latin	+Başlıklar
 docx.style-panel.theme-body-east-asian	+Gövde Asya
 docx.style-panel.theme-heading-east-asian	+Başlıklar Asya
-docx.odt-unkept.headers	üst bilgi ve alt bilgiler
-docx.odt-unkept.notes	dipnotlar ve son notlar
-docx.odt-unkept.comments	açıklamalar
 docx.odt-unkept.shapes	şekiller ve metin kutuları
-docx.odt-unkept.layout	sayfa yapısı, paragraf girintileri ve aralıkları, numaralandırma, tablo kenarlıkları ve genişlikleri
-docx.odt-unkept.controls	form ve içerik denetimleri (onay kutuları, açılır listeler vb.; gösterdikleri metin olarak kalır)
-docx.odt-unkept.table-styles	tablo stilleri (başlık satırlarının ve bantların biçimi; tablolar görünümünü korur)
+docx.odt-unkept.row-lines	tablo satırlarının içine çizilen çizgiler (Ichitaro belgelerinden)
+docx.odt-unkept.format-changes	paragraf, tablo ve sayfa biçimindeki izlenen değişiklikler
+docx.print.comment-balloon	Yorum Yapıldı [{mark}]:
+docx.show-borders-and-shading	Kenarlıklar ve Gölgelendirme…
+docx.borders-shading.title	Kenarlıklar ve Gölgelendirme
+docx.borders-shading.setting	Ayar
+docx.borders-shading.box	Kutu
+docx.borders-shading.all	Tümü
+docx.borders-shading.grid	Kılavuz
+docx.borders-shading.custom	Özel
+docx.borders-shading.edges	Kenarlıklar
+docx.borders-shading.inside-horizontal	İç Yatay Kenarlık
+docx.borders-shading.inside-vertical	İç Dikey Kenarlık
+docx.borders-shading.style	Stil
+docx.borders-shading.width	Genişlik
+docx.borders-shading.color	Renk
+docx.borders-shading.shading	Dolgu
+docx.borders-shading.no-color	Renk Yok
+docx.borders-shading.apply-to	Uygulama yeri
+docx.borders-shading.cell	Hücre
+docx.borders-shading.table	Tablo
+docx.borders-shading.paragraph	Paragraf
+docx.ruby-panel.help-mouse	Önizlemede ana metni seçin ve sağ tıklayarak birleştirin. Kırmızı dikey çizgi görünürken sağ tıklayarak bölebilirsiniz.
+docx.ruby-panel.help-touch	Önizlemede ana metni seçin ve uzun basarak birleştirin. Kırmızı dikey çizgi görünürken uzun basarak bölebilirsiniz.
 # ibisOffice UI text (Turkish): fix. Key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Verilerimin üstbilgisi var: Açık
 fix.dedupe-edit.my-data-has-headers-off	Verilerimin üstbilgisi var: Kapalı
@@ -2461,16 +2497,20 @@ fix.help-panels.start	Başlangıç
 fix.dedupe-edit.select-all	Tümünü Seç
 fix.validation.clear-all	Tümünü Temizle
 fix.pivot.settings	Ayarlar
-dedupe.done	{gone} yinelenen değer bulundu ve kaldırıldı; {left} benzersiz değer kaldı.
+dedupe.done#one	{gone} yinelenen değer bulundu ve kaldırıldı; {left}
+dedupe.done#other	{gone} yinelenen değer bulundu ve kaldırıldı; {left}
 dedupe.column-heading	Sütun {column} ({heading})
 dedupe.column	Sütun {column}
-text-columns.done	{rows} satır bölündü.
+text-columns.done#one	{rows} satır bölündü.
+text-columns.done#other	{rows} satır bölündü.
 text-columns.source	Bölünecek hücreler: {cells}
 text-columns.quote	Metin niteleyici: {quote}
 text-columns.format	Sütun veri biçimi: {format}
-goto-special.done	{count} hücre seçildi.
+goto-special.done#one	{count} hücre seçildi.
+goto-special.done#other	{count} hücre seçildi.
 edit.refused	Bu işlem yapılamıyor ({error}).
-flash-fill.done	Akıllı Doldurma: {count} hücre dolduruldu.
+flash-fill.done#one	Akıllı Doldurma: {count} hücre dolduruldu.
+flash-fill.done#other	Akıllı Doldurma: {count} hücre dolduruldu.
 fix.misc.flash-fill-couldn-t-recognize	Akıllı Doldurma bir desen tanıyamadı. Sütuna bir örnek yazıp yeniden deneyin.
 fix.validation.any-value	Herhangi bir değer
 fix.validation.whole-number	Tam sayı
@@ -2965,7 +3005,8 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
+fix.update.user-files#one	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
+fix.update.user-files#other	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
 fix.update.manual	Yeni bir sürüm {version} mevcut.
 fix.update.flatpak.detail	İndirme sayfasından sisteminiz için (x86_64 veya aarch64) .flatpak dosyasını alın ve bu komutla yeniden kurun: {command}
 fix.update.source.detail	Kaynağı güncelleyip yeniden derleyin. İndirme sayfası: {url}
@@ -2992,7 +3033,8 @@ docx.form-fill.export-csv	CSV olarak yaz
 docx.form-fill.export-json	JSON olarak yaz
 docx.form-fill.exported	Yazıldı
 docx.form-fill.load-csv	CSV oku
-docx.form-fill.csv-loaded	CSV'den {count} satır okundu; ilk satır formu doldurur.
+docx.form-fill.csv-loaded#one	CSV'den {count} satır okundu; ilk satır formu doldurur.
+docx.form-fill.csv-loaded#other	CSV'den {count} satır okundu; ilk satır formu doldurur.
 docx.form-fill.csv-empty	CSV'de satır yok.
 docx.form-fill.csv-native-only	CSV okuma henüz tarayıcıda kullanılamıyor.
 docx.form-fill.prev	Önceki satır
@@ -3001,11 +3043,14 @@ docx.form-fill.write-documents	Doldurulmuş belgeleri yaz
 docx.form-fill.write-needs-file	Önce formu kaydedin; dosyası belgelerin şablonudur.
 docx.form-fill.write-needs-csv	Önce bir CSV okuyun; her satır bir belge oluşturur.
 docx.form-fill.write-definition	Form tanımını seçin (JSON veya YAML)
-docx.form-fill.write-done	Klasöre {count} belge yazıldı (record-1.docx ...).
+docx.form-fill.write-done#one	Klasöre {count} belge yazıldı (record-1.docx ...).
+docx.form-fill.write-done#other	Klasöre {count} belge yazıldı (record-1.docx ...).
 docx.form-fill.load-definition	Form tanımı oku
 docx.form-fill.make-definition	Form tanımı oluştur (her alan metin olarak)
-docx.form-fill.definition-loaded	{count} alanın tanımı okundu (tür, maxChars, format).
-docx.form-fill.too-long	{chars} karakter; sınır {max}.
+docx.form-fill.definition-loaded#one	{count} alanın tanımı okundu (tür, maxChars, format).
+docx.form-fill.definition-loaded#other	{count} alanın tanımı okundu (tür, maxChars, format).
+docx.form-fill.too-long#one	{chars} karakter; sınır {max}.
+docx.form-fill.too-long#other	{chars} karakter; sınır {max}.
 docx.form-fill.not-number	Bir sayı girin (rakamlar ve ondalık nokta; virgül veya birim yok).
 docx.form-fill.export-refused	Yazılmadı: önce şu alanları düzeltin: {fields}
 fix.update.log-none	Henüz güncelleme günlüğü yok.
@@ -3037,6 +3082,7 @@ medical.dicom.params-heading	Görüntüleme ve görüntü parametreleri (kişise
 medical.dicom.params-head	| Öğe | Değer |
 medical.dicom.warning.compressed	`{ts_uid}` aktarım sözdizimi sıkıştırılmış olduğundan görüntü Wasm veya hafif modda çözülmedi; yalnızca meta veriler çıkarıldı (sıkıştırılmamış bir görüntü kullanın veya masaüstü sürümünde dönüştürün).
 medical.dicom.warning.size	Görüntü boyutu desteklenen aralık dışında olduğundan önizleme atlandı.
+medical.dicom.warning.pixels-short	Görüntü verisi bildirilen boyuttan kısa olduğundan önizleme atlandı.
 medical.dicom.warning.pixel-format	Piksel biçimi (samples={samples}, bits={bits}) desteklenmiyor; yalnızca meta veriler çıkarıldı.
 medical.dicom.warning.j2k-unreadable	JPEG 2000 piksel verileri okunamadı; yalnızca meta veriler çıkarıldı.
 medical.dicom.warning.jls-unreadable	JPEG-LS piksel verileri okunamadı; yalnızca meta veriler çıkarıldı.
@@ -3045,15 +3091,19 @@ medical.dicom.warning.j2k-decode	JPEG 2000 çözümleme başarısız oldu; yaln�
 medical.dicom.warning.jls-decode	JPEG-LS çözümleme başarısız oldu; yalnızca meta veriler çıkarıldı: {error}
 medical.dicom.warning.jxl-header	JPEG-XL başlığı okunamadı; yalnızca meta veriler çıkarıldı: {error}
 medical.dicom.warning.jxl-frame	Bir JPEG-XL karesi oluşturulamadı; yalnızca meta veriler çıkarıldı: {error}
-medical.dicom.warning.j2k-channels	{count} kanallı bir JPEG 2000 görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
-medical.dicom.warning.jls-channels	{count} bileşenli bir JPEG-LS görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
-medical.dicom.warning.jxl-channels	{count} kanallı bir JPEG-XL görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.j2k-channels#one	{count} kanallı bir JPEG 2000 görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.j2k-channels#other	{count} kanallı bir JPEG 2000 görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jls-channels#one	{count} bileşenli bir JPEG-LS görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jls-channels#other	{count} bileşenli bir JPEG-LS görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jxl-channels#one	{count} kanallı bir JPEG-XL görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jxl-channels#other	{count} kanallı bir JPEG-XL görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
 medical.fhir.default-title	HL7 FHIR belgesi
 medical.fhir.default-title-xml	HL7 FHIR XML belgesi
 medical.cda.default-title	Belirli sağlık taraması belgesi (HL7 CDA)
 medical.fhir.default-title-docx	Sevk mektubu
 medical.fhir.notice	Bu görünüm HL7 FHIR verilerinin sadık, yapılandırılmış bir dökümüdür; tanı veya tedaviye ilişkin kararları desteklemez.
-medical.fhir.authenticity	**Özgünlük (Provenance/İmza)**: {provenance} Provenance, {signatures} imza öğesi (imzalayanlar: {signers})
+medical.fhir.authenticity#one	**Özgünlük (Provenance/İmza)**: {provenance} Provenance, {signatures} imza öğesi (imzalayanlar: {signers})
+medical.fhir.authenticity#other	**Özgünlük (Provenance/İmza)**: {provenance} Provenance, {signatures} imza öğesi (imzalayanlar: {signers})
 medical.fhir.patient-heading	Hasta bilgileri
 medical.fhir.patient-head	| Öğe | İçerik |
 medical.fhir.patient-id	Hasta kimliği
@@ -3144,7 +3194,8 @@ medical.pii.location.document	Belge
 medical.pii.location.paragraph	Paragraf {no}
 medical.pii.detail.hidden-slide	Gizli bir slayt içeriyor
 medical.pii.detail.notes	Konuşmacı notları metin içeriyor
-medical.pii.detail.comments	{count} açıklama içeriyor
+medical.pii.detail.comments#one	{count} açıklama içeriyor
+medical.pii.detail.comments#other	{count} açıklama içeriyor
 medical.pii.detail.hidden-sheet	Gizli bir çalışma sayfası içeriyor
 medical.pii.detail.personal-number	Individual Number (My Number) biçiminde 12 haneli dizi bulundu
 medical.pii.detail.patient-id	Hasta kimliği veya sigortalı kişi numarası içeren metin bulundu
@@ -3647,6 +3698,7 @@ pptx.normal-view	Normal Görünüm
 pptx.grid-view	Izgara Görünümü
 pptx.reading-view	Okuma Görünümü
 pptx.reading.slide-count	Slayt {current} / {total}
+pptx.thumbnails-pane	Küçük Resimler
 pptx.notes	Konuşmacı Notlarını Göster
 pptx.new-slide	Yeni Slayt
 pptx.duplicate-slide	Slaytı Çoğalt
@@ -4281,7 +4333,8 @@ fill.path.rect	Ortadan Mavi'den Beyaza, Dikdörtgen
 fill.path.shape	Ortadan Mavi'den Beyaza, Şekil
 pptx.chrome.clear-all-formatting	Tüm Biçimlendirmeyi Temizle (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} sn
-pptx.chrome.count-shapes-selected	{count} şekil seçili
+pptx.chrome.count-shapes-selected#one	{count} şekil seçili
+pptx.chrome.count-shapes-selected#other	{count} şekil seçili
 pptx.chrome.pattern-preset	Desen ({preset})
 pptx.chrome.slide-index	Slayt {index}
 pptx.grid-view.slide-n	Slayt {n}
@@ -4431,14 +4484,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Şekiller yeni boyuta sığacak şeki
 pptx.theme-colors	Tema Renkleri ve Yazı Tipleri…
 pptx.theme.palette	Tema Renk Paleti
 pptx.theme.palette-selected	Tema renklerini seçili slaytlara uygula
-pptx.theme.palette.office	Office (Standart)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	Geçerli Temayı Kaydet...
 pptx.theme.effects	Tema Efektleri
 pptx.theme.effects.office	Office (Standart)
@@ -4563,7 +4608,8 @@ pptx.replace-fonts	Yazı Tiplerini Değiştir…
 pptx.replace-fonts.with	Şunu
 pptx.replace-fonts.replace	Şununla değiştir
 pptx.replace-fonts.fonts-used-presentation	Sunumda kullanılan yazı tipleri
-pptx.replace-fonts.replaced-fonts-n-location-s	{n} konumdaki yazı tipleri değiştirildi
+pptx.replace-fonts.replaced-fonts-n-location-s#one	{n} konumdaki yazı tipleri değiştirildi
+pptx.replace-fonts.replaced-fonts-n-location-s#other	{n} konumdaki yazı tipleri değiştirildi
 pptx.replace-fonts.font-replace-was-not-found	Değiştirilecek yazı tipi bulunamadı
 pptx.table-style-options	Tablo Stili Seçenekleri
 pptx.table-style	Tablo Stili
@@ -4665,7 +4711,8 @@ pptx.misc.clear-all-ink-slide	Slayttaki Tüm Mürekkebi Temizle
 pptx.slideshow.see-all-slides	Tüm Slaytları Gör
 pptx.misc.see-all-slides	Tüm Slaytları Gör
 pptx.grid-view.slide-sorter	Slayt Sıralayıcı
-pptx.grid-view.n-slides	{n} slayt
+pptx.grid-view.n-slides#one	{n} slayt
+pptx.grid-view.n-slides#other	{n} slayt
 pptx.gridlines	Kılavuz Çizgiler
 pptx.guides	Kılavuzlar
 pptx.snap-to-grid	Izgaraya Yasla
@@ -5013,7 +5060,8 @@ pptx.print-panel.current-slide	Geçerli Slayt
 pptx.print-panel.custom-range	Özel Aralık
 pptx.print-panel.slides-placeholder	örn. 1,3,5-8
 pptx.print-panel.full-page-slides	Tam Sayfa Slaytlar
-pptx.print-panel.handouts-n-slides-per-page	Dağıtım Notları (Sayfa Başına {n} Slayt)
+pptx.print-panel.handouts-n-slides-per-page#one	Dağıtım Notları (Sayfa Başına {n} Slayt)
+pptx.print-panel.handouts-n-slides-per-page#other	Dağıtım Notları (Sayfa Başına {n} Slayt)
 pptx.print-panel.color	Renkli
 pptx.print-panel.grayscale	Gri Tonlama
 pptx.print-panel.pure-black-white	Yalnızca Siyah ve Beyaz
@@ -5039,7 +5087,8 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	E-posta (96 ppi)
 pptx.compress.compress-pictures	Resimleri Sıkıştır
 pptx.compress.no-pictures-can-made-smaller	Hiçbir resim küçültülemez
-pptx.compress.compressed-n-picture-s-before	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
+pptx.compress.compressed-n-picture-s-before#one	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
+pptx.compress.compressed-n-picture-s-before#other	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
 transition.morph	Morf
 transition.dir.by-object	Nesneler
 transition.dir.by-word	Sözcükler
@@ -5170,15 +5219,20 @@ _pptx.company-value	Şirket: {value}
 _pptx.last-modified-by-value	Son Değiştiren: {value}
 _pptx.custom-properties-count	Özel Özellikler ({count})
 _pptx.found-details	Bulunan: {details}
-_pptx.count-comments-found	{count} açıklama bulundu
-_pptx.speaker-notes-found-on-count-slides	{count} slaytta konuşmacı notu bulundu
-_pptx.count-hidden-slides-found	{count} gizli slayt bulundu
+_pptx.count-comments-found#one	{count} açıklama bulundu
+_pptx.count-comments-found#other	{count} açıklama bulundu
+_pptx.speaker-notes-found-on-count-slides#one	{count} slaytta konuşmacı notu bulundu
+_pptx.speaker-notes-found-on-count-slides#other	{count} slaytta konuşmacı notu bulundu
+_pptx.count-hidden-slides-found#one	{count} gizli slayt bulundu
+_pptx.count-hidden-slides-found#other	{count} gizli slayt bulundu
 _pptx.count-off-slide-objects-found	{count} slayt dışı nesne bulundu
 _pptx.series-number	Seri {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} slayt)
+_pptx.count-slides#one	({count} slayt)
+_pptx.count-slides#other	({count} slayt)
 _pptx.shape-n	Şekil {n}
-_pptx.n-times	🔁{n} kez
+_pptx.n-times#one	🔁{n} kez
+_pptx.n-times#other	🔁{n} kez
 _pptx.start-s-end-s	{start}sn–{end}sn
 _pptx.value-s	{value}sn
 _pptx.on-click-name	⚡️ Tıklandığında: {name}
@@ -5193,7 +5247,8 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slayt {slide_num}: Metin 
 _pptx.the-contrast-between-the-text-color-text-and-the	Metin rengi (#{text}) ile arka plan rengi (#{background}) arasındaki kontrast düşük ({ratio}:1; önerilen {recommended}:1 veya üzeri), bu yüzden metin okunması zor olabilir. Metin veya arka plan rengini değiştirin.
 _pptx.slide-slide-num-check-the-reading-order	Slayt {slide_num}: Okuma sırasını denetleyin
 _pptx.slide-slide-num-duplicate-slide-title-title	Slayt {slide_num}: Yinelenen slayt başlığı ({title})
-_pptx.checked-again-count-issues	Yeniden denetlendi: {count} sorun
+_pptx.checked-again-count-issues#one	Yeniden denetlendi: {count} sorun
+_pptx.checked-again-count-issues#other	Yeniden denetlendi: {count} sorun
 _pptx.slide-slide-num-shape-name	Slayt {slide_num} - {shape_name}
 _pptx.group-n	Grup {n}
 _pptx.name-text	{name}: {text}
@@ -5268,10 +5323,12 @@ _pptx.poster-image	Afiş Resmi
 _pptx.kind-background	{kind} Arka Planı
 _pptx.slide-n-of-total	Slayt {n} / {total}
 _pptx.left-indent-pt	Sol girinti
-_pptx.outer-shadow-count-shapes	Dış Gölge ({count} şekil)
+_pptx.outer-shadow-count-shapes#one	Dış Gölge ({count} şekil)
+_pptx.outer-shadow-count-shapes#other	Dış Gölge ({count} şekil)
 _pptx.100	%100
 _pptx.items	öğe
-_pptx.kind-count-shapes	{kind} ({count} şekil)
+_pptx.kind-count-shapes#one	{kind} ({count} şekil)
+_pptx.kind-count-shapes#other	{kind} ({count} şekil)
 _pptx.return-to-normal-view	Normal Görünüme Dön
 _pptx.first-line-indent-pt	İlk satır girintisi
 _pptx.custom-show	Özel Gösteri
@@ -5280,7 +5337,8 @@ _pptx.n-of-total	{n} / {total}
 _pptx.speaker-notes	Konuşmacı Notları
 _pptx.paragraph-line-spacing-spacing-indentation	Paragraf (Satır Aralığı, Aralık, Girinti)
 _pptx.this-file-is-not-a-picture	Bu dosya bir resim değil.
-_pptx.glow-count-shapes	Parıltı ({count} şekil)
+_pptx.glow-count-shapes#one	Parıltı ({count} şekil)
+_pptx.glow-count-shapes#other	Parıltı ({count} şekil)
 _pptx.can-t-save	Kaydedilemiyor.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Satır aralığı, paragraf aralığı veya girinti için puan cinsinden geçerli değerler girin.
 _pptx.replace-fonts	Yazı Tiplerini Değiştir
@@ -5454,7 +5512,8 @@ pptx.audio.insert-to-slide	Slayda Ekle
 pptx.audio.recorded-inserted	"{name}" sesi eklendi
 pptx.audio-record	Ses Kaydet…
 pptx.media.section-title	Medyayı Sıkıştır ve Uyumluluk
-pptx.media.media-count	{count} medya dosyası
+pptx.media.media-count#one	{count} medya dosyası
+pptx.media.media-count#other	{count} medya dosyası
 pptx.media.compress	Medyayı Sıkıştır
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -5558,7 +5617,8 @@ pptx.compare.kind.line	Çizgi
 pptx.compare.kind.shape	Şekil
 pptx.compare.kind.table	Tablo
 pptx.compare.kind.object	Nesne
-pptx.compare.title-count	{title} ({n} değişiklik)
+pptx.compare.title-count#one	{title} ({n} değişiklik)
+pptx.compare.title-count#other	{title} ({n} değişiklik)
 pptx.compare.slide-added	➕ [Slayt eklendi] Slayt {n}: {title}
 pptx.compare.slide-deleted	➖ [Slayt silindi] Slayt {n}: {title}
 pptx.compare.slide-modified	📝 Slayt {n}: {title}
@@ -6133,6 +6193,10 @@ pptx.grid-guides-panel.show-guides	Çizim kılavuzlarını ekranda göster
 pptx.grid-guides-panel.smart-guides	Şekiller hizalandığında akıllı kılavuzları göster
 pptx.grid-guides-panel.spacing-error	Izgara aralığını 0,03 cm ile 14,2 cm arasında bir sayı olarak girin
 pptx.links.enter-address	Bağlantının adresini girin veya bu belgede bir yer seçin.
+pptx.marp-theme	Marp teması…
+pptx.marp-theme.title	Marp teması
+pptx.marp-theme.theme	Tema
+pptx.marp-theme.custom	(Özel renkler)
 # ibisOffice UI text (Turkish): common (shell). Key<TAB>text (shell/i18n.rs).
 menu.file	Dosya
 menu.edit	Düzen
@@ -6821,6 +6885,8 @@ file.print-failed	Yazdırılamadı: {error}
 file.print-exit	Önizleme ile yazdırılamadı (çıkış kodu {status})
 file.pick-failed	Dosya seçilemedi: {error}
 file.opening	{name} açılıyor…
+file.saving-progress	{name} kaydediliyor…
+file.exporting-progress	{name} dışa aktarılıyor…
 file.open-failed	{name} açılamadı: {error}
 file.read-crashed	Bu dosyanın içeriği okunamadı (iç hata)
 align.left	Sola Hizala
@@ -6955,6 +7021,10 @@ autocorrect.auto-lists	* veya 1. ile başlayan paragrafları listeye dönüştü
 autocorrect.auto-borders	--- veya === yazan paragrafı Enter ile kenarlık çizgisine dönüştür
 _shell.hide-notes-pane	Notları Gizle
 _shell.show-notes-pane	Notları Göster
+_shell.hide-thumbnails-pane	Küçük Resimleri Gizle
+_shell.show-thumbnails-pane	Küçük Resimleri Göster
+_shell.hide-navigation-pane	Gezinti Bölmesini Gizle
+_shell.show-navigation-pane	Gezinti Bölmesini Göster
 shell.linux-desktop.ask	ibisOffice'i uygulama listenize eklemek ister misiniz?
 shell.linux-desktop.ask.detail	Bundan sonra uygulama listesinden başlatabilirsiniz; belgeler, çalışma kitapları ve sunumlar (.docx, .xlsx, .pptx ve diğerleri) için "Başka bir uygulamayla aç" altında görünür. Bu yapılmazsa dock'ta ibisOffice simgesi görünmeyebilir. Yalnızca ana klasörünüz değişir; bunu daha sonra Yardım > Uygulama Listesine Ekle'den yapabilirsiniz.
 shell.linux-desktop.yes	Ekle
@@ -6970,8 +7040,10 @@ grammar.missing-space	Eksik boşluk
 grammar.multiple-spaces	Birden çok boşluk
 grammar.capitalization	Büyük/küçük harf
 editor.csv.loading-first	CSV yükleniyor... (100.000 satır yüklendi)
-editor.csv.loaded	CSV yüklendi ({rows} satır)
-editor.csv.loading	CSV yükleniyor... ({rows} satır yüklendi)
+editor.csv.loaded#one	CSV yüklendi ({rows} satır)
+editor.csv.loaded#other	CSV yüklendi ({rows} satır)
+editor.csv.loading#one	CSV yükleniyor... ({rows} satır yüklendi)
+editor.csv.loading#other	CSV yükleniyor... ({rows} satır yüklendi)
 shell.embed.download	İndir
 shell.embed.close	Kapat
 settings.view.scrollbars-always	Kaydırma çubuklarını her zaman göster
@@ -7306,6 +7378,9 @@ shell.infobar.cmyk.choose-short	Seç
 shell.infobar.cmyk.source	İndirme Sayfasını Aç
 shell.infobar.cmyk.later	Daha Sonra
 shell.infobar.cmyk.simple	Basit Dönüşümle Devam Et
+shell.infobar.cjk-font.title	Yazı Tipleri
+shell.infobar.cjk-font.message	Bu PDF gömülü olmayan Japonca, Çince veya Korece yazı tipleri kullanıyor ve bu bilgisayarda hiçbiri yok. Metni göstermek için bir yazı tipi indirin.
+shell.infobar.cjk-font.download	Yazı Tiplerini İndir
 shell.cmyk.profile.title	CMYK Profili
 shell.cmyk.profile.simple	Basit dönüşüm (profil yok)
 shell.cmyk.profile.choose-file	Dosya Seç…
@@ -7420,7 +7495,8 @@ shell.web-pdf.making	PDF oluşturuluyor…
 shell.web-pdf.exported	PDF'ye aktarıldı
 shell.web-pdf.print-opened	PDF yeni bir sekmede açıldı. Tarayıcıdan yazdırın
 shell.web-pdf.pictures-skipped	Tarayıcı sürümünde renk, çerçeve, dağıtım notları ve anahat için yazdırma ayarları PDF'ye uygulanmaz. Sayfalar olduğu gibi oluşturuldu.
-shell.web-pdf.missing-glyphs	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
+shell.web-pdf.missing-glyphs#one	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
+shell.web-pdf.missing-glyphs#other	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
 shell.host.export-not-allowed	Bu biçimde dışa aktarma kapalı.
 shell.host.local-save-refused	Dosya bu bilgisayara kaydedilmedi.
 shell.infobar.signature.title	Dijital İmza
@@ -7487,9 +7563,11 @@ shell.signature.report.pdf-signer	  İmzalayan (imza alanında yazan ad): {name}
 shell.signature.report.pdf-reason	  Neden: {reason}
 shell.signature.report.pdf-format	  İmza biçimi: {name}
 shell.signature.report.pdf-notice	Yalnızca yapı karşılaştırıldı: imzanın kapsadığı bayt aralığının dosyaya uyup uymadığı ve imzalandıktan sonra dosyaya ekleme yapılıp yapılmadığı. İmza değeri (sertifikanın imzası), sertifikanın güveni ve iptali ile zaman damgaları denetlenmedi; bu nedenle imzanın geçerli olduğuna dair bir karar değildir.
-shell.signature.report.xps-count	Bu dosyada {count} dijital imza var. Değerleri ve özetleri karşılaştırılmadı.
+shell.signature.report.xps-count#one	Bu dosyada {count} dijital imza var. Değerleri ve özetleri karşılaştırılmadı.
+shell.signature.report.xps-count#other	Bu dosyada {count} dijital imza var. Değerleri ve özetleri karşılaştırılmadı.
 shell.signature.result.pdf-whole	imzalı aralık dosyanın tamamını kapsıyor
-shell.signature.result.pdf-later	imzalandıktan sonra dosyaya ekleme yapılmış (revizyon {revision}, {count} nesne değişmiş)
+shell.signature.result.pdf-later#one	imzalandıktan sonra dosyaya ekleme yapılmış (revizyon {revision}, {count} nesne değişmiş)
+shell.signature.result.pdf-later#other	imzalandıktan sonra dosyaya ekleme yapılmış (revizyon {revision}, {count} nesne değişmiş)
 shell.signature.result.pdf-invalid	imzalı aralık bozuk veya dosyaya uymuyor
 shell.signature.report.ofd-algorithms	  Algoritmalar: imza {sig}, özet {check}
 toolbar.scene.doc.none	Yok
@@ -7542,7 +7620,8 @@ review.accessibility-check	Erişilebilirliği Denetle…
 review.compatibility-check	Uyumluluğu Denetle…
 review.pii-check	Kalan Kişisel Bilgileri Denetle…
 pii.clean	Kalan kişisel bilgi bulunamadı (gizli slaytlar veya sayfalar, notlar, açıklamalar, Bireysel Numara veya hasta kimliğine benzeyen sayılar).
-pii.found	{count} yerin incelenmesi gerekiyor.
+pii.found#one	{count} yerin incelenmesi gerekiyor.
+pii.found#other	{count} yerin incelenmesi gerekiyor.
 pii.more	{count} tane daha
 insert.medical-image	Tıbbi Görüntü (DICOM)…
 dicom.insert.title	Tıbbi Görüntüyü Anonimleştir ve Ekle (DICOM)
@@ -7551,10 +7630,7 @@ dicom.insert.no-image	Bu DICOM dosyasından bir resim alınamadı.\n{reason}
 dicom.insert.read-failed	Dosya okunamadı: {error}
 dicom.insert.burned-in	Bu görüntüde hastanın adı, kimliği veya tarihlerinin piksellerine gömülü olduğu (BurnedInAnnotation) işaretli. Eklemeden önce soldaki resmin bu bölümlerinin üzerinden sürükleyerek karartın.
 dicom.insert.hint	Karartılacak bir alan eklemek için resmin üzerinden sürükleyin. Bir alanı taşımak için sürükleyin.
-dicom.insert.ranges	Karartılacak alanlar
-dicom.insert.none	Henüz alan yok.
-dicom.insert.range-label	Alan {no}   sol {x}   üst {y}   {width} × {height}
-dicom.rect.delete	Sil
+dicom.insert.hint-select	{key}+tıklama bir alanı seçime ekler veya seçimden çıkarır. Seçili alanları silmek için sağ tıklayın.
 dicom.insert.strip-dates	Tarihleri kaldır (çalışma, seri, edinim ve içerik tarihleri)
 dicom.insert.extra-tags	Kaldırılacak diğer etiketler
 dicom.tags.open	Etiketleri seç...
@@ -7573,7 +7649,8 @@ dicom.tags.category.institution	Kurum
 dicom.tags.category.date	Tarih
 dicom.tags.category.device	Cihaz
 dicom.tags.category.other	Diğer
-dicom.insert.size	Resim boyutu: {width} × {height} piksel
+dicom.insert.size#one	Resim boyutu: {width} × {height} piksel
+dicom.insert.size#other	Resim boyutu: {width} × {height} piksel
 dicom.insert.note	Konferans sunumları, vaka raporları ve araştırma materyali için. Tanı amaçlı değildir. Karartılan alanlar piksellerden çıkarılır; özgün pikseller belgede tutulmaz.
 dicom.insert.apply	Ekle
 dicom.insert.inserted	Anonimleştirilmiş tıbbi görüntü eklendi (karartılan alan: {count}).
@@ -7619,7 +7696,7 @@ app.hide	ibisOffice'i Gizle
 file.copy-download	Kopyasını Kaydet (İndir)
 shell.action.close	Kapat
 pii.remove	Kaldır…
-pii.remove.what	Kaldırılacak: {slides} gizli slayt, {sheets} gizli sayfa, {notes} not, {comments} açıklama.
+pii.remove.what	Kaldırılacak: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Bunlar belgeden kaldırılır. Geri alabilirsiniz. Devam edilsin mi?
 vsdx.read-only	Visio çizimleri salt okunurdur.
 vsdx.preview	Visio önizlemesi · Salt okunur
@@ -7766,9 +7843,11 @@ view.show-jtd-images	Ichitaro gömülü resimlerini göster
 view.show-jtd-body	Ichitaro gövde önizlemesine dön
 view.jtd-gallery-loading	Gömülü resimler yükleniyor…
 view.jtd-no-embedded-images	Gösterilebilir gömülü resim bulunamadı. Gövde önizlemesi değişmedi.
-view.jtd-omitted-sheets	 {count} ek sayfa gösterilmiyor veya dönüştürülmüyor.
+view.jtd-omitted-sheets#one	 {count} ek sayfa gösterilmiyor veya dönüştürülmüyor.
+view.jtd-omitted-sheets#other	 {count} ek sayfa gösterilmiyor veya dönüştürülmüyor.
 view.jtd-omitted-objects	 {count} gömülü nesne deposu gösterilmiyor veya dönüştürülmüyor.
-view.jtd-omitted-frames	 {count} çerçevenin konumu geri yüklenmedi (metinleri gövdeyi izler).
+view.jtd-omitted-frames#one	 {count} çerçevenin konumu geri yüklenmedi (metinleri gövdeyi izler).
+view.jtd-omitted-frames#other	 {count} çerçevenin konumu geri yüklenmedi (metinleri gövdeyi izler).
 file.jtd-read-only	Ichitaro belgeleri salt okunurdur
 file.edit-as-docx	Belgeye (DOCX) dönüştür ve düzenle
 file.edit-as-docx-done	Belgeye (DOCX) dönüştürüldü. Desteklenmeyen biçimlendirme, resimler ve bazı tablo çizgileri atlandı. Özgün Ichitaro dosyasından ayrı kaydedin.
@@ -7802,8 +7881,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Her biçim için, ibisOffice'in Explorer'da "Birlikte aç" altında listelenip listelenmeyeceğini ve küçük resimlerle önizleme bölmesinin ibisOffice'in çizdiğini gösterip göstermeyeceğini seçin. Değişiklik hemen geçerli olur. Dosyayı çift tıklayarak açan uygulama (varsayılan uygulama) Windows ayarlarında seçilir.
 settings.assoc.col-format	Biçim
+settings.assoc.col-current	Geçerli varsayılan
+settings.assoc.col-actions	Eylemler
 settings.assoc.col-open	Birlikte aç
 settings.assoc.col-thumbnail	Küçük resim
 settings.assoc.col-preview	Önizleme
@@ -7821,6 +7907,8 @@ settings.assoc.mac-current	Varsayılan:
 settings.assoc.mac-none	Varsayılan: yok
 settings.assoc.mac-set-default	ibisOffice'i varsayılan yap
 settings.assoc.mac-restore	Geri koy
+settings.assoc.mac-quicklook	Quick Look için Sistem Ayarları'nı aç
+settings.assoc.mac-quicklook-note	ibisOffice dosyalarının Quick Look önizlemeleri ve küçük resimleri Sistem Ayarları > Genel > Oturum Açma Öğeleri ve Uzantılar (Quick Look) bölümünden açılır. ibisOffice yalnızca bu sayfayı açar, ayarı değiştirmez.
 settings.assoc.android-note	Android'de hangi uygulamanın bir biçimi açacağına sistem karar verir. ibisOffice'in varsayılanı olan biçimler bu ekranda geri alınır ("Varsayılan olarak aç").
 settings.assoc.android-open	"Varsayılan olarak aç" ayarlarını aç
 shell.ai.settings.connections	Yapay zekâ bağlantıları
@@ -7886,7 +7974,8 @@ shell.ai.test.title	Bağlantıyı sına
 shell.ai.test.running	Bağlantı denetleniyor...
 shell.ai.test.ok	Bağlandı ({model}, {millis} ms)
 shell.ai.test.ok-no-model	Bağlandı ({millis} ms)
-shell.ai.test.ok-models	Bağlandı ({count} model, {millis} ms)
+shell.ai.test.ok-models#one	Bağlandı ({count} model, {millis} ms)
+shell.ai.test.ok-models#other	Bağlandı ({count} model, {millis} ms)
 shell.ai.test.ok-unlisted	Bağlandı ({model}, {millis} ms). Model, hizmetin listesinde yok.
 shell.ai.save.question	Bir bağlantı hatası var. Yine de kaydedilsin mi?
 shell.ai.error.detail	Ayrıntılar: {detail}
@@ -7934,7 +8023,8 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Yeniden dene
 shell.ai.panel.stop	Durdur
 shell.ai.error.too-long	Gönderilemiyor. Gönderilecek veri çok fazla. Aralığı daraltın.
-shell.ai.error.too-long-detail	{characters} karakter (sınır: {limit})
+shell.ai.error.too-long-detail#one	{characters} karakter (sınır: {limit})
+shell.ai.error.too-long-detail#other	{characters} karakter (sınır: {limit})
 shell.ai.error.service	Yapay zekâ hizmeti bir hata döndürdü.
 shell.ai.note.applied	Uygulandı: {tool}
 shell.ai.note.read	Okundu: {what}
@@ -7944,8 +8034,21 @@ shell.ai.proposal.apply	Uygula
 shell.ai.proposal.reject	Vazgeç
 shell.ai.proposal.undo-note	Uyguladıktan sonra Geri Al bunları geri alır.
 shell.ai.error.tool-limit	Durduruldu: yapay zekâ araç turlarının sınırına ulaştı.
-shell.ai.error.tool-limit-detail	En fazla {rounds} tur
+shell.ai.error.tool-limit-detail#one	En fazla {rounds} tur
+shell.ai.error.tool-limit-detail#other	En fazla {rounds} tur
 shell.ai.proposal.now	Şimdi: {value}
+shell.ai.file-access.title	Yapay zekâ asistanının {folder} klasöründeki dosyaları okumasına izin verilsin mi?
+shell.ai.file-access.note	Yanıt, ibisOffice'ten çıkana kadar saklanır.
+shell.ai.file-access.allow	İzin ver
+shell.ai.file-access.deny	İzin verme
+shell.ai.web-search.label	Yapay zekâ web aramasını kullansın
+shell.ai.web-search.note	Web araması, yapay zekâ hizmeti tarafında ücretlendirilebilir.
+shell.ai.send-limit.label	Tek gönderimdeki en fazla karakter
+shell.ai.send-limit.host-note	Bu sınırı ev sahibi hizmet belirler.
+shell.ai.panel.shortened	Gönderim çok uzundu; eski konuşmalar kısaltılarak gönderildi.
+shell.ai.panel.attach	Ekle
+shell.ai.panel.new-session	Yeni oturum
+shell.ai.panel.models	Model
 shell.ai.web-unavailable	Yapay Zekâ Asistanı tarayıcı sürümünde kullanılamaz.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Bölge
@@ -8002,6 +8105,8 @@ pdf.copy-not-allowed	Bu PDF kopyalamaya izin vermiyor (kopyalamak için sahip pa
 pdf.print-not-allowed	Bu PDF yazdırmaya izin vermiyor (yazdırmak için sahip parolasıyla açın).
 _shell.odf-protected-unsupported	Parolayla korunan OpenDocument dosyaları desteklenmez.
 _shell.hwp-protected-unsupported	Şifrelenmiş, yalnızca dağıtım amaçlı veya DRM korumalı HWP 5.0 dosyaları desteklenmez.
+_shell.epub-fixed-layout	Sabit düzenli EPUB kitapları açılamaz. Yalnızca yeniden akışlı EPUB kitapları açılabilir.
+_shell.epub-encrypted	Bu EPUB kitabı şifrelenmiş (DRM) olduğu için açılamaz.
 _shell.ppt-protected	Bu PowerPoint 97-2003 (.ppt) sunusu parolayla korunuyor.
 _shell.xls-protected	Bu Excel 97-2003 (.xls) çalışma kitabı parolayla korunuyor.
 _shell.encryption-unsupported	Bu dosyanın şifrelemesi ({what}) desteklenmiyor.
@@ -8061,6 +8166,7 @@ shell.ai.object.fill	dolgu
 shell.ai.object.sql_query	SQL sorgusu
 shell.ai.did.other	Belge değiştirildi
 shell.ai.panel.to-bottom	En son iletiye git
+shell.ai.panel.copy-selection	Kopyala
 shell.ai.doing.set	Değiştiriliyor: {object}
 shell.ai.doing.insert	Ekleniyor: {object}
 shell.ai.doing.delete	Siliniyor: {object}
@@ -8075,6 +8181,75 @@ shell.ai.doing.apply	Uygulanıyor: {object}
 shell.ai.doing.read	Okunuyor: {object}
 shell.ai.doing.other	Belge işleniyor
 shell.ai.progress.n	İşleniyor {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Gri Tonlama
+theme-colors.blue_warm	Mavi Sıcak
+theme-colors.blue	Mavi
+theme-colors.blue_ii	Mavi II
+theme-colors.blue_green	Mavi Yeşil
+theme-colors.green	Yeşil
+theme-colors.green_yellow	Yeşil Sarı
+theme-colors.yellow	Sarı
+theme-colors.yellow_orange	Sarı Turuncu
+theme-colors.orange	Turuncu
+theme-colors.orange_red	Turuncu Kırmızı
+theme-colors.red_orange	Kırmızı Turuncu
+theme-colors.red	Kırmızı
+theme-colors.red_violet	Kırmızı Mor
+theme-colors.violet	Mor
+theme-colors.violet_ii	Mor II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Saydamlık
+shape.kind.shape	Şekil
+shape.kind.picture	Resim
+shell.open-original-unreadable	Özgün dosya okunamadı. Taşınmış veya silinmiş olabilir ya da okuma izni sona ermiş olabilir. Yeniden “Aç” ile açın.
+shell.pick-image.title	Resim seç
+shell.pick-image.photos	Fotoğraflar
+shell.pick-image.files	Dosyalar
+view.oasys-read-only-notice	OASYS: yalnızca metnin salt okunur önizlemesi. Biçimlendirme, resimler, çerçeve yerleşimi ve dikey yazı atlandı.
+view.oasys-read-only-notice-unsupported#one	OASYS: yalnızca metnin salt okunur önizlemesi. Biçimlendirme, resimler, çerçeve yerleşimi ve dikey yazı atlandı. {count} karakter gösterilemiyor ve � olarak görünüyor.
+view.oasys-read-only-notice-unsupported#other	OASYS: yalnızca metnin salt okunur önizlemesi. Biçimlendirme, resimler, çerçeve yerleşimi ve dikey yazı atlandı. {count} karakter gösterilemiyor ve � olarak görünüyor.
+file.oasys-read-only	OASYS belgeleri salt okunurdur
+file.oasys-not-oasys	Bu bir OASYS belgesi değil veya açılamayan bir OASYS sürümü (OASYS çevrimiçi dosyaları ve OASYS/Win .oa2 dosyaları açılabilir)
+file.oasys-damaged	OASYS belgesi bozuk ve açılamıyor
+file.oasys-too-large	OASYS belgesi açılamayacak kadar büyük
+sidebar.verifiable-credentials	Doğrulanabilir Kimlik Bilgileri
+sidebar.marp-theme	Marp teması
+sidebar.reason.marp	Marp .md sunusunda kullanılabilir
+sidebar.borders-shading	Kenarlıklar ve Gölgelendirme
+count.rows#one	{n} satır
+count.rows#other	{n} satır
+count.columns#one	{n} sütun
+count.columns#other	{n} sütun
+count.errors#one	{n} hata
+count.errors#other	{n} hata
+count.warnings#one	{n} uyarı
+count.warnings#other	{n} uyarı
+count.hints#one	{n} ipucu
+count.hints#other	{n} ipucu
+count.records#one	{n} kayıt
+count.records#other	{n} kayıt
+count.fields#one	{n} alan
+count.fields#other	{n} alan
+count.hidden-slides#one	{n} gizli slayt
+count.hidden-slides#other	{n} gizli slayt
+count.hidden-sheets#one	{n} gizli sayfa
+count.hidden-sheets#other	{n} gizli sayfa
+count.notes#one	{n} not
+count.notes#other	{n} not
+count.comments#one	{n} açıklama
+count.comments#other	{n} açıklama
+count.copies#one	{n} kopya
+count.copies#other	{n} kopya
+dedupe.unique-left#one	{n} benzersiz değer kaldı.
+dedupe.unique-left#other	{n} benzersiz değer kaldı.
+_shell.live-update	Canlı Güncelleme
 # ibisOffice UI text (Turkish): xlsx. Key<TAB>text (shell/i18n.rs).
 xlsx.sort	Aralığı Sırala
 xlsx.delete-row	Satırı Sil
@@ -9052,7 +9227,8 @@ xlsx.chart-3d-depth	Derinlik
 xlsx.chart-3d-reset-defaults	Varsayılanlara Sıfırla
 _xlsx.radar-style	Radar Stili
 xlsx.import-text	Metinden/CSV'den…
-import-text.done	{rows} satır içe aktarıldı.
+import-text.done#one	{rows} satır içe aktarıldı.
+import-text.done#other	{rows} satır içe aktarıldı.
 import-text.file	Dosya: {file}
 import-text.encoding	Dosya kaynağı: {encoding}
 import-text.delimiter	Ayırıcı: {delimiter}
@@ -9139,7 +9315,8 @@ _xlsx.hidden-hide-the-formula	Gizli (formülü gizle)
 xlsx.cf-icons-reverse-menu	Ters Simge Kümeleri
 _xlsx.unnamed	(Adsız)
 _xlsx.name-seconds-s	{name}, {seconds} sn
-_xlsx.count-shapes-selected	{count} şekil seçildi
+_xlsx.count-shapes-selected#one	{count} şekil seçildi
+_xlsx.count-shapes-selected#other	{count} şekil seçildi
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, Kesikli
 _xlsx.general	Genel
@@ -9164,7 +9341,8 @@ _xlsx.fill-fill-desc	Dolgu ({fill_desc})
 _xlsx.protection-protect-desc	Koruma ({protect_desc})
 _xlsx.name-custom	{name} (Özel)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Hücre aralığı eski sürüm sınırını aşıyor (65.536 satır / 256 sütun) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Bu sayfada Excel 97-2003 en büyük boyutunun (65.536 satır, 256 sütun) dışında {count} hücre var. Eski bir sürümde açıldığında bu aralığın dışındaki veriler kaybolur (ilk hücre: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#one	Bu sayfada Excel 97-2003 en büyük boyutunun (65.536 satır, 256 sütun) dışında {count} hücre var. Eski bir sürümde açıldığında bu aralığın dışındaki veriler kaybolur (ilk hücre: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Bu sayfada Excel 97-2003 en büyük boyutunun (65.536 satır, 256 sütun) dışında {count} hücre var. Eski bir sürümde açıldığında bu aralığın dışındaki veriler kaybolur (ilk hücre: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Desteklenmeyen “{func}” işlevini içeriyor
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	“{func}” işlevi Excel 97-2003'te desteklenmiyor ve eski bir sürümde açıldığında #AD? hatasına neden olur.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Dört veya daha fazla koşullu biçimlendirme kuralı ayarlı
@@ -9174,7 +9352,8 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: “{tbl_name}” tablosu normal bir aralığa dönüştürülecek
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline'lar eski sürümlerde görüntülenmez ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Degrade dolgular düz renklere dönüştürülecek ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Bu sayfada degrade dolgulu {count} hücre var. Excel 97-2003 bunları yaklaşık bir düz renkle değiştirir (ilk hücre: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#one	Bu sayfada degrade dolgulu {count} hücre var. Excel 97-2003 bunları yaklaşık bir düz renkle değiştirir (ilk hücre: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Bu sayfada degrade dolgulu {count} hücre var. Excel 97-2003 bunları yaklaşık bir düz renkle değiştirir (ilk hücre: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	“{name}” adı: Desteklenmeyen “{func}” işlevini içeriyor
 _xlsx.the-function-func-in-this-defined-name-s-formula	Bu tanımlı adın formülündeki “{func}” işlevi Excel 97-2003'te desteklenmiyor.
 _xlsx.formula-n	Formül{n}
@@ -9229,7 +9408,8 @@ _xlsx.mark-left-column	{mark} Sol Sütun
 _xlsx.mark-create-links-to-source-data	{mark} Kaynak Verilere Bağlantılar Oluştur
 _xlsx.this-name-cannot-be-used-name	Bu ad kullanılamaz: {name}
 _xlsx.cannot-find-query	“{query}” bulunamadı
-_xlsx.replaced-n-occurrence-s	{n} yer değiştirildi
+_xlsx.replaced-n-occurrence-s#one	{n} yer değiştirildi
+_xlsx.replaced-n-occurrence-s#other	{n} yer değiştirildi
 _xlsx.rotate-90-clockwise	Saat Yönünde 90° Döndür
 _xlsx.rotate-90-counterclockwise	Saat Yönünün Tersine 90° Döndür
 _xlsx.2-2-table	2 × 2 Tablo
@@ -9436,7 +9616,8 @@ _xlsx.unhide-workbook	Çalışma kitabının gizliliğini kaldır
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Çalışma kitabını yeniden göstermek için Pencerenin Gizlenmesini Kaldır'ı seçin.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Liste aralığını doğru girin (örneğin A1:C10).
 _xlsx.advanced	Gelişmiş
-_xlsx.min-to-max-arguments	{min} ile {max} arasında bağımsız değişken
+_xlsx.min-to-max-arguments#one	{min} ile {max} arasında bağımsız değişken
+_xlsx.min-to-max-arguments#other	{min} ile {max} arasında bağımsız değişken
 _xlsx.style-name	Stil Adı
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Öğe aralığı için 0 ile 500 arasında bir tam sayı girin.
 _xlsx.apply-template	Şablonu Uygula…
@@ -9516,7 +9697,8 @@ _xlsx.clear-validation-circles	Doğrulama Dairelerini Temizle
 _xlsx.unhide-window	Pencerenin Gizlenmesini Kaldır
 _xlsx.enter-a-valid-extract-range-for-example-h1	Geçerli bir ayıklama aralığı girin (örneğin H1).
 _xlsx.criteria-range	Ölçüt aralığı
-_xlsx.n-arguments	{n} bağımsız değişken
+_xlsx.n-arguments#one	{n} bağımsız değişken
+_xlsx.n-arguments#other	{n} bağımsız değişken
 _xlsx.enter-a-style-name	Bir stil adı girin.
 _xlsx.new-cell-style	Yeni Hücre Stili
 _xlsx.marker	İşaret
@@ -9974,12 +10156,15 @@ xlsx.slicer-settings.height	Düğme yüksekliği
 xlsx.slicer-settings.connections	Rapor bağlantıları: dilimleyicinin süzdüğü PivotTable'lar
 xlsx.slicer-settings.bad-number	Sütunlar: 1 ile 20 arasında bir tam sayı; yükseklik: 5 ile 200 pt arasında.
 xlsx.slicer-settings.connect-one	En az bir PivotTable bağlayın.
-xlsx.links-banner.text	Güvenlik uyarısı: Bu çalışma kitabı {count} başka çalışma kitabına bağlı. Değerler en son kaydedilenlerdir.
+xlsx.links-banner.text#one	Güvenlik uyarısı: Bu çalışma kitabı {count} başka çalışma kitabına bağlı. Değerler en son kaydedilenlerdir.
+xlsx.links-banner.text#other	Güvenlik uyarısı: Bu çalışma kitabı {count} başka çalışma kitabına bağlı. Değerler en son kaydedilenlerdir.
 xlsx.links-banner.update	Değerleri Güncelle
 xlsx.links-banner.edit	Bağlantıları Düzenle...
 xlsx.links-banner.close	Kapat
-xlsx.links-banner.updated	{count} bağlantının değerleri güncellendi.
-xlsx.links-banner.partly	{count} bağlantı güncellendi. Bulunamayan dosyalar: {missing}
+xlsx.links-banner.updated#one	{count} bağlantının değerleri güncellendi.
+xlsx.links-banner.updated#other	{count} bağlantının değerleri güncellendi.
+xlsx.links-banner.partly#one	{count} bağlantı güncellendi. Bulunamayan dosyalar: {missing}
+xlsx.links-banner.partly#other	{count} bağlantı güncellendi. Bulunamayan dosyalar: {missing}
 xlsx.query-from-table	Tablo/Aralıktan…
 xlsx.query-from-sqlite	SQLite Dosyasından
 query.sqlite-tables	Bir SQLite Tablosu seçin
@@ -10002,7 +10187,8 @@ query.refresh	Yenile
 query.delete	Sil
 query.deleted	{name} sorgusu silindi. Yüklendiği sayfa kaldı.
 query.refresh-failed	{name} yenilenemiyor: {error}
-query.refreshed	{name} yenilendi ({rows} satır).
+query.refreshed#one	{name} yenilendi ({rows} satır).
+query.refreshed#other	{name} yenilendi ({rows} satır).
 query.queries-title	Sorgular ve Bağlantılar
 query.editor-title	Sorgu Düzenleyici
 query.close-and-load	Kapat ve Yükle
@@ -10027,7 +10213,7 @@ query.source	Kaynak
 query.source-blank	Boş Sorgu
 query.ok	Tamam
 query.hint	Yukarıdan bir işlem seçin. Sütunları kullanmak için önce başlıklarına göre seçin.
-query.status	{columns} sütun, {rows} satır
+query.status	{columns}, {rows}
 query.tab.home	Giriş
 query.tab.transform	Dönüştür
 query.tab.add	Sütun Ekle
@@ -10232,10 +10418,14 @@ import-text.to-this-sheet	Yükle: bu sayfa
 import-text.to-new-sheet	Yükle: yeni sayfa
 xlsx.export-xls	Excel 97-2003 Çalışma Kitabı (.xls, Tüm Çalışma Kitabı)
 xls.left-out	Kaydedildi. Eski biçim (.xls) bunları tutamadığı için şunlar dışarıda bırakıldı: {items}
-xls.item.drawings	{n} resim, grafik veya şekil
-xls.item.other	{n} not, koşullu biçim, doğrulama veya tablo
-xls.item.formulas	Değerleri olarak kaydedilen {n} formül
-xls.item.cells	Satır ve sütun sınırlarının dışındaki {n} hücre
+xls.item.drawings#one	{n} resim, grafik veya şekil
+xls.item.drawings#other	{n} resim, grafik veya şekil
+xls.item.other#one	{n} not, koşullu biçim, doğrulama veya tablo
+xls.item.other#other	{n} not, koşullu biçim, doğrulama veya tablo
+xls.item.formulas#one	Değerleri olarak kaydedilen {n} formül
+xls.item.formulas#other	Değerleri olarak kaydedilen {n} formül
+xls.item.cells#one	Satır ve sütun sınırlarının dışındaki {n} hücre
+xls.item.cells#other	Satır ve sütun sınırlarının dışındaki {n} hücre
 xls.separator	; 
 xlsx.timeline.all-periods	Tüm Dönemler
 xlsx.timeline.level.years	Yıllar
@@ -10530,7 +10720,8 @@ _xlsx.pivot-style-applied	“{style}” PivotTable stili uygulandı
 _xlsx.cannot-use-on-multiple-selections	Bu komut birden çok seçimde kullanılamaz
 xlsx.match-entire-cell	Tüm hücre içeriğiyle eşleştir
 xlsx.find-all	Tümünü Bul
-_xlsx.find-matches-count	{n} hücre bulundu
+_xlsx.find-matches-count#one	{n} hücre bulundu
+_xlsx.find-matches-count#other	{n} hücre bulundu
 xlsx.find-results	Arama Sonuçları
 xlsx.comment-new	Yeni Açıklama
 xlsx.comment-reply	Açıklamayı Yanıtla…
@@ -10666,7 +10857,8 @@ xlsx.solver.reset-all	Tümünü Sıfırla
 xlsx.pivot.sum-of	{name} toplamı
 xlsx.pivot.count-of	{name} sayısı
 xlsx.size.preset-default-row	18,75 pt (Varsayılan)
-xlsx.size.preset-chars	{n} karakter
+xlsx.size.preset-chars#one	{n} karakter
+xlsx.size.preset-chars#other	{n} karakter
 xlsx.size.preset-default-column	8,43 karakter (Varsayılan)
 _xlsx.data-validation	Veri Doğrulama
 _xlsx.clear-all	Tümünü Temizle
@@ -10827,7 +11019,6 @@ xlsx.sort-level.edit	Sıralama koşulunu düzenle
 
 xlsx.sort.has-header	İlk satırı üstbilgi olarak kullan
 
-xlsx.sort-realtime	Gerçek zamanlı güncelle
 
 text-columns.quote-label	Metin niteleyicisi
 text-columns.column-label	{n}. sütun
@@ -10875,7 +11066,8 @@ xlsx.names.filter.kind-lambda	Tür: LAMBDA
 xlsx.names.filter.errors-only	Yalnızca hatalı adlar
 xlsx.names.filter.hide-helpers	Yardımcı adları gizle (_ veya ¥ ile başlayan)
 xlsx.names.filter.clear	Filtreleri temizle
-xlsx.names.count	{total} ad
+xlsx.names.count#one	{total} ad
+xlsx.names.count#other	{total} ad
 xlsx.names.count-filtered	{total} adın {shown} tanesi gösteriliyor
 xlsx.names.col.name	Ad
 xlsx.names.col.value	Değer
@@ -10896,7 +11088,8 @@ xlsx.names.dialog.current-value	Geçerli değer
 xlsx.names.dialog.lambda-args	Parametreler
 xlsx.names.dialog.arg-required	Gerekli
 xlsx.names.dialog.arg-optional	İsteğe bağlı
-xlsx.names.dialog.length	{n} karakter
+xlsx.names.dialog.length#one	{n} karakter
+xlsx.names.dialog.length#other	{n} karakter
 xlsx.names.dialog.error-ref	Başvurulan sayfa veya hücre silindi. Yeni bir başvuru seçin.
 xlsx.names.action.add	Ekle
 xlsx.names.action.update	Güncelle
@@ -10904,7 +11097,8 @@ xlsx.names.action.cancel	İptal
 xlsx.names.action.edit-row	Düzenle: {name}
 xlsx.names.action.delete-row	Sil: {name}
 xlsx.names.action.more	Diğer işlemler
-xlsx.names.menu.paste	Listeyi sayfaya yapıştır (gösterilen {n} ad, {cell} hücresinde)
+xlsx.names.menu.paste#one	Listeyi sayfaya yapıştır (gösterilen {n} ad, {cell} hücresinde)
+xlsx.names.menu.paste#other	Listeyi sayfaya yapıştır (gösterilen {n} ad, {cell} hücresinde)
 xlsx.names.menu.copy	Gösterilen adları TSV olarak kopyala
 xlsx.names.menu.create-from-selection	Seçimden oluştur (üst satır)
 xlsx.names.menu.create-left	Seçimden oluştur (sol sütun)
@@ -10921,9 +11115,12 @@ xlsx.names.status.invalid-name	“{name}” ad olarak kullanılamaz
 xlsx.names.toast.added	“{name}” adı eklendi
 xlsx.names.toast.updated	“{name}” adı güncellendi
 xlsx.names.toast.deleted	“{name}” adı silindi (Geri Al ile geri yüklenir)
-xlsx.names.toast.pasted	{n} ad {cell} hücresine yapıştırıldı (Geri Al ile geri yüklenir)
-xlsx.names.toast.deleted-errors	Hatalı {n} ad silindi (Geri Al ile geri yüklenir)
-xlsx.names.toast.copied	{n} ad kopyalandı
+xlsx.names.toast.pasted#one	{n} ad {cell} hücresine yapıştırıldı (Geri Al ile geri yüklenir)
+xlsx.names.toast.pasted#other	{n} ad {cell} hücresine yapıştırıldı (Geri Al ile geri yüklenir)
+xlsx.names.toast.deleted-errors#one	Hatalı {n} ad silindi (Geri Al ile geri yüklenir)
+xlsx.names.toast.deleted-errors#other	Hatalı {n} ad silindi (Geri Al ile geri yüklenir)
+xlsx.names.toast.copied#one	{n} ad kopyalandı
+xlsx.names.toast.copied#other	{n} ad kopyalandı
 xlsx.cf.fill-color	Dolgu rengi
 xlsx.cf.text-color	Metin rengi
 xlsx.cf.stop-if-true	Doğruysa dur
@@ -10934,8 +11131,10 @@ xlsx.format-pane.tab-protection	Koruma
 xlsx.table-design.tab-design	Tasarım
 xlsx.table-design.tab-commands	Komutlar
 xlsx.pivot-fields.search-placeholder	Alanlarda ara
-xlsx.pivot-fields.count-all	{n} alan
-xlsx.pivot-fields.count-found	{total} alandan {n} tanesi
+xlsx.pivot-fields.count-all#one	{n} alan
+xlsx.pivot-fields.count-all#other	{n} alan
+xlsx.pivot-fields.count-found#one	{total} alandan {n} tanesi
+xlsx.pivot-fields.count-found#other	{total} alandan {n} tanesi
 xlsx.pivot-fields.hint	Yerleştirmek için bir alanı sürükleyin veya işaretleyin
 xlsx.pivot-fields.column-field	Alan
 xlsx.pivot-fields.column-area	Yerleştirildiği yer
@@ -10988,7 +11187,6 @@ xlsx.pivot.name-exists	PivotTable alan adı zaten var.
 xlsx.pivot.name-null	PivotTable raporunda öğe veya alan adı olarak boş değer girilemez.
 xlsx.pivot.name-formula	PivotTable raporunda öğe veya alan adı için formül girilemez.
 xlsx.pivot.not-an-item	“{item}” bu alanda bir öğe değil.
-xlsx.format-pane.live-update	Canlı Güncelleme
 xlsx.format-pane.rotation-numeric	Sayısal
 xlsx.format-pane.underline	Altı çizili
 xlsx.format-pane.stop-color	Durak Rengi
@@ -11018,13 +11216,12 @@ xlsx.grid.plus-column	Sütun ekle (sağ tık: birkaç)
 xlsx.grid.plus-row	Satır ekle (sağ tık: birkaç)
 xlsx.grid.at-limit-columns	Tablo, sahip olabileceği en fazla sütun sayısına sahip.
 xlsx.grid.at-limit-rows	Tablo, sahip olabileceği en fazla satır sayısına sahip.
-xlsx.grid.paste-trimmed	Yapıştırılan veri en büyük tablodan daha büyük ({columns} sütun, {rows} satır): dışında kalan kısım eklenmedi.
+xlsx.grid.paste-trimmed	Yapıştırılan veri en büyük tablodan daha büyük ({columns}, {rows}): dışında kalan kısım eklenmedi.
 xlsx.machine-readability-check	Dijital Ajans: Makine Okunabilirliğini Denetle…
 xlsx.machine.title	Makine okunabilirliği
 xlsx.machine.desc	Dijital Ajans'ın “{rule}” kuralına uygunluğunu denetler. {tool} ver.{version} ile eşdeğerdir.
 xlsx.machine.rule-link	İdari Verilerde Makine Okunabilirliği Kuralları
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Gerçek zamanlı denetim
 xlsx.machine.passed	Makine okunabilirliği sorunu bulunamadı.
 xlsx.machine.passed-sub	Birleştirilmiş hücre, gizli satır veya sütun, formül veya nesne bulunamadı.
 xlsx.machine.scope-note	Yalnızca sayfanın içeriğinden değerlendirilebilen öğeler denetlenir. Kod tabloları, bölge kodları, birimler ve benzeri öğeler denetlenmez.
@@ -11148,10 +11345,11 @@ query.sql-alias-twice	“{alias}” giriş adı iki kez kullanılmış
 query.sql-bad-max	Sınırı bir tam sayı olarak girin
 query.sql-unknown-file	“{name}” okunabilen bir dosya türü değil
 query.sql-web-csv-only	Tarayıcı sürümü SQL için yalnızca CSV ve TSV dosyalarını okuyabilir (diğer türler masaüstü sürümünü gerektirir)
-query.sql-too-many	En fazla {max} giriş
+query.sql-too-many#one	En fazla {max} giriş
+query.sql-too-many#other	En fazla {max} giriş
 query.sql-file-missing	“{alias}” için “{name}” dosyası seçilmedi
 query.sql-check-over	“{name}” denetimi sınırını aşıyor: {value} (sınır {max}). Hiçbir şey yüklenmedi.
-query.refreshed-change	{name} yenilendi ({before} satır -> {rows} satır).
+query.refreshed-change	{name} yenilendi ({before} -> {rows}).
 xlsx.refresh-sql-queries	Tüm SQL Sorgularını Yenile…
 query.sql-none	Bu çalışma kitabında SQL sorgusu yok
 query.sql-refreshed-all	SQL sorguları yenildi: {done}; yenilenemedi: {failed}.
@@ -11204,3 +11402,129 @@ xlsx.cell-style.currency0	Para Birimi [0]
 xlsx.cell-style.percent	Yüzde
 docname.sheet	Sayfa{n}
 docname.series	Seri{n}
+xlsx.show-verifiable-credentials	Doğrulanabilir Kimlik Bilgileri…
+xlsx.verifiable-credential.title	Doğrulanabilir Kimlik Bilgileri
+xlsx.verifiable-credential.tab-present	Sun
+xlsx.verifiable-credential.tab-issue	Düzenle
+xlsx.verifiable-credential.tab-verify	Doğrula
+xlsx.verifiable-credential.template	Şablon
+xlsx.verifiable-credential.template-pid	PID (kimlik)
+xlsx.verifiable-credential.template-mdl	mDL (ehliyet)
+xlsx.verifiable-credential.template-applied	Şablon sayfaya yerleştirildi.
+xlsx.verifiable-credential.claim-name	Talep adı
+xlsx.verifiable-credential.bind-selective	Seçimi seçmeli olarak açıkla
+xlsx.verifiable-credential.bind-always	Seçimi her zaman açıkla
+xlsx.verifiable-credential.bound	{name} olarak adlandırıldı.
+xlsx.verifiable-credential.bind-error	Seçim bir talep yapılamaz. Bir talep adı yazın (harf, rakam ve . _ -) ya da soldaki hücreye bir ad yazın.
+xlsx.verifiable-credential.issuer	Düzenleyen (iss)
+xlsx.verifiable-credential.type	Tür (vct)
+xlsx.verifiable-credential.include-holder-key	Sahibin anahtarına bağla (cnf)
+xlsx.verifiable-credential.issuer-key	Düzenleyenin anahtarı
+xlsx.verifiable-credential.holder-key	Sahibin anahtarı
+xlsx.verifiable-credential.no-key	Yok
+xlsx.verifiable-credential.create-key	Oluştur
+xlsx.verifiable-credential.import-key	İçe aktar…
+xlsx.verifiable-credential.copy-public-key	Ortak anahtarı kopyala
+xlsx.verifiable-credential.delete-key	Sil
+xlsx.verifiable-credential.key-created	Anahtar oluşturuldu.
+xlsx.verifiable-credential.key-imported	Anahtar içe aktarıldı.
+xlsx.verifiable-credential.key-deleted	Anahtar silindi.
+xlsx.verifiable-credential.error.not-a-private-key	Bu bir EC P-256 özel anahtarı (d içeren JWK) değil.
+xlsx.verifiable-credential.error.key-seal-lost	Anahtar açılamıyor (mührü değişti veya kayboldu). Anahtarı yeniden oluşturun veya içe aktarın.
+xlsx.verifiable-credential.error.key-unavailable	Anahtar saklanamıyor (ayarlar klasörüne yazılamıyor).
+xlsx.verifiable-credential.file-unreadable	Dosya okunamıyor.
+xlsx.verifiable-credential.no-issuer-key-guide	Düzenleyen anahtarı yok. Bir tane oluşturun veya bir JWK dosyası içe aktarın.
+xlsx.verifiable-credential.no-holder-key-guide	Sahip anahtarı yok. Bir tane oluşturun veya bir JWK dosyası içe aktarın.
+xlsx.verifiable-credential.no-claims	Sayfada talep yok. Bir şablon kullanın veya bir aralığı talep yapın.
+xlsx.verifiable-credential.issue-credential	Düzenle
+xlsx.verifiable-credential.issued#one	Düzenlendi ({count} talep, {selective} tanesi seçmeli açıklanır).
+xlsx.verifiable-credential.issued#other	Düzenlendi ({count} talep, {selective} tanesi seçmeli açıklanır).
+xlsx.verifiable-credential.copy-sd-jwt	SD-JWT'yi kopyala
+xlsx.verifiable-credential.copy-mdoc	mdoc'u kopyala
+xlsx.verifiable-credential.copied	Kopyalandı.
+xlsx.verifiable-credential.request	OpenID4VP isteği
+xlsx.verifiable-credential.read-request	İsteği oku
+xlsx.verifiable-credential.request-invalid	Bu bir OpenID4VP isteği olarak okunamıyor.
+xlsx.verifiable-credential.request-read#one	{verifier} isteği okundu ({count} talep istendi).
+xlsx.verifiable-credential.request-read#other	{verifier} isteği okundu ({count} talep istendi).
+xlsx.verifiable-credential.refusal.no-audience	İstek bir doğrulayıcı (client_id) belirtmiyor, bu yüzden sunum oluşturulmaz.
+xlsx.verifiable-credential.refusal.no-nonce	İstekte nonce yok, bu yüzden sunum oluşturulmaz (yeniden kullanılabilirdi).
+xlsx.verifiable-credential.claims	Açıklanacak talepler
+xlsx.verifiable-credential.create-presentation	Sunum oluştur
+xlsx.verifiable-credential.presented#one	Sunum oluşturuldu ({count} talep açıklandı).
+xlsx.verifiable-credential.presented#other	Sunum oluşturuldu ({count} talep açıklandı).
+xlsx.verifiable-credential.copy-vp-token	vp_token'ı kopyala
+xlsx.verifiable-credential.send	Doğrulayıcıya gönder
+xlsx.verifiable-credential.sending	Gönderiliyor…
+xlsx.verifiable-credential.sent	Gönderildi (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Gönderildi (HTTP {status}). Doğrulayıcı şurada devam ediyor: {uri}
+xlsx.verifiable-credential.send-refused	Doğrulayıcı kabul etmedi (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	İstekte response_uri yok. vp_token'ı kopyalayıp iletin.
+xlsx.verifiable-credential.uri.empty	response_uri boş.
+xlsx.verifiable-credential.uri.too-long	response_uri çok uzun.
+xlsx.verifiable-credential.uri.bad-character	response_uri izin verilmeyen bir karakter içeriyor.
+xlsx.verifiable-credential.uri.bad-host	response_uri ana bilgisayarı geçersiz.
+xlsx.verifiable-credential.uri.not-encrypted	Şifrelenmemiş bir response_uri (http://) yalnızca bu bilgisayarda kullanılır.
+xlsx.verifiable-credential.uri.not-http	response_uri https:// olmalıdır.
+xlsx.verifiable-credential.net.unreachable	Doğrulayıcıya ulaşılamıyor.
+xlsx.verifiable-credential.net.timeout	Doğrulayıcı zamanında yanıt vermedi.
+xlsx.verifiable-credential.net.tls	Doğrulayıcıyla şifreli bağlantıya güvenilemiyor.
+xlsx.verifiable-credential.net.failed	Gönderilemedi.
+xlsx.verifiable-credential.too-long	Çok uzun (en fazla 512 KB).
+xlsx.verifiable-credential.credential	Kimlik bilgisi (SD-JWT veya mdoc)
+xlsx.verifiable-credential.issuer-public-key	Düzenleyenin ortak anahtarı (JWK)
+xlsx.verifiable-credential.expected-audience	Alıcı (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Doğrula
+xlsx.verifiable-credential.verified	Doğrulandı.
+xlsx.verifiable-credential.not-verified	Doğrulanamadı.
+xlsx.verifiable-credential.read-failed	Bu SD-JWT veya mdoc olarak okunamıyor.
+xlsx.verifiable-credential.import	Sayfaya içe aktar
+xlsx.verifiable-credential.import-unverified	Doğrulanmasa da içe aktar
+xlsx.verifiable-credential.imported	Sayfaya içe aktarıldı.
+xlsx.verifiable-credential.failure.no-issuer-key	Düzenleyenin ortak anahtarı yok, bu yüzden imza denetlenmedi.
+xlsx.verifiable-credential.failure.issuer-signature	Düzenleyenin imzası eşleşmiyor.
+xlsx.verifiable-credential.failure.hash-algorithm	Karma algoritması (_sd_alg) desteklenmiyor.
+xlsx.verifiable-credential.failure.unreferenced-disclosure	İmzalı içerikte başvurulmayan bir açıklama var.
+xlsx.verifiable-credential.failure.repeated-disclosure	Bir açıklama iki kez geçiyor.
+xlsx.verifiable-credential.failure.expired	Süresi dolmuş (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Henüz geçerli değil (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Sahibin imzası (Key Binding JWT) eksik.
+xlsx.verifiable-credential.failure.key-binding-form	Sahibin imzası (Key Binding JWT) hatalı biçimde.
+xlsx.verifiable-credential.failure.key-binding-signature	Sahibin imzası (Key Binding JWT) cnf'deki anahtarla eşleşmiyor.
+xlsx.verifiable-credential.failure.key-binding-hash	Sahibin imzası bu kimlik bilgisine ait değil (sd_hash).
+xlsx.verifiable-credential.failure.audience	Alıcı (aud) farklı.
+xlsx.verifiable-credential.failure.nonce	Nonce farklı.
+xlsx.verifiable-credential.failure.digests	mdoc öğelerinin karmaları eşleşmiyor.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Talep (PID)
+xlsx.verifiable-credential.template.header-element	Öğe (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Değer
+xlsx.verifiable-credential.template.header-disclose	Açıkla
+xlsx.verifiable-credential.template.always	Her zaman
+xlsx.verifiable-credential.template.vct	Kimlik bilgisi türü
+xlsx.verifiable-credential.template.iss	Düzenleyen
+xlsx.verifiable-credential.template.family-name	Soyadı
+xlsx.verifiable-credential.template.given-name	Adı
+xlsx.verifiable-credential.template.birth-date	Doğum tarihi
+xlsx.verifiable-credential.template.country	Ülke kodu
+xlsx.verifiable-credential.template.region	Bölge
+xlsx.verifiable-credential.template.locality	Yerleşim yeri
+xlsx.verifiable-credential.template.postal-code	Posta kodu
+xlsx.verifiable-credential.template.age-over-20	20 yaş ve üstü
+xlsx.verifiable-credential.template.age-over-18	18 yaş ve üstü
+xlsx.verifiable-credential.template.nationalities	Uyruklar
+xlsx.verifiable-credential.template.issuing-country	Düzenleyen ülke
+xlsx.verifiable-credential.template.issuing-authority	Düzenleyen makam
+xlsx.verifiable-credential.template.document-number	Ehliyet numarası
+xlsx.verifiable-credential.template.issue-date	Düzenleme tarihi
+xlsx.verifiable-credential.template.expiry-date	Son geçerlilik tarihi
+xlsx.verifiable-credential.template.driving-privileges	Ehliyet sınıfları
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokyo
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Tokyo Kamu Güvenliği Komisyonu
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Kenar boşlukları için 0 veya daha büyük bir sayı girin.
+xlsx.cell.calculating	Hesaplanıyor…

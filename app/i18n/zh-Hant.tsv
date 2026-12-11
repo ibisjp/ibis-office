@@ -458,8 +458,8 @@ docx.context-menu.delete-column	刪除欄
 docx.paragraph-panel.align-indent	對齊與縮排
 docx.cell-structure.merging-splitting-cells-can-t	無法在此文件中儲存儲存格的合併或分割：{error}
 docx.find.i-n	第 {i} 筆，共 {n} 筆
-docx.find.n-results	{n} 筆結果
-docx.mod.n-characters	{n} 個字元
+docx.find.n-results#other	{n} 筆結果
+docx.mod.n-characters#other	{n} 個字元
 docx.style-panel.modify-style-name	修改樣式：{name}
 docx.help-panels.heading-n	標題 {n}
 docx.toolbar.toc-n	目錄 {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	注音標示…
 docx.ruby-panel.phonetic-guide	注音標示
 docx.ruby-panel.ruby-text	注音文字
 docx.ruby-panel.remove-ruby	刪除注音
+docx.ruby-panel.unify	將位移、大小等統一套用至整份文件
+docx.ruby-panel.offset	位移
+docx.ruby-panel.font	字型
+docx.ruby-panel.size	大小
+docx.ruby-panel.alignment	對齊方式
+docx.ruby-panel.align-center	置中
+docx.ruby-panel.align-distribute-1	分散對齊 1
+docx.ruby-panel.align-distribute-2	分散對齊 2
+docx.ruby-panel.align-left	靠左對齊
+docx.ruby-panel.align-right	靠右對齊
+docx.ruby-panel.align-right-vertical	右側
+docx.ruby-panel.split	分割
+docx.ruby-panel.join	結合
 docx.ruby-panel.select-text-add-phonetic-guide	請選取要加上注音標示的文字
 xlsx.table-to-range	轉換為範圍
 xlsx.conditional-menu	設定格式化的條件
@@ -676,13 +689,6 @@ docx.picture.saturation.50	飽和度 50%
 docx.picture.saturation.100	飽和度 100%（標準）
 docx.picture.saturation.200	飽和度 200%
 docx.picture.saturation.300	飽和度 300%
-docx.picture.transparency	圖片透明度
-docx.picture.transparency.0	透明度 0%（不透明）
-docx.picture.transparency.15	透明度 15%
-docx.picture.transparency.30	透明度 30%
-docx.picture.transparency.50	透明度 50%
-docx.picture.transparency.65	透明度 65%
-docx.picture.transparency.80	透明度 80%
 docx.picture.soft-edge	柔邊
 docx.picture.soft-edge.none	無
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	沒有收件者清單
 docx.merge-panel.there-no-document	沒有文件
 docx.merge-panel.mail-merge	合併列印
 docx.mail-merge	合併列印…
-merge.done	已儲存 {n} 位收件者的結果
+merge.done#other	已儲存 {n} 位收件者的結果
 docx.picture-panel.picture-corrections	圖片校正
 docx.picture-panel.brightness-10-percent	亮度 −10%
 docx.picture-panel.brightness-plus-10-percent	亮度 +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	已移至{item_name} {idx}
 _docx.moved-to-bookmark-name	已移至書籤「{name}」
 _docx.picture-n	圖片 {n}
 _docx.heading-level	標題 {level}
-_docx.table-rows-rows-columns-columns	表格（{rows} 列 × {columns} 欄）
+_docx.table-rows-rows-columns-columns	表格（{rows} × {columns}）
 _docx.author-text	{author}：{text}
 _docx.merged-result-n	合併結果 {n}
 _docx.style-st	樣式：{st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	項目 2
 _docx.form-item-3	項目 3
 _docx.heading-level-skipped-from-prev-to-curr-title	標題階層從 {prev} 跳至 {curr}（{title}）
 _docx.unclear-link-text-text-use-descriptive-text-that	連結文字不明確（「{text}」）。請使用說明連結目的地的描述性文字。
-_docx.check-results-errors-errors-warnings-warnings-no	檢查結果：{errors} 個錯誤、{warnings} 個警告、{notices} 個提示
+_docx.check-results-errors-errors-warnings-warnings-no	檢查結果：{errors}、{warnings}、{notices}
 _docx.index-heading-symbols	符號
 _docx.no-index-entries-found	找不到索引項目。
 _docx.hyphen	連字號
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	追蹤修訂已鎖定，�
 _docx.enter-a-field-code	請輸入功能變數代碼。
 _docx.caption-text	標號文字
 _docx.caption-text-2	標號文字
-_docx.count-results	{count} 筆結果
+_docx.count-results#other	{count} 筆結果
 _docx.in-line-with-text	與文字排列
 _docx.tab-stop-position-pt	定位點位置
 _docx.distribute-horizontally	水平均分
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	目前收件者
 docx.merge-panel.range-from-to	從 - 到
 docx.merge-panel.print-from	從
 docx.merge-panel.print-to	到
-docx.merge.printed-count	已列印 {n} 份合併文件
-docx.merge.exported-pdf-count	已將 {n} 份合併文件匯出為 PDF
+docx.merge.printed-count#other	已列印 {n} 份合併文件
+docx.merge.exported-pdf-count#other	已將 {n} 份合併文件匯出為 PDF
 docx.merge.print-failed	列印合併文件失敗：{error}
 docx.merge.pdf-failed	匯出合併 PDF 失敗：{error}
 docx.merge.printing	正在處理合併文件…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	列印 (220 ppi)
 docx.compress.web-150-ppi	網頁用（150 ppi）
 docx.compress.email-96-ppi	電子郵件 (96 ppi)
 docx.compress.no-smaller	沒有可縮小的圖片
-docx.compress.compressed-n	已壓縮 {n} 張圖片（{before} KB → {after} KB）
+docx.compress.compressed-n#other	已壓縮 {n} 張圖片（{before} KB → {after} KB）
 docx.options.image-quality	影像大小與品質…
 docx.options.image-quality.heading	影像大小與品質
 docx.options.image.do-not-compress	不壓縮檔案中的影像
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	檢查錯誤
 docx.merge-panel.error-check.no-recipients	未載入收件者清單。
 docx.merge-panel.error-check.no-fields	文件中找不到合併欄位。
 docx.merge-panel.error-check.missing-fields	收件者清單中找不到的欄位：{fields}
-docx.merge-panel.error-check.empty-records	找到 {count} 筆空白記錄。
-docx.merge-panel.error-check.passed	找不到合併列印錯誤（{count} 筆記錄、{field_count} 個欄位）。
+docx.merge-panel.error-check.empty-records#other	找到 {count} 筆空白記錄。
+docx.merge-panel.error-check.passed	找不到合併列印錯誤（{count}、{field_count}）。
 docx.picture.artistic-effects	美術效果
 docx.picture.artistic-effects.applied	已套用美術效果。
 docx.picture.artistic-effects.none	無
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	插入引文
 docx.reference.bibliography	書目
 docx.reference.bibliography.update	更新書目
 docx.reference.citation.inserted	已插入引文「{tag}」。
-docx.reference.bibliography.inserted	已插入書目（{count} 筆）。
-docx.reference.bibliography.updated	已更新書目（{count} 筆）。
+docx.reference.bibliography.inserted#other	已插入書目（{count} 筆）。
+docx.reference.bibliography.updated#other	已更新書目（{count} 筆）。
 docx.reference.bibliography.heading	書目
 docx.reference.bibliography.no-citations	目前文件中沒有來源。
 docx.reference.citation.default-tag	來源
@@ -1796,9 +1802,9 @@ _docx.company-value	公司：{value}
 _docx.last-modified-by-value	最後修改者：{value}
 _docx.custom-properties-count	自訂屬性 ({count})
 _docx.found-details	找到：{details}
-_docx.count-comments-found	找到 {count} 則註解
-_docx.count-revisions-found	找到 {count} 項追蹤修訂
-_docx.count-headers-footers-found	找到 {count} 個頁首及頁尾
+_docx.count-comments-found#other	找到 {count} 則註解
+_docx.count-revisions-found#other	找到 {count} 項追蹤修訂
+_docx.count-headers-footers-found#other	找到 {count} 個頁首及頁尾
 _docx.count-hidden-text-found	找到 {count} 段隱藏文字
 _docx.items	項
 _docx.para-item	段落 {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	每張 8 頁
 docx.print-panel.nup.16	每張 16 頁
 docx.print-panel.page-border	繪製頁面框線
 docx.print-panel.section.options	列印選項
-docx.print-panel.summary	共 {total} 頁中的 {pages} 頁（{copies} 份）
+docx.print-panel.summary#other	共 {total} 頁中的 {pages} 頁（{copies}）
 docx.print-panel.print	列印
 docx.print-panel.no-pages-selected	未選取要列印的頁面。
 docx.print-panel.invalid-range-token	頁面指定無效：'{token}'
 docx.print-panel.section-not-found	找不到指定的區段：'{section}'
 docx.print-panel.page-in-section-not-found	在區段 {section} 中找不到第 {page} 頁
-docx.print-panel.page-out-of-range	指定的第 {page} 頁超出範圍（共 {total} 頁）
+docx.print-panel.page-out-of-range#other	指定的第 {page} 頁超出範圍（共 {total} 頁）
 docx.reference.source-manager	來源管理員…
 docx.source-manager.title	來源管理員
 docx.source-manager.master-list	主要清單
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	編輯佈景主題色彩與字型…
 docx.design.themes.applied	已套用「{name}」佈景主題
 docx.design.theme-colors	色彩
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	灰階
-docx.design.theme-colors.blue_warm	暖藍色
-docx.design.theme-colors.blue	藍色
-docx.design.theme-colors.blue_green	藍綠色
-docx.design.theme-colors.green	綠色
-docx.design.theme-colors.orange	橙色
-docx.design.theme-colors.red_orange	紅橙色
-docx.design.theme-colors.violet	紫羅蘭色
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	自訂色彩…
 docx.design.theme-colors.applied	已套用「{name}」佈景主題色彩
 docx.design.theme-colors.custom-applied	已套用自訂佈景主題色彩與字型
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	清除所有筆跡
 docx.ink.status.drawn	已新增筆跡
 docx.ink.status.converted-shape	已將筆跡轉換為圖案
 docx.ink.status.erased	已清除筆跡
-docx.ink.status.selected-count	已選取 {count} 條筆跡
+docx.ink.status.selected-count#other	已選取 {count} 條筆跡
 docx.ink.status.gesture-delete	手勢：以刪除線刪除文字
 docx.ink.status.gesture-select	手勢：以圈選選取文字
 docx.ink.status.gesture-highlight	手勢：已醒目提示文字
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	已將「{tag}」儲存至目前的文件。
 docx.source-manager.citation-inserted	已插入引文「{tag}」。
 docx.list-style.default-name	自訂清單
 docx.print-panel.range.no-selection	無選取範圍
-docx.print-panel.pages-of-total	共 {total} 頁
+docx.print-panel.pages-of-total#other	共 {total} 頁
 docx.template.parse-error	剖析錯誤：{error}
 docx.template.no-word-data	範本沒有 Word 文件資料。
 docx.template.no-document	未開啟任何文件。
@@ -2211,7 +2204,7 @@ merge.flow.formats	格式：XLSX、CSV、TSV、XLS、XLSM
 merge.flow.equation	收件者清單 + 此文件 → 個人化信函
 merge.flow.edit-recipients	編輯收件者…
 merge.flow.count	已選取 {n} / 共 {total}
-merge.flow.target-count	已選取 {n} 位收件者
+merge.flow.target-count#other	已選取 {n} 位收件者
 merge.flow.new-list	建立收件者清單…
 merge.flow.name	姓名
 merge.flow.company	公司
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	要比對的值
 merge.review.fields-list	要插入的合併欄位
 merge.review.row-number	收件者 {n}
 merge.review.no-issues	找不到合併欄位問題。
-merge.review.issue-count	有 {n} 個項目需要檢閱
+merge.review.issue-count#other	有 {n} 個項目需要檢閱
 merge.review.empty-field	{name}：{field} 為空白
 merge.review.missing-field	收件者清單中找不到欄位「{field}」
 merge.review.more-issues	仍有其他空白欄位。請檢閱收件者清單。
 merge.review.continue-empty	含空白欄位輸出
 merge.review.fix-missing	請選取項目以檢查文件，並更正欄位或收件者清單。
-merge.review.actual-output	此次輸出：{n} 位收件者
+merge.review.actual-output#other	此次輸出：{n} 位收件者
 merge.review.more-recipients	另有 {n} 位
 merge.review.invalid-range	請在所選收件者清單內輸入有效的起始與結束位置。
 merge.review.output-range	要輸出的收件者（目標清單中的位置）
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	選擇性連字號
 docx.view.marks.anchors	物件錨點
 docx.page-setup.tab-other	版面配置
 docx.page-setup.columns	欄
-docx.page-setup.columns-unit	欄
+docx.page-setup.columns-n#other	{n} 欄
+docx.page-setup.chars-unit#other	字元
+docx.page-setup.lines-unit#other	行
 docx.page-setup.grid-spec	格線
 docx.page-setup.grid-default	無格線
 docx.page-setup.grid-lines	只指定行格線
@@ -2408,13 +2403,31 @@ docx.style-panel.theme-body-latin	+本文
 docx.style-panel.theme-heading-latin	+標題
 docx.style-panel.theme-body-east-asian	+本文 亞洲文字
 docx.style-panel.theme-heading-east-asian	+標題 亞洲文字
-docx.odt-unkept.headers	頁首和頁尾
-docx.odt-unkept.notes	註腳和章節附註
-docx.odt-unkept.comments	註解
 docx.odt-unkept.shapes	圖案和文字方塊
-docx.odt-unkept.layout	頁面設定、段落縮排和間距、編號、表格邊框和寬度
-docx.odt-unkept.controls	表單與內容控制項（核取方塊、下拉式清單等；顯示的內容保留為文字）
-docx.odt-unkept.table-styles	表格樣式（標題列與帶狀的格式；表格外觀保持不變）
+docx.odt-unkept.row-lines	表格列內繪製的線條（來自一太郎文件）
+docx.odt-unkept.format-changes	段落、表格與頁面格式的修訂
+docx.print.comment-balloon	註解 [{mark}]:
+docx.show-borders-and-shading	框線及網底…
+docx.borders-shading.title	框線及網底
+docx.borders-shading.setting	設定
+docx.borders-shading.box	方框
+docx.borders-shading.all	全部
+docx.borders-shading.grid	格線
+docx.borders-shading.custom	自訂
+docx.borders-shading.edges	框線
+docx.borders-shading.inside-horizontal	內部水平框線
+docx.borders-shading.inside-vertical	內部垂直框線
+docx.borders-shading.style	樣式
+docx.borders-shading.width	寬度
+docx.borders-shading.color	色彩
+docx.borders-shading.shading	填滿
+docx.borders-shading.no-color	無色彩
+docx.borders-shading.apply-to	套用至
+docx.borders-shading.cell	儲存格
+docx.borders-shading.table	表格
+docx.borders-shading.paragraph	段落
+docx.ruby-panel.help-mouse	在預覽中選取基底文字後，按一下滑鼠右鍵即可合併。顯示紅色垂直線時，按一下滑鼠右鍵即可分割。
+docx.ruby-panel.help-touch	在預覽中選取基底文字後，長按即可合併。顯示紅色垂直線時，長按即可分割。
 # ibisOffice UI text (Traditional Chinese): fix 負責人。鍵<TAB>文字（shell/i18n.rs）。
 fix.dedupe-edit.my-data-has-headers	我的資料有標題：是
 fix.dedupe-edit.my-data-has-headers-off	我的資料有標題：否
@@ -2461,16 +2474,16 @@ fix.help-panels.start	起始值
 fix.dedupe-edit.select-all	全選
 fix.validation.clear-all	全部清除
 fix.pivot.settings	設定
-dedupe.done	已找到並移除 {gone} 個重複值；保留 {left} 個唯一值。
+dedupe.done#other	已找到並移除 {gone} 個重複值；{left}
 dedupe.column-heading	欄 {column} ({heading})
 dedupe.column	欄 {column}
-text-columns.done	已分割 {rows} 列。
+text-columns.done#other	已分割 {rows} 列。
 text-columns.source	要分割的儲存格：{cells}
 text-columns.quote	文字辨識符號：{quote}
 text-columns.format	欄資料格式：{format}
-goto-special.done	已選取 {count} 個儲存格。
+goto-special.done#other	已選取 {count} 個儲存格。
 edit.refused	無法執行此操作 ({error})。
-flash-fill.done	快速填入：已填入 {count} 個儲存格。
+flash-fill.done#other	快速填入：已填入 {count} 個儲存格。
 fix.misc.flash-fill-couldn-t-recognize	快速填入無法辨識模式。請在該欄輸入範例後再試一次。
 fix.validation.any-value	任何值
 fix.validation.whole-number	整數
@@ -2965,7 +2978,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	此資料夾中有 {count} 個不屬於 ibisOffice 的檔案。更新不會刪除這些檔案。為求安全，建議將它們移至其他資料夾。
+fix.update.user-files#other	此資料夾中有 {count} 個不屬於 ibisOffice 的檔案。更新不會刪除這些檔案。為求安全，建議將它們移至其他資料夾。
 fix.update.manual	有新版本 {version} 可用。
 fix.update.flatpak.detail	請從下載頁面取得適用於您系統 (x86_64 或 aarch64) 的 .flatpak，並以此命令重新安裝：{command}
 fix.update.source.detail	請更新原始碼並重新建置。下載頁面：{url}
@@ -2992,7 +3005,7 @@ docx.form-fill.export-csv	寫入為 CSV
 docx.form-fill.export-json	寫入為 JSON
 docx.form-fill.exported	已寫入
 docx.form-fill.load-csv	讀取 CSV
-docx.form-fill.csv-loaded	已讀取 CSV 的 {count} 列；第一列會填入表單。
+docx.form-fill.csv-loaded#other	已讀取 CSV 的 {count} 列；第一列會填入表單。
 docx.form-fill.csv-empty	CSV 中沒有資料列。
 docx.form-fill.csv-native-only	瀏覽器版尚無法讀取 CSV。
 docx.form-fill.prev	上一列
@@ -3001,11 +3014,11 @@ docx.form-fill.write-documents	寫入已填寫的文件
 docx.form-fill.write-needs-file	請先儲存表單；其檔案會作為文件的範本。
 docx.form-fill.write-needs-csv	請先讀取 CSV；每一列會產生一份文件。
 docx.form-fill.write-definition	選擇表單定義（JSON 或 YAML）
-docx.form-fill.write-done	已將 {count} 份文件 (record-1.docx ...) 寫入資料夾。
+docx.form-fill.write-done#other	已將 {count} 份文件 (record-1.docx ...) 寫入資料夾。
 docx.form-fill.load-definition	讀取表單定義
 docx.form-fill.make-definition	建立表單定義（所有欄位皆為文字）
-docx.form-fill.definition-loaded	已讀取 {count} 個欄位的定義 (type, maxChars, format)。
-docx.form-fill.too-long	{chars} 個字元；上限為 {max}。
+docx.form-fill.definition-loaded#other	已讀取 {count} 個欄位的定義 (type, maxChars, format)。
+docx.form-fill.too-long#other	{chars} 個字元；上限為 {max}。
 docx.form-fill.not-number	請輸入數字（數字與小數點，不含逗號或單位）。
 docx.form-fill.export-refused	未寫入：請先修正這些欄位：{fields}
 fix.update.log-none	尚無更新記錄。
@@ -3036,6 +3049,7 @@ medical.dicom.params-heading	攝影與影像參數（非個人資訊）
 medical.dicom.params-head	| 項目 | 值 |
 medical.dicom.warning.compressed	傳輸語法 `{ts_uid}` 為壓縮格式，因此在 Wasm 或輕量模式下未解碼影像，僅擷取了中繼資料（請使用未壓縮的影像，或在桌面版轉換）。
 medical.dicom.warning.size	影像大小超出支援範圍，因此略過預覽。
+medical.dicom.warning.pixels-short	影像資料少於宣告的大小，因此略過了預覽。
 medical.dicom.warning.pixel-format	不支援此像素格式（samples={samples}，bits={bits}），因此僅擷取了中繼資料。
 medical.dicom.warning.j2k-unreadable	無法讀取 JPEG 2000 像素資料，因此僅擷取了中繼資料。
 medical.dicom.warning.jls-unreadable	無法讀取 JPEG-LS 像素資料，因此僅擷取了中繼資料。
@@ -3044,15 +3058,15 @@ medical.dicom.warning.j2k-decode	JPEG 2000 解碼失敗，因此僅擷取了中�
 medical.dicom.warning.jls-decode	JPEG-LS 解碼失敗，因此僅擷取了中繼資料：{error}
 medical.dicom.warning.jxl-header	無法讀取 JPEG-XL 標頭，因此僅擷取了中繼資料：{error}
 medical.dicom.warning.jxl-frame	無法算繪 JPEG-XL 畫格，因此僅擷取了中繼資料：{error}
-medical.dicom.warning.j2k-channels	具有 {count} 個色版的 JPEG 2000 影像無法轉換為 PNG，因此僅擷取了中繼資料。
-medical.dicom.warning.jls-channels	具有 {count} 個分量的 JPEG-LS 影像無法轉換為 PNG，因此僅擷取了中繼資料。
-medical.dicom.warning.jxl-channels	具有 {count} 個色版的 JPEG-XL 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.dicom.warning.j2k-channels#other	具有 {count} 個色版的 JPEG 2000 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.dicom.warning.jls-channels#other	具有 {count} 個分量的 JPEG-LS 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.dicom.warning.jxl-channels#other	具有 {count} 個色版的 JPEG-XL 影像無法轉換為 PNG，因此僅擷取了中繼資料。
 medical.fhir.default-title	HL7 FHIR 文件
 medical.fhir.default-title-xml	HL7 FHIR XML 文件
 medical.cda.default-title	特定健康檢查 (HL7 CDA) 文件
 medical.fhir.default-title-docx	轉診信
 medical.fhir.notice	此檢視忠實地以結構化方式呈現 HL7 FHIR 資料，不可作為診斷或治療判斷的依據。
-medical.fhir.authenticity	**真實性 (Provenance/Signature)**：{provenance} 個 Provenance，{signatures} 個簽章元素（簽署者：{signers}）
+medical.fhir.authenticity#other	**真實性 (Provenance/Signature)**：{provenance} 個 Provenance，{signatures} 個簽章元素（簽署者：{signers}）
 medical.fhir.patient-heading	病患資訊
 medical.fhir.patient-head	| 項目 | 內容 |
 medical.fhir.patient-id	病患 ID
@@ -3143,7 +3157,7 @@ medical.pii.location.document	文件
 medical.pii.location.paragraph	段落 {no}
 medical.pii.detail.hidden-slide	包含隱藏的投影片
 medical.pii.detail.notes	講者備忘稿含有文字
-medical.pii.detail.comments	包含 {count} 則註解
+medical.pii.detail.comments#other	包含 {count} 則註解
 medical.pii.detail.hidden-sheet	包含隱藏的工作表
 medical.pii.detail.personal-number	發現符合個人編號 (My Number) 格式的 12 位數字串
 medical.pii.detail.patient-id	發現含有病患 ID 或被保險人編號的文字
@@ -3646,6 +3660,7 @@ pptx.normal-view	標準檢視
 pptx.grid-view	格線檢視
 pptx.reading-view	閱讀檢視
 pptx.reading.slide-count	第 {current} 張，共 {total} 張投影片
+pptx.thumbnails-pane	縮圖
 pptx.notes	顯示講者備忘稿
 pptx.new-slide	新增投影片
 pptx.duplicate-slide	複製投影片
@@ -4280,7 +4295,7 @@ fill.path.rect	中心藍到白，矩形
 fill.path.shape	中心藍到白，圖案
 pptx.chrome.clear-all-formatting	清除所有格式設定 (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} 秒
-pptx.chrome.count-shapes-selected	已選取 {count} 個圖案
+pptx.chrome.count-shapes-selected#other	已選取 {count} 個圖案
 pptx.chrome.pattern-preset	圖樣 ({preset})
 pptx.chrome.slide-index	投影片 {index}
 pptx.grid-view.slide-n	投影片 {n}
@@ -4430,14 +4445,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	圖案會縮放以符合新的大小
 pptx.theme-colors	佈景主題色彩與字型…
 pptx.theme.palette	佈景主題色彩配置
 pptx.theme.palette-selected	將佈景主題色彩套用至所選投影片
-pptx.theme.palette.office	Office（標準）
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	藍色 II
 pptx.theme.save-theme	儲存目前的佈景主題...
 pptx.theme.effects	佈景主題效果
 pptx.theme.effects.office	Office（標準）
@@ -4562,7 +4569,7 @@ pptx.replace-fonts	取代字型…
 pptx.replace-fonts.with	取代為
 pptx.replace-fonts.replace	取代為
 pptx.replace-fonts.fonts-used-presentation	簡報中使用的字型
-pptx.replace-fonts.replaced-fonts-n-location-s	已取代 {n} 處的字型
+pptx.replace-fonts.replaced-fonts-n-location-s#other	已取代 {n} 處的字型
 pptx.replace-fonts.font-replace-was-not-found	找不到要取代的字型
 pptx.table-style-options	表格樣式選項
 pptx.table-style	表格樣式
@@ -4664,7 +4671,7 @@ pptx.misc.clear-all-ink-slide	清除投影片上的所有筆跡
 pptx.slideshow.see-all-slides	查看所有投影片
 pptx.misc.see-all-slides	查看所有投影片
 pptx.grid-view.slide-sorter	投影片瀏覽
-pptx.grid-view.n-slides	{n} 張投影片
+pptx.grid-view.n-slides#other	{n} 張投影片
 pptx.gridlines	格線
 pptx.guides	參考線
 pptx.snap-to-grid	貼齊格線
@@ -5012,7 +5019,7 @@ pptx.print-panel.current-slide	目前的投影片
 pptx.print-panel.custom-range	自訂範圍
 pptx.print-panel.slides-placeholder	例如 1,3,5-8
 pptx.print-panel.full-page-slides	整頁投影片
-pptx.print-panel.handouts-n-slides-per-page	講義（每頁 {n} 張投影片）
+pptx.print-panel.handouts-n-slides-per-page#other	講義（每頁 {n} 張投影片）
 pptx.print-panel.color	彩色
 pptx.print-panel.grayscale	灰階
 pptx.print-panel.pure-black-white	純黑白
@@ -5038,7 +5045,7 @@ pptx.compress.web-150-ppi	網頁 (150 ppi)
 pptx.compress.e-mail-96-ppi	電子郵件 (96 ppi)
 pptx.compress.compress-pictures	壓縮圖片
 pptx.compress.no-pictures-can-made-smaller	沒有可以縮小的圖片
-pptx.compress.compressed-n-picture-s-before	已壓縮 {n} 張圖片（{before} KB 至 {after} KB）
+pptx.compress.compressed-n-picture-s-before#other	已壓縮 {n} 張圖片（{before} KB 至 {after} KB）
 transition.morph	轉變
 transition.dir.by-object	物件
 transition.dir.by-word	字詞
@@ -5169,15 +5176,15 @@ _pptx.company-value	公司：{value}
 _pptx.last-modified-by-value	最後修改者：{value}
 _pptx.custom-properties-count	自訂屬性 ({count})
 _pptx.found-details	找到：{details}
-_pptx.count-comments-found	找到 {count} 則註解
-_pptx.speaker-notes-found-on-count-slides	在 {count} 張投影片上找到講者備忘稿
-_pptx.count-hidden-slides-found	找到 {count} 張隱藏的投影片
+_pptx.count-comments-found#other	找到 {count} 則註解
+_pptx.speaker-notes-found-on-count-slides#other	在 {count} 張投影片上找到講者備忘稿
+_pptx.count-hidden-slides-found#other	找到 {count} 張隱藏的投影片
 _pptx.count-off-slide-objects-found	找到 {count} 個投影片外的物件
 _pptx.series-number	數列 {number}
 _pptx.hex-width-pt-dash	#{hex}，{width} pt{dash}
-_pptx.count-slides	（{count} 張投影片）
+_pptx.count-slides#other	（{count} 張投影片）
 _pptx.shape-n	圖案 {n}
-_pptx.n-times	🔁{n} 次
+_pptx.n-times#other	🔁{n} 次
 _pptx.start-s-end-s	{start} 秒–{end} 秒
 _pptx.value-s	{value} 秒
 _pptx.on-click-name	⚡️ 按一下時：{name}
@@ -5192,7 +5199,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	投影片 {slide_num}：�
 _pptx.the-contrast-between-the-text-color-text-and-the	文字色彩 (#{text}) 與背景色彩 (#{background}) 之間的對比偏低（{ratio}:1；建議 {recommended}:1 或更高），文字可能難以閱讀。請調整文字或背景色彩。
 _pptx.slide-slide-num-check-the-reading-order	投影片 {slide_num}：請檢查閱讀順序
 _pptx.slide-slide-num-duplicate-slide-title-title	投影片 {slide_num}：投影片標題重複（{title}）
-_pptx.checked-again-count-issues	已重新檢查：{count} 個問題
+_pptx.checked-again-count-issues#other	已重新檢查：{count} 個問題
 _pptx.slide-slide-num-shape-name	投影片 {slide_num} - {shape_name}
 _pptx.group-n	群組 {n}
 _pptx.name-text	{name}：{text}
@@ -5267,10 +5274,10 @@ _pptx.poster-image	海報影像
 _pptx.kind-background	{kind}背景
 _pptx.slide-n-of-total	第 {n} 張，共 {total} 張投影片
 _pptx.left-indent-pt	左縮排
-_pptx.outer-shadow-count-shapes	外部陰影（{count} 個圖案）
+_pptx.outer-shadow-count-shapes#other	外部陰影（{count} 個圖案）
 _pptx.100	100%
 _pptx.items	項
-_pptx.kind-count-shapes	{kind}（{count} 個圖案）
+_pptx.kind-count-shapes#other	{kind}（{count} 個圖案）
 _pptx.return-to-normal-view	返回標準檢視
 _pptx.first-line-indent-pt	首行縮排
 _pptx.custom-show	自訂放映
@@ -5279,7 +5286,7 @@ _pptx.n-of-total	{n} / {total}
 _pptx.speaker-notes	講者備忘稿
 _pptx.paragraph-line-spacing-spacing-indentation	段落（行距、間距、縮排）
 _pptx.this-file-is-not-a-picture	此檔案不是圖片。
-_pptx.glow-count-shapes	光暈（{count} 個圖案）
+_pptx.glow-count-shapes#other	光暈（{count} 個圖案）
 _pptx.can-t-save	無法儲存。
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	請以點為單位，輸入行距、段落間距或縮排的有效值。
 _pptx.replace-fonts	取代字型
@@ -5453,7 +5460,7 @@ pptx.audio.insert-to-slide	插入投影片
 pptx.audio.recorded-inserted	已插入音訊「{name}」
 pptx.audio-record	錄製音訊…
 pptx.media.section-title	壓縮媒體與相容性
-pptx.media.media-count	{count} 個媒體檔案
+pptx.media.media-count#other	{count} 個媒體檔案
 pptx.media.compress	壓縮媒體
 pptx.media.compress-1080p	全高清 (1080p)
 pptx.media.compress-720p	高清 (720p)
@@ -5557,7 +5564,7 @@ pptx.compare.kind.line	線條
 pptx.compare.kind.shape	圖案
 pptx.compare.kind.table	表格
 pptx.compare.kind.object	物件
-pptx.compare.title-count	{title}（{n} 項變更）
+pptx.compare.title-count#other	{title}（{n} 項變更）
 pptx.compare.slide-added	➕ [已新增投影片] 投影片 {n}：{title}
 pptx.compare.slide-deleted	➖ [已刪除投影片] 投影片 {n}：{title}
 pptx.compare.slide-modified	📝 投影片 {n}：{title}
@@ -6132,6 +6139,10 @@ pptx.grid-guides-panel.show-guides	在螢幕上顯示繪圖參考線
 pptx.grid-guides-panel.smart-guides	圖案對齊時顯示智慧型參考線
 pptx.grid-guides-panel.spacing-error	請以 0.03 公分至 14.2 公分的數字輸入格線間距
 pptx.links.enter-address	請輸入連結的位址，或選擇此文件中的位置。
+pptx.marp-theme	Marp 佈景主題…
+pptx.marp-theme.title	Marp 佈景主題
+pptx.marp-theme.theme	佈景主題
+pptx.marp-theme.custom	(自訂色彩)
 # ibisOffice UI text (Traditional Chinese): 共通（shell）。鍵<TAB>文字（shell/i18n.rs）。
 menu.file	檔案
 menu.edit	編輯
@@ -6820,6 +6831,8 @@ file.print-failed	無法列印：{error}
 file.print-exit	無法使用「預覽程式」列印（結束代碼 {status}）
 file.pick-failed	無法選擇檔案：{error}
 file.opening	正在開啟 {name}…
+file.saving-progress	正在儲存 {name}…
+file.exporting-progress	正在匯出 {name}…
 file.open-failed	無法開啟 {name}：{error}
 file.read-crashed	無法讀取此檔案的內容（內部錯誤）
 align.left	靠左對齊
@@ -6954,6 +6967,10 @@ autocorrect.auto-lists	將以 * 或 1. 開頭的段落轉為清單
 autocorrect.auto-borders	按 Enter 時將 --- 或 === 的段落轉為框線
 _shell.hide-notes-pane	隱藏備忘稿
 _shell.show-notes-pane	顯示備忘稿
+_shell.hide-thumbnails-pane	隱藏縮圖
+_shell.show-thumbnails-pane	顯示縮圖
+_shell.hide-navigation-pane	隱藏功能窗格
+_shell.show-navigation-pane	顯示功能窗格
 shell.linux-desktop.ask	要將 ibisOffice 加入應用程式清單嗎？
 shell.linux-desktop.ask.detail	加入後，可以從應用程式清單啟動，並且會在文件、試算表和簡報（.docx、.xlsx、.pptx 等）的「以其他應用程式開啟」中顯示。若不加入，Dock 可能不會顯示 ibisOffice 的圖示。只會變更您的家目錄，之後也可以從「說明 > 加入應用程式清單」進行。
 shell.linux-desktop.yes	加入
@@ -6969,8 +6986,8 @@ grammar.missing-space	缺少空格
 grammar.multiple-spaces	多個空格
 grammar.capitalization	大小寫
 editor.csv.loading-first	正在載入 CSV...（已載入 100,000 列）
-editor.csv.loaded	已載入 CSV（{rows} 列）
-editor.csv.loading	正在載入 CSV...（已載入 {rows} 列）
+editor.csv.loaded#other	已載入 CSV（{rows} 列）
+editor.csv.loading#other	正在載入 CSV...（已載入 {rows} 列）
 shell.embed.download	下載
 shell.embed.close	關閉
 settings.view.scrollbars-always	一律顯示捲軸
@@ -7305,6 +7322,9 @@ shell.infobar.cmyk.choose-short	選擇
 shell.infobar.cmyk.source	開啟下載頁面
 shell.infobar.cmyk.later	稍後
 shell.infobar.cmyk.simple	繼續使用簡易轉換
+shell.infobar.cjk-font.title	字型
+shell.infobar.cjk-font.message	此 PDF 使用了未內嵌的日文、中文或韓文字型，而這台電腦上沒有這些字型。下載字型即可顯示文字。
+shell.infobar.cjk-font.download	下載字型
 shell.cmyk.profile.title	CMYK 設定檔
 shell.cmyk.profile.simple	簡易轉換（無設定檔）
 shell.cmyk.profile.choose-file	選擇檔案…
@@ -7419,7 +7439,7 @@ shell.web-pdf.making	正在製作 PDF…
 shell.web-pdf.exported	已匯出為 PDF
 shell.web-pdf.print-opened	PDF 已在新分頁開啟。請從瀏覽器列印
 shell.web-pdf.pictures-skipped	瀏覽器版中，色彩、框線、講義、備忘稿和大綱的列印設定不會套用到 PDF。頁面將依原樣製作
-shell.web-pdf.missing-glyphs	無法取得字型資料，因此 PDF 缺少 {count} 個字元
+shell.web-pdf.missing-glyphs#other	無法取得字型資料，因此 PDF 缺少 {count} 個字元
 shell.host.export-not-allowed	已關閉此格式的匯出。
 shell.host.local-save-refused	檔案未儲存到此電腦。
 shell.infobar.signature.title	數位簽章
@@ -7486,9 +7506,9 @@ shell.signature.report.pdf-signer	  簽署者（簽章欄位中記載的名稱�
 shell.signature.report.pdf-reason	  原因：{reason}
 shell.signature.report.pdf-format	  簽章格式：{name}
 shell.signature.report.pdf-notice	只比較了結構：簽章涵蓋的位元組範圍是否符合檔案，以及檔案在簽署後是否有追加內容。未檢查簽章值（憑證的簽章）、憑證的信任與撤銷，以及時間戳記，因此這並不是簽章有效的判定。
-shell.signature.report.xps-count	此檔案有 {count} 個數位簽章。未比較其值與摘要。
+shell.signature.report.xps-count#other	此檔案有 {count} 個數位簽章。未比較其值與摘要。
 shell.signature.result.pdf-whole	簽署範圍涵蓋整個檔案
-shell.signature.result.pdf-later	檔案在簽署後有追加內容（修訂版 {revision}，{count} 個物件已變更）
+shell.signature.result.pdf-later#other	檔案在簽署後有追加內容（修訂版 {revision}，{count} 個物件已變更）
 shell.signature.result.pdf-invalid	簽署範圍格式不正確或不符合檔案
 shell.signature.report.ofd-algorithms	  演算法：簽章 {sig}，摘要 {check}
 toolbar.scene.doc.none	無
@@ -7541,7 +7561,7 @@ review.accessibility-check	檢查協助工具…
 review.compatibility-check	檢查相容性…
 review.pii-check	檢查殘留的個人資訊…
 pii.clean	未發現殘留的個人資訊（隱藏的投影片或工作表、備忘稿、註解、類似個人編號或病患識別碼的數字）。
-pii.found	有 {count} 處需要檢視。
+pii.found#other	有 {count} 處需要檢視。
 pii.more	另有 {count} 處
 insert.medical-image	醫學影像 (DICOM)…
 dicom.insert.title	匿名化並插入醫學影像 (DICOM)
@@ -7550,10 +7570,7 @@ dicom.insert.no-image	無法從此 DICOM 檔案取出圖片。\n{reason}
 dicom.insert.read-failed	無法讀取檔案：{error}
 dicom.insert.burned-in	此影像已標示 (BurnedInAnnotation) 病患姓名、識別碼或日期直接燒錄在像素中。插入前，請在左側圖片上拖曳這些部分，將其塗黑。
 dicom.insert.hint	在圖片上拖曳以新增要塗黑的區域。拖曳區域可移動。
-dicom.insert.ranges	要塗黑的區域
-dicom.insert.none	尚無區域。
-dicom.insert.range-label	區域 {no}   左 {x}   上 {y}   {width} × {height}
-dicom.rect.delete	刪除
+dicom.insert.hint-select	{key}+按一下可將區域加入選取範圍或從中移除。按右鍵可刪除選取的區域。
 dicom.insert.strip-dates	移除日期（檢查、序列、取得和內容日期）
 dicom.insert.extra-tags	要移除的其他標記
 dicom.tags.open	選擇標記...
@@ -7572,7 +7589,7 @@ dicom.tags.category.institution	機構
 dicom.tags.category.date	日期
 dicom.tags.category.device	裝置
 dicom.tags.category.other	其他
-dicom.insert.size	圖片大小：{width} × {height} 像素
+dicom.insert.size#other	圖片大小：{width} × {height} 像素
 dicom.insert.note	供研討會報告、病例報告和研究資料使用。不可用於診斷。塗黑的區域在像素中已消失；原始像素不會保留在文件中。
 dicom.insert.apply	插入
 dicom.insert.inserted	已插入匿名化的醫學影像（{count} 個塗黑區域）。
@@ -7618,7 +7635,7 @@ app.hide	隱藏 ibisOffice
 file.copy-download	儲存複本（下載）
 shell.action.close	關閉
 pii.remove	移除…
-pii.remove.what	將移除：{slides} 張隱藏的投影片、{sheets} 個隱藏的工作表、{notes} 則備忘稿、{comments} 則註解。
+pii.remove.what	將移除：{slides}、{sheets}、{notes}、{comments}。
 pii.remove.confirm	它們會從文件中移除。可以復原。要繼續嗎？
 vsdx.read-only	Visio 繪圖為唯讀。
 vsdx.preview	Visio 預覽 · 唯讀
@@ -7765,9 +7782,9 @@ view.show-jtd-images	顯示一太郎內嵌圖片
 view.show-jtd-body	回到一太郎本文預覽
 view.jtd-gallery-loading	正在載入內嵌圖片…
 view.jtd-no-embedded-images	找不到可顯示的內嵌圖片。本文預覽不變。
-view.jtd-omitted-sheets	 另有 {count} 個工作表未顯示或轉換。
+view.jtd-omitted-sheets#other	 另有 {count} 個工作表未顯示或轉換。
 view.jtd-omitted-objects	 另有 {count} 個內嵌物件儲存區未顯示或轉換。
-view.jtd-omitted-frames	 {count} 個框的位置未還原（其文字接在本文之後）。
+view.jtd-omitted-frames#other	 {count} 個框的位置未還原（其文字接在本文之後）。
 file.jtd-read-only	一太郎文件為唯讀
 file.edit-as-docx	轉換為文件 (DOCX) 並編輯
 file.edit-as-docx-done	已轉換為文件 (DOCX)。不支援的格式、圖片和部分表格線會被省略。請與原始一太郎檔案分開儲存。
@@ -7801,8 +7818,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	一太郎 (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	針對每種格式，選擇 ibisOffice 是否列在檔案總管的「開啟檔案」下，以及縮圖和預覽窗格是否顯示由 ibisOffice 繪製的內容。變更會立即生效。按兩下檔案時開啟的應用程式（預設應用程式）要在 Windows 設定中選擇。
 settings.assoc.col-format	格式
+settings.assoc.col-current	目前預設
+settings.assoc.col-actions	操作
 settings.assoc.col-open	開啟檔案
 settings.assoc.col-thumbnail	縮圖
 settings.assoc.col-preview	預覽
@@ -7820,6 +7844,8 @@ settings.assoc.mac-current	預設：
 settings.assoc.mac-none	預設：無
 settings.assoc.mac-set-default	設為 ibisOffice 的預設
 settings.assoc.mac-restore	還原
+settings.assoc.mac-quicklook	開啟 Quick Look 的系統設定
+settings.assoc.mac-quicklook-note	ibisOffice 檔案的 Quick Look 預覽和縮圖，需在「系統設定 > 一般 > 登入項目與擴充功能」（Quick Look）中開啟。ibisOffice 只會開啟該頁面，不會更改設定。
 settings.assoc.android-note	在 Android 上，由系統決定以哪個應用程式開啟某種格式。已將 ibisOffice 設為預設的格式，可在此畫面（「預設開啟」）中取消。
 settings.assoc.android-open	開啟「預設開啟」設定
 shell.ai.settings.connections	AI 連線
@@ -7885,7 +7911,7 @@ shell.ai.test.title	測試連線
 shell.ai.test.running	正在檢查連線...
 shell.ai.test.ok	已連線（{model}，{millis} ms）
 shell.ai.test.ok-no-model	已連線（{millis} ms）
-shell.ai.test.ok-models	已連線（{count} 個模型，{millis} ms）
+shell.ai.test.ok-models#other	已連線（{count} 個模型，{millis} ms）
 shell.ai.test.ok-unlisted	已連線（{model}，{millis} ms）。但該模型不在服務的清單中。
 shell.ai.save.question	有連線錯誤。仍要儲存嗎？
 shell.ai.error.detail	詳細資料：{detail}
@@ -7933,7 +7959,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	重試
 shell.ai.panel.stop	停止
 shell.ai.error.too-long	無法傳送。要傳送的內容太多。請縮小範圍。
-shell.ai.error.too-long-detail	{characters} 個字元（上限為 {limit}）
+shell.ai.error.too-long-detail#other	{characters} 個字元（上限為 {limit}）
 shell.ai.error.service	AI 服務傳回錯誤。
 shell.ai.note.applied	已套用：{tool}
 shell.ai.note.read	已讀取：{what}
@@ -7943,8 +7969,20 @@ shell.ai.proposal.apply	套用
 shell.ai.proposal.reject	捨棄
 shell.ai.proposal.undo-note	套用後，可用「復原」還原。
 shell.ai.error.tool-limit	已停止：AI 已達工具回合數上限。
-shell.ai.error.tool-limit-detail	最多 {rounds} 回合
+shell.ai.error.tool-limit-detail#other	最多 {rounds} 回合
 shell.ai.proposal.now	目前：{value}
+shell.ai.file-access.title	要允許 AI 助理讀取資料夾 {folder} 中的檔案嗎？
+shell.ai.file-access.note	此回答會保留到您結束 ibisOffice 為止。
+shell.ai.file-access.allow	允許
+shell.ai.file-access.deny	不允許
+shell.ai.web-search.label	允許 AI 使用網頁搜尋
+shell.ai.web-search.note	網頁搜尋可能會在 AI 服務端產生費用。
+shell.ai.send-limit.label	單次傳送的最大字元數
+shell.ai.send-limit.host-note	此上限由宿主服務決定。
+shell.ai.panel.shortened	傳送內容過長，較早的對話已縮短後傳送。
+shell.ai.panel.attach	附加
+shell.ai.panel.new-session	新工作階段
+shell.ai.panel.models	模型
 shell.ai.web-unavailable	瀏覽器版無法使用 AI 助理。
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	區域
@@ -8001,6 +8039,8 @@ pdf.copy-not-allowed	此 PDF 不允許複製（以擁有者密碼開啟即可複
 pdf.print-not-allowed	此 PDF 不允許列印（以擁有者密碼開啟即可列印）。
 _shell.odf-protected-unsupported	不支援受密碼保護的 OpenDocument 檔案。
 _shell.hwp-protected-unsupported	不支援已加密、僅供散發或帶有 DRM 的 HWP 5.0 檔案。
+_shell.epub-fixed-layout	無法開啟固定版面的 EPUB 書籍。只能開啟可重排的 EPUB 書籍。
+_shell.epub-encrypted	此 EPUB 書籍已加密（DRM），無法開啟。
 _shell.ppt-protected	此 PowerPoint 97-2003（.ppt）簡報受密碼保護。
 _shell.xls-protected	此 Excel 97-2003（.xls）活頁簿受密碼保護。
 _shell.encryption-unsupported	不支援此檔案的加密方式（{what}）。
@@ -8060,6 +8100,7 @@ shell.ai.object.fill	填滿
 shell.ai.object.sql_query	SQL 查詢
 shell.ai.did.other	已變更文件
 shell.ai.panel.to-bottom	移至最新訊息
+shell.ai.panel.copy-selection	複製
 shell.ai.doing.set	正在變更{object}
 shell.ai.doing.insert	正在插入{object}
 shell.ai.doing.delete	正在刪除{object}
@@ -8074,6 +8115,61 @@ shell.ai.doing.apply	正在套用{object}
 shell.ai.doing.read	正在讀取{object}
 shell.ai.doing.other	正在處理文件
 shell.ai.progress.n	處理中 {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	灰階
+theme-colors.blue_warm	暖藍色
+theme-colors.blue	藍色
+theme-colors.blue_ii	藍色 II
+theme-colors.blue_green	藍綠色
+theme-colors.green	綠色
+theme-colors.green_yellow	黃綠色
+theme-colors.yellow	黃色
+theme-colors.yellow_orange	橙黃色
+theme-colors.orange	橙色
+theme-colors.orange_red	橙紅色
+theme-colors.red_orange	紅橙色
+theme-colors.red	紅色
+theme-colors.red_violet	紫紅色
+theme-colors.violet	紫羅蘭色
+theme-colors.violet_ii	紫羅蘭色 II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	透明度
+shape.kind.shape	圖形
+shape.kind.picture	圖片
+shell.open-original-unreadable	無法讀取原始檔案。它可能已被移動或刪除，或讀取權限已失效。請透過「開啟」重新選擇。
+shell.pick-image.title	選擇圖片來源
+shell.pick-image.photos	相片
+shell.pick-image.files	檔案
+view.oasys-read-only-notice	OASYS：僅以唯讀方式顯示本文。已省略格式、圖片、框的位置和直書。
+view.oasys-read-only-notice-unsupported#other	OASYS：僅以唯讀方式顯示本文。已省略格式、圖片、框的位置和直書。有 {count} 個字元無法顯示，顯示為 �。
+file.oasys-read-only	OASYS 文件為唯讀
+file.oasys-not-oasys	這不是 OASYS 文件，或是無法開啟的 OASYS 版本（可以開啟 OASYS 線上格式和 OASYS/Win 的 .oa2）
+file.oasys-damaged	OASYS 文件已損壞，無法開啟
+file.oasys-too-large	OASYS 文件太大，無法開啟
+sidebar.verifiable-credentials	可驗證憑證
+sidebar.marp-theme	Marp 佈景主題
+sidebar.reason.marp	在 Marp .md 簡報中可用
+sidebar.borders-shading	框線及網底
+count.rows#other	{n} 列
+count.columns#other	{n} 欄
+count.errors#other	{n} 個錯誤
+count.warnings#other	{n} 個警告
+count.hints#other	{n} 個提示
+count.records#other	{n} 筆記錄
+count.fields#other	{n} 個欄位
+count.hidden-slides#other	{n} 張隱藏的投影片
+count.hidden-sheets#other	{n} 個隱藏的工作表
+count.notes#other	{n} 則備忘稿
+count.comments#other	{n} 則註解
+count.copies#other	{n} 份
+dedupe.unique-left#other	保留 {n} 個唯一值。
+_shell.live-update	即時更新
 # ibisOffice UI text (Traditional Chinese): xlsx 負責人。鍵<TAB>文字（shell/i18n.rs）。
 xlsx.sort	排序範圍
 xlsx.delete-row	刪除列
@@ -9051,7 +9147,7 @@ xlsx.chart-3d-depth	深度
 xlsx.chart-3d-reset-defaults	重設為預設值
 _xlsx.radar-style	雷達圖樣式
 xlsx.import-text	從文字/CSV…
-import-text.done	已匯入 {rows} 列。
+import-text.done#other	已匯入 {rows} 列。
 import-text.file	檔案：{file}
 import-text.encoding	檔案來源：{encoding}
 import-text.delimiter	分隔符號：{delimiter}
@@ -9138,7 +9234,7 @@ _xlsx.hidden-hide-the-formula	隱藏 (隱藏公式)
 xlsx.cf-icons-reverse-menu	反向圖示集
 _xlsx.unnamed	(未命名)
 _xlsx.name-seconds-s	{name}，{seconds} 秒
-_xlsx.count-shapes-selected	已選取 {count} 個圖案
+_xlsx.count-shapes-selected#other	已選取 {count} 個圖案
 _xlsx.hex-width-pt-dashed	#{hex}，{width} pt{dashed}
 _xlsx.dashed	，虛線
 _xlsx.general	通用格式
@@ -9163,7 +9259,7 @@ _xlsx.fill-fill-desc	填滿 ({fill_desc})
 _xlsx.protection-protect-desc	保護 ({protect_desc})
 _xlsx.name-custom	{name} (自訂)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}：儲存格範圍超過舊版限制 (65,536 列 / 256 欄) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	此工作表有 {count} 個儲存格超出 Excel 97-2003 的大小上限 (65,536 列、256 欄)。以舊版開啟時，範圍外的資料會遺失 (第一個儲存格：{cell_ref})。
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	此工作表有 {count} 個儲存格超出 Excel 97-2003 的大小上限 (65,536 列、256 欄)。以舊版開啟時，範圍外的資料會遺失 (第一個儲存格：{cell_ref})。
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}：包含不支援的函數「{func}」
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Excel 97-2003 不支援函數「{func}」，以舊版開啟時會發生 #NAME? 錯誤。
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}：已設定四個以上的設定格式化的條件規則
@@ -9173,7 +9269,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}�
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}：表格「{tbl_name}」將轉換成一般範圍
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}：舊版不會顯示走勢圖 ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}：漸層填滿將轉換成純色 ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	此工作表有 {count} 個儲存格使用漸層填滿。Excel 97-2003 會以近似的純色取代 (第一個儲存格：{cell_ref})。
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	此工作表有 {count} 個儲存格使用漸層填滿。Excel 97-2003 會以近似的純色取代 (第一個儲存格：{cell_ref})。
 _xlsx.name-name-contains-unsupported-function-func	名稱「{name}」：包含不支援的函數「{func}」
 _xlsx.the-function-func-in-this-defined-name-s-formula	Excel 97-2003 不支援此已定義名稱之公式中的函數「{func}」。
 _xlsx.formula-n	公式{n}
@@ -9228,7 +9324,7 @@ _xlsx.mark-left-column	{mark} 最左欄
 _xlsx.mark-create-links-to-source-data	{mark} 建立來源資料的連結
 _xlsx.this-name-cannot-be-used-name	無法使用此名稱：{name}
 _xlsx.cannot-find-query	找不到「{query}」
-_xlsx.replaced-n-occurrence-s	已取代 {n} 個項目
+_xlsx.replaced-n-occurrence-s#other	已取代 {n} 個項目
 _xlsx.rotate-90-clockwise	順時針旋轉 90°
 _xlsx.rotate-90-counterclockwise	逆時針旋轉 90°
 _xlsx.2-2-table	2 × 2 表格
@@ -9435,7 +9531,7 @@ _xlsx.unhide-workbook	取消隱藏活頁簿
 _xlsx.to-show-the-workbook-again-choose-unhide-window	若要再次顯示活頁簿，請選擇「取消隱藏視窗」。
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	請正確輸入清單範圍 (例如 A1:C10)。
 _xlsx.advanced	進階
-_xlsx.min-to-max-arguments	{min} 到 {max} 個引數
+_xlsx.min-to-max-arguments#other	{min} 到 {max} 個引數
 _xlsx.style-name	樣式名稱
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	請為項目間距輸入 0 到 500 的整數。
 _xlsx.apply-template	套用範本…
@@ -9515,7 +9611,7 @@ _xlsx.clear-validation-circles	清除驗證圈選
 _xlsx.unhide-window	取消隱藏視窗
 _xlsx.enter-a-valid-extract-range-for-example-h1	請輸入有效的擷取範圍 (例如 H1)。
 _xlsx.criteria-range	準則範圍
-_xlsx.n-arguments	{n} 個引數
+_xlsx.n-arguments#other	{n} 個引數
 _xlsx.enter-a-style-name	請輸入樣式名稱。
 _xlsx.new-cell-style	新增儲存格樣式
 _xlsx.marker	標記
@@ -9973,12 +10069,12 @@ xlsx.slicer-settings.height	按鈕高度
 xlsx.slicer-settings.connections	報表連線：交叉分析篩選器所篩選的樞紐分析表
 xlsx.slicer-settings.bad-number	欄數：1 到 20 的整數；高度：5 到 200 pt。
 xlsx.slicer-settings.connect-one	請至少連接一個樞紐分析表。
-xlsx.links-banner.text	安全性警告：此活頁簿連結到 {count} 個其他活頁簿。顯示的是上次儲存的值。
+xlsx.links-banner.text#other	安全性警告：此活頁簿連結到 {count} 個其他活頁簿。顯示的是上次儲存的值。
 xlsx.links-banner.update	更新值
 xlsx.links-banner.edit	編輯連結...
 xlsx.links-banner.close	關閉
-xlsx.links-banner.updated	已更新 {count} 個連結的值。
-xlsx.links-banner.partly	已更新 {count} 個連結。找不到的檔案：{missing}
+xlsx.links-banner.updated#other	已更新 {count} 個連結的值。
+xlsx.links-banner.partly#other	已更新 {count} 個連結。找不到的檔案：{missing}
 xlsx.query-from-table	從表格/範圍…
 xlsx.query-from-sqlite	從 SQLite 檔案
 query.sqlite-tables	選取 SQLite 表格
@@ -10001,7 +10097,7 @@ query.refresh	重新整理
 query.delete	刪除
 query.deleted	已刪除查詢 {name}。其載入的工作表會保留。
 query.refresh-failed	無法重新整理 {name}：{error}
-query.refreshed	已重新整理 {name} ({rows} 列)。
+query.refreshed#other	已重新整理 {name} ({rows} 列)。
 query.queries-title	查詢與連線
 query.editor-title	查詢編輯器
 query.close-and-load	關閉並載入
@@ -10026,7 +10122,7 @@ query.source	來源
 query.source-blank	空白查詢
 query.ok	確定
 query.hint	請在上方選擇一項作業。若要使用欄，請先按標題選取。
-query.status	{columns} 欄，{rows} 列
+query.status	{columns}，{rows}
 query.tab.home	常用
 query.tab.transform	轉換
 query.tab.add	新增欄
@@ -10231,10 +10327,10 @@ import-text.to-this-sheet	載入到：此工作表
 import-text.to-new-sheet	載入到：新工作表
 xlsx.export-xls	Excel 97-2003 活頁簿 (.xls，整個活頁簿)
 xls.left-out	已儲存。舊格式 (.xls) 無法包含下列項目，因此已省略：{items}
-xls.item.drawings	{n} 個圖片、圖表或圖案
-xls.item.other	{n} 個備註、設定格式化的條件、驗證或表格
-xls.item.formulas	{n} 個公式已儲存為其值
-xls.item.cells	{n} 個超出列和欄上限的儲存格
+xls.item.drawings#other	{n} 個圖片、圖表或圖案
+xls.item.other#other	{n} 個備註、設定格式化的條件、驗證或表格
+xls.item.formulas#other	{n} 個公式已儲存為其值
+xls.item.cells#other	{n} 個超出列和欄上限的儲存格
 xls.separator	；
 xlsx.timeline.all-periods	所有期間
 xlsx.timeline.level.years	年
@@ -10529,7 +10625,7 @@ _xlsx.pivot-style-applied	已套用樞紐分析表樣式「{style}」
 _xlsx.cannot-use-on-multiple-selections	此命令無法用於多重選取範圍
 xlsx.match-entire-cell	完全符合儲存格內容
 xlsx.find-all	尋找全部
-_xlsx.find-matches-count	找到 {n} 個儲存格
+_xlsx.find-matches-count#other	找到 {n} 個儲存格
 xlsx.find-results	搜尋結果
 xlsx.comment-new	新增註解
 xlsx.comment-reply	回覆註解…
@@ -10665,7 +10761,7 @@ xlsx.solver.reset-all	全部重設
 xlsx.pivot.sum-of	{name} 的加總
 xlsx.pivot.count-of	{name} 的計數
 xlsx.size.preset-default-row	18.75 pt (預設)
-xlsx.size.preset-chars	{n} 個字元
+xlsx.size.preset-chars#other	{n} 個字元
 xlsx.size.preset-default-column	8.43 個字元 (預設)
 _xlsx.data-validation	資料驗證
 _xlsx.clear-all	全部清除
@@ -10826,7 +10922,6 @@ xlsx.sort-level.edit	編輯排序條件
 
 xlsx.sort.has-header	將第一列用作標題
 
-xlsx.sort-realtime	即時更新
 
 text-columns.quote-label	文字辨識符號
 text-columns.column-label	欄 {n}
@@ -10874,7 +10969,7 @@ xlsx.names.filter.kind-lambda	類型：LAMBDA
 xlsx.names.filter.errors-only	僅顯示有錯誤的名稱
 xlsx.names.filter.hide-helpers	隱藏輔助名稱 (以 _ 或 ¥ 開頭)
 xlsx.names.filter.clear	清除篩選
-xlsx.names.count	{total} 個名稱
+xlsx.names.count#other	{total} 個名稱
 xlsx.names.count-filtered	顯示 {shown} / {total}
 xlsx.names.col.name	名稱
 xlsx.names.col.value	值
@@ -10895,7 +10990,7 @@ xlsx.names.dialog.current-value	目前的值
 xlsx.names.dialog.lambda-args	參數
 xlsx.names.dialog.arg-required	必要
 xlsx.names.dialog.arg-optional	選用
-xlsx.names.dialog.length	{n} 個字元
+xlsx.names.dialog.length#other	{n} 個字元
 xlsx.names.dialog.error-ref	參照的工作表或儲存格已被刪除。請選擇新的參照。
 xlsx.names.action.add	新增
 xlsx.names.action.update	更新
@@ -10903,7 +10998,7 @@ xlsx.names.action.cancel	取消
 xlsx.names.action.edit-row	編輯：{name}
 xlsx.names.action.delete-row	刪除：{name}
 xlsx.names.action.more	更多動作
-xlsx.names.menu.paste	將清單貼到工作表 ({cell} 處的 {n} 個顯示名稱)
+xlsx.names.menu.paste#other	將清單貼到工作表 ({cell} 處的 {n} 個顯示名稱)
 xlsx.names.menu.copy	將顯示的名稱複製為 TSV
 xlsx.names.menu.create-from-selection	依選取範圍建立 (頂端列)
 xlsx.names.menu.create-left	依選取範圍建立 (最左欄)
@@ -10920,9 +11015,9 @@ xlsx.names.status.invalid-name	「{name}」無法用作名稱
 xlsx.names.toast.added	已新增名稱「{name}」
 xlsx.names.toast.updated	已更新名稱「{name}」
 xlsx.names.toast.deleted	已刪除名稱「{name}」(復原即可還原)
-xlsx.names.toast.pasted	已在 {cell} 貼上 {n} 個名稱 (復原即可還原)
-xlsx.names.toast.deleted-errors	已刪除 {n} 個有錯誤的名稱 (復原即可還原)
-xlsx.names.toast.copied	已複製 {n} 個名稱
+xlsx.names.toast.pasted#other	已在 {cell} 貼上 {n} 個名稱 (復原即可還原)
+xlsx.names.toast.deleted-errors#other	已刪除 {n} 個有錯誤的名稱 (復原即可還原)
+xlsx.names.toast.copied#other	已複製 {n} 個名稱
 xlsx.cf.fill-color	填滿色彩
 xlsx.cf.text-color	文字色彩
 xlsx.cf.stop-if-true	如果為 True 則停止
@@ -10933,8 +11028,8 @@ xlsx.format-pane.tab-protection	保護
 xlsx.table-design.tab-design	設計
 xlsx.table-design.tab-commands	命令
 xlsx.pivot-fields.search-placeholder	搜尋欄位
-xlsx.pivot-fields.count-all	{n} 個欄位
-xlsx.pivot-fields.count-found	{total} 個欄位中的 {n} 個
+xlsx.pivot-fields.count-all#other	{n} 個欄位
+xlsx.pivot-fields.count-found#other	{total} 個欄位中的 {n} 個
 xlsx.pivot-fields.hint	拖曳欄位或勾選即可放置
 xlsx.pivot-fields.column-field	欄位
 xlsx.pivot-fields.column-area	放置於
@@ -10987,7 +11082,6 @@ xlsx.pivot.name-exists	樞紐分析表欄位名稱已存在。
 xlsx.pivot.name-null	樞紐分析表報表中的項目或欄位名稱不可輸入 Null 值。
 xlsx.pivot.name-formula	樞紐分析表報表中的項目或欄位名稱不可輸入公式。
 xlsx.pivot.not-an-item	「{item}」不是此欄位中的項目。
-xlsx.format-pane.live-update	即時更新
 xlsx.format-pane.rotation-numeric	數值
 xlsx.format-pane.underline	底線
 xlsx.format-pane.stop-color	停駐點色彩
@@ -11017,13 +11111,12 @@ xlsx.grid.plus-column	新增一欄 (按一下滑鼠右鍵：多欄)
 xlsx.grid.plus-row	新增一列 (按一下滑鼠右鍵：多列)
 xlsx.grid.at-limit-columns	格線的欄數已達上限。
 xlsx.grid.at-limit-rows	格線的列數已達上限。
-xlsx.grid.paste-trimmed	貼上的內容大於最大格線 ({columns} 欄 x {rows} 列)：超出範圍的部分已省略。
+xlsx.grid.paste-trimmed	貼上的內容大於最大格線 ({columns} x {rows})：超出範圍的部分已省略。
 xlsx.machine-readability-check	日本數位廳：檢查機器可讀性…
 xlsx.machine.title	機器可讀性
 xlsx.machine.desc	檢查是否符合日本數位廳的「{rule}」。相當於 {tool} ver.{version}。
 xlsx.machine.rule-link	行政資料機器可讀性相關規則
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	即時檢查
 xlsx.machine.passed	找不到機器可讀性問題。
 xlsx.machine.passed-sub	找不到合併儲存格、隱藏列或欄、公式或物件。
 xlsx.machine.scope-note	僅檢查能從工作表內容判斷的項目。代碼表、區域代碼、單位等不在檢查範圍內。
@@ -11147,10 +11240,10 @@ query.sql-alias-twice	輸入名稱「{alias}」重複使用
 query.sql-bad-max	請以整數輸入上限
 query.sql-unknown-file	「{name}」不是可讀取的檔案類型
 query.sql-web-csv-only	瀏覽器版可讀取 CSV 和 TSV 檔案進行 SQL (其他類型需要桌面版)
-query.sql-too-many	最多 {max} 個輸入
+query.sql-too-many#other	最多 {max} 個輸入
 query.sql-file-missing	尚未選取「{alias}」的檔案「{name}」
 query.sql-check-over	檢查「{name}」超過上限：{value} (上限 {max})。未載入任何內容。
-query.refreshed-change	已重新整理 {name} ({before} 列 -> {rows} 列)。
+query.refreshed-change	已重新整理 {name} ({before} -> {rows})。
 xlsx.refresh-sql-queries	重新整理所有 SQL 查詢…
 query.sql-none	此活頁簿沒有 SQL 查詢
 query.sql-refreshed-all	SQL 查詢已重新整理：{done}；未重新整理：{failed}。
@@ -11203,3 +11296,126 @@ xlsx.cell-style.currency0	貨幣[0]
 xlsx.cell-style.percent	百分比
 docname.sheet	Sheet{n}
 docname.series	數列{n}
+xlsx.show-verifiable-credentials	可驗證憑證…
+xlsx.verifiable-credential.title	可驗證憑證
+xlsx.verifiable-credential.tab-present	出示
+xlsx.verifiable-credential.tab-issue	簽發
+xlsx.verifiable-credential.tab-verify	驗證
+xlsx.verifiable-credential.template	範本
+xlsx.verifiable-credential.template-pid	PID（身分）
+xlsx.verifiable-credential.template-mdl	mDL（駕照）
+xlsx.verifiable-credential.template-applied	範本已放入工作表。
+xlsx.verifiable-credential.claim-name	聲明名稱
+xlsx.verifiable-credential.bind-selective	選擇性公開所選內容
+xlsx.verifiable-credential.bind-always	一律公開所選內容
+xlsx.verifiable-credential.bound	已命名為 {name}。
+xlsx.verifiable-credential.bind-error	無法將所選內容設為聲明。請輸入聲明名稱（字母、數字和 . _ -），或在左側儲存格中寫入名稱。
+xlsx.verifiable-credential.issuer	簽發者 (iss)
+xlsx.verifiable-credential.type	類型 (vct)
+xlsx.verifiable-credential.include-holder-key	繫結到持有者的金鑰 (cnf)
+xlsx.verifiable-credential.issuer-key	簽發者金鑰
+xlsx.verifiable-credential.holder-key	持有者金鑰
+xlsx.verifiable-credential.no-key	無
+xlsx.verifiable-credential.create-key	建立
+xlsx.verifiable-credential.import-key	匯入…
+xlsx.verifiable-credential.copy-public-key	複製公開金鑰
+xlsx.verifiable-credential.delete-key	刪除
+xlsx.verifiable-credential.key-created	已建立金鑰。
+xlsx.verifiable-credential.key-imported	已匯入金鑰。
+xlsx.verifiable-credential.key-deleted	已刪除金鑰。
+xlsx.verifiable-credential.error.not-a-private-key	這不是 EC P-256 私密金鑰（含 d 的 JWK）。
+xlsx.verifiable-credential.error.key-seal-lost	無法開啟金鑰（其封存已變更或遺失）。請重新建立或匯入金鑰。
+xlsx.verifiable-credential.error.key-unavailable	無法保存金鑰（無法寫入設定資料夾）。
+xlsx.verifiable-credential.file-unreadable	無法讀取檔案。
+xlsx.verifiable-credential.no-issuer-key-guide	沒有簽發者金鑰。請建立一個，或匯入 JWK 檔案。
+xlsx.verifiable-credential.no-holder-key-guide	沒有持有者金鑰。請建立一個，或匯入 JWK 檔案。
+xlsx.verifiable-credential.no-claims	工作表中沒有聲明。請使用範本，或將某個範圍設為聲明。
+xlsx.verifiable-credential.issue-credential	簽發
+xlsx.verifiable-credential.issued#other	已簽發（{count} 個聲明，其中 {selective} 個可選擇性公開）。
+xlsx.verifiable-credential.copy-sd-jwt	複製 SD-JWT
+xlsx.verifiable-credential.copy-mdoc	複製 mdoc
+xlsx.verifiable-credential.copied	已複製。
+xlsx.verifiable-credential.request	OpenID4VP 要求
+xlsx.verifiable-credential.read-request	讀取要求
+xlsx.verifiable-credential.request-invalid	無法將其讀取為 OpenID4VP 要求。
+xlsx.verifiable-credential.request-read#other	已讀取 {verifier} 的要求（要求 {count} 個聲明）。
+xlsx.verifiable-credential.refusal.no-audience	要求中沒有驗證者（client_id），因此不建立出示。
+xlsx.verifiable-credential.refusal.no-nonce	要求中沒有 nonce，因此不建立出示（以防被重放）。
+xlsx.verifiable-credential.claims	要公開的聲明
+xlsx.verifiable-credential.create-presentation	建立出示
+xlsx.verifiable-credential.presented#other	已建立出示（公開 {count} 個聲明）。
+xlsx.verifiable-credential.copy-vp-token	複製 vp_token
+xlsx.verifiable-credential.send	傳送給驗證者
+xlsx.verifiable-credential.sending	正在傳送…
+xlsx.verifiable-credential.sent	已傳送（HTTP {status}）。
+xlsx.verifiable-credential.sent-redirect	已傳送（HTTP {status}）。驗證者的後續 URL：{uri}
+xlsx.verifiable-credential.send-refused	驗證者未接受（HTTP {status}）。
+xlsx.verifiable-credential.no-response-uri	要求中沒有 response_uri。請複製 vp_token 後交給對方。
+xlsx.verifiable-credential.uri.empty	response_uri 為空。
+xlsx.verifiable-credential.uri.too-long	response_uri 太長。
+xlsx.verifiable-credential.uri.bad-character	response_uri 含有不允許的字元。
+xlsx.verifiable-credential.uri.bad-host	response_uri 的主機無效。
+xlsx.verifiable-credential.uri.not-encrypted	未加密的 response_uri（http://）僅用於本機。
+xlsx.verifiable-credential.uri.not-http	response_uri 必須是 https://。
+xlsx.verifiable-credential.net.unreachable	無法連線到驗證者。
+xlsx.verifiable-credential.net.timeout	驗證者未及時回應。
+xlsx.verifiable-credential.net.tls	無法信任與驗證者的加密連線。
+xlsx.verifiable-credential.net.failed	無法傳送。
+xlsx.verifiable-credential.too-long	太長（最多 512 KB）。
+xlsx.verifiable-credential.credential	憑證（SD-JWT 或 mdoc）
+xlsx.verifiable-credential.issuer-public-key	簽發者公開金鑰（JWK）
+xlsx.verifiable-credential.expected-audience	對象 (aud)
+xlsx.verifiable-credential.expected-nonce	nonce
+xlsx.verifiable-credential.verify-credential	驗證
+xlsx.verifiable-credential.verified	已驗證。
+xlsx.verifiable-credential.not-verified	無法驗證。
+xlsx.verifiable-credential.read-failed	無法作為 SD-JWT 或 mdoc 讀取。
+xlsx.verifiable-credential.import	匯入到工作表
+xlsx.verifiable-credential.import-unverified	即使未驗證也匯入
+xlsx.verifiable-credential.imported	已匯入到工作表。
+xlsx.verifiable-credential.failure.no-issuer-key	沒有簽發者公開金鑰，因此未檢查簽章。
+xlsx.verifiable-credential.failure.issuer-signature	簽發者簽章不符。
+xlsx.verifiable-credential.failure.hash-algorithm	不支援該雜湊演算法（_sd_alg）。
+xlsx.verifiable-credential.failure.unreferenced-disclosure	包含簽署內容中未參照的公開項。
+xlsx.verifiable-credential.failure.repeated-disclosure	同一公開項出現了兩次。
+xlsx.verifiable-credential.failure.expired	已過期（exp）。
+xlsx.verifiable-credential.failure.not-yet-valid	尚未生效（nbf）。
+xlsx.verifiable-credential.failure.key-binding-missing	缺少持有者簽章（Key Binding JWT）。
+xlsx.verifiable-credential.failure.key-binding-form	持有者簽章（Key Binding JWT）格式不正確。
+xlsx.verifiable-credential.failure.key-binding-signature	持有者簽章（Key Binding JWT）與 cnf 中的金鑰不符。
+xlsx.verifiable-credential.failure.key-binding-hash	持有者簽章不屬於此憑證（sd_hash）。
+xlsx.verifiable-credential.failure.audience	對象（aud）不一致。
+xlsx.verifiable-credential.failure.nonce	nonce 不一致。
+xlsx.verifiable-credential.failure.digests	mdoc 項目的摘要不符。
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	屬性 (PID Claim)
+xlsx.verifiable-credential.template.header-element	項目 (ISO 18013-5 Element)
+xlsx.verifiable-credential.template.header-value	值 (Value)
+xlsx.verifiable-credential.template.header-disclose	公開 (Disclose)
+xlsx.verifiable-credential.template.always	一律
+xlsx.verifiable-credential.template.vct	憑證類型
+xlsx.verifiable-credential.template.iss	簽發者
+xlsx.verifiable-credential.template.family-name	姓
+xlsx.verifiable-credential.template.given-name	名
+xlsx.verifiable-credential.template.birth-date	出生日期
+xlsx.verifiable-credential.template.country	國家代碼
+xlsx.verifiable-credential.template.region	都道府縣
+xlsx.verifiable-credential.template.locality	市區町村
+xlsx.verifiable-credential.template.postal-code	郵遞區號
+xlsx.verifiable-credential.template.age-over-20	20 歲以上
+xlsx.verifiable-credential.template.age-over-18	18 歲以上
+xlsx.verifiable-credential.template.nationalities	國籍清單
+xlsx.verifiable-credential.template.issuing-country	簽發國
+xlsx.verifiable-credential.template.issuing-authority	簽發機關
+xlsx.verifiable-credential.template.document-number	駕照號碼
+xlsx.verifiable-credential.template.issue-date	簽發日期
+xlsx.verifiable-credential.template.expiry-date	有效期限
+xlsx.verifiable-credential.template.driving-privileges	准駕車種表
+xlsx.verifiable-credential.template.sample-family-name	山田
+xlsx.verifiable-credential.template.sample-given-name	太郎
+xlsx.verifiable-credential.template.sample-region	東京都
+xlsx.verifiable-credential.template.sample-locality	千代田區
+xlsx.verifiable-credential.template.sample-authority	東京都公安委員會
+xlsx.margin-value	{side}：{length}
+xlsx.page-setup.margin-negative	請為邊界輸入 0 或更大的數字。
+xlsx.cell.calculating	正在計算…

@@ -10,7 +10,7 @@
 //   - same origin (no `origin=`): `window.IbisOffice.connect` receives the host's functions as they are and calls them directly;
 //   - another origin (`origin=<host origin>`): hello, then one MessageChannel port that carries requests and answers.
 // Nothing here knows of any one host or of any URL: the only things used are the functions the host handed over.
-import { IBISOFFICE_HOST_PROTOCOL, } from './ibisoffice-host.js';
+import { HOST_METHODS, IBISOFFICE_HOST_PROTOCOL, } from './ibisoffice-host.js';
 /** The part of `window` the loader uses (a fake in the tests). */
 /**
  * The options as the editor reads them: `resources.listUrl` (the list of the files fetched on demand) and `resources.fontListUrl` (the list of the fonts) made absolute against `base`
@@ -95,6 +95,9 @@ export function callTimeoutMs(method, byteLength) {
             return 600000 + Math.ceil(byteLength / (1024 * 1024)) * 2000;
         case 'openFile':
             return 120000;
+        case 'readFile':
+            // K0212: a file read for the AIアシスタント's folder tools (at most 4 MiB).
+            return 30000;
         case 'beforeLocalSave':
             // K0130: the question before a file is downloaded: the design's 60 s, as the others (a host that does not answer in this time has refused).
             return 60000;
@@ -279,7 +282,8 @@ export function installHostLoader(win, search, tuning = {}) {
                 let host = init.host;
                 let onEvent = init.onEvent;
                 let bridge = init.bridge;
-                const capabilities = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'].filter((name) => typeof host?.[name] === 'function');
+                // The functions of the interface, from its one list (K0212: a second list here had left readFile out).
+                const capabilities = HOST_METHODS.filter((name) => typeof host?.[name] === 'function');
                 const invoke = async (method, p, bytes) => {
                     if (method === 'printBegin' || method === 'printCancel') {
                         bridge?.[method]();

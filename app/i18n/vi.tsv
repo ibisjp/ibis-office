@@ -458,8 +458,8 @@ docx.context-menu.delete-column	Xóa cột
 docx.paragraph-panel.align-indent	Căn chỉnh & Thụt lề
 docx.cell-structure.merging-splitting-cells-can-t	Không thể lưu việc gộp hoặc tách ô trong tài liệu này: {error}
 docx.find.i-n	{i} trên {n}
-docx.find.n-results	{n} kết quả
-docx.mod.n-characters	{n} ký tự
+docx.find.n-results#other	{n} kết quả
+docx.mod.n-characters#other	{n} ký tự
 docx.style-panel.modify-style-name	Sửa kiểu: {name}
 docx.help-panels.heading-n	Đề mục {n}
 docx.toolbar.toc-n	Mục lục {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	Chú âm…
 docx.ruby-panel.phonetic-guide	Chú âm
 docx.ruby-panel.ruby-text	Văn bản chú âm
 docx.ruby-panel.remove-ruby	Xóa chú âm
+docx.ruby-panel.unify	Áp dụng độ lệch, cỡ và phông cho toàn bộ tài liệu
+docx.ruby-panel.offset	Độ lệch
+docx.ruby-panel.font	Phông
+docx.ruby-panel.size	Cỡ
+docx.ruby-panel.alignment	Căn chỉnh
+docx.ruby-panel.align-center	Giữa
+docx.ruby-panel.align-distribute-1	Phân bố 1
+docx.ruby-panel.align-distribute-2	Phân bố 2
+docx.ruby-panel.align-left	Trái
+docx.ruby-panel.align-right	Phải
+docx.ruby-panel.align-right-vertical	Phải dọc
+docx.ruby-panel.split	Tách
+docx.ruby-panel.join	Nối
 docx.ruby-panel.select-text-add-phonetic-guide	Chọn văn bản cần thêm chú âm
 xlsx.table-to-range	Chuyển thành phạm vi
 xlsx.conditional-menu	Định dạng có điều kiện
@@ -676,13 +689,6 @@ docx.picture.saturation.50	Độ bão hòa 50%
 docx.picture.saturation.100	Độ bão hòa 100% (Bình thường)
 docx.picture.saturation.200	Độ bão hòa 200%
 docx.picture.saturation.300	Độ bão hòa 300%
-docx.picture.transparency	Độ trong suốt của hình ảnh
-docx.picture.transparency.0	Trong suốt 0% (Đục)
-docx.picture.transparency.15	Trong suốt 15%
-docx.picture.transparency.30	Trong suốt 30%
-docx.picture.transparency.50	Trong suốt 50%
-docx.picture.transparency.65	Trong suốt 65%
-docx.picture.transparency.80	Trong suốt 80%
 docx.picture.soft-edge	Cạnh mờ
 docx.picture.soft-edge.none	Không có
 docx.picture.soft-edge.1pt	1 pt
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	Không có danh sách người nhận
 docx.merge-panel.there-no-document	Không có tài liệu
 docx.merge-panel.mail-merge	Trộn thư
 docx.mail-merge	Trộn thư…
-merge.done	Đã lưu kết quả cho {n} người nhận
+merge.done#other	Đã lưu kết quả cho {n} người nhận
 docx.picture-panel.picture-corrections	Hiệu chỉnh hình ảnh
 docx.picture-panel.brightness-10-percent	Độ sáng −10%
 docx.picture-panel.brightness-plus-10-percent	Độ sáng +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	Đã chuyển đến {item_name} {idx}
 _docx.moved-to-bookmark-name	Đã chuyển đến dấu trang "{name}"
 _docx.picture-n	Hình ảnh {n}
 _docx.heading-level	Đề mục {level}
-_docx.table-rows-rows-columns-columns	Bảng ({rows} hàng × {columns} cột)
+_docx.table-rows-rows-columns-columns	Bảng ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	Kết quả trộn {n}
 _docx.style-st	Kiểu: {st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	Mục 2
 _docx.form-item-3	Mục 3
 _docx.heading-level-skipped-from-prev-to-curr-title	Đã bỏ qua cấp đề mục từ {prev} đến {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	Văn bản liên kết không rõ ràng ("{text}"). Hãy dùng văn bản mô tả nơi liên kết dẫn đến.
-_docx.check-results-errors-errors-warnings-warnings-no	Kết quả kiểm tra: {errors} lỗi, {warnings} cảnh báo, {notices} gợi ý
+_docx.check-results-errors-errors-warnings-warnings-no	Kết quả kiểm tra: {errors}, {warnings}, {notices}
 _docx.index-heading-symbols	Ký hiệu
 _docx.no-index-entries-found	Không tìm thấy mục chỉ mục nào.
 _docx.hyphen	Dấu gạch nối
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	Không thể chấp nhậ
 _docx.enter-a-field-code	Nhập mã trường.
 _docx.caption-text	Văn bản chú thích
 _docx.caption-text-2	Văn bản chú thích
-_docx.count-results	{count} kết quả
+_docx.count-results#other	{count} kết quả
 _docx.in-line-with-text	Nằm trong dòng văn bản
 _docx.tab-stop-position-pt	Vị trí điểm dừng tab
 _docx.distribute-horizontally	Phân bổ theo chiều ngang
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	Người nhận hiện tại
 docx.merge-panel.range-from-to	Từ - Đến
 docx.merge-panel.print-from	Từ
 docx.merge-panel.print-to	Đến
-docx.merge.printed-count	Đã in {n} tài liệu đã trộn
-docx.merge.exported-pdf-count	Đã xuất {n} tài liệu đã trộn ra PDF
+docx.merge.printed-count#other	Đã in {n} tài liệu đã trộn
+docx.merge.exported-pdf-count#other	Đã xuất {n} tài liệu đã trộn ra PDF
 docx.merge.print-failed	Không thể in tài liệu đã trộn: {error}
 docx.merge.pdf-failed	Không thể xuất PDF tài liệu đã trộn: {error}
 docx.merge.printing	Đang xử lý tài liệu đã trộn…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	In (220 ppi)
 docx.compress.web-150-ppi	Web (150 ppi)
 docx.compress.email-96-ppi	E-mail (96 ppi)
 docx.compress.no-smaller	Không có hình ảnh nào có thể thu nhỏ hơn
-docx.compress.compressed-n	Đã nén {n} hình ảnh ({before} KB → {after} KB)
+docx.compress.compressed-n#other	Đã nén {n} hình ảnh ({before} KB → {after} KB)
 docx.options.image-quality	Kích thước và chất lượng hình ảnh…
 docx.options.image-quality.heading	Kích thước và chất lượng hình ảnh
 docx.options.image.do-not-compress	Không nén hình ảnh trong tệp
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	Kiểm tra lỗi
 docx.merge-panel.error-check.no-recipients	Chưa tải danh sách người nhận.
 docx.merge-panel.error-check.no-fields	Không tìm thấy trường trộn thư trong tài liệu.
 docx.merge-panel.error-check.missing-fields	Không tìm thấy các trường trong danh sách người nhận: {fields}
-docx.merge-panel.error-check.empty-records	Tìm thấy {count} bản ghi trống.
-docx.merge-panel.error-check.passed	Không tìm thấy lỗi trộn thư ({count} bản ghi, {field_count} trường).
+docx.merge-panel.error-check.empty-records#other	Tìm thấy {count} bản ghi trống.
+docx.merge-panel.error-check.passed	Không tìm thấy lỗi trộn thư ({count}, {field_count}).
 docx.picture.artistic-effects	Hiệu ứng nghệ thuật
 docx.picture.artistic-effects.applied	Đã áp dụng hiệu ứng nghệ thuật.
 docx.picture.artistic-effects.none	Không có
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	Chèn trích dẫn
 docx.reference.bibliography	Thư mục tài liệu tham khảo
 docx.reference.bibliography.update	Cập nhật thư mục tài liệu tham khảo
 docx.reference.citation.inserted	Đã chèn trích dẫn "{tag}".
-docx.reference.bibliography.inserted	Đã chèn thư mục tài liệu tham khảo ({count} mục).
-docx.reference.bibliography.updated	Đã cập nhật thư mục tài liệu tham khảo ({count} mục).
+docx.reference.bibliography.inserted#other	Đã chèn thư mục tài liệu tham khảo ({count} mục).
+docx.reference.bibliography.updated#other	Đã cập nhật thư mục tài liệu tham khảo ({count} mục).
 docx.reference.bibliography.heading	Tài liệu tham khảo
 docx.reference.bibliography.no-citations	Không có nguồn nào trong tài liệu hiện tại.
 docx.reference.citation.default-tag	Nguồn
@@ -1796,9 +1802,9 @@ _docx.company-value	Công ty: {value}
 _docx.last-modified-by-value	Sửa đổi lần cuối bởi: {value}
 _docx.custom-properties-count	Thuộc tính tùy chỉnh ({count})
 _docx.found-details	Tìm thấy: {details}
-_docx.count-comments-found	Đã tìm thấy {count} nhận xét
-_docx.count-revisions-found	Đã tìm thấy {count} thay đổi được theo dõi
-_docx.count-headers-footers-found	Đã tìm thấy {count} đầu trang và chân trang
+_docx.count-comments-found#other	Đã tìm thấy {count} nhận xét
+_docx.count-revisions-found#other	Đã tìm thấy {count} thay đổi được theo dõi
+_docx.count-headers-footers-found#other	Đã tìm thấy {count} đầu trang và chân trang
 _docx.count-hidden-text-found	Đã tìm thấy {count} đoạn văn bản ẩn
 _docx.items	mục
 _docx.para-item	Đoạn văn {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	8 trang trên mỗi tờ
 docx.print-panel.nup.16	16 trang trên mỗi tờ
 docx.print-panel.page-border	Vẽ đường viền trang
 docx.print-panel.section.options	Tùy chọn in
-docx.print-panel.summary	{pages} trên {total} trang ({copies} bản sao)
+docx.print-panel.summary#other	{pages} trên {total} trang ({copies})
 docx.print-panel.print	In
 docx.print-panel.no-pages-selected	Chưa chọn trang nào để in.
 docx.print-panel.invalid-range-token	Đặc tả trang không hợp lệ: '{token}'
 docx.print-panel.section-not-found	Không tìm thấy phân đoạn đã chỉ định: '{section}'
 docx.print-panel.page-in-section-not-found	Không tìm thấy trang {page} trong phân đoạn {section}
-docx.print-panel.page-out-of-range	Trang {page} đã chỉ định nằm ngoài phạm vi (tổng cộng {total} trang)
+docx.print-panel.page-out-of-range#other	Trang {page} đã chỉ định nằm ngoài phạm vi (tổng cộng {total} trang)
 docx.reference.source-manager	Trình quản lý nguồn…
 docx.source-manager.title	Trình quản lý nguồn
 docx.source-manager.master-list	Danh sách gốc
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	Sửa màu và phông chữ chủ đề…
 docx.design.themes.applied	Đã áp dụng chủ đề "{name}"
 docx.design.theme-colors	Màu sắc
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	Thang xám
-docx.design.theme-colors.blue_warm	Xanh dương ấm
-docx.design.theme-colors.blue	Xanh dương
-docx.design.theme-colors.blue_green	Xanh dương lục
-docx.design.theme-colors.green	Xanh lục
-docx.design.theme-colors.orange	Cam
-docx.design.theme-colors.red_orange	Đỏ cam
-docx.design.theme-colors.violet	Tím
-docx.design.theme-colors.aspect	Khía cạnh
-docx.design.theme-colors.median	Trung vị
 docx.design.theme-colors.customize	Tùy chỉnh màu…
 docx.design.theme-colors.applied	Đã áp dụng màu chủ đề "{name}"
 docx.design.theme-colors.custom-applied	Đã áp dụng màu và phông chữ chủ đề tùy chỉnh
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	Xóa tất cả mực
 docx.ink.status.drawn	Đã thêm nét mực
 docx.ink.status.converted-shape	Đã chuyển mực thành hình
 docx.ink.status.erased	Đã xóa mực
-docx.ink.status.selected-count	Đã chọn {count} nét mực
+docx.ink.status.selected-count#other	Đã chọn {count} nét mực
 docx.ink.status.gesture-delete	Cử chỉ: Đã xóa văn bản bằng gạch ngang
 docx.ink.status.gesture-select	Cử chỉ: Đã chọn văn bản bằng vòng tròn
 docx.ink.status.gesture-highlight	Cử chỉ: Đã tô sáng văn bản
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	Đã lưu "{tag}" vào tài liệu hiện tạ
 docx.source-manager.citation-inserted	Đã chèn trích dẫn "{tag}".
 docx.list-style.default-name	Danh sách tùy chỉnh
 docx.print-panel.range.no-selection	không có vùng chọn
-docx.print-panel.pages-of-total	trên {total} trang
+docx.print-panel.pages-of-total#other	trên {total} trang
 docx.template.parse-error	Lỗi phân tích cú pháp: {error}
 docx.template.no-word-data	Mẫu không có dữ liệu tài liệu Word.
 docx.template.no-document	Chưa mở tài liệu nào.
@@ -2211,7 +2204,7 @@ merge.flow.formats	Định dạng: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	Danh sách người nhận + tài liệu này → thư được cá nhân hóa
 merge.flow.edit-recipients	Sửa người nhận…
 merge.flow.count	Đã chọn {n} / tổng {total}
-merge.flow.target-count	Đã chọn {n} người nhận
+merge.flow.target-count#other	Đã chọn {n} người nhận
 merge.flow.new-list	Tạo danh sách người nhận…
 merge.flow.name	Tên
 merge.flow.company	Công ty
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	Giá trị cần khớp
 merge.review.fields-list	Trường trộn thư để chèn
 merge.review.row-number	Người nhận {n}
 merge.review.no-issues	Không tìm thấy vấn đề nào với trường trộn thư.
-merge.review.issue-count	{n} mục cần xem lại
+merge.review.issue-count#other	{n} mục cần xem lại
 merge.review.empty-field	{name}: {field} trống
 merge.review.missing-field	Trường “{field}” không có trong danh sách người nhận
 merge.review.more-issues	Vẫn còn trường trống khác. Hãy xem lại danh sách người nhận.
 merge.review.continue-empty	Xuất với các trường trống
 merge.review.fix-missing	Chọn một mục để xem tài liệu và sửa trường hoặc danh sách người nhận.
-merge.review.actual-output	Đầu ra này: {n} người nhận
+merge.review.actual-output#other	Đầu ra này: {n} người nhận
 merge.review.more-recipients	và {n} người khác
 merge.review.invalid-range	Nhập vị trí bắt đầu và kết thúc hợp lệ trong danh sách người nhận đã chọn.
 merge.review.output-range	Người nhận cần xuất (vị trí trong danh sách mục tiêu)
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	Dấu gạch nối tùy chọn
 docx.view.marks.anchors	Neo đối tượng
 docx.page-setup.tab-other	Bố cục
 docx.page-setup.columns	Cột
-docx.page-setup.columns-unit	cột
+docx.page-setup.columns-n#other	{n} cột
+docx.page-setup.chars-unit#other	ký tự
+docx.page-setup.lines-unit#other	dòng
 docx.page-setup.grid-spec	Lưới
 docx.page-setup.grid-default	Không có lưới
 docx.page-setup.grid-lines	Chỉ xác định lưới dòng
@@ -2408,13 +2403,31 @@ docx.style-panel.theme-body-latin	+Nội dung
 docx.style-panel.theme-heading-latin	+Đề mục
 docx.style-panel.theme-body-east-asian	+Nội dung Châu Á
 docx.style-panel.theme-heading-east-asian	+Đề mục Châu Á
-docx.odt-unkept.headers	đầu trang và chân trang
-docx.odt-unkept.notes	chú thích cuối trang và chú thích kết thúc
-docx.odt-unkept.comments	nhận xét
 docx.odt-unkept.shapes	hình và hộp văn bản
-docx.odt-unkept.layout	thiết lập trang, thụt lề và giãn cách đoạn, đánh số, viền và độ rộng của bảng
-docx.odt-unkept.controls	điều khiển biểu mẫu và nội dung (hộp kiểm, danh sách thả xuống, v.v.; nội dung hiển thị vẫn còn dưới dạng văn bản)
-docx.odt-unkept.table-styles	kiểu bảng (định dạng hàng tiêu đề và dải; bảng giữ nguyên hình dạng)
+docx.odt-unkept.row-lines	các đường kẻ bên trong hàng của bảng (từ tài liệu Ichitaro)
+docx.odt-unkept.format-changes	các thay đổi được theo dõi về định dạng đoạn văn, bảng và trang
+docx.print.comment-balloon	Đã nhận xét [{mark}]:
+docx.show-borders-and-shading	Viền và Tô bóng…
+docx.borders-shading.title	Viền và Tô bóng
+docx.borders-shading.setting	Thiết đặt
+docx.borders-shading.box	Hộp
+docx.borders-shading.all	Tất cả
+docx.borders-shading.grid	Lưới
+docx.borders-shading.custom	Tùy chỉnh
+docx.borders-shading.edges	Viền
+docx.borders-shading.inside-horizontal	Viền ngang bên trong
+docx.borders-shading.inside-vertical	Viền dọc bên trong
+docx.borders-shading.style	Kiểu
+docx.borders-shading.width	Độ rộng
+docx.borders-shading.color	Màu
+docx.borders-shading.shading	Tô
+docx.borders-shading.no-color	Không màu
+docx.borders-shading.apply-to	Áp dụng cho
+docx.borders-shading.cell	Ô
+docx.borders-shading.table	Bảng
+docx.borders-shading.paragraph	Đoạn văn
+docx.ruby-panel.help-mouse	Chọn văn bản gốc trong bản xem trước rồi nhấp chuột phải để gộp. Khi hiện đường dọc màu đỏ, nhấp chuột phải để tách.
+docx.ruby-panel.help-touch	Chọn văn bản gốc trong bản xem trước rồi nhấn giữ để gộp. Khi hiện đường dọc màu đỏ, nhấn giữ để tách.
 # ibisOffice UI text (Vietnamese): fix. Khóa<TAB>văn bản (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Dữ liệu của tôi có tiêu đề: Bật
 fix.dedupe-edit.my-data-has-headers-off	Dữ liệu của tôi có tiêu đề: Tắt
@@ -2461,16 +2474,16 @@ fix.help-panels.start	Bắt đầu từ
 fix.dedupe-edit.select-all	Chọn tất cả
 fix.validation.clear-all	Xóa tất cả
 fix.pivot.settings	Cài đặt
-dedupe.done	Đã tìm thấy và xóa {gone} giá trị trùng lặp; còn lại {left} giá trị duy nhất.
+dedupe.done#other	Đã tìm thấy và xóa {gone} giá trị trùng lặp; {left}
 dedupe.column-heading	Cột {column} ({heading})
 dedupe.column	Cột {column}
-text-columns.done	Đã tách {rows} hàng.
+text-columns.done#other	Đã tách {rows} hàng.
 text-columns.source	Các ô cần tách: {cells}
 text-columns.quote	Ký tự bao văn bản: {quote}
 text-columns.format	Định dạng dữ liệu cột: {format}
-goto-special.done	Đã chọn {count} ô.
+goto-special.done#other	Đã chọn {count} ô.
 edit.refused	Không thể thực hiện ({error}).
-flash-fill.done	Điền Flash: đã điền {count} ô.
+flash-fill.done#other	Điền Flash: đã điền {count} ô.
 fix.misc.flash-fill-couldn-t-recognize	Điền Flash không nhận ra mẫu. Nhập một ví dụ trong cột rồi thử lại.
 fix.validation.any-value	Giá trị bất kỳ
 fix.validation.whole-number	Số nguyên
@@ -2965,7 +2978,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	Thư mục này chứa {count} tệp không thuộc ibisOffice. Cập nhật sẽ không xóa chúng. Để an toàn, chúng tôi khuyên bạn chuyển chúng sang thư mục khác.
+fix.update.user-files#other	Thư mục này chứa {count} tệp không thuộc ibisOffice. Cập nhật sẽ không xóa chúng. Để an toàn, chúng tôi khuyên bạn chuyển chúng sang thư mục khác.
 fix.update.manual	Đã có phiên bản mới {version}.
 fix.update.flatpak.detail	Từ trang tải xuống, lấy tệp .flatpak phù hợp với hệ thống (x86_64 hoặc aarch64) rồi cài đặt lại bằng lệnh sau: {command}
 fix.update.source.detail	Cập nhật mã nguồn và biên dịch lại. Trang tải xuống: {url}
@@ -2992,7 +3005,7 @@ docx.form-fill.export-csv	Ghi thành CSV
 docx.form-fill.export-json	Ghi thành JSON
 docx.form-fill.exported	Đã ghi
 docx.form-fill.load-csv	Đọc CSV
-docx.form-fill.csv-loaded	Đã đọc {count} hàng CSV; hàng đầu tiên điền vào biểu mẫu.
+docx.form-fill.csv-loaded#other	Đã đọc {count} hàng CSV; hàng đầu tiên điền vào biểu mẫu.
 docx.form-fill.csv-empty	CSV không có hàng nào.
 docx.form-fill.csv-native-only	Hiện chưa hỗ trợ đọc CSV trong phiên bản trình duyệt.
 docx.form-fill.prev	Hàng trước
@@ -3001,11 +3014,11 @@ docx.form-fill.write-documents	Ghi các tài liệu đã điền
 docx.form-fill.write-needs-file	Hãy lưu biểu mẫu trước; tệp của nó là mẫu của các tài liệu.
 docx.form-fill.write-needs-csv	Hãy đọc CSV trước; mỗi hàng tạo một tài liệu.
 docx.form-fill.write-definition	Chọn định nghĩa biểu mẫu (JSON hoặc YAML)
-docx.form-fill.write-done	Đã ghi {count} tài liệu (record-1.docx ...) vào thư mục.
+docx.form-fill.write-done#other	Đã ghi {count} tài liệu (record-1.docx ...) vào thư mục.
 docx.form-fill.load-definition	Đọc định nghĩa biểu mẫu
 docx.form-fill.make-definition	Tạo định nghĩa biểu mẫu (mọi trường là văn bản)
-docx.form-fill.definition-loaded	Đã đọc định nghĩa của {count} trường (kiểu, maxChars, định dạng).
-docx.form-fill.too-long	{chars} ký tự; giới hạn là {max}.
+docx.form-fill.definition-loaded#other	Đã đọc định nghĩa của {count} trường (kiểu, maxChars, định dạng).
+docx.form-fill.too-long#other	{chars} ký tự; giới hạn là {max}.
 docx.form-fill.not-number	Nhập một số (chữ số và dấu thập phân, không có dấu phẩy hoặc đơn vị).
 docx.form-fill.export-refused	Chưa ghi: hãy sửa các trường sau trước: {fields}
 fix.update.log-none	Chưa có nhật ký cập nhật.
@@ -3036,6 +3049,7 @@ medical.dicom.params-heading	Thông số hình ảnh và chụp (không phải t
 medical.dicom.params-head	| Mục | Giá trị |
 medical.dicom.warning.compressed	Cú pháp truyền `{ts_uid}` đã nén nên ảnh không được giải mã ở chế độ Wasm hoặc chế độ nhẹ, chỉ trích xuất siêu dữ liệu (hãy dùng ảnh không nén hoặc chuyển đổi trên phiên bản máy tính).
 medical.dicom.warning.size	Kích thước ảnh nằm ngoài phạm vi hỗ trợ nên đã bỏ qua xem trước.
+medical.dicom.warning.pixels-short	Dữ liệu ảnh ngắn hơn kích thước được khai báo nên đã bỏ qua bản xem trước.
 medical.dicom.warning.pixel-format	Định dạng điểm ảnh (samples={samples}, bits={bits}) không được hỗ trợ nên chỉ trích xuất siêu dữ liệu.
 medical.dicom.warning.j2k-unreadable	Không đọc được dữ liệu điểm ảnh JPEG 2000 nên chỉ trích xuất siêu dữ liệu.
 medical.dicom.warning.jls-unreadable	Không đọc được dữ liệu điểm ảnh JPEG-LS nên chỉ trích xuất siêu dữ liệu.
@@ -3044,15 +3058,15 @@ medical.dicom.warning.j2k-decode	Giải mã JPEG 2000 thất bại nên chỉ tr
 medical.dicom.warning.jls-decode	Giải mã JPEG-LS thất bại nên chỉ trích xuất siêu dữ liệu: {error}
 medical.dicom.warning.jxl-header	Không đọc được tiêu đề JPEG-XL nên chỉ trích xuất siêu dữ liệu: {error}
 medical.dicom.warning.jxl-frame	Không thể hiển thị khung JPEG-XL nên chỉ trích xuất siêu dữ liệu: {error}
-medical.dicom.warning.j2k-channels	Ảnh JPEG 2000 có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
-medical.dicom.warning.jls-channels	Ảnh JPEG-LS có {count} thành phần không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
-medical.dicom.warning.jxl-channels	Ảnh JPEG-XL có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.j2k-channels#other	Ảnh JPEG 2000 có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.jls-channels#other	Ảnh JPEG-LS có {count} thành phần không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.jxl-channels#other	Ảnh JPEG-XL có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
 medical.fhir.default-title	Tài liệu HL7 FHIR
 medical.fhir.default-title-xml	Tài liệu XML HL7 FHIR
 medical.cda.default-title	Tài liệu khám sức khỏe định kỳ (HL7 CDA)
 medical.fhir.default-title-docx	Thư giới thiệu chuyển tuyến
 medical.fhir.notice	Chế độ xem này là bản chuyển ghi có cấu trúc, trung thực từ dữ liệu HL7 FHIR và không hỗ trợ quyết định về chẩn đoán hay điều trị.
-medical.fhir.authenticity	**Tính xác thực (Nguồn gốc/Chữ ký)**: {provenance} nguồn gốc, {signatures} phần tử chữ ký (ký bởi: {signers})
+medical.fhir.authenticity#other	**Tính xác thực (Nguồn gốc/Chữ ký)**: {provenance} nguồn gốc, {signatures} phần tử chữ ký (ký bởi: {signers})
 medical.fhir.patient-heading	Thông tin bệnh nhân
 medical.fhir.patient-head	| Mục | Nội dung |
 medical.fhir.patient-id	Mã bệnh nhân
@@ -3143,7 +3157,7 @@ medical.pii.location.document	Tài liệu
 medical.pii.location.paragraph	Đoạn {no}
 medical.pii.detail.hidden-slide	Có chứa slide ẩn
 medical.pii.detail.notes	Ghi chú của người trình bày có chứa văn bản
-medical.pii.detail.comments	Có {count} nhận xét
+medical.pii.detail.comments#other	Có {count} nhận xét
 medical.pii.detail.hidden-sheet	Có chứa trang tính ẩn
 medical.pii.detail.personal-number	Tìm thấy chuỗi 12 chữ số có dạng Mã số cá nhân (My Number)
 medical.pii.detail.patient-id	Tìm thấy văn bản có mã bệnh nhân hoặc số người được bảo hiểm
@@ -3646,6 +3660,7 @@ pptx.normal-view	Chế độ Thường
 pptx.grid-view	Chế độ Lưới
 pptx.reading-view	Chế độ Đọc
 pptx.reading.slide-count	Slide {current} / {total}
+pptx.thumbnails-pane	Hình thu nhỏ
 pptx.notes	Hiển thị Ghi chú Diễn giả
 pptx.new-slide	Slide Mới
 pptx.duplicate-slide	Nhân bản Slide
@@ -4280,7 +4295,7 @@ fill.path.rect	Xanh dương sang Trắng từ Giữa, Hình chữ nhật
 fill.path.shape	Xanh dương sang Trắng từ Giữa, Hình
 pptx.chrome.clear-all-formatting	Xóa Tất cả Định dạng (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} giây
-pptx.chrome.count-shapes-selected	Đã chọn {count} hình
+pptx.chrome.count-shapes-selected#other	Đã chọn {count} hình
 pptx.chrome.pattern-preset	Mẫu ({preset})
 pptx.chrome.slide-index	Trang chiếu {index}
 pptx.grid-view.slide-n	Trang chiếu {n}
@@ -4430,14 +4445,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	Các hình được co giãn để v�
 pptx.theme-colors	Màu và Phông chữ Chủ đề…
 pptx.theme.palette	Bảng màu Chủ đề
 pptx.theme.palette-selected	Áp dụng Màu Chủ đề cho Slide đã chọn
-pptx.theme.palette.office	Office (Tiêu chuẩn)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	Blue II
 pptx.theme.save-theme	Lưu Chủ đề Hiện tại...
 pptx.theme.effects	Hiệu ứng Chủ đề
 pptx.theme.effects.office	Office (Tiêu chuẩn)
@@ -4562,7 +4569,7 @@ pptx.replace-fonts	Thay thế Phông chữ…
 pptx.replace-fonts.with	Bằng
 pptx.replace-fonts.replace	Thay bằng
 pptx.replace-fonts.fonts-used-presentation	Phông chữ được dùng trong bản trình bày
-pptx.replace-fonts.replaced-fonts-n-location-s	Đã thay phông chữ ở {n} vị trí
+pptx.replace-fonts.replaced-fonts-n-location-s#other	Đã thay phông chữ ở {n} vị trí
 pptx.replace-fonts.font-replace-was-not-found	Không tìm thấy phông chữ cần thay thế
 pptx.table-style-options	Tùy chọn Kiểu Bảng
 pptx.table-style	Kiểu Bảng
@@ -4664,7 +4671,7 @@ pptx.misc.clear-all-ink-slide	Xóa Mọi Nét vẽ trên Slide
 pptx.slideshow.see-all-slides	Xem Tất cả Slide
 pptx.misc.see-all-slides	Xem Tất cả Slide
 pptx.grid-view.slide-sorter	Trình sắp xếp Slide
-pptx.grid-view.n-slides	{n} Slide
+pptx.grid-view.n-slides#other	{n} Slide
 pptx.gridlines	Đường lưới
 pptx.guides	Đường dẫn hướng
 pptx.snap-to-grid	Bắt vào Lưới
@@ -5012,7 +5019,7 @@ pptx.print-panel.current-slide	Slide Hiện tại
 pptx.print-panel.custom-range	Phạm vi Tùy chỉnh
 pptx.print-panel.slides-placeholder	ví dụ: 1,3,5-8
 pptx.print-panel.full-page-slides	Slide Toàn trang
-pptx.print-panel.handouts-n-slides-per-page	Tài liệu phát ({n} Slide mỗi Trang)
+pptx.print-panel.handouts-n-slides-per-page#other	Tài liệu phát ({n} Slide mỗi Trang)
 pptx.print-panel.color	Màu
 pptx.print-panel.grayscale	Thang độ xám
 pptx.print-panel.pure-black-white	Đen trắng Thuần túy
@@ -5038,7 +5045,7 @@ pptx.compress.web-150-ppi	Web (150 ppi)
 pptx.compress.e-mail-96-ppi	Email (96 ppi)
 pptx.compress.compress-pictures	Nén Hình ảnh
 pptx.compress.no-pictures-can-made-smaller	Không có hình ảnh nào có thể thu nhỏ thêm
-pptx.compress.compressed-n-picture-s-before	Đã nén {n} hình ảnh ({before} KB xuống {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	Đã nén {n} hình ảnh ({before} KB xuống {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Đối tượng
 transition.dir.by-word	Từ
@@ -5169,15 +5176,15 @@ _pptx.company-value	Công ty: {value}
 _pptx.last-modified-by-value	Sửa đổi lần cuối bởi: {value}
 _pptx.custom-properties-count	Thuộc tính Tùy chỉnh ({count})
 _pptx.found-details	Đã tìm thấy: {details}
-_pptx.count-comments-found	Đã tìm thấy {count} nhận xét
-_pptx.speaker-notes-found-on-count-slides	Đã tìm thấy ghi chú diễn giả trên {count} slide
-_pptx.count-hidden-slides-found	Đã tìm thấy {count} slide ẩn
+_pptx.count-comments-found#other	Đã tìm thấy {count} nhận xét
+_pptx.speaker-notes-found-on-count-slides#other	Đã tìm thấy ghi chú diễn giả trên {count} slide
+_pptx.count-hidden-slides-found#other	Đã tìm thấy {count} slide ẩn
 _pptx.count-off-slide-objects-found	Đã tìm thấy {count} đối tượng ngoài slide
 _pptx.series-number	Chuỗi {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
-_pptx.count-slides	({count} slide)
+_pptx.count-slides#other	({count} slide)
 _pptx.shape-n	Hình {n}
-_pptx.n-times	🔁{n} Lần
+_pptx.n-times#other	🔁{n} Lần
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ Khi nhấp: {name}
@@ -5192,7 +5199,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slide {slide_num}: Độ 
 _pptx.the-contrast-between-the-text-color-text-and-the	Độ tương phản giữa màu chữ (#{text}) và màu nền (#{background}) thấp ({ratio}:1; khuyến nghị {recommended}:1 trở lên), nên văn bản có thể khó đọc. Hãy điều chỉnh màu chữ hoặc màu nền.
 _pptx.slide-slide-num-check-the-reading-order	Slide {slide_num}: Kiểm tra thứ tự đọc
 _pptx.slide-slide-num-duplicate-slide-title-title	Slide {slide_num}: Tiêu đề slide bị trùng ({title})
-_pptx.checked-again-count-issues	Đã kiểm tra lại: {count} vấn đề
+_pptx.checked-again-count-issues#other	Đã kiểm tra lại: {count} vấn đề
 _pptx.slide-slide-num-shape-name	Trang chiếu {slide_num} - {shape_name}
 _pptx.group-n	Nhóm {n}
 _pptx.name-text	{name}: {text}
@@ -5267,10 +5274,10 @@ _pptx.poster-image	Ảnh bìa
 _pptx.kind-background	Nền {kind}
 _pptx.slide-n-of-total	Slide {n} / {total}
 _pptx.left-indent-pt	Thụt lề trái
-_pptx.outer-shadow-count-shapes	Bóng đổ Ngoài ({count} hình)
+_pptx.outer-shadow-count-shapes#other	Bóng đổ Ngoài ({count} hình)
 _pptx.100	100%
 _pptx.items	mục
-_pptx.kind-count-shapes	{kind} ({count} hình)
+_pptx.kind-count-shapes#other	{kind} ({count} hình)
 _pptx.return-to-normal-view	Quay lại Chế độ Thường
 _pptx.first-line-indent-pt	Thụt lề dòng đầu
 _pptx.custom-show	Trình chiếu Tùy chỉnh
@@ -5279,7 +5286,7 @@ _pptx.n-of-total	{n} / {total}
 _pptx.speaker-notes	Ghi chú Diễn giả
 _pptx.paragraph-line-spacing-spacing-indentation	Đoạn văn (Khoảng cách Dòng, Khoảng cách, Thụt lề)
 _pptx.this-file-is-not-a-picture	Tệp này không phải hình ảnh.
-_pptx.glow-count-shapes	Phát sáng ({count} hình)
+_pptx.glow-count-shapes#other	Phát sáng ({count} hình)
 _pptx.can-t-save	Không thể lưu.
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	Nhập giá trị hợp lệ theo pt cho khoảng cách dòng, khoảng cách đoạn văn hoặc thụt lề.
 _pptx.replace-fonts	Thay thế Phông chữ
@@ -5453,7 +5460,7 @@ pptx.audio.insert-to-slide	Chèn vào Slide
 pptx.audio.recorded-inserted	Đã chèn âm thanh "{name}"
 pptx.audio-record	Ghi âm…
 pptx.media.section-title	Nén Phương tiện & Tương thích
-pptx.media.media-count	{count} tệp phương tiện
+pptx.media.media-count#other	{count} tệp phương tiện
 pptx.media.compress	Nén Phương tiện
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -5557,7 +5564,7 @@ pptx.compare.kind.line	Đường thẳng
 pptx.compare.kind.shape	Hình
 pptx.compare.kind.table	Bảng
 pptx.compare.kind.object	Đối tượng
-pptx.compare.title-count	{title} ({n} thay đổi)
+pptx.compare.title-count#other	{title} ({n} thay đổi)
 pptx.compare.slide-added	➕ [Đã thêm slide] Slide {n}: {title}
 pptx.compare.slide-deleted	➖ [Đã xóa slide] Slide {n}: {title}
 pptx.compare.slide-modified	📝 Trang chiếu {n}: {title}
@@ -6132,6 +6139,10 @@ pptx.grid-guides-panel.show-guides	Hiển thị đường dẫn hướng vẽ tr
 pptx.grid-guides-panel.smart-guides	Hiển thị đường dẫn thông minh khi các hình thẳng hàng
 pptx.grid-guides-panel.spacing-error	Nhập khoảng cách lưới là số từ 0,03 cm đến 14,2 cm
 pptx.links.enter-address	Nhập địa chỉ liên kết, hoặc chọn một vị trí trong tài liệu này.
+pptx.marp-theme	Chủ đề Marp…
+pptx.marp-theme.title	Chủ đề Marp
+pptx.marp-theme.theme	Chủ đề
+pptx.marp-theme.custom	(Màu tùy chỉnh)
 # ibisOffice UI text (Vietnamese): dùng chung (shell). Khóa<TAB>văn bản (shell/i18n.rs).
 menu.file	Tệp
 menu.edit	Chỉnh sửa
@@ -6820,6 +6831,8 @@ file.print-failed	Không thể in: {error}
 file.print-exit	Không thể in bằng Xem trước (mã thoát {status})
 file.pick-failed	Không thể chọn tệp: {error}
 file.opening	Đang mở {name}…
+file.saving-progress	Đang lưu {name}…
+file.exporting-progress	Đang xuất {name}…
 file.open-failed	Không thể mở {name}: {error}
 file.read-crashed	Không thể đọc nội dung tệp này (lỗi nội bộ)
 align.left	Căn trái
@@ -6954,6 +6967,10 @@ autocorrect.auto-lists	Chuyển đoạn văn bắt đầu bằng * hoặc 1. th�
 autocorrect.auto-borders	Chuyển đoạn văn có --- hoặc === thành đường viền khi nhấn Enter
 _shell.hide-notes-pane	Ẩn ghi chú
 _shell.show-notes-pane	Hiển thị ghi chú
+_shell.hide-thumbnails-pane	Ẩn hình thu nhỏ
+_shell.show-thumbnails-pane	Hiển thị hình thu nhỏ
+_shell.hide-navigation-pane	Ẩn ngăn dẫn hướng
+_shell.show-navigation-pane	Hiển thị ngăn dẫn hướng
 shell.linux-desktop.ask	Thêm ibisOffice vào danh sách ứng dụng của bạn?
 shell.linux-desktop.ask.detail	Sau đó bạn có thể khởi động từ danh sách ứng dụng, và nó xuất hiện trong "Mở bằng ứng dụng khác" đối với tài liệu, sổ làm việc và bản trình bày (.docx, .xlsx, .pptx và các loại khác). Nếu không, dock có thể không hiện biểu tượng của ibisOffice. Chỉ thư mục cá nhân của bạn bị thay đổi, và bạn có thể làm việc này sau bằng Trợ giúp > Thêm vào danh sách ứng dụng.
 shell.linux-desktop.yes	Thêm
@@ -6969,8 +6986,8 @@ grammar.missing-space	Thiếu khoảng trắng
 grammar.multiple-spaces	Nhiều khoảng trắng
 grammar.capitalization	Viết hoa
 editor.csv.loading-first	Đang tải CSV... (đã tải 100.000 hàng)
-editor.csv.loaded	Đã tải CSV ({rows} hàng)
-editor.csv.loading	Đang tải CSV... (đã tải {rows} hàng)
+editor.csv.loaded#other	Đã tải CSV ({rows} hàng)
+editor.csv.loading#other	Đang tải CSV... (đã tải {rows} hàng)
 shell.embed.download	Tải xuống
 shell.embed.close	Đóng
 settings.view.scrollbars-always	Luôn hiển thị thanh cuộn
@@ -7305,6 +7322,9 @@ shell.infobar.cmyk.choose-short	Chọn
 shell.infobar.cmyk.source	Mở trang tải xuống
 shell.infobar.cmyk.later	Để sau
 shell.infobar.cmyk.simple	Tiếp tục với chuyển đổi đơn giản
+shell.infobar.cjk-font.title	Phông chữ
+shell.infobar.cjk-font.message	PDF này dùng phông chữ tiếng Nhật, Trung hoặc Hàn không được nhúng và máy tính này không có phông nào trong số đó. Hãy tải phông chữ xuống để hiển thị văn bản.
+shell.infobar.cjk-font.download	Tải xuống phông chữ
 shell.cmyk.profile.title	Hồ sơ CMYK
 shell.cmyk.profile.simple	Chuyển đổi đơn giản (không có hồ sơ)
 shell.cmyk.profile.choose-file	Chọn tệp…
@@ -7419,7 +7439,7 @@ shell.web-pdf.making	Đang tạo PDF…
 shell.web-pdf.exported	Đã xuất PDF
 shell.web-pdf.print-opened	PDF đã được mở trong tab mới. Hãy in từ trình duyệt
 shell.web-pdf.pictures-skipped	Trong phiên bản trình duyệt, các cài đặt in về màu, khung, tờ phát, ghi chú và dàn ý không áp dụng cho PDF. Các trang được tạo như hiện có
-shell.web-pdf.missing-glyphs	Không thể lấy dữ liệu phông chữ, nên {count} ký tự bị thiếu trong PDF
+shell.web-pdf.missing-glyphs#other	Không thể lấy dữ liệu phông chữ, nên {count} ký tự bị thiếu trong PDF
 shell.host.export-not-allowed	Đã tắt xuất theo định dạng này.
 shell.host.local-save-refused	Tệp chưa được lưu vào máy tính này.
 shell.infobar.signature.title	Chữ ký số
@@ -7486,9 +7506,9 @@ shell.signature.report.pdf-signer	  Người ký (tên ghi trong trường chữ
 shell.signature.report.pdf-reason	  Lý do: {reason}
 shell.signature.report.pdf-format	  Định dạng chữ ký: {name}
 shell.signature.report.pdf-notice	Chỉ so sánh cấu trúc: vùng byte mà chữ ký bao phủ có khớp với tệp không và tệp có bị thêm dữ liệu sau khi ký không. Giá trị chữ ký (chữ ký của chứng chỉ), độ tin cậy và thu hồi của chứng chỉ, và dấu thời gian không được kiểm tra, nên đây không phải là kết luận chữ ký có hợp lệ.
-shell.signature.report.xps-count	Tệp này có {count} chữ ký số. Giá trị và giá trị băm của chúng không được so sánh.
+shell.signature.report.xps-count#other	Tệp này có {count} chữ ký số. Giá trị và giá trị băm của chúng không được so sánh.
 shell.signature.result.pdf-whole	vùng đã ký bao phủ toàn bộ tệp
-shell.signature.result.pdf-later	tệp được thêm dữ liệu sau khi ký (bản sửa đổi {revision}, {count} đối tượng bị thay đổi)
+shell.signature.result.pdf-later#other	tệp được thêm dữ liệu sau khi ký (bản sửa đổi {revision}, {count} đối tượng bị thay đổi)
 shell.signature.result.pdf-invalid	vùng đã ký bị lỗi cấu trúc hoặc không khớp với tệp
 shell.signature.report.ofd-algorithms	  Thuật toán: chữ ký {sig}, giá trị băm {check}
 toolbar.scene.doc.none	Không có
@@ -7541,7 +7561,7 @@ review.accessibility-check	Kiểm tra trợ năng…
 review.compatibility-check	Kiểm tra tương thích…
 review.pii-check	Kiểm tra thông tin cá nhân còn sót…
 pii.clean	Không tìm thấy thông tin cá nhân còn sót (slide hoặc trang tính ẩn, ghi chú, nhận xét, số giống Mã số cá nhân hoặc mã bệnh nhân).
-pii.found	{count} vị trí cần xem lại.
+pii.found#other	{count} vị trí cần xem lại.
 pii.more	{count} mục khác
 insert.medical-image	Hình ảnh y tế (DICOM)…
 dicom.insert.title	Ẩn danh và chèn hình ảnh y tế (DICOM)
@@ -7550,10 +7570,7 @@ dicom.insert.no-image	Không lấy được hình ảnh nào từ tệp DICOM n�
 dicom.insert.read-failed	Không thể đọc tệp: {error}
 dicom.insert.burned-in	Hình ảnh này được đánh dấu (BurnedInAnnotation) là có tên, ID hoặc ngày của bệnh nhân được in chìm vào điểm ảnh. Kéo qua các vùng đó ở ảnh bên trái để che đen trước khi chèn.
 dicom.insert.hint	Kéo qua hình ảnh để thêm vùng cần che đen. Kéo vùng để di chuyển.
-dicom.insert.ranges	Các vùng cần che đen
-dicom.insert.none	Chưa có vùng nào.
-dicom.insert.range-label	Vùng {no}   trái {x}   trên {y}   {width} × {height}
-dicom.rect.delete	Xóa
+dicom.insert.hint-select	{key}+bấm để thêm vùng vào vùng chọn hoặc bỏ ra. Bấm chuột phải để xóa các vùng đã chọn.
 dicom.insert.strip-dates	Xóa ngày (ngày nghiên cứu, chuỗi, thu nhận và nội dung)
 dicom.insert.extra-tags	Thêm thẻ cần xóa
 dicom.tags.open	Chọn thẻ...
@@ -7572,7 +7589,7 @@ dicom.tags.category.institution	Cơ sở
 dicom.tags.category.date	Ngày
 dicom.tags.category.device	Thiết bị
 dicom.tags.category.other	Khác
-dicom.insert.size	Kích thước hình ảnh: {width} × {height} điểm ảnh
+dicom.insert.size#other	Kích thước hình ảnh: {width} × {height} điểm ảnh
 dicom.insert.note	Dùng cho bài thuyết trình hội nghị, báo cáo ca bệnh và tài liệu nghiên cứu. Không dùng để chẩn đoán. Các vùng đã che đen được xóa khỏi điểm ảnh; điểm ảnh gốc không được giữ trong tài liệu.
 dicom.insert.apply	Chèn
 dicom.insert.inserted	Đã chèn hình ảnh y tế đã ẩn danh ({count} vùng đã che đen).
@@ -7618,7 +7635,7 @@ app.hide	Ẩn ibisOffice
 file.copy-download	Lưu bản sao (Tải xuống)
 shell.action.close	Đóng
 pii.remove	Xóa…
-pii.remove.what	Sẽ xóa: {slides} slide ẩn, {sheets} trang tính ẩn, {notes} ghi chú, {comments} nhận xét.
+pii.remove.what	Sẽ xóa: {slides}, {sheets}, {notes}, {comments}.
 pii.remove.confirm	Các mục này sẽ bị xóa khỏi tài liệu. Bạn có thể hoàn tác. Tiếp tục không?
 vsdx.read-only	Bản vẽ Visio chỉ đọc.
 vsdx.preview	Xem trước Visio · Chỉ đọc
@@ -7765,9 +7782,9 @@ view.show-jtd-images	Hiển thị hình ảnh nhúng Ichitaro
 view.show-jtd-body	Quay lại xem trước nội dung Ichitaro
 view.jtd-gallery-loading	Đang tải hình ảnh nhúng…
 view.jtd-no-embedded-images	Không tìm thấy hình ảnh nhúng nào có thể hiển thị. Xem trước nội dung không thay đổi.
-view.jtd-omitted-sheets	 {count} trang tính bổ sung không được hiển thị hoặc chuyển đổi.
+view.jtd-omitted-sheets#other	 {count} trang tính bổ sung không được hiển thị hoặc chuyển đổi.
 view.jtd-omitted-objects	 {count} vùng lưu đối tượng nhúng không được hiển thị hoặc chuyển đổi.
-view.jtd-omitted-frames	 Vị trí của {count} khung không được khôi phục (văn bản của chúng theo nội dung).
+view.jtd-omitted-frames#other	 Vị trí của {count} khung không được khôi phục (văn bản của chúng theo nội dung).
 file.jtd-read-only	Tài liệu Ichitaro chỉ đọc
 file.edit-as-docx	Chuyển thành tài liệu (DOCX) và sửa
 file.edit-as-docx-done	Đã chuyển thành tài liệu (DOCX). Định dạng không được hỗ trợ, hình ảnh và một số đường kẻ bảng bị bỏ qua. Hãy lưu riêng với tệp Ichitaro gốc.
@@ -7801,8 +7818,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	Với mỗi định dạng, chọn xem ibisOffice có được liệt kê trong "Mở bằng" của Explorer không, và ảnh thu nhỏ cùng ngăn xem trước có hiển thị nội dung do ibisOffice vẽ không. Thay đổi có hiệu lực ngay. Ứng dụng mở tệp khi nhấp đúp (ứng dụng mặc định) được chọn trong cài đặt Windows.
 settings.assoc.col-format	Định dạng
+settings.assoc.col-current	Mặc định hiện tại
+settings.assoc.col-actions	Thao tác
 settings.assoc.col-open	Mở bằng
 settings.assoc.col-thumbnail	Ảnh thu nhỏ
 settings.assoc.col-preview	Xem trước
@@ -7820,6 +7844,8 @@ settings.assoc.mac-current	Mặc định:
 settings.assoc.mac-none	Mặc định: không có
 settings.assoc.mac-set-default	Đặt ibisOffice làm mặc định
 settings.assoc.mac-restore	Trả lại
+settings.assoc.mac-quicklook	Mở Cài đặt Hệ thống cho Quick Look
+settings.assoc.mac-quicklook-note	Xem trước và hình thu nhỏ Quick Look của tệp ibisOffice được bật trong Cài đặt Hệ thống > Cài đặt chung > Mục đăng nhập và tiện ích mở rộng (Quick Look). ibisOffice chỉ mở trang đó và không thay đổi cài đặt.
 settings.assoc.android-note	Trên Android, hệ thống quyết định ứng dụng nào mở định dạng nào. Các định dạng mà ibisOffice được đặt làm mặc định sẽ được hoàn tác trên màn hình này ("Mở theo mặc định").
 settings.assoc.android-open	Mở cài đặt "Mở theo mặc định"
 shell.ai.settings.connections	Kết nối AI
@@ -7885,7 +7911,7 @@ shell.ai.test.title	Kiểm tra kết nối
 shell.ai.test.running	Đang kiểm tra kết nối...
 shell.ai.test.ok	Đã kết nối ({model}, {millis} ms)
 shell.ai.test.ok-no-model	Đã kết nối ({millis} ms)
-shell.ai.test.ok-models	Đã kết nối ({count} mô hình, {millis} ms)
+shell.ai.test.ok-models#other	Đã kết nối ({count} mô hình, {millis} ms)
 shell.ai.test.ok-unlisted	Đã kết nối ({model}, {millis} ms). Mô hình không có trong danh sách của dịch vụ.
 shell.ai.save.question	Có lỗi kết nối. Vẫn lưu?
 shell.ai.error.detail	Chi tiết: {detail}
@@ -7933,7 +7959,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	Thử lại
 shell.ai.panel.stop	Dừng
 shell.ai.error.too-long	Không thể gửi. Nội dung gửi quá nhiều. Hãy thu hẹp phạm vi.
-shell.ai.error.too-long-detail	{characters} ký tự (giới hạn là {limit})
+shell.ai.error.too-long-detail#other	{characters} ký tự (giới hạn là {limit})
 shell.ai.error.service	Dịch vụ AI trả về lỗi.
 shell.ai.note.applied	Đã áp dụng: {tool}
 shell.ai.note.read	Đã đọc: {what}
@@ -7943,8 +7969,20 @@ shell.ai.proposal.apply	Áp dụng
 shell.ai.proposal.reject	Bỏ
 shell.ai.proposal.undo-note	Sau khi áp dụng, Hoàn tác sẽ đưa chúng trở lại.
 shell.ai.error.tool-limit	Đã dừng: AI đã đạt giới hạn số vòng công cụ.
-shell.ai.error.tool-limit-detail	Tối đa {rounds} vòng
+shell.ai.error.tool-limit-detail#other	Tối đa {rounds} vòng
 shell.ai.proposal.now	Hiện tại: {value}
+shell.ai.file-access.title	Cho phép trợ lý AI đọc các tệp trong thư mục {folder}?
+shell.ai.file-access.note	Câu trả lời được giữ cho đến khi bạn thoát ibisOffice.
+shell.ai.file-access.allow	Cho phép
+shell.ai.file-access.deny	Không cho phép
+shell.ai.web-search.label	Cho phép AI dùng tìm kiếm web
+shell.ai.web-search.note	Dịch vụ AI có thể tính phí cho tìm kiếm web.
+shell.ai.send-limit.label	Số ký tự tối đa mỗi lần gửi
+shell.ai.send-limit.host-note	Giới hạn này do dịch vụ chủ quyết định.
+shell.ai.panel.shortened	Nội dung gửi quá dài nên các lượt trao đổi cũ được gửi ở dạng rút gọn.
+shell.ai.panel.attach	Đính kèm
+shell.ai.panel.new-session	Phiên mới
+shell.ai.panel.models	Mô hình
 shell.ai.web-unavailable	Trợ lý AI không có trong phiên bản trình duyệt.
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	Khu vực
@@ -8001,6 +8039,8 @@ pdf.copy-not-allowed	PDF này không cho phép sao chép (hãy mở bằng mật
 pdf.print-not-allowed	PDF này không cho phép in (hãy mở bằng mật khẩu chủ sở hữu để in).
 _shell.odf-protected-unsupported	Không hỗ trợ tệp OpenDocument được bảo vệ bằng mật khẩu.
 _shell.hwp-protected-unsupported	Không hỗ trợ tệp HWP 5.0 đã mã hóa, chỉ để phân phối hoặc có DRM.
+_shell.epub-fixed-layout	Không thể mở sách EPUB bố cục cố định. Chỉ có thể mở sách EPUB dàn trang linh hoạt.
+_shell.epub-encrypted	Sách EPUB này đã được mã hóa (DRM) nên không thể mở.
 _shell.ppt-protected	Bản trình bày PowerPoint 97-2003 (.ppt) này được bảo vệ bằng mật khẩu.
 _shell.xls-protected	Sổ làm việc Excel 97-2003 (.xls) này được bảo vệ bằng mật khẩu.
 _shell.encryption-unsupported	Không hỗ trợ cách mã hóa của tệp này ({what}).
@@ -8060,6 +8100,7 @@ shell.ai.object.fill	tô màu
 shell.ai.object.sql_query	truy vấn SQL
 shell.ai.did.other	Đã thay đổi tài liệu
 shell.ai.panel.to-bottom	Đến tin nhắn mới nhất
+shell.ai.panel.copy-selection	Sao chép
 shell.ai.doing.set	Đang thay đổi: {object}
 shell.ai.doing.insert	Đang chèn: {object}
 shell.ai.doing.delete	Đang xóa: {object}
@@ -8074,6 +8115,61 @@ shell.ai.doing.apply	Đang áp dụng: {object}
 shell.ai.doing.read	Đang đọc: {object}
 shell.ai.doing.other	Đang xử lý tài liệu
 shell.ai.progress.n	Đang xử lý {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	Thang xám
+theme-colors.blue_warm	Xanh dương ấm
+theme-colors.blue	Xanh dương
+theme-colors.blue_ii	Xanh dương II
+theme-colors.blue_green	Xanh dương lục
+theme-colors.green	Xanh lục
+theme-colors.green_yellow	Xanh lá Vàng
+theme-colors.yellow	Vàng
+theme-colors.yellow_orange	Vàng Cam
+theme-colors.orange	Cam
+theme-colors.orange_red	Cam Đỏ
+theme-colors.red_orange	Đỏ cam
+theme-colors.red	Đỏ
+theme-colors.red_violet	Đỏ Tím
+theme-colors.violet	Tím
+theme-colors.violet_ii	Tím II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	Độ trong suốt
+shape.kind.shape	Hình
+shape.kind.picture	Ảnh
+shell.open-original-unreadable	Không đọc được tệp gốc. Có thể tệp đã bị di chuyển hoặc xóa, hoặc quyền đọc đã hết hiệu lực. Hãy mở lại bằng “Mở”.
+shell.pick-image.title	Chọn hình ảnh từ
+shell.pick-image.photos	Ảnh
+shell.pick-image.files	Tệp
+view.oasys-read-only-notice	OASYS: bản xem trước chỉ đọc, chỉ có văn bản. Định dạng, hình ảnh, vị trí khung và chữ dọc bị lược bỏ.
+view.oasys-read-only-notice-unsupported#other	OASYS: bản xem trước chỉ đọc, chỉ có văn bản. Định dạng, hình ảnh, vị trí khung và chữ dọc bị lược bỏ. Có {count} ký tự không hiển thị được và được thay bằng �.
+file.oasys-read-only	Tài liệu OASYS chỉ đọc
+file.oasys-not-oasys	Đây không phải là tài liệu OASYS, hoặc là phiên bản OASYS không mở được (mở được tệp OASYS trực tuyến và tệp .oa2 của OASYS/Win)
+file.oasys-damaged	Tài liệu OASYS bị hỏng và không mở được
+file.oasys-too-large	Tài liệu OASYS quá lớn để mở
+sidebar.verifiable-credentials	Thông tin xác thực có thể kiểm chứng
+sidebar.marp-theme	Chủ đề Marp
+sidebar.reason.marp	Có trong bản trình bày .md của Marp
+sidebar.borders-shading	Viền và Tô bóng
+count.rows#other	{n} hàng
+count.columns#other	{n} cột
+count.errors#other	{n} lỗi
+count.warnings#other	{n} cảnh báo
+count.hints#other	{n} gợi ý
+count.records#other	{n} bản ghi
+count.fields#other	{n} trường
+count.hidden-slides#other	{n} slide ẩn
+count.hidden-sheets#other	{n} trang tính ẩn
+count.notes#other	{n} ghi chú
+count.comments#other	{n} nhận xét
+count.copies#other	{n} bản sao
+dedupe.unique-left#other	còn lại {n} giá trị duy nhất.
+_shell.live-update	Cập nhật Trực tiếp
 # ibisOffice UI text (Vietnamese): xlsx. Khóa<TAB>văn bản (shell/i18n.rs).
 xlsx.sort	Sắp xếp Vùng
 xlsx.delete-row	Xóa Hàng
@@ -9051,7 +9147,7 @@ xlsx.chart-3d-depth	Độ sâu
 xlsx.chart-3d-reset-defaults	Đặt lại Mặc định
 _xlsx.radar-style	Kiểu Radar
 xlsx.import-text	Từ Văn bản/CSV…
-import-text.done	Đã nhập {rows} hàng.
+import-text.done#other	Đã nhập {rows} hàng.
 import-text.file	Tệp: {file}
 import-text.encoding	Nguồn tệp: {encoding}
 import-text.delimiter	Dấu phân cách: {delimiter}
@@ -9138,7 +9234,7 @@ _xlsx.hidden-hide-the-formula	Ẩn (ẩn công thức)
 xlsx.cf-icons-reverse-menu	Bộ Biểu tượng Đảo ngược
 _xlsx.unnamed	(Chưa đặt tên)
 _xlsx.name-seconds-s	{name}, {seconds} giây
-_xlsx.count-shapes-selected	Đã chọn {count} Hình dạng
+_xlsx.count-shapes-selected#other	Đã chọn {count} Hình dạng
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, Nét đứt
 _xlsx.general	Chung
@@ -9163,7 +9259,7 @@ _xlsx.fill-fill-desc	Tô ({fill_desc})
 _xlsx.protection-protect-desc	Bảo vệ ({protect_desc})
 _xlsx.name-custom	{name} (Tùy chỉnh)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Vùng ô vượt giới hạn phiên bản cũ (65.536 hàng / 256 cột) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Trang tính này có {count} ô vượt kích thước tối đa của Excel 97-2003 (65.536 hàng, 256 cột). Khi mở bằng phiên bản cũ, dữ liệu ngoài vùng sẽ bị mất (ô đầu tiên: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	Trang tính này có {count} ô vượt kích thước tối đa của Excel 97-2003 (65.536 hàng, 256 cột). Khi mở bằng phiên bản cũ, dữ liệu ngoài vùng sẽ bị mất (ô đầu tiên: {cell_ref}).
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Chứa hàm không được hỗ trợ “{func}”
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	Hàm “{func}” không được hỗ trợ trong Excel 97-2003 và gây lỗi #NAME? khi mở bằng phiên bản cũ.
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Có từ bốn quy tắc định dạng có điều kiện trở lên
@@ -9173,7 +9269,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Bảng “{tbl_name}” sẽ được chuyển thành vùng thông thường
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline không hiển thị ở phiên bản cũ ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Tô chuyển màu sẽ được chuyển thành màu đặc ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Trang tính này có {count} ô tô chuyển màu. Excel 97-2003 thay bằng màu đặc gần đúng (ô đầu tiên: {cell_ref}).
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	Trang tính này có {count} ô tô chuyển màu. Excel 97-2003 thay bằng màu đặc gần đúng (ô đầu tiên: {cell_ref}).
 _xlsx.name-name-contains-unsupported-function-func	Tên “{name}”: chứa hàm không được hỗ trợ “{func}”
 _xlsx.the-function-func-in-this-defined-name-s-formula	Hàm “{func}” trong công thức của tên đã xác định này không được hỗ trợ trong Excel 97-2003.
 _xlsx.formula-n	Công thức{n}
@@ -9228,7 +9324,7 @@ _xlsx.mark-left-column	{mark} Cột Bên trái
 _xlsx.mark-create-links-to-source-data	{mark} Tạo Liên kết đến Dữ liệu Nguồn
 _xlsx.this-name-cannot-be-used-name	Không thể dùng tên này: {name}
 _xlsx.cannot-find-query	Không tìm thấy "{query}"
-_xlsx.replaced-n-occurrence-s	Đã thay thế {n} lần xuất hiện
+_xlsx.replaced-n-occurrence-s#other	Đã thay thế {n} lần xuất hiện
 _xlsx.rotate-90-clockwise	Xoay 90° Theo chiều Kim đồng hồ
 _xlsx.rotate-90-counterclockwise	Xoay 90° Ngược chiều Kim đồng hồ
 _xlsx.2-2-table	Bảng 2 × 2
@@ -9435,7 +9531,7 @@ _xlsx.unhide-workbook	Hiện sổ làm việc
 _xlsx.to-show-the-workbook-again-choose-unhide-window	Để hiện lại sổ làm việc, chọn Hiện Cửa sổ.
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	Nhập đúng vùng danh sách (ví dụ A1:C10).
 _xlsx.advanced	Nâng cao
-_xlsx.min-to-max-arguments	{min} đến {max} đối số
+_xlsx.min-to-max-arguments#other	{min} đến {max} đối số
 _xlsx.style-name	Tên Kiểu
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Nhập số nguyên từ 0 đến 500 cho khoảng cách phần tử.
 _xlsx.apply-template	Áp dụng Mẫu…
@@ -9515,7 +9611,7 @@ _xlsx.clear-validation-circles	Xóa Vòng tròn Xác thực
 _xlsx.unhide-window	Hiện Cửa sổ
 _xlsx.enter-a-valid-extract-range-for-example-h1	Nhập vùng trích xuất hợp lệ (ví dụ H1).
 _xlsx.criteria-range	Vùng điều kiện
-_xlsx.n-arguments	{n} đối số
+_xlsx.n-arguments#other	{n} đối số
 _xlsx.enter-a-style-name	Nhập tên kiểu.
 _xlsx.new-cell-style	Kiểu Ô Mới
 _xlsx.marker	Điểm đánh dấu
@@ -9973,12 +10069,12 @@ xlsx.slicer-settings.height	Chiều cao nút
 xlsx.slicer-settings.connections	Kết nối báo cáo: các PivotTable được bộ lọc lát cắt lọc
 xlsx.slicer-settings.bad-number	Cột: số nguyên từ 1 đến 20; chiều cao: 5 đến 200 pt.
 xlsx.slicer-settings.connect-one	Kết nối ít nhất một PivotTable.
-xlsx.links-banner.text	Cảnh báo bảo mật: sổ làm việc này liên kết đến {count} sổ làm việc khác. Các giá trị là giá trị được lưu lần cuối.
+xlsx.links-banner.text#other	Cảnh báo bảo mật: sổ làm việc này liên kết đến {count} sổ làm việc khác. Các giá trị là giá trị được lưu lần cuối.
 xlsx.links-banner.update	Cập nhật Giá trị
 xlsx.links-banner.edit	Chỉnh sửa Liên kết...
 xlsx.links-banner.close	Bỏ qua
-xlsx.links-banner.updated	Đã cập nhật giá trị của {count} liên kết.
-xlsx.links-banner.partly	Đã cập nhật {count} liên kết. Không tìm thấy tệp: {missing}
+xlsx.links-banner.updated#other	Đã cập nhật giá trị của {count} liên kết.
+xlsx.links-banner.partly#other	Đã cập nhật {count} liên kết. Không tìm thấy tệp: {missing}
 xlsx.query-from-table	Từ Bảng/Vùng…
 xlsx.query-from-sqlite	Từ Tệp SQLite
 query.sqlite-tables	Chọn Bảng SQLite
@@ -10001,7 +10097,7 @@ query.refresh	Làm mới
 query.delete	Xóa
 query.deleted	Đã xóa truy vấn {name}. Trang tính đã tải dữ liệu vẫn được giữ lại.
 query.refresh-failed	Không thể làm mới {name}: {error}
-query.refreshed	Đã làm mới {name} ({rows} hàng).
+query.refreshed#other	Đã làm mới {name} ({rows} hàng).
 query.queries-title	Truy vấn & Kết nối
 query.editor-title	Trình chỉnh sửa Truy vấn
 query.close-and-load	Đóng & Tải
@@ -10026,7 +10122,7 @@ query.source	Nguồn
 query.source-blank	Truy vấn Trống
 query.ok	OK
 query.hint	Chọn một thao tác ở trên. Chọn cột theo tiêu đề trước để dùng chúng.
-query.status	{columns} cột, {rows} hàng
+query.status	{columns}, {rows}
 query.tab.home	Trang đầu
 query.tab.transform	Biến đổi
 query.tab.add	Thêm Cột
@@ -10231,10 +10327,10 @@ import-text.to-this-sheet	Tải vào: trang tính này
 import-text.to-new-sheet	Tải vào: trang tính mới
 xlsx.export-xls	Sổ làm việc Excel 97-2003 (.xls, Toàn bộ Sổ làm việc)
 xls.left-out	Đã lưu. Định dạng cũ (.xls) không thể chứa các mục này nên đã bỏ qua: {items}
-xls.item.drawings	{n} hình ảnh, biểu đồ hoặc hình dạng
-xls.item.other	{n} ghi chú, định dạng có điều kiện, xác thực hoặc bảng
-xls.item.formulas	{n} công thức được lưu dưới dạng giá trị
-xls.item.cells	{n} ô vượt giới hạn hàng và cột
+xls.item.drawings#other	{n} hình ảnh, biểu đồ hoặc hình dạng
+xls.item.other#other	{n} ghi chú, định dạng có điều kiện, xác thực hoặc bảng
+xls.item.formulas#other	{n} công thức được lưu dưới dạng giá trị
+xls.item.cells#other	{n} ô vượt giới hạn hàng và cột
 xls.separator	;
 xlsx.timeline.all-periods	Tất cả Kỳ
 xlsx.timeline.level.years	Năm
@@ -10529,7 +10625,7 @@ _xlsx.pivot-style-applied	Đã áp dụng kiểu PivotTable "{style}"
 _xlsx.cannot-use-on-multiple-selections	Lệnh này không thể dùng trên nhiều vùng chọn
 xlsx.match-entire-cell	Khớp toàn bộ nội dung ô
 xlsx.find-all	Tìm Tất cả
-_xlsx.find-matches-count	Tìm thấy {n} ô
+_xlsx.find-matches-count#other	Tìm thấy {n} ô
 xlsx.find-results	Kết quả Tìm kiếm
 xlsx.comment-new	Nhận xét Mới
 xlsx.comment-reply	Trả lời Nhận xét…
@@ -10665,7 +10761,7 @@ xlsx.solver.reset-all	Đặt lại Tất cả
 xlsx.pivot.sum-of	Tổng của {name}
 xlsx.pivot.count-of	Đếm của {name}
 xlsx.size.preset-default-row	18.75 pt (Mặc định)
-xlsx.size.preset-chars	{n} ký tự
+xlsx.size.preset-chars#other	{n} ký tự
 xlsx.size.preset-default-column	8.43 ký tự (Mặc định)
 _xlsx.data-validation	Xác thực Dữ liệu
 _xlsx.clear-all	Xóa Tất cả
@@ -10826,7 +10922,6 @@ xlsx.sort-level.edit	Chỉnh sửa điều kiện sắp xếp
 
 xlsx.sort.has-header	Dùng hàng đầu tiên làm tiêu đề
 
-xlsx.sort-realtime	Cập nhật theo thời gian thực
 
 text-columns.quote-label	Ký tự bao văn bản
 text-columns.column-label	Cột {n}
@@ -10874,7 +10969,7 @@ xlsx.names.filter.kind-lambda	Kiểu: LAMBDA
 xlsx.names.filter.errors-only	Chỉ tên có lỗi
 xlsx.names.filter.hide-helpers	Ẩn tên phụ (bắt đầu bằng _ hoặc ¥)
 xlsx.names.filter.clear	Xóa bộ lọc
-xlsx.names.count	{total} tên
+xlsx.names.count#other	{total} tên
 xlsx.names.count-filtered	Hiển thị {shown} trên {total}
 xlsx.names.col.name	Tên
 xlsx.names.col.value	Giá trị
@@ -10895,7 +10990,7 @@ xlsx.names.dialog.current-value	Giá trị hiện tại
 xlsx.names.dialog.lambda-args	Tham số
 xlsx.names.dialog.arg-required	Bắt buộc
 xlsx.names.dialog.arg-optional	Tùy chọn
-xlsx.names.dialog.length	{n} ký tự
+xlsx.names.dialog.length#other	{n} ký tự
 xlsx.names.dialog.error-ref	Trang tính hoặc ô được tham chiếu đã bị xóa. Hãy chọn tham chiếu mới.
 xlsx.names.action.add	Thêm
 xlsx.names.action.update	Cập nhật
@@ -10903,7 +10998,7 @@ xlsx.names.action.cancel	Hủy
 xlsx.names.action.edit-row	Sửa: {name}
 xlsx.names.action.delete-row	Xóa: {name}
 xlsx.names.action.more	Thao tác khác
-xlsx.names.menu.paste	Dán danh sách vào trang tính ({n} tên hiển thị tại {cell})
+xlsx.names.menu.paste#other	Dán danh sách vào trang tính ({n} tên hiển thị tại {cell})
 xlsx.names.menu.copy	Sao chép tên hiển thị dưới dạng TSV
 xlsx.names.menu.create-from-selection	Tạo từ vùng chọn (hàng trên cùng)
 xlsx.names.menu.create-left	Tạo từ vùng chọn (cột bên trái)
@@ -10920,9 +11015,9 @@ xlsx.names.status.invalid-name	"{name}" không thể dùng làm tên
 xlsx.names.toast.added	Đã thêm tên "{name}"
 xlsx.names.toast.updated	Đã cập nhật tên "{name}"
 xlsx.names.toast.deleted	Đã xóa tên "{name}" (Hoàn tác để khôi phục)
-xlsx.names.toast.pasted	Đã dán {n} tên tại {cell} (Hoàn tác để khôi phục)
-xlsx.names.toast.deleted-errors	Đã xóa {n} tên có lỗi (Hoàn tác để khôi phục)
-xlsx.names.toast.copied	Đã sao chép {n} tên
+xlsx.names.toast.pasted#other	Đã dán {n} tên tại {cell} (Hoàn tác để khôi phục)
+xlsx.names.toast.deleted-errors#other	Đã xóa {n} tên có lỗi (Hoàn tác để khôi phục)
+xlsx.names.toast.copied#other	Đã sao chép {n} tên
 xlsx.cf.fill-color	Màu tô
 xlsx.cf.text-color	Màu chữ
 xlsx.cf.stop-if-true	Dừng nếu đúng
@@ -10933,8 +11028,8 @@ xlsx.format-pane.tab-protection	Bảo vệ
 xlsx.table-design.tab-design	Thiết kế
 xlsx.table-design.tab-commands	Lệnh
 xlsx.pivot-fields.search-placeholder	Tìm trường
-xlsx.pivot-fields.count-all	{n} trường
-xlsx.pivot-fields.count-found	{n} trên {total} trường
+xlsx.pivot-fields.count-all#other	{n} trường
+xlsx.pivot-fields.count-found#other	{n} trên {total} trường
 xlsx.pivot-fields.hint	Kéo trường, hoặc đánh dấu để đặt
 xlsx.pivot-fields.column-field	Trường
 xlsx.pivot-fields.column-area	Đặt trong
@@ -10987,7 +11082,6 @@ xlsx.pivot.name-exists	Tên trường PivotTable đã tồn tại.
 xlsx.pivot.name-null	Không thể nhập giá trị null làm tên mục hoặc trường trong báo cáo PivotTable.
 xlsx.pivot.name-formula	Không thể nhập công thức làm tên mục hoặc trường trong báo cáo PivotTable.
 xlsx.pivot.not-an-item	'{item}' không phải là mục trong trường này.
-xlsx.format-pane.live-update	Cập nhật Trực tiếp
 xlsx.format-pane.rotation-numeric	Số
 xlsx.format-pane.underline	Gạch chân
 xlsx.format-pane.stop-color	Màu Điểm dừng
@@ -11017,13 +11111,12 @@ xlsx.grid.plus-column	Thêm một cột (nhấp chuột phải: nhiều cột)
 xlsx.grid.plus-row	Thêm một hàng (nhấp chuột phải: nhiều hàng)
 xlsx.grid.at-limit-columns	Lưới đã có số cột tối đa có thể.
 xlsx.grid.at-limit-rows	Lưới đã có số hàng tối đa có thể.
-xlsx.grid.paste-trimmed	Nội dung dán lớn hơn lưới lớn nhất ({columns} cột x {rows} hàng): phần nằm ngoài đã bị bỏ.
+xlsx.grid.paste-trimmed	Nội dung dán lớn hơn lưới lớn nhất ({columns} x {rows}): phần nằm ngoài đã bị bỏ.
 xlsx.machine-readability-check	Digital Agency: Kiểm tra Khả năng Đọc bằng Máy…
 xlsx.machine.title	Khả năng đọc bằng máy
 xlsx.machine.desc	Kiểm tra sự phù hợp với “{rule}” của Digital Agency. Tương đương {tool} ver.{version}.
 xlsx.machine.rule-link	Quy tắc về Khả năng đọc bằng máy trong Dữ liệu Hành chính
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	Kiểm tra theo thời gian thực
 xlsx.machine.passed	Không tìm thấy vấn đề về khả năng đọc bằng máy.
 xlsx.machine.passed-sub	Không tìm thấy ô gộp, hàng hoặc cột ẩn, công thức hoặc đối tượng nào.
 xlsx.machine.scope-note	Chỉ kiểm tra các mục có thể đánh giá từ nội dung trang tính. Không kiểm tra bảng mã, mã vùng, đơn vị và tương tự.
@@ -11147,10 +11240,10 @@ query.sql-alias-twice	Tên đầu vào "{alias}" được dùng hai lần
 query.sql-bad-max	Nhập giới hạn là số nguyên
 query.sql-unknown-file	"{name}" không phải loại tệp có thể đọc
 query.sql-web-csv-only	Phiên bản trình duyệt chỉ đọc được tệp CSV và TSV cho SQL (các loại khác cần phiên bản máy tính)
-query.sql-too-many	Tối đa {max} đầu vào
+query.sql-too-many#other	Tối đa {max} đầu vào
 query.sql-file-missing	Chưa chọn tệp "{name}" cho "{alias}"
 query.sql-check-over	Kiểm tra "{name}" vượt giới hạn: {value} (giới hạn {max}). Không tải gì cả.
-query.refreshed-change	Đã làm mới {name} ({before} hàng -> {rows} hàng).
+query.refreshed-change	Đã làm mới {name} ({before} -> {rows}).
 xlsx.refresh-sql-queries	Làm mới Tất cả Truy vấn SQL…
 query.sql-none	Sổ làm việc này không có truy vấn SQL nào
 query.sql-refreshed-all	Đã làm mới truy vấn SQL: {done}; chưa làm mới: {failed}.
@@ -11203,3 +11296,126 @@ xlsx.cell-style.currency0	Tiền tệ [0]
 xlsx.cell-style.percent	Phần trăm
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	Thông tin xác thực có thể kiểm chứng…
+xlsx.verifiable-credential.title	Thông tin xác thực có thể kiểm chứng
+xlsx.verifiable-credential.tab-present	Trình bày
+xlsx.verifiable-credential.tab-issue	Phát hành
+xlsx.verifiable-credential.tab-verify	Xác minh
+xlsx.verifiable-credential.template	Mẫu
+xlsx.verifiable-credential.template-pid	PID (danh tính)
+xlsx.verifiable-credential.template-mdl	mDL (giấy phép lái xe)
+xlsx.verifiable-credential.template-applied	Đã đặt mẫu vào trang tính.
+xlsx.verifiable-credential.claim-name	Tên tuyên bố
+xlsx.verifiable-credential.bind-selective	Tiết lộ có chọn lọc vùng chọn
+xlsx.verifiable-credential.bind-always	Luôn tiết lộ vùng chọn
+xlsx.verifiable-credential.bound	Đã đặt tên {name}.
+xlsx.verifiable-credential.bind-error	Không thể biến vùng chọn thành tuyên bố. Hãy nhập tên (chữ, số và . _ -) hoặc viết tên vào ô bên trái.
+xlsx.verifiable-credential.issuer	Bên phát hành (iss)
+xlsx.verifiable-credential.type	Loại (vct)
+xlsx.verifiable-credential.include-holder-key	Gắn với khóa của người nắm giữ (cnf)
+xlsx.verifiable-credential.issuer-key	Khóa của bên phát hành
+xlsx.verifiable-credential.holder-key	Khóa của người nắm giữ
+xlsx.verifiable-credential.no-key	Không có
+xlsx.verifiable-credential.create-key	Tạo
+xlsx.verifiable-credential.import-key	Nhập…
+xlsx.verifiable-credential.copy-public-key	Sao chép khóa công khai
+xlsx.verifiable-credential.delete-key	Xóa
+xlsx.verifiable-credential.key-created	Đã tạo khóa.
+xlsx.verifiable-credential.key-imported	Đã nhập khóa.
+xlsx.verifiable-credential.key-deleted	Đã xóa khóa.
+xlsx.verifiable-credential.error.not-a-private-key	Đây không phải khóa riêng EC P-256 (JWK có d).
+xlsx.verifiable-credential.error.key-seal-lost	Không mở được khóa (niêm phong đã thay đổi hoặc bị mất). Hãy tạo hoặc nhập lại khóa.
+xlsx.verifiable-credential.error.key-unavailable	Không thể lưu khóa (không ghi được vào thư mục cài đặt).
+xlsx.verifiable-credential.file-unreadable	Không đọc được tệp.
+xlsx.verifiable-credential.no-issuer-key-guide	Chưa có khóa của bên phát hành. Hãy tạo khóa hoặc nhập tệp JWK.
+xlsx.verifiable-credential.no-holder-key-guide	Chưa có khóa của người nắm giữ. Hãy tạo khóa hoặc nhập tệp JWK.
+xlsx.verifiable-credential.no-claims	Trang tính chưa có tuyên bố. Hãy dùng mẫu hoặc biến một vùng thành tuyên bố.
+xlsx.verifiable-credential.issue-credential	Phát hành
+xlsx.verifiable-credential.issued#other	Đã phát hành ({count} tuyên bố, {selective} tiết lộ có chọn lọc).
+xlsx.verifiable-credential.copy-sd-jwt	Sao chép SD-JWT
+xlsx.verifiable-credential.copy-mdoc	Sao chép mdoc
+xlsx.verifiable-credential.copied	Đã sao chép.
+xlsx.verifiable-credential.request	Yêu cầu OpenID4VP
+xlsx.verifiable-credential.read-request	Đọc yêu cầu
+xlsx.verifiable-credential.request-invalid	Không đọc được đây là yêu cầu OpenID4VP.
+xlsx.verifiable-credential.request-read#other	Đã đọc yêu cầu của {verifier} ({count} tuyên bố được yêu cầu).
+xlsx.verifiable-credential.refusal.no-audience	Yêu cầu không có bên xác minh (client_id) nên không tạo bản trình bày.
+xlsx.verifiable-credential.refusal.no-nonce	Yêu cầu không có nonce nên không tạo bản trình bày (có thể bị phát lại).
+xlsx.verifiable-credential.claims	Tuyên bố sẽ tiết lộ
+xlsx.verifiable-credential.create-presentation	Tạo bản trình bày
+xlsx.verifiable-credential.presented#other	Đã tạo bản trình bày ({count} tuyên bố được tiết lộ).
+xlsx.verifiable-credential.copy-vp-token	Sao chép vp_token
+xlsx.verifiable-credential.send	Gửi cho bên xác minh
+xlsx.verifiable-credential.sending	Đang gửi…
+xlsx.verifiable-credential.sent	Đã gửi (HTTP {status}).
+xlsx.verifiable-credential.sent-redirect	Đã gửi (HTTP {status}). Bên xác minh tiếp tục tại: {uri}
+xlsx.verifiable-credential.send-refused	Bên xác minh không chấp nhận (HTTP {status}).
+xlsx.verifiable-credential.no-response-uri	Yêu cầu không có response_uri. Hãy sao chép vp_token và chuyển đi.
+xlsx.verifiable-credential.uri.empty	response_uri trống.
+xlsx.verifiable-credential.uri.too-long	response_uri quá dài.
+xlsx.verifiable-credential.uri.bad-character	response_uri có ký tự không được phép.
+xlsx.verifiable-credential.uri.bad-host	Máy chủ của response_uri không hợp lệ.
+xlsx.verifiable-credential.uri.not-encrypted	response_uri không mã hóa (http://) chỉ dùng trên máy tính này.
+xlsx.verifiable-credential.uri.not-http	response_uri phải là https://.
+xlsx.verifiable-credential.net.unreachable	Không kết nối được bên xác minh.
+xlsx.verifiable-credential.net.timeout	Bên xác minh không trả lời kịp thời.
+xlsx.verifiable-credential.net.tls	Không thể tin cậy kết nối mã hóa tới bên xác minh.
+xlsx.verifiable-credential.net.failed	Không gửi được.
+xlsx.verifiable-credential.too-long	Quá dài (tối đa 512 KB).
+xlsx.verifiable-credential.credential	Thông tin xác thực (SD-JWT hoặc mdoc)
+xlsx.verifiable-credential.issuer-public-key	Khóa công khai của bên phát hành (JWK)
+xlsx.verifiable-credential.expected-audience	Đối tượng (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	Xác minh
+xlsx.verifiable-credential.verified	Đã xác minh.
+xlsx.verifiable-credential.not-verified	Không xác minh được.
+xlsx.verifiable-credential.read-failed	Không đọc được dưới dạng SD-JWT hay mdoc.
+xlsx.verifiable-credential.import	Nhập vào trang tính
+xlsx.verifiable-credential.import-unverified	Nhập cả khi chưa xác minh
+xlsx.verifiable-credential.imported	Đã nhập vào trang tính.
+xlsx.verifiable-credential.failure.no-issuer-key	Không có khóa công khai của bên phát hành nên chưa kiểm tra chữ ký.
+xlsx.verifiable-credential.failure.issuer-signature	Chữ ký của bên phát hành không khớp.
+xlsx.verifiable-credential.failure.hash-algorithm	Không hỗ trợ thuật toán băm (_sd_alg).
+xlsx.verifiable-credential.failure.unreferenced-disclosure	Có phần tiết lộ không được tham chiếu trong nội dung đã ký.
+xlsx.verifiable-credential.failure.repeated-disclosure	Một phần tiết lộ xuất hiện hai lần.
+xlsx.verifiable-credential.failure.expired	Đã hết hạn (exp).
+xlsx.verifiable-credential.failure.not-yet-valid	Chưa có hiệu lực (nbf).
+xlsx.verifiable-credential.failure.key-binding-missing	Thiếu chữ ký của người nắm giữ (Key Binding JWT).
+xlsx.verifiable-credential.failure.key-binding-form	Chữ ký của người nắm giữ (Key Binding JWT) sai định dạng.
+xlsx.verifiable-credential.failure.key-binding-signature	Chữ ký của người nắm giữ (Key Binding JWT) không khớp với khóa trong cnf.
+xlsx.verifiable-credential.failure.key-binding-hash	Chữ ký của người nắm giữ không thuộc thông tin xác thực này (sd_hash).
+xlsx.verifiable-credential.failure.audience	Đối tượng (aud) không khớp.
+xlsx.verifiable-credential.failure.nonce	Nonce không khớp.
+xlsx.verifiable-credential.failure.digests	Mã băm các mục của mdoc không khớp.
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	Tuyên bố (PID)
+xlsx.verifiable-credential.template.header-element	Phần tử (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	Giá trị
+xlsx.verifiable-credential.template.header-disclose	Tiết lộ
+xlsx.verifiable-credential.template.always	Luôn luôn
+xlsx.verifiable-credential.template.vct	Loại thông tin xác thực
+xlsx.verifiable-credential.template.iss	Bên phát hành
+xlsx.verifiable-credential.template.family-name	Họ
+xlsx.verifiable-credential.template.given-name	Tên
+xlsx.verifiable-credential.template.birth-date	Ngày sinh
+xlsx.verifiable-credential.template.country	Mã quốc gia
+xlsx.verifiable-credential.template.region	Vùng
+xlsx.verifiable-credential.template.locality	Địa phương
+xlsx.verifiable-credential.template.postal-code	Mã bưu chính
+xlsx.verifiable-credential.template.age-over-20	Từ 20 tuổi trở lên
+xlsx.verifiable-credential.template.age-over-18	Từ 18 tuổi trở lên
+xlsx.verifiable-credential.template.nationalities	Quốc tịch
+xlsx.verifiable-credential.template.issuing-country	Quốc gia cấp
+xlsx.verifiable-credential.template.issuing-authority	Cơ quan cấp
+xlsx.verifiable-credential.template.document-number	Số giấy phép
+xlsx.verifiable-credential.template.issue-date	Ngày cấp
+xlsx.verifiable-credential.template.expiry-date	Ngày hết hạn
+xlsx.verifiable-credential.template.driving-privileges	Hạng giấy phép
+xlsx.verifiable-credential.template.sample-family-name	Yamada
+xlsx.verifiable-credential.template.sample-given-name	Taro
+xlsx.verifiable-credential.template.sample-region	Tokyo
+xlsx.verifiable-credential.template.sample-locality	Chiyoda
+xlsx.verifiable-credential.template.sample-authority	Ủy ban An ninh Công cộng Tokyo
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	Nhập số từ 0 trở lên cho lề.
+xlsx.cell.calculating	Đang tính…

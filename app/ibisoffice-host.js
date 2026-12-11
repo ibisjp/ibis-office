@@ -21,7 +21,7 @@ export function mount(container, init) {
 }
 // ---------- The bridge: attachIframe ----------
 /** The names of the functions of `IbisOfficeHost`. */
-export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'];
+export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'readFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'];
 const PRINT_TAB_URL_LIFETIME_MS = 10 * 60 * 1000;
 function failure(message) {
     return { ok: false, reason: 'other', message };

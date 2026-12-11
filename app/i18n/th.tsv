@@ -458,8 +458,8 @@ docx.context-menu.delete-column	ลบคอลัมน์
 docx.paragraph-panel.align-indent	การจัดแนว & การเยื้อง
 docx.cell-structure.merging-splitting-cells-can-t	ไม่สามารถบันทึกการรวมหรือแยกเซลล์ในเอกสารนี้: {error}
 docx.find.i-n	{i} จาก {n}
-docx.find.n-results	ผลลัพธ์ {n} รายการ
-docx.mod.n-characters	{n} อักขระ
+docx.find.n-results#other	ผลลัพธ์ {n} รายการ
+docx.mod.n-characters#other	{n} อักขระ
 docx.style-panel.modify-style-name	แก้ไขสไตล์: {name}
 docx.help-panels.heading-n	หัวเรื่อง {n}
 docx.toolbar.toc-n	สารบัญ {n}
@@ -474,6 +474,19 @@ docx.toolbar.phonetic-guide	ฟุริงานะ…
 docx.ruby-panel.phonetic-guide	ฟุริงานะ
 docx.ruby-panel.ruby-text	ข้อความฟุริงานะ
 docx.ruby-panel.remove-ruby	ลบฟุริงานะ
+docx.ruby-panel.unify	ใช้ระยะเลื่อน ขนาด และแบบอักษรกับทั้งเอกสาร
+docx.ruby-panel.offset	ระยะเลื่อน
+docx.ruby-panel.font	แบบอักษร
+docx.ruby-panel.size	ขนาด
+docx.ruby-panel.alignment	การจัดแนว
+docx.ruby-panel.align-center	กึ่งกลาง
+docx.ruby-panel.align-distribute-1	กระจาย 1
+docx.ruby-panel.align-distribute-2	กระจาย 2
+docx.ruby-panel.align-left	ซ้าย
+docx.ruby-panel.align-right	ขวา
+docx.ruby-panel.align-right-vertical	ขวาแนวตั้ง
+docx.ruby-panel.split	แยก
+docx.ruby-panel.join	รวม
 docx.ruby-panel.select-text-add-phonetic-guide	เลือกข้อความที่จะเพิ่มฟุริงานะ
 xlsx.table-to-range	แปลงเป็นช่วง
 xlsx.conditional-menu	การจัดรูปแบบตามเงื่อนไข
@@ -676,13 +689,6 @@ docx.picture.saturation.50	ความอิ่มตัว 50%
 docx.picture.saturation.100	ความอิ่มตัว 100% (ปกติ)
 docx.picture.saturation.200	ความอิ่มตัว 200%
 docx.picture.saturation.300	ความอิ่มตัว 300%
-docx.picture.transparency	ความโปร่งใสของรูปภาพ
-docx.picture.transparency.0	ความโปร่งใส 0% (ทึบ)
-docx.picture.transparency.15	ความโปร่งใส 15%
-docx.picture.transparency.30	ความโปร่งใส 30%
-docx.picture.transparency.50	ความโปร่งใส 50%
-docx.picture.transparency.65	ความโปร่งใส 65%
-docx.picture.transparency.80	ความโปร่งใส 80%
 docx.picture.soft-edge	ขอบนุ่ม
 docx.picture.soft-edge.none	ไม่มี
 docx.picture.soft-edge.1pt	1 พอยต์
@@ -1162,7 +1168,7 @@ docx.merge-panel.there-no-recipient-list	ไม่มีรายการผู
 docx.merge-panel.there-no-document	ไม่มีเอกสาร
 docx.merge-panel.mail-merge	การผสานจดหมาย
 docx.mail-merge	การผสานจดหมาย…
-merge.done	บันทึกผลลัพธ์สำหรับผู้รับ {n} ราย
+merge.done#other	บันทึกผลลัพธ์สำหรับผู้รับ {n} ราย
 docx.picture-panel.picture-corrections	การแก้ไขรูปภาพ
 docx.picture-panel.brightness-10-percent	ความสว่าง −10%
 docx.picture-panel.brightness-plus-10-percent	ความสว่าง +10%
@@ -1214,7 +1220,7 @@ _docx.moved-to-item-name-idx	ย้ายไปที่ {item_name} {idx} แ�
 _docx.moved-to-bookmark-name	ย้ายไปที่บุ๊กมาร์ก "{name}" แล้ว
 _docx.picture-n	รูปภาพ {n}
 _docx.heading-level	หัวเรื่อง {level}
-_docx.table-rows-rows-columns-columns	ตาราง ({rows} แถว × {columns} คอลัมน์)
+_docx.table-rows-rows-columns-columns	ตาราง ({rows} × {columns})
 _docx.author-text	{author}: {text}
 _docx.merged-result-n	ผลลัพธ์การผสาน {n}
 _docx.style-st	สไตล์: {st}
@@ -1233,7 +1239,7 @@ _docx.form-item-2	รายการ 2
 _docx.form-item-3	รายการ 3
 _docx.heading-level-skipped-from-prev-to-curr-title	ข้ามระดับหัวเรื่องจาก {prev} ไป {curr} ({title})
 _docx.unclear-link-text-text-use-descriptive-text-that	ข้อความลิงก์ไม่ชัดเจน ("{text}") ใช้ข้อความที่อธิบายว่าลิงก์ไปที่ใด
-_docx.check-results-errors-errors-warnings-warnings-no	ผลการตรวจสอบ: ข้อผิดพลาด {errors} รายการ คำเตือน {warnings} รายการ คำแนะนำ {notices} รายการ
+_docx.check-results-errors-errors-warnings-warnings-no	ผลการตรวจสอบ: {errors} {warnings} {notices}
 _docx.index-heading-symbols	สัญลักษณ์
 _docx.no-index-entries-found	ไม่พบรายการดัชนี
 _docx.hyphen	ขีดกลาง (hyphen)
@@ -1281,7 +1287,7 @@ _docx.cannot-accept-or-reject-changes-because-track-ch	ยอมรับหร�
 _docx.enter-a-field-code	ป้อนรหัสฟิลด์
 _docx.caption-text	ข้อความคำบรรยายภาพ
 _docx.caption-text-2	ข้อความคำบรรยายภาพ
-_docx.count-results	ผลลัพธ์ {count} รายการ
+_docx.count-results#other	ผลลัพธ์ {count} รายการ
 _docx.in-line-with-text	อยู่ในบรรทัดเดียวกับข้อความ
 _docx.tab-stop-position-pt	ตำแหน่งแท็บ
 _docx.distribute-horizontally	กระจายแนวนอน
@@ -1412,8 +1418,8 @@ docx.merge-panel.range-current	ผู้รับปัจจุบัน
 docx.merge-panel.range-from-to	จาก - ถึง
 docx.merge-panel.print-from	จาก
 docx.merge-panel.print-to	ถึง
-docx.merge.printed-count	พิมพ์เอกสารที่ผสานแล้ว {n} ฉบับ
-docx.merge.exported-pdf-count	ส่งออกเอกสารที่ผสานแล้ว {n} ฉบับเป็น PDF
+docx.merge.printed-count#other	พิมพ์เอกสารที่ผสานแล้ว {n} ฉบับ
+docx.merge.exported-pdf-count#other	ส่งออกเอกสารที่ผสานแล้ว {n} ฉบับเป็น PDF
 docx.merge.print-failed	พิมพ์เอกสารที่ผสานไม่สำเร็จ: {error}
 docx.merge.pdf-failed	ส่งออกเอกสารที่ผสานเป็น PDF ไม่สำเร็จ: {error}
 docx.merge.printing	กำลังประมวลผลเอกสารที่ผสาน…
@@ -1470,7 +1476,7 @@ docx.compress.print-220-ppi	การพิมพ์ (220 ppi)
 docx.compress.web-150-ppi	เว็บ (150 ppi)
 docx.compress.email-96-ppi	อีเมล (96 ppi)
 docx.compress.no-smaller	ไม่มีรูปภาพที่ย่อขนาดได้
-docx.compress.compressed-n	บีบอัดรูปภาพ {n} รูป ({before} KB → {after} KB)
+docx.compress.compressed-n#other	บีบอัดรูปภาพ {n} รูป ({before} KB → {after} KB)
 docx.options.image-quality	ขนาดและคุณภาพรูปภาพ…
 docx.options.image-quality.heading	ขนาดและคุณภาพรูปภาพ
 docx.options.image.do-not-compress	ไม่บีบอัดรูปภาพในไฟล์
@@ -1538,8 +1544,8 @@ docx.merge-panel.check-errors	ตรวจหาข้อผิดพลาด
 docx.merge-panel.error-check.no-recipients	ยังไม่ได้โหลดรายการผู้รับ
 docx.merge-panel.error-check.no-fields	ไม่พบฟิลด์การผสานจดหมายในเอกสาร
 docx.merge-panel.error-check.missing-fields	ไม่พบฟิลด์ในรายการผู้รับ: {fields}
-docx.merge-panel.error-check.empty-records	พบระเบียนว่าง {count} รายการ
-docx.merge-panel.error-check.passed	ไม่พบข้อผิดพลาดในการผสานจดหมาย ({count} ระเบียน, {field_count} ฟิลด์)
+docx.merge-panel.error-check.empty-records#other	พบระเบียนว่าง {count} รายการ
+docx.merge-panel.error-check.passed	ไม่พบข้อผิดพลาดในการผสานจดหมาย ({count}, {field_count})
 docx.picture.artistic-effects	เอฟเฟกต์ศิลปะ
 docx.picture.artistic-effects.applied	ใช้เอฟเฟกต์ศิลปะแล้ว
 docx.picture.artistic-effects.none	ไม่มี
@@ -1634,8 +1640,8 @@ docx.reference.insert-citation	แทรกการอ้างอิง
 docx.reference.bibliography	บรรณานุกรม
 docx.reference.bibliography.update	อัปเดตบรรณานุกรม
 docx.reference.citation.inserted	แทรกการอ้างอิง "{tag}" แล้ว
-docx.reference.bibliography.inserted	แทรกบรรณานุกรม ({count} รายการ) แล้ว
-docx.reference.bibliography.updated	อัปเดตบรรณานุกรม ({count} รายการ) แล้ว
+docx.reference.bibliography.inserted#other	แทรกบรรณานุกรม ({count} รายการ) แล้ว
+docx.reference.bibliography.updated#other	อัปเดตบรรณานุกรม ({count} รายการ) แล้ว
 docx.reference.bibliography.heading	บรรณานุกรม
 docx.reference.bibliography.no-citations	ไม่มีแหล่งอ้างอิงในเอกสารปัจจุบัน
 docx.reference.citation.default-tag	แหล่งอ้างอิง
@@ -1796,9 +1802,9 @@ _docx.company-value	บริษัท: {value}
 _docx.last-modified-by-value	แก้ไขล่าสุดโดย: {value}
 _docx.custom-properties-count	คุณสมบัติกำหนดเอง ({count})
 _docx.found-details	พบ: {details}
-_docx.count-comments-found	พบความคิดเห็น {count} รายการ
-_docx.count-revisions-found	พบการติดตามการเปลี่ยนแปลง {count} รายการ
-_docx.count-headers-footers-found	พบส่วนหัวและส่วนท้าย {count} รายการ
+_docx.count-comments-found#other	พบความคิดเห็น {count} รายการ
+_docx.count-revisions-found#other	พบการติดตามการเปลี่ยนแปลง {count} รายการ
+_docx.count-headers-footers-found#other	พบส่วนหัวและส่วนท้าย {count} รายการ
 _docx.count-hidden-text-found	พบข้อความที่ซ่อน {count} ช่วง
 _docx.items	รายการ
 _docx.para-item	ย่อหน้า {para}
@@ -1831,13 +1837,13 @@ docx.print-panel.nup.8	8 หน้าต่อแผ่น
 docx.print-panel.nup.16	16 หน้าต่อแผ่น
 docx.print-panel.page-border	วาดเส้นขอบหน้า
 docx.print-panel.section.options	ตัวเลือกการพิมพ์
-docx.print-panel.summary	{pages} จาก {total} หน้า ({copies} สำเนา)
+docx.print-panel.summary#other	{pages} จาก {total} หน้า ({copies})
 docx.print-panel.print	พิมพ์
 docx.print-panel.no-pages-selected	ไม่ได้เลือกหน้าที่จะพิมพ์
 docx.print-panel.invalid-range-token	การระบุหน้าไม่ถูกต้อง: '{token}'
 docx.print-panel.section-not-found	ไม่พบส่วนที่ระบุ: '{section}'
 docx.print-panel.page-in-section-not-found	ไม่พบหน้า {page} ในส่วน {section}
-docx.print-panel.page-out-of-range	หน้า {page} ที่ระบุอยู่นอกช่วง (รวม {total} หน้า)
+docx.print-panel.page-out-of-range#other	หน้า {page} ที่ระบุอยู่นอกช่วง (รวม {total} หน้า)
 docx.reference.source-manager	ตัวจัดการแหล่งอ้างอิง…
 docx.source-manager.title	ตัวจัดการแหล่งอ้างอิง
 docx.source-manager.master-list	รายการหลัก
@@ -2016,19 +2022,6 @@ docx.design.themes.slice	Slice
 docx.design.themes.customize	แก้ไขสีและแบบอักษรของธีม…
 docx.design.themes.applied	ใช้ธีม "{name}" แล้ว
 docx.design.theme-colors	สี
-docx.design.theme-colors.office	Office
-docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
-docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
-docx.design.theme-colors.grayscale	ระดับเทา
-docx.design.theme-colors.blue_warm	น้ำเงินอุ่น
-docx.design.theme-colors.blue	น้ำเงิน
-docx.design.theme-colors.blue_green	น้ำเงินเขียว
-docx.design.theme-colors.green	เขียว
-docx.design.theme-colors.orange	ส้ม
-docx.design.theme-colors.red_orange	แดงส้ม
-docx.design.theme-colors.violet	ม่วงไวโอเลต
-docx.design.theme-colors.aspect	Aspect
-docx.design.theme-colors.median	Median
 docx.design.theme-colors.customize	ปรับแต่งสี…
 docx.design.theme-colors.applied	ใช้สีธีม "{name}" แล้ว
 docx.design.theme-colors.custom-applied	ใช้สีและแบบอักษรธีมที่กำหนดเองแล้ว
@@ -2084,7 +2077,7 @@ docx.ink.erase-all	ลบหมึกทั้งหมด
 docx.ink.status.drawn	เพิ่มเส้นหมึกแล้ว
 docx.ink.status.converted-shape	แปลงหมึกเป็นรูปร่างแล้ว
 docx.ink.status.erased	ลบหมึกแล้ว
-docx.ink.status.selected-count	เลือกเส้นหมึก {count} เส้นแล้ว
+docx.ink.status.selected-count#other	เลือกเส้นหมึก {count} เส้นแล้ว
 docx.ink.status.gesture-delete	ท่าทาง: ลบข้อความด้วยการขีดฆ่าแล้ว
 docx.ink.status.gesture-select	ท่าทาง: เลือกข้อความด้วยการวงกลมแล้ว
 docx.ink.status.gesture-highlight	ท่าทาง: ไฮไลท์ข้อความแล้ว
@@ -2173,7 +2166,7 @@ docx.source-manager.saved-current	บันทึก "{tag}" ลงในเอ�
 docx.source-manager.citation-inserted	แทรกการอ้างอิง "{tag}" แล้ว
 docx.list-style.default-name	รายการกำหนดเอง
 docx.print-panel.range.no-selection	ไม่มีการเลือก
-docx.print-panel.pages-of-total	จาก {total} หน้า
+docx.print-panel.pages-of-total#other	จาก {total} หน้า
 docx.template.parse-error	ข้อผิดพลาดในการแยกวิเคราะห์: {error}
 docx.template.no-word-data	เทมเพลตไม่มีข้อมูลเอกสาร Word
 docx.template.no-document	ไม่มีเอกสารที่เปิดอยู่
@@ -2211,7 +2204,7 @@ merge.flow.formats	รูปแบบ: XLSX, CSV, TSV, XLS, XLSM
 merge.flow.equation	รายการผู้รับ + เอกสารนี้ → จดหมายเฉพาะบุคคล
 merge.flow.edit-recipients	แก้ไขผู้รับ…
 merge.flow.count	เลือก {n} / ทั้งหมด {total}
-merge.flow.target-count	เลือกผู้รับ {n} ราย
+merge.flow.target-count#other	เลือกผู้รับ {n} ราย
 merge.flow.new-list	สร้างรายการผู้รับ…
 merge.flow.name	ชื่อ
 merge.flow.company	บริษัท
@@ -2267,13 +2260,13 @@ merge.flow.filter-value	ค่าที่จะจับคู่
 merge.review.fields-list	ฟิลด์การผสานที่จะแทรก
 merge.review.row-number	ผู้รับ {n}
 merge.review.no-issues	ไม่พบปัญหาของฟิลด์การผสาน
-merge.review.issue-count	มี {n} รายการที่ต้องตรวจสอบ
+merge.review.issue-count#other	มี {n} รายการที่ต้องตรวจสอบ
 merge.review.empty-field	{name}: {field} ว่างอยู่
 merge.review.missing-field	ไม่พบฟิลด์ “{field}” ในรายการผู้รับ
 merge.review.more-issues	ยังมีฟิลด์ว่างอีก โปรดตรวจสอบรายการผู้รับ
 merge.review.continue-empty	ส่งออกโดยมีฟิลด์ว่าง
 merge.review.fix-missing	เลือกรายการเพื่อตรวจสอบเอกสารและแก้ไขฟิลด์หรือรายการผู้รับ
-merge.review.actual-output	ผลลัพธ์นี้: ผู้รับ {n} ราย
+merge.review.actual-output#other	ผลลัพธ์นี้: ผู้รับ {n} ราย
 merge.review.more-recipients	และอีก {n} ราย
 merge.review.invalid-range	ป้อนตำแหน่งเริ่มต้นและสิ้นสุดที่ถูกต้องภายในรายการผู้รับที่เลือก
 merge.review.output-range	ผู้รับที่จะส่งออก (ตำแหน่งในรายการเป้าหมาย)
@@ -2371,7 +2364,9 @@ docx.view.marks.optional-hyphens	ขีดกลางแบบไม่บั�
 docx.view.marks.anchors	จุดยึดออบเจ็กต์
 docx.page-setup.tab-other	เค้าโครง
 docx.page-setup.columns	คอลัมน์
-docx.page-setup.columns-unit	คอลัมน์
+docx.page-setup.columns-n#other	{n} คอลัมน์
+docx.page-setup.chars-unit#other	อักขระ
+docx.page-setup.lines-unit#other	บรรทัด
 docx.page-setup.grid-spec	ตาราง
 docx.page-setup.grid-default	ไม่มีตาราง
 docx.page-setup.grid-lines	ระบุเฉพาะตารางบรรทัด
@@ -2408,13 +2403,31 @@ docx.style-panel.theme-body-latin	+เนื้อหา
 docx.style-panel.theme-heading-latin	+หัวเรื่อง
 docx.style-panel.theme-body-east-asian	+เนื้อหา (เอเชีย)
 docx.style-panel.theme-heading-east-asian	+หัวเรื่อง (เอเชีย)
-docx.odt-unkept.headers	ส่วนหัวและส่วนท้าย
-docx.odt-unkept.notes	เชิงอรรถและอ้างอิงท้ายเรื่อง
-docx.odt-unkept.comments	ข้อคิดเห็น
 docx.odt-unkept.shapes	รูปร่างและกล่องข้อความ
-docx.odt-unkept.layout	การตั้งค่าหน้ากระดาษ การเยื้องและระยะห่างของย่อหน้า การกำหนดหมายเลข เส้นขอบและความกว้างของตาราง
-docx.odt-unkept.controls	ตัวควบคุมแบบฟอร์มและเนื้อหา (ช่องทำเครื่องหมาย รายการแบบเลื่อนลง ฯลฯ สิ่งที่แสดงยังคงเป็นข้อความ)
-docx.odt-unkept.table-styles	ลักษณะตาราง (การจัดรูปแบบแถวหัวเรื่องและแถบ ตารางยังคงรูปลักษณ์เดิม)
+docx.odt-unkept.row-lines	เส้นที่วาดภายในแถวของตาราง (จากเอกสาร Ichitaro)
+docx.odt-unkept.format-changes	การติดตามการเปลี่ยนแปลงรูปแบบของย่อหน้า ตาราง และหน้า
+docx.print.comment-balloon	ข้อคิดเห็น [{mark}]:
+docx.show-borders-and-shading	เส้นขอบและแรเงา…
+docx.borders-shading.title	เส้นขอบและแรเงา
+docx.borders-shading.setting	การตั้งค่า
+docx.borders-shading.box	กล่อง
+docx.borders-shading.all	ทั้งหมด
+docx.borders-shading.grid	เส้นตาราง
+docx.borders-shading.custom	กำหนดเอง
+docx.borders-shading.edges	เส้นขอบ
+docx.borders-shading.inside-horizontal	เส้นขอบแนวนอนด้านใน
+docx.borders-shading.inside-vertical	เส้นขอบแนวตั้งด้านใน
+docx.borders-shading.style	ลักษณะ
+docx.borders-shading.width	ความกว้าง
+docx.borders-shading.color	สี
+docx.borders-shading.shading	เติม
+docx.borders-shading.no-color	ไม่มีสี
+docx.borders-shading.apply-to	นำไปใช้กับ
+docx.borders-shading.cell	เซลล์
+docx.borders-shading.table	ตาราง
+docx.borders-shading.paragraph	ย่อหน้า
+docx.ruby-panel.help-mouse	เลือกข้อความหลักในตัวอย่างแล้วคลิกขวาเพื่อรวม เมื่อแสดงเส้นแนวตั้งสีแดง ให้คลิกขวาเพื่อแยก
+docx.ruby-panel.help-touch	เลือกข้อความหลักในตัวอย่างแล้วกดค้างเพื่อรวม เมื่อแสดงเส้นแนวตั้งสีแดง ให้กดค้างเพื่อแยก
 # ibisOffice UI text (Thai): fix worker. key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	ข้อมูลของฉันมีส่วนหัว: เปิด
 fix.dedupe-edit.my-data-has-headers-off	ข้อมูลของฉันมีส่วนหัว: ปิด
@@ -2461,16 +2474,16 @@ fix.help-panels.start	เริ่มที่
 fix.dedupe-edit.select-all	เลือกทั้งหมด
 fix.validation.clear-all	ล้างทั้งหมด
 fix.pivot.settings	การตั้งค่า
-dedupe.done	พบและลบค่าซ้ำ {gone} ค่าแล้ว ค่าที่ไม่ซ้ำเหลืออยู่ {left} ค่า
+dedupe.done#other	พบและลบค่าซ้ำ {gone} ค่าแล้ว {left}
 dedupe.column-heading	คอลัมน์ {column} ({heading})
 dedupe.column	คอลัมน์ {column}
-text-columns.done	แยก {rows} แถวแล้ว
+text-columns.done#other	แยก {rows} แถวแล้ว
 text-columns.source	เซลล์ที่จะแยก: {cells}
 text-columns.quote	ตัวระบุข้อความ: {quote}
 text-columns.format	รูปแบบข้อมูลคอลัมน์: {format}
-goto-special.done	เลือกเซลล์ {count} เซลล์แล้ว
+goto-special.done#other	เลือกเซลล์ {count} เซลล์แล้ว
 edit.refused	ไม่สามารถดำเนินการได้ ({error})
-flash-fill.done	Flash Fill: เติมเซลล์ {count} เซลล์แล้ว
+flash-fill.done#other	Flash Fill: เติมเซลล์ {count} เซลล์แล้ว
 fix.misc.flash-fill-couldn-t-recognize	Flash Fill จดจำรูปแบบไม่ได้ พิมพ์ตัวอย่างในคอลัมน์แล้วลองอีกครั้ง
 fix.validation.any-value	ค่าใดก็ได้
 fix.validation.whole-number	จำนวนเต็ม
@@ -2965,7 +2978,7 @@ access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
 access.tools.accessibility	a
-fix.update.user-files	โฟลเดอร์นี้มีไฟล์ {count} ไฟล์ที่ไม่ใช่ส่วนหนึ่งของ ibisOffice การอัปเดตจะไม่ลบไฟล์เหล่านี้ เพื่อความปลอดภัย แนะนำให้ย้ายไปยังโฟลเดอร์อื่น
+fix.update.user-files#other	โฟลเดอร์นี้มีไฟล์ {count} ไฟล์ที่ไม่ใช่ส่วนหนึ่งของ ibisOffice การอัปเดตจะไม่ลบไฟล์เหล่านี้ เพื่อความปลอดภัย แนะนำให้ย้ายไปยังโฟลเดอร์อื่น
 fix.update.manual	มีเวอร์ชัน {version} พร้อมใช้งาน
 fix.update.flatpak.detail	จากหน้าดาวน์โหลด ดาวน์โหลดไฟล์ .flatpak สำหรับระบบของคุณ (x86_64 หรือ aarch64) แล้วติดตั้งใหม่ด้วยคำสั่งนี้: {command}
 fix.update.source.detail	อัปเดตซอร์สแล้วคอมไพล์ใหม่ หน้าดาวน์โหลด: {url}
@@ -2992,7 +3005,7 @@ docx.form-fill.export-csv	เขียนเป็น CSV
 docx.form-fill.export-json	เขียนเป็น JSON
 docx.form-fill.exported	เขียนแล้ว
 docx.form-fill.load-csv	อ่าน CSV
-docx.form-fill.csv-loaded	อ่านแถว {count} แถวจาก CSV แถวแรกจะเติมลงในฟอร์ม
+docx.form-fill.csv-loaded#other	อ่านแถว {count} แถวจาก CSV แถวแรกจะเติมลงในฟอร์ม
 docx.form-fill.csv-empty	ไฟล์ CSV ไม่มีแถว
 docx.form-fill.csv-native-only	ยังไม่รองรับการอ่าน CSV ในเบราว์เซอร์
 docx.form-fill.prev	แถวก่อนหน้า
@@ -3001,11 +3014,11 @@ docx.form-fill.write-documents	เขียนเอกสารที่กร�
 docx.form-fill.write-needs-file	บันทึกฟอร์มก่อน ไฟล์ของฟอร์มเป็นเทมเพลตของเอกสาร
 docx.form-fill.write-needs-csv	อ่าน CSV ก่อน แต่ละแถวจะสร้างเอกสารหนึ่งฉบับ
 docx.form-fill.write-definition	เลือกนิยามฟอร์ม (JSON หรือ YAML)
-docx.form-fill.write-done	เขียนเอกสาร {count} ฉบับ (record-1.docx ...) ลงในโฟลเดอร์แล้ว
+docx.form-fill.write-done#other	เขียนเอกสาร {count} ฉบับ (record-1.docx ...) ลงในโฟลเดอร์แล้ว
 docx.form-fill.load-definition	อ่านนิยามฟอร์ม
 docx.form-fill.make-definition	สร้างนิยามฟอร์ม (ทุกฟิลด์เป็นข้อความ)
-docx.form-fill.definition-loaded	อ่านนิยามของฟิลด์ {count} ฟิลด์ (type, maxChars, format)
-docx.form-fill.too-long	{chars} อักขระ ขีดจำกัดคือ {max}
+docx.form-fill.definition-loaded#other	อ่านนิยามของฟิลด์ {count} ฟิลด์ (type, maxChars, format)
+docx.form-fill.too-long#other	{chars} อักขระ ขีดจำกัดคือ {max}
 docx.form-fill.not-number	ป้อนตัวเลข (ตัวเลขและจุดทศนิยม ไม่มีจุลภาคหรือหน่วย)
 docx.form-fill.export-refused	ยังไม่ได้เขียน: แก้ไขฟิลด์เหล่านี้ก่อน: {fields}
 fix.update.log-none	ยังไม่มีบันทึกการอัปเดต
@@ -3036,6 +3049,7 @@ medical.dicom.params-heading	พารามิเตอร์การถ่า
 medical.dicom.params-head	| รายการ | ค่า |
 medical.dicom.warning.compressed	Transfer syntax `{ts_uid}` เป็นแบบบีบอัด จึงไม่ได้ถอดรหัสภาพในโหมด Wasm หรือโหมดเบา ดึงมาเฉพาะข้อมูลเมตาเท่านั้น (ใช้ภาพที่ไม่บีบอัด หรือแปลงในเวอร์ชันเดสก์ท็อป)
 medical.dicom.warning.size	ขนาดภาพอยู่นอกช่วงที่รองรับ จึงข้ามการแสดงตัวอย่าง
+medical.dicom.warning.pixels-short	ข้อมูลภาพสั้นกว่าขนาดที่ระบุไว้ จึงข้ามการแสดงตัวอย่าง
 medical.dicom.warning.pixel-format	รูปแบบพิกเซล (samples={samples}, bits={bits}) ไม่รองรับ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
 medical.dicom.warning.j2k-unreadable	อ่านข้อมูลพิกเซลของ JPEG 2000 ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
 medical.dicom.warning.jls-unreadable	อ่านข้อมูลพิกเซลของ JPEG-LS ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
@@ -3044,15 +3058,15 @@ medical.dicom.warning.j2k-decode	ถอดรหัส JPEG 2000 ไม่สำ
 medical.dicom.warning.jls-decode	ถอดรหัส JPEG-LS ไม่สำเร็จ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
 medical.dicom.warning.jxl-header	อ่านส่วนหัวของ JPEG-XL ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
 medical.dicom.warning.jxl-frame	แสดงเฟรม JPEG-XL ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
-medical.dicom.warning.j2k-channels	ภาพ JPEG 2000 ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
-medical.dicom.warning.jls-channels	ภาพ JPEG-LS ที่มี {count} ส่วนประกอบ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
-medical.dicom.warning.jxl-channels	ภาพ JPEG-XL ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.j2k-channels#other	ภาพ JPEG 2000 ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.jls-channels#other	ภาพ JPEG-LS ที่มี {count} ส่วนประกอบ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.jxl-channels#other	ภาพ JPEG-XL ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
 medical.fhir.default-title	เอกสาร HL7 FHIR
 medical.fhir.default-title-xml	เอกสาร HL7 FHIR XML
 medical.cda.default-title	เอกสารตรวจสุขภาพเฉพาะ (HL7 CDA)
 medical.fhir.default-title-docx	จดหมายส่งตัว
 medical.fhir.notice	มุมมองนี้เป็นการถ่ายทอดข้อมูล HL7 FHIR ในรูปแบบโครงสร้างอย่างตรงไปตรงมา ไม่ใช่เครื่องมือสนับสนุนการตัดสินใจด้านการวินิจฉัยหรือการรักษา
-medical.fhir.authenticity	**ความถูกต้องแท้จริง (Provenance/ลายเซ็น)**: Provenance {provenance} รายการ, องค์ประกอบลายเซ็น {signatures} รายการ (ลงนามโดย: {signers})
+medical.fhir.authenticity#other	**ความถูกต้องแท้จริง (Provenance/ลายเซ็น)**: Provenance {provenance} รายการ, องค์ประกอบลายเซ็น {signatures} รายการ (ลงนามโดย: {signers})
 medical.fhir.patient-heading	ข้อมูลผู้ป่วย
 medical.fhir.patient-head	| รายการ | เนื้อหา |
 medical.fhir.patient-id	รหัสผู้ป่วย
@@ -3143,7 +3157,7 @@ medical.pii.location.document	เอกสาร
 medical.pii.location.paragraph	ย่อหน้า {no}
 medical.pii.detail.hidden-slide	มีสไลด์ที่ซ่อนอยู่
 medical.pii.detail.notes	บันทึกย่อของผู้บรรยายมีข้อความ
-medical.pii.detail.comments	มีความคิดเห็น {count} รายการ
+medical.pii.detail.comments#other	มีความคิดเห็น {count} รายการ
 medical.pii.detail.hidden-sheet	มีแผ่นงานที่ซ่อนอยู่
 medical.pii.detail.personal-number	พบสตริง 12 หลักในรูปแบบหมายเลขประจำตัวประชาชน (My Number)
 medical.pii.detail.patient-id	พบข้อความที่มีรหัสผู้ป่วยหรือหมายเลขผู้เอาประกันตน
@@ -3646,6 +3660,7 @@ pptx.normal-view	มุมมองปกติ
 pptx.grid-view	มุมมองตาราง
 pptx.reading-view	มุมมองการอ่าน
 pptx.reading.slide-count	สไลด์ {current} จาก {total}
+pptx.thumbnails-pane	ภาพขนาดย่อ
 pptx.notes	แสดงบันทึกย่อของผู้บรรยาย
 pptx.new-slide	สไลด์ใหม่
 pptx.duplicate-slide	ทำสไลด์ซ้ำ
@@ -4280,7 +4295,7 @@ fill.path.rect	กึ่งกลางน้ำเงินถึงขาว, 
 fill.path.shape	กึ่งกลางน้ำเงินถึงขาว, รูปร่าง
 pptx.chrome.clear-all-formatting	ล้างการจัดรูปแบบทั้งหมด (⌘\)
 pptx.chrome.name-sec-s	{name} · {sec} วินาที
-pptx.chrome.count-shapes-selected	เลือกรูปร่าง {count} รูปร่างแล้ว
+pptx.chrome.count-shapes-selected#other	เลือกรูปร่าง {count} รูปร่างแล้ว
 pptx.chrome.pattern-preset	ลวดลาย ({preset})
 pptx.chrome.slide-index	สไลด์ {index}
 pptx.grid-view.slide-n	สไลด์ {n}
@@ -4430,14 +4445,6 @@ pptx.size-panel.shapes-scaled-fit-new-size	รูปร่างถูกปร�
 pptx.theme-colors	สีและแบบอักษรของธีม…
 pptx.theme.palette	จานสีธีม
 pptx.theme.palette-selected	ใช้สีธีมกับสไลด์ที่เลือก
-pptx.theme.palette.office	Office (มาตรฐาน)
-pptx.theme.palette.office_2013_2022	Office 2013 - 2022
-pptx.theme.palette.aspect	Aspect
-pptx.theme.palette.apex	Apex
-pptx.theme.palette.slate	Slate
-pptx.theme.palette.median	Median
-pptx.theme.palette.orient	Orient
-pptx.theme.palette.blue	น้ำเงิน II
 pptx.theme.save-theme	บันทึกธีมปัจจุบัน...
 pptx.theme.effects	เอฟเฟกต์ธีม
 pptx.theme.effects.office	Office (มาตรฐาน)
@@ -4562,7 +4569,7 @@ pptx.replace-fonts	แทนที่แบบอักษร…
 pptx.replace-fonts.with	ด้วย
 pptx.replace-fonts.replace	แทนที่ด้วย
 pptx.replace-fonts.fonts-used-presentation	แบบอักษรที่ใช้ในงานนำเสนอ
-pptx.replace-fonts.replaced-fonts-n-location-s	แทนที่แบบอักษรใน {n} ตำแหน่งแล้ว
+pptx.replace-fonts.replaced-fonts-n-location-s#other	แทนที่แบบอักษรใน {n} ตำแหน่งแล้ว
 pptx.replace-fonts.font-replace-was-not-found	ไม่พบแบบอักษรที่จะแทนที่
 pptx.table-style-options	ตัวเลือกสไตล์ตาราง
 pptx.table-style	สไตล์ตาราง
@@ -4664,7 +4671,7 @@ pptx.misc.clear-all-ink-slide	ล้างหมึกทั้งหมดใ�
 pptx.slideshow.see-all-slides	ดูสไลด์ทั้งหมด
 pptx.misc.see-all-slides	ดูสไลด์ทั้งหมด
 pptx.grid-view.slide-sorter	ตัวจัดเรียงสไลด์
-pptx.grid-view.n-slides	{n} สไลด์
+pptx.grid-view.n-slides#other	{n} สไลด์
 pptx.gridlines	เส้นตาราง
 pptx.guides	แนวนำทาง
 pptx.snap-to-grid	เกาะตามตาราง
@@ -5012,7 +5019,7 @@ pptx.print-panel.current-slide	สไลด์ปัจจุบัน
 pptx.print-panel.custom-range	ช่วงกำหนดเอง
 pptx.print-panel.slides-placeholder	เช่น 1,3,5-8
 pptx.print-panel.full-page-slides	สไลด์เต็มหน้า
-pptx.print-panel.handouts-n-slides-per-page	เอกสารแจก ({n} สไลด์ต่อหน้า)
+pptx.print-panel.handouts-n-slides-per-page#other	เอกสารแจก ({n} สไลด์ต่อหน้า)
 pptx.print-panel.color	สี
 pptx.print-panel.grayscale	ระดับเทา
 pptx.print-panel.pure-black-white	ขาวดำล้วน
@@ -5038,7 +5045,7 @@ pptx.compress.web-150-ppi	เว็บ (150 ppi)
 pptx.compress.e-mail-96-ppi	อีเมล (96 ppi)
 pptx.compress.compress-pictures	บีบอัดรูปภาพ
 pptx.compress.no-pictures-can-made-smaller	ไม่มีรูปภาพที่ย่อขนาดได้
-pptx.compress.compressed-n-picture-s-before	บีบอัดรูปภาพ {n} รูป ({before} KB เป็น {after} KB)
+pptx.compress.compressed-n-picture-s-before#other	บีบอัดรูปภาพ {n} รูป ({before} KB เป็น {after} KB)
 transition.morph	มอร์ฟ
 transition.dir.by-object	ออบเจ็กต์
 transition.dir.by-word	คำ
@@ -5169,15 +5176,15 @@ _pptx.company-value	บริษัท: {value}
 _pptx.last-modified-by-value	แก้ไขล่าสุดโดย: {value}
 _pptx.custom-properties-count	คุณสมบัติกำหนดเอง ({count})
 _pptx.found-details	พบ: {details}
-_pptx.count-comments-found	พบความคิดเห็น {count} รายการ
-_pptx.speaker-notes-found-on-count-slides	พบบันทึกย่อของผู้บรรยายในสไลด์ {count} สไลด์
-_pptx.count-hidden-slides-found	พบสไลด์ที่ซ่อน {count} สไลด์
+_pptx.count-comments-found#other	พบความคิดเห็น {count} รายการ
+_pptx.speaker-notes-found-on-count-slides#other	พบบันทึกย่อของผู้บรรยายในสไลด์ {count} สไลด์
+_pptx.count-hidden-slides-found#other	พบสไลด์ที่ซ่อน {count} สไลด์
 _pptx.count-off-slide-objects-found	พบออบเจ็กต์นอกสไลด์ {count} รายการ
 _pptx.series-number	ชุดข้อมูล {number}
 _pptx.hex-width-pt-dash	#{hex}, {width} พอยต์{dash}
-_pptx.count-slides	({count} สไลด์)
+_pptx.count-slides#other	({count} สไลด์)
 _pptx.shape-n	รูปร่าง {n}
-_pptx.n-times	🔁{n} ครั้ง
+_pptx.n-times#other	🔁{n} ครั้ง
 _pptx.start-s-end-s	{start}s–{end}s
 _pptx.value-s	{value}s
 _pptx.on-click-name	⚡️ เมื่อคลิก: {name}
@@ -5192,7 +5199,7 @@ _pptx.slide-slide-num-text-contrast-is-insufficient-sh	สไลด์ {slide_nu
 _pptx.the-contrast-between-the-text-color-text-and-the	คอนทราสต์ระหว่างสีข้อความ (#{text}) และสีพื้นหลัง (#{background}) ต่ำ ({ratio}:1; แนะนำ {recommended}:1 ขึ้นไป) ข้อความอาจอ่านยาก โปรดปรับสีข้อความหรือสีพื้นหลัง
 _pptx.slide-slide-num-check-the-reading-order	สไลด์ {slide_num}: ตรวจสอบลำดับการอ่าน
 _pptx.slide-slide-num-duplicate-slide-title-title	สไลด์ {slide_num}: ชื่อเรื่องสไลด์ซ้ำ ({title})
-_pptx.checked-again-count-issues	ตรวจสอบอีกครั้ง: พบปัญหา {count} รายการ
+_pptx.checked-again-count-issues#other	ตรวจสอบอีกครั้ง: พบปัญหา {count} รายการ
 _pptx.slide-slide-num-shape-name	สไลด์ {slide_num} - {shape_name}
 _pptx.group-n	กลุ่ม {n}
 _pptx.name-text	{name}: {text}
@@ -5267,10 +5274,10 @@ _pptx.poster-image	ภาพโปสเตอร์
 _pptx.kind-background	พื้นหลัง{kind}
 _pptx.slide-n-of-total	สไลด์ {n} จาก {total}
 _pptx.left-indent-pt	การเยื้องซ้าย
-_pptx.outer-shadow-count-shapes	เงาด้านนอก ({count} รูปร่าง)
+_pptx.outer-shadow-count-shapes#other	เงาด้านนอก ({count} รูปร่าง)
 _pptx.100	100%
 _pptx.items	รายการ
-_pptx.kind-count-shapes	{kind} ({count} รูปร่าง)
+_pptx.kind-count-shapes#other	{kind} ({count} รูปร่าง)
 _pptx.return-to-normal-view	กลับไปยังมุมมองปกติ
 _pptx.first-line-indent-pt	การเยื้องบรรทัดแรก
 _pptx.custom-show	การนำเสนอแบบกำหนดเอง
@@ -5279,7 +5286,7 @@ _pptx.n-of-total	{n} จาก {total}
 _pptx.speaker-notes	บันทึกย่อของผู้บรรยาย
 _pptx.paragraph-line-spacing-spacing-indentation	ย่อหน้า (ระยะห่างบรรทัด ระยะห่าง การเยื้อง)
 _pptx.this-file-is-not-a-picture	ไฟล์นี้ไม่ใช่รูปภาพ
-_pptx.glow-count-shapes	การเรืองแสง ({count} รูปร่าง)
+_pptx.glow-count-shapes#other	การเรืองแสง ({count} รูปร่าง)
 _pptx.can-t-save	บันทึกไม่ได้
 _pptx.enter-valid-values-in-points-for-line-spacing-pa	ป้อนค่าที่ถูกต้องเป็นพอยต์สำหรับระยะห่างบรรทัด ระยะห่างย่อหน้า หรือการเยื้อง
 _pptx.replace-fonts	แทนที่แบบอักษร
@@ -5453,7 +5460,7 @@ pptx.audio.insert-to-slide	แทรกลงในสไลด์
 pptx.audio.recorded-inserted	แทรกเสียง "{name}" แล้ว
 pptx.audio-record	บันทึกเสียง…
 pptx.media.section-title	บีบอัดสื่อและความเข้ากันได้
-pptx.media.media-count	สื่อ {count} ไฟล์
+pptx.media.media-count#other	สื่อ {count} ไฟล์
 pptx.media.compress	บีบอัดสื่อ
 pptx.media.compress-1080p	Full HD (1080p)
 pptx.media.compress-720p	HD (720p)
@@ -5557,7 +5564,7 @@ pptx.compare.kind.line	เส้น
 pptx.compare.kind.shape	รูปร่าง
 pptx.compare.kind.table	ตาราง
 pptx.compare.kind.object	ออบเจ็กต์
-pptx.compare.title-count	{title} ({n} การเปลี่ยนแปลง)
+pptx.compare.title-count#other	{title} ({n} การเปลี่ยนแปลง)
 pptx.compare.slide-added	➕ [เพิ่มสไลด์] สไลด์ {n}: {title}
 pptx.compare.slide-deleted	➖ [ลบสไลด์] สไลด์ {n}: {title}
 pptx.compare.slide-modified	📝 สไลด์ {n}: {title}
@@ -6132,6 +6139,10 @@ pptx.grid-guides-panel.show-guides	แสดงแนวนำทางการ
 pptx.grid-guides-panel.smart-guides	แสดงแนวนำทางอัจฉริยะเมื่อจัดแนวรูปร่าง
 pptx.grid-guides-panel.spacing-error	ป้อนระยะห่างตารางเป็นตัวเลขตั้งแต่ 0.03 ซม. ถึง 14.2 ซม.
 pptx.links.enter-address	ป้อนที่อยู่ของลิงก์ หรือเลือกตำแหน่งในเอกสารนี้
+pptx.marp-theme	ธีม Marp…
+pptx.marp-theme.title	ธีม Marp
+pptx.marp-theme.theme	ธีม
+pptx.marp-theme.custom	(สีที่กำหนดเอง)
 # ibisOffice UI text (Thai): shared (shell). key<TAB>text (shell/i18n.rs).
 menu.file	ไฟล์
 menu.edit	แก้ไข
@@ -6820,6 +6831,8 @@ file.print-failed	พิมพ์ไม่สำเร็จ: {error}
 file.print-exit	พิมพ์ด้วยแอปดูตัวอย่างไม่สำเร็จ (รหัสออก {status})
 file.pick-failed	เลือกไฟล์ไม่สำเร็จ: {error}
 file.opening	กำลังเปิด {name}…
+file.saving-progress	กำลังบันทึก {name}…
+file.exporting-progress	กำลังส่งออก {name}…
 file.open-failed	เปิด {name} ไม่สำเร็จ: {error}
 file.read-crashed	อ่านเนื้อหาของไฟล์นี้ไม่ได้ (ข้อผิดพลาดภายใน)
 align.left	จัดชิดซ้าย
@@ -6954,6 +6967,10 @@ autocorrect.auto-lists	ทำให้ย่อหน้าที่ขึ้น
 autocorrect.auto-borders	เปลี่ยนย่อหน้าที่เป็น --- หรือ === เป็นเส้นขอบเมื่อกด Enter
 _shell.hide-notes-pane	ซ่อนบันทึกย่อ
 _shell.show-notes-pane	แสดงบันทึกย่อ
+_shell.hide-thumbnails-pane	ซ่อนภาพขนาดย่อ
+_shell.show-thumbnails-pane	แสดงภาพขนาดย่อ
+_shell.hide-navigation-pane	ซ่อนบานหน้าต่างนำทาง
+_shell.show-navigation-pane	แสดงบานหน้าต่างนำทาง
 shell.linux-desktop.ask	เพิ่ม ibisOffice ในรายการแอปหรือไม่
 shell.linux-desktop.ask.detail	หลังจากนั้นคุณจะเริ่มใช้งานจากรายการแอปได้ และจะปรากฏใต้ "เปิดด้วยแอปพลิเคชันอื่น" สำหรับเอกสาร สมุดงาน และงานนำเสนอ (.docx, .xlsx, .pptx และอื่นๆ) หากไม่เพิ่ม แถบ Dock อาจไม่แสดงไอคอนของ ibisOffice จะเปลี่ยนเฉพาะโฟลเดอร์หลักของคุณ และคุณเพิ่มภายหลังได้จาก วิธีใช้ > เพิ่มในรายการแอป
 shell.linux-desktop.yes	เพิ่ม
@@ -6969,8 +6986,8 @@ grammar.missing-space	ขาดการเว้นวรรค
 grammar.multiple-spaces	การเว้นวรรคหลายช่อง
 grammar.capitalization	การใช้ตัวพิมพ์ใหญ่
 editor.csv.loading-first	กำลังโหลด CSV... (โหลดแล้ว 100,000 แถว)
-editor.csv.loaded	โหลด CSV แล้ว ({rows} แถว)
-editor.csv.loading	กำลังโหลด CSV... (โหลดแล้ว {rows} แถว)
+editor.csv.loaded#other	โหลด CSV แล้ว ({rows} แถว)
+editor.csv.loading#other	กำลังโหลด CSV... (โหลดแล้ว {rows} แถว)
 shell.embed.download	ดาวน์โหลด
 shell.embed.close	ปิด
 settings.view.scrollbars-always	แสดงแถบเลื่อนเสมอ
@@ -7305,6 +7322,9 @@ shell.infobar.cmyk.choose-short	เลือก
 shell.infobar.cmyk.source	เปิดหน้าดาวน์โหลด
 shell.infobar.cmyk.later	ภายหลัง
 shell.infobar.cmyk.simple	ดำเนินการต่อด้วยการแปลงแบบง่าย
+shell.infobar.cjk-font.title	แบบอักษร
+shell.infobar.cjk-font.message	PDF นี้ใช้แบบอักษรภาษาญี่ปุ่น จีน หรือเกาหลีที่ไม่ได้ฝังไว้ และพีซีเครื่องนี้ไม่มีแบบอักษรเหล่านั้น ดาวน์โหลดแบบอักษรเพื่อแสดงข้อความ
+shell.infobar.cjk-font.download	ดาวน์โหลดแบบอักษร
 shell.cmyk.profile.title	โปรไฟล์ CMYK
 shell.cmyk.profile.simple	การแปลงแบบง่าย (ไม่ใช้โปรไฟล์)
 shell.cmyk.profile.choose-file	เลือกไฟล์…
@@ -7419,7 +7439,7 @@ shell.web-pdf.making	กำลังสร้าง PDF…
 shell.web-pdf.exported	ส่งออกเป็น PDF แล้ว
 shell.web-pdf.print-opened	เปิด PDF ในแท็บใหม่แล้ว พิมพ์จากเบราว์เซอร์
 shell.web-pdf.pictures-skipped	ในเวอร์ชันเบราว์เซอร์ การตั้งค่าการพิมพ์สี กรอบ เอกสารแจก บันทึกย่อ และโครงร่าง จะไม่ใช้กับ PDF หน้าต่างๆ ถูกสร้างตามที่เป็นอยู่
-shell.web-pdf.missing-glyphs	ดึงข้อมูลแบบอักษรไม่ได้ จึงไม่มี {count} อักขระใน PDF
+shell.web-pdf.missing-glyphs#other	ดึงข้อมูลแบบอักษรไม่ได้ จึงไม่มี {count} อักขระใน PDF
 shell.host.export-not-allowed	การส่งออกในรูปแบบนี้ถูกปิดอยู่
 shell.host.local-save-refused	ไม่ได้บันทึกไฟล์ลงในคอมพิวเตอร์เครื่องนี้
 shell.infobar.signature.title	ลายเซ็นดิจิทัล
@@ -7486,9 +7506,9 @@ shell.signature.report.pdf-signer	  ผู้ลงนาม (ชื่อที
 shell.signature.report.pdf-reason	  เหตุผล: {reason}
 shell.signature.report.pdf-format	  รูปแบบลายเซ็น: {name}
 shell.signature.report.pdf-notice	เปรียบเทียบเฉพาะโครงสร้าง: ช่วงไบต์ที่ลายเซ็นครอบคลุมพอดีกับไฟล์หรือไม่ และมีการเพิ่มข้อมูลในไฟล์หลังลงนามหรือไม่ ไม่ได้ตรวจสอบค่าลายเซ็น (ลายเซ็นของใบรับรอง) ความเชื่อถือและการเพิกถอนของใบรับรอง หรือเวลาประทับ ดังนั้นนี่ไม่ใช่การตัดสินว่าลายเซ็นถูกต้อง
-shell.signature.report.xps-count	ไฟล์นี้มีลายเซ็นดิจิทัล {count} รายการ ยังไม่ได้เปรียบเทียบค่าและไดเจสต์ของลายเซ็นเหล่านี้
+shell.signature.report.xps-count#other	ไฟล์นี้มีลายเซ็นดิจิทัล {count} รายการ ยังไม่ได้เปรียบเทียบค่าและไดเจสต์ของลายเซ็นเหล่านี้
 shell.signature.result.pdf-whole	ช่วงที่ลงนามครอบคลุมทั้งไฟล์
-shell.signature.result.pdf-later	มีการเพิ่มข้อมูลในไฟล์หลังลงนาม (รีวิชัน {revision}, เปลี่ยนแปลงออบเจ็กต์ {count} รายการ)
+shell.signature.result.pdf-later#other	มีการเพิ่มข้อมูลในไฟล์หลังลงนาม (รีวิชัน {revision}, เปลี่ยนแปลงออบเจ็กต์ {count} รายการ)
 shell.signature.result.pdf-invalid	ช่วงที่ลงนามมีรูปแบบไม่ถูกต้องหรือไม่พอดีกับไฟล์
 shell.signature.report.ofd-algorithms	  อัลกอริทึม: ลายเซ็น {sig}, ไดเจสต์ {check}
 toolbar.scene.doc.none	ไม่มี
@@ -7541,7 +7561,7 @@ review.accessibility-check	ตรวจสอบการช่วยการ�
 review.compatibility-check	ตรวจสอบความเข้ากันได้…
 review.pii-check	ตรวจหาข้อมูลส่วนบุคคลที่หลงเหลือ…
 pii.clean	ไม่พบข้อมูลส่วนบุคคลที่หลงเหลือ (สไลด์หรือแผ่นงานที่ซ่อน บันทึกย่อ ความคิดเห็น หรือตัวเลขที่เหมือนหมายเลขประจำตัวบุคคลหรือรหัสผู้ป่วย)
-pii.found	มี {count} จุดที่ควรตรวจสอบ
+pii.found#other	มี {count} จุดที่ควรตรวจสอบ
 pii.more	อีก {count} รายการ
 insert.medical-image	ภาพทางการแพทย์ (DICOM)…
 dicom.insert.title	ปกปิดข้อมูลระบุตัวตนและแทรกภาพทางการแพทย์ (DICOM)
@@ -7550,10 +7570,7 @@ dicom.insert.no-image	ดึงรูปภาพออกจากไฟล์ 
 dicom.insert.read-failed	อ่านไฟล์ไม่ได้: {error}
 dicom.insert.burned-in	ภาพนี้มีเครื่องหมาย (BurnedInAnnotation) ว่าชื่อ รหัส หรือวันที่ของผู้ป่วยถูกฝังอยู่ในพิกเซล ลากทับบริเวณเหล่านั้นของภาพทางซ้ายเพื่อทำให้ดำก่อนแทรก
 dicom.insert.hint	ลากบนภาพเพื่อเพิ่มบริเวณที่จะทำให้ดำ ลากบริเวณเพื่อย้าย
-dicom.insert.ranges	บริเวณที่จะทำให้ดำ
-dicom.insert.none	ยังไม่มีบริเวณ
-dicom.insert.range-label	บริเวณ {no}   ซ้าย {x}   บน {y}   {width} × {height}
-dicom.rect.delete	ลบ
+dicom.insert.hint-select	{key}+คลิกเพื่อเพิ่มบริเวณในส่วนที่เลือกหรือนำออก คลิกขวาเพื่อลบบริเวณที่เลือก
 dicom.insert.strip-dates	ลบวันที่ (วันที่ศึกษา ชุดภาพ การถ่ายภาพ และเนื้อหา)
 dicom.insert.extra-tags	แท็กเพิ่มเติมที่จะลบ
 dicom.tags.open	เลือกแท็ก...
@@ -7572,7 +7589,7 @@ dicom.tags.category.institution	สถาบัน
 dicom.tags.category.date	วันที่
 dicom.tags.category.device	อุปกรณ์
 dicom.tags.category.other	อื่นๆ
-dicom.insert.size	ขนาดรูปภาพ: {width} × {height} พิกเซล
+dicom.insert.size#other	ขนาดรูปภาพ: {width} × {height} พิกเซล
 dicom.insert.note	สำหรับการบรรยายในการประชุม รายงานกรณีศึกษา และเอกสารวิจัย ไม่ใช่สำหรับการวินิจฉัย บริเวณที่ทำให้ดำจะถูกลบออกจากพิกเซล และไม่เก็บพิกเซลต้นฉบับไว้ในเอกสาร
 dicom.insert.apply	แทรก
 dicom.insert.inserted	แทรกภาพทางการแพทย์ที่ปกปิดข้อมูลระบุตัวตนแล้ว ({count} บริเวณที่ทำให้ดำ)
@@ -7618,7 +7635,7 @@ app.hide	ซ่อน ibisOffice
 file.copy-download	บันทึกสำเนา (ดาวน์โหลด)
 shell.action.close	ปิด
 pii.remove	ลบ…
-pii.remove.what	จะถูกลบ: สไลด์ที่ซ่อน {slides} รายการ แผ่นงานที่ซ่อน {sheets} รายการ บันทึกย่อ {notes} รายการ ความคิดเห็น {comments} รายการ
+pii.remove.what	จะถูกลบ: {slides} {sheets} {notes} {comments}
 pii.remove.confirm	รายการเหล่านี้จะถูกลบออกจากเอกสาร คุณสามารถเลิกทำได้ ดำเนินการต่อหรือไม่
 vsdx.read-only	แผนภาพ Visio อ่านได้อย่างเดียว
 vsdx.preview	ตัวอย่าง Visio · อ่านได้อย่างเดียว
@@ -7765,9 +7782,9 @@ view.show-jtd-images	แสดงรูปภาพฝังของ Ichitaro
 view.show-jtd-body	กลับไปยังตัวอย่างเนื้อหา Ichitaro
 view.jtd-gallery-loading	กำลังโหลดรูปภาพฝัง…
 view.jtd-no-embedded-images	ไม่พบรูปภาพฝังที่แสดงได้ ตัวอย่างเนื้อหาไม่เปลี่ยนแปลง
-view.jtd-omitted-sheets	 แผ่นงานเพิ่มเติม {count} แผ่นจะไม่แสดงหรือแปลง
+view.jtd-omitted-sheets#other	 แผ่นงานเพิ่มเติม {count} แผ่นจะไม่แสดงหรือแปลง
 view.jtd-omitted-objects	 พื้นที่เก็บออบเจ็กต์ฝัง {count} รายการจะไม่แสดงหรือแปลง
-view.jtd-omitted-frames	 ตำแหน่งของกรอบ {count} รายการจะไม่ถูกคืนค่า (ข้อความจะตามเนื้อหา)
+view.jtd-omitted-frames#other	 ตำแหน่งของกรอบ {count} รายการจะไม่ถูกคืนค่า (ข้อความจะตามเนื้อหา)
 file.jtd-read-only	เอกสาร Ichitaro อ่านได้อย่างเดียว
 file.edit-as-docx	แปลงเป็นเอกสาร (DOCX) แล้วแก้ไข
 file.edit-as-docx-done	แปลงเป็นเอกสาร (DOCX) แล้ว การจัดรูปแบบ รูปภาพ และเส้นตารางบางส่วนที่ไม่รองรับจะไม่รวมอยู่ด้วย บันทึกแยกจากไฟล์ Ichitaro ต้นฉบับ
@@ -7801,8 +7818,15 @@ settings.assoc.pdf	PDF
 settings.assoc.xps	XPS
 settings.assoc.ofd	OFD
 settings.assoc.xdw	DocuWorks
+settings.assoc.hangul	Hangul (hwp, hwpx)
+settings.assoc.epub	EPUB
+settings.assoc.ichitaro	Ichitaro (jtd, jtt, jttc)
+settings.assoc.oasys	OASYS (oas, oa2)
+settings.assoc.visio	Visio (vsdx)
 settings.assoc.table-note	สำหรับแต่ละรูปแบบ เลือกว่าจะให้ ibisOffice แสดงใต้ "เปิดด้วย" ใน File Explorer หรือไม่ และให้ภาพขนาดย่อและบานหน้าต่างตัวอย่างแสดงสิ่งที่ ibisOffice วาดหรือไม่ การเปลี่ยนแปลงมีผลทันที แอปที่เปิดไฟล์เมื่อดับเบิลคลิก (แอปเริ่มต้น) เลือกได้ในการตั้งค่าของ Windows
 settings.assoc.col-format	รูปแบบ
+settings.assoc.col-current	ค่าเริ่มต้นปัจจุบัน
+settings.assoc.col-actions	การดำเนินการ
 settings.assoc.col-open	เปิดด้วย
 settings.assoc.col-thumbnail	ภาพขนาดย่อ
 settings.assoc.col-preview	ตัวอย่าง
@@ -7820,6 +7844,8 @@ settings.assoc.mac-current	ค่าเริ่มต้น:
 settings.assoc.mac-none	ค่าเริ่มต้น: ไม่มี
 settings.assoc.mac-set-default	ตั้งเป็นแอปเริ่มต้น
 settings.assoc.mac-restore	คืนค่า
+settings.assoc.mac-quicklook	เปิดการตั้งค่าระบบสำหรับ Quick Look
+settings.assoc.mac-quicklook-note	ตัวอย่างและภาพขนาดย่อ Quick Look ของไฟล์ ibisOffice เปิดได้ที่ การตั้งค่าระบบ > ทั่วไป > รายการเข้าสู่ระบบและส่วนขยาย (Quick Look) ibisOffice เพียงเปิดหน้านั้นและไม่เปลี่ยนการตั้งค่า
 settings.assoc.android-note	บน Android ระบบเป็นผู้ตัดสินว่าแอปใดจะเปิดรูปแบบใด รูปแบบที่ ibisOffice ตั้งเป็นค่าเริ่มต้นจะถูกยกเลิกในหน้านี้ ("เปิดตามค่าเริ่มต้น")
 settings.assoc.android-open	เปิดการตั้งค่า "เปิดตามค่าเริ่มต้น"
 shell.ai.settings.connections	การเชื่อมต่อ AI
@@ -7885,7 +7911,7 @@ shell.ai.test.title	ทดสอบการเชื่อมต่อ
 shell.ai.test.running	กำลังตรวจสอบการเชื่อมต่อ...
 shell.ai.test.ok	เชื่อมต่อแล้ว ({model}, {millis} มิลลิวินาที)
 shell.ai.test.ok-no-model	เชื่อมต่อแล้ว ({millis} มิลลิวินาที)
-shell.ai.test.ok-models	เชื่อมต่อแล้ว ({count} โมเดล, {millis} มิลลิวินาที)
+shell.ai.test.ok-models#other	เชื่อมต่อแล้ว ({count} โมเดล, {millis} มิลลิวินาที)
 shell.ai.test.ok-unlisted	เชื่อมต่อแล้ว ({model}, {millis} มิลลิวินาที) แต่โมเดลนี้ไม่อยู่ในรายการของบริการ
 shell.ai.save.question	มีข้อผิดพลาดการเชื่อมต่อ ต้องการบันทึกต่อไปหรือไม่
 shell.ai.error.detail	รายละเอียด: {detail}
@@ -7933,7 +7959,7 @@ shell.ai.panel.waiting	...
 shell.ai.panel.retry	ลองอีกครั้ง
 shell.ai.panel.stop	หยุด
 shell.ai.error.too-long	ส่งไม่ได้ ข้อมูลที่จะส่งมากเกินไป โปรดแคบช่วงลง
-shell.ai.error.too-long-detail	{characters} อักขระ (ขีดจำกัดคือ {limit})
+shell.ai.error.too-long-detail#other	{characters} อักขระ (ขีดจำกัดคือ {limit})
 shell.ai.error.service	บริการ AI ส่งข้อผิดพลาดกลับมา
 shell.ai.note.applied	ใช้แล้ว: {tool}
 shell.ai.note.read	อ่านแล้ว: {what}
@@ -7943,8 +7969,20 @@ shell.ai.proposal.apply	ใช้
 shell.ai.proposal.reject	ทิ้ง
 shell.ai.proposal.undo-note	หลังใช้แล้ว เลิกทำจะย้อนการเปลี่ยนแปลงเหล่านี้
 shell.ai.error.tool-limit	หยุดแล้ว: AI ถึงขีดจำกัดรอบการใช้เครื่องมือ
-shell.ai.error.tool-limit-detail	สูงสุด {rounds} รอบ
+shell.ai.error.tool-limit-detail#other	สูงสุด {rounds} รอบ
 shell.ai.proposal.now	ปัจจุบัน: {value}
+shell.ai.file-access.title	อนุญาตให้ผู้ช่วย AI อ่านไฟล์ในโฟลเดอร์ {folder} หรือไม่
+shell.ai.file-access.note	คำตอบจะถูกจำไว้จนกว่าคุณจะออกจาก ibisOffice
+shell.ai.file-access.allow	อนุญาต
+shell.ai.file-access.deny	ไม่อนุญาต
+shell.ai.web-search.label	ให้ AI ใช้การค้นหาเว็บ
+shell.ai.web-search.note	บริการ AI อาจคิดค่าบริการสำหรับการค้นหาเว็บ
+shell.ai.send-limit.label	จำนวนอักขระสูงสุดต่อการส่งหนึ่งครั้ง
+shell.ai.send-limit.host-note	ขีดจำกัดนี้กำหนดโดยบริการที่ฝังแอปนี้
+shell.ai.panel.shortened	การส่งยาวเกินไป จึงส่งบทสนทนาเก่าแบบย่อ
+shell.ai.panel.attach	แนบ
+shell.ai.panel.new-session	เซสชันใหม่
+shell.ai.panel.models	โมเดล
 shell.ai.web-unavailable	ผู้ช่วย AI ไม่รองรับในเวอร์ชันเบราว์เซอร์
 shell.ai.service.bedrock	Amazon Bedrock
 shell.ai.dialog.region	ภูมิภาค
@@ -8001,6 +8039,8 @@ pdf.copy-not-allowed	PDF นี้ไม่อนุญาตให้คัด�
 pdf.print-not-allowed	PDF นี้ไม่อนุญาตให้พิมพ์ (เปิดด้วยรหัสผ่านของเจ้าของเพื่อพิมพ์)
 _shell.odf-protected-unsupported	ไม่รองรับไฟล์ OpenDocument ที่ป้องกันด้วยรหัสผ่าน
 _shell.hwp-protected-unsupported	ไม่รองรับไฟล์ HWP 5.0 ที่เข้ารหัส สำหรับแจกจ่ายเท่านั้น หรือมี DRM
+_shell.epub-fixed-layout	ไม่สามารถเปิดหนังสือ EPUB แบบเลย์เอาต์คงที่ได้ เปิดได้เฉพาะหนังสือ EPUB แบบปรับการไหลได้เท่านั้น
+_shell.epub-encrypted	หนังสือ EPUB เล่มนี้ถูกเข้ารหัส (DRM) จึงเปิดไม่ได้
 _shell.ppt-protected	งานนำเสนอ PowerPoint 97-2003 (.ppt) นี้ป้องกันด้วยรหัสผ่าน
 _shell.xls-protected	สมุดงาน Excel 97-2003 (.xls) นี้ป้องกันด้วยรหัสผ่าน
 _shell.encryption-unsupported	ไม่รองรับการเข้ารหัสของไฟล์นี้ ({what})
@@ -8060,6 +8100,7 @@ shell.ai.object.fill	การเติม
 shell.ai.object.sql_query	คิวรี SQL
 shell.ai.did.other	เปลี่ยนเอกสารแล้ว
 shell.ai.panel.to-bottom	ไปยังข้อความล่าสุด
+shell.ai.panel.copy-selection	คัดลอก
 shell.ai.doing.set	กำลังเปลี่ยน: {object}
 shell.ai.doing.insert	กำลังแทรก: {object}
 shell.ai.doing.delete	กำลังลบ: {object}
@@ -8074,6 +8115,61 @@ shell.ai.doing.apply	กำลังใช้: {object}
 shell.ai.doing.read	กำลังอ่าน: {object}
 shell.ai.doing.other	กำลังประมวลผลเอกสาร
 shell.ai.progress.n	กำลังประมวลผล {n}…
+theme-colors.office	Office
+theme-colors.office_2013_2022	Office 2013 - 2022
+theme-colors.office_2007_2010	Office 2007 - 2010
+theme-colors.grayscale	ระดับเทา
+theme-colors.blue_warm	น้ำเงินอุ่น
+theme-colors.blue	น้ำเงิน
+theme-colors.blue_ii	น้ำเงิน II
+theme-colors.blue_green	น้ำเงินเขียว
+theme-colors.green	เขียว
+theme-colors.green_yellow	เขียวเหลือง
+theme-colors.yellow	เหลือง
+theme-colors.yellow_orange	เหลืองส้ม
+theme-colors.orange	ส้ม
+theme-colors.orange_red	ส้มแดง
+theme-colors.red_orange	แดงส้ม
+theme-colors.red	แดง
+theme-colors.red_violet	แดงม่วง
+theme-colors.violet	ม่วงไวโอเลต
+theme-colors.violet_ii	ม่วงไวโอเลต II
+theme-colors.median	Median
+theme-colors.paper	Paper
+theme-colors.marquee	Marquee
+theme-colors.slipstream	Slipstream
+theme-colors.aspect	Aspect
+shape.gradient-stop-transparency	ความโปร่งใส
+shape.kind.shape	รูปร่าง
+shape.kind.picture	รูปภาพ
+shell.open-original-unreadable	อ่านไฟล์ต้นฉบับไม่ได้ ไฟล์อาจถูกย้ายหรือลบ หรือสิทธิ์การอ่านอาจหมดอายุ โปรดเปิดอีกครั้งจาก "เปิด"
+shell.pick-image.title	เลือกรูปภาพจาก
+shell.pick-image.photos	รูปภาพ
+shell.pick-image.files	ไฟล์
+view.oasys-read-only-notice	OASYS: ตัวอย่างแบบอ่านอย่างเดียวเฉพาะข้อความ ละเว้นการจัดรูปแบบ รูปภาพ ตำแหน่งกรอบ และการเขียนแนวตั้ง
+view.oasys-read-only-notice-unsupported#other	OASYS: ตัวอย่างแบบอ่านอย่างเดียวเฉพาะข้อความ ละเว้นการจัดรูปแบบ รูปภาพ ตำแหน่งกรอบ และการเขียนแนวตั้ง มีอักขระที่แสดงไม่ได้ {count} ตัว แสดงเป็น �
+file.oasys-read-only	เอกสาร OASYS เป็นแบบอ่านอย่างเดียว
+file.oasys-not-oasys	ไม่ใช่เอกสาร OASYS หรือเป็นรุ่นของ OASYS ที่เปิดไม่ได้ (เปิดได้เฉพาะไฟล์ OASYS ออนไลน์และไฟล์ .oa2 ของ OASYS/Win)
+file.oasys-damaged	เอกสาร OASYS เสียหายและเปิดไม่ได้
+file.oasys-too-large	เอกสาร OASYS ใหญ่เกินกว่าจะเปิดได้
+sidebar.verifiable-credentials	ข้อมูลรับรองที่ตรวจสอบได้
+sidebar.marp-theme	ธีม Marp
+sidebar.reason.marp	ใช้ได้ในงานนำเสนอ .md ของ Marp
+sidebar.borders-shading	เส้นขอบและแรเงา
+count.rows#other	{n} แถว
+count.columns#other	{n} คอลัมน์
+count.errors#other	ข้อผิดพลาด {n} รายการ
+count.warnings#other	คำเตือน {n} รายการ
+count.hints#other	คำแนะนำ {n} รายการ
+count.records#other	{n} ระเบียน
+count.fields#other	{n} ฟิลด์
+count.hidden-slides#other	สไลด์ที่ซ่อน {n} รายการ
+count.hidden-sheets#other	แผ่นงานที่ซ่อน {n} รายการ
+count.notes#other	บันทึกย่อ {n} รายการ
+count.comments#other	ความคิดเห็น {n} รายการ
+count.copies#other	{n} สำเนา
+dedupe.unique-left#other	ค่าที่ไม่ซ้ำเหลืออยู่ {n} ค่า
+_shell.live-update	อัปเดตสด
 # ibisOffice UI text (Thai): xlsx worker. key<TAB>text (shell/i18n.rs).
 xlsx.sort	เรียงลำดับช่วง
 xlsx.delete-row	ลบแถว
@@ -9051,7 +9147,7 @@ xlsx.chart-3d-depth	ความลึก
 xlsx.chart-3d-reset-defaults	รีเซ็ตเป็นค่าเริ่มต้น
 _xlsx.radar-style	รูปแบบเรดาร์
 xlsx.import-text	จากข้อความ/CSV…
-import-text.done	นำเข้า {rows} แถวแล้ว
+import-text.done#other	นำเข้า {rows} แถวแล้ว
 import-text.file	ไฟล์: {file}
 import-text.encoding	ต้นทางไฟล์: {encoding}
 import-text.delimiter	ตัวคั่น: {delimiter}
@@ -9138,7 +9234,7 @@ _xlsx.hidden-hide-the-formula	ซ่อน (ซ่อนสูตร)
 xlsx.cf-icons-reverse-menu	ชุดไอคอนแบบกลับลำดับ
 _xlsx.unnamed	(ไม่มีชื่อ)
 _xlsx.name-seconds-s	{name}, {seconds} วินาที
-_xlsx.count-shapes-selected	เลือกรูปร่าง {count} รูป
+_xlsx.count-shapes-selected#other	เลือกรูปร่าง {count} รูป
 _xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
 _xlsx.dashed	, เส้นประ
 _xlsx.general	ทั่วไป
@@ -9163,7 +9259,7 @@ _xlsx.fill-fill-desc	การเติม ({fill_desc})
 _xlsx.protection-protect-desc	การป้องกัน ({protect_desc})
 _xlsx.name-custom	{name} (กำหนดเอง)
 _xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: ช่วงเซลล์เกินขีดจำกัดของเวอร์ชันเก่า (65,536 แถว / 256 คอลัมน์) ({count})
-_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	แผ่นงานนี้มีเซลล์ {count} เซลล์เกินขนาดสูงสุดของ Excel 97-2003 (65,536 แถว, 256 คอลัมน์) เมื่อเปิดในเวอร์ชันเก่า ข้อมูลนอกช่วงจะหายไป (เซลล์แรก: {cell_ref})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#other	แผ่นงานนี้มีเซลล์ {count} เซลล์เกินขนาดสูงสุดของ Excel 97-2003 (65,536 แถว, 256 คอลัมน์) เมื่อเปิดในเวอร์ชันเก่า ข้อมูลนอกช่วงจะหายไป (เซลล์แรก: {cell_ref})
 _xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: มีฟังก์ชัน “{func}” ที่ไม่รองรับ
 _xlsx.function-func-is-not-supported-in-excel-97-2003-	ฟังก์ชัน “{func}” ไม่รองรับใน Excel 97-2003 และจะทำให้เกิดข้อผิดพลาด #NAME? เมื่อเปิดในเวอร์ชันเก่า
 _xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: ตั้งกฎการจัดรูปแบบตามเงื่อนไขไว้สี่กฎขึ้นไป
@@ -9173,7 +9269,7 @@ _xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: 
 _xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: ตาราง “{tbl_name}” จะถูกแปลงเป็นช่วงปกติ
 _xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: สปาร์กไลน์จะไม่แสดงในเวอร์ชันเก่า ({total_sparklines})
 _xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: การเติมแบบไล่สีจะถูกแปลงเป็นสีทึบ ({count})
-_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	แผ่นงานนี้มีเซลล์ {count} เซลล์ที่เติมแบบไล่สี Excel 97-2003 จะแทนที่ด้วยสีทึบโดยประมาณ (เซลล์แรก: {cell_ref})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e#other	แผ่นงานนี้มีเซลล์ {count} เซลล์ที่เติมแบบไล่สี Excel 97-2003 จะแทนที่ด้วยสีทึบโดยประมาณ (เซลล์แรก: {cell_ref})
 _xlsx.name-name-contains-unsupported-function-func	ชื่อ “{name}”: มีฟังก์ชัน “{func}” ที่ไม่รองรับ
 _xlsx.the-function-func-in-this-defined-name-s-formula	ฟังก์ชัน “{func}” ในสูตรของชื่อที่กำหนดนี้ไม่รองรับใน Excel 97-2003
 _xlsx.formula-n	สูตร{n}
@@ -9228,7 +9324,7 @@ _xlsx.mark-left-column	{mark} คอลัมน์ซ้าย
 _xlsx.mark-create-links-to-source-data	{mark} สร้างลิงก์ไปยังข้อมูลต้นทาง
 _xlsx.this-name-cannot-be-used-name	ไม่สามารถใช้ชื่อนี้ได้: {name}
 _xlsx.cannot-find-query	ไม่พบ "{query}"
-_xlsx.replaced-n-occurrence-s	แทนที่แล้ว {n} รายการ
+_xlsx.replaced-n-occurrence-s#other	แทนที่แล้ว {n} รายการ
 _xlsx.rotate-90-clockwise	หมุน 90° ตามเข็มนาฬิกา
 _xlsx.rotate-90-counterclockwise	หมุน 90° ทวนเข็มนาฬิกา
 _xlsx.2-2-table	ตาราง 2 × 2
@@ -9435,7 +9531,7 @@ _xlsx.unhide-workbook	แสดงสมุดงาน
 _xlsx.to-show-the-workbook-again-choose-unhide-window	หากต้องการแสดงสมุดงานอีกครั้ง ให้เลือกแสดงหน้าต่าง
 _xlsx.enter-the-list-range-correctly-for-example-a1-c1	ป้อนช่วงรายการให้ถูกต้อง (เช่น A1:C10)
 _xlsx.advanced	ขั้นสูง
-_xlsx.min-to-max-arguments	อาร์กิวเมนต์ {min} ถึง {max} ตัว
+_xlsx.min-to-max-arguments#other	อาร์กิวเมนต์ {min} ถึง {max} ตัว
 _xlsx.style-name	ชื่อรูปแบบ
 _xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	ป้อนจำนวนเต็มตั้งแต่ 0 ถึง 500 สำหรับระยะห่างขององค์ประกอบ
 _xlsx.apply-template	ใช้เทมเพลต…
@@ -9515,7 +9611,7 @@ _xlsx.clear-validation-circles	ล้างวงกลมการตรวจ�
 _xlsx.unhide-window	แสดงหน้าต่าง
 _xlsx.enter-a-valid-extract-range-for-example-h1	ป้อนช่วงแยกที่ถูกต้อง (เช่น H1)
 _xlsx.criteria-range	ช่วงเกณฑ์
-_xlsx.n-arguments	อาร์กิวเมนต์ {n} ตัว
+_xlsx.n-arguments#other	อาร์กิวเมนต์ {n} ตัว
 _xlsx.enter-a-style-name	ป้อนชื่อรูปแบบ
 _xlsx.new-cell-style	รูปแบบเซลล์ใหม่
 _xlsx.marker	เครื่องหมาย
@@ -9973,12 +10069,12 @@ xlsx.slicer-settings.height	ความสูงของปุ่ม
 xlsx.slicer-settings.connections	การเชื่อมต่อรายงาน: PivotTable ที่ตัวแบ่งส่วนข้อมูลกรองอยู่
 xlsx.slicer-settings.bad-number	คอลัมน์: จำนวนเต็มตั้งแต่ 1 ถึง 20; ความสูง: 5 ถึง 200 pt
 xlsx.slicer-settings.connect-one	เชื่อมต่อ PivotTable อย่างน้อยหนึ่งรายการ
-xlsx.links-banner.text	คำเตือนด้านความปลอดภัย: สมุดงานนี้เชื่อมโยงกับสมุดงานอื่น {count} สมุดงาน ค่าที่แสดงคือค่าที่บันทึกครั้งล่าสุด
+xlsx.links-banner.text#other	คำเตือนด้านความปลอดภัย: สมุดงานนี้เชื่อมโยงกับสมุดงานอื่น {count} สมุดงาน ค่าที่แสดงคือค่าที่บันทึกครั้งล่าสุด
 xlsx.links-banner.update	อัปเดตค่า
 xlsx.links-banner.edit	แก้ไขลิงก์...
 xlsx.links-banner.close	ปิด
-xlsx.links-banner.updated	อัปเดตค่าของลิงก์ {count} รายการแล้ว
-xlsx.links-banner.partly	อัปเดตลิงก์ {count} รายการแล้ว ไม่พบไฟล์: {missing}
+xlsx.links-banner.updated#other	อัปเดตค่าของลิงก์ {count} รายการแล้ว
+xlsx.links-banner.partly#other	อัปเดตลิงก์ {count} รายการแล้ว ไม่พบไฟล์: {missing}
 xlsx.query-from-table	จากตาราง/ช่วง…
 xlsx.query-from-sqlite	จากไฟล์ SQLite
 query.sqlite-tables	เลือกตาราง SQLite
@@ -10001,7 +10097,7 @@ query.refresh	รีเฟรช
 query.delete	ลบ
 query.deleted	ลบคิวรี {name} แล้ว แผ่นงานที่โหลดไว้ยังอยู่
 query.refresh-failed	รีเฟรช {name} ไม่ได้: {error}
-query.refreshed	รีเฟรช {name} แล้ว ({rows} แถว)
+query.refreshed#other	รีเฟรช {name} แล้ว ({rows} แถว)
 query.queries-title	คิวรีและการเชื่อมต่อ
 query.editor-title	ตัวแก้ไขคิวรี
 query.close-and-load	ปิดและโหลด
@@ -10026,7 +10122,7 @@ query.source	แหล่งที่มา
 query.source-blank	คิวรีว่าง
 query.ok	ตกลง
 query.hint	เลือกการดำเนินการด้านบน เลือกคอลัมน์ตามหัวเรื่องก่อนเพื่อใช้งาน
-query.status	{columns} คอลัมน์, {rows} แถว
+query.status	{columns}, {rows}
 query.tab.home	หน้าแรก
 query.tab.transform	แปลง
 query.tab.add	เพิ่มคอลัมน์
@@ -10231,10 +10327,10 @@ import-text.to-this-sheet	โหลดไปที่: แผ่นงานน�
 import-text.to-new-sheet	โหลดไปที่: แผ่นงานใหม่
 xlsx.export-xls	สมุดงาน Excel 97-2003 (.xls ทั้งสมุดงาน)
 xls.left-out	บันทึกแล้ว แต่รูปแบบเก่า (.xls) เก็บสิ่งเหล่านี้ไม่ได้ จึงไม่ได้บันทึก: {items}
-xls.item.drawings	รูปภาพ รูปแผนภูมิ หรือรูปร่าง {n} รายการ
-xls.item.other	หมายเหตุ การจัดรูปแบบตามเงื่อนไข การตรวจสอบข้อมูล หรือตาราง {n} รายการ
-xls.item.formulas	สูตร {n} รายการที่บันทึกเป็นค่า
-xls.item.cells	เซลล์ {n} เซลล์ที่เกินขีดจำกัดของแถวและคอลัมน์
+xls.item.drawings#other	รูปภาพ รูปแผนภูมิ หรือรูปร่าง {n} รายการ
+xls.item.other#other	หมายเหตุ การจัดรูปแบบตามเงื่อนไข การตรวจสอบข้อมูล หรือตาราง {n} รายการ
+xls.item.formulas#other	สูตร {n} รายการที่บันทึกเป็นค่า
+xls.item.cells#other	เซลล์ {n} เซลล์ที่เกินขีดจำกัดของแถวและคอลัมน์
 xls.separator	; 
 xlsx.timeline.all-periods	ทุกช่วงเวลา
 xlsx.timeline.level.years	ปี
@@ -10529,7 +10625,7 @@ _xlsx.pivot-style-applied	ใช้สไตล์ PivotTable "{style}" แล�
 _xlsx.cannot-use-on-multiple-selections	ใช้คำสั่งนี้กับการเลือกหลายรายการไม่ได้
 xlsx.match-entire-cell	จับคู่เนื้อหาทั้งเซลล์
 xlsx.find-all	ค้นหาทั้งหมด
-_xlsx.find-matches-count	พบ {n} เซลล์
+_xlsx.find-matches-count#other	พบ {n} เซลล์
 xlsx.find-results	ผลการค้นหา
 xlsx.comment-new	ความคิดเห็นใหม่
 xlsx.comment-reply	ตอบกลับความคิดเห็น…
@@ -10665,7 +10761,7 @@ xlsx.solver.reset-all	รีเซ็ตทั้งหมด
 xlsx.pivot.sum-of	ผลรวมของ {name}
 xlsx.pivot.count-of	จำนวนของ {name}
 xlsx.size.preset-default-row	18.75 pt (ค่าเริ่มต้น)
-xlsx.size.preset-chars	{n} อักขระ
+xlsx.size.preset-chars#other	{n} อักขระ
 xlsx.size.preset-default-column	8.43 อักขระ (ค่าเริ่มต้น)
 _xlsx.data-validation	การตรวจสอบข้อมูล
 _xlsx.clear-all	ล้างทั้งหมด
@@ -10826,7 +10922,6 @@ xlsx.sort-level.edit	แก้ไขเงื่อนไขการเรี�
 
 xlsx.sort.has-header	ใช้แถวแรกเป็นหัวเรื่อง
 
-xlsx.sort-realtime	อัปเดตแบบเรียลไทม์
 
 text-columns.quote-label	ตัวกำกับข้อความ
 text-columns.column-label	คอลัมน์ {n}
@@ -10874,7 +10969,7 @@ xlsx.names.filter.kind-lambda	ประเภท: LAMBDA
 xlsx.names.filter.errors-only	เฉพาะชื่อที่มีข้อผิดพลาด
 xlsx.names.filter.hide-helpers	ซ่อนชื่อตัวช่วย (ขึ้นต้นด้วย _ หรือ ¥)
 xlsx.names.filter.clear	ล้างตัวกรอง
-xlsx.names.count	ชื่อ {total} รายการ
+xlsx.names.count#other	ชื่อ {total} รายการ
 xlsx.names.count-filtered	แสดง {shown} จาก {total}
 xlsx.names.col.name	ชื่อ
 xlsx.names.col.value	ค่า
@@ -10895,7 +10990,7 @@ xlsx.names.dialog.current-value	ค่าปัจจุบัน
 xlsx.names.dialog.lambda-args	พารามิเตอร์
 xlsx.names.dialog.arg-required	ต้องระบุ
 xlsx.names.dialog.arg-optional	ไม่บังคับ
-xlsx.names.dialog.length	{n} อักขระ
+xlsx.names.dialog.length#other	{n} อักขระ
 xlsx.names.dialog.error-ref	แผ่นงานหรือเซลล์ที่อ้างถึงถูกลบไปแล้ว เลือกการอ้างอิงใหม่
 xlsx.names.action.add	เพิ่ม
 xlsx.names.action.update	อัปเดต
@@ -10903,7 +10998,7 @@ xlsx.names.action.cancel	ยกเลิก
 xlsx.names.action.edit-row	แก้ไข: {name}
 xlsx.names.action.delete-row	ลบ: {name}
 xlsx.names.action.more	การดำเนินการเพิ่มเติม
-xlsx.names.menu.paste	วางรายการลงในแผ่นงาน (ชื่อที่แสดง {n} รายการที่ {cell})
+xlsx.names.menu.paste#other	วางรายการลงในแผ่นงาน (ชื่อที่แสดง {n} รายการที่ {cell})
 xlsx.names.menu.copy	คัดลอกชื่อที่แสดงเป็น TSV
 xlsx.names.menu.create-from-selection	สร้างจากที่เลือก (แถวบนสุด)
 xlsx.names.menu.create-left	สร้างจากที่เลือก (คอลัมน์ซ้ายสุด)
@@ -10920,9 +11015,9 @@ xlsx.names.status.invalid-name	"{name}" ใช้เป็นชื่อไม�
 xlsx.names.toast.added	เพิ่มชื่อ "{name}" แล้ว
 xlsx.names.toast.updated	อัปเดตชื่อ "{name}" แล้ว
 xlsx.names.toast.deleted	ลบชื่อ "{name}" แล้ว (เลิกทำเพื่อกู้คืน)
-xlsx.names.toast.pasted	วางชื่อ {n} รายการที่ {cell} แล้ว (เลิกทำเพื่อกู้คืน)
-xlsx.names.toast.deleted-errors	ลบชื่อที่มีข้อผิดพลาด {n} รายการแล้ว (เลิกทำเพื่อกู้คืน)
-xlsx.names.toast.copied	คัดลอกชื่อ {n} รายการแล้ว
+xlsx.names.toast.pasted#other	วางชื่อ {n} รายการที่ {cell} แล้ว (เลิกทำเพื่อกู้คืน)
+xlsx.names.toast.deleted-errors#other	ลบชื่อที่มีข้อผิดพลาด {n} รายการแล้ว (เลิกทำเพื่อกู้คืน)
+xlsx.names.toast.copied#other	คัดลอกชื่อ {n} รายการแล้ว
 xlsx.cf.fill-color	สีการเติม
 xlsx.cf.text-color	สีข้อความ
 xlsx.cf.stop-if-true	หยุดถ้าเป็นจริง
@@ -10933,8 +11028,8 @@ xlsx.format-pane.tab-protection	การป้องกัน
 xlsx.table-design.tab-design	ออกแบบ
 xlsx.table-design.tab-commands	คำสั่ง
 xlsx.pivot-fields.search-placeholder	ค้นหาฟิลด์
-xlsx.pivot-fields.count-all	{n} ฟิลด์
-xlsx.pivot-fields.count-found	{n} จาก {total} ฟิลด์
+xlsx.pivot-fields.count-all#other	{n} ฟิลด์
+xlsx.pivot-fields.count-found#other	{n} จาก {total} ฟิลด์
 xlsx.pivot-fields.hint	ลากฟิลด์ หรือทำเครื่องหมายเพื่อวางฟิลด์
 xlsx.pivot-fields.column-field	ฟิลด์
 xlsx.pivot-fields.column-area	วางใน
@@ -10987,7 +11082,6 @@ xlsx.pivot.name-exists	มีชื่อฟิลด์ PivotTable นี้อ
 xlsx.pivot.name-null	ไม่สามารถป้อนค่าว่าง (null) เป็นชื่อรายการหรือชื่อฟิลด์ในรายงาน PivotTable ได้
 xlsx.pivot.name-formula	ไม่สามารถป้อนสูตรเป็นชื่อรายการหรือชื่อฟิลด์ในรายงาน PivotTable ได้
 xlsx.pivot.not-an-item	'{item}' ไม่ใช่รายการในฟิลด์นี้
-xlsx.format-pane.live-update	อัปเดตสด
 xlsx.format-pane.rotation-numeric	ตัวเลข
 xlsx.format-pane.underline	ขีดเส้นใต้
 xlsx.format-pane.stop-color	สีจุดหยุด
@@ -11017,13 +11111,12 @@ xlsx.grid.plus-column	เพิ่มคอลัมน์ (คลิกขว�
 xlsx.grid.plus-row	เพิ่มแถว (คลิกขวา: หลายแถว)
 xlsx.grid.at-limit-columns	ตารางนี้มีจำนวนคอลัมน์มากที่สุดที่ทำได้แล้ว
 xlsx.grid.at-limit-rows	ตารางนี้มีจำนวนแถวมากที่สุดที่ทำได้แล้ว
-xlsx.grid.paste-trimmed	ข้อมูลที่วางมีขนาดใหญ่กว่าตารางที่ใหญ่ที่สุด ({columns} คอลัมน์ x {rows} แถว) ส่วนที่อยู่นอกตารางถูกละไว้
+xlsx.grid.paste-trimmed	ข้อมูลที่วางมีขนาดใหญ่กว่าตารางที่ใหญ่ที่สุด ({columns} x {rows}) ส่วนที่อยู่นอกตารางถูกละไว้
 xlsx.machine-readability-check	หน่วยงานดิจิทัล: ตรวจสอบความสามารถในการอ่านด้วยเครื่อง…
 xlsx.machine.title	ความสามารถในการอ่านด้วยเครื่อง
 xlsx.machine.desc	ตรวจสอบความสอดคล้องกับ "{rule}" ของหน่วยงานดิจิทัล เทียบเท่ากับ {tool} ver.{version}
 xlsx.machine.rule-link	กฎเกณฑ์เรื่องความสามารถในการอ่านด้วยเครื่องของข้อมูลการบริหาร
 xlsx.machine.tool-link	Harunobu
-xlsx.machine.realtime	ตรวจสอบแบบเรียลไทม์
 xlsx.machine.passed	ไม่พบปัญหาเรื่องความสามารถในการอ่านด้วยเครื่อง
 xlsx.machine.passed-sub	ไม่พบเซลล์ที่รวมกัน แถวหรือคอลัมน์ที่ซ่อน สูตร หรือออบเจ็กต์
 xlsx.machine.scope-note	ตรวจเฉพาะรายการที่ตัดสินได้จากเนื้อหาของแผ่นงาน ไม่รวมตารางรหัส รหัสพื้นที่ หน่วย และรายการทำนองนี้
@@ -11147,10 +11240,10 @@ query.sql-alias-twice	ชื่อไฟล์นำเข้า "{alias}" ถ�
 query.sql-bad-max	ป้อนขีดจำกัดเป็นจำนวนเต็ม
 query.sql-unknown-file	"{name}" ไม่ใช่ชนิดไฟล์ที่อ่านได้
 query.sql-web-csv-only	เวอร์ชันบราวเซอร์อ่านไฟล์ CSV และ TSV สำหรับ SQL ได้ (ไฟล์ชนิดอื่นต้องใช้เวอร์ชันเดสก์ท็อป)
-query.sql-too-many	นำเข้าได้ไม่เกิน {max} ไฟล์
+query.sql-too-many#other	นำเข้าได้ไม่เกิน {max} ไฟล์
 query.sql-file-missing	ไม่ได้เลือกไฟล์ "{name}" สำหรับ "{alias}"
 query.sql-check-over	การตรวจสอบ "{name}" เกินขีดจำกัด: {value} (ขีดจำกัด {max}) จึงไม่โหลดข้อมูลใดเลย
-query.refreshed-change	รีเฟรช {name} แล้ว ({before} แถว -> {rows} แถว)
+query.refreshed-change	รีเฟรช {name} แล้ว ({before} -> {rows})
 xlsx.refresh-sql-queries	รีเฟรชคิวรี SQL ทั้งหมด…
 query.sql-none	สมุดงานนี้ไม่มีคิวรี SQL
 query.sql-refreshed-all	รีเฟรชคิวรี SQL แล้ว: สำเร็จ {done} รายการ ไม่สำเร็จ {failed} รายการ
@@ -11203,3 +11296,126 @@ xlsx.cell-style.currency0	สกุลเงิน [0]
 xlsx.cell-style.percent	เปอร์เซ็นต์
 docname.sheet	Sheet{n}
 docname.series	Series{n}
+xlsx.show-verifiable-credentials	ข้อมูลรับรองที่ตรวจสอบได้…
+xlsx.verifiable-credential.title	ข้อมูลรับรองที่ตรวจสอบได้
+xlsx.verifiable-credential.tab-present	แสดง
+xlsx.verifiable-credential.tab-issue	ออก
+xlsx.verifiable-credential.tab-verify	ตรวจสอบ
+xlsx.verifiable-credential.template	แม่แบบ
+xlsx.verifiable-credential.template-pid	PID (ตัวตน)
+xlsx.verifiable-credential.template-mdl	mDL (ใบขับขี่)
+xlsx.verifiable-credential.template-applied	ใส่แม่แบบลงในแผ่นงานแล้ว
+xlsx.verifiable-credential.claim-name	ชื่อการอ้างสิทธิ์
+xlsx.verifiable-credential.bind-selective	เปิดเผยส่วนที่เลือกแบบเลือกได้
+xlsx.verifiable-credential.bind-always	เปิดเผยส่วนที่เลือกเสมอ
+xlsx.verifiable-credential.bound	ตั้งชื่อเป็น {name} แล้ว
+xlsx.verifiable-credential.bind-error	ไม่สามารถทำส่วนที่เลือกเป็นการอ้างสิทธิ์ได้ พิมพ์ชื่อ (ตัวอักษร ตัวเลข และ . _ -) หรือเขียนชื่อในเซลล์ทางซ้าย
+xlsx.verifiable-credential.issuer	ผู้ออก (iss)
+xlsx.verifiable-credential.type	ประเภท (vct)
+xlsx.verifiable-credential.include-holder-key	ผูกกับกุญแจของผู้ถือ (cnf)
+xlsx.verifiable-credential.issuer-key	กุญแจของผู้ออก
+xlsx.verifiable-credential.holder-key	กุญแจของผู้ถือ
+xlsx.verifiable-credential.no-key	ไม่มี
+xlsx.verifiable-credential.create-key	สร้าง
+xlsx.verifiable-credential.import-key	นำเข้า…
+xlsx.verifiable-credential.copy-public-key	คัดลอกกุญแจสาธารณะ
+xlsx.verifiable-credential.delete-key	ลบ
+xlsx.verifiable-credential.key-created	สร้างกุญแจแล้ว
+xlsx.verifiable-credential.key-imported	นำเข้ากุญแจแล้ว
+xlsx.verifiable-credential.key-deleted	ลบกุญแจแล้ว
+xlsx.verifiable-credential.error.not-a-private-key	นี่ไม่ใช่กุญแจส่วนตัว EC P-256 (JWK ที่มี d)
+xlsx.verifiable-credential.error.key-seal-lost	ไม่สามารถเปิดกุญแจได้ (ตราผนึกเปลี่ยนไปหรือหายไป) สร้างหรือนำเข้ากุญแจอีกครั้ง
+xlsx.verifiable-credential.error.key-unavailable	ไม่สามารถเก็บกุญแจได้ (เขียนโฟลเดอร์การตั้งค่าไม่ได้)
+xlsx.verifiable-credential.file-unreadable	ไม่สามารถอ่านไฟล์ได้
+xlsx.verifiable-credential.no-issuer-key-guide	ไม่มีกุญแจของผู้ออก สร้างใหม่หรือนำเข้าไฟล์ JWK
+xlsx.verifiable-credential.no-holder-key-guide	ไม่มีกุญแจของผู้ถือ สร้างใหม่หรือนำเข้าไฟล์ JWK
+xlsx.verifiable-credential.no-claims	แผ่นงานไม่มีการอ้างสิทธิ์ ใช้แม่แบบหรือทำช่วงให้เป็นการอ้างสิทธิ์
+xlsx.verifiable-credential.issue-credential	ออก
+xlsx.verifiable-credential.issued#other	ออกแล้ว (การอ้างสิทธิ์ {count} รายการ เปิดเผยแบบเลือกได้ {selective} รายการ)
+xlsx.verifiable-credential.copy-sd-jwt	คัดลอก SD-JWT
+xlsx.verifiable-credential.copy-mdoc	คัดลอก mdoc
+xlsx.verifiable-credential.copied	คัดลอกแล้ว
+xlsx.verifiable-credential.request	คำขอ OpenID4VP
+xlsx.verifiable-credential.read-request	อ่านคำขอ
+xlsx.verifiable-credential.request-invalid	ไม่สามารถอ่านเป็นคำขอ OpenID4VP ได้
+xlsx.verifiable-credential.request-read#other	อ่านคำขอของ {verifier} แล้ว (ขอการอ้างสิทธิ์ {count} รายการ)
+xlsx.verifiable-credential.refusal.no-audience	คำขอไม่ได้ระบุผู้ตรวจสอบ (client_id) จึงไม่สร้างการแสดง
+xlsx.verifiable-credential.refusal.no-nonce	คำขอไม่มี nonce จึงไม่สร้างการแสดง (อาจถูกนำไปใช้ซ้ำ)
+xlsx.verifiable-credential.claims	การอ้างสิทธิ์ที่จะเปิดเผย
+xlsx.verifiable-credential.create-presentation	สร้างการแสดง
+xlsx.verifiable-credential.presented#other	สร้างการแสดงแล้ว (เปิดเผยการอ้างสิทธิ์ {count} รายการ)
+xlsx.verifiable-credential.copy-vp-token	คัดลอก vp_token
+xlsx.verifiable-credential.send	ส่งให้ผู้ตรวจสอบ
+xlsx.verifiable-credential.sending	กำลังส่ง…
+xlsx.verifiable-credential.sent	ส่งแล้ว (HTTP {status})
+xlsx.verifiable-credential.sent-redirect	ส่งแล้ว (HTTP {status}) ผู้ตรวจสอบดำเนินการต่อที่: {uri}
+xlsx.verifiable-credential.send-refused	ผู้ตรวจสอบไม่ยอมรับ (HTTP {status})
+xlsx.verifiable-credential.no-response-uri	คำขอไม่มี response_uri คัดลอก vp_token แล้วส่งต่อ
+xlsx.verifiable-credential.uri.empty	response_uri ว่างเปล่า
+xlsx.verifiable-credential.uri.too-long	response_uri ยาวเกินไป
+xlsx.verifiable-credential.uri.bad-character	response_uri มีอักขระที่ไม่อนุญาต
+xlsx.verifiable-credential.uri.bad-host	โฮสต์ของ response_uri ไม่ถูกต้อง
+xlsx.verifiable-credential.uri.not-encrypted	response_uri ที่ไม่เข้ารหัส (http://) ใช้ได้เฉพาะในคอมพิวเตอร์เครื่องนี้
+xlsx.verifiable-credential.uri.not-http	response_uri ต้องเป็น https://
+xlsx.verifiable-credential.net.unreachable	ไม่สามารถติดต่อผู้ตรวจสอบได้
+xlsx.verifiable-credential.net.timeout	ผู้ตรวจสอบไม่ตอบกลับภายในเวลา
+xlsx.verifiable-credential.net.tls	ไม่สามารถเชื่อถือการเชื่อมต่อที่เข้ารหัสกับผู้ตรวจสอบได้
+xlsx.verifiable-credential.net.failed	ส่งไม่ได้
+xlsx.verifiable-credential.too-long	ยาวเกินไป (ไม่เกิน 512 KB)
+xlsx.verifiable-credential.credential	ข้อมูลรับรอง (SD-JWT หรือ mdoc)
+xlsx.verifiable-credential.issuer-public-key	กุญแจสาธารณะของผู้ออก (JWK)
+xlsx.verifiable-credential.expected-audience	ผู้รับ (aud)
+xlsx.verifiable-credential.expected-nonce	Nonce
+xlsx.verifiable-credential.verify-credential	ตรวจสอบ
+xlsx.verifiable-credential.verified	ตรวจสอบแล้ว
+xlsx.verifiable-credential.not-verified	ตรวจสอบไม่ผ่าน
+xlsx.verifiable-credential.read-failed	ไม่สามารถอ่านเป็น SD-JWT หรือ mdoc ได้
+xlsx.verifiable-credential.import	นำเข้าสู่แผ่นงาน
+xlsx.verifiable-credential.import-unverified	นำเข้าแม้ตรวจสอบไม่ผ่าน
+xlsx.verifiable-credential.imported	นำเข้าสู่แผ่นงานแล้ว
+xlsx.verifiable-credential.failure.no-issuer-key	ไม่มีกุญแจสาธารณะของผู้ออก จึงไม่ได้ตรวจลายเซ็น
+xlsx.verifiable-credential.failure.issuer-signature	ลายเซ็นของผู้ออกไม่ตรงกัน
+xlsx.verifiable-credential.failure.hash-algorithm	ไม่รองรับอัลกอริทึมแฮช (_sd_alg)
+xlsx.verifiable-credential.failure.unreferenced-disclosure	มีการเปิดเผยที่ไม่ได้อ้างถึงในเนื้อหาที่ลงนาม
+xlsx.verifiable-credential.failure.repeated-disclosure	มีการเปิดเผยซ้ำสองครั้ง
+xlsx.verifiable-credential.failure.expired	หมดอายุแล้ว (exp)
+xlsx.verifiable-credential.failure.not-yet-valid	ยังไม่มีผล (nbf)
+xlsx.verifiable-credential.failure.key-binding-missing	ไม่มีลายเซ็นของผู้ถือ (Key Binding JWT)
+xlsx.verifiable-credential.failure.key-binding-form	ลายเซ็นของผู้ถือ (Key Binding JWT) มีรูปแบบไม่ถูกต้อง
+xlsx.verifiable-credential.failure.key-binding-signature	ลายเซ็นของผู้ถือ (Key Binding JWT) ไม่ตรงกับกุญแจใน cnf
+xlsx.verifiable-credential.failure.key-binding-hash	ลายเซ็นของผู้ถือไม่ได้เป็นของข้อมูลรับรองนี้ (sd_hash)
+xlsx.verifiable-credential.failure.audience	ผู้รับ (aud) ไม่ตรงกัน
+xlsx.verifiable-credential.failure.nonce	nonce ไม่ตรงกัน
+xlsx.verifiable-credential.failure.digests	แฮชของรายการ mdoc ไม่ตรงกัน
+xlsx.verifiable-credential.template.label	{name} ({path})
+xlsx.verifiable-credential.template.header-claim	การอ้างสิทธิ์ (PID)
+xlsx.verifiable-credential.template.header-element	องค์ประกอบ (ISO 18013-5)
+xlsx.verifiable-credential.template.header-value	ค่า
+xlsx.verifiable-credential.template.header-disclose	เปิดเผย
+xlsx.verifiable-credential.template.always	เสมอ
+xlsx.verifiable-credential.template.vct	ประเภทข้อมูลรับรอง
+xlsx.verifiable-credential.template.iss	ผู้ออก
+xlsx.verifiable-credential.template.family-name	นามสกุล
+xlsx.verifiable-credential.template.given-name	ชื่อ
+xlsx.verifiable-credential.template.birth-date	วันเกิด
+xlsx.verifiable-credential.template.country	รหัสประเทศ
+xlsx.verifiable-credential.template.region	ภูมิภาค
+xlsx.verifiable-credential.template.locality	ท้องที่
+xlsx.verifiable-credential.template.postal-code	รหัสไปรษณีย์
+xlsx.verifiable-credential.template.age-over-20	อายุ 20 ปีขึ้นไป
+xlsx.verifiable-credential.template.age-over-18	อายุ 18 ปีขึ้นไป
+xlsx.verifiable-credential.template.nationalities	สัญชาติ
+xlsx.verifiable-credential.template.issuing-country	ประเทศที่ออก
+xlsx.verifiable-credential.template.issuing-authority	หน่วยงานที่ออก
+xlsx.verifiable-credential.template.document-number	เลขที่ใบขับขี่
+xlsx.verifiable-credential.template.issue-date	วันที่ออก
+xlsx.verifiable-credential.template.expiry-date	วันหมดอายุ
+xlsx.verifiable-credential.template.driving-privileges	ประเภทใบขับขี่
+xlsx.verifiable-credential.template.sample-family-name	ยามาดะ
+xlsx.verifiable-credential.template.sample-given-name	ทาโร่
+xlsx.verifiable-credential.template.sample-region	โตเกียว
+xlsx.verifiable-credential.template.sample-locality	ชิโยดะ
+xlsx.verifiable-credential.template.sample-authority	คณะกรรมการความปลอดภัยสาธารณะโตเกียว
+xlsx.margin-value	{side}: {length}
+xlsx.page-setup.margin-negative	ป้อนตัวเลขตั้งแต่ 0 ขึ้นไปสำหรับระยะขอบ
+xlsx.cell.calculating	กำลังคำนวณ…
