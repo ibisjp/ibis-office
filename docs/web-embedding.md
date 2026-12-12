@@ -46,10 +46,10 @@ The archive must contain `ibisoffice-host.js`, the file your page imports in the
 
 ## Install from npm
 
-The same files are on npm as [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office). The version of the package is the version of the release (`0.9.0` carries the browser version of v0.9.0). It holds the host loader (what your page imports) and the editor's files (`editor/`).
+The same files are on npm as [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office). The version of the package is the version of the release (`0.8.12` carries the browser version of v0.8.12). It holds the host loader (what your page imports) and the editor's files (`editor/`).
 
 ```sh
-npm install @ibisjp/ibis-office          # or one line in package.json: "@ibisjp/ibis-office": "^0.9.0"
+npm install @ibisjp/ibis-office          # or one line in package.json: "@ibisjp/ibis-office": "^0.8.12"
 npx ibis-office-copy public/ibisoffice   # copies the editor into public/ibisoffice/<version>/
 ```
 
@@ -88,7 +88,7 @@ Keep `license.md` and `assets/artborders/ECMA-NOTICE.txt` when you serve the fil
 
 | Setting | What to do |
 |---|---|
-| HTTPS | Serve your page and the editor over HTTPS (`http://localhost` also works while developing). The editor draws with WebGPU, which browsers offer to secure pages only: Chrome, Edge and Safari 26 or later. |
+| HTTPS | Serve your page and the editor over HTTPS (`http://localhost` also works while developing). The editor draws with WebGPU on Chrome, Edge and Safari 26 or later (which browsers offer to secure pages only), and falls back to WebGL2 on Firefox. |
 | Same origin | Serve the editor from the same origin as your page (the form this page shows). Another origin works too, through messages; see the cross-origin form in [the host interface](#letting-the-page-keep-the-files-the-host-interface). |
 | `.wasm` type | Send `.wasm` as `application/wasm`, `.js` as `text/javascript`. |
 | Compression | Send `.wasm` and `.js` compressed (gzip or Brotli). The wasm is tens of megabytes; compressed it is about a quarter of that. |
@@ -182,7 +182,7 @@ The editor reads no other option. The playground's address parameters (`view`, `
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `name` | string | required | The file name with its extension (docx, xlsx, pptx). |
+| `name` | string | required | The file name with its extension (`.docx`, `.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp`, `.pdf`, `.vsdx`, `.md` including Marp decks, `.epub`, `.oas`/`.oa2`, `.csv`/`.tsv`, `.rtf`, etc.). Large workbooks open the first sheet immediately and load the remaining sheets progressively (`rendered`, `loadProgress`, `loadCompleted`). |
 | `bytes` | ArrayBuffer | required | The file's contents. |
 | `version` | string | required | The version of these contents. ibisOffice does not look inside; it hands it back as the next `baseVersion`. |
 | `readOnly` | boolean | `false` | Open read-only. |

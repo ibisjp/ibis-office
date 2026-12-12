@@ -52,12 +52,13 @@ ibisOffice -- -report.docx
 
 An argument that begins with `-` and is not an option is an error (exit code 2), not a file name.
 
-`ibisOffice --mcp` starts the MCP server that lets an AI agent read and edit documents; `ibisOffice --mcp --help` lists its options. See [MCP Server](mcp.md).
+`ibisOffice --mcp` starts the MCP server that lets an AI agent read and edit documents (`--tool-categories` exposes only the two category-finder tools in `tools/list` for clients that cannot load all 203 tools at once); `ibisOffice --mcp --help` lists all MCP options. See [MCP Server](mcp.md).
 
 ### Supported File Formats
-- **Word Documents**: `.docx`
-- **Excel Workbooks**: `.xlsx`
-- **PowerPoint Presentations**: `.pptx`
+- **Documents**: `.docx`, `.doc`, `.odt`, `.rtf`, `.md` (Markdown), `.epub` (reflowable EPUB 3), `.hwp`, `.hwpx`, `.jtd`, `.oas` / `.oa2` (Fujitsu OASYS, read-only), Law XML / Lawtext
+- **Spreadsheets**: `.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`
+- **Presentations**: `.pptx`, `.ppt`, `.odp`, Marp Markdown decks (`marp: true`)
+- **Fixed-layout & Drawings**: `.pdf`, `.xps`, `.ofd`, `.xdw`, `.vsdx` (Visio drawings)
 
 *Note: If `FILE` is omitted, ibisOffice opens the Start Window with templates and blank document creation options.*
 
@@ -173,7 +174,7 @@ ibisOffice --export pdf --print-backgrounds --no-print-markup report.docx
 #### Color Mode
 | Option | Argument | Description |
 |---|---|---|
-| `--print-color` | `color` \| `gray` \| `bw` | Output color mode (default: `color`).<br>• `color`: Full color.<br>• `gray`: Grayscale.<br>• `bw`: High-contrast black and white. |
+| `--print-color` | `color` \| `gray` \| `bw` | Output color mode (default: `color`; also supported when exporting spreadsheets to PDF/PNG).<br>• `color`: Full color.<br>• `gray`: Grayscale.<br>• `bw`: High-contrast black and white. |
 
 #### Handout Settings
 | Option | Argument | Description |

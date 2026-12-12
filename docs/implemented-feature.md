@@ -548,7 +548,7 @@ This document lists all features implemented in ibisOffice across Word (.docx), 
 | 536 | docx: Read and place SmartArt in a document from its drawing part | Partial |
 | 537 | docx: OpenDocument Text (.odt) import (headers, footers, tab stops, sections, text position, shapes) | Partial |
 | 538 | docx: Read-only preview of Ichitaro (.jtd) and conversion to docx | Partial |
-| 539 | docx: DocuWorks (.xdw) reading | Partial |
+| 539 | docx: DocuWorks (.xdw, .xbd) reading | Partial |
 | 540 | docx: PlantUML in Markdown (plantuml and puml code blocks are drawn as diagrams) | Completed |
 | 541 | docx: Export PDF, XPS and OFD to Markdown with page graphics, and keep EMF and WMF pictures | Completed |
 | 542 | docx: PDF display: axial and radial gradients and soft masks | Completed |
@@ -1933,6 +1933,3 @@ This document lists all features implemented in ibisOffice across Word (.docx), 
 | 392 | pptx: Hide the slide list in a narrow window and round the slide show button | Completed |
 | 393 | pptx: OpenDocument Presentation (.odp) import (3-D pie chart, page links, line spacing, tab stops) | Partial |
 | 394 | pptx: Web page export draws charts and SmartArt as pictures | Completed |
-| 395 | docx: Open Hancom Office HWP 5.0 and HWPX files as editable docx (tables, pictures, lists, shapes and their text; saved as a new docx) | Partial |
-| 396 | xlsx: Open CycloneDX SBOM, CBOM and OSV-Scanner JSON as editable review workbooks that carry owners, due dates and decisions over a new scan (`--export sbom-review`, `--export sbom-table`) | Completed |
-| 397 | docx: Markdown opens and saves without changing what it says (CommonMark 0.31.2: all 652 examples; what the model cannot carry is kept as Markdown source) | Completed |

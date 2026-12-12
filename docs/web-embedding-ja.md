@@ -46,10 +46,10 @@ Windows の PowerShell では、`(Get-FileHash ibisOffice-$V-Web.zip -Algorithm 
 
 ## npm から入れる
 
-同じファイルを npm の [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) でも配っています。パッケージの版はリリースの版と同じです（`0.9.0` は v0.9.0 のブラウザー版）。ホストのローダー（ページが import するもの）と、エディターのファイル（`editor/`）が入っています。
+同じファイルを npm の [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) でも配っています。パッケージの版はリリースの版と同じです（`0.8.12` は v0.8.12 のブラウザー版）。ホストのローダー（ページが import するもの）と、エディターのファイル（`editor/`）が入っています。
 
 ```sh
-npm install @ibisjp/ibis-office          # package.json に 1 行でも可："@ibisjp/ibis-office": "^0.9.0"
+npm install @ibisjp/ibis-office          # package.json に 1 行でも可："@ibisjp/ibis-office": "^0.8.12"
 npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/<版>/ に写す
 ```
 
@@ -88,7 +88,7 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 | 項目 | すること |
 |---|---|
-| HTTPS | ご自身のページもエディターも HTTPS で配ります（開発中は `http://localhost` でも動きます）。エディターは WebGPU で描き、ブラウザーは WebGPU を安全なページにだけ出します。対応するのは Chrome・Edge・Safari 26 以降です。 |
+| HTTPS | ご自身のページもエディターも HTTPS で配ります（開発中は `http://localhost` でも動きます）。Chrome・Edge・Safari 26 以降では WebGPU（安全なページでのみ有効）で描き、Firefox では WebGL2 で描きます。 |
 | 同じオリジン | エディターは、ご自身のページと同じオリジンから配るのが基本です（このページが示す形）。別のオリジンでも、メッセージを介して動きます。[ホストのインターフェース](#ページがファイルを預かるホストのインターフェース)の「別のオリジン」を見てください。 |
 | `.wasm` の型 | `.wasm` は `application/wasm`、`.js` は `text/javascript` で返します。 |
 | 圧縮 | `.wasm` と `.js` は圧縮（gzip か Brotli）して返します。wasm は数十 MB で、圧縮すると約 4 分の 1 になります。 |
@@ -182,7 +182,7 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 | 項目 | 型 | 既定値 | 意味 |
 |---|---|---|---|
-| `name` | string | 必須 | 拡張子つきのファイル名（docx・xlsx・pptx）。 |
+| `name` | string | 必須 | 拡張子つきのファイル名（`.docx`・`.xlsx`・`.pptx`・`.odt`・`.ods`・`.odp`・`.pdf`・`.vsdx`・`.md`［Marp スライド含む］・`.epub`・`.oas`/`.oa2`・`.csv`/`.tsv`・`.rtf` など）。大きなブックは最初のシートを先に描き、残りのシートを段階的に読み込みます（`rendered`・`loadProgress`・`loadCompleted`）。 |
 | `bytes` | ArrayBuffer | 必須 | ファイルの中身。 |
 | `version` | string | 必須 | この中身の版。ibisOffice は中を見ず、次の `baseVersion` としてそのまま返します。 |
 | `readOnly` | boolean | `false` | 読み取り専用で開く。 |
@@ -266,7 +266,7 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 | `open=<url>` | 起動したときに、このアドレスの文書を開く。ブラウザーが取りに行く（別の origin なら、CORS で許可が要る）。ファイル名は、アドレスのパスの最後の部分。取れなければ、エディターは起動せず、理由を出す。`host=1` のときは使わない（`handle.load` を使う）。 |
 | `local=1` | プレイグラウンドのページで選んだファイルを開く。ページはブラウザーの IndexedDB でファイルを渡し（サーバーは通らない）、読んだら消す。`open=` より優先する。`host=1` のときは使わない。 |
 
-JavaScript から渡す場合は、`main.js` より**前**に実行されるスクリプトで：
+JavaScript から渡す場合は、`main.js` より **前** に実行されるスクリプトで：
 
 ```html
 <script>
@@ -335,7 +335,7 @@ window.addEventListener('message', (e) => {
 });
 ```
 
-メッセージは `origin=` / `targetOrigin` で指定した origin に送ります。指定が無ければ `document.referrer`（組み込んだページ）の origin を使います。どちらも分からないときは**何も送りません**（警告をログに出します）。知らないページにファイルを送らないためです。どのページにも届けたいときだけ、`origin=*`（または `targetOrigin: '*'`）を指定してください。
+メッセージは `origin=` / `targetOrigin` で指定した origin に送ります。指定が無ければ `document.referrer`（組み込んだページ）の origin を使います。どちらも分からないときは **何も送りません**（警告をログに出します）。知らないページにファイルを送らないためです。どのページにも届けたいときだけ、`origin=*`（または `targetOrigin: '*'`）を指定してください。
 
 ## ページがファイルを預かる（ホストのインターフェース）
 

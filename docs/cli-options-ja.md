@@ -4,7 +4,7 @@
 
 ibisOffice は、グラフィカルなオフィススイートとして通常通り起動できるだけでなく、ターミナルやバッチスクリプト、CI/CD パイプラインから利用可能な強力なコマンドラインインターフェース（CLI）を備えています。
 
-画面を表示せずに Word・Excel・PowerPoint ドキュメントを PDF や PNG 画像に高速変換する**ヘッドレス・エクスポート**や、印刷オプションの指定、起動時間のベンチマーク計測などが可能です。
+画面を表示せずに Word・Excel・PowerPoint ドキュメントを PDF や PNG 画像に高速変換する **ヘッドレス・エクスポート** や、印刷オプションの指定、起動時間のベンチマーク計測などが可能です。
 
 ---
 
@@ -52,12 +52,13 @@ ibisOffice -- -report.docx
 
 `-` で始まり、オプションにない引数は、ファイル名にならずエラー（終了コード 2）になります。
 
-`ibisOffice --mcp` は、AI エージェントが文書を読み書きするための MCP サーバーを起動します。オプションは `ibisOffice --mcp --help` で表示します。詳しくは [MCP サーバー](mcp-ja.md) を参照してください。
+`ibisOffice --mcp` は、AI エージェントが文書を読み書きするための MCP サーバーを起動します（`--tool-categories` を付けると、203 ツールを一度に保持できないクライアント向けに `tools/list` でカテゴリー検索の 2 ツールだけを返します）。すべての MCP オプションは `ibisOffice --mcp --help` で表示します。詳しくは [MCP サーバー](mcp-ja.md) を参照してください。
 
 ### 対応ファイル形式
-- **Word 文書**: `.docx`
-- **Excel ワークブック**: `.xlsx`
-- **PowerPoint プレゼンテーション**: `.pptx`
+- **文書（DOCX 系）**: `.docx`・`.doc`・`.odt`・`.rtf`・`.md`（Markdown）・`.epub`（リフロー型 EPUB 3）・`.hwp`・`.hwpx`・`.jtd`・`.oas` / `.oa2`（富士通 OASYS、読み取り専用）・法令 XML / Lawtext
+- **表計算（XLSX 系）**: `.xlsx`・`.xls`・`.ods`・`.csv`・`.tsv`
+- **プレゼンテーション（PPTX 系）**: `.pptx`・`.ppt`・`.odp`・Marp スライド（フロントマターに `marp: true` を含む `.md`）
+- **固定レイアウト・図面**: `.pdf`・`.xps`・`.ofd`・`.xdw`・`.vsdx`（図面）
 
 ※ `FILE` を省略して起動した場合は、テンプレート選択や新規作成が可能な「スタートウィンドウ」が開きます。
 
@@ -173,7 +174,7 @@ ibisOffice --export pdf --print-backgrounds --no-print-markup report.docx
 #### カラーモード
 | オプション | 引数 | 説明 |
 |---|---|---|
-| `--print-color` | `color` \| `gray` \| `bw` | 印刷カラーモードを指定します（デフォルト: `color`）。<br>・`color`: カラー印刷<br>・`gray`: グレースケール印刷<br>・`bw`: 単純白黒（ハイコントラスト白黒印刷） |
+| `--print-color` | `color` \| `gray` \| `bw` | 印刷カラーモードを指定します（デフォルト: `color`。表計算の PDF / PNG 書き出しにも対応）。<br>・`color`: カラー印刷<br>・`gray`: グレースケール印刷<br>・`bw`: 単純白黒（ハイコントラスト白黒印刷） |
 
 #### 配布資料（ハンドアウト）設定
 | オプション | 引数 | 説明 |
